@@ -77,7 +77,7 @@ export const CV_TEMPLATE_CATALOG: CvTemplateCard[] = [
     id: "executive",
     filters: ["photo", "two-col", "color", "exec"],
     serviceHref: "/services/cv/",
-    name: "Executive Leader",
+    name: "תבנית בכירים ומנהלים",
     tagline: "בכירים ומנהלים",
     badge: "ניהול ו-P&L",
     badgeColor: "bg-rose-50 text-rose-900 border-rose-200",
