@@ -1,0 +1,98 @@
+## חוקים קבועים (גוברים על כל מה שכתוב בהמשך הקובץ, כולל סעיף Brand)
+
+1. **אין פרטי קשר ישירים.** באתר אסור טלפון, וואטסאפ אל עודד, מייל ישיר או `wa.me`,
+   גם לא ב-`ld+json` (`telephone`, `email`, `contactPoint`). קשר רק דרך הטופס
+   (`/contact/`, שנשלח ל-`/api/submit-contact`). כפתורי "שתף בוואטסאפ"
+   (`wa.me/?text=...` בלי מספר) מותרים.
+   בלי חריגים (החלטת עודד 14.11.2026): גם בהצהרת הנגישות (`/accessibility/`) אין כתובת מייל.
+   דרך הפנייה בנושא נגישות היא טופס האתר, בקטגוריה "שירות לקוחות וכספים".
+2. **מובייל זהה לדסקטופ.** אותו עיצוב בהיר, בלי מצב כהה (`prefers-color-scheme: dark`,
+   `dark:`), בלי שינוי צבעי הדסקטופ בתוך media queries של מובייל.
+3. **בלי צבעי "AI".** לא נייבי כהה, לא זהב, לא כתום חזק, לא תכלת.
+   בלי קו תחתון על טקסט בתוך כרטיסים.
+4. **עודד מחליט על שמות, שירותים וניסוח.** קודם משכללים את הקיים. לא מוסיפים
+   שירותים חדשים ולא משנים שמות או ניסוח בלי אישור.
+5. **בלי המילה "משפטי" במקומות בולטים** (כותרות, תפריט, כפתורים, כרטיסים, hero).
+6. **חלוקת עבודה בין מודלים.** משימות פשוטות ומכניות (חיפוש בקוד, בדיקת קישורים,
+   הרצת בדיקות, סריקת דפים) עוברות ל-sub-agent על המודל הקטן (`model: "haiku"`).
+   עיצוב והחלטות נשארים אצל המודל הראשי.
+7. **בדיקה לפני "סיימתי".** אחרי כל שינוי: בדיקה בדפדפן אמיתי במובייל 390px
+   ובדסקטופ 1280px, ושליחת צילומי מסך. אסור לכתוב "סיימתי" בלי הבדיקה הזו.
+
+## Project
+
+"על האספלט" - marketing site + full blog for עודד פרץ (Oded Peretz), sales-field
+recruitment/consulting. Astro + TypeScript + Tailwind CSS v4 (CSS-first `@theme`
+config, no `tailwind.config.js`). Static output, Hebrew-only, RTL (`dir="rtl"`
+set globally in `BaseLayout.astro`).
+
+## Shared data
+
+Colors are CSS variables in the `src/styles/global.css` `@theme` block (palette
+choice: see fixed rule 3 above). Font: Heebo, self-hosted from `public/fonts/heebo/`.
+
+Shared brand/nav data lives in `src/consts.ts` - update there, not per-page.
+
+## Content rule
+
+Do not invent marketing copy (service descriptions, about-page values/principles)
+without an approved source from Oded. Several pages already carry explicit
+`TODO: תוכן ממתין לאישור עודד` blocks for exactly this reason - keep that pattern
+for any new placeholder content rather than writing generic filler as if final.
+
+## Blog content
+
+Blog posts are an Astro Content Collection (`src/content.config.ts`, collection
+id `blog-posts`) sourced from Markdown files in `src/content/blog-posts/`,
+imported from Blogger via `import_blog.py` (uses Blogger's JSON feed API, not
+HTML scraping - see the file for why).
+
+**Important:** post routing/ids use the collection entry's `id` (the file's
+disambiguated filename stem) via `getPostSlug()` in `src/lib/posts.ts` - never
+`post.data.slug` directly. `data.slug` mirrors Blogger's own URL slug (e.g.
+`blog-post_35`), which Blogger reuses across dozens of unrelated posts and is
+NOT unique; `content.config.ts` overrides `generateId` for the same reason.
+Using `data.slug` for routing or as the collection id silently drops/collides
+posts - this happened once already (see `import_blog.py` disambiguation logic
+and `content.config.ts` comments) and must not regress.
+
+Post images live in `public/images/blog/` (rewritten there by
+`scripts/fix_image_paths.py` after each `import_blog.py` run) so they're
+servable as plain static assets - not co-located with the Markdown source.
+
+## Agent continuity
+
+**Read first:** [`docs/SYSTEM_BOOK/CURRENT_STATE.md`](docs/SYSTEM_BOOK/CURRENT_STATE.md)
+so a new Cloud chat does not start from zero. Index: `docs/SYSTEM_BOOK/README.md`.
+
+## Documentation
+
+Go-live: `docs/GO_LIVE.md`. Claude MCP (local):  
+`claude mcp add --transport http prompts.chat https://prompts.chat/api/mcp`  
+(see `.cursor/commands/claude-evening-prompts.md` command 3).
+
+Full documentation: https://docs.astro.build
+
+Consult these guides before working on related tasks:
+
+- [Adding pages, dynamic routes, or middleware](https://docs.astro.build/en/guides/routing/)
+- [Working with Astro components](https://docs.astro.build/en/basics/astro-components/)
+- [Adding or managing content](https://docs.astro.build/en/guides/content-collections/)
+- [Adding styles or using Tailwind](https://docs.astro.build/en/guides/styling/)
+
+## X3
+
+Staged plan, one clean session per stage. Context: [`docs/x3/README.md`](docs/x3/README.md)
+(Oded's decisions, override the command), [`docs/x3/PROGRESS.md`](docs/x3/PROGRESS.md),
+`docs/SYSTEM_BOOK/CURRENT_STATE.md`. The fixed rules at the top of this file override X3.
+
+- **Agent cycle per stage** (`.claude/agents/`): PLAN (opus) → SCOUT (`scout`, haiku: what
+  already exists, build only the gaps) → IMPLEMENT (`implementer`, sonnet) → TEST (`tester`,
+  haiku: `npm test` + `npm run check`; build only at the end of a stage) → fixes, up to 2 rounds
+  → REVIEW (`reviewer`, opus: BLOCKER/SHOULD/NIT) → push to main → VERIFY live → update
+  `docs/x3/PROGRESS.md` + `docs/x3/dashboard.json` → stop until "מאשר מעבר לשלב X".
+  A BLOCKER means no push.
+- **Legal facts:** every section, deadline, amount or ruling lives in
+  `src/content/legal-facts.json` as `{id, text, source, verified}`. The UI shows only
+  `verified: true`. Unverified facts are hidden or shown as "בבדיקה", and listed in
+  `docs/x3/LEGAL_VERIFY.md` for Oded.

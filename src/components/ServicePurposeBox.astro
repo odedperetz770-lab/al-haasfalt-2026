@@ -1,0 +1,83 @@
+---
+import { faqForPath } from "../data/service-faq";
+/**
+ * Short "what this is for you" box on service pages: a lead sentence, what
+ * you get, and what to know. No form-like "מטרת השירות" label — it read like
+ * a template.
+ */
+import { SLA_EMAIL_PAREN } from "../lib/sla";
+import ShareBar from "./ShareBar.astro";
+import { shareCardFor } from "../data/share-cards";
+
+interface Props {
+  purpose: string;
+  youGet: string;
+  notThis?: string;
+  /** At a glance (optional): price text, catalog id for the live price, delivery time, what to prepare, and where the form starts. */
+  price?: string;
+  serviceId?: string;
+  time?: string;
+  prepare?: string[];
+  startHref?: string;
+}
+
+const { purpose, youGet, notThis, price, serviceId, prepare, startHref } = Astro.props;
+/** Same questions BaseLayout shows in the bar at the bottom; a shortcut so people find it. */
+const shareCard = shareCardFor(Astro.url.pathname);
+const faqCount = faqForPath(Astro.url.pathname)?.length ?? 0;
+const time = Astro.props.time ?? (price ? "עד 2 ימי עסקים" : undefined);
+const timeNote = Astro.props.time ? undefined : price ? SLA_EMAIL_PAREN : undefined;
+---
+
+<div class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200/75 shadow-sm mb-6 text-[15px] leading-relaxed text-[#222120]" dir="rtl">
+  <p class="text-lg font-bold text-[#222120] mb-3">{purpose}</p>
+  <div class="rounded-xl border-r-4 border-[#1F5FBF] bg-slate-50 px-4 py-3">
+    <p class="text-sm font-black text-[#1F5FBF] mb-1">מה תקבלו</p>
+    <p>{youGet}</p>
+  </div>
+  {price || time ? (
+    <dl class="spb-glance">
+      {price ? (
+        <div><dt>💰 מחיר</dt><dd><span data-live-price={serviceId}>{price}</span></dd></div>
+      ) : null}
+      {time ? (
+        <div><dt>⏱️ מתי מקבלים</dt><dd title={timeNote}>{time}</dd></div>
+      ) : null}
+    </dl>
+  ) : null}
+  {prepare?.length ? (
+    <details class="spb-prepare">
+      <summary class="spb-prepare-title">📋 מה כדאי להכין לפני שמתחילים ({prepare.length})</summary>
+      <ul>{prepare.map((item) => <li>{item}</li>)}</ul>
+    </details>
+  ) : null}
+  {startHref || faqCount ? (
+    <div class="spb-actions">
+      {startHref ? <a href={startHref} class="spb-start">להתחיל למלא ↓</a> : null}
+      {faqCount ? <a href="#sfaq" class="spb-faq" data-open-faq aria-label={`שאלות ותשובות על השירות (${faqCount})`}>❓ שאלות ({faqCount})</a> : null}
+    </div>
+  ) : null}
+  {shareCard ? (
+    <div class="spb-share"><span>מכירים מישהו שזה יעזור לו?</span><ShareBar compact message={shareCard.message} /></div>
+  ) : null}
+  {notThis ? (
+    <p class="mt-3 text-sm text-slate-600"><strong class="text-slate-800">חשוב לדעת:</strong> {notThis}</p>
+  ) : null}
+</div>
+
+<style is:global>
+  .spb-glance { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin: 1rem 0 0; }
+  .spb-glance > div { border: 1px solid #E5E4E0; background: #FCFCFA; border-radius: 0.9rem; padding: 0.55rem 0.75rem; }
+  .spb-glance dt { font-size: 0.9rem; font-weight: 800; color: #5E5C57; }
+  .spb-glance dd { margin: 0.15rem 0 0; font-size: 1.05rem; font-weight: 800; color: #222120; line-height: 1.45; }
+  .spb-prepare { margin-top: 0.8rem; border-radius: 0.9rem; background: #fffbeb; border: 1px solid #F2F1EE; padding: 0.2rem 0.95rem; }
+  .spb-prepare-title { font-weight: 900; color: #78350f; font-size: 1rem; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+  .spb-prepare[open] .spb-prepare-title { margin-bottom: 0.35rem; }
+  .spb-prepare ul { margin: 0; padding-inline-start: 1.2rem; list-style: disc; display: grid; gap: 0.15rem; font-size: 1rem; line-height: 1.45; color: #33312E; }
+  .spb-actions { display: flex; gap: 0.5rem; margin-top: 0.9rem; }
+  .spb-start { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 0.9rem; background: #1F5FBF; color: #fff !important; font-weight: 900; font-size: 1.1rem; text-decoration: none; }
+  .spb-start:hover { background: #222120; }
+  .spb-faq { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 0.8rem; white-space: nowrap; border-radius: 0.9rem; border: 2px solid #1F5FBF; color: #1F5FBF !important; font-weight: 900; font-size: 1.02rem; text-decoration: none; background: #fff; }
+  .spb-faq:hover { background: #F5F4F1; }
+  .spb-share { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; margin-top: 0.8rem; font-size: 0.85rem; font-weight: 700; color: #5E5C57; }
+</style>

@@ -1,0 +1,406 @@
+---
+import { MATCH_ENABLED, MATCH_FALLBACK_PATH } from "../../lib/match-visibility";
+if (!MATCH_ENABLED) return Astro.redirect(MATCH_FALLBACK_PATH, 301);
+import DatabaseUpsell from "../../components/DatabaseUpsell.astro";
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SchemaOrg from '../../components/SchemaOrg.astro';
+import SourcesTelemetryBar from '../../components/SourcesTelemetryBar.astro';
+import ConversionOffers from '../../components/ConversionOffers.astro';
+import MatchContractUpsell from '../../components/MatchContractUpsell.astro';
+import CustomerAccountGate from '../../components/CustomerAccountGate.astro';
+import {
+  MATCH_CATEGORIES,
+  MATCH_REGIONS,
+  CLIENT_SEGMENT_TYPES,
+  SALARY_BANDS,
+  CAR_PROVISION,
+  EMPLOYMENT_CLASSIFICATION,
+  IL_PHONE_PATTERN,
+  IL_PHONE_TITLE,
+} from '../../lib/field-dictionary';
+import FieldHint from '../../components/FieldHint.astro';
+import ChoiceHelp from '../../components/ChoiceHelp.astro';
+import HowToUpload from '../../components/HowToUpload.astro';
+import PrivacyAgree from '../../components/PrivacyAgree.astro';
+import ServicePurposeBox from '../../components/ServicePurposeBox.astro';
+import ProcessSteps from '../../components/ProcessSteps.astro';
+import RelatedArticles from '../../components/RelatedArticles.astro';
+import RelatedBlogHeroSplit from '../../components/RelatedBlogHeroSplit.astro';
+---
+
+<BaseLayout
+  titleExact
+  title="גיוס סוכן שטח B2B – פרסום משרה | MATCH"
+  description="מחפשים סוכן מכירות שטח B2B לפי אזור וענף? פרסמו משרה ב-MATCH. ללא דמי השמה מופקעים — פרסום חינם בתקופת ההשקה."
+>
+  <SchemaOrg slot="head" type="Service" title="MATCH - מעסיקי סוכני שטח" description="פרסום משרה דיסקרטי: חיבור מעסיק לסוכני שטח B2B לפי אזור וענף." price={50} priceCurrency="ILS" url="https://al-haasfalt.com/services/match-employer" />
+
+  <main class="min-h-screen bg-gray-50 py-12 text-[#222120]" dir="rtl">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="bg-white text-slate-900 p-8 md:p-10 rounded-3xl mb-8 shadow-sm text-right relative overflow-hidden border border-slate-200">
+        <RelatedBlogHeroSplit pageHref="/services/match-employer" labels={["גיוס סוכני שטח", "השמה של אנשי מכירות שטח", "גיוס והשמה"]}>
+        <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200/80 tracking-wide tabular-nums">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+            פרסום משרה חינם · תקופת השקה
+          </span>
+          <span class="text-xs font-medium text-slate-600 bg-slate-100 px-3 py-1 rounded-full border border-slate-200">גיוס סוכני שטח B2B מנוסים</span>
+        </div>
+        <h1 class="text-3xl md:text-5xl font-black mb-4 tracking-tight text-slate-900">
+          מחפשים סוכן שכבר מכיר את הענף?
+        </h1>
+        <p class="text-slate-600 text-base md:text-lg leading-relaxed max-w-2xl mb-4 font-normal">
+          הגדירו את מאפייני המשרה והטריטוריה, ונקבל התאמות מדויקות המבוססות אך ורק על מאגר המקורות והסוכנים המוסמך של על האספלט. משרה לפי קווי מכירה, אזור וענף — בדיסקרטיות מלאה וללא חשיפת שם החברה ללא אישורכם.
+        </p>
+        </RelatedBlogHeroSplit>
+      </div>
+
+      <ServicePurposeBox
+        purpose="מפרסמים משרת שטח ומקבלים התאמות מסוכנים במאגר — אתם רואים קודם ומחליטים איך להתקדם, כולל בניית חוזה."
+        youGet="משרה במאגר וחיבור דרך MATCH כשיש חפיפה באזור ובענף. כשסוגרים גיוס — עדכנו כדי שהמשרה תרד."
+        notThis="אין חשיפת שמות בלי אישור. באתר השם מטושטש."
+      />
+
+      <div class="mb-8 max-w-2xl">
+        <ProcessSteps
+          jumpHref="#customer-account-gate"
+          steps={[
+            { title: "מפרסמים משרה", description: "אזור, ענף ומה נדרש בשטח. שם החברה יכול להישאר חסוי בפיד." },
+            { title: "ללא עלות", description: "פרסום המשרה וזימון מועמדים לראיון — חינם בתקופת ההשקה." },
+            { title: "MATCH מחבר", description: "כשיש חפיפה של ענף ואזור פעילות — פרטי ההתאמה מועברים קודם אליכם." },
+          ]}
+        />
+      </div>
+
+      <CustomerAccountGate nextPath="/services/match-employer/">
+      <div class="bg-white p-8 rounded-3xl border border-gray-200 shadow-md">
+        <form id="match-employer-form" class="space-y-6">
+          <div class="grid sm:grid-cols-2 gap-6">
+            <div>
+              <label class="block text-sm font-bold text-[#222120] mb-2">שם החברה</label>
+              <input type="text" name="companyName" data-company-lookup data-company-id-target="[name=employerRegNumber]" required minlength="2" maxlength="150" placeholder="שם החברה" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm transition focus:outline-none focus:border-[#BDBAB2] focus:ring-2 focus:ring-[#BDBAB2]/15" />
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-[#222120] mb-2">ח.פ / עוסק מורשה (לא חובה)</label>
+              <input type="text" name="employerRegNumber" maxlength="30" placeholder="לא חובה" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm transition focus:outline-none focus:border-[#BDBAB2] focus:ring-2 focus:ring-[#BDBAB2]/15" />
+            </div>
+            <div class="flex items-end pb-3">
+              <label class="flex items-center gap-2"><input type="checkbox" name="companyConfidential" /> <span class="text-sm font-bold">שם החברה חסוי לחלוטין</span></label>
+            </div>
+          </div>
+          <ChoiceHelp>אם מסומן «שם החברה חסוי» — השם לא מוצג בפיד הציבורי. איש הקשר והטלפון נשארים לצוות בלבד.</ChoiceHelp>
+
+          <div class="grid sm:grid-cols-2 gap-6">
+            <div>
+              <label class="block text-sm font-bold text-[#222120] mb-2">שם איש/אשת קשר</label>
+              <input type="text" name="hrContactName" required minlength="2" maxlength="100" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm transition focus:outline-none focus:border-[#BDBAB2] focus:ring-2 focus:ring-[#BDBAB2]/15" />
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-[#222120] mb-2">אימייל</label>
+              <input type="email" name="hrEmail" required maxlength="150" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm transition focus:outline-none focus:border-[#BDBAB2] focus:ring-2 focus:ring-[#BDBAB2]/15" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-[#222120] mb-2">טלפון ישיר לחיוג</label>
+            <input type="tel" name="hrPhone" required minlength="9" maxlength="15" pattern={IL_PHONE_PATTERN} title={IL_PHONE_TITLE} placeholder="0XXXXXXXXX" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm transition focus:outline-none focus:border-[#BDBAB2] focus:ring-2 focus:ring-[#BDBAB2]/15" />
+            <FieldHint kind="write" text={IL_PHONE_TITLE} />
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-6">
+            <div>
+              <label class="block text-sm font-bold text-[#222120] mb-2">סוג משרה</label>
+              <input type="text" name="roleTitle" required minlength="2" maxlength="100" placeholder="לדוגמה: סוכן שטח / מנהל מכירות שטח" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm transition focus:outline-none focus:border-[#BDBAB2] focus:ring-2 focus:ring-[#BDBAB2]/15" />
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-[#222120] mb-2">שנות ניסיון נדרשות</label>
+              <input type="number" name="minExpYears" min="0" max="50" required class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm transition focus:outline-none focus:border-[#BDBAB2] focus:ring-2 focus:ring-[#BDBAB2]/15" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-bold text-[#222120] mb-2">אזור</label>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {MATCH_REGIONS.map(([val, label], i) => (
+                <label class="flex items-center gap-2 p-3 border border-slate-200 rounded-xl cursor-pointer transition hover:border-[#BDBAB2]/60 hover:bg-[#BDBAB2]/5 has-[:checked]:border-[#BDBAB2] has-[:checked]:bg-[#BDBAB2]/10">
+                  <input type="radio" name="region" value={val} required checked={i === 0} />
+                  <span class="text-sm">{label}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-bold text-[#222120] mb-2">קטגוריה מסחרית עיקרית</label>
+            <select name="category" required class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm transition focus:outline-none focus:border-[#BDBAB2] focus:ring-2 focus:ring-[#BDBAB2]/15">
+              {MATCH_CATEGORIES.map(([val, label]) => <option value={val}>{label}</option>)}
+            </select>
+            <ChoiceHelp>
+              הענף שבו הסוכן יעבוד בפועל — לא שם המותג. אם יש כמה קווים, בחרו את העיקרי.
+            </ChoiceHelp>
+          </div>
+
+          <div>
+            <label class="block text-sm font-bold text-[#222120] mb-2">סוג לקוחות</label>
+            <select name="customerType" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm transition focus:outline-none focus:border-[#BDBAB2] focus:ring-2 focus:ring-[#BDBAB2]/15">
+              <option value="b2b">B2B</option>
+              <option value="b2c">B2C</option>
+              <option value="both">שניהם</option>
+            </select>
+            <ChoiceHelp>
+              B2B = מכירה לעסקים (טמבוריות, מחסנים, קבלנים). B2C = מכירה לצרכן פרטי. שניהם = גם וגם.
+            </ChoiceHelp>
+          </div>
+          <div>
+            <label class="flex items-center gap-2"><input type="checkbox" name="requiresLicense" /> <span class="text-sm font-bold">נדרש רישיון נהיגה</span></label>
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-[#222120] mb-2">שפות נדרשות</label>
+            <div class="grid grid-cols-2 gap-2">
+              {[["hebrew", "עברית"], ["english", "אנגלית"], ["arabic", "ערבית"], ["russian", "רוסית"]].map(([val, label]) => (
+                <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="requiredLanguages" value={val} /> {label}</label>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-bold text-[#222120] mb-2">סוג הלקוחות שהסוכן יפגוש בשטח</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {CLIENT_SEGMENT_TYPES.map(([val, label]) => (
+                <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="clientSegmentTypes" value={val} /> {label}</label>
+              ))}
+            </div>
+          </div>
+          <fieldset>
+            <legend class="block text-sm font-bold text-[#222120] mb-2">ארכיטיפ הסוכן</legend>
+            <label class="flex items-center gap-2 text-sm mb-1"><input type="radio" name="salesStyle" value="hunter" /> Hunter — צייד שפותח נקודות מכירה מאפס</label>
+            <label class="flex items-center gap-2 text-sm"><input type="radio" name="salesStyle" value="farmer" /> Farmer / KAM — שימור והגדלת סל בלקוחות קיימים</label>
+            <ChoiceHelp>לא חובה. Hunter = פתיחת נקודות מכירה. Farmer/KAM = תיק קיים והגדלת סל. אם לא בטוחים — אפשר לדלג.</ChoiceHelp>
+          </fieldset>
+          <fieldset>
+            <legend class="block text-sm font-bold text-[#222120] mb-2">מסלול העסקה מוצע</legend>
+            {EMPLOYMENT_CLASSIFICATION.map(([v, l]) => (
+              <label class="flex items-center gap-2 text-sm mb-1"><input type="radio" name="employmentClassification" value={v} required /> {l}</label>
+            ))}
+            <ChoiceHelp>חובה לבחור. זהו הבדל משפטי ממשי, לא ניסוח סמנטי — עובד שכיר מזכה בפנסיה, חופשה והפרשות סוציאליות; קבלן עצמאי חשבונית בלבד. הבהרה מראש מונעת אי-הבנה אחרי ההתאמה.</ChoiceHelp>
+          </fieldset>
+
+          <div class="border-t border-gray-200 pt-6 space-y-4">
+            <h3 class="text-lg font-bold">תנאי העסקה</h3>
+            <div class="grid sm:grid-cols-2 gap-6">
+              <div>
+                <label class="block text-sm font-bold text-[#222120] mb-2">שכר בסיס ברוטו</label>
+                <select name="salaryOffered" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm bg-white transition focus:outline-none focus:border-[#BDBAB2] focus:ring-2 focus:ring-[#BDBAB2]/15">
+                  <option value="">בחרו טווח</option>
+                  {SALARY_BANDS.map(([v, l]) => <option value={v}>{l}</option>)}
+                </select>
+              </div>
+              <div class="flex items-end pb-3">
+                <label class="flex items-center gap-2"><input type="checkbox" name="salaryConfidential" /> <span class="text-sm font-bold">חסוי - יוצג רק לאחר התאמה</span></label>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-[#222120] mb-2">צפי עמלות חודשי ממוצע</label>
+              <input type="text" name="expectedCommissions" placeholder="למשל: 5,000–10,000 ₪" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm transition focus:outline-none focus:border-[#BDBAB2] focus:ring-2 focus:ring-[#BDBAB2]/15" />
+            </div>
+            <fieldset class="sm:col-span-2">
+              <legend class="block text-sm font-bold text-[#222120] mb-2">תנאי רכב</legend>
+              {CAR_PROVISION.map(([v, l]) => (
+                <label class="flex items-center gap-2 text-sm mb-1"><input type="radio" name="carProvision" value={v} /> {l}</label>
+              ))}
+            </fieldset>
+            <div class="grid sm:grid-cols-2 gap-6">
+              <div>
+                <label class="flex items-center gap-2 mb-1"><input type="checkbox" name="providesEshel" /> <span class="text-sm font-bold">אש"ל / סיבוס</span></label>
+                <input type="number" name="eshelAfterMonths" placeholder="לאחר כמה חודשים? (0 = מהיום הראשון)" min="0" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs transition focus:outline-none focus:border-[#BDBAB2] focus:ring-2 focus:ring-[#BDBAB2]/15" />
+                <ChoiceHelp>
+                  אש״ל = החזר ארוחות/הוצאות בשטח. סיבוס = כרטיס אוכל. המספר = אחרי כמה חודשים זה מתחיל (0 = מהיום הראשון).
+                </ChoiceHelp>
+              </div>
+              <div>
+                <label class="block text-sm font-bold text-[#222120] mb-2">ימי חופשה שנתיים</label>
+                <input type="number" name="vacationDays" min="0" max="60" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm transition focus:outline-none focus:border-[#BDBAB2] focus:ring-2 focus:ring-[#BDBAB2]/15" />
+              </div>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-6">
+              <div>
+                <label class="block text-sm font-bold text-[#222120] mb-2">ימי עבודה</label>
+                <input type="text" name="workDays" placeholder="לדוגמה: א'-ה'" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm transition focus:outline-none focus:border-[#BDBAB2] focus:ring-2 focus:ring-[#BDBAB2]/15" />
+              </div>
+              <div>
+                <label class="block text-sm font-bold text-[#222120] mb-2">מדיניות ימי שישי</label>
+                <select name="fridayPolicy" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm transition focus:outline-none focus:border-[#BDBAB2] focus:ring-2 focus:ring-[#BDBAB2]/15">
+                  <option value="none">לא עובדים בימי שישי</option>
+                  <option value="every">כל שישי</option>
+                  <option value="alternating">לסירוגין</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-[#222120] mb-2">שעות עבודה</label>
+              <input type="text" name="workHours" placeholder="לדוגמה: 08:00-17:00" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm transition focus:outline-none focus:border-[#BDBAB2] focus:ring-2 focus:ring-[#BDBAB2]/15" />
+            </div>
+            <div class="flex flex-wrap gap-6">
+              <label class="flex items-center gap-2"><input type="checkbox" name="providesStudyFund" /> <span class="text-sm">קרן השתלמות</span></label>
+              <label class="flex items-center gap-2"><input type="checkbox" name="weekendVehicleUse" /> <span class="text-sm">מתיר שימוש ברכב בסופ"ש</span></label>
+              <label class="flex items-center gap-2"><input type="checkbox" name="tollRoadsCovered" /> <span class="text-sm">מכסה כבישי אגרה</span></label>
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-[#222120] mb-2">דרישות מיוחדות, הערות ותנאי סף</label>
+              <textarea name="jobFreeText" rows="3" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm transition focus:outline-none focus:border-[#BDBAB2] focus:ring-2 focus:ring-[#BDBAB2]/15"></textarea>
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-[#222120] mb-2">קובץ תיאור משרה (לא חובה)</label>
+              <div class="file-dropzone">
+                <input type="file" name="jobDescriptionFile" accept=".pdf,.docx,application/pdf" />
+                <p class="text-sm font-medium text-text-dark">גרור לכאן קובץ או לחץ להעלאה</p>
+                <p class="text-xs text-gray-500">PDF או Word · נשמר לקריאה, בלי מילוי אוטומטי</p>
+              </div>
+              <FieldHint kind="upload" text="לא חובה. PDF או DOCX." example="למשל: teur-misra.pdf" />
+              <HowToUpload />
+            </div>
+          </div>
+
+          <p id="match-employer-status" role="status" aria-live="polite" class="hidden text-sm font-medium px-4 py-3 rounded-xl"></p>
+
+          <!-- Internal test field: shown only with ?oded (same as the payment box). -->
+          <div id="match-employer-test-box" hidden class="rounded-xl border border-gray-200 bg-gray-50 p-4">
+            <label for="match-employer-test-bypass" class="block text-xs text-gray-500 mb-1">קוד בדיקה למערכת</label>
+            <input
+              id="match-employer-test-bypass"
+              type="password"
+              autocomplete="off"
+              dir="ltr"
+              maxlength="64"
+              class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm transition focus:outline-none focus:border-[#BDBAB2] focus:ring-2 focus:ring-[#BDBAB2]/15"
+            />
+          </div>
+
+          <PrivacyAgree id="match-employer-privacy" />
+          <button id="match-employer-submit" type="submit" class="btn-lift w-full py-4 bg-accent-gold hover:brightness-110 text-primary-dark font-black text-base rounded-2xl shadow-md transition-all disabled:opacity-50">
+            פרסום משרה חינם
+          </button>
+
+          <!-- Trust Micro-Copy -->
+          <div class="mt-2.5 flex items-center justify-center gap-2 text-[11px] font-medium text-slate-500">
+            <span aria-hidden="true">🔒</span>
+            <span>פרסום דיסקרטי לחלוטין · מותאם למשק הישראלי ולמערכי שטח B2B</span>
+          </div>
+        </form>
+        <div id="match-employer-upsell" class="hidden">
+          <ConversionOffers serviceSlug="match-employer" audience="employer" />
+        </div>
+      </div>
+      </CustomerAccountGate>
+
+      <MatchContractUpsell />
+
+      <!-- Sources and live status sit below the form, so on a phone the form comes first. -->
+      <div class="mt-8 space-y-3">
+        <SourcesTelemetryBar
+        service="match"
+        title="מקורות לדף MATCH מעסיקים"
+        connectedText="מנוע MATCH על הפרופילים והמשרות שנקלטו"
+        fallbackText="מנוע MATCH פועל במצב גיבוי מקומי"
+      />
+      </div>
+      <DatabaseUpsell context="employer" class="my-8" />
+      <RelatedArticles labels={["גיוס והשמה", "גיוס סוכני שטח", "השמה של אנשי מכירות שטח"]} />
+    </div>
+  </main>
+</BaseLayout>
+
+<script is:inline>
+  if (new URLSearchParams(location.search).has('oded')) {
+    const testBox = document.getElementById('match-employer-test-box');
+    if (testBox) testBox.hidden = false;
+  }
+  const form = document.getElementById('match-employer-form');
+  const statusEl = document.getElementById('match-employer-status');
+  const submitBtn = document.getElementById('match-employer-submit');
+
+  function showStatus(text, kind) {
+    statusEl.classList.remove('hidden', 'bg-red-50', 'text-red-700', 'bg-green-50', 'text-green-700');
+    statusEl.classList.add(kind === 'error' ? 'bg-red-50' : 'bg-green-50', kind === 'error' ? 'text-red-700' : 'text-green-700');
+    statusEl.textContent = text;
+  }
+
+  if (form) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      const data = new FormData(form);
+      const payload = {
+        companyName: data.get('companyName'),
+        employerRegNumber: data.get('employerRegNumber'),
+        companyConfidential: data.get('companyConfidential') === 'on',
+        hrContactName: data.get('hrContactName'),
+        hrEmail: data.get('hrEmail'),
+        hrPhone: data.get('hrPhone'),
+        roleTitle: data.get('roleTitle'),
+        region: data.get('region'),
+        category: data.get('category'),
+        customerType: data.get('customerType'),
+        requiresLicense: data.get('requiresLicense') === 'on',
+        requiredLanguages: data.getAll('requiredLanguages'),
+        clientSegmentTypes: data.getAll('clientSegmentTypes'),
+        salesStyle: data.get('salesStyle'),
+        employmentClassification: data.get('employmentClassification'),
+        minExpYears: Number(data.get('minExpYears') || 0),
+        salaryOffered: data.get('salaryOffered'),
+        expectedCommissions: data.get('expectedCommissions'),
+        carProvision: data.get('carProvision'),
+        salaryConfidential: data.get('salaryConfidential') === 'on',
+        providesVehicle: data.get('carProvision') === 'company_fuel',
+        providesEshel: data.get('providesEshel') === 'on',
+        eshelAfterMonths: data.get('eshelAfterMonths') ? Number(data.get('eshelAfterMonths')) : null,
+        providesStudyFund: data.get('providesStudyFund') === 'on',
+        vacationDays: data.get('vacationDays') ? Number(data.get('vacationDays')) : null,
+        workDays: data.get('workDays'),
+        fridayPolicy: data.get('fridayPolicy'),
+        workHours: data.get('workHours'),
+        weekendVehicleUse: data.get('weekendVehicleUse') === 'on',
+        tollRoadsCovered: data.get('tollRoadsCovered') === 'on',
+        jobFreeText: data.get('jobFreeText'),
+      };
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'שולח...';
+      try {
+        const res = await fetch('/api/submit-match-employer', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const body = await res.json().catch(() => null);
+        if (res.ok) {
+          const bypassInput = document.getElementById('match-employer-test-bypass');
+          const typed = bypassInput && typeof bypassInput.value === 'string' ? bypassInput.value : '';
+          let bypassNote = '';
+          if (typed && body && body.requestId) {
+            try {
+              const bypassRes = await fetch('/api/payment/test-bypass', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ requestId: body.requestId, code: typed, itemName: 'MATCH מעסיקים' }),
+              });
+              const bypassBody = await bypassRes.json().catch(() => null);
+              bypassNote = bypassBody && bypassBody.verified ? ' סימון תשלום לבדיקה בוצע.' : ' פרסום המשרה הצליח; קוד הבדיקה לא אומת.';
+            } catch (err) {
+              bypassNote = ' פרסום המשרה הצליח; קוד הבדיקה לא אומת.';
+            }
+          }
+          showStatus('המשרה פורסמה במאגר! נעדכן אתכם כשתימצא התאמה. הפרסום חינם בתקופת ההשקה.' + bypassNote, 'success');
+          form.reset();
+          document.getElementById('match-employer-upsell')?.classList.remove('hidden');
+        } else {
+          showStatus((body && body.error) || 'משהו השתבש. אפשר לנסות שוב.', 'error');
+        }
+      } catch (err) {
+        showStatus('משהו השתבש. אפשר לנסות שוב.', 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'פרסום משרה חינם';
+      }
+    });
+  }
+</script>

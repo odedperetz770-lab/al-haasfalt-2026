@@ -1,0 +1,509 @@
+---
+/**
+ * Turns a long form into a visual step-by-step wizard without touching its
+ * logic. Mark the container with data-wizard and each section with
+ * data-wizard-step="<title>" data-step-icon="<emoji>". Adds a progress bar
+ * (done steps turn green), Back/Continue buttons that check the current
+ * step's required fields, and fills any [data-wizard-summary] box on the
+ * last step with an at-a-glance summary of what was entered.
+ * A step with data-wizard-require-file="<message>" needs at least one file
+ * in any of its upload boxes before moving on.
+ */
+---
+
+<style is:global>
+  .fw-bar { display: flex; align-items: flex-start; gap: 0.25rem; margin: 0 0 1.25rem; scroll-margin-top: 150px; }
+  .fw-dot { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; position: relative; text-align: center; }
+  .fw-dot::after { content: ""; position: absolute; top: 1.15rem; right: 50%; width: calc(100% - 2.3rem); height: 3px; margin-right: 1.15rem; background: #E5E4E0; border-radius: 3px; }
+  .fw-dot:last-child::after { display: none; }
+  .fw-dot.done::after { background: #5B6B3A; }
+  .fw-icon { width: 2.3rem; height: 2.3rem; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 1.05rem; background: #F2F1EE; border: 2px solid #E5E4E0; transition: all 0.2s; }
+  .fw-dot.now .fw-icon { background: #F5F4F1; border-color: #1A52A6; box-shadow: 0 0 0 4px rgba(26,82,166, 0.12); }
+  .fw-dot.done .fw-icon { background: #5B6B3A; border-color: #5B6B3A; color: #fff; }
+  .fw-label { font-size: 0.8rem; font-weight: 800; color: #6F6052; }
+  .fw-status { margin: -0.6rem 0 1rem; font-size: 1rem; font-weight: 800; color: #1F5FBF; }
+  .fw-status span { color: #5E5C57; font-weight: 700; }
+  .fw-err { margin: 0.35rem 0 0; font-size: 0.95rem; font-weight: 700; color: #b91c1c; }
+  .fw-err::before { content: "⚠️ "; }
+  .fw-bad { border-color: #dc2626 !important; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15) !important; }
+  /* Phones keep the step names (icons alone did not say what each step is). */
+  @media (max-width: 480px) {
+    .fw-label { font-size: 0.68rem; line-height: 1.25; }
+  }
+  /* The icons are emoji added in the browser: draw them in one brand colour. */
+  .fw-icon { -webkit-text-fill-color: transparent; text-shadow: 0 0 0 #1F5FBF; }
+  .fw-dot.done .fw-icon { text-shadow: 0 0 0 #fff; }
+  .fw-dot.now .fw-label { color: #1F5FBF; }
+  .fw-dot.done .fw-label { color: #4A5730; }
+  .fw-nav { display: flex; gap: 0.5rem; margin-top: 1.25rem; }
+  .fw-btn { flex: 1; min-height: 52px; padding: 0.85rem 1rem; border-radius: 0.8rem; font-weight: 900; font-size: 1.05rem; cursor: pointer; }
+  .fw-next { background: #1F5FBF; color: #fff; }
+  .fw-next:hover { background: #222120; }
+  .fw-back { flex: 0 0 auto; background: #fff; color: #4A4844; border: 1px solid #D3D1CB; }
+  .fw-sum { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.5rem; }
+  .fw-sum-item { display: flex; gap: 0.5rem; align-items: flex-start; padding: 0.6rem 0.7rem; border-radius: 0.8rem; background: #FCFCFA; border: 1px solid #E5E4E0; min-width: 0; }
+  .fw-sum-item b { display: block; font-size: 0.8rem; color: #706E68; font-weight: 700; }
+  .fw-sum-item span { display: block; font-size: 0.95rem; color: #222120; font-weight: 700; overflow-wrap: anywhere; }
+  .fw-sum-icon { font-size: 1.1rem; line-height: 1.2; }
+  .fw-sum-edit { font-size: 0.9rem; font-weight: 700; color: #1A52A6; text-decoration: underline; background: none; border: 0; padding: 0.35rem 0; min-height: 44px; cursor: pointer; }
+  .vc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 0.45rem; }
+  .vc-grid.vc-chips { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); }
+  .vc-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; min-height: 4.6rem; padding: 0.55rem 0.4rem; border-radius: 0.9rem; border: 2px solid #E5E4E0; background: #fff; font-size: 0.75rem; font-weight: 700; color: #33312E; text-align: center; cursor: pointer; line-height: 1.25; transition: border-color 0.15s, background 0.15s; }
+  .vc-chips .vc-card { min-height: 2.6rem; font-size: 0.85rem; }
+  .vc-card .vc-ic { font-size: 1.45rem; line-height: 1; }
+  .vc-card:hover { border-color: #DAD8D2; }
+  .vc-card[aria-checked="true"] { border-color: #1A52A6; background: #F5F4F1; color: #1F5FBF; box-shadow: 0 0 0 3px rgba(26,82,166, 0.12); }
+  .vc-hidden-select { position: absolute !important; width: 1px !important; height: 1px !important; opacity: 0 !important; pointer-events: none !important; }
+</style>
+
+<script>
+  const ICONS: Array<[RegExp, string]> = [
+    [/תאריך|מתי|date/i, "📅"],
+    [/טלפון|נייד|phone/i, "📞"],
+    [/מייל|email/i, "✉️"],
+    [/סכום|₪|amount|מחיר/i, "💰"],
+    [/עיר|שלוח|כתובת|מקום|city/i, "📍"],
+    [/שם|name/i, "👤"],
+    [/רכב|דוח|רישוי/i, "🚗"],
+  ];
+  const iconFor = (label: string, el: Element | null) => {
+    if (el instanceof HTMLTextAreaElement) return "📝";
+    for (const [re, icon] of ICONS) if (re.test(label)) return icon;
+    return "•";
+  };
+
+  /** Plain-Hebrew reason why a field blocks moving on, and what to do. */
+  function errorText(el: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement): string {
+    const v = el.validity;
+    const type = (el as HTMLInputElement).type;
+    if (v.valueMissing) {
+      if (el instanceof HTMLSelectElement || el.classList.contains("vc-hidden-select")) return "בחרו אחת מהאפשרויות כדי להמשיך.";
+      if (type === "checkbox") return "צריך לסמן את התיבה כדי להמשיך.";
+      if (type === "file") return "צריך לצרף את הקובץ הזה כדי להמשיך.";
+      if (type === "radio") return "בחרו אחת מהאפשרויות כדי להמשיך.";
+      return "צריך למלא את השדה הזה כדי להמשיך.";
+    }
+    if (v.typeMismatch && type === "email") return "כתבו כתובת מייל מלאה, למשל name@gmail.com";
+    if (v.typeMismatch && type === "url") return "כתבו קישור מלא, שמתחיל ב-https://";
+    if (v.tooShort) return `כתבו לפחות ${(el as HTMLInputElement).minLength} תווים.`;
+    if (v.rangeUnderflow || v.rangeOverflow) return "המספר מחוץ לטווח. בדקו אותו שוב.";
+    if (v.patternMismatch || v.badInput) return el.title || "הפורמט לא נכון. בדקו את מה שכתבתם.";
+    return el.validationMessage || "בדקו את השדה הזה.";
+  }
+
+  const visible = (el: Element) => (el as HTMLElement).getClientRects().length > 0;
+  const clean = (s: string) => s.replace(/\s+/g, " ").replace(/\*$/, "").trim();
+
+  function getVisibleText(el: Element): string {
+    const clone = el.cloneNode(true) as HTMLElement;
+    clone.querySelectorAll('[hidden], .hidden, [aria-hidden="true"]').forEach((h) => h.remove());
+    return clean(clone.textContent || "");
+  }
+
+  function fieldValue(box: Element): string {
+    const parts: string[] = [];
+    const controls = box.matches("input, select, textarea") ? [box] : Array.from(box.querySelectorAll("input, select, textarea"));
+    controls.forEach((el) => {
+      if (el instanceof HTMLInputElement) {
+        if (["hidden", "checkbox", "radio", "file", "button", "submit"].includes(el.type)) {
+          if ((el.type === "checkbox" || el.type === "radio") && el.checked && el.closest("label")) {
+            parts.push(getVisibleText(el.closest("label")!));
+          }
+          return;
+        }
+        if (el.value.trim()) parts.push(el.value.trim());
+      } else if (el instanceof HTMLSelectElement) {
+        const opt = el.selectedOptions[0];
+        if (opt && el.value) parts.push(clean(opt.textContent || el.value));
+      } else if (el instanceof HTMLTextAreaElement && el.value.trim()) {
+        const v = el.value.trim();
+        parts.push(v.length > 90 ? v.slice(0, 90) + "…" : v);
+      }
+    });
+    return [...new Set(parts)].join(" · ");
+  }
+
+  function summarize(steps: HTMLElement[], upto: number, go: (i: number, scroll?: boolean) => void): HTMLElement[] {
+    const items: HTMLElement[] = [];
+    const add = (icon: string, title: string, value: string, stepIndex: number) => {
+      const item = document.createElement("div");
+      item.className = "fw-sum-item";
+      const ic = document.createElement("div");
+      ic.className = "fw-sum-icon";
+      ic.textContent = icon;
+      const body = document.createElement("div");
+      body.style.minWidth = "0";
+      const b = document.createElement("b");
+      b.textContent = title;
+      const v = document.createElement("span");
+      v.textContent = value;
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "fw-sum-edit";
+      edit.textContent = "עריכה";
+      edit.addEventListener("click", () => go(stepIndex));
+      body.append(b, v, edit);
+      item.append(ic, body);
+      items.push(item);
+    };
+    steps.slice(0, upto).forEach((step, i) => {
+      const used: Element[] = [];
+      step.querySelectorAll("label").forEach((label) => {
+        if (label.closest("[data-wizard-summary-skip]")) return;
+        // A label with for= points at its field; otherwise the field lives in the label's parent.
+        const target = label.htmlFor ? document.getElementById(label.htmlFor) : null;
+        const box = target ?? label.parentElement;
+        // Skip labels that wrap a control (checkboxes, sub-fields) and sub-labels of a field already listed.
+        if (!box || label.querySelector("input, select, textarea")) return;
+        if (!target && used.some((u) => u.contains(box))) return;
+        used.push(box);
+        const title = getVisibleText(label);
+        let value = fieldValue(box);
+        // "Other / free text" choices keep the typed text in a following input: show that instead.
+        if (target instanceof HTMLSelectElement) {
+          let sib = target.nextElementSibling;
+          for (let n = 0; sib && n < 3 && sib.tagName !== "LABEL"; n++, sib = sib.nextElementSibling) {
+            // Earlier steps are hidden, so check the field's own hidden class rather than layout.
+            if (sib instanceof HTMLInputElement && sib.type === "text" && !sib.classList.contains("hidden") && sib.value.trim()) value = sib.value.trim();
+          }
+        }
+        if (title && value) add(iconFor(title, box.matches("input, textarea, select") ? box : box.querySelector("input, textarea, select")), title, value, i);
+      });
+      const files = step.querySelectorAll(".fup-card").length;
+      if (files) add("📎", "קבצים שצורפו", `${files} קבצים`, i);
+    });
+    return items;
+  }
+
+  function setup(root: HTMLElement) {
+    const steps = Array.from(root.querySelectorAll<HTMLElement>(":scope [data-wizard-step]")).filter(
+      (s) => s.closest("[data-wizard]") === root,
+    );
+    if (steps.length < 2) return;
+
+    const bar = document.createElement("div");
+    bar.className = "fw-bar";
+    bar.setAttribute("role", "list");
+    const dots = steps.map((step, i) => {
+      const dot = document.createElement("div");
+      dot.className = "fw-dot";
+      dot.setAttribute("role", "listitem");
+      const icon = document.createElement("div");
+      icon.className = "fw-icon";
+      icon.textContent = step.dataset.stepIcon || String(i + 1);
+      const label = document.createElement("div");
+      label.className = "fw-label";
+      label.textContent = step.dataset.wizardStep || `שלב ${i + 1}`;
+      dot.append(icon, label);
+      bar.appendChild(dot);
+      return dot;
+    });
+    steps[0].insertAdjacentElement("beforebegin", bar);
+    const status = document.createElement("p");
+    status.className = "fw-status";
+    status.setAttribute("aria-live", "polite");
+    bar.insertAdjacentElement("afterend", status);
+
+    let current = 0;
+    let furthest = 0;
+    const formKey = root.id || "wizard";
+    const go = (i: number, scroll = true, skipPush = false) => {
+      const prev = current;
+      current = Math.max(0, Math.min(steps.length - 1, i));
+      if (current > furthest) {
+        furthest = current;
+        document.dispatchEvent(new CustomEvent("ah:flow", { detail: { type: "FORM_STEP", step: current + 1 } }));
+      }
+      steps.forEach((s, j) => (s.hidden = j !== current));
+      status.textContent = `שלב ${current + 1} מתוך ${steps.length}: `;
+      const name = document.createElement("span");
+      name.textContent = steps[current].dataset.wizardStep || "";
+      status.appendChild(name);
+      dots.forEach((d, j) => {
+        d.classList.toggle("done", j < current);
+        d.classList.toggle("now", j === current);
+        const icon = d.querySelector(".fw-icon")!;
+        icon.textContent = j < current ? "✓" : steps[j].dataset.stepIcon || String(j + 1);
+      });
+      const summary = steps[current].querySelector<HTMLElement>("[data-wizard-summary]");
+      if (summary) {
+        const grid = document.createElement("div");
+        grid.className = "fw-sum";
+        grid.append(...summarize(steps, current, go));
+        summary.replaceChildren(grid);
+      }
+      if (scroll) bar.scrollIntoView({ behavior: "smooth", block: "start" });
+
+      if (!skipPush && (current !== prev || window.location.hash !== `#step-${current + 1}`)) {
+        try {
+          const newHash = `#step-${current + 1}`;
+          history.pushState({ fwStep: current, formId: formKey }, "", window.location.pathname + window.location.search + newHash);
+        } catch (_) {}
+      }
+    };
+
+    const stepValid = (step: HTMLElement) => {
+      step.querySelectorAll(".fw-err").forEach((e) => e.remove());
+      step.querySelectorAll(".fw-bad").forEach((e) => e.classList.remove("fw-bad"));
+
+      // Proactively sync all Hebrew date pickers in this step
+      step.querySelectorAll<HTMLElement>("[data-hebrew-date]").forEach((root) => {
+        if (typeof (window as any).__syncHebrewDate === "function") {
+          (window as any).__syncHebrewDate(root);
+        } else {
+          const day = root.querySelector<HTMLSelectElement>("[data-day]");
+          const month = root.querySelector<HTMLSelectElement>("[data-month]");
+          const year = root.querySelector<HTMLSelectElement>("[data-year]");
+          const iso = root.querySelector<HTMLInputElement>("[data-iso]");
+          if (day && month && year && iso) {
+            if (year.value && month.value && day.value) {
+              const pad = (n: string) => n.padStart(2, "0");
+              iso.value = `${year.value}-${pad(month.value)}-${pad(day.value)}`;
+            } else {
+              iso.value = "";
+            }
+          }
+        }
+      });
+
+      // Proactively sync all SearchableChoice pickers in this step
+      step.querySelectorAll<HTMLElement>("[data-searchable-choice]").forEach((root) => {
+        if (typeof (window as any).__syncSearchableChoice === "function") {
+          (window as any).__syncSearchableChoice(root);
+        } else {
+          const query = root.querySelector<HTMLInputElement>("input[type='search']");
+          const hidden = root.querySelector<HTMLInputElement>("input[type='hidden']");
+          const list = root.querySelector("ul");
+          if (query && hidden && list && !hidden.value.trim() && query.value.trim()) {
+            const q = query.value.trim().toLowerCase();
+            const rows = Array.from(list.querySelectorAll<HTMLButtonElement>("button[data-value]"));
+            const exact = rows.find((b) => (b.dataset.label || "").toLowerCase() === q || (b.dataset.value || "").toLowerCase() === q);
+            if (exact) {
+              hidden.value = exact.dataset.value || "";
+            } else {
+              const close = rows.find((b) => (b.dataset.label || "").toLowerCase().startsWith(q)) ||
+                            rows.find((b) => (b.dataset.label || "").toLowerCase().includes(q));
+              if (close && root.dataset.allowCustom !== "1") {
+                hidden.value = close.dataset.value || "";
+              } else if (root.dataset.allowCustom === "1") {
+                hidden.value = query.value.trim();
+              }
+            }
+          }
+        }
+      });
+
+      // Visual-choice selects are visually hidden but still count.
+      const fields = Array.from(step.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input, select, textarea"))
+        .filter((el) => (visible(el) || el.classList.contains("vc-hidden-select")) && !el.disabled);
+      const bad = fields.filter((el) => !el.checkValidity());
+      // Remove any existing error messages in this step before validating
+      step.querySelectorAll(".fw-err").forEach((el) => el.remove());
+      step.querySelectorAll(".fw-bad").forEach((el) => el.classList.remove("fw-bad"));
+
+      // Custom pickers (date, searchable city) keep the value in a required hidden input, which the browser never checks.
+      const missingHidden = Array.from(step.querySelectorAll<HTMLInputElement>("input[type=hidden][required]")).filter(
+        (el) => !el.value.trim() && el.parentElement && visible(el.parentElement),
+      );
+      missingHidden.forEach((el) => {
+        const box = el.parentElement!;
+        const prevLabel = box.closest("div")?.querySelector("label")?.textContent?.replace(/[*:]/g, "").trim() ||
+                          box.getAttribute("aria-label") || "";
+        const msg = document.createElement("p");
+        msg.className = "fw-err";
+        msg.setAttribute("role", "alert");
+        msg.textContent = prevLabel ? ("נא לבחור " + prevLabel + " כדי להמשיך.") : "צריך לבחור כאן כדי להמשיך.";
+        box.insertAdjacentElement("beforeend", msg);
+        // Highlight child interactive inputs
+        const interactives = box.querySelectorAll<HTMLElement>("input, select");
+        interactives.forEach((it) => it.classList.add("fw-bad"));
+        const clear = () => {
+          msg.remove();
+          interactives.forEach((it) => it.classList.remove("fw-bad"));
+        };
+        box.addEventListener("change", clear, { once: true });
+        box.addEventListener("input", clear, { once: true });
+      });
+      // data-wizard-require-file="<message>": at least one file anywhere in this step.
+      const needFile = step.dataset.wizardRequireFile;
+      if (needFile !== undefined && !Array.from(step.querySelectorAll<HTMLInputElement>("input[type=file]")).some((f) => f.files?.length)) {
+        const msg = document.createElement("p");
+        msg.className = "fw-err";
+        msg.setAttribute("role", "alert");
+        msg.textContent = needFile || "צריך לצרף לפחות קובץ אחד כדי להמשיך.";
+        const nav = step.querySelector(":scope > .fw-nav");
+        if (nav) nav.insertAdjacentElement("beforebegin", msg);
+        else step.appendChild(msg);
+        step.addEventListener("change", () => msg.remove(), { once: true });
+        if (!bad.length && !missingHidden.length) {
+          msg.scrollIntoView({ behavior: "smooth", block: "center" });
+          return false;
+        }
+      }
+      if (!bad.length && missingHidden.length) {
+        const targetBox = missingHidden[0].parentElement!;
+        targetBox.scrollIntoView({ behavior: "smooth", block: "center" });
+        const firstInput = targetBox.querySelector<HTMLElement>("input:not([type=hidden]), select");
+        if (firstInput) try { firstInput.focus(); } catch (_) {}
+        return false;
+      }
+      if (!bad.length) return true;
+      const seenGroups = new Set<string>();
+      bad.forEach((el) => {
+        const isChoice = el instanceof HTMLInputElement && (el.type === "radio" || el.type === "checkbox");
+        if (isChoice && el.name) {
+          if (seenGroups.has(el.name)) return;
+          seenGroups.add(el.name);
+        }
+        const anchor: Element = el.classList.contains("vc-hidden-select")
+          ? (el.nextElementSibling ?? el)
+          : isChoice
+            ? (el.closest("fieldset") ?? el.closest("label") ?? el)
+            : (el as HTMLInputElement).type === "file"
+              ? (el.closest(".file-dropzone, .fup-wrap") ?? el)
+              : el;
+        if (!isChoice) (el.classList.contains("vc-hidden-select") ? anchor : el).classList.add("fw-bad");
+        // checkValidity() above already let FormExperience write its own message under this field
+        // ("חסר: …"); a second one from the wizard read as two errors for one field.
+        const fxHost = el.closest("[data-fx-field]") ?? el.parentElement;
+        if (!isChoice && fxHost?.querySelector(":scope > .fx-err")?.textContent?.trim()) return;
+        const msg = document.createElement("p");
+        msg.className = "fw-err";
+        msg.setAttribute("role", "alert");
+        msg.textContent = errorText(el);
+        anchor.insertAdjacentElement("afterend", msg);
+        const clear = () => {
+          msg.remove();
+          el.classList.remove("fw-bad");
+          anchor.classList.remove("fw-bad");
+        };
+        el.addEventListener("input", clear, { once: true });
+        el.addEventListener("change", clear, { once: true });
+      });
+      const first = bad[0];
+      (first.classList.contains("vc-hidden-select") ? (first.nextElementSibling as HTMLElement | null) : first)?.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (!first.classList.contains("vc-hidden-select")) first.focus({ preventScroll: true });
+      return false;
+    };
+
+    steps.forEach((step, i) => {
+      const nav = document.createElement("div");
+      nav.className = "fw-nav";
+      if (i > 0) {
+        const back = document.createElement("button");
+        back.type = "button";
+        back.className = "fw-btn fw-back";
+        back.textContent = "→ חזרה";
+        back.addEventListener("click", () => go(i - 1));
+        nav.appendChild(back);
+      }
+      if (i < steps.length - 1) {
+        const next = document.createElement("button");
+        next.type = "button";
+        next.className = "fw-btn fw-next";
+        next.textContent = i === steps.length - 2 ? "לסיכום ←" : "המשך ←";
+        next.addEventListener("click", () => {
+          if (stepValid(step)) go(i + 1);
+        });
+        nav.appendChild(next);
+        step.appendChild(nav);
+      } else if (nav.childElementCount) {
+        step.insertAdjacentElement("afterbegin", nav);
+        nav.style.marginTop = "0";
+        nav.style.marginBottom = "1rem";
+      }
+    });
+
+    // The form's own error handling may point at a field in an earlier step.
+    root.addEventListener("invalid", (e) => {
+      const idx = steps.findIndex((s) => s.contains(e.target as Node));
+      if (idx >= 0 && idx !== current) go(idx);
+    }, true);
+
+    // Forms with their own error messages ([data-error-field]) may show one in another step: open that step.
+    new MutationObserver((muts) => {
+      for (const m of muts) {
+        const el = (m.target instanceof Element ? m.target : m.target.parentElement)?.closest("[data-error-field]");
+        if (!el || el.classList.contains("hidden") || (el as HTMLElement).hidden || !el.textContent?.trim()) continue;
+        const idx = steps.findIndex((st) => st.contains(el));
+        if (idx >= 0 && idx !== current) {
+          go(idx);
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+      }
+    }).observe(root, { subtree: true, attributes: true, attributeFilter: ["class", "hidden"], childList: true, characterData: true });
+
+    // Restore initial step from URL hash if present
+    let initialStep = 0;
+    const hashMatch = window.location.hash.match(/^#step-(\d+)$/i);
+    if (hashMatch) {
+      const parsed = parseInt(hashMatch[1], 10) - 1;
+      if (parsed >= 0 && parsed < steps.length) initialStep = parsed;
+    }
+    try {
+      if (!history.state || history.state.fwStep === undefined) {
+        history.replaceState({ fwStep: initialStep, formId: formKey }, "", window.location.href);
+      }
+    } catch (_) {}
+    go(initialStep, false, true);
+
+    window.addEventListener("popstate", (e) => {
+      let targetStep = -1;
+      if (e.state && typeof e.state.fwStep === "number") {
+        targetStep = e.state.fwStep;
+      } else {
+        const m = window.location.hash.match(/^#step-(\d+)$/i);
+        if (m) {
+          targetStep = parseInt(m[1], 10) - 1;
+        } else if (!window.location.hash || window.location.hash === "#" || window.location.hash === "") {
+          targetStep = 0;
+        }
+      }
+      if (targetStep >= 0 && targetStep < steps.length && targetStep !== current) {
+        go(targetStep, true, true);
+      }
+    });
+  }
+
+  // <select data-visual-choice> -> tappable cards (option data-icon="…"); the select stays the source of truth.
+  document.querySelectorAll<HTMLSelectElement>("select[data-visual-choice]").forEach((select) => {
+    const grid = document.createElement("div");
+    grid.className = "vc-grid" + (select.dataset.visualChoice === "chips" ? " vc-chips" : "");
+    grid.setAttribute("role", "radiogroup");
+    const cards = Array.from(select.options).map((opt) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "vc-card";
+      card.setAttribute("role", "radio");
+      card.dataset.value = opt.value;
+      if (opt.dataset.icon) {
+        const ic = document.createElement("span");
+        ic.className = "vc-ic";
+        ic.textContent = opt.dataset.icon;
+        card.appendChild(ic);
+      }
+      const text = document.createElement("span");
+      text.textContent = opt.dataset.cardLabel || opt.textContent || "";
+      card.appendChild(text);
+      card.addEventListener("click", () => {
+        select.value = opt.value;
+        select.dispatchEvent(new Event("input", { bubbles: true }));
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      grid.appendChild(card);
+      return card;
+    });
+    const sync = () => cards.forEach((c) => c.setAttribute("aria-checked", String(c.dataset.value === select.value && select.value !== "" || (select.value === "" && c.dataset.value === "" && select.dataset.touched === "1"))));
+    select.addEventListener("change", () => {
+      select.dataset.touched = "1";
+      sync();
+    });
+    select.classList.add("vc-hidden-select");
+    select.tabIndex = -1;
+    select.insertAdjacentElement("afterend", grid);
+    sync();
+  });
+
+  document.querySelectorAll<HTMLElement>("[data-wizard]").forEach(setup);
+</script>

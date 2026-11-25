@@ -1,0 +1,54 @@
+---
+// Small, deliberately narrow primitive - label + a single input/textarea,
+// using the exact border/focus-ring classes every form in the site already
+// shared. Only covers the plain case (no hint paragraph, no select, no
+// dropzone) - those stay hand-written per the Design System audit ("do not
+// force every field into the abstraction").
+interface Props {
+  id: string;
+  name: string;
+  label: string;
+  type?: "text" | "email" | "tel" | "number";
+  as?: "input" | "textarea";
+  required?: boolean;
+  autocomplete?: string;
+  placeholder?: string;
+  rows?: number;
+  minlength?: number;
+  maxlength?: number;
+  pattern?: string;
+  title?: string;
+  class?: string;
+}
+
+const {
+  id,
+  name,
+  label,
+  type = "text",
+  as = "input",
+  required = false,
+  autocomplete,
+  placeholder,
+  rows,
+  minlength,
+  maxlength,
+  pattern,
+  title,
+  class: extraClass = "",
+} = Astro.props;
+
+const fieldClass =
+  "w-full rounded-lg border border-primary-dark/20 px-4 py-2.5 focus:border-secondary-blue focus:ring-2 focus:ring-secondary-blue/30 outline-none transition";
+---
+
+<div>
+  <label for={id} class="block font-semibold text-text-dark mb-1.5">{label}{required ? " *" : ""}</label>
+  {
+    as === "textarea" ? (
+      <textarea id={id} name={name} required={required} placeholder={placeholder} rows={rows ?? 3} minlength={minlength} maxlength={maxlength} class={`${fieldClass} resize-y ${extraClass}`} />
+    ) : (
+      <input type={type} id={id} name={name} required={required} autocomplete={autocomplete} placeholder={placeholder} minlength={minlength} maxlength={maxlength} pattern={pattern} title={title} class={`${fieldClass} ${extraClass}`} />
+    )
+  }
+</div>

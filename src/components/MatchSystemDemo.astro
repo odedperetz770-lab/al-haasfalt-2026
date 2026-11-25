@@ -1,0 +1,163 @@
+---
+import { MATCH_ENABLED } from "../lib/match-visibility";
+// נתוני דמו מתואמים (זוגות התאמה מדויקים)
+// Illustrative B2B field-sales pairs (not real people): territory, sector,
+// customer type and pay model are exactly what MATCH scores on.
+const matchPairs = [
+  {
+    id: 1,
+    employee: { name: 'י*** ל***', role: 'סוכן שטח בכיר — חומרי בניין, 12 שנות ותק מול טמבוריות וקבלנים', expected: '14,000 ₪ + עמלות', location: 'צפון והעמקים' },
+    employer: { company: 'יבואן כלי עבודה וחומרי בניין', role: 'דרוש: סוכן שטח לפתיחת טמבוריות ומחסני בנייה', budget: '12,000–15,000 ₪ + עמלות + רכב', location: 'חיפה, קריות ועמק יזרעאל' },
+    match: 94
+  },
+  {
+    id: 2,
+    employee: { name: 'ד*** א***', role: 'מנהל תיקי לקוחות — חלקי חילוף לרכב, מוסכים ומרכזי שירות', expected: '12,500 ₪ + בונוס יעדים', location: 'מרכז והשרון' },
+    employer: { company: 'מפיץ חלקי חילוף ושמנים', role: 'דרוש: סוכן שטח מול מוסכים ורשתות', budget: '11,000–13,000 ₪ + עמלות + רכב', location: 'השרון ופתח תקווה' },
+    match: 92
+  },
+  {
+    id: 3,
+    employee: { name: 'מ*** כ***', role: 'סוכן שטח — קרמיקה וכלים סניטריים, מול חנויות ואדריכלים', expected: '13,000 ₪ + עמלות', location: 'ירושלים והשפלה' },
+    employer: { company: 'יבואן קרמיקה וריצוף', role: 'דרוש: סוכן שטח לנקודות מכירה וקבלני גמר', budget: '12,000–14,000 ₪ + עמלות מדורגות', location: 'ירושלים ובית שמש' },
+    match: 90
+  },
+  {
+    id: 4,
+    employee: { name: 'ס*** פ***', role: 'סוכן תעשייה — ציוד וחומרי ניקוי למפעלים ומוסדות', expected: '12,000 ₪ + עמלות', location: 'דרום' },
+    employer: { company: 'ספק ציוד ניקוי תעשייתי', role: 'דרוש: סוכן שטח מול מפעלים ואזורי תעשייה', budget: '11,000–13,000 ₪ + עמלות + רכב', location: 'באר שבע, אשדוד ואשקלון' },
+    match: 88
+  },
+  {
+    id: 5,
+    employee: { name: 'א*** ח***', role: 'סוכן שטח — ציוד רפואי ודנטלי, מרפאות ומכונים', expected: '15,000 ₪ + עמלות', location: 'גוש דן' },
+    employer: { company: 'יבואן ציוד דנטלי', role: 'דרוש: סוכן שטח למרפאות שיניים ומעבדות', budget: '14,000–16,000 ₪ + עמלות', location: 'תל אביב ורמת גן' },
+    match: 91
+  }
+];
+---
+
+<section class="py-12 bg-slate-50 text-right" dir="rtl">
+  <div class="container mx-auto px-4 max-w-5xl">
+    
+    <!-- כותרת הרכיב -->
+    <div class="text-center mb-8">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-amber-100 text-amber-900 text-xs md:text-sm font-bold rounded-full mb-3 border border-amber-200 shadow-2xs">
+        <span class="relative flex h-2.5 w-2.5">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>
+        </span>
+        מערכת MATCH בפעולה — דוגמאות להמחשה
+      </div>
+      <h2 class="text-2xl md:text-4xl font-bold text-slate-900 mb-2">
+        התאמה חכמה בזמן אמת בין עובדים למעסיקים
+      </h2>
+      <p class="text-slate-600 text-sm md:text-base max-w-2xl mx-auto">
+        המערכת מצליבה טריטוריה, ענף B2B, סוג לקוחות, ותק ומודל תגמול.
+        <span class="text-slate-500 block text-xs mt-1">הזוגות להלן הם דוגמאות להמחשה, לא פרופילים אמיתיים. זהויות אמיתיות נחשפות רק באישור הדדי.</span>
+      </p>
+    </div>
+
+    <!-- כרטיס הדמו המרכזי -->
+    <div class="relative bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
+      
+      <!-- סרגל עליון עם בארז' שקיפות -->
+      <div class="bg-slate-900 text-white px-6 py-3 flex items-center justify-between text-xs">
+        <div class="flex items-center gap-2 text-amber-400 font-bold">
+          <span>⚡ אלגוריתם MATCH 2.0</span>
+          <span class="text-slate-400">|</span>
+          <span class="text-slate-300 font-normal">הצלבת דרישות פעילה</span>
+        </div>
+        <span class="bg-slate-800 text-slate-300 px-2.5 py-1 rounded-full border border-slate-700">
+          🔒 נתוני אמת מוגנים
+        </span>
+      </div>
+
+      <!-- כותרות עמודות (Desktop) -->
+      <div class="hidden md:grid grid-cols-[1fr_100px_1fr] border-b border-slate-200 bg-slate-50/80 text-xs font-bold text-slate-700 p-3 text-center">
+        <div>🎯 סוכני שטח B2B זמינים</div>
+        <div>אחוז התאמה</div>
+        <div>🏢 מעסיקים וחברות מגייסות</div>
+      </div>
+
+      <!-- אזור הגלילה המתואמת (Infinite Loop) -->
+      <div class="relative h-[440px] overflow-hidden">
+        <div class="animate-match-scroll space-y-3 p-4">
+          <!-- הכפלת הרשימה לגלילה מעגלית חלקה -->
+          {[...matchPairs, ...matchPairs].map((pair) => (
+            <div class="grid grid-cols-1 md:grid-cols-[1fr_100px_1fr] items-center gap-3 p-4 rounded-2xl border border-slate-200 bg-slate-50/40 hover:bg-amber-50/30 hover:border-amber-300 transition-all">
+              
+              <!-- כרטיס עובד -->
+              <div class="flex items-center gap-3 text-right">
+                <div class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center text-blue-700 font-bold text-sm shrink-0">
+                  🎯
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-slate-900 text-sm blur-[4px] select-none">{pair.employee.name}</span>
+                    <span class="text-[10px] text-slate-400 bg-white px-1.5 py-0.5 rounded border border-slate-200">מוגן</span>
+                  </div>
+                  <p class="text-xs font-bold text-amber-700 truncate">{pair.employee.role}</p>
+                  <p class="text-[11px] text-slate-500 mt-0.5">{pair.employee.location} · {pair.employee.expected}</p>
+                </div>
+              </div>
+
+              <!-- אחוז התאמה באמצע -->
+              <div class="flex md:flex-col items-center justify-center gap-1 my-1 md:my-0">
+                <div class={`w-12 h-12 rounded-full flex items-center justify-center font-black text-sm shadow-xs border-2 ${
+                  pair.match >= 95 ? 'bg-emerald-50 text-emerald-700 border-emerald-300' :
+                  pair.match >= 90 ? 'bg-amber-50 text-amber-700 border-amber-300' :
+                  'bg-blue-50 text-blue-700 border-blue-300'
+                }`}>
+                  {pair.match}%
+                </div>
+                <span class="text-[10px] text-slate-500 font-semibold hidden md:inline">התאמה</span>
+              </div>
+
+              <!-- כרטיס מעסיק -->
+              <div class="flex items-center gap-3 text-right">
+                <div class="w-10 h-10 rounded-xl bg-sky-100 flex items-center justify-center text-sky-700 font-bold text-sm shrink-0">
+                  🏢
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-slate-900 text-sm blur-[3px] select-none">{pair.employer.company}</span>
+                    <span class="text-[10px] text-slate-400 bg-white px-1.5 py-0.5 rounded border border-slate-200">מאומת</span>
+                  </div>
+                  <p class="text-xs font-bold text-sky-700 truncate">{pair.employer.role}</p>
+                  <p class="text-[11px] text-slate-500 mt-0.5">{pair.employer.location} · תקציב: {pair.employer.budget}</p>
+                </div>
+              </div>
+
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- סרגל תחתון להנעה לפעולה -->
+      <div class="bg-slate-50 border-t border-slate-200 p-4 text-center">
+        <p class="text-xs md:text-sm text-slate-600">
+          רוצה להתחבר למאגר העובדים והמעסיקים המלא? 
+          {MATCH_ENABLED && (<a href="/services/match/" class="text-amber-600 hover:text-amber-700 font-bold underline mr-1">
+            היכנס עכשיו לשירות MATCH ←
+          </a>)}
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<style>
+  /* אנימציית גלילה מתואמת אינסופית */
+  @keyframes matchScroll {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-50%); }
+  }
+  .animate-match-scroll {
+    animation: matchScroll 24s linear infinite;
+  }
+  .animate-match-scroll:hover {
+    animation-play-state: paused; /* עצירה בריחוף לקריאה נוחה */
+  }
+</style>

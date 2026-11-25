@@ -1,0 +1,38 @@
+---
+import { priceLabel } from "../config/prices";
+/**
+ * Upsell for the B2B database wherever someone starts something new in the field:
+ * a new territory, a new agent, a new job, a new line of business.
+ */
+interface Props {
+  /** Who is reading: changes the opening line only. */
+  context?: "employer" | "agent" | "onboarding";
+  class?: string;
+}
+const { context = "employer", class: className = "" } = Astro.props;
+const lead = {
+  employer: "פותחים טריטוריה? מגייסים סוכן? נכנסים לענף חדש?",
+  agent: "מתחילים בעבודה חדשה או בטריטוריה חדשה?",
+  onboarding: "הסוכן החדש מגיע ביום ראשון. הלקוחות שלו כבר מחכים?",
+}[context];
+---
+
+<aside class:list={["db-upsell hidden", className]} data-price-context="other" dir="rtl" aria-label="מאגר לקוחות לטריטוריה" style="display: none !important;">
+  <div class="db-upsell-text">
+    <p class="db-upsell-lead">{lead}</p>
+    <p class="db-upsell-title">רשימת הלקוחות כבר מוכנה — מהיום הראשון.</p>
+    <p class="db-upsell-sub">מאגר אסטרטגי לפי ענף וטריטוריה: שם, טלפון, כתובת וניווט Waze. מתכננים את סבב השטח בלי שבועות של חיפושים בגוגל.</p>
+  </div>
+  <a href="/database/" class="db-upsell-cta">לבחירת אזור וענף · <span data-live-price="database_access">{priceLabel("database_access")}</span> לקטגוריה ←</a>
+</aside>
+
+<style>
+  .db-upsell { display: none !important; }
+  .db-upsell-text { flex: 1 1 22rem; }
+  .db-upsell-lead { margin: 0; font-weight: 800; color: #4A2119; font-size: 0.95rem; }
+  .db-upsell-title { margin: 0.2rem 0 0; font-weight: 900; color: #222120; font-size: 1.35rem; line-height: 1.3; }
+  .db-upsell-sub { margin: 0.35rem 0 0; color: #4A4844; font-size: 0.95rem; line-height: 1.55; }
+  .db-upsell-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 1.3rem; border-radius: 0.9rem; background: #222120; color: #fff !important; font-weight: 900; text-decoration: none; white-space: nowrap; }
+  .db-upsell-cta:hover { background: #33312E; }
+  @media (max-width: 639px) { .db-upsell { padding: 1rem; } .db-upsell-title { font-size: 1.15rem; } .db-upsell-cta { width: 100%; } }
+</style>

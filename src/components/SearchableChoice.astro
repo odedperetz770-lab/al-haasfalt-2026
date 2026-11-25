@@ -1,0 +1,174 @@
+---
+export interface SearchableItem {
+  value: string;
+  label: string;
+}
+
+interface Props {
+  name: string;
+  id?: string;
+  required?: boolean;
+  placeholder?: string;
+  items: SearchableItem[];
+  allowCustom?: boolean;
+}
+
+const {
+  name,
+  id = name,
+  required = false,
+  placeholder = "הקלידו שם לחיפוש…",
+  items,
+  allowCustom = false,
+} = Astro.props;
+---
+
+<div class="searchable-choice relative" data-searchable-choice data-allow-custom={allowCustom ? "1" : "0"}>
+  <input
+    type="search"
+    id={`${id}-q`}
+    autocomplete="off"
+    inputmode="search"
+    placeholder={placeholder}
+    class="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm bg-white focus:outline-none focus:border-[#BDBAB2]"
+  />
+  <input type="hidden" name={name} id={id} required={required} />
+  <p data-chosen class="mt-1 text-[11px] text-gray-500">מתחילים להקליד — הרשימה מצטמצמת.</p>
+  <ul
+    class="hidden relative z-30 mt-1 max-h-48 w-full overflow-auto rounded-xl border border-gray-200 bg-white text-sm shadow-md"
+    role="listbox"
+  >
+    {
+      items.map((item) => (
+        <li>
+          <button
+            type="button"
+            class="block w-full px-3 py-2 text-right hover:bg-[#BDBAB2]/15"
+            data-value={item.value}
+            data-label={item.label}
+          >
+            {item.label}
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<script is:inline>
+  (function() {
+    window.__syncSearchableChoice = function(root) {
+      if (!root) return;
+      var query = root.querySelector("input[type='search']");
+      var hidden = root.querySelector("input[type='hidden']");
+      var list = root.querySelector("ul");
+      var chosen = root.querySelector("[data-chosen]");
+      var allowCustom = root.dataset.allowCustom === "1";
+      if (!query || !hidden || !list) return;
+
+      var rows = Array.from(list.querySelectorAll("button[data-value]"));
+      var q = query.value.trim();
+      var needle = q.toLowerCase();
+      if (!needle) {
+        hidden.value = "";
+        if (chosen) chosen.textContent = "מתחילים להקליד — הרשימה מצטמצמת.";
+        hidden.dispatchEvent(new Event("change", { bubbles: true }));
+        hidden.dispatchEvent(new Event("input", { bubbles: true }));
+        return;
+      }
+
+      var exact = rows.find(function(b) {
+        return (b.dataset.label || "").toLowerCase() === needle || (b.dataset.value || "").toLowerCase() === needle;
+      });
+      if (exact) {
+        hidden.value = exact.dataset.value || "";
+        if (chosen) chosen.textContent = "נבחר: " + exact.dataset.label;
+        hidden.dispatchEvent(new Event("change", { bubbles: true }));
+        hidden.dispatchEvent(new Event("input", { bubbles: true }));
+        return;
+      }
+
+      var close = rows.find(function(b) { return (b.dataset.label || "").toLowerCase().indexOf(needle) === 0; }) ||
+                  rows.find(function(b) { return (b.dataset.label || "").toLowerCase().indexOf(needle) !== -1; });
+      if (close && !allowCustom) {
+        hidden.value = close.dataset.value || "";
+      } else if (allowCustom) {
+        hidden.value = q;
+        if (chosen) chosen.textContent = "נשמר מה שהקלדתם, גם אם אין ברשימה.";
+      }
+      hidden.dispatchEvent(new Event("change", { bubbles: true }));
+      hidden.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+
+    function bindSearchable(root) {
+      if (!root || root.dataset.bound === "1") return;
+      root.dataset.bound = "1";
+      var query = root.querySelector("input[type='search']");
+      var hidden = root.querySelector("input[type='hidden']");
+      var list = root.querySelector("ul");
+      var chosen = root.querySelector("[data-chosen]");
+      if (!query || !hidden || !list) return;
+
+      var rows = Array.from(list.querySelectorAll("button[data-value]"));
+
+      var syncMatch = function() {
+        window.__syncSearchableChoice(root);
+      };
+
+      var filter = function() {
+        var q = query.value.trim();
+        var needle = q.toLowerCase();
+        var shown = 0;
+        for (var i = 0; i < rows.length; i++) {
+          var btn = rows[i];
+          var label = (btn.dataset.label || "").toLowerCase();
+          var hit = !needle || label.indexOf(needle) !== -1;
+          if (btn.parentElement) btn.parentElement.classList.toggle("hidden", !hit);
+          if (hit) shown += 1;
+        }
+        list.classList.toggle("hidden", shown === 0);
+        syncMatch();
+      };
+
+      query.addEventListener("focus", filter);
+      query.addEventListener("input", filter);
+      query.addEventListener("blur", function() {
+        syncMatch();
+        setTimeout(function() {
+          list.classList.add("hidden");
+        }, 200);
+      });
+
+      list.addEventListener("click", function(event) {
+        var btn = event.target.closest("button[data-value]");
+        if (!btn) return;
+        hidden.value = btn.dataset.value || "";
+        query.value = btn.dataset.label || "";
+        list.classList.add("hidden");
+        if (chosen) chosen.textContent = "נבחר: " + btn.dataset.label;
+        hidden.dispatchEvent(new Event("change", { bubbles: true }));
+        hidden.dispatchEvent(new Event("input", { bubbles: true }));
+        query.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+
+      document.addEventListener("click", function(event) {
+        if (!root.contains(event.target)) list.classList.add("hidden");
+      });
+
+      if (query.value.trim() && !hidden.value.trim()) {
+        syncMatch();
+      }
+    }
+
+    function initAll() {
+      document.querySelectorAll("[data-searchable-choice]").forEach(bindSearchable);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initAll);
+    } else {
+      initAll();
+    }
+    document.addEventListener("astro:page-load", initAll);
+  })();
+</script>

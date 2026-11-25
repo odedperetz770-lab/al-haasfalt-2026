@@ -1,0 +1,227 @@
+---
+// רכיב מעקב אישי אחר פניות וערעורים עירוניים
+interface Props {
+  class?: string;
+}
+
+const { class: className = '' } = Astro.props;
+---
+
+<div class:list={["appeal-tracker-root bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm", className]} dir="rtl">
+  <div class="flex items-center justify-between border-b border-slate-100 pb-5 mb-6 flex-wrap gap-3">
+    <div>
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-800 border border-slate-200 mb-1.5">
+        <span>📋</span>
+        <span>מעקב פניות אישי</span>
+      </span>
+      <h3 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+        הפניות והערעורים שלי
+      </h3>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button id="refreshTrackerBtn" class="text-xs font-bold px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+        🔄 רענן
+      </button>
+      <button id="clearTrackerBtn" class="text-xs font-bold px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 transition cursor-pointer">
+        🗑️ נקה היסטוריה
+      </button>
+    </div>
+  </div>
+
+  <!-- Search by ID directly -->
+  <div class="mb-6 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+    <form id="directLookupForm" class="flex flex-col sm:flex-row gap-3">
+      <input 
+        type="text" 
+        id="lookupInput" 
+        placeholder="הזן מספר סימוכין (APP-...) או מספר דוח" 
+        class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600 bg-white" 
+        required 
+      />
+      <button 
+        type="submit" 
+        class="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-blue-800 text-white text-xs font-bold transition cursor-pointer"
+      >
+        איתור פנייה
+      </button>
+    </form>
+    <div id="directLookupResult" class="mt-3 hidden"></div>
+  </div>
+
+  <!-- List container -->
+  <div id="savedAppealsList" class="space-y-4">
+    <div class="text-center py-10 text-slate-400 text-sm">
+      <span>טוען פניות שמורות...</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'magen_nahag_appeals';
+
+  function getStoredAppeals() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    } catch {
+      return [];
+    }
+  }
+
+  function saveStoredAppeals(appeals) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appeals));
+  }
+
+  function renderList() {
+    const container = document.getElementById('savedAppealsList');
+    if (!container) return;
+
+    const appeals = getStoredAppeals();
+
+    if (!appeals || appeals.length === 0) {
+      container.innerHTML = `
+        <div class="text-center py-12 px-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200">
+          <span class="text-3xl block mb-2">📂</span>
+          <p class="font-bold text-slate-700 text-sm mb-1">לא נמצאו פניות שמורות בדפדפן זה</p>
+          <p class="text-xs text-slate-500 mb-4">כאשר תפיקו ערעור חדש, הוא יישמר כאן אוטומטית למעקב עתידי.</p>
+          <a href="/appeal/" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-blue-800 text-white text-xs font-bold transition">
+            <span>הגשת ערעור חדש</span>
+            <span>←</span>
+          </a>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = appeals.map((item, idx) => {
+      const statusBadge = item.status === 'sent' 
+        ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-800 border border-blue-200">נשלח לעירייה</span>'
+        : item.status === 'answered'
+        ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">התקבלה תשובה</span>'
+        : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">טיוטה / הופק מכתב</span>';
+
+      return `
+        <div class="p-5 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 transition shadow-2xs">
+          <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
+                ${item.sessionId || item.appealId || 'APP-N/A'}
+              </span>
+              ${statusBadge}
+            </div>
+            <span class="text-xs text-slate-400">${item.date || ''}</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs mb-4">
+            <div>
+              <span class="text-slate-400 block mb-0.5">עירייה / רשות:</span>
+              <strong class="text-slate-900">${item.city || 'לא צוין'}</strong>
+            </div>
+            <div>
+              <span class="text-slate-400 block mb-0.5">מספר דוח:</span>
+              <strong class="text-slate-900 font-mono">${item.dohNumber || item.doh_number || 'לא צוין'}</strong>
+            </div>
+            <div>
+              <span class="text-slate-400 block mb-0.5">פונה:</span>
+              <strong class="text-slate-900">${item.fullName || item.full_name || 'לא צוין'}</strong>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between border-t border-slate-100 pt-3 flex-wrap gap-2 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="text-slate-500 font-medium">עדכון סטטוס עצמי:</span>
+              <button class="status-btn px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer transition ${item.status === 'sent' ? 'bg-blue-600 text-white border-blue-600' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}" data-idx="${idx}" data-status="sent">
+                נשלח ✔️
+              </button>
+              <button class="status-btn px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer transition ${item.status === 'answered' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}" data-idx="${idx}" data-status="answered">
+                התקבלה תשובה 📬
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              ${item.portalUrl ? `<a href="${item.portalUrl}" target="_blank" rel="noopener noreferrer" class="text-blue-700 hover:underline font-bold">כניסה לפורטל העירייה 🌐</a>` : ''}
+              <button class="del-appeal-btn text-red-500 hover:underline font-bold" data-idx="${idx}">הסר</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // Attach listeners
+    container.querySelectorAll('.status-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const idx = Number(e.currentTarget.getAttribute('data-idx'));
+        const newStatus = e.currentTarget.getAttribute('data-status');
+        const list = getStoredAppeals();
+        if (list[idx]) {
+          list[idx].status = newStatus;
+          saveStoredAppeals(list);
+          renderList();
+        }
+      });
+    });
+
+    container.querySelectorAll('.del-appeal-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const idx = Number(e.currentTarget.getAttribute('data-idx'));
+        const list = getStoredAppeals();
+        list.splice(idx, 1);
+        saveStoredAppeals(list);
+        renderList();
+      });
+    });
+  }
+
+  // Direct lookup via check-response API
+  const lookupForm = document.getElementById('directLookupForm');
+  const lookupInput = document.getElementById('lookupInput');
+  const lookupResult = document.getElementById('directLookupResult');
+
+  if (lookupForm) {
+    lookupForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const query = (lookupInput?.value || '').trim();
+      if (!query || !lookupResult) return;
+
+      lookupResult.classList.remove('hidden');
+      lookupResult.innerHTML = '<span class="text-xs text-slate-500">מחפש ברישומי השרת...</span>';
+
+      try {
+        const res = await fetch(`/api/check-response?sessionId=${encodeURIComponent(query)}&dohNumber=${encodeURIComponent(query)}`);
+        const data = await res.json();
+
+        if (data.success && data.appeal) {
+          const app = data.appeal;
+          lookupResult.innerHTML = `
+            <div class="p-4 rounded-xl bg-white border border-blue-200 text-xs text-right space-y-1">
+              <div class="flex items-center justify-between mb-1">
+                <strong class="text-blue-900 text-sm">נמצאה פנייה בשרת:</strong>
+                <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold">${app.status || 'draft_ready'}</span>
+              </div>
+              <p><strong>סימוכין:</strong> ${app.session_id}</p>
+              <p><strong>עירייה:</strong> ${app.city} (${app.department})</p>
+              <p><strong>מספר דוח:</strong> ${app.doh_number}</p>
+              <p><strong>פונה:</strong> ${app.user_name}</p>
+              <p><strong>תאריך רישום במערכת:</strong> ${app.created_at}</p>
+            </div>
+          `;
+        } else {
+          lookupResult.innerHTML = `<span class="text-xs text-red-600 font-bold">${data.error || 'לא נמצאה פנייה תואמת'}</span>`;
+        }
+      } catch (err) {
+        lookupResult.innerHTML = '<span class="text-xs text-red-600 font-bold">שגיאה בחיבור לשרת</span>';
+      }
+    });
+  }
+
+  document.getElementById('refreshTrackerBtn')?.addEventListener('click', renderList);
+  document.getElementById('clearTrackerBtn')?.addEventListener('click', () => {
+    if (confirm('האם למחוק את כל היסטוריית הפניות מהדפדפן?')) {
+      localStorage.removeItem(STORAGE_KEY);
+      renderList();
+    }
+  });
+
+  // Initial render
+  renderList();
+</script>

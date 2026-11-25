@@ -1,0 +1,63 @@
+---
+/**
+ * On /ar/ pages: the shared site chrome (menu, bottom bar, footer, breadcrumbs, cookie
+ * banner, account sign-in) is written in Hebrew once for the whole site. This swaps its
+ * strings for Arabic from src/data/site-chrome-ar.json. Page content is already Arabic.
+ */
+import chromeDict from "../data/site-chrome-ar.json";
+import cvDict from "../data/cv-ui-ar.json";
+import { withEmojiFreeKeys } from "../lib/ar-dict";
+// Shared form widgets (upload hints, preview window) are worded in the CV dictionary too.
+const dict = withEmojiFreeKeys({ ...cvDict, ...chromeDict });
+---
+
+<script type="application/json" id="site-chrome-ar-dict" set:html={JSON.stringify(dict)}></script>
+<script is:inline>
+  (function () {
+    var el = document.getElementById("site-chrome-ar-dict");
+    if (!el) return;
+    var AR = {};
+    try { AR = JSON.parse(el.textContent || "{}"); } catch (e) { return; }
+    var has = Object.prototype.hasOwnProperty;
+    var ATTRS = ["placeholder", "aria-label", "title"];
+    function tr(s) {
+      var t = (s || "").trim();
+      return t && has.call(AR, t) ? s.replace(t, AR[t]) : null;
+    }
+    function skip(n) { return !n || !!n.closest("script,style,textarea,[data-ui-keep]"); }
+    function one(n) {
+      if (n.nodeType === 3) {
+        if (skip(n.parentElement)) return;
+        var o = tr(n.nodeValue);
+        if (o !== null && o !== n.nodeValue) n.nodeValue = o;
+      } else if (n.nodeType === 1 && !skip(n)) {
+        ATTRS.forEach(function (a) {
+          var v = n.getAttribute(a);
+          var o = v == null ? null : tr(v);
+          if (o !== null && o !== v) n.setAttribute(a, o);
+        });
+      }
+    }
+    function tree(node) {
+      one(node);
+      if (node.nodeType !== 1) return;
+      var w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+      for (var n = w.nextNode(); n; n = w.nextNode()) one(n);
+    }
+    function run() {
+      tree(document.body);
+      // Banners and menus that render later (cookie banner, account gate) follow too.
+      var mo = new MutationObserver(function (muts) {
+        mo.disconnect();
+        muts.forEach(function (m) {
+          if (m.type === "characterData") one(m.target);
+          else m.addedNodes.forEach(tree);
+        });
+        mo.observe(document.body, { childList: true, characterData: true, subtree: true });
+      });
+      mo.observe(document.body, { childList: true, characterData: true, subtree: true });
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
+    else run();
+  })();
+</script>

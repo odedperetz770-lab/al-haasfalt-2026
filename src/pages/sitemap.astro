@@ -1,0 +1,63 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getAllPosts, getPostSlug } from "../lib/posts";
+import { BLOG_DUPLICATE_CANONICAL } from "../lib/seo-content";
+import {
+  BLOG_HUB_SECTION,
+  DATABASE_SECTION,
+  SERVICE_SECTION,
+  SITE_SECTION,
+  TOOL_SECTION,
+} from "../lib/indexable-site";
+
+const allPosts = await getAllPosts();
+const posts = allPosts.filter((p) => !BLOG_DUPLICATE_CANONICAL[getPostSlug(p)]);
+const articleLinks = posts.map((p) => ({ href: `/blog/${getPostSlug(p)}/`, title: p.data.title }));
+const blogPageSize = 18;
+const lastBlogPage = Math.max(1, Math.ceil(allPosts.length / blogPageSize));
+const blogPagination =
+  lastBlogPage > 1
+    ? Array.from({ length: lastBlogPage - 1 }, (_, i) => ({
+        href: `/blog/${i + 2}/`,
+        title: `ארכיון ידע — עמוד ${i + 2}`,
+      }))
+    : [];
+const groups = [
+  { title: "אתר", items: SITE_SECTION },
+  { title: "שירותים", items: SERVICE_SECTION },
+  { title: "מאגר", items: DATABASE_SECTION },
+  { title: "כלים", items: TOOL_SECTION },
+  { title: "בלוג — כניסה", items: [...BLOG_HUB_SECTION, ...blogPagination] },
+  { title: `מאמרים (${articleLinks.length})`, items: articleLinks },
+];
+---
+
+<BaseLayout
+  title="מפת האתר | על האספלט"
+  description="רשימת כל דפי אתר על האספלט: קורות חיים, תביעות קטנות, מסמכים, כלים חינמיים ומאמרי הבלוג, במקום אחד."
+>
+  <section class="force-light bg-primary-dark text-text-light py-8 sm:py-10 border-b">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-right">
+      <h1 class="hero-title font-bold text-2xl sm:text-3xl text-slate-900">מפת האתר</h1>
+    </div>
+  </section>
+
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 text-right">
+
+    {groups.map((group) => (
+      <section class="mb-10">
+        <h2 class="text-lg font-bold text-text-dark mb-3">{group.title}</h2>
+        <ul class="grid gap-1 text-sm">
+          {group.items.map((item) => (
+            <li>
+              <a href={item.href} class="text-secondary-blue hover:text-primary-dark">
+                {item.title}
+              </a>
+              <span class="text-text-dark/40 mr-2" dir="ltr">{item.href}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </section>
+</BaseLayout>

@@ -1,0 +1,186 @@
+---
+import { MATCH_ENABLED, MATCH_FALLBACK_PATH } from "../../lib/match-visibility";
+if (!MATCH_ENABLED) return Astro.redirect(MATCH_FALLBACK_PATH, 301);
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import ServiceSchema from "../../components/ServiceSchema.astro";
+import RelatedArticles from "../../components/RelatedArticles.astro";
+import ChoiceHelp from "../../components/ChoiceHelp.astro";
+import ServicePurposeBox from "../../components/ServicePurposeBox.astro";
+import ProcessSteps from "../../components/ProcessSteps.astro";
+import KnowledgeBaseWidget from "../../components/KnowledgeBaseWidget.astro";
+import MatchSystemDemo from "../../components/MatchSystemDemo.astro";
+import MatchLiveFeed from "../../components/MatchLiveFeed.astro";
+import EmptyColumnPromos from "../../components/EmptyColumnPromos.astro";
+
+const matchServiceSchema = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "name": "MATCH — חיבור סוכני שטח B2B למעסיקים",
+  "description": "MATCH מחבר סוכני מכירות שטח B2B בישראל למעסיקים שמחפשים סוכן שטח. התאמה לפי אזור, ענף וניסיון. כשיש התאמה — קודם למעסיק. שמות מטושטשים עד אישור. לא לוח דרושים פתוח.",
+  "provider": {
+    "@type": "Organization",
+    "name": "על האספלט",
+    "url": "https://al-haasfalt.com"
+  },
+  "areaServed": { "@type": "Country", "name": "IL" },
+  "audience": { "@type": "Audience", "audienceType": "סוכני מכירות שטח B2B ומעסיקים של סוכני שטח" },
+  "url": "https://al-haasfalt.com/services/match"
+};
+
+const matchEmploymentAgencySchema = {
+  "@context": "https://schema.org",
+  "@type": "EmploymentAgency",
+  "name": "MATCH - חיבור סוכני שטח B2B",
+  "description": "מערכת דיסקרטית לחיבור בין סוכני מכירות שטח B2B למעסיקים בישראל",
+  "url": "https://al-haasfalt.com/services/match/",
+  "provider": {
+    "@type": "Person",
+    "name": "עודד פרץ"
+  },
+  "offers": [
+    {
+      "@type": "Offer",
+      "name": "פרופיל דיסקרטי לסוכן שטח",
+      "price": "5",
+      "priceCurrency": "ILS"
+    },
+    {
+      "@type": "Offer",
+      "name": "פרסום משרת סוכן שטח למעסיק",
+      "price": "5",
+      "priceCurrency": "ILS"
+    }
+  ]
+};
+
+---
+
+<BaseLayout
+  titleExact
+  title="MATCH – משרות סוכן שטח וגיוס סוכנים B2B | על האספלט"
+  description="MATCH מחבר סוכני מכירות שטח B2B בישראל למעסיקים שמחפשים סוכן שטח. ללא דמי השמה מופקעים, ללא חשיפת פרטי המועמד, התאמה לפי ענף, טריטוריה וקווי מכירה."
+  keywords="סוכני שטח B2B, דרוש סוכן מכירות שטח, גיוס סוכני שטח, חיפוש עבודה דיסקרטי סוכן מכירות, השמת סוכני שטח, MATCH, על האספלט"
+  ogTitle="MATCH | חיבור סוכני שטח B2B למעסיקים"
+  ogDescription="דיסקרטי: כשיש התאמה — קודם למעסיק. שמות מטושטשים עד אישור. לפי אזור וענף."
+>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(matchServiceSchema)} />
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(matchEmploymentAgencySchema)} />
+  <ServiceSchema
+    name="MATCH"
+    description="MATCH מחבר סוכני מכירות שטח B2B למעסיקים שמחפשים סוכן שטח, לפי אזור ענף וניסיון. שמות נחשפים רק באישור."
+    url="/services/match/"
+  />
+  <section class="relative hero-light-surface text-[#222120]" style="border-bottom: 1px solid #ebe5d9;" dir="rtl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      <div class="grid gap-8 lg:grid-cols-12 lg:items-start">
+        <div class="lg:col-span-7 min-w-0">
+      <p class="text-xs font-semibold uppercase tracking-[0.16em] text-teal-700">MATCH · סוכני שטח B2B ↔ מעסיקים</p>
+      <h1 class="hero-title mt-3 font-semibold tracking-tight text-[#222120] max-w-3xl">
+        MATCH — חיבור סוכני שטח B2B למעסיקים לפי אזור וענף
+      </h1>
+      <p class="mt-4 max-w-2xl text-base leading-relaxed text-[#5E5C57]">
+        שני מסלולים נפרדים: מעסיק מפרסם משרה, או סוכן פותח פרופיל דיסקרטי. אין לוח דרושים פתוח ואין SLA של «דוח תוך יומיים» — החיבור כשיש חפיפה באזור ובענף.
+      </p>
+      <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-2xl" id="upload-section">
+        <a href="/services/match-candidate/" data-gated-cta class="btn-lift flex cursor-pointer flex-col items-start gap-2.5 rounded-2xl border-2 border-teal-200 bg-white p-6 text-right hover:border-teal-500 hover:shadow-md transition-all">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-teal-50 text-teal-900 border border-teal-200">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#0d9488]"></span>
+            סוכני שטח · הצטרפות חינם (השקה)
+          </span>
+          <span class="text-2xl font-black text-[#222120]">אני סוכן שטח</span>
+          <span class="text-sm leading-relaxed text-slate-600">
+            מחפש את האתגר הבא בדיסקרטיות מוחלטת? פתיחת פרופיל מקצועי ממוסך (שם ומעסיק נוכחי חסומים לחלוטין). קליטת ענף, טריטוריה, ניסיון והישגים מדידים. ההצטרפות חינם בתקופת ההשקה.
+          </span>
+          <span class="mt-2 text-xs font-bold text-teal-700">פתיחת פרופיל דיסקרטי לסוכן ←</span>
+        </a>
+        <a href="/services/match-employer/" data-gated-cta class="btn-lift flex cursor-pointer flex-col items-start gap-2.5 rounded-2xl border-2 border-slate-200 bg-white p-6 text-right hover:border-blue-500 hover:shadow-md transition-all">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-sky-50 text-sky-900 border border-sky-200">
+            <span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
+            מעסיקים · פרסום חינם (השקה)
+          </span>
+          <span class="text-2xl font-black text-[#222120]">אני מעסיק / מנהל מסחרי</span>
+          <span class="text-sm leading-relaxed text-slate-600">
+            מחפשים סוכן שטח מנוסה וממוקד טריטוריה? הגדרת דרישות גיוס, טריטוריה נדרשת ותנאי העסקה. פרסום המשרה חינם בתקופת ההשקה.
+          </span>
+          <span class="mt-2 text-xs font-bold text-sky-700">פרסום דרישות גיוס למעסיק ←</span>
+        </a>
+      </div>
+      <ChoiceHelp>
+        שני טפסים ומסלולים נפרדים לחלוטין. סוכן נרשם בדיסקרטיות; מעסיק מגדיר דרישות שטח.
+      </ChoiceHelp>
+      <p class="mt-6 max-w-2xl text-sm text-[#5E5C57]">
+        <a href="/match/portal/" class="font-semibold text-blue-900 hover:underline">לוח MATCH האישי</a>
+        — כניסה דיסקרטית, פיד עיוור והסרה מהמאגר. הטפסים למעלה לא משתנים.
+      </p>
+        </div>
+        <EmptyColumnPromos
+          class="lg:col-span-5"
+          pageHref="/services/match"
+          labels={["גיוס והשמה", "השמה של אנשי מכירות שטח", "גיוס סוכני שטח"]}
+        />
+      </div>
+    </div>
+  </section>
+
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+    <ServicePurposeBox
+      purpose="סוכן שטח B2B שמחפש מקום, ומעסיק שמחפש סוכן — נפגשים כאן לפי אזור, ענף וניסיון, בלי לוח דרושים פתוח."
+      youGet="רשומה במאגר והודעה למעסיק כשיש חפיפה. אחרי אישור אפשר לבנות חוזה. אחרי גיוס — עדכון כדי לרדת מהרשימה."
+      notThis="אין שליחת קו״ח לכל המדינה. אין ציון על המסך ללקוח. שמות וטלפונים לא מוצגים באתר. גיל, מגדר וכל נתון דמוגרפי אחר לא נאספים ולא משמשים להתאמה."
+    />
+    <div class="mt-6 max-w-2xl">
+      <ProcessSteps
+        jumpHref="#upload-section"
+        steps={[
+          { title: "בוחרים מסלול", description: "אני סוכן שטח או אני מעסיק / מנהל מסחרי — שני דפים נפרדים." },
+          { title: "קליטה והסדרה", description: "הצטרפות חינם לסוכנים (שם חסום) ופרסום חינם למעסיקים — בתקופת ההשקה." },
+          { title: "MATCH מטפל", description: "הודעה כשיש חפיפה בטריטוריה ובענף. שמות נחשפים רק באישור הדדי." },
+        ]}
+      />
+    </div>
+    <KnowledgeBaseWidget service="match" title="מקורות לדף MATCH" />
+  </div>
+
+  <MatchSystemDemo />
+
+  <!-- פיד חי ומעודכן מהמערכת (נתונים מטושטשים לשמירה על דיסקרטיות) -->
+  <section class="py-12 bg-white text-right border-y border-slate-200/80" dir="rtl">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-8">
+        <div class="inline-flex items-center gap-2 px-3 py-1 bg-amber-50 text-amber-900 text-xs font-bold rounded-full mb-2 border border-amber-200">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+          </span>
+          פיד MATCH חי בזמן אמת
+        </div>
+        <h2 class="text-2xl font-bold text-slate-900">
+          תמונת מצב חיה במאגר — סוכנים ומשרות פעילות
+        </h2>
+        <p class="text-sm text-slate-600 mt-1.5 max-w-xl mx-auto">
+          רשימה ישירה מהמערכת. שמות ופרטי קשר מטושטשים לחלוטין — רואים שיש רשומות פעילות, בלי לחשוף זהות.
+        </p>
+      </div>
+      <MatchLiveFeed variant="page" />
+    </div>
+  </section>
+
+  <section class="bg-[#F9FAFB]">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+    <Breadcrumbs items={[{ label: "שירותים", href: "/services/" }, { label: "MATCH", href: "/services/match/" }]} />
+
+    <div class="reveal prose prose-lg max-w-none" dir="rtl">
+      <h2 class="text-xl font-semibold text-[#222120] mb-3">סוכן לחוד, מעסיק לחוד</h2>
+      <p class="text-base leading-relaxed text-slate-600 font-normal">
+        סוכן שטח פותח פרופיל מקצועי דיסקרטי (חינם בתקופת ההשקה, שם ומעסיק נוכחי חסומים). מעסיק / מנהל מסחרי מפרסם דרישות גיוס וטריטוריה (חינם בתקופת ההשקה).
+        המערכת בודקת חפיפה באזור, ענף וניסיון. ההודעה יוצאת קודם למעסיק. שם הסוכן נחשף רק אחרי אישור הדדי.
+      </p>
+    </div>
+
+    <!-- Related Articles -->
+    <RelatedArticles labels={["גיוס והשמה", "השמה של אנשי מכירות שטח", "גיוס סוכני שטח", "מכירות שטח עבודה חדשה"]} />
+  </div>
+  </section>
+</BaseLayout>
+

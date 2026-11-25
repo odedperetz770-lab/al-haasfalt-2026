@@ -1,0 +1,131 @@
+---
+/**
+ * צ'קליסט לפני חתימה על חוזה לתפקיד מכירות בכיר: שאלות לבדוק ולשאול את המעסיק.
+ * רק שאלות, לא תשובות ולא חוות דעת. הסימונים נשמרים בדפדפן בלבד.
+ */
+const groups = [
+  {
+    id: "trust",
+    title: "\"משרת אמון\"",
+    items: [
+      "התפקיד באמת כולל ניהול, סמכויות ואמון מיוחד, או שההגדרה נכתבה רק כדי לא לשלם שעות נוספות?",
+      "מה כתוב בחוזה על שעות העבודה ועל זמינות אחרי שעות העבודה?",
+    ],
+  },
+  {
+    id: "bonus",
+    title: "בונוס ועמלות",
+    items: [
+      "היעדים כתובים במספרים, ולכל תקופה?",
+      "מי קובע שהיעד הושג, ולפי איזה דוח?",
+      "מה קורה לבונוס או לעמלה אם עוזבים באמצע תקופה?",
+      "אפשר לשנות את מודל העמלות במהלך השנה? בהודעה מראש של כמה זמן?",
+    ],
+  },
+  {
+    id: "noncompete",
+    title: "אי-תחרות",
+    items: [
+      "לכמה זמן ובאיזה תחום ואזור חל הסעיף?",
+      "מה הנימוק לסעיף (סוד מסחרי, הכשרה מיוחדת)?",
+      "משלמים לכם תמורה בעד ההגבלה?",
+      "הסעיף מגביל פנייה ללקוחות שהבאתם בעצמכם?",
+    ],
+  },
+  {
+    id: "options",
+    title: "אופציות",
+    items: [
+      "באיזה מסלול מס הוענקו האופציות (למשל סעיף 102)?",
+      "מה לוח ההבשלה (vesting), ומה קורה לאופציות שלא הבשילו אם עוזבים?",
+    ],
+  },
+  {
+    id: "exit",
+    title: "יציאה",
+    items: [
+      "מה ההודעה המוקדמת לשני הצדדים?",
+      "יש \"מצנח זהב\"? מה בדיוק מפעיל אותו (פיטורים, שינוי שליטה, שינוי תפקיד)?",
+      "מה קורה לרכב, לטלפון ולבונוס היחסי ביום העזיבה?",
+    ],
+  },
+];
+---
+
+<section id="senior-checklist" class="scc" dir="rtl" aria-labelledby="scc-title">
+  <p class="scc-eyebrow">לתפקידי מכירות בכירים</p>
+  <h2 id="scc-title" class="scc-title">לפני שחותמים: 15 שאלות לבדוק בחוזה</h2>
+  <p class="scc-lead">עוברים על החוזה עם הרשימה, מסמנים מה בדקתם, ומגיעים לשיחה עם המעסיק עם שאלות מדויקות. אלה שאלות לבדיקה, לא תשובות.</p>
+
+  {groups.map((g, gi) => (
+    <fieldset class="scc-group">
+      <legend>{g.title}</legend>
+      {g.items.map((item, i) => (
+        <label class="scc-item">
+          <input type="checkbox" data-scc={`${g.id}-${i}`} />
+          <span class="scc-num" aria-hidden="true">{groups.slice(0, gi).reduce((n, x) => n + x.items.length, 0) + i + 1}</span>
+          <span class="scc-text">{item}</span>
+        </label>
+      ))}
+    </fieldset>
+  ))}
+
+  <div class="scc-foot">
+    <p class="scc-progress" data-scc-progress role="status" aria-live="polite"></p>
+    <button type="button" class="scc-btn" data-scc-copy>העתקת השאלות שעוד פתוחות</button>
+  </div>
+  <p class="scc-note">לתשובה מחייבת על החוזה שלכם, כדאי לעבור עליו עם עורך דין.</p>
+</section>
+
+<script>
+  function setupScc() {
+    const root = document.querySelector<HTMLElement>('.scc');
+    if (!root || root.dataset.bound) return;
+    root.dataset.bound = '1';
+    const KEY = 'scc.checked.v1';
+    const boxes = [...root.querySelectorAll<HTMLInputElement>('[data-scc]')];
+    let saved: string[] = [];
+    try { saved = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { /* מצב פרטי */ }
+    boxes.forEach((b) => { b.checked = saved.includes(b.dataset.scc!); });
+    const progress = root.querySelector<HTMLElement>('[data-scc-progress]')!;
+    const update = () => {
+      const done = boxes.filter((b) => b.checked);
+      progress.textContent = `בדקתם ${done.length} מתוך ${boxes.length}`;
+      try { localStorage.setItem(KEY, JSON.stringify(done.map((b) => b.dataset.scc))); } catch { /* */ }
+    };
+    root.addEventListener('change', update);
+    update();
+    root.querySelector('[data-scc-copy]')!.addEventListener('click', async () => {
+      const open = boxes.filter((b) => !b.checked).map((b) => '- ' + (b.parentElement?.querySelector('.scc-text')?.textContent || '').trim());
+      const text = open.length ? 'שאלות לבדוק בחוזה:\n' + open.join('\n') : 'כל השאלות סומנו.';
+      try { await navigator.clipboard.writeText(text); progress.textContent = 'השאלות הפתוחות הועתקו.'; }
+      catch { progress.textContent = 'ההעתקה נחסמה בדפדפן.'; }
+    });
+  }
+  setupScc();
+  document.addEventListener('astro:page-load', setupScc);
+</script>
+
+<style is:global>
+  /* Official-document look: white sheet, navy rule, slate dividers, gold only as a thin accent. */
+  .scc { background: #fff; color: #222120; border: 1px solid #d5dbe3; border-top: 4px solid #222120; border-radius: 6px; padding: 20px 16px; margin: 32px 0; font-family: "Heebo", Arial, sans-serif; }
+  @media (min-width: 640px) { .scc { padding: 28px 32px; } }
+  .scc-eyebrow { color: #222120; font-weight: 700; font-size: 0.78rem; letter-spacing: 0.02em; margin: 0 0 6px; padding-bottom: 6px; border-bottom: 1px solid #BDBAB2; display: inline-block; }
+  .scc-title { margin: 0; font-size: 1.3rem; font-weight: 800; color: #222120; line-height: 1.35; }
+  .scc-lead { margin: 8px 0 18px; color: #222120; font-size: 0.95rem; line-height: 1.65; }
+  .scc-group { border: 0; padding: 0; margin: 18px 0 0; min-width: 0; }
+  .scc-group legend { width: 100%; padding: 0 0 6px; margin-bottom: 2px; color: #222120; font-weight: 800; font-size: 0.95rem; border-bottom: 2px solid #222120; }
+  .scc-item { display: flex; gap: 10px; align-items: flex-start; padding: 11px 0; border-bottom: 1px solid #e5e9ef; font-size: 0.93rem; line-height: 1.55; color: #222120; cursor: pointer; }
+  .scc-item:last-child { border-bottom: 0; }
+  .scc-item input { margin-top: 3px; width: 20px; height: 20px; flex: none; accent-color: #222120; }
+  .scc-num { flex: none; min-width: 1.6em; font-weight: 700; color: #222120; font-variant-numeric: tabular-nums; }
+  .scc-num::after { content: "."; }
+  .scc-item input:checked ~ .scc-text { color: #706E68; text-decoration: line-through; }
+  .scc-item input:focus-visible { outline: 2px solid #BDBAB2; outline-offset: 2px; }
+  .scc-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 20px; padding-top: 14px; border-top: 1px solid #d5dbe3; }
+  .scc-progress { margin: 0; font-weight: 700; color: #222120; }
+  .scc-btn { min-height: 44px; padding: 10px 18px; border-radius: 6px; background: #222120; color: #fff; font-weight: 700; border: 0; cursor: pointer; }
+  .scc-btn:hover { background: #222120; }
+  .scc-btn:focus-visible { outline: 2px solid #BDBAB2; outline-offset: 2px; }
+  .scc-note { margin: 12px 0 0; font-size: 0.82rem; color: #5E5C57; }
+</style>

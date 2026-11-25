@@ -1,0 +1,49 @@
+---
+/**
+ * "כל מסמך ומסמך": the related documents, shown on a form page once the
+ * details were sent (PaymentGate's "resume-form:submitted" event). Offers come
+ * from src/lib/documents-upsells.ts, the same list as on the delivery page.
+ */
+import { upsellOffers } from "../lib/documents-upsells";
+import type { DocKind } from "../lib/documents-registry";
+
+interface Props {
+  kind: DocKind;
+}
+const offers = upsellOffers(Astro.props.kind);
+---
+
+{offers.length > 0 && (
+  <section data-doc-upsell class="du hidden" aria-label="עוד מסמכים שכדאי להכין">
+    <p class="du-title">אחרי המסמך הזה, אולי תצטרכו גם</p>
+    <div class="du-list">
+      {offers.map((o) => (
+        <a href={o.ctaHref} class="du-item">
+          <span>
+            <strong>{o.title}</strong>
+            {o.description && <small>{o.description}</small>}
+          </span>
+          <span class="du-cta">{o.ctaLabel} ←</span>
+        </a>
+      ))}
+    </div>
+  </section>
+)}
+
+<style>
+  .du { margin-top: 1rem; padding: 1rem 1.1rem; border-radius: 1rem; background: #F2F1EE; border: 1px solid #E5E4E0; }
+  .du-title { margin: 0 0 .6rem; font-weight: 900; color: #222120; }
+  .du-list { display: grid; gap: .5rem; }
+  .du-item { display: flex; justify-content: space-between; align-items: center; gap: .75rem; min-height: 48px; padding: .6rem .8rem; border-radius: .75rem; background: #fff; border: 1px solid #E5E4E0; color: #222120; text-decoration: none; }
+  .du-item strong { display: block; font-weight: 800; }
+  .du-item small { display: block; color: #5E5C57; }
+  .du-item:hover { border-color: #1A52A6; }
+  .du-item:focus-visible { outline: 2px solid #1A52A6; outline-offset: 2px; }
+  .du-cta { flex: none; font-weight: 800; color: #1F5FBF; }
+</style>
+
+<script>
+  document.addEventListener("resume-form:submitted", () => {
+    document.querySelectorAll("[data-doc-upsell]").forEach((el) => el.classList.remove("hidden"));
+  });
+</script>

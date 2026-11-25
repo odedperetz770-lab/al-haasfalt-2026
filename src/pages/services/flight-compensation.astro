@@ -1,0 +1,1046 @@
+---
+import AnswerFirst from '../../components/AnswerFirst.astro';
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SchemaOrg from "../../components/SchemaOrg.astro";
+import LegalHeaderNotice from "../../components/LegalHeaderNotice.astro";
+import LegalDisclaimer from "../../components/LegalDisclaimer.astro";
+import SelfHelpAck from "../../components/SelfHelpAck.astro";
+import PaymentGate from "../../components/PaymentGate.astro";
+import ServicePaymentBox from "../../components/ServicePaymentBox.astro";
+import FieldHint from "../../components/FieldHint.astro";
+import { PRICES, priceLabel } from "../../config/prices";
+import ServiceStartShell from "../../components/ServiceStartShell.astro";
+import "../../styles/pilot-theme.css";
+import {
+  FLIGHT_DISTANCE_BRACKETS,
+  FLIGHT_EVENT_TYPES,
+  type FlightDistanceBracket,
+  type FlightEventType,
+} from "../../lib/flight-compensation";
+import { IL_PHONE_PATTERN, IL_PHONE_TITLE } from "../../lib/field-dictionary";
+
+const bracketsList = Object.values(FLIGHT_DISTANCE_BRACKETS);
+const eventTypesList = Object.entries(FLIGHT_EVENT_TYPES);
+---
+
+<BaseLayout
+  title="פיצוי על ביטול, הקדמה או עיכוב טיסה – חוק שירותי תעופה | על האספלט"
+  description="חישוב פיצוי סטטוטורי ללא הוכחת נזק (1,530 ₪ / 2,450 ₪ / 3,670 ₪ לכרטיס) והפקת מכתב דרישה לחברת תעופה או טיוטת כתב תביעה קטנה תוך דקות לפי חוק טיבי."
+>
+  <SchemaOrg
+    slot="head"
+    type="Service"
+    title="פיצוי על טיסה שבוטלה או התעכבה — חוק שירותי תעופה (חוק טיבי)"
+    description="מחשבון פיצוי סטטוטורי והפקת מכתב דרישה מובנה או כתב תביעה לפי חוק שירותי תעופה, התשע״ב-2012. כלי עזר טכנולוגי לשימוש עצמי (Self-Help)."
+    url="https://al-haasfalt.com/services/flight-compensation"
+  />
+
+  <div class="min-h-screen bg-slate-50 py-5 sm:py-10 text-slate-900" dir="rtl" data-pilot-family="legal">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* TODO: תוכן ממתין לאישור עודד: מסך הפתיחה, שורת המחיר וכותרות האקורדיון (שלב 4, 12.11) */}
+      <ServiceStartShell
+        title="פיצוי על ביטול, הקדמה או עיכוב טיסה"
+        pilotTheme="legal"
+        gets={[
+          "חישוב סכום הפיצוי לפי חוק שירותי תעופה (חוק טיבי)",
+          "מכתב דרישה לחברת התעופה או טיוטת תביעה קטנה",
+          "הורדת Word ו-PDF",
+        ]}
+        price={`תצוגה מקדימה חינם · המסמך המלא ${priceLabel("flight_compensation")}`}
+        note="כלי עזר לשימוש עצמי, לא ייעוץ משפטי ולא תחליף לעורך דין."
+        flowTitle="פיצוי טיסות"
+        storageKey="flight-compensation-started"
+      >
+        <aside slot="intro-preview" class="rounded-2xl border border-blue-200 bg-white p-5 shadow-sm text-right space-y-3 h-full flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center rounded-md bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-[11px] font-bold text-blue-800">
+                המחשה לדוגמה — חישוב אריתמטי בלבד
+              </span>
+              <span class="text-[11px] font-semibold text-slate-500">מבנה הפלט</span>
+            </div>
+            <h2 class="text-sm font-black text-slate-900 mb-2">תוצר לדוגמה: חישוב פיצוי + מכתב דרישה</h2>
+            <div class="space-y-2 text-xs">
+              <div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+                <p class="font-bold text-slate-900">1. מדרגת מרחק וזמן עיכוב</p>
+                <p class="text-slate-600 mt-0.5">הצגת תעריף החוק לפי מרחק הטיסה ומספר הנוסעים, בכפוף לחריגי החוק.</p>
+              </div>
+              <div class="rounded-xl border border-blue-200 bg-blue-50/70 p-2.5">
+                <p class="font-bold text-blue-950">2. מכתב לחברת התעופה או טיוטת תביעה</p>
+                <p class="text-blue-900 mt-0.5">תצוגה מקדימה בחינם לפני בחירה בהפקה מלאה.</p>
+              </div>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-600 border-t border-slate-100 pt-2.5 leading-relaxed">
+            הדרכה לפי שלב: 1) בוחרים אירוע ומרחק טיסה · 2) רואים חישוב ותצוגה מקדימה · 3) מפיקים Word/PDF. ללא הבטחת זכאות.
+          </p>
+        </aside>
+
+      <!-- Main Form Card -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 mb-8" id="flight-form-container">
+        <!-- Legal Tech Shield Header Notice -->
+        <LegalHeaderNotice customText="מערכת עזר טכנולוגית לשימוש עצמי (Self-Help): חישוב הפיצוי נערך באופן אריתמטי ויבש בלבד לפי תעריפי החוק הסטטוטוריים. המערכת אינה מספקת הערכות סיכויים, אינה מציעה טקטיקות משפטיות ואינה מהווה ייעוץ משפטי או תחליף לעורך דין." />
+
+        <form id="flight-compensation-form" class="space-y-8" novalidate>
+          
+          <!-- SECTION 1: Event Type -->
+          <div>
+            <h2 class="text-lg sm:text-xl font-black text-slate-900 mb-1 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-900 text-xs flex items-center justify-center font-bold">1</span>
+              מה קרה בטיסה?
+            </h2>
+            <p class="text-xs text-slate-500 mb-4">בחר את סוג המקרה שארע לפי חוק שירותי תעופה</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {eventTypesList.map(([key, item]) => (
+                <label class="flight-event-card relative flex items-start p-4 rounded-2xl border-2 border-slate-200 hover:border-amber-400 bg-white cursor-pointer transition-all">
+                  <input
+                    type="radio"
+                    name="eventType"
+                    value={key}
+                    checked={key === "cancellation"}
+                    class="mt-1 h-4 w-4 accent-amber-600 focus:ring-amber-500 shrink-0"
+                  />
+                  <div class="mr-3 text-right">
+                    <span class="block text-sm font-bold text-slate-900">{item.labelHe}</span>
+                    <span class="block text-xs text-amber-800 font-semibold mt-0.5">{item.lawSectionHe}</span>
+                    <span class="block text-[11px] text-slate-500 mt-1 leading-normal">{item.descHe}</span>
+                  </div>
+                </label>
+              ))}
+            </div>
+
+            <!-- Optional Delay Hours Input (conditional display) -->
+            <div id="delay-hours-wrapper" class="hidden mt-4 p-4 rounded-2xl bg-amber-50/70 border border-amber-200">
+              <label for="actualDelayHours" class="block text-xs sm:text-sm font-bold text-slate-800 mb-1">
+                כמה שעות עיכוב היו בפועל ממועד ההמראה המקורי?
+              </label>
+              <input
+                type="number"
+                id="actualDelayHours"
+                name="actualDelayHours"
+                min="0"
+                max="120"
+                step="0.5"
+                placeholder="למשל: 9.5"
+                class="w-full sm:w-48 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white"
+              />
+              <span class="block text-[11px] text-slate-500 mt-1">עיכוב מעל 8 שעות מזכה בפיצוי סטטוטורי מלא זהה לביטול טיסה.</span>
+              <p id="delay-hours-error" role="alert" class="hidden mt-2 text-xs sm:text-sm font-bold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></p>
+            </div>
+          </div>
+
+          <!-- SECTION 2: Flight Details -->
+          <div>
+            <h2 class="text-lg sm:text-xl font-black text-slate-900 mb-1 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-900 text-xs flex items-center justify-center font-bold">2</span>
+              פרטי הטיסה והמסלול
+            </h2>
+            <p class="text-xs text-slate-500 mb-4">הזן את הפרטים כפי שמופיעים בכרטיס העלייה למטוס או באישור ההזמנה</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="airlineName" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">
+                  שם חברת התעופה <span class="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="airlineName"
+                  name="airlineName"
+                  required
+                  placeholder="למשל: אל-על / Wizz Air / Ryanair / Lufthansa"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                />
+              </div>
+
+              <div>
+                <label for="flightNumber" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">
+                  מספר טיסה <span class="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="flightNumber"
+                  name="flightNumber"
+                  required
+                  placeholder="למשל: LY315 / W61284"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 text-left font-mono"
+                  dir="ltr"
+                />
+              </div>
+
+              <div>
+                <label for="originAirport" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">
+                  נמל מוצא (המראה) <span class="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="originAirport"
+                  name="originAirport"
+                  required
+                  value="נתב״ג (TLV)"
+                  placeholder="למשל: נתב״ג (TLV)"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                />
+              </div>
+
+              <div>
+                <label for="destinationAirport" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">
+                  נמל יעד (נחיתה) <span class="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="destinationAirport"
+                  name="destinationAirport"
+                  required
+                  placeholder="למשל: לונדון הית'רו (LHR) / לרנקה (LCA)"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                />
+              </div>
+
+              <div>
+                <label for="scheduledFlightDate" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">
+                  מועד הטיסה המקורי <span class="text-red-500">*</span>
+                </label>
+                <input
+                  type="date"
+                  id="scheduledFlightDate"
+                  name="scheduledFlightDate"
+                  required
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                />
+              </div>
+
+              <div>
+                <label for="bookingReference" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">
+                  מספר הזמנה / PNR (רשות)
+                </label>
+                <input
+                  type="text"
+                  id="bookingReference"
+                  name="bookingReference"
+                  placeholder="קוד הזמנה בעל 6 תווים (למשל: AB12CD)"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 font-mono text-left"
+                  dir="ltr"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION 3: Distance Bracket & Passengers Count -->
+          <div>
+            <h2 class="text-lg sm:text-xl font-black text-slate-900 mb-1 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-900 text-xs flex items-center justify-center font-bold">3</span>
+              מרחק הטיסה ומספר הנוסעים (מדרג הפיצוי בחוק)
+            </h2>
+            <p class="text-xs text-slate-500 mb-4">סכום הפיצוי הסטטוטורי נגזר ממרחק הטיסה ומוכפל במספר הנוסעים עבורם נרכש כרטיס</p>
+
+            <div class="space-y-3 mb-5">
+              {bracketsList.map((bracket) => (
+                <label class="flight-bracket-option flex items-start p-4 rounded-2xl border-2 border-slate-200 hover:border-amber-400 bg-white cursor-pointer transition-all">
+                  <input
+                    type="radio"
+                    name="distanceBracket"
+                    value={bracket.bracket}
+                    checked={bracket.bracket === "up_to_2000km"}
+                    data-statutory-ils={bracket.statutoryIls}
+                    class="mt-1 h-4 w-4 accent-amber-600 focus:ring-amber-500 shrink-0"
+                  />
+                  <div class="mr-3 flex-1 text-right">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                      <span class="text-sm sm:text-base font-bold text-slate-900">{bracket.labelHe}</span>
+                      <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-50 text-amber-900 border border-amber-200">
+                        {bracket.statutoryIls.toLocaleString("he-IL")} ₪ לנוסע
+                      </span>
+                    </div>
+                    <span class="block text-xs text-slate-500 mt-1">{bracket.examplesHe}</span>
+                  </div>
+                </label>
+              ))}
+            </div>
+
+            <!-- Passengers count -->
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <label for="passengersCount" class="block text-sm font-bold text-slate-900">
+                  מספר נוסעים בתביעה / דרישה:
+                </label>
+                <span class="text-xs text-slate-500">עבור כל כרטיס שנרכש יש זכאות לפיצוי נפרד מלא</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <input
+                  type="number"
+                  id="passengersCount"
+                  name="passengersCount"
+                  min="1"
+                  max="10"
+                  value="1"
+                  required
+                  class="w-24 text-center px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-slate-900 text-base focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white"
+                />
+                <span class="text-xs font-bold text-slate-600">נוסעים</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION 4: Out of pocket expenses -->
+          <div>
+            <h2 class="text-lg sm:text-xl font-black text-slate-900 mb-1 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-900 text-xs flex items-center justify-center font-bold">4</span>
+              הוצאות נלוות וקבלות ששילמת מהכיס (רשות)
+            </h2>
+            <p class="text-xs text-slate-500 mb-4">אם שילמת על מלון, מזון או טיסה חלופית בעקבות המחדל, ניתן לדרוש החזר מלא בצירוף קבלות</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="hotelExpenses" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">
+                  הוצאות לינה ומלון (₪)
+                </label>
+                <input
+                  type="number"
+                  id="hotelExpenses"
+                  name="hotelExpenses"
+                  min="0"
+                  step="1"
+                  placeholder="0"
+                  class="expense-input w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 text-left font-mono"
+                  dir="ltr"
+                />
+              </div>
+
+              <div>
+                <label for="foodExpenses" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">
+                  הוצאות מזון ושתייה (₪)
+                </label>
+                <input
+                  type="number"
+                  id="foodExpenses"
+                  name="foodExpenses"
+                  min="0"
+                  step="1"
+                  placeholder="0"
+                  class="expense-input w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 text-left font-mono"
+                  dir="ltr"
+                />
+              </div>
+
+              <div>
+                <label for="alternativeTicketExpenses" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">
+                  רכישת כרטיס טיסה חלופי (₪)
+                </label>
+                <input
+                  type="number"
+                  id="alternativeTicketExpenses"
+                  name="alternativeTicketExpenses"
+                  min="0"
+                  step="1"
+                  placeholder="0"
+                  class="expense-input w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 text-left font-mono"
+                  dir="ltr"
+                />
+              </div>
+
+              <div>
+                <label for="otherExpenses" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">
+                  הוצאות נסיעה/מוניות/אחר (₪)
+                </label>
+                <input
+                  type="number"
+                  id="otherExpenses"
+                  name="otherExpenses"
+                  min="0"
+                  step="1"
+                  placeholder="0"
+                  class="expense-input w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 text-left font-mono"
+                  dir="ltr"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION 5: Passenger & Contact Info -->
+          <div>
+            <h2 class="text-lg sm:text-xl font-black text-slate-900 mb-1 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-900 text-xs flex items-center justify-center font-bold">5</span>
+              פרטי איש הקשר / הנוסע הראשי
+            </h2>
+            <p class="text-xs text-slate-500 mb-4">לשיבוץ בכותרת מכתב הדרישה או בכתב התביעה מול חברת התעופה</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="passengerName" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">
+                  שם מלא של הנוסע/ת <span class="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="passengerName"
+                  name="passengerName"
+                  required
+                  placeholder="ישראל ישראלי"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                />
+              </div>
+
+              <div>
+                <label for="passengerId" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">
+                  מספר תעודת זהות / דרכון <span class="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="passengerId"
+                  name="passengerId"
+                  required
+                  placeholder="9 ספרות"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 font-mono text-left"
+                  dir="ltr"
+                />
+              </div>
+
+              <div>
+                <label for="passengerPhone" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">
+                  טלפון נייד <span class="text-red-500">*</span>
+                </label>
+                <input
+                  type="tel"
+                  id="passengerPhone"
+                  name="passengerPhone"
+                  required
+                  pattern={IL_PHONE_PATTERN}
+                  title={IL_PHONE_TITLE}
+                  placeholder="050-1234567"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 font-mono text-left"
+                  dir="ltr"
+                />
+              </div>
+
+              <div>
+                <label for="passengerEmail" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">
+                  כתובת דוא״ל לקבלת המסמכים <span class="text-red-500">*</span>
+                </label>
+                <input
+                  type="email"
+                  id="passengerEmail"
+                  name="passengerEmail"
+                  required
+                  placeholder="your.email@example.com"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 font-mono text-left"
+                  dir="ltr"
+                />
+              </div>
+
+              <div class="sm:col-span-2">
+                <label for="passengerAddress" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">
+                  כתובת מגורים מלאה (לצורך מסמכי הדרישה / בית המשפט) <span class="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="passengerAddress"
+                  name="passengerAddress"
+                  required
+                  placeholder="רחוב, מספר בית, עיר ומיקוד"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                />
+              </div>
+
+              <div class="sm:col-span-2">
+                <label for="freeAccount" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">
+                  תיאור קצר של האירועים כפי שארעו (רשות):
+                </label>
+                <textarea
+                  id="freeAccount"
+                  name="freeAccount"
+                  rows="3"
+                  placeholder="למשל: הגענו לשדה במועד, חברת התעופה הודיעה על ביטול הטיסה שעתיים לפני ההמראה ללא מענה סיוע במקום וללא אספקת מלון או טיסה חלופית..."
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 leading-relaxed"
+                ></textarea>
+                <FieldHint kind="write" text="התיאור ישולב כלשונו בפרק העובדתי במסמך ללא הערכות סיכויים או ניתוחים משפטיים." />
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION 6: Document Format Choice -->
+          <div>
+            <h2 class="text-lg sm:text-xl font-black text-slate-900 mb-1 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-900 text-xs flex items-center justify-center font-bold">6</span>
+              בחר את סוג המסמך להפקה
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+              <label class="doc-type-card p-4 rounded-2xl border-2 border-amber-500 bg-amber-50/40 cursor-pointer transition-all flex items-start">
+                <input type="radio" name="documentType" value="demand_letter" checked class="mt-1 h-4 w-4 accent-amber-600 focus:ring-amber-500 shrink-0" />
+                <div class="mr-3 text-right">
+                  <span class="block text-sm font-bold text-slate-900">מכתב התראה ודרישה (14 יום לתשלום)</span>
+                  <span class="block text-xs text-slate-600 mt-0.5">מומלץ לשלוח תחילה ישירות לשירות הלקוחות של חברת התעופה להסדרת תשלום מהירה.</span>
+                </div>
+              </label>
+
+              <label class="doc-type-card p-4 rounded-2xl border-2 border-slate-200 hover:border-amber-400 bg-white cursor-pointer transition-all flex items-start">
+                <input type="radio" name="documentType" value="small_claim" class="mt-1 h-4 w-4 accent-amber-600 focus:ring-amber-500 shrink-0" />
+                <div class="mr-3 text-right">
+                  <span class="block text-sm font-bold text-slate-900">טיוטת כתב תביעה לבית משפט לתביעות קטנות</span>
+                  <span class="block text-xs text-slate-600 mt-0.5">כולל דרישה לפיצוי לדוגמה לפי סעיף 11 לחוק במקרה שחברת התעופה סירבה או התעלמה.</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- LIVE COMPENSATION CALCULATOR SUMMARY BOX -->
+          <div class="rounded-3xl bg-slate-900 text-white p-6 sm:p-8 shadow-md">
+            <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+              <span class="text-xs font-bold text-amber-300 uppercase tracking-wider">סיכום סכום הדרישה (חישוב לפי חוק)</span>
+              <span class="text-xs bg-slate-800 text-slate-300 px-3 py-1 rounded-full border border-slate-700">ללא הוכחת נזק</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+              <div>
+                <span class="block text-xs text-[#D3D1CB]">פיצוי סטטוטורי לנוסע</span>
+                <span id="summary-statutory-per" class="text-xl sm:text-2xl font-black text-white">1,530 ₪</span>
+                <span id="summary-bracket-label" class="block text-[11px] text-[#D3D1CB] mt-0.5">טיסה עד 2,000 ק״מ</span>
+              </div>
+              <div>
+                <span class="block text-xs text-[#D3D1CB]">סה״כ פיצוי סטטוטורי</span>
+                <span id="summary-statutory-total" class="text-xl sm:text-2xl font-black text-amber-300">1,530 ₪</span>
+                <span id="summary-passengers-label" class="block text-[11px] text-[#D3D1CB] mt-0.5">עבור נוסע 1</span>
+              </div>
+              <div>
+                <span class="block text-xs text-slate-400">סה״כ הוצאות נלוות</span>
+                <span id="summary-expenses-total" class="text-xl sm:text-2xl font-black text-slate-200">0 ₪</span>
+                <span class="block text-[11px] text-slate-400 mt-0.5">קבלות מזון, מלון וטיסה</span>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span class="block text-xs text-slate-400">סך כל סכום הדרישה המלא:</span>
+                <span id="summary-grand-total" class="text-2xl sm:text-4xl font-black text-amber-400">1,530 ₪</span>
+              </div>
+              <div class="text-xs text-slate-400 max-w-xs text-right">
+                סכום זה יוזרק ישירות לשבלונת המסמך המשפטי כולל ציטוט הסעיפים הרלוונטיים בחוק שירותי תעופה.
+              </div>
+            </div>
+          </div>
+
+          <!-- Self Help Acknowledgment & TOS -->
+          <div class="bg-amber-50/60 p-4 rounded-2xl border border-amber-200">
+            <SelfHelpAck
+              id="flight-self-help-ack"
+              label="אני מאשר/ת כי קראתי ואני מסכים/ה לתקנון ותנאי השימוש, ומבין/ה כי השירות הינו כלי עזר טכנולוגי לשימוש עצמי (Self-Help) המבוסס על חישובים אריתמטיים בלבד, ואינו מהווה ייעוץ משפטי או הערכת סיכויי תביעה."
+            />
+          </div>
+
+          <!-- Error Alert Banner -->
+          <div id="flight-form-error" class="hidden p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs sm:text-sm font-bold text-right" role="alert"></div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+            <button
+              id="flight-submit-btn"
+              type="submit"
+              data-label={`הפקת מסמכי דרישה ופיצוי טיסה (${priceLabel("flight_compensation")})`}
+              class="w-full sm:flex-1 py-4 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-base rounded-2xl shadow-md cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+            >
+              הפקת מסמכי דרישה ופיצוי טיסה ({priceLabel("flight_compensation")})
+            </button>
+            <button
+              id="flight-preview-btn"
+              type="button"
+              class="w-full sm:w-auto min-h-[52px] px-6 py-3 rounded-2xl border-2 border-slate-900 text-slate-900 bg-white hover:bg-slate-50 font-bold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+            >
+              <span>👁️</span>
+              <span>תצוגה מקדימה של המסמך (סימן מים)</span>
+            </button>
+          </div>
+        </form>
+      </div>
+      <!-- Live Watermark Preview Modal / Drawer -->
+      <div id="preview-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden text-right">
+          <div class="p-4 sm:p-6 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+              <span>📄</span>
+              <span>תצוגה מקדימה (טיוטה מוגנת בסימן מים)</span>
+            </h3>
+            <button
+              id="close-preview-modal-btn"
+              type="button"
+              class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center text-sm cursor-pointer"
+            >
+              ✕
+            </button>
+          </div>
+          
+          <div id="preview-content-area" class="p-4 sm:p-6 overflow-y-auto flex-1 font-mono text-xs leading-relaxed bg-slate-50 text-slate-800">
+            <!-- Rendered document preview -->
+          </div>
+
+          <div class="p-4 bg-white border-t border-slate-200 flex items-center justify-between gap-3 flex-wrap">
+            <span class="text-xs text-slate-500">
+              הטיוטה הסופית בפורמט Word ו-PDF ניתנת להורדה מיידית לאחר התשלום ({priceLabel("flight_compensation")}).
+            </span>
+            <button
+              id="proceed-from-preview-btn"
+              type="button"
+              class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs cursor-pointer"
+            >
+              סגירה והמשך להפקה
+            </button>
+          </div>
+        </div>
+      </div>
+      <!-- Payment Section (Unlocked after intake form submission) -->
+      <div class="mt-8">
+        <PaymentGate
+          gateId="flight-compensation"
+          formAnchor="#flight-form-container"
+          submittedNote={`הפרטים נקלטו במערכת בהצלחה! השלם את התשלום המאובטח (${priceLabel("flight_compensation")}) להורדת קובצי ה-Word וה-PDF.`}
+        >
+          <div class="mb-4 rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-sm text-emerald-950 flex items-start gap-3">
+            <span class="text-xl">✅</span>
+            <div>
+              <p class="font-bold">בקשתך חושבה ונקלטה במערכת בהצלחה!</p>
+              <p class="text-xs text-emerald-800 mt-1 leading-relaxed">
+                לאחר אישור התשלום המאובטח ({priceLabel("flight_compensation")}), המסמך הרשמי יורד מיידית כקובץ Word לעריכה וכקובץ PDF להדפסה, כולל אולטימטום 14 ימים לחברת התעופה והנחיות הגשה.
+              </p>
+            </div>
+          </div>
+
+          <ServicePaymentBox
+            serviceId="flight_compensation"
+            price={priceLabel("flight_compensation")}
+            priceNote="הפקת מכתב דרישה מובנה או כתב תביעה בפורמט Word ו-PDF להורדה מיידית"
+            amount={String(PRICES.flight_compensation)}
+            itemName="פיצוי טיסה - מכתב דרישה וכתב תביעה לפי חוק טיבי"
+            ctaLabel="המשך לתשלום והורדת המסמכים"
+            trackingId="flight_compensation_paypal"
+            activatesServiceRequestFromSessionKey="flight_compensation_request_id"
+            disclaimer={[
+              "חישוב סטטוטורי יבש ושיבוץ עובדתי בלבד בהתאם לחוק שירותי תעופה (התשע״ב-2012).",
+              "השירות מוגדר כ-Self-Help ואינו מהווה ייעוץ משפטי, ייצוג או הערכת סיכויים.",
+              "המסמכים המופקים (Word ו-PDF) מיועדים למשלוח עצמאי לחברת התעופה או להגשה בבית משפט לתביעות קטנות.",
+            ]}
+          />
+
+          <!-- Direct Download Options Container (Active once paid/generated) -->
+          <div id="post-submission-download" class="hidden mt-6 p-6 rounded-2xl bg-white border-2 border-emerald-400 shadow-sm text-center">
+            <h4 class="text-base font-black text-slate-900 mb-2">מסמכי הפיצוי שלך מוכנים להורדה מיידית!</h4>
+            <p class="text-xs text-slate-600 mb-4">ניתן להוריד את המסמך המלא או להדפיסו ישירות:</p>
+            <div class="flex items-center justify-center gap-3 flex-wrap">
+              <a
+                id="download-html-btn"
+                href="#"
+                target="_blank"
+                class="px-5 py-3 rounded-xl bg-slate-900 text-white font-bold text-xs hover:bg-slate-800 transition-colors flex items-center gap-2"
+              >
+                <span>📥</span>
+                <span>צפייה והורדת המסמך (HTML/Word)</span>
+              </a>
+              <button
+                id="print-pdf-btn"
+                type="button"
+                class="px-5 py-3 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-500 transition-colors flex items-center gap-2 cursor-pointer"
+              >
+                <span>🖨️</span>
+                <span>הדפסה ושמירה כ-PDF</span>
+              </button>
+            </div>
+          </div>
+        </PaymentGate>
+      </div>
+
+
+        <Fragment slot="extras">
+        <details class="svc-acc">
+          <summary>לפני שמתחילים</summary>
+          <div class="svc-acc-body">
+        <p class="text-slate-600 text-sm sm:text-base md:text-lg leading-relaxed max-w-2xl font-normal">
+          הטיסה התעכבה מעל 8 שעות? בוטלה או הוקדמה? חוק שירותי תעופה (חוק טיבי) קובע זכאות לפיצוי כספי של עד <strong>3,670 ₪ לנוסע</strong> ללא צורך בהוכחת נזק.
+          המערכת מחשבת את הזכאות ומפיקה מכתב דרישה מקצועי עם אולטימטום של 14 יום או טיוטת תביעה קטנה.
+        </p>
+        <!-- Quick Statutory Rate Indicators -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6 pt-6 border-t border-slate-100">
+          <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 text-center">
+            <span class="block text-xs text-slate-500 font-bold mb-1">עד 2,000 ק״מ (אירופה הקרובה/יוון)</span>
+            <span class="text-xl sm:text-2xl font-black text-slate-900">1,530 ₪</span>
+            <span class="block text-[11px] text-slate-400 mt-0.5">לכל נוסע/ת</span>
+          </div>
+          <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 text-center">
+            <span class="block text-xs text-slate-500 font-bold mb-1">2,000 עד 4,500 ק״מ (מערב אירופה)</span>
+            <span class="text-xl sm:text-2xl font-black text-amber-800">2,450 ₪</span>
+            <span class="block text-[11px] text-slate-400 mt-0.5">לכל נוסע/ת</span>
+          </div>
+          <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 text-center">
+            <span class="block text-xs text-slate-500 font-bold mb-1">מעל 4,500 ק״מ (ארה״ב / מזרח רחוק)</span>
+            <span class="text-xl sm:text-2xl font-black text-emerald-700">3,670 ₪</span>
+            <span class="block text-[11px] text-slate-400 mt-0.5">לכל נוסע/ת</span>
+          </div>
+        </div>
+      <LegalDisclaimer />
+          </div>
+        </details>
+        <details class="svc-acc">
+          <summary>שאלות נפוצות</summary>
+          <div class="svc-acc-body">
+      <AnswerFirst />
+          </div>
+        </details>
+        <details class="svc-acc">
+          <summary>איך זה עובד</summary>
+          <div class="svc-acc-body">
+      <!-- Step Indicator Bar -->
+      <ol class="mb-8 grid list-none gap-2 sm:gap-3 p-0 grid-cols-3 text-right" aria-label="שלבי הפקת מכתב הפיצוי">
+        <li class="flex items-center gap-2.5 sm:gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-xs">
+          <span class="grid h-7 w-7 sm:h-8 sm:w-8 flex-none place-items-center rounded-full bg-slate-900 text-xs sm:text-sm font-black text-amber-300">1</span>
+          <span class="text-xs sm:text-sm font-bold text-slate-800">הזנת פרטי הטיסה והאירוע</span>
+        </li>
+        <li class="flex items-center gap-2.5 sm:gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-xs">
+          <span class="grid h-7 w-7 sm:h-8 sm:w-8 flex-none place-items-center rounded-full bg-slate-900 text-xs sm:text-sm font-black text-amber-300">2</span>
+          <span class="text-xs sm:text-sm font-bold text-slate-800">חישוב סכום הפיצוי ותצוגה</span>
+        </li>
+        <li class="flex items-center gap-2.5 sm:gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-xs">
+          <span class="grid h-7 w-7 sm:h-8 sm:w-8 flex-none place-items-center rounded-full bg-slate-900 text-xs sm:text-sm font-black text-amber-300">3</span>
+          <span class="text-xs sm:text-sm font-bold text-slate-800">הורדת Word ו-PDF ({priceLabel("flight_compensation")})</span>
+        </li>
+      </ol>
+          </div>
+        </details>
+        <details class="svc-acc">
+          <summary>עוד שירותים</summary>
+          <div class="svc-acc-body">
+      <!-- Breadcrumbs & Category Tag -->
+      <div class="flex items-center gap-2 text-xs text-slate-500 mb-4 flex-wrap">
+        <a href="/services/" class="hover:text-amber-800 transition-colors">כל השירותים</a>
+        <span>/</span>
+        <span class="text-amber-800 font-bold">צרכנות, תחבורה ותעופה</span>
+        <span>/</span>
+        <span class="text-slate-800 font-semibold">פיצוי טיסות (חוק טיבי)</span>
+      </div>
+          </div>
+        </details>
+        </Fragment>
+      </ServiceStartShell>
+
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { calculateFlightCompensation, validateFlightCompensationInput, type FlightCompensationInput } from "../../lib/flight-compensation";
+  // Dynamic Live Calculator & Preview Logic
+  const form = document.getElementById("flight-compensation-form") as HTMLFormElement | null;
+  const errorBox = document.getElementById("flight-form-error");
+  const delayWrapper = document.getElementById("delay-hours-wrapper");
+  const delayInput = document.getElementById("actualDelayHours") as HTMLInputElement | null;
+  const delayErrorBox = document.getElementById("delay-hours-error");
+
+  const statPerEl = document.getElementById("summary-statutory-per");
+  const statTotEl = document.getElementById("summary-statutory-total");
+  const expTotEl = document.getElementById("summary-expenses-total");
+  const grandTotEl = document.getElementById("summary-grand-total");
+  const bracketLblEl = document.getElementById("summary-bracket-label");
+  const passLblEl = document.getElementById("summary-passengers-label");
+
+  const previewModal = document.getElementById("preview-modal");
+  const previewContent = document.getElementById("preview-content-area");
+  const previewBtn = document.getElementById("flight-preview-btn");
+  const closePreviewBtn = document.getElementById("close-preview-modal-btn");
+  const proceedPreviewBtn = document.getElementById("proceed-from-preview-btn");
+  const submitBtn = document.getElementById("flight-submit-btn") as HTMLButtonElement | null;
+
+  const postSubDownload = document.getElementById("post-submission-download");
+  const downloadHtmlBtn = document.getElementById("download-html-btn") as HTMLAnchorElement | null;
+  const printPdfBtn = document.getElementById("print-pdf-btn");
+
+  let latestGeneratedDoc: any = null;
+
+  function getFormData() {
+    if (!form) return {};
+    const fd = new FormData(form);
+    const eventType = fd.get("eventType") as string;
+    const distanceBracket = fd.get("distanceBracket") as string;
+    const passengersCount = Math.max(1, parseInt(fd.get("passengersCount") as string, 10) || 1);
+
+    const hotel = parseFloat(fd.get("hotelExpenses") as string) || 0;
+    const food = parseFloat(fd.get("foodExpenses") as string) || 0;
+    const altTicket = parseFloat(fd.get("alternativeTicketExpenses") as string) || 0;
+    const other = parseFloat(fd.get("otherExpenses") as string) || 0;
+
+    const rawDelayStr = String(fd.get("actualDelayHours") ?? "").trim();
+    const parsedDelay = rawDelayStr !== "" ? Number(rawDelayStr) : undefined;
+
+    return {
+      airlineName: (fd.get("airlineName") as string || "").trim(),
+      flightNumber: (fd.get("flightNumber") as string || "").trim(),
+      originAirport: (fd.get("originAirport") as string || "").trim(),
+      destinationAirport: (fd.get("destinationAirport") as string || "").trim(),
+      scheduledFlightDate: (fd.get("scheduledFlightDate") as string || "").trim(),
+      eventType: eventType as FlightCompensationInput["eventType"],
+      actualDelayHours: parsedDelay,
+      distanceBracket: distanceBracket as FlightCompensationInput["distanceBracket"],
+      passengersCount,
+      bookingReference: (fd.get("bookingReference") as string || "").trim(),
+      freeAccount: (fd.get("freeAccount") as string || "").trim(),
+      documentType: (fd.get("documentType") as string || "demand_letter"),
+      expenses: {
+        hotelIls: hotel,
+        foodIls: food,
+        alternativeTicketIls: altTicket,
+        otherExpensesIls: other,
+      },
+      passenger: {
+        fullName: (fd.get("passengerName") as string || "").trim(),
+        idNumber: (fd.get("passengerId") as string || "").trim(),
+        phone: (fd.get("passengerPhone") as string || "").trim(),
+        email: (fd.get("passengerEmail") as string || "").trim(),
+        address: (fd.get("passengerAddress") as string || "").trim(),
+      },
+      selfHelpAck: fd.get("selfHelpAck") === "1",
+    };
+  }
+
+  function showDelayError(msg: string | undefined, focusField = false) {
+    if (delayErrorBox) {
+      if (msg) {
+        delayErrorBox.textContent = msg;
+        delayErrorBox.classList.remove("hidden");
+      } else {
+        delayErrorBox.textContent = "";
+        delayErrorBox.classList.add("hidden");
+      }
+    }
+    if (delayInput) {
+      delayInput.classList.toggle("border-red-500", Boolean(msg));
+      delayInput.setAttribute("aria-invalid", msg ? "true" : "false");
+      if (msg && focusField) {
+        delayInput.scrollIntoView({ behavior: "smooth", block: "center" });
+        delayInput.focus();
+      }
+    }
+  }
+
+  function updateLiveCalculator() {
+    if (!form) return;
+    const data = getFormData();
+
+    // Toggle delay hours input visibility
+    if (delayWrapper) {
+      delayWrapper.classList.toggle("hidden", data.eventType !== "delay_8h");
+    }
+
+    const validation = validateFlightCompensationInput(data, { requireDelayHours: false });
+    if (!validation.ok) {
+      showDelayError(validation.errorHe, false);
+      if (statPerEl) statPerEl.textContent = "—";
+      if (statTotEl) statTotEl.textContent = "—";
+      if (expTotEl) expTotEl.textContent = "—";
+      if (grandTotEl) grandTotEl.textContent = "נדרש תיקון נתונים";
+      if (bracketLblEl) bracketLblEl.textContent = "הקלט הנוכחי סותר — החישוב מושהה עד לתיקון";
+      if (passLblEl) passLblEl.textContent = "הפרטים שהזנתם נשמרו; תקנו את שעות העיכוב או העילה";
+      return;
+    }
+
+    showDelayError(undefined, false);
+    const calc = calculateFlightCompensation(data);
+
+    if (statPerEl) statPerEl.textContent = `${calc.statutoryPerPassenger.toLocaleString("he-IL")} ₪`;
+    if (statTotEl) statTotEl.textContent = `${calc.totalStatutoryCompensation.toLocaleString("he-IL")} ₪`;
+    if (expTotEl) expTotEl.textContent = `${calc.totalExpenses.toLocaleString("he-IL")} ₪`;
+    if (grandTotEl) grandTotEl.textContent = `${calc.totalDemandAmount.toLocaleString("he-IL")} ₪`;
+    if (bracketLblEl) bracketLblEl.textContent = calc.distanceBracketMeta.labelHe.split(" (")[0];
+    if (passLblEl) passLblEl.textContent = `עבור ${calc.passengersCount} ${calc.passengersCount === 1 ? 'נוסע' : 'נוסעים'}`;
+  }
+
+  form?.addEventListener("input", updateLiveCalculator);
+  form?.addEventListener("change", updateLiveCalculator);
+  updateLiveCalculator();
+
+  // Preview Logic
+  previewBtn?.addEventListener("click", async () => {
+    if (errorBox) {
+      errorBox.classList.add("hidden");
+      errorBox.textContent = "";
+    }
+
+    const data = getFormData();
+
+    // Consistency validation before preview
+    const previewValidation = validateFlightCompensationInput(data, { requireDelayHours: true });
+    if (!previewValidation.ok) {
+      showDelayError(previewValidation.errorHe, true);
+      if (errorBox) {
+        errorBox.textContent = previewValidation.errorHe || "יש לתקן נתונים סותרים לפני יצירת תצוגה מקדימה.";
+        errorBox.classList.remove("hidden");
+      }
+      return;
+    }
+
+    // Client-side validations for preview
+    if (!data.airlineName || !data.flightNumber) {
+      if (errorBox) {
+        errorBox.textContent = "כדי לצפות בתצוגה מקדימה, יש להזין תחילה את שם חברת התעופה ומספר הטיסה.";
+        errorBox.classList.remove("hidden");
+        errorBox.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      return;
+    }
+
+    if (!data.passenger.fullName || !data.passenger.phone || !data.passenger.email) {
+      if (errorBox) {
+        errorBox.textContent = "כדי לצפות בתצוגה מקדימה, יש למלא את פרטי הנוסע/ת (שם מלא, טלפון וכתובת דוא״ל).";
+        errorBox.classList.remove("hidden");
+        errorBox.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      return;
+    }
+
+    if (!previewModal || !previewContent) return;
+
+    previewContent.innerHTML = `<div class="p-8 text-center text-slate-500">טוען תצוגה מקדימה מוגנת בסימן מים...</div>`;
+    previewModal.classList.remove("hidden");
+
+    try {
+      const res = await fetch("/api/services/flight-compensation/preview", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (body.success && body.doc) {
+        previewContent.innerHTML = body.doc.htmlContent || `<pre class="whitespace-pre-wrap">${body.doc.text}</pre>`;
+      } else {
+        previewContent.innerHTML = `<div class="p-6 text-red-600 text-center font-bold">שגיאה בטעינת התצוגה המקדימה. אנא ודא שהנתונים שהזנת תקינים.</div>`;
+      }
+    } catch (err: any) {
+      previewContent.innerHTML = `<div class="p-6 text-red-600 text-center font-bold">אירעה שגיאה בתקשורת: ${err.message || "נסה שוב"}</div>`;
+    }
+  });
+
+  closePreviewBtn?.addEventListener("click", () => {
+    previewModal?.classList.add("hidden");
+  });
+  proceedPreviewBtn?.addEventListener("click", () => {
+    previewModal?.classList.add("hidden");
+  });
+
+  // Submit Handler
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (errorBox) {
+      errorBox.classList.add("hidden");
+      errorBox.textContent = "";
+    }
+
+    const data: any = getFormData();
+
+    // Consistency validation before submission
+    const submitValidation = validateFlightCompensationInput(data, { requireDelayHours: true });
+    if (!submitValidation.ok) {
+      showDelayError(submitValidation.errorHe, true);
+      if (errorBox) {
+        errorBox.textContent = submitValidation.errorHe || "יש לתקן נתונים סותרים לפני שליחת הבקשה.";
+        errorBox.classList.remove("hidden");
+      }
+      return;
+    }
+
+    // Client-side validations
+    if (!data.selfHelpAck) {
+      if (errorBox) {
+        errorBox.textContent = "חובה לאשר את הצהרת ה-Self-Help ותנאי השימוש בתחתית הטופס כדי להמשיך.";
+        errorBox.classList.remove("hidden");
+        errorBox.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      return;
+    }
+
+    if (!data.airlineName || !data.flightNumber) {
+      if (errorBox) {
+        errorBox.textContent = "אנא הזן את שם חברת התעופה ומספר הטיסה.";
+        errorBox.classList.remove("hidden");
+      }
+      return;
+    }
+
+    if (!data.passenger.fullName || !data.passenger.phone || !data.passenger.email) {
+      if (errorBox) {
+        errorBox.textContent = "אנא מלא את כל פרטי הנוסע/ת (שם מלא, טלפון וכתובת דוא״ל).";
+        errorBox.classList.remove("hidden");
+      }
+      return;
+    }
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "מעבד את בקשת הפיצוי ומפיק מסמכים...";
+    }
+
+    try {
+      const res = await fetch("/api/submit-flight-compensation", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+
+      const body = await res.json().catch(() => ({}));
+
+      if (!res.ok || !body.success) {
+        throw new Error(body.error || "שגיאה בעיבוד הבקשה");
+      }
+
+      latestGeneratedDoc = body.doc;
+
+      // Store in session for payment linkage
+      if (body.requestId) {
+        sessionStorage.setItem("flight_compensation_request_id", body.requestId);
+        sessionStorage.setItem(`resume-submitted:${location.pathname}`, "1");
+        sessionStorage.setItem(`resume-submitted:${location.pathname.replace(/\/+$/, "") || "/"}`, "1");
+
+        if (downloadHtmlBtn) {
+          downloadHtmlBtn.href = `/api/services/flight-compensation/download?id=${body.requestId}`;
+        }
+      }
+
+      // Fire unlock event for PaymentGate
+      document.dispatchEvent(new CustomEvent("resume-form:submitted"));
+
+      if (postSubDownload) {
+        postSubDownload.classList.remove("hidden");
+      }
+
+      if (submitBtn) {
+        submitBtn.textContent = "💳 הפרטים נקלטו — עבור לתשלום למטה ↓";
+        submitBtn.disabled = false;
+      }
+    } catch (err: any) {
+      if (errorBox) {
+        errorBox.textContent = err.message || "אירעה שגיאה בעיבוד הטופס. אנא נסה שנית.";
+        errorBox.classList.remove("hidden");
+        errorBox.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = submitBtn.dataset.label ?? "";
+      }
+    }
+  });
+
+  printPdfBtn?.addEventListener("click", () => {
+    if (latestGeneratedDoc?.htmlContent) {
+      const printWin = window.open("", "_blank");
+      if (printWin) {
+        printWin.document.write(latestGeneratedDoc.htmlContent);
+        printWin.document.close();
+        printWin.focus();
+        setTimeout(() => printWin.print(), 300);
+      }
+    } else {
+      window.print();
+    }
+  });
+</script>
+
+<style>
+  .flight-event-card:has(input:checked),
+  .flight-bracket-option:has(input:checked),
+  .doc-type-card:has(input:checked) {
+    border-color: #d97706 !important;
+    background-color: #fffbeb !important;
+  }
+</style>

@@ -1,0 +1,43 @@
+---
+interface Props {
+  id?: string;
+  checkboxName?: string;
+  /** Contact forms keep the existing inquiry copy. Registration uses terms + privacy. */
+  variant?: "contact" | "register";
+  /** Contact stays HTML-required. Register checks the box only when הרשמה is clicked. */
+  required?: boolean;
+}
+
+const { id = "privacy-consent", checkboxName = "privacyConsent", variant = "contact" } = Astro.props;
+// 21.11.2026: Arabic pages get the Arabic line (same meaning; the Arabic of the CV app) and the Arabic privacy page.
+const isAr = Astro.url.pathname === "/ar" || Astro.url.pathname.startsWith("/ar/");
+const isRegister = variant === "register";
+const checkboxRequired = Astro.props.required ?? !isRegister;
+---
+
+<label class="mt-2 flex items-start gap-2 text-xs leading-relaxed text-primary-dark/80">
+  <input type="checkbox" id={id} name={checkboxName} required={checkboxRequired} class="mt-0.5" />
+  <span lang={isAr ? "ar" : undefined}>
+    {
+      isAr ? (
+        <>
+          {isRegister ? "قرأت وأوافق على " : "بإرسال الطلب فإنك توافق على "}
+          <a href="/terms/" class="underline hover:text-secondary-blue">شروط الاستخدام (بالعبرية)</a>{" "}و
+          <a href="/ar/privacy/" class="underline hover:text-secondary-blue">سياسة الخصوصية</a>.
+        </>
+      ) : isRegister ? (
+        <>
+          קראתי ואני מסכים/ה ל
+          <a href="/terms/" class="underline hover:text-secondary-blue">תנאי השימוש</a>{" "}ול
+          <a href="/privacy/" class="underline hover:text-secondary-blue">מדיניות הפרטיות</a>.
+        </>
+      ) : (
+        <>
+          בשליחת הפנייה אתם מסכימים ל
+          <a href="/terms/" class="underline hover:text-secondary-blue">תנאי השימוש</a>{" "}ול
+          <a href="/privacy/" class="underline hover:text-secondary-blue">מדיניות הפרטיות</a>.
+        </>
+      )
+    }
+  </span>
+</label>

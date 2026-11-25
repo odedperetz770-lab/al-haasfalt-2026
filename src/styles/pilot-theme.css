@@ -1,0 +1,127 @@
+/*
+ * Service families: one brand, one hue per family (design PROPOSAL 20.11.2026, local only; not approved).
+ * Active on [data-pilot-family] pages. The hue marks the family band, eyebrow, price, the main action,
+ * links and focus; the family NAME is always written next to it (colour is never the only sign).
+ *
+ *   family     hue       strong    tint      line      contrast of hue on white
+ *   legal      #1F5FBF   #174A95   #EEF3FB   #C9D8F1   6.0:1   (contracts, claims, driver, labour)
+ *   documents  #1D6B73   #155259   #EAF4F5   #BFDDE0   6.2:1   (letters, agreements, articles, proofreading)
+ *   cv         #2E7D4F   #22603C   #EDF6F0   #C4E2CF   5.2:1
+ *   timing     #6A4BA3   #523A80   #F3F0F9   #D8CDEC   7.0:1
+ *   database   #A3305F   #80244A   #FAEEF3   #EBC6D6   6.3:1
+ *   article    #3D3B37   #222120   #F4F3EF   #DCDAD3   (knowledge: neutral paper + serif headings)
+ *   tools      #5B6B3A   #475430   #F3F5EC   #CFD7BA   5.9:1
+ * No navy, gold, strong orange or light blue (CLAUDE.md rule 3).
+ */
+[data-pilot-family] {
+  --fam: #1F5FBF; --fam-strong: #174A96; --fam-tint: #EEF4FC; --fam-line: #C6D8F3;
+  /* Per-service CTA hue: every service page automatically gets its own unique AA-verified button/accent hue */
+  --brand-cta: var(--fam);
+  --brand-cta-hover: var(--fam-strong);
+  --brand-cta-tint: var(--fam-tint);
+  --brand-cta-border: var(--fam-line);
+  /* kept for components that read the pilot names */
+  --pilot-bg: var(--surface-canvas, #F8FAFC);
+  --pilot-surface: var(--surface-card, #ffffff);
+  --pilot-ink: var(--ink-primary, #182C3E);
+  --pilot-muted: var(--ink-muted, #4E6272);
+  --pilot-border: var(--border-subtle, #D8E4E0);
+  --pilot-accent: var(--fam);
+  --pilot-accent-soft: var(--fam-tint);
+  background-color: var(--pilot-bg) !important;
+  color: var(--pilot-ink);
+  border-top: 4px solid var(--fam);
+  padding-bottom: calc(var(--mobile-bar-h, 56px) + 5.5rem);
+}
+@media (min-width: 768px) {
+  [data-pilot-family] { padding-bottom: 4.5rem; }
+}
+/* 21.11.2026, phones only, pages marked data-mobile-tight (CV, before-you-sign, right-timing):
+   - the family wrapper ends with 24px instead of the 151px bar reserve: connector, steps and share follow it, and the
+     footer already clears the fixed bottom bar (96px), so the reserve was empty space in the middle of the page;
+   - the pilot strip keeps its own compact padding instead of the 28px of the broad section rule (global.css). */
+@media (max-width: 767px) {
+  [data-pilot-family][data-mobile-tight] { padding-bottom: 24px; }
+  /* Active flow on a phone (html.svc-focus, ServiceStartShell): the footer and its clearance are hidden, the bottom bar
+     stays. The clearance is then kept once, after the last content of the page: the service FAQ bar renders after
+     #main-content (BaseLayout), so it goes on body: bar height (incl. safe-area) + 12px. */
+  html.svc-focus:has([data-mobile-tight]) body { padding-bottom: calc(var(--mobile-bar-h, 56px) + 12px); }
+}
+@media (max-width: 639px) {
+  [data-mobile-tight] section.pilot-strip-wrap[data-pilot-strip] { padding-top: 10px !important; padding-bottom: 10px !important; }
+}
+
+[data-pilot-family="legal"]     { --fam: #1F5FBF; --fam-strong: #174A95; --fam-tint: #EEF4FC; --fam-line: #C6D8F3; }
+[data-pilot-family="documents"] { --fam: #1D6B73; --fam-strong: #155259; --fam-tint: #EAF4F5; --fam-line: #BFDDE0; }
+[data-pilot-family="cv"]        { --fam: #2E7D4F; --fam-strong: #22603C; --fam-tint: #EDF6F0; --fam-line: #C4E2CF; }
+[data-pilot-family="timing"]    { --fam: #6A4BA3; --fam-strong: #523A80; --fam-tint: #F3F0F9; --fam-line: #D8CDEC; }
+[data-pilot-family="database"]  { --fam: #A3305F; --fam-strong: #80244A; --fam-tint: #FAEEF3; --fam-line: #EBC6D6; }
+[data-pilot-family="article"]   { --fam: #3D3B37; --fam-strong: #222120; --fam-tint: #F4F3EF; --fam-line: #DCDAD3; --pilot-bg: #FFFFFF; }
+[data-pilot-family="tools"]     { --fam: #3D6B35; --fam-strong: #2E5328; --fam-tint: #F0F6EE; --fam-line: #C7DEC2; }
+
+/* Knowledge family: the article itself carries the character (serif headings, paper width). */
+[data-pilot-family="article"] :is(h1, h2, h3) { font-family: 'Frank Ruhl Libre', 'David', 'Times New Roman', serif; }
+
+/* Actions and links take the family hue instead of the one site blue. */
+[data-pilot-family] :is([class~="bg-[#1D4ED8]"], [class~="bg-[#1F5FBF]"], [class~="bg-[#1A52A6]"], [class~="bg-[#0F766E]"], [class~="bg-[#15803D]"], [class~="bg-[#15803d]"]) { background-color: var(--fam) !important; }
+[data-pilot-family] :is([class~="bg-[#1D4ED8]"], [class~="bg-[#1F5FBF]"], [class~="bg-[#1A52A6]"], [class~="bg-[#0F766E]"], [class~="bg-[#15803D]"], [class~="bg-[#15803d]"]):hover { background-color: var(--fam-strong) !important; }
+[data-pilot-family] :is([class~="text-[#1D4ED8]"], [class~="text-[#1F5FBF]"], [class~="text-[#1A52A6]"], [class~="text-[#0F766E]"]) { color: var(--fam) !important; }
+[data-pilot-family] :is([class~="border-[#1D4ED8]"], [class~="border-[#1F5FBF]"], [class~="border-[#1A52A6]"], [class~="border-[#0F766E]"], [class~="border-r-[#1A52A6]"], [class~="border-s-[#1A52A6]"]) { border-color: var(--fam) !important; }
+[data-pilot-family] :is(.prose, article) a:not([class*="bg-"]) { color: var(--fam); text-decoration-color: color-mix(in srgb, var(--fam) 45%, transparent); }
+
+/* Readable instructions, privacy, limits, errors & completion */
+[data-pilot-family] [data-error-field],
+[data-pilot-family] [role="alert"] { color: #b91c1c; font-weight: 600; line-height: 1.5; }
+
+[data-pilot-family] .svc-acc { background: var(--pilot-surface); border-color: #E5E4E0; }
+
+[data-pilot-family] .svc-bar {
+  top: 64px;
+  z-index: 35;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid #E5E4E0;
+}
+
+/* ServiceStartShell 2-column hero on desktop when data-pilot-theme is set */
+.svc-shell[data-pilot-theme] .svc-intro { max-width: 64rem; padding: 0.75rem 0 1.5rem; }
+.svc-shell[data-pilot-theme] .svc-intro-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; align-items: stretch; }
+@media (min-width: 900px) {
+  .svc-shell[data-pilot-theme] .svc-intro-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 1.75rem; }
+}
+.svc-shell[data-pilot-theme] .svc-intro-card {
+  background: #ffffff;
+  border: 1px solid var(--fam-line, #D3D1CB);
+  border-top: 4px solid var(--fam, #1F5FBF);
+  border-radius: 1.25rem;
+  padding: 1.125rem;
+  box-shadow: 0 6px 24px rgba(34, 33, 32, 0.05);
+}
+@media (min-width: 640px) { .svc-shell[data-pilot-theme] .svc-intro-card { padding: 1.5rem; } }
+
+/* One rule per family instead of five copies: the shell reads the family of the page it sits in. */
+.svc-shell[data-pilot-theme] .svc-price { background: var(--fam-tint); border: 1px solid var(--fam-line); color: var(--fam-strong); }
+.svc-shell[data-pilot-theme] .svc-start { background: var(--fam); }
+.svc-shell[data-pilot-theme] .svc-start:hover { background: var(--fam-strong); }
+.svc-shell[data-pilot-theme="legal"]  { --fam: #1F5FBF; --fam-strong: #174A95; --fam-tint: #EEF3FB; --fam-line: #C9D8F1; }
+.svc-shell[data-pilot-theme="cv"]     { --fam: #2E7D4F; --fam-strong: #22603C; --fam-tint: #EDF6F0; --fam-line: #C4E2CF; }
+.svc-shell[data-pilot-theme="timing"] { --fam: #6A4BA3; --fam-strong: #523A80; --fam-tint: #F3F0F9; --fam-line: #D8CDEC; }
+.svc-shell[data-pilot-theme="tools"]  { --fam: #5B6B3A; --fam-strong: #475430; --fam-tint: #F3F5EC; --fam-line: #CFD7BA; }
+
+[data-pilot-family] :is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--fam, #1F5FBF);
+  outline-offset: 2px;
+}
+
+/* Serif for the knowledge family: the site already self-hosts Frank Ruhl Libre for the CV templates. */
+@font-face { font-family: 'Frank Ruhl Libre'; font-style: normal; font-weight: 400 900; font-display: swap; src: url(/fonts/cv/FrankRuhlLibre-hebrew.woff2) format('woff2'); unicode-range: U+0590-05FF, U+FB1D-FB4F; }
+@font-face { font-family: 'Frank Ruhl Libre'; font-style: normal; font-weight: 400 900; font-display: swap; src: url(/fonts/cv/FrankRuhlLibre-latin.woff2) format('woff2'); unicode-range: U+0000-00FF; }
+
+/* Floating assistant: one permanent 48px pill ("העוזר החכם") at the left edge (RTL: where lines end),
+   above the bottom bar on phones and above the accessibility button on desktop. Never collapses to a circle or fades. */
+@media (max-width: 767px) {
+  #legal-concierge-trigger-wrap { right: auto !important; left: 0.75rem !important; transform: none !important; opacity: 1 !important; }
+}
+@media (min-width: 768px) {
+  #legal-concierge-trigger-wrap { right: auto !important; left: 1.5rem !important; bottom: 6.75rem !important; opacity: 1 !important; }
+}

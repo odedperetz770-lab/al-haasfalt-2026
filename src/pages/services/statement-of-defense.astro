@@ -1,0 +1,1315 @@
+---
+import ServiceStartShell from "../../components/ServiceStartShell.astro";
+import { PRICES, priceLabel } from "../../config/prices";
+import ServiceFaqShort from "../../components/ServiceFaqShort.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SmallClaimsPathNav from "../../components/SmallClaimsPathNav.astro";
+import SmallClaimCheck from "../../components/SmallClaimCheck.astro";
+import DocSamplePreview from "../../components/DocSamplePreview.astro";
+import DocumentLanguageSelector from "../../components/DocumentLanguageSelector.astro";
+import SchemaOrg from "../../components/SchemaOrg.astro";
+import RelatedArticles from "../../components/RelatedArticles.astro";
+import SmallClaimsTools from "../../components/SmallClaimsTools.astro";
+import Hero from "../../components/Hero.astro";
+import ServiceStatusLed from "../../components/ServiceStatusLed.astro";
+import SourcesTelemetryBar from "../../components/SourcesTelemetryBar.astro";
+import LegalDisclaimer from "../../components/LegalDisclaimer.astro";
+import ServicePurposeBox from "../../components/ServicePurposeBox.astro";
+import PaymentGate from "../../components/PaymentGate.astro";
+import ServicePaymentBox from "../../components/ServicePaymentBox.astro";
+import FieldHint from "../../components/FieldHint.astro";
+import HowToUpload from "../../components/HowToUpload.astro";
+import ChoiceHelp from "../../components/ChoiceHelp.astro";
+import { CONTACT } from "../../consts";
+import ArabicServiceCta from "../../components/ArabicServiceCta.astro";
+import EmptyColumnPromos from "../../components/EmptyColumnPromos.astro";
+import { IL_PHONE_TITLE } from "../../lib/field-dictionary";
+import ProcessSteps from "../../components/ProcessSteps.astro";
+import TopicPromptCards from "../../components/TopicPromptCards.astro";
+import PrivacyAgree from "../../components/PrivacyAgree.astro";
+import SelfHelpAck from "../../components/SelfHelpAck.astro";
+import LegalHeaderNotice from "../../components/LegalHeaderNotice.astro";
+import SmallClaimsRepresentationNotice from "../../components/SmallClaimsRepresentationNotice.astro";
+import CustomerAccountGate from "../../components/CustomerAccountGate.astro";
+import { SLA_DELIVERY_LINE_AI } from "../../lib/sla";
+import {
+  COURT_LIST_SOURCE,
+  SMALL_CLAIMS_COURT_LOCATIONS,
+} from "../../lib/court-venues";
+import SearchableChoice from "../../components/SearchableChoice.astro";
+import NextStepBanner from "../../components/NextStepBanner.astro";
+import HebrewDateFields from "../../components/HebrewDateFields.astro";
+import FilingGuide from "../../components/FilingGuide.astro";
+import NextSteps from "../../components/NextSteps.astro";
+import { CITY_NAME_ITEMS } from "../../lib/israel-cities-geo";
+
+import ServiceProcessVisualizer from "../../components/ServiceProcessVisualizer.astro";
+import FormAutosave from "../../components/FormAutosave.astro";
+import ConversionOffers from "../../components/ConversionOffers.astro";
+
+const rawVenue = Astro.url.searchParams.get("venue");
+const isShalomInitial = rawVenue === "shalom";
+import DefenseEntryHero from "../../components/DefenseEntryHero.astro";
+import "../../styles/pilot-theme.css";
+---
+
+<BaseLayout
+  title="כתב הגנה ומענה לתביעה כספית – שלום ותביעות קטנות | על האספלט"
+  description="עריכת כתב הגנה בעצמכם מול חברות ביטוח, תאגידים ואנשים פרטיים – מותאם לבית משפט השלום (סדר דין מהיר) ובתביעות קטנות. תזכורת למועד ההגשה."
+>
+  <SchemaOrg
+    slot="head"
+    type="Service"
+    title="כתב הגנה — תביעות קטנות ובית משפט השלום"
+    description="כותבים בעצמכם את כתב ההגנה, והכלי מסדר את התשובה שלכם לכל סעיף בכתב התביעה."
+    url="https://al-haasfalt.com/services/statement-of-defense"
+    price={PRICES.statement_of_defense}
+    priceCurrency="ILS"
+  />
+
+  <main
+    class="sd-filing-page min-h-screen bg-[#F7F8FA] text-[#111827] pt-5 pb-28 sm:py-10"
+    dir="rtl"
+    data-pilot-family="legal"
+  >
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* TODO: תוכן ממתין לאישור עודד: מסך הפתיחה, שורת המחיר וכותרות האקורדיון (שלב 4, 12.11) */}
+      <ServiceStartShell
+        title="הוגשה נגדכם תביעה?"
+        titleTag="h2"
+        gets={[
+          "התשובה שלכם מסודרת לפי סעיפי כתב התביעה",
+          "ספר נספחים ו-Word לעריכה",
+          "תזכורת ללוח הזמנים להגשה",
+        ]}
+        price={`${priceLabel("statement_of_defense")}`}
+        note="ההגשה היא שלכם."
+        flowTitle="כתב הגנה"
+        storageKey="statement-of-defense-started"
+      >
+        <DefenseEntryHero
+          slot="intro-extra"
+          priceIls={PRICES.statement_of_defense}
+          isShalomInitial={isShalomInitial}
+          arHref="/ar/services/statement-of-defense/"
+        />
+
+        <div
+          id="sd-deadline-banner"
+          class="bg-gradient-to-br from-blue-50 to-indigo-50/60 border border-blue-200/90 rounded-2xl p-4.5 text-xs text-blue-950 leading-relaxed font-semibold shadow-sm flex items-start gap-3"
+        >
+          <span class="text-xl shrink-0" aria-hidden="true">
+            ⏱️
+          </span>
+          <div id="sd-deadline-content">
+            {isShalomInitial ? (
+              <>
+                <strong class="text-blue-900 block font-black text-sm mb-1">
+                  בדיקת מועד ההגשה (בית משפט השלום)
+                </strong>
+                המועד להגשת כתב הגנה תלוי בסוג ההליך ובהוראות שנמסרו בכתב
+                התביעה ובהזמנה לדין, ויש לבדוק אותן במדויק. אם לא תוגש הגנה
+                במועד, התובע עלול לבקש פסק דין בהיעדר הגנה. בנוסף ייתכן שתחול
+                חובת גילוי וצירוף מסמכים מוקדם לפי ההליך.
+              </>
+            ) : (
+              <>
+                <strong class="text-blue-900 block font-black text-sm mb-1">
+                  בדיקת מועד ההגשה (תביעות קטנות)
+                </strong>
+                המועד להגשת כתב הגנה תלוי בסוג ההליך ובהוראות שנמסרו בכתב
+                התביעה ובהזמנה לדין, ויש לבדוק אותן במדויק. אם לא תוגש הגנה
+                במועד, התובע עלול לבקש פסק דין בהיעדר הגנה. ציינו בטופס את
+                מועד קבלת המסמכים המדויק.
+              </>
+            )}
+          </div>
+        </div>
+        <CustomerAccountGate nextPath="/services/statement-of-defense/">
+          <ServiceFaqShort />
+          <div
+            class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6 scroll-mt-28"
+            id="upload-section"
+            data-wizard
+          >
+            <LegalHeaderNotice />
+            <DocumentLanguageSelector />
+            <FormAutosave target="#upload-section" />
+            <h2 class="text-xl font-bold text-primary-dark">פרטי ההגנה</h2>
+
+            <!-- Venue Switcher (MASTERPIECE 4) -->
+            <div class="p-4 bg-slate-50 border border-slate-200 rounded-2xl">
+              <div class="block text-xs font-black text-slate-800 mb-2">
+                בחרו את הערכאה והצד התובע:
+              </div>
+              <div
+                class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+                id="venue-switcher"
+              >
+                <button
+                  type="button"
+                  data-venue="small-claims"
+                  class:list={[
+                    "venue-tab-btn p-3.5 rounded-xl border-2 text-right transition-all cursor-pointer flex flex-col justify-between",
+                    !isShalomInitial
+                      ? "border-blue-600 bg-blue-50/70 text-blue-950 font-black shadow-xs ring-2 ring-blue-500/20"
+                      : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 font-semibold",
+                  ]}
+                >
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs font-black flex items-center gap-1.5">
+                      <span>🏛️</span>
+                      <span>תביעות קטנות (אדם פרטי)</span>
+                    </span>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-900 font-bold border border-blue-200">
+                      לפי ההזמנה
+                    </span>
+                  </div>
+                  <p class="text-[11px] text-slate-500 m-0 leading-snug">
+                    הליך מהיר מול אנשים פרטיים או עוסקים (עד 39,900 ₪, מעודכן
+                    ל-1.1.2026 לפי הרשות השופטת).
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  data-venue="shalom"
+                  class:list={[
+                    "venue-tab-btn p-3.5 rounded-xl border-2 text-right transition-all cursor-pointer flex flex-col justify-between",
+                    isShalomInitial
+                      ? "border-blue-600 bg-blue-50/70 text-blue-950 font-black shadow-xs ring-2 ring-blue-500/20"
+                      : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 font-semibold",
+                  ]}
+                >
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs font-black flex items-center gap-1.5">
+                      <span>🏢</span>
+                      <span>בית משפט השלום (חברת ביטוח / תאגיד)</span>
+                    </span>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold border border-amber-200">
+                      לפי ההזמנה
+                    </span>
+                  </div>
+                  <p class="text-[11px] text-slate-500 m-0 leading-snug">
+                    סדר דין מהיר, תביעות שיבוב של חברות ביטוח, בנקים או חברות
+                    מסחריות.
+                  </p>
+                </button>
+              </div>
+              <input
+                type="hidden"
+                id="sd-venue"
+                name="venue"
+                value={isShalomInitial ? "shalom" : "small-claims"}
+              />
+            </div>
+
+            <div
+              data-wizard-step="הפרטים שלכם"
+              data-step-icon="👤"
+              class="space-y-6"
+            >
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <div>
+                  <label
+                    for="sd-name"
+                    class="block text-sm font-bold text-primary-dark mb-1"
+                  >
+                    שם מלא *
+                  </label>
+                  <input
+                    type="text"
+                    id="sd-name"
+                    required
+                    class="w-full p-2.5 border border-gray-300 rounded-xl text-sm"
+                  />
+                </div>
+                <div>
+                  <label
+                    for="sd-phone"
+                    class="block text-sm font-bold text-primary-dark mb-1"
+                  >
+                    טלפון נייד *
+                  </label>
+                  <input
+                    type="tel"
+                    id="sd-phone"
+                    required
+                    class="w-full p-2.5 border border-gray-300 rounded-xl text-sm"
+                  />
+                  <FieldHint kind="write" text={IL_PHONE_TITLE} />
+                </div>
+              </div>
+              <div>
+                <label
+                  for="sd-email"
+                  class="block text-sm font-bold text-primary-dark mb-1"
+                >
+                  אימייל לקבלת הטיוטה *
+                </label>
+                <input
+                  type="email"
+                  id="sd-email"
+                  required
+                  class="w-full p-2.5 border border-gray-300 rounded-xl text-sm"
+                />
+              </div>
+            </div>
+
+            <div
+              data-wizard-step="התביעה"
+              data-step-icon="⚖️"
+              class="space-y-6"
+            >
+              <!-- Conditional Shalom Fields -->
+              <div
+                id="sd-shalom-fields"
+                class:list={[
+                  "space-y-3 p-3.5 bg-amber-50/60 border border-amber-200/80 rounded-2xl mb-2",
+                  !isShalomInitial && "hidden",
+                ]}
+              >
+                <div class="text-xs font-bold text-amber-950 flex items-center gap-1.5">
+                  <span>⚖️</span>
+                  <span>
+                    פרטים ייעודיים לתביעה בבית משפט השלום (סדר דין מהיר)
+                  </span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                  <div>
+                    <label
+                      for="sd-case-number"
+                      class="block text-xs font-bold text-primary-dark mb-1"
+                    >
+                      מספר תיק בית משפט (אם ידוע)
+                    </label>
+                    <input
+                      type="text"
+                      id="sd-case-number"
+                      placeholder="לדוגמה: 12345-01-26 ת״א"
+                      class="w-full p-2.5 border border-gray-300 rounded-xl text-xs bg-white"
+                    />
+                    <FieldHint
+                      kind="write"
+                      text="מופיע בראש כתב התביעה שקיבלתם."
+                    />
+                  </div>
+                  <div>
+                    <label
+                      for="sd-opp-attorney"
+                      class="block text-xs font-bold text-primary-dark mb-1"
+                    >
+                      שם ב״כ התובע / חברת הביטוח
+                    </label>
+                    <input
+                      type="text"
+                      id="sd-opp-attorney"
+                      placeholder="לדוגמה: עו״ד כהן / הראל חברה לביטוח"
+                      class="w-full p-2.5 border border-gray-300 rounded-xl text-xs bg-white"
+                    />
+                    <FieldHint
+                      kind="write"
+                      text="שם עורך הדין המייצג או הגוף התובע."
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <div>
+                  <label
+                    for="sd-opp-name"
+                    class="block text-sm font-bold text-primary-dark mb-1"
+                  >
+                    שם התובע (הצד שכנגד) *
+                  </label>
+                  <input
+                    type="text"
+                    id="sd-opp-name"
+                    required
+                    class="w-full p-2.5 border border-gray-300 rounded-xl text-sm"
+                  />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-primary-dark mb-1">
+                    מתי קיבלתם את כתב התביעה?
+                  </label>
+                  <HebrewDateFields
+                    name="serviceDate"
+                    id="sd-service-date"
+                    required
+                  />
+                  <FieldHint
+                    id="sd-service-date-hint"
+                    kind="write"
+                    text={
+                      isShalomInitial
+                        ? "חובה — משמש לתיעוד קבלת המסמכים; המועד להגשה תלוי בהליך ובהוראות שנמסרו בכתב התביעה ובהזמנה לדין, ויש לבדוק אותן במדויק."
+                        : "חובה — משמש לתיעוד קבלת המסמכים; המועד להגשה תלוי בהליך ובהוראות שנמסרו בכתב התביעה ובהזמנה לדין, ויש לבדוק אותן במדויק."
+                    }
+                  />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-bold text-primary-dark mb-1">
+                    העיר שלכם
+                  </label>
+                  <SearchableChoice
+                    id="sd-my-city"
+                    name="myCity"
+                    allowCustom
+                    items={CITY_NAME_ITEMS}
+                    placeholder="חיפוש עיר…"
+                  />
+                </div>
+                <div>
+                  <label
+                    class="block text-[11px] font-bold text-primary-dark mb-1"
+                    for="sd-court-location"
+                  >
+                    שלוחת תביעות קטנות (אם ידוע, לא חובה)
+                  </label>
+                  <SearchableChoice
+                    id="sd-court-location"
+                    name="courtLocation"
+                    placeholder="חיפוש שלוחה…"
+                    items={SMALL_CLAIMS_COURT_LOCATIONS.map((loc) => ({
+                      value: loc.id,
+                      label: loc.label,
+                    }))}
+                  />
+                  <ChoiceHelp>
+                    אם כתוב בכתב התביעה איפה הוגש — בוחרים מהרשימה (
+                    <a
+                      href={COURT_LIST_SOURCE}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="underline"
+                    >
+                      data.gov.il
+                    </a>
+                    ). לא חובה לנחש.
+                  </ChoiceHelp>
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-primary-dark mb-1">
+                  מה עמדתכם? (מה לא נכון בכתב התביעה, מה קרה באמת)
+                </label>
+                <TopicPromptCards
+                  targetId="sd-free-text"
+                  topics={[
+                    {
+                      label: "כבר שילמתי / אין חוב",
+                      helper:
+                        "נושא: כבר שילמתי / אין חוב. מתי שולם, כמה, ואיך אפשר לראות זאת.",
+                    },
+                    {
+                      label: "הסכום שגוי",
+                      helper: "נושא: הסכום שגוי. מה נטען מול מה שסוכם או סופק.",
+                    },
+                    {
+                      label: "לא הזמנתי",
+                      helper:
+                        "נושא: לא הזמנתי. מה קרה בפועל מול מה שכתוב בכתב התביעה.",
+                    },
+                    {
+                      label: "סחורה או שירות לא תאמו",
+                      helper:
+                        "נושא: סחורה או שירות לא תאמו. מה הוזמן ומה התקבל.",
+                    },
+                    {
+                      label: "בעיה בהמצאה",
+                      helper:
+                        "נושא: בעיה בהמצאה. מתי וכיצד קיבלתם את כתב התביעה — תאריך ההמצאה למעלה נשאר חובה.",
+                    },
+                    {
+                      label: "משהו אחר",
+                      helper:
+                        "נושא: משהו אחר. מה לא נכון בכתב התביעה, בלי ניסוח משפטי.",
+                    },
+                  ]}
+                />
+                <textarea
+                  id="sd-free-text"
+                  rows="4"
+                  class="w-full p-2.5 border border-gray-300 rounded-xl text-xs resize-none"
+                ></textarea>
+              </div>
+            </div>
+
+            <div data-wizard-step="ראיות" data-step-icon="📎">
+              <div class="p-5 bg-slate-50/80 rounded-2xl border border-slate-200 space-y-4">
+                <div class="border-b border-slate-200 pb-2.5">
+                  <h3 class="text-xs font-black text-primary-dark">
+                    📎 קליטת ראיות וכתב התביעה (3 אפיקי העלאה מובחנים)
+                  </h3>
+                  <p class="text-[11px] text-slate-500 mt-0.5">
+                    המערכת תנתח את כל הקבצים במקביל, תצליב את הראיות מול סעיפי
+                    התביעה ותפיק כתב הגנה המפנה לנספחים.
+                  </p>
+                </div>
+
+                <!-- Shalom Early Document Disclosure Notice -->
+                <div
+                  id="sd-shalom-disclosure-notice"
+                  class:list={[
+                    "p-3.5 rounded-xl border border-amber-300 bg-amber-50/90 text-amber-950 text-xs font-semibold flex items-start gap-2.5 shadow-2xs",
+                    !isShalomInitial && "hidden",
+                  ]}
+                >
+                  <span class="text-base shrink-0 mt-0.5">⚠️</span>
+                  <div>
+                    <strong class="block mb-0.5 font-black text-amber-900">
+                      חובת גילוי מסמכים מוקדם בסדר דין מהיר (בית משפט השלום):
+                    </strong>
+                    <span>
+                      בסדר דין מהיר חלה חובה לצרף לכתב ההגנה את כל המסמכים
+                      והראיות המצויים ברשותכם (הסכמים, תכתובות, קבלות, תמונות).
+                      העלו אותם כעת בשדות שלהלן.
+                    </span>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                  <!-- שדה 1 (חובה): כתב התביעה שקיבלתם -->
+                  <div class="p-3.5 bg-white rounded-xl border-2 border-blue-300 shadow-sm flex flex-col justify-between space-y-2">
+                    <div>
+                      <div class="flex items-center justify-between mb-1">
+                        <label class="block text-xs font-bold text-primary-dark">
+                          📄 שדה 1: כתב התביעה
+                        </label>
+                        <span class="text-[10px] font-bold text-blue-900 bg-blue-100 border border-blue-200 px-2 py-0.5 rounded">
+                          חובה
+                        </span>
+                      </div>
+                      <p class="text-[11px] text-slate-500">
+                        PDF, Word או סריקה של התביעה שקיבלתם.
+                      </p>
+                    </div>
+                    <div>
+                      <div class="file-dropzone">
+                        <input
+                          type="file"
+                          id="sd-files-claim"
+                          required
+                          accept=".pdf,.docx,.doc,.png,.jpg,.jpeg,.webp"
+                          multiple
+                          class="sd-file-input"
+                        />
+                        <p class="text-xs font-medium text-primary-dark">
+                          גרור לכאן או לחץ להעלאה
+                        </p>
+                      </div>
+                      <div
+                        id="sd-claim-count"
+                        class="text-[11px] font-bold text-emerald-700 mt-1.5 hidden"
+                      ></div>
+                    </div>
+                  </div>
+
+                  <!-- שדה 2 (אופציונלי): צילומי מסך ותמונות ראיה -->
+                  <div class="p-3.5 bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-2">
+                    <div>
+                      <div class="flex items-center justify-between mb-1">
+                        <label class="block text-xs font-bold text-primary-dark">
+                          🖼️ שדה 2: צילומי מסך וראיות
+                        </label>
+                        <span class="text-[10px] font-medium text-slate-500 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded">
+                          אופציונלי
+                        </span>
+                      </div>
+                      <p class="text-[11px] text-slate-500">
+                        וואטסאפ, SMS, מסמכים או קבלות.
+                      </p>
+                    </div>
+                    <div>
+                      <div class="file-dropzone">
+                        <input
+                          type="file"
+                          id="sd-files-screenshots"
+                          accept=".png,.jpg,.jpeg,.webp,.pdf"
+                          multiple
+                          class="sd-file-input"
+                        />
+                        <p class="text-xs font-medium text-primary-dark">
+                          גרור לכאן או לחץ להעלאה
+                        </p>
+                      </div>
+                      <label class="flex items-center justify-center gap-1.5 cursor-pointer mt-1.5 py-1.5 px-2 bg-blue-50 hover:bg-blue-100 text-blue-900 rounded-lg text-center border border-blue-200 text-[11px] font-bold">
+                        <input
+                          type="file"
+                          id="sd-files-camera"
+                          accept="image/*"
+                          capture="environment"
+                          class="hidden"
+                        />
+                        <span>📸 צילום ישיר במצלמת הטלפון</span>
+                      </label>
+                      <div
+                        id="sd-screenshots-count"
+                        class="text-[11px] font-bold text-emerald-700 mt-1.5 hidden"
+                      ></div>
+                    </div>
+                  </div>
+
+                  <!-- שדה 3 (אופציונלי): הקלטות שמע ושיחות -->
+                  <div class="p-3.5 bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-2">
+                    <div>
+                      <div class="flex items-center justify-between mb-1">
+                        <label class="block text-xs font-bold text-primary-dark">
+                          🎙️ שדה 3: הקלטות שמע
+                        </label>
+                        <span class="text-[10px] font-medium text-slate-500 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded">
+                          אופציונלי
+                        </span>
+                      </div>
+                      <p class="text-[11px] text-slate-500">
+                        הקלטות שיחה, הודעות קוליות (MP3, WAV).
+                      </p>
+                    </div>
+                    <div>
+                      <div class="file-dropzone">
+                        <input
+                          type="file"
+                          id="sd-files-audio"
+                          accept=".mp3,.wav,.m4a,.webm"
+                          multiple
+                          class="sd-file-input"
+                        />
+                        <p class="text-xs font-medium text-primary-dark">
+                          גרור לכאן או לחץ להעלאה
+                        </p>
+                      </div>
+                      <div
+                        id="sd-audio-count"
+                        class="text-[11px] font-bold text-emerald-700 mt-1.5 hidden"
+                      ></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pt-2 border-t border-slate-200/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <FieldHint
+                    kind="upload"
+                    text="עד 25MB לקובץ, עד 12 קבצים בסה״כ. חובה לצרף את כתב התביעה עצמו בשדה 1."
+                  />
+                  <div
+                    id="sd-file-total-count"
+                    class="text-[11px] font-bold text-emerald-700 hidden"
+                  ></div>
+                </div>
+                <HowToUpload />
+              </div>
+            </div>
+
+            <div
+              data-wizard-step="סיכום ושליחה"
+              data-step-icon="✅"
+              class="space-y-4"
+            >
+              <div>
+                <h3 class="text-sm font-black text-primary-dark mb-2">
+                  בדקו שהכול נכון לפני ההפקה
+                </h3>
+                <div data-wizard-summary></div>
+              </div>
+
+              <!-- OPTIONAL DEFENSE REMEDIES (User checked, unchecked by default) -->
+              <div class="space-y-3 p-3.5 bg-slate-50/80 rounded-2xl border border-slate-200 text-xs">
+                <span class="font-bold text-slate-800 block text-xs">
+                  בקשות לסעדים (אופציונלי):
+                </span>
+
+                <div class="space-y-1">
+                  <label class="flex items-start gap-2 cursor-pointer font-bold text-slate-800">
+                    <input
+                      type="checkbox"
+                      id="sd-opt-dismiss-claim"
+                      class="mt-0.5 rounded border-slate-300 text-[#222120] focus:ring-[#222120]"
+                    />
+                    <span>אני מבקש/ת שבית המשפט ידחה את התביעה</span>
+                  </label>
+                  <p class="text-[11px] text-slate-500 pr-5">
+                    תיבה זו אופציונלית, והבקשה נכללת במסמך רק אם סימנתם אותה.
+                  </p>
+                </div>
+
+                <div class="space-y-1 pt-1.5 border-t border-slate-200/60">
+                  <label class="flex items-start gap-2 cursor-pointer font-bold text-slate-800">
+                    <input
+                      type="checkbox"
+                      id="sd-opt-demand-expenses"
+                      class="mt-0.5 rounded border-slate-300 text-[#222120] focus:ring-[#222120]"
+                    />
+                    <span>אני מבקש/ת שבית המשפט יחייב את הצד השני בהוצאות</span>
+                  </label>
+                  <p class="text-[11px] text-slate-500 pr-5">
+                    תיבה זו אופציונלית, והבקשה נכללת במסמך רק אם סימנתם אותה.
+                  </p>
+                </div>
+              </div>
+
+              <PrivacyAgree id="sd-privacy" />
+              <SelfHelpAck id="sd-self-help-ack" />
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <button
+                  id="sd-submit-btn"
+                  class="w-full sm:flex-1 py-4 bg-[#5E2A20] hover:bg-[#222120] text-white hover:text-white font-black text-sm rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-60 disabled:text-gray-200"
+                >
+                  המשך לתשלום
+                </button>
+                <button
+                  type="button"
+                  data-open-doc-preview="statement_of_defense"
+                  class="w-full sm:w-auto min-h-[52px] px-5 py-3 rounded-xl border-2 border-[#5E2A20] text-[#5E2A20] bg-blue-50/70 hover:bg-blue-100 font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
+                >
+                  <span>👁️</span>
+                  <span>תצוגה מקדימה של המסמך</span>
+                </button>
+              </div>
+
+              <!-- Quiet Contextual Recommendation -->
+              <div class="mt-3.5 p-3 rounded-xl border border-slate-200/80 bg-slate-50/70 text-right flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-slate-600">
+                <div class="flex items-center gap-2">
+                  <span class="text-slate-400" aria-hidden="true">
+                    💡
+                  </span>
+                  <span>
+                    לניהול סיכונים משפטי מלא, מומלץ לשלב את כלי מחולל מסמכים
+                    דיגיטלי וסקירת ראיות מקיפה
+                  </span>
+                </div>
+                <a
+                  href="/services/legal-tech/"
+                  class="text-xs font-bold text-secondary-blue hover:underline shrink-0"
+                >
+                  למידע נוסף ←
+                </a>
+              </div>
+
+              <!-- Trust Micro-Copy -->
+              <div class="mt-2.5 flex items-center justify-center gap-2 text-[11px] font-medium text-slate-500">
+                <span aria-hidden="true">🔒</span>
+                <span>
+                  חישוב ועריכה דיסקרטיים לחלוטין · מותאם למשק הישראלי ולמערכי
+                  שטח B2B
+                </span>
+              </div>
+            </div>
+            <p
+              id="sd-status"
+              role="status"
+              aria-live="polite"
+              class="hidden text-sm font-medium px-4 py-3 rounded-xl"
+            ></p>
+          </div>
+
+          <div class="mt-8">
+            <PaymentGate
+              gateId="statement-of-defense"
+              formAnchor="#upload-section"
+              submittedNote="הפרטים נקלטו. אחרי התשלום המערכת תסדר את מה שכתבתם, והקובץ יישלח למייל."
+            >
+              <ServicePaymentBox
+                price={priceLabel("statement_of_defense")}
+                priceNote={`כלי לכתיבת כתב הגנה: סידור לפי סעיפים, נספחים, PDF ו-Word — ${priceLabel("statement_of_defense")}`}
+                amount={String(PRICES.statement_of_defense)}
+                itemName="כתב הגנה בתביעה קטנה"
+                ctaLabel="המשך לתשלום"
+                trackingId="statement_of_defense_paypal"
+                serviceId="statement_of_defense"
+                activatesServiceRequestFromSessionKey="statement-of-defense-service-request-id"
+                disclaimer={[
+                  "אתם כותבים, המערכת מסדרת: היא לא מוסיפה הכחשות, טענות או בקשות משלה.",
+                  "ההגשה היא שלכם, לפי המועד שנקבע בהליך ובהוראות שנמסרו בכתב התביעה ובהזמנה לדין — יש לבדוק אותן במדויק.",
+                ]}
+              />
+
+              <!-- OPTIONAL UPSELL (POST-PURCHASE ONLY) -->
+              <div class="mt-4 p-4 sm:p-5 rounded-2xl bg-amber-50/80 border border-amber-200/90 text-right flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs">
+                <div class="flex items-start sm:items-center gap-3">
+                  <span class="text-2xl shrink-0 mt-0.5 sm:mt-0">📅</span>
+                  <div>
+                    <strong class="block text-xs sm:text-sm font-black text-slate-900">
+                      יש לך כבר תאריך לדיון? התכונן ליום המשפט עם GoReady
+                    </strong>
+                    <p class="text-[11px] sm:text-xs text-slate-600 m-0 mt-0.5 leading-relaxed font-normal">
+                      הכנה עצמאית לדיון: ציר זמן ממוספר של העובדות, סידור נספחים
+                      ותרגול שאלות-תשובות לקראת השופט. שירות אופציונלי נפרד ב-
+                      {priceLabel("statement_of_defense")}.
+                    </p>
+                  </div>
+                </div>
+                <a
+                  href="/services/goready"
+                  class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-black text-white hover:text-white font-bold text-xs whitespace-nowrap transition-colors shadow-xs no-underline shrink-0 cursor-pointer"
+                >
+                  להכנה עם GoReady ←
+                </a>
+              </div>
+            </PaymentGate>
+
+            <div class="mt-8 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+              <h3 class="text-base font-black text-primary-dark mb-4 flex items-center gap-2">
+                <span>📋</span> צ'ק ליסט: שלבי ההגשה העצמאית בנט המשפט
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs text-slate-700 leading-relaxed font-medium">
+                <div class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                  <span class="w-5 h-5 rounded-full bg-amber-100 text-amber-900 font-black flex items-center justify-center text-[11px] shrink-0 mt-0.5">
+                    1
+                  </span>
+                  <div>
+                    <strong class="text-primary-dark block mb-0.5">
+                      איתור ההליך בנט המשפט
+                    </strong>
+                    כניסה לשירות{" "}
+                    <a
+                      href="https://www.gov.il/he/service/statement_of_defense_in_small_claims"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="underline text-sky-700 font-bold"
+                    >
+                      הגשת כתב הגנה ב-gov.il
+                    </a>{" "}
+                    והזדהות לאומית.
+                  </div>
+                </div>
+                <div class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                  <span class="w-5 h-5 rounded-full bg-amber-100 text-amber-900 font-black flex items-center justify-center text-[11px] shrink-0 mt-0.5">
+                    2
+                  </span>
+                  <div>
+                    <strong class="text-primary-dark block mb-0.5">
+                      הזנת מספר התיק
+                    </strong>
+                    איתור התיק לפי המספר המדויק המופיע בכתב התביעה שקיבלתם.
+                  </div>
+                </div>
+                <div class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                  <span class="w-5 h-5 rounded-full bg-amber-100 text-amber-900 font-black flex items-center justify-center text-[11px] shrink-0 mt-0.5">
+                    3
+                  </span>
+                  <div>
+                    <strong class="text-primary-dark block mb-0.5">
+                      צירוף כתב ההגנה
+                    </strong>
+                    העלאת טיוטת כתב ההגנה המוכנה שקיבלתם מאיתנו למייל.
+                  </div>
+                </div>
+                <div class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                  <span class="w-5 h-5 rounded-full bg-amber-100 text-amber-900 font-black flex items-center justify-center text-[11px] shrink-0 mt-0.5">
+                    4
+                  </span>
+                  <div>
+                    <strong class="text-primary-dark block mb-0.5">
+                      צירוף הנספחים
+                    </strong>
+                    העלאת הראיות התומכות (נספח א' = תמונות ומסמכים, נספח ב' =
+                    וואטסאפ, נספח ג' = שמע).
+                  </div>
+                </div>
+                <div class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100 sm:col-span-2 lg:col-span-2">
+                  <span class="w-5 h-5 rounded-full bg-amber-100 text-amber-900 font-black flex items-center justify-center text-[11px] shrink-0 mt-0.5">
+                    5
+                  </span>
+                  <div>
+                    <strong class="text-primary-dark block mb-0.5">
+                      מעקב ואישור קליטה
+                    </strong>
+                    קבלת אישור קליטה ממערכת בתי המשפט ומעקב אחר מועד הדיון
+                    שייקבע.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <FilingGuide guide="statement-of-defense" />
+            <NextSteps
+              primaryLabel="חזרה לטופס כתב ההגנה"
+              primaryHref="#upload-section"
+              note="אחרי המייל מגישים בנט המשפט — לפי המועד שנקבע בהליך ובהוראות שנמסרו בכתב התביעה ובהזמנה לדין (יש לבדוק אותן במדויק)."
+            />
+            <div class="mt-8">
+              <ConversionOffers
+                serviceSlug="statement-of-defense"
+                audience="job_seeker"
+              />
+            </div>
+          </div>
+        </CustomerAccountGate>
+
+        <Fragment slot="extras">
+          <SmallClaimsTools role="defendant" />
+
+          <!-- Sources and live status sit below the form, so on a phone the form comes first. -->
+          <div class="mt-8 space-y-3">
+            <ServiceStatusLed
+              service="statement-of-defense"
+              connectedText="אתרי הרשות השופטת / ויקיטקסט עונים."
+              fallbackText="הרכבת כתב ההגנה פועלת מול רשימת בדיקה שמורה"
+            />
+          </div>
+          <RelatedArticles
+            labels={[
+              "תביעות קטנות",
+              "כתב הגנה",
+              "מכתב התראה",
+              "גבייה",
+              "זכויות עובדים",
+            ]}
+          />
+          <section class="mt-10 space-y-6" aria-label="מידע נוסף על התהליך">
+            <h2 class="text-xl font-black text-slate-900">
+              רוצים להבין לפני שמתחילים?
+            </h2>
+            <DocSamplePreview id="statement-of-defense" label="כתב ההגנה" />
+            <ServicePurposeBox
+              purpose="הוגשה נגדכם תביעה קטנה? מעלים את כתב התביעה וכותבים את הגרסה שלכם. הכלי מסדר אותה לכתב הגנה, עם תזכורת ללוח הזמנים."
+              youGet="התשובה שלכם מסודרת לפי סעיפי כתב התביעה, ספר נספחים, רשימה של סעיפים שעוד לא עניתם עליהם, ו-Word לעריכה. המערכת לא מוסיפה הכחשות או טענות משלה."
+              notThis="זה לא ייעוץ משפטי ולא הגשה בשמכם — אתם מגישים בנט המשפט, במזכירות או בדואר."
+              price={priceLabel("statement_of_defense")}
+              serviceId="statement_of_defense"
+              prepare={[
+                "כתב התביעה שקיבלתם (צילום או קובץ)",
+                "הגרסה שלכם למה שקרה",
+                "ראיות שלכם, אם יש",
+              ]}
+              startHref="#upload-section"
+            />
+
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+              <h3 class="text-xs font-black text-primary-dark flex items-center gap-1.5">
+                <span>⚡</span> איך זה עובד?
+              </h3>
+              <ServiceProcessVisualizer />
+              <ProcessSteps
+                jumpHref="#upload-section"
+                badgeBgColor="bg-[#0369A1]"
+                badgeTextColor="text-white"
+                btnBgColor="bg-[#0369A1] hover:bg-[#075985]"
+                steps={[
+                  {
+                    title: "מעלים כתב תביעה",
+                    description:
+                      "תאריך המצאה נשאר חובה. מצרפים כתב תביעה וראיות.",
+                  },
+                  {
+                    title: "תשלום",
+                    description: "אחרי השליחה נפתח תשלום באתר.",
+                  },
+                  {
+                    title: "עיבוד טכנולוגי והפקה",
+                    description: SLA_DELIVERY_LINE_AI,
+                  },
+                ]}
+              />
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 text-xs text-[#222120] leading-relaxed shadow-sm">
+              <div class="flex items-center gap-1.5 font-black mb-1 text-xs text-primary-dark">
+                <span>🏛️</span> איך מגישים את כתב ההגנה?
+              </div>
+              <p class="text-slate-600 text-[11px] leading-relaxed">
+                הגשה אפשרית ישירות ב
+                <a
+                  href="https://www.gov.il/he/service/statement_of_defense_in_small_claims"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="underline text-sky-700 font-bold"
+                >
+                  נט המשפט (gov.il)
+                </a>
+                , במזכירות בית המשפט המקומי או בדואר רשום.
+              </p>
+            </div>
+          </section>
+        </Fragment>
+      </ServiceStartShell>
+    </div>
+  </main>
+</BaseLayout>
+
+<script>
+  import { extractResumeText } from "../../lib/resume-extract-client";
+
+  const venueInput = document.getElementById(
+    "sd-venue",
+  ) as HTMLInputElement | null;
+  const venueButtons =
+    document.querySelectorAll<HTMLButtonElement>(".venue-tab-btn");
+  const deadlineContent = document.getElementById("sd-deadline-content");
+  const shalomFields = document.getElementById("sd-shalom-fields");
+  const shalomDisclosure = document.getElementById(
+    "sd-shalom-disclosure-notice",
+  );
+  const serviceDateHint = document.getElementById("sd-service-date-hint");
+
+  function setVenue(selected: "shalom" | "small-claims") {
+    if (venueInput) venueInput.value = selected;
+    venueButtons.forEach((btn) => {
+      const match = btn.getAttribute("data-venue") === selected;
+      if (match) {
+        btn.classList.add(
+          "border-blue-600",
+          "bg-blue-50/70",
+          "text-blue-950",
+          "font-black",
+          "shadow-xs",
+          "ring-2",
+          "ring-blue-500/20",
+        );
+        btn.classList.remove(
+          "border-slate-200",
+          "bg-white",
+          "text-slate-700",
+          "font-semibold",
+        );
+      } else {
+        btn.classList.remove(
+          "border-blue-600",
+          "bg-blue-50/70",
+          "text-blue-950",
+          "font-black",
+          "shadow-xs",
+          "ring-2",
+          "ring-blue-500/20",
+        );
+        btn.classList.add(
+          "border-slate-200",
+          "bg-white",
+          "text-slate-700",
+          "font-semibold",
+        );
+      }
+    });
+
+    if (selected === "shalom") {
+      if (deadlineContent) {
+        deadlineContent.innerHTML = `<strong class="text-blue-900 block font-black text-sm mb-1">בדיקת מועד ההגשה (בית משפט השלום)</strong>המועד להגשת כתב הגנה תלוי בסוג ההליך ובהוראות שנמסרו בכתב התביעה ובהזמנה לדין, ויש לבדוק אותן במדויק. אם לא תוגש הגנה במועד, התובע עלול לבקש פסק דין בהיעדר הגנה.`;
+      }
+      shalomFields?.classList.remove("hidden");
+      shalomDisclosure?.classList.remove("hidden");
+      if (serviceDateHint)
+        serviceDateHint.textContent =
+          "חובה — משמש לתיעוד קבלת המסמכים; המועד להגשה תלוי בהליך ובהוראות שנמסרו בכתב התביעה ובהזמנה לדין, ויש לבדוק אותן במדויק.";
+    } else {
+      if (deadlineContent) {
+        deadlineContent.innerHTML = `<strong class="text-blue-900 block font-black text-sm mb-1">בדיקת מועד ההגשה (תביעות קטנות)</strong>המועד להגשת כתב הגנה תלוי בסוג ההליך ובהוראות שנמסרו בכתב התביעה ובהזמנה לדין, ויש לבדוק אותן במדויק. אם לא תוגש הגנה במועד, התובע עלול לבקש פסק דין בהיעדר הגנה.`;
+      }
+      shalomFields?.classList.add("hidden");
+      shalomDisclosure?.classList.add("hidden");
+      if (serviceDateHint)
+        serviceDateHint.textContent =
+          "חובה — משמש לתיעוד קבלת המסמכים; המועד להגשה תלוי בהליך ובהוראות שנמסרו בכתב התביעה ובהזמנה לדין, ויש לבדוק אותן במדויק.";
+    }
+  }
+
+  venueButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const v = btn.getAttribute("data-venue");
+      if (v === "shalom" || v === "small-claims") setVenue(v);
+    });
+  });
+
+  // Check URL param on client load
+  const urlVenue = new URLSearchParams(window.location.search).get("venue");
+  if (urlVenue === "shalom" || urlVenue === "small-claims") {
+    setVenue(urlVenue);
+  }
+
+  const claimInput = document.getElementById(
+    "sd-files-claim",
+  ) as HTMLInputElement | null;
+  const screenshotsInput = document.getElementById(
+    "sd-files-screenshots",
+  ) as HTMLInputElement | null;
+  const cameraInput = document.getElementById(
+    "sd-files-camera",
+  ) as HTMLInputElement | null;
+  const audioInput = document.getElementById(
+    "sd-files-audio",
+  ) as HTMLInputElement | null;
+
+  const claimCountDiv = document.getElementById("sd-claim-count");
+  const screenshotsCountDiv = document.getElementById("sd-screenshots-count");
+  const audioCountDiv = document.getElementById("sd-audio-count");
+  const totalCountDiv = document.getElementById("sd-file-total-count");
+
+  function updateCounts() {
+    const cCount = claimInput?.files?.length || 0;
+    const sCount =
+      (screenshotsInput?.files?.length || 0) +
+      (cameraInput?.files?.length || 0);
+    const aCount = audioInput?.files?.length || 0;
+
+    if (claimCountDiv) {
+      claimCountDiv.classList.toggle("hidden", cCount === 0);
+      claimCountDiv.textContent = cCount
+        ? `✓ נבחרו ${cCount} קבצי כתב תביעה`
+        : "";
+    }
+    if (screenshotsCountDiv) {
+      screenshotsCountDiv.classList.toggle("hidden", sCount === 0);
+      screenshotsCountDiv.textContent = sCount
+        ? `✓ נבחרו ${sCount} צילומי מסך / תמונות ראיה`
+        : "";
+    }
+    if (audioCountDiv) {
+      audioCountDiv.classList.toggle("hidden", aCount === 0);
+      audioCountDiv.textContent = aCount ? `✓ נבחרו ${aCount} הקלטות שמע` : "";
+    }
+
+    const total = cCount + sCount + aCount;
+    if (totalCountDiv) {
+      totalCountDiv.classList.toggle("hidden", total === 0);
+      totalCountDiv.textContent = `✓ סה"כ נבחרו ${total} קבצים לניתוח במקביל ולהפניה כנספחים`;
+    }
+  }
+
+  claimInput?.addEventListener("change", updateCounts);
+  screenshotsInput?.addEventListener("change", updateCounts);
+  cameraInput?.addEventListener("change", updateCounts);
+  audioInput?.addEventListener("change", updateCounts);
+
+  const submitBtn = document.getElementById("sd-submit-btn");
+  const statusEl = document.getElementById("sd-status");
+
+  function showStatus(text: string, kind: "success" | "error") {
+    if (!statusEl) return;
+    statusEl.classList.remove(
+      "hidden",
+      "bg-red-50",
+      "text-red-700",
+      "bg-green-50",
+      "text-green-700",
+    );
+    statusEl.classList.add(
+      kind === "error" ? "bg-red-50" : "bg-green-50",
+      kind === "error" ? "text-red-700" : "text-green-700",
+    );
+    statusEl.textContent = text;
+  }
+
+  submitBtn?.addEventListener("click", async (e) => {
+    e.preventDefault();
+    const nameEl = document.getElementById("sd-name") as HTMLInputElement;
+    const phoneEl = document.getElementById("sd-phone") as HTMLInputElement;
+    const emailEl = document.getElementById("sd-email") as HTMLInputElement;
+    const oppNameEl = document.getElementById(
+      "sd-opp-name",
+    ) as HTMLInputElement;
+    const serviceDateEl = document.getElementById(
+      "sd-service-date",
+    ) as HTMLInputElement;
+    const myCityEl = document.getElementById("sd-my-city") as HTMLInputElement;
+    const freeTextEl = document.getElementById(
+      "sd-free-text",
+    ) as HTMLTextAreaElement;
+
+    const claimFiles = claimInput?.files ? Array.from(claimInput.files) : [];
+    const screenshotFiles = screenshotsInput?.files
+      ? Array.from(screenshotsInput.files)
+      : [];
+    const cameraFiles = cameraInput?.files ? Array.from(cameraInput.files) : [];
+    const audioFiles = audioInput?.files ? Array.from(audioInput.files) : [];
+    const allFiles = [
+      ...claimFiles,
+      ...screenshotFiles,
+      ...cameraFiles,
+      ...audioFiles,
+    ];
+
+    if (
+      !nameEl.value ||
+      !phoneEl.value ||
+      !emailEl.value ||
+      !oppNameEl.value ||
+      !serviceDateEl.value
+    ) {
+      showStatus(
+        "נא למלא את כל השדות המסומנים כחובה, כולל תאריך קבלת כתב התביעה.",
+        "error",
+      );
+      return;
+    }
+    const sdPrivacy = document.getElementById("sd-privacy");
+    if (sdPrivacy instanceof HTMLInputElement && !sdPrivacy.checked) {
+      showStatus("יש לאשר את מדיניות הפרטיות.", "error");
+      return;
+    }
+    const selfHelpAckEl = document.getElementById("sd-self-help-ack");
+    if (
+      !(selfHelpAckEl instanceof HTMLInputElement) ||
+      !selfHelpAckEl.checked
+    ) {
+      showStatus(
+        "יש לאשר שזהו כלי לעזרה עצמית ושהמסמך אינו ייעוץ משפטי.",
+        "error",
+      );
+      return;
+    }
+    if (claimFiles.length === 0) {
+      showStatus("נא להעלות את כתב התביעה שקיבלתם בשדה 1 (חובה).", "error");
+      return;
+    }
+    if (allFiles.length > 12) {
+      showStatus("ניתן להעלות עד 12 קבצים בסך הכל.", "error");
+      return;
+    }
+
+    (submitBtn as HTMLButtonElement).disabled = true;
+    // Live progress so a ~1 minute AI step never looks stuck.
+    ((b: any) => {
+      const t0 = Date.now();
+      const base = "מנתח את המסמכים ומנסח טיוטה";
+      b.textContent = base + "...";
+      const iv = setInterval(() => {
+        if (!b.disabled || b.dataset.done) {
+          clearInterval(iv);
+          return;
+        }
+        const sec = Math.round((Date.now() - t0) / 1000);
+        b.textContent =
+          base + "... " + sec + " שנ׳ (עד כדקה — לא לסגור את הדף)";
+      }, 1000);
+    })(submitBtn!);
+
+    const formData = new FormData();
+    formData.append("selfHelpAck", "1");
+    formData.append("venue", venueInput?.value || "small-claims");
+    const caseNumberEl = document.getElementById(
+      "sd-case-number",
+    ) as HTMLInputElement | null;
+    const oppAttorneyEl = document.getElementById(
+      "sd-opp-attorney",
+    ) as HTMLInputElement | null;
+    if (caseNumberEl?.value) formData.append("caseNumber", caseNumberEl.value);
+    if (oppAttorneyEl?.value)
+      formData.append("opposingAttorney", oppAttorneyEl.value);
+
+    formData.append("name", nameEl.value);
+    formData.append("phone", phoneEl.value);
+    formData.append("email", emailEl.value);
+    formData.append("opposingPartyName", oppNameEl.value);
+    formData.append("serviceDate", serviceDateEl.value);
+    formData.append("myCity", myCityEl.value || "");
+    const courtLoc = document.getElementById(
+      "sd-court-location",
+    ) as HTMLSelectElement | null;
+    formData.append("courtLocation", courtLoc?.value || "");
+    formData.append("freeText", freeTextEl.value || "");
+    formData.append(
+      "documentLanguage",
+      (window as any).getDocumentLanguage?.() || "he",
+    );
+
+    const optDismiss = (
+      document.getElementById("sd-opt-dismiss-claim") as HTMLInputElement
+    )?.checked;
+    const optExpenses = (
+      document.getElementById("sd-opt-demand-expenses") as HTMLInputElement
+    )?.checked;
+    const requestedRemedies: string[] = [];
+    if (optDismiss)
+      requestedRemedies.push("אני מבקש/ת שבית המשפט ידחה את התביעה");
+    if (optExpenses)
+      requestedRemedies.push("אני מבקש/ת שבית המשפט יחייב את הצד השני בהוצאות");
+    formData.append("requestedRemedies", JSON.stringify(requestedRemedies));
+
+    allFiles.forEach((f) => formData.append("files", f));
+
+    const fileCategories = [
+      ...claimFiles.map((f) => ({
+        name: f.name,
+        category: "claim",
+        label: "כתב התביעה",
+      })),
+      ...screenshotFiles.map((f) => ({
+        name: f.name,
+        category: "screenshots",
+        label: "צילום מסך / תמונת ראיה",
+      })),
+      ...audioFiles.map((f) => ({
+        name: f.name,
+        category: "audio",
+        label: "הקלטת שמע",
+      })),
+    ];
+    formData.append("fileCategories", JSON.stringify(fileCategories));
+
+    const docxExtracted: Record<string, string> = {};
+    for (const f of allFiles) {
+      const isDocx =
+        f.type ===
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
+        f.type === "application/msword" ||
+        /\.docx?$/i.test(f.name);
+      if (!isDocx) continue;
+      try {
+        const { text } = await extractResumeText(f);
+        if (text) docxExtracted[f.name] = text;
+      } catch {
+        // Extraction failed - file still uploads for the human reviewer.
+      }
+    }
+    if (Object.keys(docxExtracted).length) {
+      formData.append("docxExtractedText", JSON.stringify(docxExtracted));
+    }
+
+    try {
+      const res = await fetch("/api/submit-statement-of-defense", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        showStatus(data.message, "success");
+        if (data.requestId)
+          sessionStorage.setItem(
+            "statement-of-defense-service-request-id",
+            data.requestId,
+          );
+        sessionStorage.setItem(`resume-submitted:${location.pathname}`, "1");
+        document.dispatchEvent(new CustomEvent("resume-form:submitted"));
+        submitBtn!.dataset.done = "1";
+        submitBtn!.textContent = "✓ נשלח — ממשיכים לתשלום למטה";
+      } else {
+        showStatus(data.error || "שגיאה בשליחה", "error");
+        (submitBtn as HTMLButtonElement).disabled = false;
+        submitBtn!.textContent = "המשך לתשלום";
+      }
+    } catch {
+      showStatus("שגיאת רשת - נסו שוב.", "error");
+      (submitBtn as HTMLButtonElement).disabled = false;
+      submitBtn!.textContent = "המשך לתשלום";
+    }
+  });
+</script>
+
+<style>
+  .sd-filing-page {
+    font-family: "Segoe UI", "Arial", "Tahoma", sans-serif;
+    overflow-x: clip;
+  }
+  @media (max-width: 639px) {
+    .sd-filing-page {
+      padding-top: 0.75rem;
+      padding-bottom: 10rem;
+    }
+    .sd-filing-page :global(.svc-intro) {
+      padding-top: 0;
+    }
+  }
+  .sd-filing-page :global(.svc-intro-card) {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    max-width: 100%;
+  }
+  .sd-filing-page :global(.svc-intro-card > :not([data-sc-entry-hero])) {
+    display: none;
+  }
+</style>

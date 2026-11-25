@@ -1,0 +1,29 @@
+---
+import UpsellBanner from "./UpsellBanner.astro";
+import { getCrossSells, type Audience } from "../lib/cross-sell";
+
+interface Props {
+  serviceSlug: string;
+  audience: Audience;
+}
+
+const { serviceSlug, audience } = Astro.props;
+const offers = getCrossSells(serviceSlug, audience);
+---
+
+{
+  offers.length > 0 && (
+    <div class="hidden" style="display: none !important;" aria-hidden="true">
+      {offers.map((offer) => (
+        <UpsellBanner
+          title={offer.title}
+          description={offer.description}
+          ctaLabel={offer.ctaLabel}
+          ctaHref={offer.ctaHref}
+          priceNote={offer.priceNote}
+          priceServiceId={offer.priceServiceId}
+        />
+      ))}
+    </div>
+  )
+}

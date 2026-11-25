@@ -1,0 +1,96 @@
+---
+import HashScroll from "./HashScroll.astro";
+import MobileCollapse from "./MobileCollapse.astro";
+
+interface Step {
+  title: string;
+  description: string;
+}
+
+interface Props {
+  steps: Step[];
+  jumpHref?: string;
+  jumpLabel?: string;
+  badgeBgColor?: string;
+  badgeTextColor?: string;
+  btnBgColor?: string;
+}
+
+const {
+  steps,
+  jumpHref,
+  jumpLabel = "למעבר לכרטיס",
+  badgeBgColor = "bg-[#222120]",
+  badgeTextColor = "text-amber-400",
+  btnBgColor = "bg-[#1F5FBF] hover:bg-[#174A96]",
+} = Astro.props;
+---
+
+<MobileCollapse title="איך זה עובד — שלב אחר שלב">
+<div class="process-steps @container bg-white rounded-2xl md:rounded-3xl border border-slate-200/80 p-3.5 sm:p-5 md:p-6 lg:p-7 shadow-xs md:shadow-sm mt-3 md:mt-6" dir="rtl">
+  <ol class:list={[
+    "grid grid-cols-1 relative gap-3 md:gap-4 lg:gap-5",
+    steps.length === 2 && "@xl:grid-cols-2",
+    steps.length === 3 && "@xl:grid-cols-3",
+    steps.length === 4 && "@xl:grid-cols-4",
+    steps.length > 4 && "@xl:grid-cols-3",
+  ]}>
+    {
+      steps.map((step, i) => {
+        return (
+          <li class="relative flex flex-row @xl:flex-col items-start gap-3 md:gap-3 p-3.5 md:p-5 rounded-xl md:rounded-2xl bg-white border border-slate-200/90 shadow-sm hover:shadow-md md:hover:-translate-y-0.5 transition-all text-right h-full">
+            <!-- Mobile vertical connector line -->
+            {i < steps.length - 1 && (
+              <span
+                class="@xl:hidden absolute right-[1.75rem] top-11 bottom-[-0.85rem] w-0.5 border-r-2 border-slate-200 z-0"
+                aria-hidden="true"
+              />
+            )}
+
+            <!-- Desktop horizontal connector arrow between steps (RTL: points left to next step) -->
+            {i < steps.length - 1 && (
+              <div
+                class="hidden @xl:flex absolute -left-3 lg:-left-3.5 top-1/2 -translate-y-1/2 z-10 w-6 h-6 lg:w-7 lg:h-7 rounded-full bg-white border border-slate-300 text-slate-700 items-center justify-center shadow-xs pointer-events-none"
+                aria-hidden="true"
+              >
+                <svg class="w-3.5 h-3.5 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
+                </svg>
+              </div>
+            )}
+
+            <!-- Numbered Circle Badge (1, 2, 3) -->
+            <span class:list={["relative z-10 font-black h-8 w-8 sm:h-9 sm:w-9 md:h-10 md:w-10 text-xs sm:text-sm md:text-base rounded-full flex items-center justify-center shadow-xs shrink-0 md:mb-1", badgeBgColor, badgeTextColor]}>
+              {i + 1}
+            </span>
+
+            <!-- Text block -->
+            <div class="relative z-10 flex-1 min-w-0">
+              <h3 class="font-bold text-sm sm:text-base text-slate-900 mb-1 leading-snug">
+                {step.title}
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                {step.description}
+              </p>
+            </div>
+          </li>
+        );
+      })
+    }
+  </ol>
+  {
+    jumpHref && (
+      <div class="mt-4 md:mt-6 text-center sm:text-right pt-3 border-t border-slate-100">
+        <a
+          href={jumpHref}
+          data-process-jump
+          class:list={["inline-flex cursor-pointer rounded-xl px-6 py-2.5 sm:py-3 text-sm font-bold text-white shadow-sm hover:shadow transition-all", btnBgColor]}
+        >
+          {jumpLabel}
+        </a>
+      </div>
+    )
+  }
+</div>
+</MobileCollapse>
+<HashScroll />

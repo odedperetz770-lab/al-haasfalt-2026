@@ -1,0 +1,320 @@
+---
+interface Props {
+  priceIls: number;
+  ceilingIls: number;
+  arHref?: string;
+}
+const { priceIls, ceilingIls, arHref = "/ar/services/small-claim-filing/" } = Astro.props;
+const ceilingFormatted = ceilingIls.toLocaleString("he-IL");
+---
+
+<section class="doc-entry-hero" data-sc-entry-hero dir="rtl" lang="he" aria-labelledby="sc-entry-title">
+  <div class="doc-entry-masthead">
+    <span>תביעה קטנה</span>
+    <span class="doc-entry-dot" aria-hidden="true">·</span>
+    <span>הכנת טיוטה להגשה עצמית</span>
+    <span class="doc-entry-dot" aria-hidden="true">·</span>
+    <span class="doc-entry-price">תצוגה חלקית חינם · המסמך המלא {priceIls} ₪</span>
+  </div>
+
+  <div class="doc-entry-grid">
+    <div class="doc-entry-main">
+      <h1 id="sc-entry-title" class="doc-entry-h1">
+        חייבים לך כסף? כותבים כתב תביעה בעצמכם, בעזרת הכלי
+      </h1>
+      <p class="doc-entry-lead">
+        כותבים בעצמכם את כתב התביעה, בכלי שמסדר וממספר, עם הסבר לאיזה בית משפט ואיך מגישים.
+      </p>
+
+      <!-- Open preparation list separated by thin lines (no card grid) -->
+      <dl class="doc-prep-list">
+        <div class="doc-prep-row">
+          <dt>למי מתאים</dt>
+          <dd>סכסוך כספי בצרכנות, שכירות, רכב או שירות — עד תקרה של {ceilingFormatted} ₪ בהליך תביעות קטנות.</dd>
+        </div>
+        <div class="doc-prep-row">
+          <dt>מה להכין</dt>
+          <dd>פרטי הצד שכנגד, סכום התביעה, תיאור המקרה וציר הזמן, ומסמכים או ראיות רלוונטיות לצירוף.</dd>
+        </div>
+        <div class="doc-prep-row">
+          <dt>מה מקבלים</dt>
+          <dd>הדברים שלכם בסעיפים ממוספרים עם ציר זמן והסכומים שציינתם, ספר נספחים ממוספר, Word לעריכה והסבר לאן ואיך מגישים בנט המשפט.</dd>
+        </div>
+      </dl>
+
+      <div class="doc-entry-actions">
+        <button type="button" class="doc-entry-cta" data-sc-entry-start>
+          <span>מתחילים</span>
+          <span aria-hidden="true">←</span>
+        </button>
+        <p class="doc-entry-note">אנחנו לא עורכי דין, ואתם מגישים.</p>
+      </div>
+    </div>
+
+    <aside class="doc-entry-aside" aria-label="מידע משלים לפני פתיחה">
+      <div class="doc-aside-block">
+        <h2 class="doc-aside-title">לפני שמתחילים</h2>
+        <ul class="doc-aside-list">
+          <li>התחלה בתצוגה חלקית חינם עם סימן מים לפני התשלום.</li>
+          <li>קריאת הנתונים ושמירת טיוטה מקומית בדפדפן בזמן המילוי.</li>
+          <li>ההגשה בפועל מתבצעת על ידכם בנט המשפט, לפי המדריך שבסיום.</li>
+        </ul>
+      </div>
+      <div class="doc-aside-link-wrap">
+        <a href={arHref} lang="ar" dir="rtl" class="doc-aside-link">
+          לעמוד השירות בערבית ←
+        </a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    var hero = document.querySelector("[data-sc-entry-hero]");
+    if (!hero) return;
+    var shell = hero.closest("[data-svc-shell]");
+    var btn = hero.querySelector("[data-sc-entry-start]");
+    if (!shell || !btn) return;
+
+    function syncVisibility() {
+      var isIntro = shell.getAttribute("data-state") === "intro";
+      hero.hidden = !isIntro;
+    }
+
+    btn.addEventListener("click", function () {
+      var realStart = shell.querySelector("[data-svc-start]");
+      if (realStart) realStart.click();
+    });
+
+    syncVisibility();
+    var obs = new MutationObserver(syncVisibility);
+    obs.observe(shell, { attributes: true, attributeFilter: ["data-state"] });
+  })();
+</script>
+
+<style>
+  .doc-entry-hero {
+    --slate-bg: #F7F8FA;
+    --slate-ink: #111827;
+    --slate-muted: #475569;
+    --slate-accent: #2C445C;
+    --slate-accent-hover: #1F3347;
+    --slate-rule: #D8DFE6;
+    font-family: "Segoe UI", "Arial", "Tahoma", sans-serif;
+    color: var(--slate-ink);
+    padding: 0.25rem 0 1.5rem;
+  }
+
+  .doc-entry-hero[hidden] {
+    display: none;
+  }
+
+  .doc-entry-masthead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding-bottom: 0.6rem;
+    margin-bottom: 1.1rem;
+    border-bottom: 1px solid var(--slate-rule);
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--slate-muted);
+  }
+
+  .doc-entry-dot {
+    color: var(--slate-accent);
+    font-weight: 900;
+  }
+
+  .doc-entry-price {
+    color: var(--slate-accent);
+    font-weight: 800;
+  }
+
+  .doc-entry-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.65fr);
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  @media (max-width: 899px) {
+    .doc-entry-grid {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+  }
+
+  .doc-entry-h1 {
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.7rem, 3.6vw, 2.55rem);
+    line-height: 1.15;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: var(--slate-ink);
+  }
+
+  .doc-entry-lead {
+    margin: 0 0 1.1rem;
+    max-width: 58ch;
+    font-size: 0.96rem;
+    line-height: 1.55;
+    color: var(--slate-muted);
+  }
+
+  .doc-prep-list {
+    margin: 0 0 1.3rem;
+    border-top: 1px solid var(--slate-rule);
+  }
+
+  .doc-prep-row {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: 0.65rem 1.25rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--slate-rule);
+    align-items: baseline;
+  }
+
+  @media (max-width: 639px) {
+    .doc-entry-masthead {
+      padding-bottom: 0.5rem;
+      margin-bottom: 0.75rem;
+      font-size: 0.8rem;
+    }
+    .doc-entry-h1 {
+      font-size: 1.55rem;
+      line-height: 1.18;
+      margin-bottom: 0.55rem;
+    }
+    .doc-entry-lead {
+      font-size: 0.94rem;
+      line-height: 1.5;
+      margin-bottom: 0.9rem;
+    }
+    .doc-prep-list {
+      margin-bottom: 1.25rem;
+    }
+    .doc-prep-row {
+      grid-template-columns: 1fr;
+      gap: 0.2rem;
+      padding: 0.6rem 0;
+    }
+    .doc-prep-row dt {
+      font-size: 0.85rem;
+    }
+    .doc-prep-row dd {
+      font-size: 0.9rem;
+      line-height: 1.48;
+    }
+  }
+
+  .doc-prep-row dt {
+    font-size: 0.86rem;
+    font-weight: 900;
+    color: var(--slate-accent);
+  }
+
+  .doc-prep-row dd {
+    margin: 0;
+    font-size: 0.94rem;
+    line-height: 1.55;
+    color: var(--slate-ink);
+  }
+
+  .doc-entry-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem 1.25rem;
+  }
+
+  .doc-entry-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    min-height: 52px;
+    min-width: 190px;
+    padding: 0.8rem 1.6rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: var(--slate-accent);
+    color: #fff;
+    font-size: 1.02rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+
+  .doc-entry-cta:hover {
+    background: var(--slate-accent-hover);
+  }
+
+  .doc-entry-cta:focus-visible,
+  .doc-aside-link:focus-visible {
+    outline: 2px solid var(--slate-accent);
+    outline-offset: 2px;
+  }
+
+  .doc-entry-note {
+    margin: 0;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--slate-muted);
+  }
+
+  .doc-entry-aside {
+    border-right: 1px solid var(--slate-rule);
+    padding-right: 1.75rem;
+  }
+
+  @media (max-width: 899px) {
+    .doc-entry-aside {
+      border-right: 0;
+      border-top: 1px solid var(--slate-rule);
+      padding-right: 0;
+      padding-top: 1.25rem;
+    }
+  }
+
+  .doc-aside-title {
+    margin: 0 0 0.75rem;
+    font-size: 0.9rem;
+    font-weight: 900;
+    color: var(--slate-ink);
+  }
+
+  .doc-aside-list {
+    margin: 0;
+    padding: 0 1.1rem 0 0;
+    list-style: disc;
+    display: grid;
+    gap: 0.6rem;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--slate-muted);
+  }
+
+  .doc-aside-link-wrap {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--slate-rule);
+  }
+
+  .doc-aside-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--slate-accent);
+    text-decoration: none;
+  }
+
+  .doc-aside-link:hover {
+    text-decoration: underline;
+  }
+</style>

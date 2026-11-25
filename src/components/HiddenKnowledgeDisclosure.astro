@@ -1,0 +1,42 @@
+---
+interface Props {
+  panelId: string;
+  /** Skip the reveal chrome when a parent disclosure already wraps this dump. */
+  bare?: boolean;
+}
+
+const { panelId, bare = false } = Astro.props;
+---
+
+{
+  bare ? (
+    <div class="hidden-knowledge-bare">
+      <slot />
+    </div>
+  ) : (
+    <details id={panelId} class="hidden-knowledge-disclosure my-6 text-right" dir="rtl">
+      <summary class="hidden-knowledge-summary w-full cursor-pointer rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-[#222120] shadow-sm hover:border-blue-500 transition-colors">
+        לחצו כאן לראות לאן האתר מחובר באמת — מקורות אמיתיים, לא מנועים מדומים
+      </summary>
+      <div class="mt-3 hidden-knowledge-panel">
+        <slot />
+      </div>
+    </details>
+  )
+}
+
+<style>
+  .hidden-knowledge-summary {
+    list-style: none;
+  }
+  .hidden-knowledge-summary::-webkit-details-marker {
+    display: none;
+  }
+  /* Closed <details> must not leak nested widgets (Chrome + former display:contents). */
+  .hidden-knowledge-disclosure:not([open]) :global(.hidden-knowledge-panel),
+  .hidden-knowledge-disclosure:not([open]) :global(.hidden-knowledge-bare),
+  .hidden-knowledge-disclosure:not([open]) :global(.knowledge-base-widget),
+  .hidden-knowledge-disclosure:not([open]) :global(.service-status-led) {
+    display: none !important;
+  }
+</style>

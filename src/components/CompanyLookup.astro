@@ -1,0 +1,124 @@
+---
+/**
+ * Site-wide company lookup (Companies Registrar, data.gov.il). Any input with
+ * data-company-lookup gets suggestions while typing a company name or ח.פ;
+ * picking one fills the fields named by data-company-id-target and
+ * data-company-address-target, and warns when the company is not active.
+ */
+---
+
+<style is:global>
+  .cl-wrap { position: relative; }
+  .cl-list { position: absolute; inset-inline: 0; top: calc(100% + 4px); z-index: 60; background: #fff; border: 1px solid #D3D1CB; border-radius: 0.9rem; box-shadow: 0 12px 28px rgba(34, 33, 32, 0.14); max-height: 20rem; overflow-y: auto; }
+  .cl-item { display: block; width: 100%; text-align: start; padding: 0.6rem 0.8rem; border-bottom: 1px solid #F2F1EE; cursor: pointer; }
+  .cl-item:hover, .cl-item:focus { background: #F5F4F1; outline: none; }
+  .cl-name { display: block; font-weight: 800; font-size: 0.85rem; color: #222120; }
+  .cl-meta { display: block; font-size: 0.72rem; color: #5E5C57; margin-top: 0.1rem; }
+  .cl-bad { color: #b91c1c; font-weight: 700; }
+  .cl-note { font-size: 0.72rem; color: #706E68; padding: 0.5rem 0.8rem; }
+  .cl-picked { margin-top: 0.4rem; font-size: 0.75rem; border-radius: 0.7rem; padding: 0.45rem 0.65rem; background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+  .cl-picked.cl-warn { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+</style>
+
+<script>
+  interface Company { number: string; name: string; type: string; status: string; active: boolean; violator: boolean; address: string }
+
+  function setField(selector: string | undefined, value: string) {
+    if (!selector || !value) return;
+    const el = document.querySelector<HTMLInputElement | HTMLTextAreaElement>(selector);
+    if (!el) return;
+    el.value = value;
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  function attach(input: HTMLInputElement) {
+    if (input.dataset.clReady) return;
+    input.dataset.clReady = "1";
+    input.setAttribute("autocomplete", "off");
+    const wrap = document.createElement("div");
+    wrap.className = "cl-wrap";
+    input.insertAdjacentElement("beforebegin", wrap);
+    wrap.appendChild(input);
+    const list = document.createElement("div");
+    list.className = "cl-list";
+    list.hidden = true;
+    list.setAttribute("role", "listbox");
+    wrap.appendChild(list);
+    const picked = document.createElement("div");
+    picked.className = "cl-picked";
+    picked.hidden = true;
+    wrap.insertAdjacentElement("afterend", picked);
+
+    let timer = 0;
+    let lastQuery = "";
+    const close = () => { list.hidden = true; };
+
+    function choose(c: Company) {
+      input.value = c.name;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      setField(input.dataset.companyIdTarget, c.number);
+      setField(input.dataset.companyAddressTarget, c.address);
+      close();
+      const bad = !c.active || c.violator;
+      picked.hidden = false;
+      picked.classList.toggle("cl-warn", bad);
+      picked.textContent = bad
+        ? `⚠️ לפי רשם החברות: ${c.status}${c.violator ? " · חברה מפרה" : ""}. כדאי לבדוק מי הגורם הנכון לתבוע לפני ההגשה.`
+        : `✓ נמצא ברשם החברות: ח.פ ${c.number}${c.address ? ` · כתובת רשומה: ${c.address}` : ""}`;
+    }
+
+    function render(rows: Company[], note?: string) {
+      list.replaceChildren();
+      for (const c of rows) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "cl-item";
+        b.setAttribute("role", "option");
+        const n = document.createElement("span");
+        n.className = "cl-name";
+        n.textContent = c.name;
+        const m = document.createElement("span");
+        m.className = "cl-meta";
+        m.textContent = `ח.פ ${c.number}${c.address ? ` · ${c.address}` : ""} · `;
+        const st = document.createElement("span");
+        if (!c.active) st.className = "cl-bad";
+        st.textContent = c.status || "";
+        m.appendChild(st);
+        b.append(n, m);
+        b.addEventListener("mousedown", (e) => e.preventDefault());
+        b.addEventListener("click", () => choose(c));
+        list.appendChild(b);
+      }
+      const foot = document.createElement("div");
+      foot.className = "cl-note";
+      foot.textContent = note ?? (rows.length ? "מקור: רשם החברות (data.gov.il). אדם פרטי או עוסק מורשה? פשוט המשיכו להקליד." : "לא נמצאה חברה בשם הזה. אדם פרטי או עוסק מורשה? המשיכו למלא ידנית.");
+      list.appendChild(foot);
+      list.hidden = false;
+    }
+
+    input.addEventListener("input", () => {
+      picked.hidden = true;
+      const q = input.value.trim();
+      window.clearTimeout(timer);
+      if (q.length < 3) return close();
+      timer = window.setTimeout(async () => {
+        lastQuery = q;
+        try {
+          const res = await fetch(`/api/company/search?q=${encodeURIComponent(q)}`);
+          const d = await res.json();
+          if (q !== lastQuery || document.activeElement !== input) return;
+          render(d.results ?? [], d.ok ? undefined : d.error);
+        } catch {
+          close();
+        }
+      }, 400);
+    });
+    input.addEventListener("blur", () => window.setTimeout(close, 150));
+    input.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+  }
+
+  const scan = () => document.querySelectorAll<HTMLInputElement>("input[data-company-lookup]").forEach(attach);
+  scan();
+  new MutationObserver(() => scan()).observe(document.body, { childList: true, subtree: true });
+</script>

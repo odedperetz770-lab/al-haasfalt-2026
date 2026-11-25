@@ -1,0 +1,63 @@
+// Price list of 19.11.2026: catalog, document product binding, database categories, custom_id version.
+import assert from "node:assert/strict";
+import { PRICES, PRICE_LIST_EFFECTIVE, priceLabel } from "../config/prices.ts";
+import { DATABASE_MULTI_CATEGORY_LIVE, PRICE_LIST_VERSION, docPriceIdForPayload, parseDatabaseCategories } from "./checkout-pricing.ts";
+import { DEFAULT_SERVICE_PRICES, FLAT_PRICE_RETIRED, launchTestPriceIls } from "./service-prices.ts";
+import { parseCheckoutCustomId, serviceIdMatchesRequestType } from "./payment-verify.ts";
+
+// 1. The approved list, exactly (Oded, 19.11.2026).
+const APPROVED: Record<string, number> = {
+  cv_polish: 49, cv_executive: 54, cv_custom: 49, cv_custom_bilingual: 49, right_timing: 29, before_you_sign: 37,
+  contract_check: 37, database_access: 35, driver_shield: 37, goready: 78, small_claim_filing: 49, statement_of_defense: 49,
+  employer_claim: 49, worsened_terms: 35, deposit_recovery: 35, deal_cancellation: 32, legal_tech_case: 28, doc_document: 25,
+  flight_compensation: 28, labor_wage_demand: 35, labor_resignation_standard: 35, labor_resignation_special: 35,
+  labor_resignation_section_11a: 35, doc_article: 30, doc_article_image: 35, doc_proofread: 25,
+};
+for (const [id, amount] of Object.entries(APPROVED)) {
+  assert.equal((PRICES as Record<string, number>)[id], amount, `${id} = ${amount}`);
+  assert.equal(DEFAULT_SERVICE_PRICES.find((s) => s.serviceId === id)?.amountIls, amount, `${id} in the admin/default list`);
+}
+// Services NOT in the approved list keep their earlier price (not live, untouched).
+assert.equal(PRICES.interview_prep, 250);
+assert.equal(PRICES.candidate_screening, 199);
+assert.equal(PRICES.evidence_transcript, 5);
+assert.equal(priceLabel("cv_executive"), "54 ₪");
+assert.equal(PRICE_LIST_EFFECTIVE, "2026-11-19");
+
+// 2. The trial flat price cannot come back through the env var.
+assert.equal(FLAT_PRICE_RETIRED, true);
+assert.equal(launchTestPriceIls({ LAUNCH_TEST_PRICE_ILS: "5" }), null, "env var ignored");
+
+// 3. Documents: the product comes from what the request stores, not from the browser.
+assert.equal(docPriceIdForPayload({ docKind: "article", values: { withImage: "image" } }), "doc_article_image");
+assert.equal(docPriceIdForPayload({ docKind: "article", values: { withImage: "none" } }), "doc_article");
+assert.equal(docPriceIdForPayload({ docKind: "article", values: { withImage: true } }), "doc_article", "only the stored value \"image\" counts");
+assert.equal(docPriceIdForPayload({ docKind: "proofread" }), "doc_proofread");
+assert.equal(docPriceIdForPayload({ docKind: "letter" }), "doc_document");
+assert.equal(docPriceIdForPayload(null), "doc_document");
+// Payment-to-request matching is one-to-one for the new ids: an image article cannot be paid as a plain one.
+assert.equal(serviceIdMatchesRequestType("doc_article", "doc_article_image"), false);
+assert.equal(serviceIdMatchesRequestType("doc_document", "doc_proofread"), false);
+assert.equal(serviceIdMatchesRequestType("doc_article_image", "doc_article_image"), true);
+
+// 4. Database categories: explicit, known, no "all", one while multi is off.
+const known = new Set(["ceramics_sanitary", "spare_parts_tractors", "storage_products"]);
+assert.equal(DATABASE_MULTI_CATEGORY_LIVE, false, "multi-category waits for the time-unit decision");
+assert.deepEqual(parseDatabaseCategories("ceramics_sanitary", known), { ok: true, categories: ["ceramics_sanitary"] });
+assert.equal(parseDatabaseCategories("", known).ok, false, "no category: no charge");
+assert.equal(parseDatabaseCategories("all", known).ok, false, "all categories are not sold");
+assert.equal(parseDatabaseCategories("unknown_cat", known).ok, false);
+assert.equal(parseDatabaseCategories("ceramics_sanitary,storage_products", known).ok, false, "two categories refused while multi is off");
+const multi = parseDatabaseCategories("ceramics_sanitary,storage_products,ceramics_sanitary", known, true);
+assert.deepEqual(multi, { ok: true, categories: ["ceramics_sanitary", "storage_products"] }, "deduped when multi is on");
+assert.equal(parseDatabaseCategories("ceramics_sanitary,all", known, true).ok, false);
+// Price for N categories = 35 × N, no quantity discount (the worker multiplies the catalog unit by the server-derived count).
+assert.equal(PRICES.database_access * 2, 70);
+
+// 5. custom_id: version field, legacy orders keep their old shape.
+const v = parseCheckoutCustomId(`database_access:2:north::ceramics_sanitary,storage_products:${PRICE_LIST_VERSION}`);
+assert.deepEqual(v, { serviceId: "database_access", quantity: 2, region: "north", coupon: "", category: "ceramics_sanitary,storage_products", priceVersion: PRICE_LIST_VERSION });
+assert.equal(parseCheckoutCustomId("cv_polish:1")?.priceVersion, "", "legacy order: no version");
+assert.equal(parseCheckoutCustomId("cv_polish:1::::zzz"), null, "malformed version rejected");
+
+console.log("checkout-pricing ok");

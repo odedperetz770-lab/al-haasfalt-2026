@@ -1,0 +1,317 @@
+---
+import { MATCH_ENABLED, MATCH_FALLBACK_PATH } from "../../lib/match-visibility";
+if (!MATCH_ENABLED) return Astro.redirect(MATCH_FALLBACK_PATH, 301);
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PasswordRevealField from "../../components/PasswordRevealField.astro";
+import PrivacyAgree from "../../components/PrivacyAgree.astro";
+import GoogleSignInButton from "../../components/GoogleSignInButton.astro";
+---
+
+<BaseLayout
+  title="לוח MATCH האישי"
+  description="לוח דיסקרטי לסוכני שטח ולמעסיקים: הזמנות לראיון, פרופיל עיוור, והסרה מהמאגר."
+  noIndex
+>
+  <main class="min-h-screen bg-bg-light py-10 text-text-dark" dir="rtl">
+    <div class="mx-auto max-w-3xl px-4">
+      <p class="marker-tag text-accent-gold text-xs uppercase mb-3">MATCH · לוח אישי</p>
+      <h1 class="text-3xl font-extrabold text-primary-dark mb-2">לוח MATCH האישי</h1>
+      <p class="text-text-dark/70 mb-8">הפרופיל הציבורי נשאר עיוור עד אישור אקטיבי. אין איסוף גיל או מגדר.</p>
+
+      <section id="auth" class="bg-white border border-black/10 p-3 mb-8 space-y-2">
+        <h2 class="text-base font-bold">כניסה</h2>
+        <form id="login-form" class="grid gap-2">
+          <label class="text-sm font-semibold">אימייל
+            <input name="email" type="email" required autocomplete="username" class="mt-1 w-full border border-black/15 px-3 py-1.5 text-sm" />
+          </label>
+          <label class="text-sm font-semibold">סיסמה
+            <PasswordRevealField
+              required={false}
+              wrapClass="mt-1 flex items-stretch overflow-hidden border border-black/15 bg-white"
+              inputClass="min-w-0 flex-1 border-0 bg-transparent px-3 py-1.5 text-sm"
+            />
+          </label>
+          <label class="text-sm font-semibold">תפקיד (בהרשמה)
+            <select name="role" class="mt-1 w-full border border-black/15 px-3 py-1.5 text-sm">
+              <option value="candidate">סוכן שטח</option>
+              <option value="employer">מעסיק</option>
+            </select>
+          </label>
+          <p class="text-xs text-text-dark/80">אפשר להירשם באימייל וסיסמה בלי גוגל.</p>
+          <PrivacyAgree id="portal-terms" checkboxName="acceptedTerms" variant="register" />
+          <div data-cag-actions class="flex flex-wrap items-center gap-2">
+            <button type="submit" formnovalidate class="inline-flex cursor-pointer items-center rounded-lg bg-accent-gold px-2.5 py-1 text-xs font-extrabold text-text-dark">כניסה</button>
+            <button type="button" id="btn-register" class="inline-flex cursor-pointer items-center rounded-lg border border-black/15 bg-white px-2.5 py-1 text-xs font-bold">הרשמה</button>
+            <GoogleSignInButton
+              id="btn-google"
+              class="hidden"
+              href="/api/match/auth/google/start?next=/match/portal/"
+            />
+          </div>
+          <p class="flex flex-wrap gap-3 text-xs">
+            <button type="button" id="btn-magic" class="cursor-pointer border-0 bg-transparent p-0 font-bold text-secondary-blue underline">קישור חד-פעמי</button>
+            <button type="button" id="btn-forgot" class="cursor-pointer border-0 bg-transparent p-0 font-bold text-secondary-blue underline">שכחתי סיסמה</button>
+          </p>
+        </form>
+        <p id="google-off" class="hidden text-xs text-text-dark/60">כניסה עם גוגל לא זמינה כרגע. אפשר להירשם באימייל וסיסמה.</p>
+        <p id="auth-msg" class="text-sm text-secondary-blue"></p>
+
+        <form id="reset-confirm-form" class="hidden grid gap-3 border-t border-black/10 pt-4 mt-2">
+          <h3 class="text-sm font-bold">בחירת סיסמה חדשה</h3>
+          <label class="text-sm font-semibold">סיסמה חדשה (8+ תווים, אות וספרה)
+            <PasswordRevealField
+              autocomplete="new-password"
+              wrapClass="mt-1 flex items-stretch overflow-hidden border border-black/15 bg-white"
+              inputClass="min-w-0 flex-1 border-0 bg-transparent px-3 py-2"
+            />
+          </label>
+          <button type="submit" class="btn-lift bg-accent-gold px-5 py-2 font-extrabold text-text-dark">עדכון סיסמה</button>
+          <p id="reset-msg" class="text-sm text-secondary-blue"></p>
+        </form>
+      </section>
+
+      <section id="app" class="hidden space-y-8">
+        <div class="bg-white border border-black/10 p-6">
+          <h2 class="text-xl font-bold mb-3">פרופיל התאמה (4 וקטורים)</h2>
+          <form id="profile-form" class="grid gap-3">
+            <label class="text-sm font-semibold">טריטוריה
+              <select name="territory" class="mt-1 w-full border border-black/15 px-3 py-2">
+                <option value="north">צפון</option>
+                <option value="center">מרכז</option>
+                <option value="south">דרום</option>
+                <option value="jerusalem">ירושלים והסביבה</option>
+                <option value="national">ארצי</option>
+              </select>
+            </label>
+            <label class="text-sm font-semibold">ענף
+              <input name="industry_category" required class="mt-1 w-full border border-black/15 px-3 py-2" placeholder="למשל work_tools" />
+            </label>
+            <label class="text-sm font-semibold">שנות ניסיון B2B
+              <input name="b2b_years_experience" type="number" min="0" value="0" class="mt-1 w-full border border-black/15 px-3 py-2" />
+            </label>
+            <label class="text-sm font-semibold">מורכבות מוצר
+              <select name="product_complexity" class="mt-1 w-full border border-black/15 px-3 py-2">
+                <option value="LOW">נמוכה</option>
+                <option value="MEDIUM" selected>בינונית</option>
+                <option value="HIGH_TECHNICAL">טכנית גבוהה</option>
+              </select>
+            </label>
+            <label id="employer-name" class="text-sm font-semibold">מעסיק נוכחי (לחסימה אוטומטית, לא מוצג בפיד)
+              <input name="current_employer" class="mt-1 w-full border border-black/15 px-3 py-2" />
+            </label>
+            <label id="tax-id" class="text-sm font-semibold hidden">ח.פ / ע.מ
+              <input name="company_tax_id" class="mt-1 w-full border border-black/15 px-3 py-2" />
+            </label>
+            <button class="btn-lift bg-secondary-blue px-5 py-2 font-extrabold text-white">שמירת וקטורים</button>
+          </form>
+        </div>
+
+        <div id="employer-feed" class="hidden bg-white border border-black/10 p-6">
+          <h2 class="text-xl font-bold mb-3">פיד עיוור</h2>
+          <div id="cards" class="grid gap-3"></div>
+        </div>
+
+        <div id="employer-matches" class="hidden bg-white border border-black/10 p-6">
+          <h2 class="text-xl font-bold mb-3">התאמות ותוצאות</h2>
+          <p class="text-sm text-text-dark/60 mb-3">פרטי קשר נחשפים רק אחרי שהמועמד אישר את הזימון.</p>
+          <div id="matches" class="grid gap-3"></div>
+        </div>
+
+        <div id="candidate-invites" class="hidden bg-white border border-black/10 p-6">
+          <h2 class="text-xl font-bold mb-3">בקשות ממתינות</h2>
+          <div id="invites" class="grid gap-3"></div>
+        </div>
+
+        <button id="drop-off" class="bg-primary-dark text-white px-5 py-3 font-bold">גוייסתי / המשרה אוכלסה — הסר אותי מהמאגר</button>
+      </section>
+    </div>
+  </main>
+  <script is:inline>
+    const authMsg = document.getElementById("auth-msg");
+    const authBox = document.getElementById("auth");
+    const app = document.getElementById("app");
+    const loginForm = document.getElementById("login-form");
+    const profileForm = document.getElementById("profile-form");
+
+    async function api(path, opts = {}) {
+      const res = await fetch(path, { credentials: "include", headers: { "Content-Type": "application/json" }, ...opts });
+      const data = await res.json().catch(() => ({}));
+      return { ok: res.ok, status: res.status, data };
+    }
+
+    async function refresh() {
+      const me = await api("/api/match/me");
+      if (!me.ok) {
+        app.classList.add("hidden");
+        authBox.classList.remove("hidden");
+        const g = await api("/api/match/auth/google/status");
+        const configured = !!(g.ok && g.data && g.data.configured);
+        document.getElementById("btn-google")?.classList.toggle("hidden", !configured);
+        document.getElementById("google-off")?.classList.toggle("hidden", configured);
+        return;
+      }
+      authBox.classList.add("hidden");
+      app.classList.remove("hidden");
+      const role = me.data.role;
+      document.getElementById("tax-id").classList.toggle("hidden", role !== "employer");
+      document.getElementById("employer-name").classList.toggle("hidden", role !== "candidate");
+      document.getElementById("employer-feed").classList.toggle("hidden", role !== "employer");
+      document.getElementById("employer-matches").classList.toggle("hidden", role !== "employer");
+      document.getElementById("candidate-invites").classList.toggle("hidden", role !== "candidate");
+      if (role === "employer") {
+        const feed = await api("/api/match/feed");
+        const root = document.getElementById("cards");
+        root.innerHTML = (feed.data.cards || [])
+          .map(
+            (c) => `<article class="border border-black/10 p-4">
+              <p class="font-bold">${c.territory} · ${c.industry_category}</p>
+              <p class="text-sm">${c.b2b_years_experience} שנים · ${c.product_complexity} · ציון ${c.score}</p>
+              <button data-id="${c.candidateId}" class="invite mt-3 bg-accent-gold px-4 py-2 font-bold">זימון לראיון דיסקרטי (חינם)</button>
+            </article>`,
+          )
+          .join("") || "<p>אין כרטיסים להצגה.</p>";
+        root.querySelectorAll(".invite").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            btn.disabled = true;
+            btn.textContent = "בודק…";
+            const r = await api("/api/match/invites", { method: "POST", body: JSON.stringify({ candidateId: btn.getAttribute("data-id") }) });
+            btn.textContent = r.data.button?.label || r.data.error || "שגיאה";
+          });
+        });
+        const dash = await api("/api/match/dashboard");
+        const mroot = document.getElementById("matches");
+        mroot.innerHTML = (dash.data.matches || [])
+          .map((m) => {
+            if (m.contact) {
+              return `<article class="border border-black/10 p-4 space-y-1">
+                <p class="font-bold">${m.contact.name || "מועמד/ת"} ${m.video ? "· 🎥 סרטון" : ""}</p>
+                ${m.contact.phone ? `<p class="text-sm">טלפון: <a class="underline" href="tel:${m.contact.phone}">${m.contact.phone}</a></p>` : ""}
+                ${m.contact.email ? `<p class="text-sm">מייל: <a class="underline" href="mailto:${m.contact.email}">${m.contact.email}</a></p>` : ""}
+                <p class="text-xs text-secondary-blue">${m.button?.label || ""}</p>
+              </article>`;
+            }
+            return `<article class="border border-black/10 p-4"><p class="text-sm text-text-dark/70">${m.button?.label || "ממתין לתגובת המועמד/ת"}</p></article>`;
+          })
+          .join("") || "<p>אין התאמות עדיין.</p>";
+      } else {
+        const dash = await api("/api/match/dashboard");
+        const root = document.getElementById("invites");
+        root.innerHTML = (dash.data.invites || [])
+          .map((i) => {
+            if (!i.actions?.length) return `<p>סטטוס: ${i.status}</p>`;
+            return `<div class="border border-black/10 p-4 space-y-2">
+              <p>בקשה ממתינה (ציון ${i.score})</p>
+              <button class="act bg-accent-gold px-3 py-2 font-bold" data-id="${i.id}" data-act="approve_video">אישור לזימון + סרטון היכרות (בתיאום עם על האספלט)</button>
+              <button class="act border px-3 py-2 font-bold" data-id="${i.id}" data-act="approve_direct">אישור לזימון ישיר (ללא סרטון)</button>
+              <button class="act border px-3 py-2" data-id="${i.id}" data-act="decline">סירוב דיסקרטי</button>
+            </div>`;
+          })
+          .join("") || "<p>אין בקשות.</p>";
+        root.querySelectorAll(".act").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            await api(`/api/match/invites/${btn.getAttribute("data-id")}/respond`, {
+              method: "POST",
+              body: JSON.stringify({ action: btn.getAttribute("data-act") }),
+            });
+            refresh();
+          });
+        });
+      }
+    }
+
+    const terms = document.getElementById("portal-terms");
+    const btnRegister = document.getElementById("btn-register");
+    function termsAccepted() {
+      return !!(terms && terms.checked);
+    }
+    function rememberTermsCookie() {
+      if (!termsAccepted()) return;
+      document.cookie = "match_accepted_terms=1; Path=/; Max-Age=600; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
+    }
+    if (terms) {
+      terms.addEventListener("change", () => {
+        rememberTermsCookie();
+      });
+    }
+    if (new URLSearchParams(location.search).get("error") === "terms_required") {
+      authMsg.textContent = "יש לאשר את תנאי השימוש ומדיניות הפרטיות לפני הרשמה.";
+    }
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(loginForm);
+      const body = JSON.stringify({ email: fd.get("email"), password: fd.get("password") });
+      const r = await api("/api/match/auth/login", { method: "POST", body });
+      authMsg.textContent = r.ok ? "" : r.data.error || "שגיאה";
+      if (r.ok) refresh();
+    });
+    btnRegister?.addEventListener("click", async () => {
+      if (terms) terms.setAttribute("required", "required");
+      if (!termsAccepted()) {
+        loginForm.reportValidity();
+        authMsg.textContent = "יש לאשר את תנאי השימוש ומדיניות הפרטיות.";
+        return;
+      }
+      rememberTermsCookie();
+      const fd = new FormData(loginForm);
+      const r = await api("/api/match/auth/register", {
+        method: "POST",
+        body: JSON.stringify({
+          email: fd.get("email"),
+          password: fd.get("password"),
+          role: fd.get("role"),
+          acceptedTerms: true,
+        }),
+      });
+      authMsg.textContent = r.ok
+        ? "נרשמת."
+        : r.data.error === "terms_required"
+          ? "יש לאשר את תנאי השימוש ומדיניות הפרטיות."
+          : r.data.error || "שגיאה";
+      if (r.ok) refresh();
+    });
+    document.getElementById("btn-magic").addEventListener("click", async () => {
+      const fd = new FormData(loginForm);
+      const r = await api("/api/match/auth/magic-link", { method: "POST", body: JSON.stringify({ email: fd.get("email") }) });
+      authMsg.textContent = r.data.message || "";
+    });
+    document.getElementById("btn-forgot").addEventListener("click", async () => {
+      const fd = new FormData(loginForm);
+      const r = await api("/api/match/auth/password-reset/request", { method: "POST", body: JSON.stringify({ email: fd.get("email") }) });
+      authMsg.textContent = r.data.message || "אם המייל רשום, נשלח אליו קישור לאיפוס סיסמה.";
+    });
+    const resetToken = new URLSearchParams(location.search).get("reset");
+    const resetForm = document.getElementById("reset-confirm-form");
+    if (resetToken) resetForm.classList.remove("hidden");
+    resetForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const resetMsg = document.getElementById("reset-msg");
+      const fd = new FormData(resetForm);
+      const r = await api("/api/match/auth/password-reset/confirm", {
+        method: "POST",
+        body: JSON.stringify({ token: resetToken, password: fd.get("password") }),
+      });
+      if (r.ok) {
+        resetMsg.textContent = "הסיסמה עודכנה. אפשר להתחבר עם הסיסמה החדשה.";
+        resetForm.classList.add("hidden");
+      } else {
+        resetMsg.textContent = r.data.error === "weak_password"
+          ? "סיסמה חלשה — נדרשים 8+ תווים עם אות וספרה."
+          : "קישור האיפוס אינו תקף או שפג תוקפו.";
+      }
+    });
+    profileForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(profileForm);
+      await api("/api/match/profile", {
+        method: "POST",
+        body: JSON.stringify(Object.fromEntries(fd.entries())),
+      });
+      refresh();
+    });
+    document.getElementById("drop-off").addEventListener("click", async () => {
+      await api("/api/match/drop-off", { method: "POST", body: "{}" });
+      refresh();
+    });
+    refresh();
+  </script>
+</BaseLayout>

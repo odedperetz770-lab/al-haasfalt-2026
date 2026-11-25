@@ -1,0 +1,390 @@
+---
+import AnswerFirst from '../../../components/AnswerFirst.astro';
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import SchemaOrg from "../../../components/SchemaOrg.astro";
+import LegalHeaderNotice from "../../../components/LegalHeaderNotice.astro";
+import LegalDisclaimer from "../../../components/LegalDisclaimer.astro";
+import FormAutosave from "../../../components/FormAutosave.astro";
+import PaymentGate from "../../../components/PaymentGate.astro";
+import ServicePaymentBox from "../../../components/ServicePaymentBox.astro";
+import LaborDocDelivery from "../../../components/LaborDocDelivery.astro";
+import SelfHelpAck from "../../../components/SelfHelpAck.astro";
+import LiveDocumentPreview from "../../../components/LiveDocumentPreview.astro";
+import { PRICES, priceLabel } from "../../../config/prices";
+import ServiceStartShell from "../../../components/ServiceStartShell.astro";
+import "../../../styles/pilot-theme.css";
+
+const title = "מכתב התפטרות והודעה מוקדמת כחוק – חישוב ימים וטופס 161 | על האספלט";
+const description = "הפקת מכתב התפטרות רשמי ומחושב כחוק: חישוב ימי הודעה מוקדמת לפי שכר חודשי או שעתי (סעיפים 3-5 לחוק), דרישת גמר חשבון, פדיון חופשה, מכתב שחרור קופות וטופס 161.";
+---
+
+<BaseLayout title={title} description={description}>
+  <SchemaOrg
+    slot="head"
+    type="Service"
+    title="מכתב התפטרות ומחשבון הודעה מוקדמת"
+    description={description}
+    url="https://al-haasfalt.com/services/labor/resignation-standard"
+  />
+
+  <div class="min-h-screen bg-slate-50 py-5 sm:py-10 text-slate-900" dir="rtl" data-pilot-family="legal">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- Breadcrumbs -->
+      <div class="flex items-center gap-2 text-xs text-slate-500 mb-4 flex-wrap">
+        <a href="/services/" class="inline-flex items-center min-h-11 hover:text-blue-700 transition-colors">כל השירותים</a>
+        <span>/</span>
+        <a href="/services/labor/" class="inline-flex items-center min-h-11 hover:text-blue-700 transition-colors">דיני עבודה</a>
+        <span>/</span>
+        <span class="text-blue-800 font-bold">הודעת התפטרות והודעה מוקדמת</span>
+      </div>
+
+      {/* TODO: תוכן ממתין לאישור עודד: מסך הפתיחה, שורת המחיר וכותרות האקורדיון (שלב 4, 12.11) */}
+      <ServiceStartShell
+        title="הודעת התפטרות ומחשבון הודעה מוקדמת כחוק"
+        pilotTheme="legal"
+        gets={[
+          "תאריך סיום מדויק והודעה מוקדמת מחושבת",
+          "דרישת גמר חשבון, פדיון ימי חופשה והבראה",
+          "טופס 161 ומכתבי שחרור לקרנות הפנסיה"
+        ]}
+        price={`${priceLabel("labor_resignation_standard")}`}
+        note="כלי עזר טכנולוגי לשירות עצמי (Self-Help), לא ייעוץ משפטי."
+        flowTitle="הודעת התפטרות והודעה מוקדמת"
+        storageKey="labor-resignation-standard-started"
+      >
+        <aside slot="intro-preview" class="rounded-2xl border border-blue-200 bg-white p-5 shadow-sm text-right space-y-3 h-full flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center rounded-md bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-[11px] font-bold text-blue-800">
+                המחשה לדוגמה — לא חוות דעת משפטית
+              </span>
+              <span class="text-[11px] font-semibold text-slate-500">מבנה המכתב</span>
+            </div>
+            <h2 class="text-sm font-black text-slate-900 mb-2">מכתב התפטרות לדוגמה + חישוב ימים</h2>
+            <div class="space-y-2 text-xs">
+              <div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+                <p class="font-bold text-slate-900">1. מועד הודעה מוקדמת ותאריך סיום</p>
+                <p class="text-slate-600 mt-0.5">חישוב אוטומטי של ימי ההודעה המוקדמת לפי הוותק וסוג השכר (חודשי/שעתי).</p>
+              </div>
+              <div class="rounded-xl border border-blue-200 bg-blue-50/70 p-2.5">
+                <p class="font-bold text-blue-950">2. סגירת גמר חשבון ושחרור קופות</p>
+                <p class="text-blue-900 mt-0.5">סעיפים מסודרים לפדיון חופשה, הבראה, טופס 161 ואישור תקופת העסקה.</p>
+              </div>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-600 border-t border-slate-100 pt-2.5 leading-relaxed">
+            הדרכה לפי שלב: 1) מזינים תאריך תחילת עבודה וסוג שכר · 2) רואים תאריך סיום ותצוגה מקדימה · 3) מורידים. ללא הבטחת זכאות.
+          </p>
+        </aside>
+
+      <!-- Form Container -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 mb-8" id="resignation-form-container">
+        <h2 class="text-xl font-black text-slate-900 mb-6 border-b pb-3">
+          1. פרטי העובד, המעסיק ותקופת ההעסקה
+        </h2>
+
+        <form id="resignation-standard-form" class="space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="emp-name" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">
+                שמך המלא *
+              </label>
+              <input
+                type="text"
+                id="emp-name"
+                name="employeeName"
+                required
+                placeholder="ישראל ישראלי"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 text-sm"
+              />
+            </div>
+            <div>
+              <label for="emp-id" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">
+                מספר תעודת זהות
+              </label>
+              <input
+                type="text"
+                id="emp-id"
+                name="employeeId"
+                placeholder="9 ספרות"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 text-sm"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="employer-name" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">
+                שם המעסיק / החברה *
+              </label>
+              <input
+                type="text"
+                id="employer-name"
+                name="employerName"
+                required
+                placeholder="למשל: אלפא פתרונות בע״מ"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 text-sm"
+              />
+            </div>
+            <div>
+              <label for="role-title" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">
+                התפקיד שלך *
+              </label>
+              <input
+                type="text"
+                id="role-title"
+                name="roleTitle"
+                required
+                placeholder="למשל: סוכן מכירות / מנהל פרויקטים"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 text-sm"
+              />
+            </div>
+          </div>
+
+          <!-- Calculation Parameters -->
+          <div class="bg-amber-50/60 p-4 sm:p-6 rounded-2xl border border-amber-200 space-y-4">
+            <h3 class="font-bold text-sm sm:text-base text-amber-950">
+              ⚙️ הגדרות חישוב הודעה מוקדמת כחוק
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label for="pay-kind" class="block text-xs font-bold text-slate-700 mb-1">
+                  מבנה השכר *
+                </label>
+                <select
+                  id="pay-kind"
+                  name="payKind"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm"
+                >
+                  <option value="salary">משכורת חודשית קבועה (סעיף 3)</option>
+                  <option value="wage">שכר שעתי / יומי (סעיף 4)</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="tenure-months" class="block text-xs font-bold text-slate-700 mb-1">
+                  ותק בעבודה (חודשים מלאים) *
+                </label>
+                <input
+                  type="number"
+                  id="tenure-months"
+                  name="tenureMonths"
+                  min="1"
+                  max="480"
+                  value="12"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+
+              <div>
+                <label for="delivery-date" class="block text-xs font-bold text-slate-700 mb-1">
+                  תאריך מסירת המכתב *
+                </label>
+                <input
+                  type="date"
+                  id="delivery-date"
+                  name="deliveryDate"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+            </div>
+
+            <!-- Calculated preview box -->
+            <div id="statutory-notice-calc-box" class="p-3 bg-white rounded-xl border border-amber-300 text-xs text-amber-950 font-medium">
+              טוען חישוב הודעה מוקדמת...
+            </div>
+          </div>
+
+          <!-- Specific Demands Checkboxes -->
+          <div class="space-y-3 pt-2">
+            <h3 class="font-bold text-sm text-slate-800">
+              דרישות סיום העסקה שיכללו במכתב:
+            </h3>
+            <label class="flex items-start gap-2.5 cursor-pointer text-xs sm:text-sm text-slate-700">
+              <input type="checkbox" id="req-settlement" name="includeFinalSettlement" checked class="mt-1 rounded text-amber-600 focus:ring-amber-500" />
+              <span><strong>גמר חשבון מלא:</strong> פדיון יתרת ימי חופשה צבורים, הבראה יחסית ושכר עבודה מלא עד היום האחרון.</span>
+            </label>
+            <label class="flex items-start gap-2.5 cursor-pointer text-xs sm:text-sm text-slate-700">
+              <input type="checkbox" id="req-docs" name="includeReleaseDocuments" checked class="mt-1 rounded text-amber-600 focus:ring-amber-500" />
+              <span><strong>מסמכי שחרור וטופס 161:</strong> מכתבי שחרור בלתי חוזרים לקופות הגמל/פנסיה, טופס 161 ואישור תקופת עבודה לפי סעיף 8 לחוק הודעה מוקדמת לפיטורים ולהתפטרות, התשס״א-2001.</span>
+            </label>
+          </div>
+
+          <div>
+            <label for="personal-notes" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">
+              הערה אישית או דברי תודה (לא חובה)
+            </label>
+            <textarea
+              id="personal-notes"
+              name="personalNotes"
+              rows="2"
+              placeholder="למשל: תודה על ההזדמנות המקצועית ועל תקופת העבודה המשותפת."
+              class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 text-sm"
+            ></textarea>
+          </div>
+
+          <div class="pt-4 border-t border-slate-200">
+            <button
+              type="button"
+              id="btn-update-preview"
+              class="w-full py-3.5 px-6 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-black text-sm sm:text-base shadow-sm transition-all"
+            >
+              🔄 רענון תצוגה מקדימה של המכתב
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Live Watermarked Preview -->
+      <div id="preview-section" class="mb-8">
+        <h2 class="text-lg font-black text-slate-900 mb-2">
+          2. תצוגה מקדימה חיה של המכתב
+        </h2>
+        <p class="text-xs text-slate-500 mb-4">
+          התצוגה כוללת את סימן המים של המערכת. לאחר אישור והורדה יופק קובץ נקי להדפסה, חתימה ומסירה למעסיק.
+        </p>
+
+        <LiveDocumentPreview
+          documentTitle="מכתב התפטרות והודעה מוקדמת כחוק"
+          documentSubtitle="הודעה רשמית בדבר סיום יחסי עבודה ודרישה לגמר חשבון ושחרור קופות"
+        >
+          <div id="live-letter-content" class="space-y-4">
+            <p class="text-slate-500 italic">הזן את הפרטים בטופס למעלה כדי לחזות במכתב המלא עם החישוב הסטטוטורי.</p>
+          </div>
+        </LiveDocumentPreview>
+      </div>
+
+      <!-- Consent & Payment Gate -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 mb-8">
+        <h2 class="text-lg font-black text-slate-900 mb-4">
+          3. אישור הצהרה והורדת המסמך
+        </h2>
+        
+        <SelfHelpAck />
+
+        <div class="mt-6">
+          <ServicePaymentBox
+            serviceId="labor_resignation_standard"
+            price={priceLabel("labor_resignation_standard")}
+            priceNote={`הפקת מכתב התפטרות והודעה מוקדמת בפורמט Word ו-PDF (משלוח למייל עד 2 ימי עסקים) — ${priceLabel("labor_resignation_standard")}`}
+            amount={String(PRICES.labor_resignation_standard)}
+            itemName="מכתב התפטרות והודעה מוקדמת כחוק"
+            ctaLabel="המשך לתשלום והורדת המכתב"
+            trackingId="labor_resignation_std_paypal"
+            disclaimer={[
+              "חישוב ימי ההודעה המוקדמת מבוסס על הנתונים שהזנתם לפי חוק הודעה מוקדמת לפיטורים ולהתפטרות.",
+              "השירות הינו כלי עזר טכנולוגי לשירות עצמי (Self-Help) ואינו מהווה ייעוץ משפטי.",
+            ]}
+          />
+          <LaborDocDelivery serviceId="labor_resignation_standard" fileName="resignation_standard" />
+        </div>
+      </div>
+
+      <FormAutosave target="#resignation-standard-form" storageKey="al_labor_resignation_std" />
+
+      <Fragment slot="extras">
+        <details class="svc-acc">
+          <summary>לפני שמתחילים</summary>
+          <div class="svc-acc-body">
+            <LegalHeaderNotice customText="כלי עזר טכנולוגי לשימוש עצמי (Self-Help): המערכת מחשבת את ימי ההודעה המוקדמת הסטטוטוריים על פי הנתונים שהזנת בלבד ואינה מהווה ייעוץ משפטי." />
+            <LegalDisclaimer />
+          </div>
+        </details>
+        <details class="svc-acc">
+          <summary>שאלות נפוצות</summary>
+          <div class="svc-acc-body">
+            <AnswerFirst />
+          </div>
+        </details>
+        <details class="svc-acc">
+          <summary>איך זה עובד</summary>
+          <div class="svc-acc-body">
+            <p class="text-sm text-slate-700 leading-relaxed">סיום עבודה נכון מונע קיזוזים לא חוקיים מהשכר האחרון ומבטיח קבלת מלוא הזכויות: תאריך סיום מדויק, דרישת גמר חשבון, פדיון ימי חופשה והבראה, טופס 161 ומכתבי שחרור לקרנות הפנסיה.</p>
+            <p class="text-xs font-bold text-amber-900">סעיפים 3, 4, 5 לחוק הודעה מוקדמת לפיטורים ולהתפטרות</p>
+          </div>
+        </details>
+      </Fragment>
+      </ServiceStartShell>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { calculateAdvanceNotice, buildStandardResignationLetter } from "../../../lib/labor-engine";
+
+  function setupResignationPage() {
+    const localIsoDate = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const deliveryDateInput = document.getElementById("delivery-date") as HTMLInputElement;
+    if (deliveryDateInput && !deliveryDateInput.value) {
+      deliveryDateInput.value = localIsoDate();
+    }
+
+    function refresh() {
+      const empName = (document.getElementById("emp-name") as HTMLInputElement)?.value || "[שם העובד/ת]";
+      const empId = (document.getElementById("emp-id") as HTMLInputElement)?.value || "";
+      const employer = (document.getElementById("employer-name") as HTMLInputElement)?.value || "[שם המעסיק]";
+      const role = (document.getElementById("role-title") as HTMLInputElement)?.value || "[תפקיד]";
+      const payKind = ((document.getElementById("pay-kind") as HTMLSelectElement)?.value || "salary") as "salary" | "wage";
+      const tenure = parseInt((document.getElementById("tenure-months") as HTMLInputElement)?.value || "12", 10);
+      const delivery = (document.getElementById("delivery-date") as HTMLInputElement)?.value || localIsoDate();
+      const includeSettlement = (document.getElementById("req-settlement") as HTMLInputElement)?.checked ?? true;
+      const includeDocs = (document.getElementById("req-docs") as HTMLInputElement)?.checked ?? true;
+      const personalNotes = (document.getElementById("personal-notes") as HTMLTextAreaElement)?.value || "";
+
+      // Calculate advance notice
+      const advance = calculateAdvanceNotice(payKind, tenure, delivery);
+      const calcBox = document.getElementById("statutory-notice-calc-box");
+      if (calcBox) {
+        calcBox.innerHTML = `
+          <strong>תקופת הודעה מוקדמת לפי חוק:</strong> ${advance.days} ימים (${advance.isMonth ? "חודש ימים קלנדרי" : `${advance.days} ימים`})<br/>
+          <strong>מקור סטטוטורי:</strong> ${advance.statutoryRule}<br/>
+          <strong>יום עבודה אחרון מחושב:</strong> ${advance.calculatedLastDay}
+        `;
+      }
+
+      // Build document
+      const doc = buildStandardResignationLetter({
+        employeeName: empName,
+        employeeId: empId,
+        employerName: employer,
+        roleTitle: role,
+        deliveryDate: delivery,
+        tenureMonths: tenure,
+        payKind,
+        includeFinalSettlement: includeSettlement,
+        includeReleaseDocuments: includeDocs,
+        personalNotes,
+      });
+
+      const liveTarget = document.getElementById("live-letter-content");
+      if (liveTarget) {
+        liveTarget.innerHTML = `
+          <div class="border-b pb-3 mb-4">
+            <h3 class="font-bold text-slate-900">${doc.subject}</h3>
+          </div>
+          ${doc.sections.map(s => `
+            <div class="space-y-1 mb-4">
+              ${s.heading ? `<h4 class="font-bold text-slate-800 text-sm border-r-2 border-amber-600 pr-2">${s.heading}</h4>` : ''}
+              ${s.content.map(p => `<p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${p}</p>`).join('')}
+            </div>
+          `).join('')}
+        `;
+      }
+    }
+
+    document.getElementById("btn-update-preview")?.addEventListener("click", refresh);
+    document.querySelectorAll("#resignation-standard-form input, #resignation-standard-form select, #resignation-standard-form textarea").forEach(el => {
+      el.addEventListener("input", refresh);
+      el.addEventListener("change", refresh);
+    });
+
+    refresh();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", setupResignationPage);
+  } else {
+    setupResignationPage();
+  }
+</script>

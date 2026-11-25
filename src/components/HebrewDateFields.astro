@@ -1,0 +1,111 @@
+---
+interface Props {
+  name?: string;
+  id?: string;
+  required?: boolean;
+}
+
+const { name = "gregorianDob", id, required = true } = Astro.props;
+const currentYear = new Date().getFullYear();
+const years = Array.from({ length: currentYear - 1924 }, (_, i) => currentYear - i);
+const months = [
+  { value: "01", label: "ינואר" },
+  { value: "02", label: "פברואר" },
+  { value: "03", label: "מרץ" },
+  { value: "04", label: "אפריל" },
+  { value: "05", label: "מאי" },
+  { value: "06", label: "יוני" },
+  { value: "07", label: "יולי" },
+  { value: "08", label: "אוגוסט" },
+  { value: "09", label: "ספטמבר" },
+  { value: "10", label: "אוקטובר" },
+  { value: "11", label: "נובמבר" },
+  { value: "12", label: "דצמבר" },
+];
+const days = Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, "0"));
+---
+
+<div class="hebrew-date-fields space-y-2" data-hebrew-date id={id ? `${id}-container` : undefined}>
+  <p class="text-[11px] text-gray-600">קודם שנה, אחר כך חודש בשם, ואז יום. בלי גלגל קטן של תאריך.</p>
+  <div class="grid grid-cols-3 gap-2">
+    <label class="block text-[11px] font-bold text-gray-700">
+      יום
+      <select data-day id={`${id || name}-day`} name="birthDay" autocomplete="off" onchange="window.__syncHebrewDate && window.__syncHebrewDate(this.closest('[data-hebrew-date]'))" oninput="window.__syncHebrewDate && window.__syncHebrewDate(this.closest('[data-hebrew-date]'))" class="mt-1 w-full px-2 py-3 rounded-xl border border-gray-300 text-sm bg-white focus:outline-none focus:border-[#BDBAB2]">
+        <option value="">יום</option>
+        {days.map((d) => <option value={d}>{Number(d)}</option>)}
+      </select>
+    </label>
+    <label class="block text-[11px] font-bold text-gray-700">
+      חודש
+      <select data-month id={`${id || name}-month`} name="birthMonth" autocomplete="off" onchange="window.__syncHebrewDate && window.__syncHebrewDate(this.closest('[data-hebrew-date]'))" oninput="window.__syncHebrewDate && window.__syncHebrewDate(this.closest('[data-hebrew-date]'))" class="mt-1 w-full px-2 py-3 rounded-xl border border-gray-300 text-sm bg-white focus:outline-none focus:border-[#BDBAB2]">
+        <option value="">חודש</option>
+        {months.map((m) => <option value={m.value}>{m.label}</option>)}
+      </select>
+    </label>
+    <label class="block text-[11px] font-bold text-gray-700">
+      שנה
+      <select data-year id={`${id || name}-year`} name="birthYear" autocomplete="off" onchange="window.__syncHebrewDate && window.__syncHebrewDate(this.closest('[data-hebrew-date]'))" oninput="window.__syncHebrewDate && window.__syncHebrewDate(this.closest('[data-hebrew-date]'))" class="mt-1 w-full px-2 py-3 rounded-xl border border-gray-300 text-sm bg-white focus:outline-none focus:border-[#BDBAB2]">
+        <option value="">שנה</option>
+        {years.map((y) => <option value={String(y)}>{y}</option>)}
+      </select>
+    </label>
+  </div>
+  <input type="hidden" name={name} id={id || name} data-iso required={required} />
+</div>
+
+<script is:inline>
+  (function() {
+    function pad(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    window.__syncHebrewDate = function(root) {
+      if (!root) return;
+      var day = root.querySelector("[data-day]");
+      var month = root.querySelector("[data-month]");
+      var year = root.querySelector("[data-year]");
+      var iso = root.querySelector("[data-iso]");
+      if (!day || !month || !year || !iso) return;
+
+      if (year.value && month.value && day.value) {
+        iso.value = year.value + "-" + pad(month.value) + "-" + pad(day.value);
+      } else {
+        iso.value = "";
+      }
+      iso.dispatchEvent(new Event("change", { bubbles: true }));
+      iso.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+
+    function bindDate(root) {
+      if (!root || root.dataset.bound === "1") return;
+      root.dataset.bound = "1";
+      var day = root.querySelector("[data-day]");
+      var month = root.querySelector("[data-month]");
+      var year = root.querySelector("[data-year]");
+      var iso = root.querySelector("[data-iso]");
+      if (!day || !month || !year || !iso) return;
+
+      var sync = function() {
+        window.__syncHebrewDate(root);
+      };
+      day.addEventListener("change", sync);
+      month.addEventListener("change", sync);
+      year.addEventListener("change", sync);
+      day.addEventListener("input", sync);
+      month.addEventListener("input", sync);
+      year.addEventListener("input", sync);
+      sync();
+    }
+
+    function initAll() {
+      document.querySelectorAll("[data-hebrew-date]").forEach(bindDate);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initAll);
+    } else {
+      initAll();
+    }
+    document.addEventListener("astro:page-load", initAll);
+  })();
+</script>

@@ -1,0 +1,364 @@
+---
+/**
+ * Progressive enhancement for every <input type="date"> across the site:
+ * - Primary selection: 3 accessible fields (Day, Month by name in he/ar/en, Year)
+ * - Secondary optional control: native date picker inside a collapsible <details>
+ * - Preserves exact YYYY-MM-DD value format, pre-filled values, autosave/restore,
+ *   leap years, month lengths (28/29/30/31), optional empty state, and min/max bounds.
+ */
+---
+
+<style is:global>
+  .adf-wrap {
+    width: 100%;
+  }
+  .adf-group {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 0.5rem;
+    width: 100%;
+  }
+  .adf-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+  .adf-lbl {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #475569;
+    line-height: 1.2;
+  }
+  .adf-sel {
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.75rem;
+    background-color: #ffffff;
+    color: #1e293b;
+    padding: 0.5rem 0.55rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .adf-sel:focus-visible {
+    outline: 2px solid #1f5fbf;
+    outline-offset: 2px;
+    border-color: #1f5fbf;
+  }
+  .adf-msg {
+    margin: 0.35rem 0 0;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #b91c1c;
+    line-height: 1.4;
+  }
+  .adf-native-opt {
+    margin-top: 0.35rem;
+  }
+  .adf-native-opt > summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #1f5fbf;
+    cursor: pointer;
+    user-select: none;
+  }
+  .adf-native-opt[open] > summary {
+    margin-bottom: 0.35rem;
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const MONTHS = {
+      he: ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"],
+      ar: ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"],
+      en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+    };
+    const COPY = {
+      he: {
+        day: "יום",
+        month: "חודש",
+        year: "שנה",
+        picker: "או בחירה מלוח שנה",
+        partial: "יש להשלים יום, חודש ושנה (או לרוקן את שלושתם).",
+        clamped: (n) => `בחודש שנבחר יש עד ${n} ימים — בחרו יום תקין.`,
+        range: "התאריך שנבחר חורג מהטווח המותר.",
+      },
+      ar: {
+        day: "اليوم",
+        month: "الشهر",
+        year: "السنة",
+        picker: "أو الاختيار من التقويم",
+        partial: "يرجى إكمال اليوم والشهر والسنة (أو تركها فارغة).",
+        clamped: (n) => `الشهر المختار يحتوي على ${n} يوماً كحد أقصى — اختر يوماً صحيحاً.`,
+        range: "التاريخ المختار خارج النطاق المسموح.",
+      },
+      en: {
+        day: "Day",
+        month: "Month",
+        year: "Year",
+        picker: "Or pick from calendar",
+        partial: "Please complete day, month, and year (or leave all blank).",
+        clamped: (n) => `The selected month has at most ${n} days — please pick a valid day.`,
+        range: "Selected date is outside the allowed range.",
+      },
+    };
+
+    function detectLang(el) {
+      const langAttr = (el.closest("[lang]")?.getAttribute("lang") || document.documentElement.lang || "he").toLowerCase();
+      if (langAttr.startsWith("ar") || location.pathname.startsWith("/ar/")) return "ar";
+      if (langAttr.startsWith("en")) return "en";
+      return "he";
+    }
+
+    function isLeap(y) {
+      return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+    }
+
+    function maxDays(y, m) {
+      if (!m || m < 1 || m > 12) return 31;
+      if (m === 2) return y ? (isLeap(y) ? 29 : 28) : 29;
+      if (m === 4 || m === 6 || m === 9 || m === 11) return 30;
+      return 31;
+    }
+
+    function parseIso(v) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec((v || "").trim());
+      if (!m) return null;
+      return { y: m[1], m: m[2], d: m[3] };
+    }
+
+    function yearBounds(input) {
+      const nowY = new Date().getFullYear();
+      const minA = input.getAttribute("min") || "";
+      const maxA = input.getAttribute("max") || "";
+      const minY = /^\d{4}/.test(minA) ? Number(minA.slice(0, 4)) : null;
+      const maxY = /^\d{4}/.test(maxA) ? Number(maxA.slice(0, 4)) : null;
+      const hint = (input.id || "") + " " + (input.name || "");
+      const isBirth = /birth|dob|לידה/i.test(hint);
+      const start = minY !== null ? minY : (isBirth ? 1920 : Math.min(1980, nowY - 40));
+      const end = maxY !== null ? maxY : (isBirth ? nowY : nowY + 5);
+      return { start: Math.min(start, end), end: Math.max(start, end) };
+    }
+
+    function enhanceDateInput(input) {
+      if (!(input instanceof HTMLInputElement) || input.type !== "date") return;
+      if (input.dataset.adfEnhanced === "1" || input.hasAttribute("data-no-adf")) return;
+      if (input.closest(".adf-wrap")) return;
+      input.dataset.adfEnhanced = "1";
+
+      const lang = detectLang(input);
+      const t = COPY[lang] || COPY.he;
+      const months = MONTHS[lang] || MONTHS.he;
+
+      const wrap = document.createElement("div");
+      wrap.className = "adf-wrap";
+
+      const group = document.createElement("div");
+      group.className = "adf-group";
+      group.setAttribute("role", "group");
+      group.setAttribute("data-adf-group", "1");
+      if (input.id) group.setAttribute("data-adf-for", input.id);
+
+      const makeCol = (labelText, attr) => {
+        const col = document.createElement("div");
+        col.className = "adf-col";
+        const lbl = document.createElement("span");
+        lbl.className = "adf-lbl";
+        lbl.textContent = labelText;
+        const sel = document.createElement("select");
+        sel.className = "adf-sel";
+        sel.setAttribute(attr, "1");
+        sel.setAttribute("aria-label", labelText);
+        col.append(lbl, sel);
+        return { col, sel };
+      };
+
+      const { col: dayCol, sel: daySel } = makeCol(t.day, "data-adf-day");
+      const { col: monCol, sel: monSel } = makeCol(t.month, "data-adf-month");
+      const { col: yrCol, sel: yrSel } = makeCol(t.year, "data-adf-year");
+
+      const populateMonths = () => {
+        const cur = monSel.value;
+        monSel.replaceChildren();
+        const empty = document.createElement("option");
+        empty.value = "";
+        empty.textContent = "—";
+        monSel.appendChild(empty);
+        months.forEach((name, idx) => {
+          const opt = document.createElement("option");
+          opt.value = String(idx + 1).padStart(2, "0");
+          opt.textContent = name;
+          monSel.appendChild(opt);
+        });
+        if (cur) monSel.value = cur;
+      };
+
+      const populateYears = (ensureYear) => {
+        const cur = yrSel.value;
+        const { start, end } = yearBounds(input);
+        const minY = ensureYear ? Math.min(start, ensureYear) : start;
+        const maxY = ensureYear ? Math.max(end, ensureYear) : end;
+        yrSel.replaceChildren();
+        const empty = document.createElement("option");
+        empty.value = "";
+        empty.textContent = "—";
+        yrSel.appendChild(empty);
+        for (let y = maxY; y >= minY; y--) {
+          const opt = document.createElement("option");
+          opt.value = String(y);
+          opt.textContent = String(y);
+          yrSel.appendChild(opt);
+        }
+        if (cur) yrSel.value = cur;
+      };
+
+      const msg = document.createElement("p");
+      msg.className = "adf-msg";
+      msg.setAttribute("role", "alert");
+      msg.hidden = true;
+
+      const populateDays = (yNum, mNum, prevDay) => {
+        const limit = maxDays(yNum, mNum);
+        daySel.replaceChildren();
+        const empty = document.createElement("option");
+        empty.value = "";
+        empty.textContent = "—";
+        daySel.appendChild(empty);
+        for (let d = 1; d <= limit; d++) {
+          const opt = document.createElement("option");
+          opt.value = String(d).padStart(2, "0");
+          opt.textContent = String(d);
+          daySel.appendChild(opt);
+        }
+        if (prevDay && Number(prevDay) <= limit) {
+          daySel.value = prevDay;
+          return true;
+        }
+        if (prevDay && Number(prevDay) > limit) {
+          daySel.value = "";
+          msg.textContent = t.clamped(limit);
+          msg.hidden = false;
+          return false;
+        }
+        return true;
+      };
+
+      populateMonths();
+      populateYears(null);
+      populateDays(0, 0, "");
+
+      group.append(dayCol, monCol, yrCol);
+
+      const details = document.createElement("details");
+      details.className = "adf-native-opt";
+      const summary = document.createElement("summary");
+      summary.textContent = t.picker;
+      details.appendChild(summary);
+
+      const parent = input.parentNode;
+      if (!parent) return;
+      parent.insertBefore(wrap, input);
+      wrap.append(group, msg, details);
+      details.appendChild(input);
+
+      let syncingFromNative = false;
+      let syncingToNative = false;
+
+      const syncFromNative = () => {
+        if (syncingToNative) return;
+        syncingFromNative = true;
+        const parsed = parseIso(input.value);
+        if (parsed) {
+          populateYears(Number(parsed.y));
+          yrSel.value = parsed.y;
+          monSel.value = parsed.m;
+          populateDays(Number(parsed.y), Number(parsed.m), parsed.d);
+          msg.hidden = true;
+        } else {
+          yrSel.value = "";
+          monSel.value = "";
+          populateDays(0, 0, "");
+        }
+        syncingFromNative = false;
+      };
+
+      const syncToNative = () => {
+        if (syncingFromNative) return;
+        const y = yrSel.value;
+        const m = monSel.value;
+        const prevD = daySel.value;
+        msg.hidden = true;
+        const dayOk = populateDays(Number(y) || 0, Number(m) || 0, prevD);
+        const d = daySel.value;
+
+        syncingToNative = true;
+        if (!y && !m && !d) {
+          input.value = "";
+          input.setCustomValidity("");
+        } else if (!y || !m || !d) {
+          input.value = "";
+          if (dayOk) {
+            msg.textContent = t.partial;
+            msg.hidden = false;
+          }
+          input.setCustomValidity(msg.textContent || t.partial);
+        } else {
+          const iso = `${y}-${m}-${d}`;
+          const minA = input.getAttribute("min") || "";
+          const maxA = input.getAttribute("max") || "";
+          if ((minA && iso < minA) || (maxA && iso > maxA)) {
+            input.value = "";
+            msg.textContent = t.range;
+            msg.hidden = false;
+            input.setCustomValidity(t.range);
+          } else {
+            input.value = iso;
+            input.setCustomValidity("");
+          }
+        }
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+        syncingToNative = false;
+      };
+
+      daySel.addEventListener("change", syncToNative);
+      monSel.addEventListener("change", syncToNative);
+      yrSel.addEventListener("change", syncToNative);
+      input.addEventListener("change", syncFromNative);
+      input.addEventListener("input", syncFromNative);
+
+      // Initial sync + delayed sync for scripts / FormAutosave that populate value after DOMContentLoaded
+      syncFromNative();
+      setTimeout(syncFromNative, 150);
+      setTimeout(syncFromNative, 600);
+    }
+
+    function scan(root) {
+      (root || document).querySelectorAll('input[type="date"]').forEach(enhanceDateInput);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", () => scan(document));
+    } else {
+      scan(document);
+    }
+
+    const mo = new MutationObserver((muts) => {
+      for (const m of muts) {
+        m.addedNodes.forEach((n) => {
+          if (n instanceof HTMLElement) {
+            if (n.matches('input[type="date"]')) enhanceDateInput(n);
+            else if (n.querySelector) scan(n);
+          }
+        });
+      }
+    });
+    mo.observe(document.documentElement, { childList: true, subtree: true });
+  })();
+</script>

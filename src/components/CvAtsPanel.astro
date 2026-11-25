@@ -1,0 +1,285 @@
+---
+/**
+ * CvAtsPanel: rule-based ATS readiness score (0-100) with five indicators, plus an optional
+ * job-ad matcher. It does not read any form: the page tells it what to score by dispatching
+ *   window.dispatchEvent(new CustomEvent("cv-ats:update", { detail: { text, domain?, achievementsText? } }))
+ * and it answers with "cv-ats:score" { score } after every render (the mobile sticky bar listens).
+ * The score is computed in the browser with fixed rules (no AI, nothing is uploaded).
+ */
+interface Props {
+  withJobMatch?: boolean;
+  idPrefix?: string;
+}
+
+const { withJobMatch = true, idPrefix = "cvats" } = Astro.props;
+
+const COPY = {
+  title: "ציון התאמה ל-ATS",
+  scoreOutOf: "מתוך 100",
+  barLabel: "ציון ATS",
+  empty: "הציון יופיע כאן אחרי שתמלאו פרטים או תעלו קובץ.",
+  jobTitle: "התאמה למודעת דרושים",
+  jobLabel: "הדביקו כאן מודעת דרושים",
+  jobPlaceholder: "הדביקו את מודעת הדרושים כאן...",
+  jobTooShort: "הדביקו מודעה ארוכה יותר כדי לבדוק התאמה.",
+  jobNoRequirements: "לא זוהו במודעה דרישות ספציפיות לבדיקה.",
+  jobNeedCv: "מלאו קודם את פרטי קורות החיים כדי לבדוק התאמה.",
+  presentLabel: "נמצא בקובץ",
+  missingLabel: "לא מופיע במפורש",
+};
+// English and Arabic: translations of the Hebrew copy above (a page that translates its UI sets <html data-ui-lang>).
+const COPY_I18N = {
+  en: {
+    title: "ATS match score",
+    scoreOutOf: "out of 100",
+    barLabel: "ATS score",
+    empty: "The score will appear here after you fill in your details or upload a file.",
+    jobTitle: "Match to a job ad",
+    jobLabel: "Paste a job ad here",
+    jobPlaceholder: "Paste the job ad here...",
+    jobTooShort: "Paste a longer ad to check the match.",
+    jobNoRequirements: "No specific requirements were detected in the ad to check.",
+    jobNeedCv: "Fill in your CV details first to check the match.",
+    presentLabel: "Found in the file",
+    missingLabel: "Not mentioned explicitly",
+    upgradeTip: "💡 Upgrade tip (not an error)",
+  },
+  ar: {
+    title: "درجة الملاءمة لنظام ATS",
+    scoreOutOf: "من 100",
+    barLabel: "درجة ATS",
+    empty: "ستظهر الدرجة هنا بعد أن تملأ التفاصيل أو ترفع ملفًا.",
+    jobTitle: "الملاءمة لإعلان وظيفة",
+    jobLabel: "الصق هنا إعلان وظيفة",
+    jobPlaceholder: "الصق إعلان الوظيفة هنا...",
+    jobTooShort: "الصق إعلانًا أطول لفحص الملاءمة.",
+    jobNoRequirements: "لم تُرصد في الإعلان متطلبات محددة للفحص.",
+    jobNeedCv: "املأ تفاصيل السيرة الذاتية أولًا لفحص الملاءمة.",
+    presentLabel: "موجود في الملف",
+    missingLabel: "غير مذكور صراحةً",
+    upgradeTip: "💡 توصية للتحسين (ليست خطأ)",
+  },
+};
+const copyJson = JSON.stringify({ he: { ...COPY, upgradeTip: "💡 המלצה לשדרוג (אינה שגיאה)" }, ...COPY_I18N });
+---
+
+<section
+  data-cv-ats-panel
+  data-job-match={withJobMatch ? "1" : "0"}
+  data-copy-all={copyJson}
+  id={`${idPrefix}-panel`}
+  class="rounded-2xl border border-[#E5E4E0] bg-[#FCFCFA] p-4 sm:p-5 text-right mb-4"
+  dir="rtl"
+  aria-labelledby={`${idPrefix}-title`}
+>
+  <div class="flex items-center justify-between gap-3 mb-3">
+    <h3 id={`${idPrefix}-title`} data-k="title" class="text-sm font-black text-[#222120] m-0">{COPY.title}</h3>
+    <p class="m-0 flex items-baseline gap-1.5 text-[#222120]">
+      <strong data-ats-score class="text-3xl font-black leading-none">0</strong>
+      <span data-k="scoreOutOf" class="text-[11px] font-bold text-[#5E5C57]">{COPY.scoreOutOf}</span>
+    </p>
+  </div>
+  <div class="h-2.5 w-full rounded-full bg-[#F2F1EE] overflow-hidden" aria-hidden="true">
+    <div data-ats-bar class="h-full rounded-full transition-all duration-300" style="width:0%;background:#1A52A6"></div>
+  </div>
+  <p data-ats-empty data-k="empty" class="text-[11px] text-[#5E5C57] mt-2 mb-0">{COPY.empty}</p>
+  <ul data-ats-indicators class="list-none p-0 mt-3 mb-0 grid gap-2"></ul>
+
+  {
+    withJobMatch && (
+      <div class="mt-4 pt-4 border-t border-[#E5E4E0]">
+        <h4 data-k="jobTitle" class="text-xs font-black text-[#222120] m-0 mb-1.5">{COPY.jobTitle}</h4>
+        <label for={`${idPrefix}-job-ad`} data-k="jobLabel" class="block text-[11px] font-bold text-[#5E5C57] mb-1">{COPY.jobLabel}</label>
+        <textarea
+          id={`${idPrefix}-job-ad`}
+          data-ats-job-ad
+          rows="3"
+          maxlength="12000"
+          placeholder={COPY.jobPlaceholder}
+          class="w-full rounded-xl border border-[#D3D1CB] bg-white px-3 py-2 text-sm text-[#222120] focus:border-[#222120] focus:ring-1 focus:ring-[#222120] outline-none"
+        />
+        <div data-ats-job-result class="mt-2 text-[12px] leading-relaxed" aria-live="polite" />
+      </div>
+    )
+  }
+</section>
+
+<script>
+  import { computeCvAtsScore } from "../lib/cv-ats-score";
+  import { parseJobAd, matchCvToJob } from "../lib/cv-job-match";
+  import type { CvData } from "../lib/cv-model";
+
+  type UpdateDetail = { text?: string; domain?: string; achievementsText?: string };
+  const OLIVE = "#5B6B3A";
+  const RUST = "#1A52A6";
+
+  function setup(root: HTMLElement) {
+    if (root.dataset.bound) return;
+    root.dataset.bound = "1";
+    const allCopy = JSON.parse(root.dataset.copyAll || "{}") as Record<"he" | "en" | "ar", Record<string, string>>;
+    /** Language hook: a page that translates its UI sets <html data-ui-lang="en|ar">; every other page stays Hebrew. */
+    const uiLang = (): "he" | "en" | "ar" => {
+      const l = document.documentElement.dataset.uiLang;
+      return l === "en" || l === "ar" ? l : "he";
+    };
+    let copy: Record<string, string> = allCopy[uiLang()] ?? allCopy.he ?? {};
+
+    /** Indicator titles by id, and the sentences of their details: Hebrew from the scoring lib, translated by pattern. */
+    const TITLES: Record<string, { en: string; ar: string }> = {
+      keywords: { en: "Keywords for the field", ar: "كلمات مفتاحية للمجال" },
+      sections: { en: "Recognized section headings", ar: "عناوين أقسام معروفة" },
+      contact: { en: "Contact details", ar: "بيانات التواصل" },
+      measurable: { en: "Measurable achievements", ar: "إنجازات قابلة للقياس" },
+      length: { en: "Length", ar: "الطول" },
+    };
+    const WORDS: Record<string, { en: string; ar: string }> = { "מייל": { en: "email", ar: "البريد" }, "טלפון": { en: "phone", ar: "الهاتف" } };
+    type Rule = [RegExp, (m: RegExpMatchArray) => { en: string; ar: string }];
+    const RULES: Rule[] = [
+      [/^אין טקסט לבדיקה\.$/, () => ({ en: "No text to check.", ar: "لا يوجد نص للفحص." })],
+      [/^נמצאו כל מילות המפתח של התחום\.$/, () => ({ en: "All the keywords of the field were found.", ar: "عُثر على كل الكلمات المفتاحية للمجال." })],
+      [/^נמצאו (\d+) מתוך (\d+)\. חסרות: (.*)\.$/, (m) => ({ en: `Found ${m[1]} of ${m[2]}.`, ar: `عُثر على ${m[1]} من ${m[2]}.` })], // the missing keywords are Hebrew words of the field list: not shown outside Hebrew
+      [/^חסר: (.*)\.$/, (m) => {
+        const parts = m[1].split(/ ו/).map((x) => WORDS[x.trim()]);
+        const ok = parts.every(Boolean);
+        return ok ? { en: `Missing: ${parts.map((p) => p.en).join(" and ")}.`, ar: `ناقص: ${parts.map((p) => p.ar).join(" و")}.` } : { en: m[0], ar: m[0] };
+      }],
+      [/^נמצאו מייל וטלפון\.$/, () => ({ en: "Email and phone found.", ar: "عُثر على البريد والهاتف." })],
+      [/^לא נמצאו שורות הישגים לבדיקה\.$/, () => ({ en: "No achievement lines were found to check.", ar: "لم يُعثر على أسطر إنجازات للفحص." })],
+      [/^(\d+) מתוך (\d+) שורות כוללות מספר, אחוז או סכום\.$/, (m) => ({ en: `${m[1]} of ${m[2]} lines include a number, a percentage or an amount.`, ar: `${m[1]} من ${m[2]} أسطر تتضمن رقمًا أو نسبة أو مبلغًا.` })],
+      [/^נקראו ([\d,.]+) מילים\.$/, (m) => ({ en: `${m[1]} words were read.`, ar: `تمت قراءة ${m[1]} كلمة.` })],
+      [/^כמעט לא נקרא טקסט מהקובץ\.$/, () => ({ en: "Almost no text could be read from the file.", ar: "كاد لا يُقرأ أي نص من الملف." })],
+      [/^חסרות כותרות: (.*)\.$/, () => ({ en: "Some of the usual section headings are missing.", ar: "تنقص بعض عناوين الأقسام المعتادة." })], // the heading names are Hebrew words: not shown outside Hebrew
+      [/^נמצאו כותרות ניסיון, השכלה וכישורים\.$/, () => ({ en: "Experience, education and skills headings were found.", ar: "عُثر على عناوين الخبرة والتعليم والمهارات." })],
+      [/^נמצאו (\d+) שנים שונות\.$/, (m) => ({ en: `${m[1]} different years were found.`, ar: `عُثر على ${m[1]} سنوات مختلفة.` })],
+      [/^כמעט אין שנים בטקסט\.$/, () => ({ en: "There are almost no years in the text.", ar: "لا تكاد توجد سنوات في النص." })],
+      [/^([\d,.]+) מילים — קצר מאוד\.$/, (m) => ({ en: `${m[1]} words — very short.`, ar: `${m[1]} كلمة — قصير جدًا.` })],
+      [/^([\d,.]+) מילים — ארוך מאוד\.$/, (m) => ({ en: `${m[1]} words — very long.`, ar: `${m[1]} كلمة — طويل جدًا.` })],
+      [/^([\d,.]+) מילים — אורך מקובל\.$/, (m) => ({ en: `${m[1]} words — an acceptable length.`, ar: `${m[1]} كلمة — طول مقبول.` })],
+    ];
+    function trDetail(he: string): string {
+      const l = uiLang();
+      if (l === "he") return he;
+      for (const [re, fn] of RULES) {
+        const whole = he.match(re);
+        if (whole) return fn(whole)[l];
+      }
+      return he
+        .split(/(?<=\.)\s+/)
+        .map((sentence) => {
+          for (const [re, fn] of RULES) {
+            const m = sentence.match(re);
+            if (m) return fn(m)[l];
+          }
+          return sentence;
+        })
+        .join(" ");
+    }
+    const withJob = root.dataset.jobMatch === "1";
+    const scoreEl = root.querySelector<HTMLElement>("[data-ats-score]")!;
+    const barEl = root.querySelector<HTMLElement>("[data-ats-bar]")!;
+    const emptyEl = root.querySelector<HTMLElement>("[data-ats-empty]")!;
+    const listEl = root.querySelector<HTMLElement>("[data-ats-indicators]")!;
+    const adEl = root.querySelector<HTMLTextAreaElement>("[data-ats-job-ad]");
+    /** Static texts of the panel in the current language. */
+    function paintStatic() {
+      copy = allCopy[uiLang()] ?? allCopy.he ?? {};
+      root.querySelectorAll<HTMLElement>("[data-k]").forEach((el) => {
+        const k = el.dataset.k!;
+        if (copy[k]) el.textContent = copy[k];
+      });
+      if (adEl && copy.jobPlaceholder) adEl.placeholder = copy.jobPlaceholder;
+    }
+    const jobResultEl = root.querySelector<HTMLElement>("[data-ats-job-result]");
+
+    let state: UpdateDetail = { text: "" };
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    function renderJob() {
+      if (!withJob || !adEl || !jobResultEl) return;
+      jobResultEl.textContent = "";
+      const ad = adEl.value;
+      if (!ad.trim()) return;
+      const note = (msg: string) => {
+        const p = document.createElement("p");
+        p.className = "m-0 text-[#5E5C57]";
+        p.textContent = msg;
+        jobResultEl.appendChild(p);
+      };
+      if (ad.trim().length < 40) return note(copy.jobTooShort);
+      const text = (state.text || "").trim();
+      if (text.length < 60) return note(copy.jobNeedCv);
+      try {
+        const job = parseJobAd(ad);
+        const cv: CvData = { lang: "he", basics: { name: "", label: "", summary: text }, work: [], education: [], skills: [] };
+        const r = matchCvToJob(cv, job);
+        if (!r.items.length) return note(copy.jobNoRequirements);
+        const found = r.items.filter((i) => i.status !== "missing");
+        const missing = r.items.filter((i) => i.status === "missing");
+        const addLine = (label: string, mark: string, color: string, items: string[]) => {
+          if (!items.length) return;
+          const p = document.createElement("p");
+          p.className = "m-0 mb-1";
+          p.style.color = color;
+          const b = document.createElement("b");
+          b.textContent = `${label}: `;
+          p.appendChild(b);
+          p.appendChild(document.createTextNode(items.map((k) => `${mark} ${k}`).join("  ")));
+          jobResultEl.appendChild(p);
+        };
+        addLine(copy.presentLabel, "✓", OLIVE, found.map((i) => i.keyword));
+        addLine(copy.upgradeTip || "💡 המלצה לשדרוג (אינה שגיאה)", "•", "#B45309", missing.map((i) => i.keyword));
+      } catch {
+        // a malformed ad must never break the score
+      }
+    }
+
+    function render() {
+      const text = (state.text || "").trim();
+      const r = computeCvAtsScore(text, { domain: state.domain, achievementsText: state.achievementsText });
+      scoreEl.textContent = String(r.score);
+      barEl.style.width = `${r.score}%`;
+      barEl.style.background = r.score >= 70 ? OLIVE : RUST;
+      emptyEl.hidden = Boolean(text);
+
+      listEl.textContent = "";
+      if (text) {
+        for (const ind of r.indicators) {
+          const li = document.createElement("li");
+          li.className = "rounded-xl bg-white border border-[#E5E4E0] px-3 py-2";
+          const head = document.createElement("div");
+          head.className = "flex items-center justify-between gap-2 text-xs font-black";
+          head.style.color = ind.ok ? OLIVE : RUST;
+          const t = document.createElement("span");
+          const tl = uiLang() === "he" ? ind.title : TITLES[ind.id]?.[uiLang() as "en" | "ar"] ?? ind.title;
+          t.textContent = `${ind.ok ? "✓" : "✗"} ${tl}`;
+          const pts = document.createElement("span");
+          pts.textContent = `${ind.points}/${ind.max}`;
+          head.append(t, pts);
+          const d = document.createElement("p");
+          d.className = "m-0 mt-0.5 text-[11px] leading-relaxed text-[#5E5C57]";
+          d.textContent = trDetail(ind.detail);
+          li.append(head, d);
+          listEl.appendChild(li);
+        }
+      }
+      renderJob();
+      window.dispatchEvent(new CustomEvent("cv-ats:score", { detail: { score: r.score } }));
+    }
+
+    function schedule() {
+      clearTimeout(timer);
+      timer = setTimeout(render, 250);
+    }
+
+    window.addEventListener("cv-ats:update", (e) => {
+      state = ((e as CustomEvent<UpdateDetail>).detail || {}) as UpdateDetail;
+      schedule();
+    });
+    adEl?.addEventListener("input", schedule);
+    document.addEventListener("ui-lang-change", () => { paintStatic(); render(); });
+    paintStatic();
+    render();
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-cv-ats-panel]").forEach(setup);
+</script>

@@ -1,0 +1,160 @@
+diff --git a/al-haasfalt-cvpolish-rebuild-20261118-1938_backup_s0_20261119-1810/src/worker.ts b/al-haasfalt-cvpolish-rebuild-20261118-1938/src/worker.ts
+index 06d79c2..d6702b1 100644
+--- a/al-haasfalt-cvpolish-rebuild-20261118-1938_backup_s0_20261119-1810/src/worker.ts
++++ b/al-haasfalt-cvpolish-rebuild-20261118-1938/src/worker.ts
+@@ -290,12 +290,14 @@ import { parseCoupons, calculateDiscount } from "./lib/coupons";
+ import { ensureOrderNo } from "./lib/order-number";
+ import { EVIDENCE_TRANSCRIPT_LIVE, EVIDENCE_TRANSCRIPT_MAX_AUDIO_BYTES, EVIDENCE_TRANSCRIPT_MAX_TEXT_CHARS, SAMPLE_TRANSCRIPT_SEGMENTS, segmentsFromText, segmentsFromWhisper } from "./lib/evidence-transcript";
+ import { transcribeWithWhisper } from "./lib/whisper";
++import { INTERVIEW_PREP_LIVE, INTERVIEW_PREP_UNAVAILABLE_TEXT } from "./lib/interview-prep-availability";
+ import { articleFixtureFromOutline, articleFromOutlinePrompt, imagePromptFrom, outlineFixture, outlinePrompt, parseOutline, parseStudioArticle, sanitizeOutline, sanitizeStudioInput } from "./lib/article-studio";
+ import { cleanDraft, draftToken, isDraftToken, DRAFT_TTL_MS, DRAFTS_PER_HOUR } from "./lib/form-drafts";
+ import { normalizeEmail, generateCode, hashCode, sessionCookieValue, sessionCookieHeader, emailFromSessionCookie, CODE_TTL_MS, CODE_MAX_TRIES, CODES_PER_WINDOW, CODE_WINDOW_MS } from "./lib/account-code";
+ import { accessState, documentPathFor, renderOrderPage, renderAccessEndedPage, ACCESS_REMINDER_DAY } from "./lib/order-page";
+ import { guideFor, submissionGuideHtml } from "./data/submission-guides";
+-import { purgeReason, RETENTION_ENFORCE, DELIVERED_RETENTION_DAYS, UNPAID_RETENTION_DAYS } from "./lib/retention";
++import { RETENTION_ENFORCE, DELIVERED_RETENTION_DAYS, UNPAID_RETENTION_DAYS } from "./lib/retention";
++import { findDueCases, planCasePurge, purgeCase, scanUncoveredTables } from "./lib/retention-purge";
+ import { signQuickApprovePath, verifyQuickApprove, isQuickApprovable, signToken, verifyToken } from "./lib/quick-approve";
+ import { shell as renderQuickApproveShellBase, formatScalarPayloadRows } from "./lib/admin-shell";
+ import { backupCrm, countCrmTables, countsDiffer, deleteCrm, latestBackupId, readManifest, renderCrmResetBody } from "./lib/crm-reset";
+@@ -637,37 +639,27 @@ async function runRetentionSweep(env: Env): Promise<void> {
+   }
+   // Anonymous usage counts are kept 12 months.
+   await env.DB.prepare(`DELETE FROM marketing_events WHERE created_at < ?`).bind(new Date(Date.now() - 365 * 86400_000).toISOString()).run().catch(() => null);
+-  const { results } = await env.DB.prepare(
+-    `SELECT id, service_type, status, updated_at, delivered_at, payload_json FROM service_requests
+-     WHERE payload_json NOT LIKE '%"purgedAt"%' ORDER BY updated_at LIMIT 500`,
+-  ).all<{ id: string; service_type: string; status: string; updated_at: string; delivered_at: string | null; payload_json: string }>();
+-  const due = (results ?? []).map((r) => ({ r, why: purgeReason(r) })).filter((x) => x.why);
++  // Cases past their period (src/lib/retention-purge.ts): files, links and content go; the case row
++  // stays. Wider deletion (unpaid contact, revision messages, WAITING_FOR_CLIENT) waits in PENDING_APPROVAL.
++  const due = await findDueCases(env.DB, Date.now(), 200);
+   let purged = 0;
++  let retry = 0;
+   if (RETENTION_ENFORCE) {
+-    for (const { r, why } of due.slice(0, 50)) {
+-      const files = await listCvFiles(env.DB, r.id);
+-      for (const f of files) await env.CV_FILES?.delete(f.storage_key).catch(() => null);
+-      let payload: Record<string, any> = {};
+-      try { payload = JSON.parse(r.payload_json || "{}"); } catch { }
+-      for (const k of [payload.aiJob?.storageKey, payload.photoKey, ...(payload.cvCustomFiles ?? []).map((f: any) => f.key), ...(payload.evidenceFilesJson ? JSON.parse(payload.evidenceFilesJson).map((e: any) => e.storageKey) : [])]) {
+-        if (typeof k === "string") {
+-          await env.CV_FILES?.delete(k).catch(() => null);
+-          await env.EVIDENCE_FILES?.delete(k).catch(() => null);
+-        }
+-      }
+-      await env.DB.prepare(`DELETE FROM cv_files WHERE service_request_id = ?`).bind(r.id).run();
+-      await env.DB.prepare(`DELETE FROM secure_links WHERE service_request_id = ?`).bind(r.id).run().catch(() => null);
+-      await env.DB.prepare(`UPDATE service_requests SET payload_json = ?, updated_at = ? WHERE id = ?`)
+-        .bind(JSON.stringify({ purgedAt: new Date().toISOString(), purgeReason: why }), new Date().toISOString(), r.id).run();
+-      purged++;
++    for (const { row, why } of due.slice(0, 50)) {
++      const res = await purgeCase(env.DB, [env.CV_FILES, env.EVIDENCE_FILES], row.id, why);
++      if (res.purged) purged++;
++      else if (res.failedKeys.length) retry++;
+     }
+   }
+-  if (due.length) {
++  // Tables no sweep covers yet: counted only, nothing deleted, until periods are decided.
++  const uncovered = (await scanUncoveredTables(env.DB).catch(() => [])).filter((t) => (t.count ?? 0) > 0);
++  if (due.length || uncovered.length) {
+     await notifyOpsRecipients(env, {
+       subject: RETENTION_ENFORCE ? `מחיקת מידע לפי מדיניות השמירה — ${purged} תיקים` : `דוח שמירת מידע — ${due.length} תיקים עברו את תקופת השמירה (לא נמחק)`,
+       html: `<div dir="rtl" style="font-family:sans-serif">
+-        <p>${RETENTION_ENFORCE ? `נמחקו קבצים ותוכן של ${purged} תיקים. נשארה רשומה כספית בלבד.` : "מצב דיווח בלבד: עדיין לא נמחק דבר. המחיקה תופעל אחרי שתאשר את תקופות השמירה."}</p>
+-        <p>נמסרו לפני יותר מ-${DELIVERED_RETENTION_DAYS} יום: ${due.filter((d) => d.why === "delivered").length}. לא שולמו מעל ${UNPAID_RETENTION_DAYS} יום: ${due.filter((d) => d.why === "unpaid").length}.</p></div>`,
++        <p>${RETENTION_ENFORCE ? `נמחקו קבצים ותוכן של ${purged} תיקים. רשומת התיק נשארה.` : "מצב דיווח בלבד: עדיין לא נמחק דבר. המחיקה תופעל אחרי שתאשר את תקופות השמירה."}</p>
++        <p>נמסרו לפני יותר מ-${DELIVERED_RETENTION_DAYS} יום: ${due.filter((d) => d.why === "delivered").length}. לא שולמו מעל ${UNPAID_RETENTION_DAYS} יום: ${due.filter((d) => d.why === "unpaid").length}.${retry ? ` ${retry} תיקים יימחקו בריצה הבאה (מחיקת קובץ נכשלה).` : ""}</p>
++        ${uncovered.length ? `<p><strong>טבלאות שעדיין אין להן תקופת שמירה (לא נמחק דבר):</strong></p><ul>${uncovered.map((t) => `<li>${t.holds}: ${t.count} רשומות ישנות מ-${t.olderThanDays} יום</li>`).join("")}</ul>` : ""}</div>`,
+     }).catch(() => null);
+   }
+ }
+@@ -1633,7 +1625,8 @@ async function sendEmail(
+ ): Promise<SendEmailResult> {
+   if (!env.RESEND_API_KEY) {
+     const error = "RESEND_API_KEY not configured";
+-    console.error("[email] RESEND_API_KEY missing - email not sent:", args.to, args.subject);
++    // No address in logs (privacy): the subject is enough to find the message.
++    console.error("[email] RESEND_API_KEY missing - email not sent:", args.subject);
+     // Still leave a trace in email_log (no ops alert: it could not be sent either).
+     await logEmail(env, args, false, null, error);
+     return { ok: false, id: null, error };
+@@ -3002,6 +2995,10 @@ async function handleCreatePayPalOrder(request: Request, env: Env): Promise<Resp
+   }
+   const quote = await quoteCheckout(env, body);
+   if ("error" in quote) return Response.json({ error: quote.error, userMessage: quote.error }, { status: 400 });
++  // Interview prep is off for now: no new order can be opened for it.
++  if (quote.serviceId === "interview_prep" && !INTERVIEW_PREP_LIVE) {
++    return Response.json({ error: "service_unavailable", userMessage: INTERVIEW_PREP_UNAVAILABLE_TEXT }, { status: 403 });
++  }
+   // No payment without the self-help acknowledgement, and every acknowledgement is recorded
+   // (time, wording version, IP, PayPal order) so it can be shown later if a dispute arises.
+   if (!SELF_HELP_ACK_EXEMPT.has(quote.serviceId) && body.selfHelpAck !== true) {
+@@ -7713,7 +7710,7 @@ async function handleSubmitBeforeSign(request: Request, env: Env): Promise<Respo
+       });
+       storedCount++;
+     } catch (e) {
+-      console.error("before_sign document store failed", doc.fileName, e);
++      console.error("before_sign document store failed", e);
+     }
+   }
+   if (storedCount > 0) {
+@@ -7945,7 +7942,7 @@ async function handleSubmitScreening(request: Request, env: Env): Promise<Respon
+           await putCvFile(env.CV_FILES, cvFileKey, bytes.buffer, c.cvFileType);
+         }
+       } catch (e) {
+-        console.error("screening CV store failed", c.fullName, e);
++        console.error("screening CV store failed", e);
+       }
+     }
+ 
+@@ -12177,6 +12174,30 @@ async function runPaidLegalTechDrafts(env: Env): Promise<void> {
+             // GitHub relay for sources that refuse Cloudflare's network (gov.il,
+             // Wikimedia): the runner asks which sources failed, fetches them itself
+             // with the same extraction code, and posts the text back.
++            // Early deletion on request (privacy policy, section 6). Dry run unless {"confirm": true}.
++            // Keeps payments, invoices and consent records; a paid case keeps name/contact as the financial record.
++            if (path === "/api/admin/privacy/purge-case" && method === "POST") {
++              const headerOk = Boolean(env.ADMIN_SECRET) && request.headers.get("X-Admin-Secret") === env.ADMIN_SECRET;
++              if (!headerOk && !(env.DB && (await isAdminAuthorized(env.DB, request)))) {
++                return Response.json({ error: "Unauthorized" }, { status: 401 });
++              }
++              if (!env.DB) return Response.json({ error: "DB not configured" }, { status: 503 });
++              const body: any = await request.json().catch(() => null);
++              const id = typeof body?.id === "string" ? body.id.trim().slice(0, 80) : "";
++              if (!id) return Response.json({ error: "id required" }, { status: 400 });
++              if (body?.confirm !== true) {
++                const plan = await planCasePurge(env.DB, id);
++                return Response.json({ ok: true, dryRun: true, found: plan.found, alreadyPurged: plan.alreadyPurged, files: plan.fileKeys.length, paid: plan.paid, clearsContact: plan.clearsContact });
++              }
++              const res = await purgeCase(env.DB, [env.CV_FILES, env.EVIDENCE_FILES], id, "request");
++              if (res.purged) {
++                await env.DB.prepare(
++                  `INSERT INTO audit_logs (user_email, action_type, entity_type, entity_id, description, ip_address) VALUES ('ADMIN', 'PRIVACY_PURGE', 'service_request', ?, ?, NULL)`,
++                ).bind(id, `files=${res.fileKeys.length}; contactCleared=${res.clearsContact}`).run().catch(() => null);
++              }
++              return Response.json({ ok: res.purged, dryRun: false, found: res.found, alreadyPurged: res.alreadyPurged, files: res.fileKeys.length, failed: res.failedKeys.length, clearsContact: res.clearsContact });
++            }
++
+             if (path === "/api/admin/sources/failing" && method === "GET") {
+               if (!env.ADMIN_SECRET || request.headers.get("X-Admin-Secret") !== env.ADMIN_SECRET) {
+                 return Response.json({ error: "Unauthorized" }, { status: 401 });
+@@ -12271,9 +12292,17 @@ async function runPaidLegalTechDrafts(env: Env): Promise<void> {
+             // is required before submitting a form or paying. Accounts stay optional.
+ 
+             if (path === "/api/submit-resume" && method === "POST") {
++              // This route only ever creates interview_prep requests (handleSubmitResume), so it is off with the service.
++              if (!INTERVIEW_PREP_LIVE) {
++                return Response.json({ ok: false, error: "service_unavailable", message: INTERVIEW_PREP_UNAVAILABLE_TEXT }, { status: 403 });
++              }
+               return handleSubmitResume(request, env);
+             }
+             if (path === "/api/submit-interview-prep" && method === "POST") {
++              // Off for now (src/lib/interview-prep-availability.ts): no new requests are taken.
++              if (!INTERVIEW_PREP_LIVE) {
++                return Response.json({ ok: false, error: "service_unavailable", message: INTERVIEW_PREP_UNAVAILABLE_TEXT }, { status: 403 });
++              }
+               return handleSubmitInterviewPrep(request, env);
+             }
+             if (path === "/api/submit-home-lead" && method === "POST") {

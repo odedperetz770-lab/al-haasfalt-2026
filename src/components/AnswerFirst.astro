@@ -1,0 +1,51 @@
+---
+/**
+ * "בקצרה" box: the page's approved short answer (src/data/answer-first.ts).
+ * Placed outside any login gate, so every visitor and crawler sees it.
+ * Renders nothing for a path with no approved text.
+ */
+import { answerFirstFor } from "../data/answer-first";
+
+interface Props {
+  /** Defaults to the current URL path. */
+  path?: string;
+  class?: string;
+}
+const { path = Astro.url.pathname, class: extra = "" } = Astro.props;
+const text = answerFirstFor(path);
+---
+{text && (
+  <section class={`answer-first compact-block ${extra}`} aria-labelledby="answer-first-label">
+    <p id="answer-first-label" class="answer-first__label">בקצרה</p>
+    <p class="answer-first__text">{text}</p>
+  </section>
+)}
+
+<style>
+  .answer-first {
+    margin: 0 0 1.25rem;
+    border: 1px solid #e3d3c9;
+    border-inline-start: 4px solid #1A52A6;
+    border-radius: 1rem;
+    background: #fbf7f2;
+    padding: 0.9rem 1.1rem;
+    color: #222120;
+    text-align: start;
+  }
+  .answer-first__label {
+    margin: 0 0 0.25rem;
+    font-size: 0.8rem;
+    font-weight: 900;
+    color: #1A52A6;
+  }
+  .answer-first__text {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  @media (min-width: 640px) {
+    .answer-first__text { font-size: 1rem; }
+  }
+</style>

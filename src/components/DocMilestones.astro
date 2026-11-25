@@ -1,0 +1,24 @@
+---
+/** Read-only progress bar of the agreement / letter forms. The page script sets data-status per step. */
+import { MILESTONE_LABELS } from "../lib/doc-draft-guard";
+---
+
+<ol id="doc-milestones" class="dm-bar" aria-label="שלבי המילוי">
+  {MILESTONE_LABELS.map((label, i) => (
+    <li class="dm-step" data-status={i === 0 ? "current" : "pending"} aria-current={i === 0 ? "step" : undefined}>
+      <span class="dm-dot" aria-hidden="true">{i + 1}</span>
+      <span class="dm-label">{label}</span>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .dm-bar { display: flex; gap: .35rem; list-style: none; margin: 0; padding: 0; }
+  .dm-step { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: .3rem; padding: .35rem .4rem; border-radius: .7rem; background: #F2F1EE; color: #5E5C57; font-size: .72rem; font-weight: 800; line-height: 1.15; }
+  .dm-dot { flex: none; width: 1.3rem; height: 1.3rem; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid currentColor; font-size: .7rem; }
+  .dm-label { min-width: 0; }
+  .dm-step[data-status="current"] { color: #222120; background: #fff; outline: 1.5px solid #222120; }
+  .dm-step[data-status="done"] { color: #5B6B3A; }
+  .dm-step[data-status="done"] .dm-dot { background: #5B6B3A; color: #fff; border-color: #5B6B3A; }
+  @media (min-width: 640px) { .dm-step { font-size: .85rem; padding: .45rem .6rem; } }
+</style>

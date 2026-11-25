@@ -1,0 +1,3434 @@
+---
+import AnswerFirst from "./AnswerFirst.astro";
+import { PRICES, priceLabel } from "../config/prices";
+import ServiceFaqShort from "./ServiceFaqShort.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SchemaOrg from "./SchemaOrg.astro";
+import ServicePurposeBox from "./ServicePurposeBox.astro";
+import ServicePaymentBox from "./ServicePaymentBox.astro";
+import PaymentGate from "./PaymentGate.astro";
+import FormAutosave from "./FormAutosave.astro";
+import PrivacyAgree from "./PrivacyAgree.astro";
+import RelatedArticles from "./RelatedArticles.astro";
+import CvBeforeAfterComparison from "./CvBeforeAfterComparison.astro";
+import ArabicServiceCta from "./ArabicServiceCta.astro";
+import CustomerAccountGate from "./CustomerAccountGate.astro";
+import CvFullPreview from "./CvFullPreview.astro";
+import CvTemplatePicker from "./CvTemplatePicker.astro";
+import CvPathNav from "./CvPathNav.astro";
+import CvAtsPanel from "./CvAtsPanel.astro";
+import NextStepBanner from "./NextStepBanner.astro";
+import "../styles/pilot-theme.css";
+/**
+ * The CV service page. /services/cv/ renders it as is; /services/executive-resume/ renders the
+ * senior track (its own title, H1 and address, so Google has a page for "קורות חיים לבכירים").
+ */
+interface Props {
+  senior?: boolean;
+  /** /services/cv-custom/: the job-ad track under its own title and address. */
+  custom?: boolean;
+}
+const { senior = false, custom = false } = Astro.props;
+const isSenior = senior;
+
+const pageTitle = isSenior
+  ? "קורות חיים לבכירים"
+  : "קורות חיים שמתאימים בדיוק למשרה";
+/** <title> in search results (approved by Oded 23.10.2026); the H1 stays pageTitle. */
+const docTitle = isSenior
+  ? "קורות חיים לבכירים ולתפקידי ניהול | על האספלט"
+  : custom
+    ? "קורות חיים בקליק – חדשים או מותאמים למשרה, עם תמונה"
+    : "כתיבת קורות חיים שמתאימים למשרה | על האספלט";
+const pageUrl = isSenior
+  ? "https://al-haasfalt.com/services/executive-resume"
+  : custom
+    ? "https://al-haasfalt.com/services/cv-custom"
+    : "https://al-haasfalt.com/services/cv";
+
+const pageDesc = isSenior
+  ? "התאמה למנהלי מכירות ואזור: דגש על ניהול P&L, הובלת צוותים והסכמי שכר בכירים, מנוסחים לפי הישגים מסחריים ועמידה ביעדים."
+  : "בונים מאפס או משדרגים קורות חיים קיימים. מתאימים אותם ישירות לדרישות המגייסים ולמערכות הסינון (ATS), בלי להמציא ניסיון, עם אישור מקדים לפני הפקת הקבצים.";
+---
+
+<BaseLayout
+  title={docTitle}
+  description={
+    isSenior
+      ? pageDesc
+      : `קורות חיים שמתאימים בדיוק למשרה: בנייה מאפס או שדרוג קובץ קיים. התאמה מלאה למודעת הדרושים ולמערכות סינון (ATS), עם או בלי תמונה, בעברית, ערבית או אנגלית. ${priceLabel("cv_custom")}.`
+  }
+>
+  <SchemaOrg
+    slot="head"
+    type="Service"
+    title={pageTitle}
+    description={
+      isSenior
+        ? pageDesc
+        : `קורות חיים מותאמים למשרה: בנייה מאפס או שדרוג קובץ קיים. התאמת ATS, עם תמונה או בלי, בעברית, ערבית ואנגלית. ${priceLabel("cv_custom")}.`
+    }
+    price={PRICES.cv_custom}
+    priceCurrency="ILS"
+    url={pageUrl}
+  />
+
+  <main
+    id="cv-main"
+    data-pilot-family="cv"
+    data-senior={isSenior ? "true" : undefined}
+    data-custom={custom ? "true" : undefined}
+    class="cv-custom-shell min-h-screen bg-[#F8F9F7] pt-5 pb-28 sm:py-10 text-[#111C18]"
+    dir="rtl"
+  >
+    <!-- Decides before the first paint: a visitor with ?mode=, a template link or a saved draft goes straight to the form. -->
+    <script is:inline>
+      (function () {
+        var el = document.getElementById("cv-main");
+        if (!el) return;
+        var open = false;
+        try {
+          var q = new URLSearchParams(location.search);
+          var m = q.get("mode");
+          open =
+            m === "file" ||
+            m === "scratch" ||
+            !!q.get("draft") ||
+            !!q.get("template");
+          if (
+            !open &&
+            /^#(tab-scratch|tab-polish|cv-unified-form|cv-template-picker|cv-template-section|template-)/.test(
+              location.hash,
+            )
+          )
+            open = true;
+          if (!open) {
+            var raw = localStorage.getItem("asphalt:autosave:cv-unified");
+            var s = raw ? JSON.parse(raw) : null;
+            if (
+              s &&
+              s.v &&
+              Date.now() - s.t < 14 * 86400000 &&
+              Object.keys(s.v).length
+            )
+              open = true;
+          }
+        } catch (e) {}
+        el.setAttribute("data-cv-start", open ? "open" : "start");
+      })();
+    </script>
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="mx-auto max-w-5xl cvc-path-wrap">
+        <CvPathNav />
+        {/* Stage 3: the CV-language chips on the opening screen now switch the interface too, so the separate he/ar UI switch is not shown here. */}
+      </div>
+
+      <!-- 1. Opening screen: editorial masthead, H1, price line and the two ways in -->
+      <header
+        id="cv-start"
+        class="mx-auto mb-8 max-w-5xl border-b border-[#DFE4E0] pb-7 pt-2 text-right"
+      >
+        <div class="cvc-masthead">
+          <span class="cvc-kicker" data-i18n="kicker">
+            קריירה / התאמה למשרה
+          </span>
+          <span class="cvc-kicker-dot" aria-hidden="true">
+            ·
+          </span>
+          <span id="cv-start-price" class="cvc-price-line">
+            <span data-live-price="cv_custom" data-live-fmt="amount">
+              {PRICES.cv_custom}
+            </span>{" "}
+            <span data-i18n="start_price">₪ חד-פעמי, בלי מנוי</span>
+          </span>
+        </div>
+
+        <h1 id="cv-page-title" class="cvc-h1">
+          {pageTitle}
+        </h1>
+
+        <p id="cv-page-lead" class="cvc-lead">
+          {pageDesc}
+        </p>
+
+        <div id="cv-start-actions" class="cvc-start-grid">
+          <button
+            id="cv-start-file"
+            type="button"
+            class="cv-start-btn cv-start-btn--primary"
+          >
+            <span class="cvc-btn-num">01</span>
+            <span class="cvc-btn-label" data-i18n="start_file">
+              העלו קובץ
+            </span>
+            <span class="cvc-btn-arrow" aria-hidden="true">
+              ←
+            </span>
+          </button>
+          <button
+            id="cv-start-scratch"
+            type="button"
+            class="cv-start-btn cv-start-btn--alt"
+          >
+            <span class="cvc-btn-num">02</span>
+            <span class="cvc-btn-label" data-i18n="start_scratch">
+              התחילו מאפס
+            </span>
+            <span class="cvc-btn-arrow" aria-hidden="true">
+              ←
+            </span>
+          </button>
+        </div>
+
+        <!-- The CV language, here too: same choices as the radios in the form (they stay the one state). Endonyms, kept as written. -->
+        <div
+          id="cv-start-lang"
+          class="cv-start-lang"
+          role="group"
+          aria-label="שפת קורות החיים"
+          data-i18n-aria="lang_aria"
+          data-ui-keep
+        >
+          <span
+            class="w-full text-[11px] font-bold text-[#3F4B46] text-center"
+            data-i18n="lang_doc_label"
+          >
+            שפת המסמך (מסונכרנת עם הבחירה בטופס):
+          </span>
+          <button
+            type="button"
+            class="cv-lang-chip"
+            data-start-lang="he"
+            aria-pressed="true"
+          >
+            עברית
+          </button>
+          <button
+            type="button"
+            class="cv-lang-chip"
+            data-start-lang="en"
+            aria-pressed="false"
+            lang="en"
+            dir="ltr"
+          >
+            English
+          </button>
+          <button
+            type="button"
+            class="cv-lang-chip"
+            data-start-lang="ar"
+            aria-pressed="false"
+            lang="ar"
+          >
+            العربية
+          </button>
+          <button
+            type="button"
+            class="cv-lang-chip"
+            data-start-lang="both"
+            aria-pressed="false"
+          >
+            עברית + English
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Form Container -->
+      <CustomerAccountGate nextPath="/services/cv/">
+        <div
+          id="cv-flow"
+          class="mx-auto max-w-6xl grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_390px]"
+        >
+          <div class="min-w-0">
+            <FormAutosave
+              target="#cv-unified-form"
+              storageKey="cv-unified"
+              deferRestore
+            />
+
+            <!-- The chosen path, with a way to switch it (the radios in the form stay the one state) -->
+            <div
+              id="cv-mode-bar"
+              class="scroll-mt-28 mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#DFE4E0] pb-3.5"
+            >
+              <div class="flex items-center gap-2.5">
+                <span
+                  class="inline-block h-2 w-2 rounded-full bg-[#0F4C3A]"
+                  aria-hidden="true"
+                ></span>
+                <p class="m-0 text-base sm:text-lg font-black text-[#111C18]">
+                  <span id="cv-mode-current"></span>
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button
+                  id="cv-mode-switch"
+                  type="button"
+                  class="cv-link-btn"
+                  data-i18n="switch_path"
+                >
+                  החלפת מסלול
+                </button>
+                <button
+                  id="cv-live-open"
+                  type="button"
+                  data-cfp-open
+                  data-validate-skip
+                  class="cv-link-btn cv-link-btn--green lg:hidden"
+                  data-i18n="live_btn"
+                >
+                  תצוגה חיה
+                </button>
+              </div>
+            </div>
+
+            <form
+              id="cv-unified-form"
+              tabindex="-1"
+              class="cvc-form space-y-8 scroll-mt-28"
+              novalidate
+            >
+              <!-- The path: kept as the form's state (autosave, submit); chosen on the opening screen -->
+              <fieldset id="cv-mode-fieldset" hidden>
+                <legend
+                  id="cv-mode-legend"
+                  class="block text-sm sm:text-base font-black text-[#111C18] mb-2.5"
+                >
+                  1. איך תרצו להתחיל?
+                </legend>
+                <div
+                  class="grid sm:grid-cols-2 gap-3"
+                  role="radiogroup"
+                  aria-label="בחירת מסלול קורות חיים"
+                  data-i18n-aria="mode_aria"
+                >
+                  <label class="cv-opt-card" id="lbl-mode-file">
+                    <input
+                      type="radio"
+                      name="mode"
+                      value="file"
+                      checked
+                      class="sr-only"
+                    />
+                    <div class="flex items-start gap-3">
+                      <span class="text-2xl mt-0.5">📄</span>
+                      <div>
+                        <strong
+                          id="cv-mode-file-title"
+                          class="block text-sm font-black text-[#111C18]"
+                        >
+                          שדרוג קורות חיים קיימים
+                        </strong>
+                        <span
+                          id="cv-mode-file-desc"
+                          class="text-xs text-[#3F4B46] block mt-0.5"
+                        >
+                          יש לי קובץ (PDF או Word) או טקסט קיים
+                        </span>
+                      </div>
+                    </div>
+                    <span class="cv-opt-indicator"></span>
+                  </label>
+
+                  <label class="cv-opt-card" id="lbl-mode-scratch">
+                    <input
+                      type="radio"
+                      name="mode"
+                      value="scratch"
+                      class="sr-only"
+                    />
+                    <div class="flex items-start gap-3">
+                      <span class="text-2xl mt-0.5">✍️</span>
+                      <div>
+                        <strong
+                          id="cv-mode-scratch-title"
+                          class="block text-sm font-black text-[#111C18]"
+                        >
+                          קורות חיים מאפס
+                        </strong>
+                        <span
+                          id="cv-mode-scratch-desc"
+                          class="text-xs text-[#3F4B46] block mt-0.5"
+                        >
+                          אין לי קובץ — נבנה יחד בכמה שאלות קצרות
+                        </span>
+                      </div>
+                    </div>
+                    <span class="cv-opt-indicator"></span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <!-- Language and photo -->
+              <div class="cvc-section border-b border-[#DFE4E0] pb-6 space-y-5">
+                <div class="grid sm:grid-cols-2 gap-5">
+                  <!-- שפה -->
+                  <fieldset>
+                    <legend
+                      id="cv-lang-legend"
+                      class="block text-xs sm:text-sm font-black text-slate-900 mb-1"
+                    >
+                      שפת קורות החיים
+                    </legend>
+                    <p
+                      id="cv-lang-sync-note"
+                      class="text-[11px] font-medium text-slate-500 mb-2 mt-0"
+                      data-i18n="lang_sync_note"
+                    >
+                      אותה בחירה כמו בראש הדף (מסונכרנת אוטומטית)
+                    </p>
+                    <div
+                      class="grid grid-cols-2 gap-2"
+                      role="radiogroup"
+                      aria-label="שפת קורות החיים"
+                      data-i18n-aria="lang_aria"
+                    >
+                      <label class="cv-mini-opt">
+                        <input type="radio" name="lang" value="he" checked />
+                        <span>
+                          <b>עברית</b>
+                        </span>
+                      </label>
+                      <label class="cv-mini-opt">
+                        <input type="radio" name="lang" value="en" />
+                        <span>
+                          <b>English</b>
+                        </span>
+                      </label>
+                      <label class="cv-mini-opt">
+                        <input type="radio" name="lang" value="ar" />
+                        <span>
+                          <b>العربية</b>
+                        </span>
+                      </label>
+                      <label class="cv-mini-opt">
+                        <input type="radio" name="lang" value="both" />
+                        <span>
+                          <b>עברית + English</b>
+                        </span>
+                      </label>
+                    </div>
+                  </fieldset>
+
+                  <!-- עם תמונה או בלי -->
+                  <fieldset>
+                    <legend
+                      id="cv-photo-legend"
+                      class="block text-xs sm:text-sm font-black text-slate-900 mb-2"
+                    >
+                      עם תמונה או בלי?
+                    </legend>
+                    <div
+                      class="grid grid-cols-2 gap-2"
+                      role="radiogroup"
+                      aria-label="צירוף תמונה"
+                      data-i18n-aria="photo_aria"
+                    >
+                      <label class="cv-mini-opt">
+                        <input
+                          type="radio"
+                          name="photoChoice"
+                          value="none"
+                          checked
+                        />
+                        <span id="cv-photo-none-text">בלי תמונה</span>
+                      </label>
+                      <label class="cv-mini-opt">
+                        <input type="radio" name="photoChoice" value="upload" />
+                        <span id="cv-photo-upload-text">עם תמונה שלי</span>
+                      </label>
+                    </div>
+                  </fieldset>
+                </div>
+
+                <!-- העלאת תמונה (נפתח אם סומן 'עם תמונה שלי') -->
+                <div
+                  id="cv-photo-box"
+                  class="pt-4 border-t border-blue-200/60 space-y-3"
+                  hidden
+                >
+                  <!-- TODO: תוכן ממתין לאישור עודד: הודעות פרטיות ליד העלאת קובץ ותמונה (21.11.2026) -->
+                  <p class="text-xs text-slate-600" id="cv-photo-privacy">
+                    <span data-i18n="photo_privacy_note">
+                      התמונה נשמרת אצל ספק האחסון (Cloudflare) ומשמשת רק להפקת
+                      קובץ קורות החיים אצל אותו ספק. מה נשמר ומתי נמחק:
+                    </span>{" "}
+                    <a
+                      data-privacy-link
+                      href="/privacy/"
+                      class="font-bold underline"
+                      data-i18n="privacy_policy"
+                    >
+                      מדיניות הפרטיות
+                    </a>
+                    .
+                  </p>
+                  <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                    <label
+                      for="cv-photo-input"
+                      class="block font-black text-xs sm:text-sm text-slate-900"
+                      data-i18n="photo_pick"
+                    >
+                      בחרו תמונת פנים ברורה
+                    </label>
+                    <input
+                      id="cv-photo-input"
+                      type="file"
+                      accept="image/jpeg,image/png"
+                      data-autosave-skip
+                      class="text-sm block"
+                    />
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <img
+                      id="cv-photo-preview"
+                      alt="תצוגת תמונה"
+                      data-i18n-alt="photo_alt"
+                      class="w-20 h-20 rounded-full object-cover border-2 border-blue-500 shadow-sm"
+                      hidden
+                    />
+                    <p
+                      id="cv-photo-status"
+                      class="text-xs font-bold text-slate-600"
+                      role="status"
+                      aria-live="polite"
+                    ></p>
+                  </div>
+                  <label class="flex items-start gap-2 pt-1">
+                    <input
+                      type="checkbox"
+                      id="cv-photo-consent"
+                      class="mt-0.5 w-4 h-4 rounded text-blue-600"
+                    />
+                    <span
+                      class="text-xs text-slate-600"
+                      data-i18n="photo_consent"
+                    >
+                      אני מאשר/ת שימוש בתמונה לקורות החיים. היא נכנסת למחיקה
+                      התקופתית החל מ-30 יום אחרי המסירה, בלי מועד מובטח.
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- מסלול שדרוג: העלאת קובץ -->
+              <div
+                id="cv-box-file"
+                class="space-y-5 border-b border-[#DFE4E0] pb-6"
+              >
+                <div class="rounded-xl border border-dashed border-[#9BB0A8] p-5 text-center bg-[#EFF3F0]/60 hover:bg-[#EFF3F0] transition-colors">
+                  <label
+                    id="cv-file-label"
+                    for="cv-file-input"
+                    class="block font-black text-base text-[#111C18] mb-1 cursor-pointer"
+                  >
+                    העלאת קובץ קורות חיים קיים (PDF או Word)
+                  </label>
+                  <p id="cv-file-desc" class="text-xs text-[#3F4B46] mb-3">
+                    הקובץ נקרא ישירות במחשב/טלפון שלך לצורך בדיקת ATS וניסוח.
+                    שום דבר לא נשמר לפני השליחה.
+                  </p>
+                  <!-- TODO: תוכן ממתין לאישור עודד: הודעות פרטיות ליד העלאת קובץ ותמונה (21.11.2026) -->
+                  <p class="text-xs text-[#3F4B46] mb-3" id="cv-file-privacy">
+                    <span data-i18n="file_privacy_note">
+                      אחרי השליחה הקובץ והטקסט נשלחים לשרת שלנו ולשירות בינה
+                      מלאכותית חיצוני, רק כדי להפיק את קורות החיים. כדאי לא
+                      לכלול מידע אישי שלא נחוץ למשרה (למשל מספר זהות). מה נשמר
+                      ומתי נמחק:
+                    </span>{" "}
+                    <a
+                      data-privacy-link
+                      href="/privacy/"
+                      class="font-bold underline"
+                      data-i18n="privacy_policy"
+                    >
+                      מדיניות הפרטיות
+                    </a>
+                    .
+                  </p>
+                  <input
+                    id="cv-file-input"
+                    type="file"
+                    accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                    data-file-preview="off"
+                    data-autosave-skip
+                    class="mx-auto block text-sm"
+                  />
+                  <p
+                    id="cv-file-status"
+                    class="mt-2 text-xs font-bold text-[#0F4C3A]"
+                    role="status"
+                    aria-live="polite"
+                  ></p>
+                </div>
+
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <label
+                      id="cv-text-label"
+                      for="cv-text"
+                      class="block font-bold text-sm text-slate-900"
+                    >
+                      תוכן קורות החיים
+                    </label>
+                    <span id="cv-text-hint" class="text-xs text-slate-500">
+                      מתמלא אוטומטית מקובץ, או הדביקו טקסט כאן
+                    </span>
+                  </div>
+                  <textarea
+                    id="cv-text"
+                    name="cvText"
+                    rows="7"
+                    required
+                    minlength="200"
+                    maxlength="40000"
+                    class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                    placeholder="הדביקו כאן את הטקסט של קורות החיים, או העלו קובץ למעלה..."
+                  ></textarea>
+                  <div class="flex items-center justify-end text-[11px] text-slate-500 mt-1">
+                    <span id="cv-text-counter" class="font-bold text-slate-700">
+                      0 / 200
+                    </span>
+                  </div>
+                </div>
+                <CvAtsPanel withJobMatch={false} idPrefix="cvc-ats" />
+              </div>
+
+              <!-- מסלול מאפס: טופס מילוי קצר -->
+              <div id="cv-box-scratch" class="space-y-4" hidden>
+                <div>
+                  <label
+                    for="sc-about"
+                    class="block font-bold text-sm mb-1"
+                    data-i18n="sc_about_l"
+                  >
+                    כמה מילים עליכם ועל הכיוון המקצועי
+                  </label>
+                  <textarea
+                    id="sc-about"
+                    rows="2"
+                    maxlength="600"
+                    class="w-full rounded-xl border border-slate-300 p-3 text-sm"
+                    placeholder="למשל: איש מכירות שטח 5 שנים בענף המזון והקמעונאות, מנוסה בפתיחת קווי לקוחות חדשים ויחסי אנוש מצוינים..."
+                    data-i18n-ph="sc_about_ph"
+                  ></textarea>
+                </div>
+
+                <div id="sc-jobs" class="space-y-3">
+                  <!-- Dynamically populated work experience cards -->
+                </div>
+
+                <button
+                  type="button"
+                  id="sc-add-job"
+                  class="min-h-[44px] px-4 rounded-xl border-2 border-slate-300 hover:border-slate-400 font-bold text-xs sm:text-sm text-slate-700 bg-white cursor-pointer transition-colors"
+                  data-i18n="add_job"
+                >
+                  + הוספת עוד מקום עבודה
+                </button>
+
+                <div class="grid sm:grid-cols-3 gap-3 pt-2">
+                  <div>
+                    <label
+                      for="sc-edu-inst"
+                      class="block font-bold text-xs mb-1"
+                      data-i18n="edu_inst_l"
+                    >
+                      מוסד לימודים
+                    </label>
+                    <input
+                      id="sc-edu-inst"
+                      maxlength="120"
+                      class="w-full rounded-xl border border-slate-300 p-2.5 text-sm"
+                      placeholder="שם המוסד..."
+                      data-i18n-ph="edu_inst_ph"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      for="sc-edu-deg"
+                      class="block font-bold text-xs mb-1"
+                      data-i18n="edu_deg_l"
+                    >
+                      תואר / תעודה / מגמה
+                    </label>
+                    <input
+                      id="sc-edu-deg"
+                      maxlength="120"
+                      class="w-full rounded-xl border border-slate-300 p-2.5 text-sm"
+                      placeholder="תעודת בגרות, תואר..."
+                      data-i18n-ph="edu_deg_ph"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      for="sc-edu-year"
+                      class="block font-bold text-xs mb-1"
+                      data-i18n="edu_year_l"
+                    >
+                      שנת סיום
+                    </label>
+                    <input
+                      id="sc-edu-year"
+                      inputmode="numeric"
+                      maxlength="4"
+                      class="w-full rounded-xl border border-slate-300 p-2.5 text-sm"
+                      placeholder="למשל 2020"
+                      data-i18n-ph="edu_year_ph"
+                    />
+                  </div>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label
+                      for="sc-city"
+                      class="block font-bold text-xs mb-1"
+                      data-i18n="city_l"
+                    >
+                      עיר מגורים
+                    </label>
+                    <input
+                      id="sc-city"
+                      maxlength="80"
+                      autocomplete="address-level2"
+                      class="w-full rounded-xl border border-slate-300 p-2.5 text-sm"
+                      placeholder="למשל: תל אביב / חיפה / באר שבע"
+                      data-i18n-ph="city_ph"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      for="sc-area"
+                      class="block font-bold text-xs mb-1"
+                      data-i18n="area_l"
+                    >
+                      אזור גיאוגרפי מועדף
+                    </label>
+                    <input
+                      id="sc-area"
+                      maxlength="100"
+                      class="w-full rounded-xl border border-slate-300 p-2.5 text-sm"
+                      placeholder="מרכז / צפון / שרון..."
+                      data-i18n-ph="area_ph"
+                    />
+                  </div>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label
+                      for="sc-service"
+                      class="block font-bold text-xs mb-1"
+                      data-i18n="svc_l"
+                    >
+                      שירות צבאי / לאומי (רשות)
+                    </label>
+                    <input
+                      id="sc-service"
+                      maxlength="160"
+                      class="w-full rounded-xl border border-slate-300 p-2.5 text-sm"
+                      placeholder="צה״ל / שירות לאומי..."
+                      data-i18n-ph="svc_ph"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      for="sc-license"
+                      class="block font-bold text-xs mb-1"
+                      data-i18n="lic_l"
+                    >
+                      רישיון נהיגה ורכב
+                    </label>
+                    <input
+                      id="sc-license"
+                      maxlength="100"
+                      class="w-full rounded-xl border border-slate-300 p-2.5 text-sm"
+                      placeholder="רישיון B, רכב זמין..."
+                      data-i18n-ph="lic_ph"
+                    />
+                  </div>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label
+                      for="sc-skills"
+                      class="block font-bold text-xs mb-1"
+                      data-i18n="skills_l"
+                    >
+                      כישורים וכלים (מופרדים בפסיק)
+                    </label>
+                    <input
+                      id="sc-skills"
+                      maxlength="400"
+                      class="w-full rounded-xl border border-slate-300 p-2.5 text-sm"
+                      placeholder="CRM, פתיחת לקוחות, Excel, סגירת עסקאות..."
+                      data-i18n-ph="skills_ph"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      for="sc-langs"
+                      class="block font-bold text-xs mb-1"
+                      data-i18n="langs_l"
+                    >
+                      שפות
+                    </label>
+                    <input
+                      id="sc-langs"
+                      maxlength="200"
+                      class="w-full rounded-xl border border-slate-300 p-2.5 text-sm"
+                      placeholder="עברית (שפת אם), אנגלית (טובה)..."
+                      data-i18n-ph="langs_ph"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <!-- מודעת הדרושים (Job Ad - להתאמה מושלמת למשרה) -->
+              <div class="border-b border-[#DFE4E0] pb-6 space-y-3">
+                <div class="flex items-center justify-between">
+                  <label
+                    id="cv-jobad-label"
+                    for="cv-job-ad"
+                    class="block font-black text-sm text-[#111C18]"
+                  >
+                    טקסט מודעת הדרושים (מומלץ להתאמה מקסימלית למשרה)
+                  </label>
+                  <span
+                    id="cv-jobad-badge"
+                    class="text-xs text-[#3F4B46] font-bold"
+                  >
+                    לא חובה
+                  </span>
+                </div>
+                <textarea
+                  id="cv-job-ad"
+                  name="jobAd"
+                  rows="4"
+                  maxlength="12000"
+                  class="w-full rounded-xl border border-[#C5CEC8] bg-white p-3 text-sm focus:border-[#0F4C3A] focus:ring-1 focus:ring-[#0F4C3A]"
+                  placeholder="הדביקו את מודעת הדרושים כאן..."
+                ></textarea>
+
+                <div class="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label
+                      id="cv-jobtitle-label"
+                      for="cv-job-title"
+                      class="block font-bold text-xs text-[#111C18] mb-1"
+                    >
+                      שם התפקיד המבוקש
+                    </label>
+                    <input
+                      id="cv-job-title"
+                      name="jobTitle"
+                      maxlength="120"
+                      class="w-full rounded-xl border border-[#C5CEC8] bg-white p-2.5 text-sm"
+                      placeholder="למשל: סוכן מכירות שטח / מנהל תיקי לקוחות"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      id="cv-company-label"
+                      for="cv-company"
+                      class="block font-bold text-xs text-[#111C18] mb-1"
+                    >
+                      שם החברה (לא חובה)
+                    </label>
+                    <input
+                      id="cv-company"
+                      name="company"
+                      maxlength="120"
+                      class="w-full rounded-xl border border-[#C5CEC8] bg-white p-2.5 text-sm"
+                      placeholder="שם החברה המגייסת..."
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <!-- 5. בדיקת התאמה חינם (תוצאות הבדיקה מופיעות כאן) -->
+              <div
+                id="cv-match-preview"
+                class="rounded-xl border border-[#C5CEC8] bg-[#EFF3F0] p-4 sm:p-5 space-y-2 text-right"
+                aria-live="polite"
+              >
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <strong
+                    id="cv-preview-title"
+                    class="text-sm sm:text-base font-black text-[#111C18] flex items-center gap-1.5"
+                  >
+                    <span>📊</span> בדיקת התאמה חינם
+                  </strong>
+                  <button
+                    type="button"
+                    data-cfp-open
+                    class="px-3.5 py-1.5 min-h-[44px] rounded-xl border border-[#0F4C3A] bg-[#0F4C3A] hover:bg-[#0C3B2D] text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
+                  >
+                    <span id="cv-preview-btn-text">תצוגה מקדימה של הקובץ</span>
+                  </button>
+                </div>
+                <p
+                  id="cv-preview-text"
+                  class="text-xs sm:text-sm text-[#3F4B46] leading-relaxed"
+                >
+                  העלו קורות חיים או הקלידו פרטים למעלה כדי לראות בדיקת התאמה
+                  ומדדי ATS חינם.
+                </p>
+              </div>
+
+              <!-- פרטי קשר לשליחת הקבצים -->
+              <div class="space-y-4 pt-3 border-t border-slate-200">
+                <h3
+                  id="cv-contact-title"
+                  class="font-black text-base text-slate-900"
+                >
+                  פרטים לקבלת הקבצים המוכנים
+                </h3>
+                <div class="grid sm:grid-cols-3 gap-3">
+                  <div>
+                    <label
+                      id="cv-name-label"
+                      for="cv-name"
+                      class="block font-bold text-xs mb-1"
+                    >
+                      שם מלא *
+                    </label>
+                    <input
+                      id="cv-name"
+                      name="name"
+                      required
+                      minlength="2"
+                      maxlength="100"
+                      autocomplete="name"
+                      class="w-full rounded-xl border border-slate-300 p-2.5 text-sm"
+                      placeholder="שם מלא"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      id="cv-phone-label"
+                      for="cv-phone"
+                      class="block font-bold text-xs mb-1"
+                    >
+                      טלפון *
+                    </label>
+                    <input
+                      id="cv-phone"
+                      name="phone"
+                      type="tel"
+                      required
+                      minlength="9"
+                      maxlength="15"
+                      autocomplete="tel"
+                      class="w-full rounded-xl border border-slate-300 p-2.5 text-sm"
+                      placeholder="050-0000000"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      id="cv-email-label"
+                      for="cv-email"
+                      class="block font-bold text-xs mb-1"
+                    >
+                      אימייל לקבלת הקבצים **
+                    </label>
+                    <input
+                      id="cv-email"
+                      name="email"
+                      type="email"
+                      required
+                      maxlength="150"
+                      autocomplete="email"
+                      dir="ltr"
+                      class="w-full rounded-xl border border-slate-300 p-2.5 text-sm text-right"
+                      placeholder="your@email.com"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <!-- בחירת עיצוב: כל העיצובים עם תצוגה, בסוף הטופס, ואחריה התשלום -->
+              <div
+                id="cv-template-section"
+                class="space-y-3 pt-3 border-t border-slate-200 scroll-mt-28"
+              >
+                <h3
+                  id="cv-template-title"
+                  class="font-black text-base text-slate-900"
+                  data-i18n="tmpl_title"
+                >
+                  בחירת עיצוב
+                </h3>
+                <CvTemplatePicker
+                  selectedTemplate={isSenior ? "executive" : "classic"}
+                  showHeading={false}
+                  final={true}
+                />
+                <input
+                  type="hidden"
+                  name="template"
+                  id="cv-selected-template"
+                  value={isSenior ? "executive" : "classic"}
+                />
+              </div>
+
+              <script is:inline>
+                (function () {
+                  try {
+                    var p = new URLSearchParams(window.location.search);
+                    var tr = p.get("track");
+                    if (tr === "seniors" || tr === "executive") {
+                      var inp = document.getElementById("cv-selected-template");
+                      if (inp) inp.value = "executive";
+                      var btns = document.querySelectorAll(".cv-style-btn");
+                      btns.forEach(function (b) {
+                        var isExec =
+                          b.getAttribute("data-style") === "executive";
+                        b.setAttribute(
+                          "aria-checked",
+                          isExec ? "true" : "false",
+                        );
+                        var ind = b.querySelector(".cv-style-indicator");
+                        var strong = b.querySelector("strong");
+                        if (isExec) {
+                          b.className =
+                            "cv-style-btn p-3 rounded-xl border-2 transition-all flex flex-col justify-between text-right cursor-pointer border-[#0F4C3A] bg-[#EFF3F0] shadow-xs";
+                          if (ind)
+                            ind.className =
+                              "cv-style-indicator w-2.5 h-2.5 rounded-full bg-[#0F4C3A]";
+                          if (strong)
+                            strong.className =
+                              "block text-xs font-black text-[#111C18]";
+                        } else {
+                          b.className =
+                            "cv-style-btn p-3 rounded-xl border-2 transition-all flex flex-col justify-between text-right cursor-pointer border-[#DFE4E0] bg-white hover:border-[#C5CEC8]";
+                          if (ind)
+                            ind.className =
+                              "cv-style-indicator w-2.5 h-2.5 rounded-full bg-[#C5CEC8]";
+                          if (strong)
+                            strong.className =
+                              "block text-xs font-black text-[#111C18]";
+                        }
+                      });
+                    }
+                  } catch (e) {}
+                })();
+              </script>
+
+              <!-- Privacy agreement and the one main button -->
+              <div class="space-y-3 pt-3 border-t border-slate-200">
+                <PrivacyAgree id="cv-privacy" />
+                <div class="pt-2">
+                  <button
+                    id="cv-submit"
+                    type="submit"
+                    class="w-full min-h-[54px] bg-[#0F4C3A] hover:bg-[#0C3B2D] text-white font-black text-base sm:text-lg rounded-xl transition-all active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <span id="cv-submit-text">
+                      המשך לתשלום מאובטח ({priceLabel("cv_custom")}) ←
+                    </span>
+                  </button>
+                  <p
+                    id="cv-status"
+                    role="status"
+                    aria-live="polite"
+                    class="mt-2 text-center text-sm font-bold text-slate-700"
+                  ></p>
+                </div>
+              </div>
+            </form>
+
+            <!-- Payment Step Gate -->
+            <div class="mt-8" id="cv-payment-step">
+              <PaymentGate
+                gateId="cv-unified"
+                formAnchor="#cv-unified-form"
+                submittedNote="הפרטים נקלטו. אחרי התשלום מופק דוח ההתאמה והקבצים המותאמים לאישורך."
+              >
+                <div data-cv-pay="cv_custom">
+                  <ServicePaymentBox
+                    price={priceLabel("cv_custom")}
+                    priceNote="קורות חיים שמתאימים בדיוק למשרה — PDF מעוצב, גרסת ATS ו-Word לעריכה"
+                    amount={String(PRICES.cv_custom)}
+                    itemName="קורות חיים שמתאימים בדיוק למשרה"
+                    ctaLabel={`המשך לתשלום (${priceLabel("cv_custom")})`}
+                    trackingId="cv_unified_paypal"
+                    serviceId="cv_custom"
+                    activatesServiceRequestFromSessionKey="cv-custom-service-request-id"
+                    disclaimer={[
+                      "העיבוד מתבצע מיד לאחר התשלום.",
+                      "דוח ההתאמה והקבצים נשלחים לבדיקה ואישור לפני הפקה סופית.",
+                      "בלי להמציא ניסיון — מבוסס במלואו על המידע שלכם.",
+                    ]}
+                  />
+                  <div class="text-center mt-2.5">
+                    <a
+                      href="/faq/#cv"
+                      class="cv-faq-link text-xs text-slate-500 hover:text-[#1A52A6] underline inline-flex items-center gap-1 transition-colors"
+                    >
+                      <span>❓</span>
+                      <span class="cv-faq-link-text">שאלות נפוצות</span>
+                    </a>
+                  </div>
+                </div>
+                <div data-cv-pay="cv_custom_bilingual" hidden>
+                  <ServicePaymentBox
+                    price={priceLabel("cv_custom")}
+                    priceNote="קורות חיים שמתאימים בדיוק למשרה — עברית + English"
+                    amount={String(PRICES.cv_custom)}
+                    itemName="קורות חיים שמתאימים בדיוק למשרה — עברית + English"
+                    ctaLabel={`המשך לתשלום (${priceLabel("cv_custom_bilingual")})`}
+                    trackingId="cv_unified_bilingual_paypal"
+                    serviceId="cv_custom_bilingual"
+                    activatesServiceRequestFromSessionKey="cv-custom-service-request-id"
+                    disclaimer={[
+                      "העיבוד מתבצע מיד לאחר התשלום.",
+                      "דוח ההתאמה והקבצים נשלחים לבדיקה ואישור לפני הפקה סופית.",
+                    ]}
+                  />
+                  <div class="text-center mt-2.5">
+                    <a
+                      href="/faq/#cv"
+                      class="cv-faq-link text-xs text-slate-500 hover:text-[#1A52A6] underline inline-flex items-center gap-1 transition-colors"
+                    >
+                      <span>❓</span>
+                      <span class="cv-faq-link-text">שאלות נפוצות</span>
+                    </a>
+                  </div>
+                </div>
+              </PaymentGate>
+            </div>
+          </div>
+
+          <!-- Live A4 preview next to the form (desktop); on phones the "תצוגה חיה" button opens the full preview -->
+          <aside
+            id="cv-live"
+            class="hidden lg:block lg:sticky lg:top-24"
+            aria-label="תצוגה חיה"
+            data-i18n-aria="live_aria"
+          >
+            <div class="rounded-2xl border border-[#DFE4E0] bg-white p-3.5">
+              <div class="mb-2.5 flex items-center justify-between border-b border-[#DFE4E0] pb-2">
+                <p
+                  class="m-0 text-sm font-black text-[#111C18]"
+                  data-i18n="live_btn"
+                >
+                  תצוגה חיה
+                </p>
+                <span class="text-[11px] font-bold text-[#0F4C3A]">A4</span>
+              </div>
+              <div
+                id="cv-live-stage"
+                dir="ltr"
+                class="overflow-hidden rounded-lg border border-[#DFE4E0] bg-white"
+                style="height:520px"
+              >
+                <div id="cv-live-sheet" style="width:794px">
+                  <iframe
+                    id="cv-live-frame"
+                    title="תצוגה חיה"
+                    data-i18n-title="live_btn"
+                    tabindex="-1"
+                    sandbox="allow-scripts allow-same-origin"
+                    style="width:794px;height:1123px;border:0;display:block;background:#fff"
+                  ></iframe>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </CustomerAccountGate>
+
+      <!-- Everything long lives below the form: clean hairline summary + collapsible secondary details -->
+      <div id="cv-info" class="mx-auto mt-10 max-w-5xl">
+        <section class="border-t border-[#DFE4E0] pt-6 text-right">
+          <div class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-bold text-[#3F4B46]">
+            <span id="cv-price-text" class="text-[#0F4C3A] tabular-nums">
+              {priceLabel("cv_custom")} · כולל מע״מ
+            </span>
+            <span aria-hidden="true" class="text-[#C5CEC8]">
+              ·
+            </span>
+            <span id="cv-formats-text">PDF מעוצב · גרסת ATS · קובץ Word</span>
+          </div>
+
+          <p id="cv-page-desc" class="sr-only">
+            {pageDesc}
+          </p>
+
+          <!-- 6. שורת אמון נקייה (קווים דקים, ללא פס חום) -->
+          <div
+            class="mb-6 border-y border-[#DFE4E0] py-4"
+            role="region"
+            aria-label="התחייבות השירות"
+            data-i18n-aria="trust_aria"
+          >
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-right">
+              <div class="cvc-trust-item">
+                <strong
+                  id="cv-trust-1-title"
+                  class="block text-sm font-black text-[#111C18]"
+                >
+                  ללא המצאות
+                </strong>
+                <span id="cv-trust-1-desc" class="text-xs text-[#3F4B46]">
+                  רק מה שמסרתם — לא נוסיף ניסיון בדוי
+                </span>
+              </div>
+              <div class="cvc-trust-item sm:border-r sm:border-[#DFE4E0] sm:pr-4">
+                <strong
+                  id="cv-trust-2-title"
+                  class="block text-sm font-black text-[#111C18]"
+                >
+                  אישור לפני הפקה
+                </strong>
+                <span id="cv-trust-2-desc" class="text-xs text-[#3F4B46]">
+                  רואים דוח התאמה ומאשרים לפני הפקת הקבצים
+                </span>
+              </div>
+              <div class="cvc-trust-item sm:border-r sm:border-[#DFE4E0] sm:pr-4">
+                <strong
+                  id="cv-trust-3-title"
+                  class="block text-sm font-black text-[#111C18]"
+                >
+                  בדיקת ATS בלי לשלוח
+                </strong>
+                <span id="cv-trust-3-desc" class="text-xs text-[#3F4B46]">
+                  קריאת הקובץ והשוואת המילים נעשית ישירות בדפדפן
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. שלושה צעדים בלבד (קווים דקים, ללא קוביות אפורות) -->
+          <ol
+            class="grid gap-4 sm:grid-cols-3 list-none p-0 m-0"
+            aria-label="שלושת שלבי התהליך"
+            data-i18n-aria="steps_aria"
+          >
+            <li class="flex items-start gap-3 border-b sm:border-b-0 border-[#DFE4E0] pb-3 sm:pb-0">
+              <span class="text-sm font-black text-[#0F4C3A] tabular-nums pt-0.5">
+                01
+              </span>
+              <div>
+                <span
+                  id="cv-step-1-title"
+                  class="block text-xs text-[#3F4B46] font-bold"
+                >
+                  צעד ראשון
+                </span>
+                <strong
+                  id="cv-step-1-desc"
+                  class="text-sm font-black text-[#111C18]"
+                >
+                  בוחרים מסלול ומזינים פרטים
+                </strong>
+              </div>
+            </li>
+            <li class="flex items-start gap-3 border-b sm:border-b-0 border-[#DFE4E0] pb-3 sm:pb-0">
+              <span class="text-sm font-black text-[#0F4C3A] tabular-nums pt-0.5">
+                02
+              </span>
+              <div>
+                <span
+                  id="cv-step-2-title"
+                  class="block text-xs text-[#3F4B46] font-bold"
+                >
+                  צעד שני
+                </span>
+                <strong
+                  id="cv-step-2-desc"
+                  class="text-sm font-black text-[#111C18]"
+                >
+                  רואים התאמה ומאשרים טיוטה
+                </strong>
+              </div>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="text-sm font-black text-[#0F4C3A] tabular-nums pt-0.5">
+                03
+              </span>
+              <div>
+                <span
+                  id="cv-step-3-title"
+                  class="block text-xs text-[#3F4B46] font-bold"
+                >
+                  צעד שלישי
+                </span>
+                <strong
+                  id="cv-step-3-desc"
+                  class="text-sm font-black text-[#111C18]"
+                >
+                  משלמים {priceLabel("cv_custom")} ומקבלים קבצים מוכנים
+                </strong>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <section class="mt-6" aria-label="דוגמה לפני ואחרי" data-he-only>
+          <CvBeforeAfterComparison />
+        </section>
+
+        <!-- Hebrew-only content below: secondary details collapsed by default, essential facts/FAQ accessible -->
+        <section class="mt-6" aria-label="עוד מידע ושאלות נפוצות" data-he-only>
+          <details
+            class="py-4 group [&_summary]:list-none [&_summary::-webkit-details-marker]:hidden"
+            open
+          >
+            <summary class="flex items-center justify-between cursor-pointer select-none min-h-[44px]">
+              <h2 class="text-base sm:text-lg font-black text-[#1E293B] m-0">
+                עוד מידע ושאלות נפוצות
+              </h2>
+              <span
+                class="text-lg font-black text-[#1F5FBF] group-open:rotate-180 transition-transform"
+                aria-hidden="true"
+              >
+                ▾
+              </span>
+            </summary>
+
+            <div class="mt-4 space-y-6 text-sm text-[#1E293B] leading-relaxed">
+              <ServiceFaqShort />
+              <AnswerFirst />
+              <ServicePurposeBox
+                purpose="אין לכם קורות חיים? בונים מאפס. יש לכם ומצאתם משרה? מתאימים אותם בדיוק למודעה. עם תמונה או בלי, בעברית, ערבית או אנגלית."
+                youGet="דוח התאמה, קורות חיים מותאמים לאישורכם לפני ההפקה, ואז 3 קבצים: PDF מעוצב A4, גרסת ATS נקייה לאתרי משרות, וקובץ Word לעריכה."
+                notThis="לא ממציאים ניסיון, תארים, כלים או מספרים. מה שחסר — נשאל אתכם, לא נוסיף."
+                price={priceLabel("cv_custom")}
+                serviceId="cv_custom"
+                time="דוח לאישור תוך זמן קצר לאחר התשלום"
+                prepare={[
+                  "קובץ קורות החיים (PDF או Word) — או פרטי מקומות העבודה וההשכלה לבנייה מאפס",
+                  "טקסט מודעת הדרושים (אם יש משרה מסוימת)",
+                  "תמונת פנים (אם רוצים)",
+                ]}
+                startHref="#cv-unified-form"
+              />
+
+              <div class="space-y-3">
+                <h4 class="font-black text-[#111C18] text-sm">שאלות נפוצות:</h4>
+                <div class="space-y-2">
+                  <p>
+                    <strong>האם המערכת ממציאה ניסיון או מספרים שלא היו?</strong>
+                    <br />
+                    חד-משמעית לא. המערכת מחלצת ומחדדת את הניסיון האמיתי שלכם כדי
+                    שיעבור מערכות סינון ומנהלי גיוס, אך לעולם אינה מוסיפה עובדות
+                    שלא מסרתם.
+                  </p>
+                  <p>
+                    <strong>מה מקבלים בסיום?</strong>
+                    <br />
+                    דוח התאמה מקצועי ושלושה קבצים מוכנים: קובץ PDF מעוצב ברמת
+                    A4, קובץ Word (.docx) פתוח לעריכה, וגרסת ATS נקייה ללא
+                    טבלאות המותאמת לאתרי דרושים.
+                  </p>
+                  <p>
+                    <strong>מתי מופקים הקבצים?</strong>
+                    <br />
+                    רק לאחר שאתם צופים בטיוטה ובדוח ומאשרים אותם בדף האישור
+                    שנשלח אליכם למייל.
+                  </p>
+                </div>
+              </div>
+
+              <ArabicServiceCta href="/ar/services/cv-polish/" />
+              <RelatedArticles
+                labels={["קורות חיים", "ראיון עבודה לסוכן שטח", "גיוס"]}
+              />
+            </div>
+          </details>
+        </section>
+      </div>
+    </div>
+  </main>
+  <CvFullPreview />
+</BaseLayout>
+
+<style is:global>
+  #cv-main {
+    font-family: "Segoe UI", "Arial", "Tahoma", sans-serif;
+    overflow-x: clip;
+  }
+
+  #cv-main .cvc-path-wrap {
+    margin-bottom: 1rem;
+  }
+
+  #cv-main .cvc-masthead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding-bottom: 0.75rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid #dfe4e0;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #3f4b46;
+  }
+
+  #cv-main .cvc-kicker-dot {
+    color: #0f4c3a;
+    font-weight: 900;
+  }
+
+  #cv-main .cvc-price-line {
+    color: #0f4c3a;
+    font-weight: 800;
+  }
+
+  #cv-main .cvc-h1 {
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.85rem, 4.4vw, 3.05rem);
+    line-height: 1.08;
+    font-weight: 900;
+    letter-spacing: -0.025em;
+    color: #111c18;
+  }
+
+  #cv-main .cvc-lead {
+    margin: 0 0 1.5rem;
+    max-width: 58ch;
+    font-size: 0.98rem;
+    line-height: 1.6;
+    color: #3f4b46;
+  }
+
+  #cv-main .cvc-start-grid {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 640px) {
+    #cv-main .cvc-start-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+  }
+
+  #cv-main .cv-opt-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 60px;
+    padding: 0.85rem 1.1rem;
+    border: 1.5px solid #dfe4e0;
+    border-radius: 0.75rem;
+    cursor: pointer;
+    background: #fff;
+    transition: all 0.15s ease;
+  }
+  #cv-main .cv-opt-card:hover {
+    border-color: #c5cec8;
+    background: #eff3f0;
+  }
+  #cv-main .cv-opt-card:has(input:checked) {
+    border-color: #0f4c3a;
+    background: #eff3f0;
+  }
+  #cv-main .cv-opt-indicator {
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 9999px;
+    border: 2px solid #c5cec8;
+    background: #fff;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+  }
+  #cv-main .cv-opt-card:has(input:checked) .cv-opt-indicator {
+    border-color: #0f4c3a;
+    background: #0f4c3a;
+    box-shadow: inset 0 0 0 2.5px #fff;
+  }
+
+  #cv-main .cv-mini-opt {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.5rem 0.8rem;
+    border: 1.5px solid #c5cec8;
+    border-radius: 0.65rem;
+    cursor: pointer;
+    background: #fff;
+    font-size: 0.85rem;
+    color: #111c18;
+    transition: all 0.15s ease;
+  }
+  #cv-main .cv-mini-opt:hover {
+    background: #eff3f0;
+  }
+  #cv-main .cv-mini-opt:has(input:checked) {
+    border-color: #0f4c3a;
+    background: #eff3f0;
+    color: #0f4c3a;
+    font-weight: 800;
+  }
+
+  #cv-main .cv-meter {
+    height: 0.55rem;
+    border-radius: 1rem;
+    background: #dfe4e0;
+    overflow: hidden;
+    margin: 0.4rem 0 0.5rem;
+  }
+  #cv-main .cv-meter i {
+    display: block;
+    height: 100%;
+    background: #0f4c3a;
+    transition: width 0.3s ease;
+  }
+  #cv-main[dir="ltr"] .text-right {
+    text-align: left;
+  }
+
+  /* Opening screen: until a path is chosen only the heading, the price line and the two buttons show. */
+  #cv-main[data-cv-start="start"] #cv-flow {
+    display: none;
+  }
+  #cv-main:not([data-cv-start="start"]) #cv-start-actions {
+    display: none;
+  }
+  #cv-main .cv-start-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 62px;
+    padding: 0.85rem 1.25rem;
+    border-radius: 0.75rem;
+    border: 1.5px solid #0f4c3a;
+    font-size: 1.08rem;
+    font-weight: 800;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  #cv-main .cvc-btn-num {
+    font-size: 0.82rem;
+    font-weight: 900;
+    opacity: 0.75;
+    font-variant-numeric: tabular-nums;
+  }
+  #cv-main .cvc-btn-label {
+    flex: 1;
+    text-align: start;
+  }
+  #cv-main .cvc-btn-arrow {
+    font-size: 1.1rem;
+    transition: transform 0.15s ease;
+  }
+  #cv-main .cv-start-btn:hover .cvc-btn-arrow {
+    transform: translateX(-3px);
+  }
+  #cv-main .cv-start-btn--primary {
+    background: #0f4c3a;
+    color: #fff;
+  }
+  #cv-main .cv-start-btn--primary:hover {
+    background: #0c3b2d;
+    border-color: #0c3b2d;
+  }
+  #cv-main .cv-start-btn--alt {
+    background: #fff;
+    color: #111c18;
+    border-color: #c5cec8;
+  }
+  #cv-main .cv-start-btn--alt:hover {
+    background: #eff3f0;
+    border-color: #0f4c3a;
+  }
+
+  #cv-main .cv-start-lang {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+  #cv-main .cv-lang-chip {
+    min-height: 44px;
+    padding: 0 0.95rem;
+    border-radius: 0.5rem;
+    border: 1px solid #c5cec8;
+    background: #fff;
+    color: #3f4b46;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  #cv-main .cv-lang-chip:hover {
+    border-color: #0f4c3a;
+    color: #111c18;
+  }
+  #cv-main .cv-lang-chip[aria-pressed="true"] {
+    background: #0f4c3a;
+    border-color: #0f4c3a;
+    color: #fff;
+  }
+  #cv-main .cv-lang-chip:focus-visible,
+  #cv-main .cv-start-btn:focus-visible,
+  #cv-main .cv-link-btn:focus-visible,
+  #cv-main summary:focus-visible {
+    outline: 2px solid #0f4c3a;
+    outline-offset: 2px;
+  }
+  #cv-main .cv-link-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 1rem;
+    border-radius: 0.65rem;
+    border: 1.5px solid #c5cec8;
+    background: #fff;
+    color: #111c18;
+    font-size: 0.88rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  #cv-main .cv-link-btn:hover {
+    background: #eff3f0;
+    border-color: #0f4c3a;
+  }
+  #cv-main .cv-link-btn--green {
+    border-color: #0f4c3a;
+    color: #0f4c3a;
+  }
+  #cv-live-stage {
+    transition: height 0.15s ease;
+  }
+  /* The privacy tick is a 44px row, like every other control in the flow. */
+  #cv-unified-form label:has(#cv-privacy) {
+    min-height: 44px;
+    align-items: center;
+  }
+
+  /* Mobile spacing so floating assistant / cookie bar never covers primary actions */
+  @media (max-width: 639px) {
+    #cv-main {
+      padding-top: 0.75rem;
+      padding-bottom: 8rem;
+    }
+    #cv-main .cvc-path-wrap {
+      margin-bottom: 0.5rem;
+    }
+    #cv-main .cvc-masthead {
+      padding-bottom: 0.45rem;
+      margin-bottom: 0.65rem;
+    }
+    #cv-main .cvc-lead {
+      margin-bottom: 0.9rem;
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+    #cv-main .cv-start-btn {
+      min-height: 52px;
+      padding: 0.65rem 1rem;
+      font-size: 1rem;
+    }
+    #cv-main .cvc-form {
+      background: transparent;
+    }
+  }
+</style>
+
+<script>
+  import { extractResumeText } from "../lib/resume-extract-client";
+  import { parseJobAd, matchCvToJob } from "../lib/cv-job-match";
+  import type { CvData } from "../lib/cv-model";
+  import { domainForTrack } from "../lib/cv-ats-score";
+  import { splitBulletLines } from "../lib/cv-form-to-model";
+  // 21.11.2026: the en/ar texts below use the price; the frontmatter import does not reach this client script
+  // (was "ReferenceError: PRICES is not defined", which stopped the CV language switch).
+  import { PRICES } from "../config/prices";
+
+  type Ui = "he" | "en" | "ar";
+  /**
+   * Texts of the CV form that the script writes or that carry data-i18n*: [he, en, ar].
+   * Hebrew is the original copy; English and Arabic are translations of it (nothing new).
+   * The CV language radio drives it: en reads English, ar Arabic, he and "both" Hebrew.
+   */
+  const I18N: Record<string, [string, string, string]> = {
+    // opening screen, path switch, live preview, design section
+    start_price: [
+      "₪ חד-פעמי, בלי מנוי",
+      "ILS one-time, no subscription",
+      "ش.ج لمرة واحدة، بدون اشتراك",
+    ],
+    kicker: [
+      "קריירה / התאמה למשרה",
+      "Career / job match",
+      "مسار مهني / ملاءمة للوظيفة",
+    ],
+    lang_doc_label: [
+      "שפת המסמך (מסונכרנת עם הבחירה בטופס):",
+      "Document language (synced with the choice in the form):",
+      "لغة المستند (متزامنة مع الاختيار في النموذج):",
+    ],
+    lang_sync_note: [
+      "אותה בחירה כמו בראש הדף (מסונכרנת אוטומטית)",
+      "Same choice as at the top of the page (synced automatically)",
+      "نفس الاختيار كما في أعلى الصفحة (متزامن تلقائيًا)",
+    ],
+    start_file: ["העלו קובץ", "Upload a file", "ارفع ملفًا"],
+    start_scratch: ["התחילו מאפס", "Start from scratch", "ابدأ من الصفر"],
+    switch_path: ["החלפת מסלול", "Switch path", "تبديل المسار"],
+    live_btn: ["תצוגה חיה", "Live preview", "معاينة حية"],
+    live_aria: ["תצוגה חיה", "Live preview", "معاينة حية"],
+    tmpl_title: ["בחירת עיצוב", "Choose a design", "اختيار التصميم"],
+    trust_aria: ["התחייבות השירות", "Our commitment", "التزام الخدمة"],
+    steps_aria: ["שלושת שלבי התהליך", "The three steps", "الخطوات الثلاث"],
+    mode_aria: [
+      "בחירת מסלול קורות חיים",
+      "Choose a CV path",
+      "اختيار مسار السيرة الذاتية",
+    ],
+    lang_aria: ["שפת קורות החיים", "CV language", "لغة السيرة الذاتية"],
+    photo_aria: ["צירוף תמונה", "Attaching a photo", "إرفاق صورة"],
+    photo_pick: [
+      "בחרו תמונת פנים ברורה",
+      "Choose a clear face photo",
+      "اختر صورة وجه واضحة",
+    ],
+    photo_alt: ["תצוגת תמונה", "Photo preview", "معاينة الصورة"],
+    photo_privacy_note: [
+      "התמונה נשמרת אצל ספק האחסון (Cloudflare) ומשמשת רק להפקת קובץ קורות החיים אצל אותו ספק. מה נשמר ומתי נמחק:",
+      "The photo is stored with our storage provider (Cloudflare) and used only to produce the CV file there. What is kept and when it is deleted:",
+      "تُحفظ الصورة لدى مزوّد التخزين (Cloudflare) وتُستخدم فقط لإعداد ملف السيرة الذاتية لديه. ما الذي يُحفظ ومتى يُحذف:",
+    ],
+    file_privacy_note: [
+      "אחרי השליחה הקובץ והטקסט נשלחים לשרת שלנו ולשירות בינה מלאכותית חיצוני, רק כדי להפיק את קורות החיים. כדאי לא לכלול מידע אישי שלא נחוץ למשרה (למשל מספר זהות). מה נשמר ומתי נמחק:",
+      "After you send it, the file and text go to our server and to an external AI service, only to produce your CV. Better leave out personal details the job does not need (for example an ID number). What is kept and when it is deleted:",
+      "بعد الإرسال يُرسل الملف والنص إلى خادمنا وإلى خدمة ذكاء اصطناعي خارجية، فقط لإعداد السيرة الذاتية. يُفضّل عدم تضمين معلومات شخصية لا تحتاجها الوظيفة (مثل رقم الهوية). ما الذي يُحفظ ومتى يُحذف:",
+    ],
+    photo_consent: [
+      "אני מאשר/ת שימוש בתמונה לקורות החיים. היא נכנסת למחיקה התקופתית החל מ-30 יום אחרי המסירה, בלי מועד מובטח.",
+      "I approve using the photo for the CV. It enters the periodic deletion from 30 days after delivery, with no guaranteed date.",
+      "أوافق على استخدام الصورة في السيرة الذاتية. تدخل الصورة الحذف الدوري بدءًا من 30 يومًا بعد التسليم، دون موعد مضمون.",
+    ],
+    sc_about_l: [
+      "כמה מילים עליכם ועל הכיוון המקצועי",
+      "A few words about you and your professional direction",
+      "بضع كلمات عنك وعن توجهك المهني",
+    ],
+    sc_about_ph: [
+      "למשל: איש מכירות שטח 5 שנים בענף המזון והקמעונאות, מנוסה בפתיחת קווי לקוחות חדשים ויחסי אנוש מצוינים...",
+      "For example: field sales professional with 5 years in food and retail, experienced in opening new customer lines, excellent people skills...",
+      "مثلًا: مندوب مبيعات ميداني بخبرة 5 سنوات في قطاع الأغذية والتجزئة، خبير في فتح خطوط زبائن جدد، ومهارات تواصل ممتازة...",
+    ],
+    job_n: ["מקום עבודה {n}", "Workplace {n}", "مكان العمل {n}"],
+    job_cur: [
+      " (האחרון / הנוכחי)",
+      " (latest / current)",
+      " (الأخير / الحالي)",
+    ],
+    job_co: ["שם החברה", "Company name", "اسم الشركة"],
+    job_role: ["תפקיד", "Role", "المنصب"],
+    job_from: ["שנת התחלה", "Start year", "سنة البدء"],
+    job_from_ph: ["למשל 2021", "For example 2021", "مثلًا 2021"],
+    job_to: ["שנת סיום", "End year", "سنة الانتهاء"],
+    job_to_ph: ["למשל 2024", "For example 2024", "مثلًا 2024"],
+    job_now: ["עדיין עובד/ת שם", "Still working there", "ما زلت أعمل هناك"],
+    job_done: [
+      "מה עשיתם והשגתם (שורה לכל הישג / משימה)",
+      "What you did and achieved (one line per achievement / task)",
+      "ماذا فعلت وحققت (سطر لكل إنجاز / مهمة)",
+    ],
+    job_done_ph: [
+      "ניהול קו לקוחות B2B, פתיחת 20 נקודות מכירה חדשות, עמידה ביעדי חודשיים...",
+      "Managing a B2B customer line, opening 20 new points of sale, meeting monthly targets...",
+      "إدارة خط زبائن B2B، فتح 20 نقطة بيع جديدة، تحقيق الأهداف الشهرية...",
+    ],
+    add_job: [
+      "+ הוספת עוד מקום עבודה",
+      "+ Add another workplace",
+      "+ إضافة مكان عمل آخر",
+    ],
+    edu_inst_l: [
+      "מוסד לימודים",
+      "Educational institution",
+      "المؤسسة التعليمية",
+    ],
+    edu_inst_ph: ["שם המוסד...", "Institution name...", "اسم المؤسسة..."],
+    edu_deg_l: [
+      "תואר / תעודה / מגמה",
+      "Degree / certificate / track",
+      "اللقب / الشهادة / التخصص",
+    ],
+    edu_deg_ph: [
+      "תעודת בגרות, תואר...",
+      "Matriculation certificate, degree...",
+      "شهادة البجروت، لقب جامعي...",
+    ],
+    edu_year_l: ["שנת סיום", "Graduation year", "سنة التخرج"],
+    edu_year_ph: ["למשל 2020", "For example 2020", "مثلًا 2020"],
+    city_l: ["עיר מגורים", "City of residence", "مدينة السكن"],
+    city_ph: [
+      "למשל: תל אביב / חיפה / באר שבע",
+      "For example: Tel Aviv / Haifa / Beer Sheva",
+      "مثلًا: تل أبيب / حيفا / بئر السبع",
+    ],
+    area_l: [
+      "אזור גיאוגרפי מועדף",
+      "Preferred geographic area",
+      "المنطقة الجغرافية المفضلة",
+    ],
+    area_ph: [
+      "מרכז / צפון / שרון...",
+      "Center / North / Sharon...",
+      "الوسط / الشمال / الشارون...",
+    ],
+    svc_l: [
+      "שירות צבאי / לאומי (רשות)",
+      "Military / national service (optional)",
+      "الخدمة العسكرية / الوطنية (اختياري)",
+    ],
+    svc_ph: [
+      "צה״ל / שירות לאומי...",
+      "IDF / national service...",
+      "الجيش الإسرائيلي / الخدمة الوطنية...",
+    ],
+    lic_l: [
+      "רישיון נהיגה ורכב",
+      "Driver's license and vehicle",
+      "رخصة القيادة والمركبة",
+    ],
+    lic_ph: [
+      "רישיון B, רכב זמין...",
+      "License B, vehicle available...",
+      "رخصة B، مركبة متوفرة...",
+    ],
+    skills_l: [
+      "כישורים וכלים (מופרדים בפסיק)",
+      "Skills and tools (comma-separated)",
+      "المهارات والأدوات (مفصولة بفواصل)",
+    ],
+    skills_ph: [
+      "CRM, פתיחת לקוחות, Excel, סגירת עסקאות...",
+      "CRM, new customer acquisition, Excel, closing deals...",
+      "CRM، فتح زبائن جدد، Excel، إغلاق الصفقات...",
+    ],
+    langs_l: ["שפות", "Languages", "اللغات"],
+    langs_ph: [
+      "עברית (שפת אם), אנגלית (טובה)...",
+      "Hebrew (native), English (good)...",
+      "العبرية (لغة الأم)، الإنجليزية (جيدة)...",
+    ],
+    // headings of the text built from the scratch answers
+    h_summary: ["תקציר:", "Summary:", "ملخص:"],
+    h_exp: ["ניסיון תעסוקתי:", "Work experience:", "الخبرة المهنية:"],
+    h_now: ["היום", "Present", "الآن"],
+    h_edu: ["השכלה:", "Education:", "التعليم:"],
+    h_skills: ["כישורים וכלים:", "Skills and tools:", "المهارات والأدوات:"],
+    h_langs: ["שפות:", "Languages:", "اللغات:"],
+    h_service: [
+      "שירות צבאי / לאומי:",
+      "Military / national service:",
+      "الخدمة العسكرية / الوطنية:",
+    ],
+    h_extra: ["פרטים נוספים:", "Additional details:", "تفاصيل إضافية:"],
+    h_license: [
+      "רישיון נהיגה / רכב:",
+      "Driver's license / vehicle:",
+      "رخصة القيادة / المركبة:",
+    ],
+    h_area: ["אזור פעילות:", "Work area:", "منطقة العمل:"],
+    h_city: ["עיר מגורים:", "City of residence:", "مدينة السكن:"],
+    // status, validation and file messages
+    m_file_type: [
+      "סוג הקובץ לא נתמך. יש להעלות קובץ מסוג PDF או Word בלבד.",
+      "This file type is not supported. Upload a PDF or Word file only.",
+      "نوع الملف غير مدعوم. ارفع ملف PDF أو Word فقط.",
+    ],
+    m_reading: [
+      "קוראים את הקובץ ישירות בדפדפן...",
+      "Reading the file right in your browser...",
+      "نقرأ الملف مباشرة في المتصفح...",
+    ],
+    m_file_short: [
+      "לא הצלחנו לקרוא מספיק טקסט מהקובץ (אולי זו סריקה). הדביקו את הטקסט בתיבה למטה.",
+      "We could not read enough text from the file (it may be a scan). Paste the text in the box below.",
+      "لم نتمكن من قراءة نص كافٍ من الملف (ربما هو مسح ضوئي). الصق النص في الحقل أدناه.",
+    ],
+    m_file_ok: [
+      "✓ נקרא בהצלחה ({n} תווים). אפשר לבדוק ולתקן בתיבה.",
+      "✓ Read successfully ({n} characters). You can check and edit it in the box.",
+      "✓ تمت القراءة بنجاح ({n} حرفًا). يمكنك المراجعة والتعديل في الحقل.",
+    ],
+    m_file_fail: [
+      "סוג הקובץ לא נתמך. העלו PDF או Word, או הדביקו את הטקסט.",
+      "This file type is not supported. Upload a PDF or Word file, or paste the text.",
+      "نوع الملف غير مدعوم. ارفع PDF أو Word، أو الصق النص.",
+    ],
+    m_photo_open: [
+      "לא הצלחנו לפתוח את התמונה. נסו JPG או PNG.",
+      "We could not open the photo. Try JPG or PNG.",
+      "لم نتمكن من فتح الصورة. جرّب JPG أو PNG.",
+    ],
+    m_photo_small: [
+      "התמונה קטנה מדי. צלמו שוב מקרוב, באור טוב.",
+      "The photo is too small. Take it again from closer, in good light.",
+      "الصورة صغيرة جدًا. صوّر من جديد عن قرب وبإضاءة جيدة.",
+    ],
+    m_photo_ready: [
+      "✓ התמונה מוכנה לקורות החיים.",
+      "✓ The photo is ready for the CV.",
+      "✓ الصورة جاهزة للسيرة الذاتية.",
+    ],
+    m_scratch_short: [
+      "כדי לבנות קורות חיים צריך עוד קצת פרטים: מלאו לפחות תפקיד, חברה ומה עשיתם בתפקיד, או כמה משפטים על עצמכם.",
+      "To build a CV we need a few more details: fill in at least a role, a company and what you did in the role, or a few sentences about yourself.",
+      "لبناء سيرة ذاتية نحتاج إلى بعض التفاصيل: املأ على الأقل المنصب والشركة وما فعلته في المنصب، أو بضع جمل عن نفسك.",
+    ],
+    m_photo_need: [
+      "בחרתם תמונה — אנא העלו קובץ תמונה, או בחרו באפשרות 'בלי תמונה'.",
+      "You chose a photo: please upload an image file, or choose 'No photo'.",
+      "اخترت صورة: يرجى رفع ملف صورة، أو اختيار 'بدون صورة'.",
+    ],
+    m_photo_consent: [
+      "כדי לצרף תמונה, סמנו את אישור השימוש בה.",
+      "To attach a photo, tick the approval to use it.",
+      "لإرفاق صورة، علّم على الموافقة على استخدامها.",
+    ],
+    m_need_text: [
+      "יש להזין לפחות כמה שורות על ניסיונכם או להעלות קובץ קו״ח תקין.",
+      "Enter at least a few lines about your experience, or upload a valid CV file.",
+      "أدخل بضعة أسطر على الأقل عن خبرتك أو ارفع ملف سيرة ذاتية صالحًا.",
+    ],
+    m_saving: [
+      "שומרים את הפרטים...",
+      "Saving your details...",
+      "نحفظ التفاصيل...",
+    ],
+    m_saved: [
+      "✓ הפרטים נקלטו. ממשיכים לתשלום למטה.",
+      "✓ Your details were received. Continue to payment below.",
+      "✓ تم استلام التفاصيل. تابع إلى الدفع أدناه.",
+    ],
+    m_sent_btn: [
+      "✓ נשלח — לתשלום למטה",
+      "✓ Sent — payment below",
+      "✓ تم الإرسال — الدفع أدناه",
+    ],
+    m_send_fail: ["השליחה לא הצליחה.", "Sending failed.", "فشل الإرسال."],
+    m_send_err: [
+      "תקלה בשליחה. נסו שוב.",
+      "Something went wrong while sending. Try again.",
+      "حدث خطأ أثناء الإرسال. حاول مرة أخرى.",
+    ],
+    // free match check box
+    mp_ok: [
+      "✓ הפרטים נקלטו ({n} תווים)",
+      "✓ Details received ({n} characters)",
+      "✓ تم استلام التفاصيل ({n} حرفًا)",
+    ],
+    mp_btn: ["👁️ תצוגה מקדימה", "👁️ Preview", "👁️ معاينة"],
+    mp_note: [
+      "נפיק קורות חיים מקצועיים לפי הפרטים שהזנתם. הדבקת מודעת דרושים תאפשר התאמת ATS מדויקת לדרישות המשרה.",
+      "We will produce a professional CV from the details you entered. Pasting a job ad enables an accurate ATS match to the job requirements.",
+      "سننتج سيرة ذاتية مهنية بحسب التفاصيل التي أدخلتها. لصق إعلان الوظيفة يتيح ملاءمة ATS دقيقة لمتطلبات الوظيفة.",
+    ],
+    mp_title: ["בדיקת התאמה חינם", "Free match check", "فحص الملاءمة مجانًا"],
+    mp_none: [
+      "לא זוהו במודעה דרישות ספציפיות לבדיקה אוטומטית. ההתאמה המלאה תיעשה לאחר התשלום.",
+      "No specific requirements were detected in the ad for an automatic check. The full match is done after payment.",
+      "لم تُرصد في الإعلان متطلبات محددة للفحص الآلي. تتم الملاءمة الكاملة بعد الدفع.",
+    ],
+    mp_pct: [
+      "התאמה למודעת הדרושים: {n}%",
+      "Match to the job ad: {n}%",
+      "الملاءمة لإعلان الوظيفة: {n}%",
+    ],
+    mp_found: [
+      "{a} מתוך {b} הדרישות שזוהו במודעה כבר מופיעות בקורות החיים שלכם.",
+      "{a} of the {b} requirements detected in the ad already appear in your CV.",
+      "{a} من أصل {b} متطلبات رُصدت في الإعلان موجودة في سيرتك الذاتية.",
+    ],
+    mp_in: ["נמצא בקובץ:", "Found in the file:", "موجود في الملف:"],
+    mp_miss: [
+      "לא מופיע במפורש:",
+      "Not mentioned explicitly:",
+      "غير مذكور صراحةً:",
+    ],
+    mp_ask: [
+      "— אם יש לכם ניסיון בכך, נשאל אתכם בעת האישור.",
+      "— if you have experience in this, we will ask you at the approval step.",
+      "— إذا كانت لديك خبرة في ذلك، سنسألك عند الموافقة.",
+    ],
+    // draft note and "continue later" (FormAutosave)
+    as_restored: [
+      "שוחזרה טיוטה קודמת",
+      "Previous draft restored",
+      "تمت استعادة مسودة سابقة",
+    ],
+    as_clear: ["ניקוי", "Clear", "مسح"],
+    as_clear_all: [
+      "נקה טופס ומחק נתונים שמורים מהדפדפן",
+      "Clear the form and delete data saved in the browser",
+      "مسح النموذج وحذف البيانات المحفوظة في المتصفح",
+    ],
+    as_later_note: [
+      "נשלח לכם קישור למייל. הקישור מחזיר את כל מה שמילאתם (בלי קבצים), ותקף 14 יום.",
+      "We email you a link. It restores everything you filled in (without files) and is valid for 14 days.",
+      "سنرسل لك رابطًا بالبريد. يعيد الرابط كل ما ملأته (بدون ملفات) وهو صالح 14 يومًا.",
+    ],
+    as_later_btn: ["שלחו לי קישור", "Send me the link", "أرسلوا لي الرابط"],
+    privacy_pre: [
+      "בשליחת הפנייה אתם מסכימים ל",
+      "By submitting you agree to the ",
+      "بإرسال الطلب فإنك توافق على ",
+    ],
+    privacy_terms: ["תנאי השימוש", "terms of use", "شروط الاستخدام"],
+    privacy_and: [" ול", " and the ", " و"],
+    privacy_policy: ["מדיניות הפרטיות", "privacy policy", "سياسة الخصوصية"],
+    // 21.11.2026: the terms exist in Hebrew only; the privacy policy has an Arabic summary page (/ar/privacy/).
+    in_hebrew: ["", " (in Hebrew)", " (بالعبرية)"],
+    privacy_href: ["/privacy/", "/privacy/", "/ar/privacy/"],
+    fx_note: [
+      "השדות המסומנים ב-<b>*</b> הם שדות חובה. כל השאר אפשר להשאיר ריקים.",
+      "Fields marked <b>*</b> are required. All the others can be left empty.",
+      "الحقول المعلَّمة بـ <b>*</b> إلزامية. يمكن ترك الباقي فارغًا.",
+    ],
+  };
+  let curUi: Ui = "he";
+  const T = (k: string, vars?: Record<string, string | number>): string => {
+    let out = I18N[k]?.[curUi === "en" ? 1 : curUi === "ar" ? 2 : 0] ?? "";
+    for (const [name, val] of Object.entries(vars ?? {}))
+      out = out.replace(`{${name}}`, String(val));
+    return out;
+  };
+  /** Every element that carries data-i18n / data-i18n-ph / data-i18n-aria / data-i18n-alt follows the CV language. */
+  function applyI18n(root: ParentNode = document) {
+    root
+      .querySelectorAll<HTMLAnchorElement>("a[data-privacy-link]")
+      .forEach((a) => a.setAttribute("href", T("privacy_href")));
+    root.querySelectorAll<HTMLElement>("[data-i18n]").forEach((el) => {
+      const k = el.dataset.i18n!;
+      if (!I18N[k]) return;
+      el.textContent = T(k);
+    });
+    root.querySelectorAll<HTMLElement>("[data-i18n-ph]").forEach((el) => {
+      const k = el.dataset.i18nPh!;
+      if (I18N[k]) el.setAttribute("placeholder", T(k));
+    });
+    root.querySelectorAll<HTMLElement>("[data-i18n-aria]").forEach((el) => {
+      const k = el.dataset.i18nAria!;
+      if (I18N[k]) el.setAttribute("aria-label", T(k));
+    });
+    root.querySelectorAll<HTMLElement>("[data-i18n-alt]").forEach((el) => {
+      const k = el.dataset.i18nAlt!;
+      if (I18N[k]) el.setAttribute("alt", T(k));
+    });
+    root.querySelectorAll<HTMLElement>("[data-i18n-title]").forEach((el) => {
+      const k = el.dataset.i18nTitle!;
+      if (I18N[k]) el.setAttribute("title", T(k));
+    });
+  }
+
+  /**
+   * Texts of the payment step: PaymentGate and ServicePaymentBox are shared with other services, so they stay Hebrew
+   * by default and this page swaps their visible text by exact match: [en, ar]. Translations of the Hebrew copy only.
+   * The legal parts (consent line, cancellation notice, refund guarantee) are deliberately NOT translated here.
+   */
+  const PAY: Record<string, [string, string]> = {
+    "חזרה לטופס ←": ["← Back to the form", "العودة إلى النموذج ←"],
+    "התשלום נפתח אחרי שליחת הטופס למעלה": [
+      "Payment opens after you send the form above",
+      "يُفتح الدفع بعد إرسال النموذج أعلاه",
+    ],
+    "ממלאים את הטופס ולוחצים לשלוח. ברגע שהוא נקלט, התשלום המאובטח ייפתח כאן — בלי להבין טכנולוגיה.":
+      [
+        "Fill in the form and press send. As soon as it is received, the secure payment opens here, with no technical knowledge needed.",
+        "املأ النموذج واضغط إرسال. فور استلامه يُفتح الدفع الآمن هنا، دون الحاجة إلى معرفة تقنية.",
+      ],
+    "הפרטים נקלטו. אחרי התשלום מופק דוח ההתאמה והקבצים המותאמים לאישורך.": [
+      "Your details were received. After payment the match report and the tailored files are produced for your approval.",
+      "تم استلام التفاصيل. بعد الدفع يُعدّ تقرير الملاءمة والملفات المخصصة لموافقتك.",
+    ],
+    "חשוב לדעת לפני שמתחילים": [
+      "Good to know before you start",
+      "من المهم أن تعرف قبل البدء",
+    ],
+    "העיבוד מתבצע מיד לאחר התשלום.": [
+      "Processing starts right after payment.",
+      "تبدأ المعالجة فور الدفع.",
+    ],
+    "דוח ההתאמה והקבצים נשלחים לבדיקה ואישור לפני הפקה סופית.": [
+      "The match report and the files are sent for your review and approval before final production.",
+      "يُرسل تقرير الملاءمة والملفات للمراجعة والموافقة قبل الإعداد النهائي.",
+    ],
+    "בלי להמציא ניסיון — מבוסס במלואו על המידע שלכם.": [
+      "Nothing invented: based entirely on your information.",
+      "بلا اختلاق خبرة: يعتمد كليًا على معلوماتك.",
+    ],
+    "קורות חיים שמתאימים בדיוק למשרה — PDF מעוצב, גרסת ATS ו-Word לעריכה": [
+      "A CV that fits the job exactly: designed PDF, ATS version and an editable Word file",
+      "سيرة ذاتية مخصصة بدقة للوظيفة: PDF مصمم ونسخة ATS وملف Word للتعديل",
+    ],
+    "קורות חיים שמתאימים בדיוק למשרה — עברית + English": [
+      "A CV that fits the job exactly: Hebrew + English",
+      "سيرة ذاتية مخصصة بدقة للوظيفة: عبرية + إنجليزية",
+    ],
+    "מצב בדיקה - לא נגבה תשלום אמיתי": [
+      "Test mode - no real payment is charged",
+      "وضع الاختبار - لا يتم تحصيل دفع حقيقي",
+    ],
+    "מה קורה עכשיו: משלמים ← המסמך נשלח למייל ← עד 2 ימי עסקים (לרוב מהר יותר).":
+      [
+        "What happens now: you pay → the document is sent by email → up to 2 business days (usually faster).",
+        "ماذا يحدث الآن: تدفع ← يُرسل المستند بالبريد ← حتى يومي عمل (غالبًا أسرع).",
+      ],
+    "תשלום מאובטח: כרטיס אשראי (ללא צורך בחשבון) או PayPal": [
+      "Secure payment: credit card (no account needed) or PayPal",
+      "دفع آمن: بطاقة ائتمان (دون حاجة إلى حساب) أو PayPal",
+    ],
+    "נכתב בעזרת בינה מלאכותית, עובר בדיקות איכות אוטומטיות, ואתם מאשרים לפני שהקבצים מופקים. בלי להמציא ניסיון.":
+      [
+        "Written with the help of artificial intelligence, goes through automated quality checks, and you approve before the files are produced. Nothing invented.",
+        "كُتبت بمساعدة الذكاء الاصطناعي، وتمر بفحوصات جودة آلية، وأنت توافق قبل إعداد الملفات. بلا اختلاق خبرة.",
+      ],
+    "שאלות ותשובות": ["Questions and answers", "أسئلة وأجوبة"],
+    "התשלום התקבל בהצלחה! אישור נשלח למייל, והתוצר יישלח אליך למייל בסיום העיבוד.":
+      [
+        "Payment received successfully! A confirmation was sent by email, and the result will be emailed to you when processing ends.",
+        "تم استلام الدفع بنجاح! أُرسل تأكيد بالبريد، وستصلك النتيجة بالبريد عند انتهاء المعالجة.",
+      ],
+    "פנייתך נקלטה": ["Your request was received", "تم استلام طلبك"],
+    "מעבד נתונים במערכות AI": [
+      "Processing data in AI systems",
+      "معالجة البيانات في أنظمة الذكاء الاصطناعي",
+    ],
+    "הפקת הדו״ח": ["Producing the report", "إعداد التقرير"],
+    "יישלח למייל תוך עד 2 ימי עסקים": [
+      "Will be emailed within up to 2 business days",
+      "سيُرسل بالبريد خلال يومي عمل كحد أقصى",
+    ],
+    "אירעה שגיאה בטעינת מסך התשלום המאובטח. אנא נסו שוב או רעננו את העמוד.": [
+      "An error occurred while loading the secure payment screen. Please try again or refresh the page.",
+      "حدث خطأ أثناء تحميل شاشة الدفع الآمن. يرجى المحاولة مرة أخرى أو تحديث الصفحة.",
+    ],
+    "יש לך קוד קופון?": ["Have a coupon code?", "هل لديك رمز قسيمة؟"],
+    החל: ["Apply", "تطبيق"],
+    "קוד קופון": ["Coupon code", "رمز القسيمة"],
+    "הסליקה מאובטחת (כרטיס אשראי ישראלי או בינלאומי, או PayPal). חשבונית מס דיגיטלית מונפקת אוטומטית מ«על האספלט».":
+      [
+        "Payment is secured (Israeli or international credit card, or PayPal). A digital tax invoice is issued automatically by al-haasfalt.com.",
+        "الدفع مؤمَّن (بطاقة ائتمان إسرائيلية أو دولية، أو PayPal). تصدر فاتورة ضريبية رقمية تلقائيًا من al-haasfalt.com.",
+      ],
+    "נקה טופס ומחק נתונים שמורים מהדפדפן": [
+      "Clear the form and delete data saved in the browser",
+      "مسح النموذج وحذف البيانات المحفوظة في المتصفح",
+    ],
+    "מעקב סטטוס הפנייה": ["Request status tracker", "تتبّع حالة الطلب"],
+    "כרטיסים מקובלים: Visa, Mastercard, American Express": [
+      "Accepted cards: Visa, Mastercard, American Express",
+      "البطاقات المقبولة: Visa وMastercard وAmerican Express",
+    ],
+  };
+  const PAY_CTA = /^המשך לתשלום\s*(?:[–-]\s*(\d+)\s*₪|\((\d+)\s*₪\))$/;
+  const payNorm = (s: string) => s.replace(/\s+/g, " ").trim();
+  const payOrig = new Map<Text, string>();
+  function payTr(he: string, ui: Ui): string | null {
+    const k = payNorm(he);
+    const hit = PAY[k];
+    if (hit) return hit[ui === "en" ? 0 : 1];
+    const m = k.match(PAY_CTA);
+    if (m) {
+      const n = m[1] ?? m[2];
+      return ui === "en"
+        ? `Continue to payment – ${n} ILS`
+        : `المتابعة إلى الدفع – ${n} ش.ج`;
+    }
+    return null;
+  }
+  /** Swaps the payment step's text and aria-labels into the CV language; Hebrew restores the original. */
+  function translatePayment(ui: Ui) {
+    const area = document.getElementById("cv-payment-step");
+    if (!area) return;
+    const walker = document.createTreeWalker(area, NodeFilter.SHOW_TEXT);
+    const nodes: Text[] = [];
+    for (let n = walker.nextNode(); n; n = walker.nextNode())
+      nodes.push(n as Text);
+    for (const n of nodes) {
+      const orig = payOrig.get(n) ?? n.nodeValue ?? "";
+      if (ui === "he") {
+        if (payOrig.has(n)) n.nodeValue = orig;
+        continue;
+      }
+      const out = payTr(orig, ui);
+      if (out !== null) {
+        if (!payOrig.has(n)) payOrig.set(n, orig);
+        n.nodeValue = out;
+      }
+    }
+    area.querySelectorAll<HTMLElement>("[aria-label]").forEach((el) => {
+      el.dataset.heAria ??= el.getAttribute("aria-label") ?? "";
+      const out =
+        ui === "he" ? el.dataset.heAria : payTr(el.dataset.heAria, ui);
+      if (out) el.setAttribute("aria-label", out);
+    });
+  }
+
+  const form = document.getElementById("cv-unified-form") as HTMLFormElement;
+  const text = document.getElementById("cv-text") as HTMLTextAreaElement;
+  const ad = document.getElementById("cv-job-ad") as HTMLTextAreaElement;
+  const fileStatus = document.getElementById("cv-file-status") as HTMLElement;
+  const scratchBox = document.getElementById("cv-box-scratch") as HTMLElement;
+  const fileBox = document.getElementById("cv-box-file") as HTMLElement;
+  const titleInput = document.getElementById(
+    "cv-job-title",
+  ) as HTMLInputElement;
+  const rootMain = document.getElementById("cv-main") as HTMLElement;
+
+  // 2b. Live A4 preview beside the form (desktop, >=1024px). CvFullPreview owns the renderer and exposes cvLivePreviewHtml.
+  const liveFrame = document.getElementById(
+    "cv-live-frame",
+  ) as HTMLIFrameElement | null;
+  const liveStage = document.getElementById(
+    "cv-live-stage",
+  ) as HTMLElement | null;
+  const liveSheet = document.getElementById(
+    "cv-live-sheet",
+  ) as HTMLElement | null;
+  const desktopMq = window.matchMedia("(min-width: 1024px)");
+  let liveTimer = 0;
+  function fitLive() {
+    if (!liveFrame || !liveStage || !liveSheet) return;
+    const scale = Math.max(0.2, Math.min(1, (liveStage.clientWidth - 2) / 794));
+    (liveSheet.style as CSSStyleDeclaration & { zoom: string }).zoom =
+      String(scale);
+    let h = 1123;
+    try {
+      const d = liveFrame.contentDocument;
+      if (d?.documentElement) {
+        d.documentElement.style.overflow = "hidden";
+        h = Math.max(1123, d.documentElement.scrollHeight);
+      }
+    } catch {}
+    liveFrame.style.height = h + "px";
+    liveStage.style.height = Math.round(h * scale) + 2 + "px";
+  }
+  function renderLive() {
+    if (
+      !liveFrame ||
+      !desktopMq.matches ||
+      rootMain?.dataset.cvStart === "start"
+    )
+      return;
+    const w = window as unknown as {
+      cvLivePreviewHtml?: (tpl: string) => string;
+    };
+    if (!w.cvLivePreviewHtml) return;
+    const tpl =
+      (
+        document.getElementById(
+          "cv-selected-template",
+        ) as HTMLInputElement | null
+      )?.value || "classic";
+    try {
+      liveFrame.srcdoc = w.cvLivePreviewHtml(tpl);
+    } catch {}
+  }
+  function scheduleLive() {
+    window.clearTimeout(liveTimer);
+    liveTimer = window.setTimeout(renderLive, 300);
+  }
+  liveFrame?.addEventListener("load", fitLive);
+  form?.addEventListener("input", scheduleLive);
+  form?.addEventListener("change", scheduleLive);
+  [
+    "cv-template-change",
+    "cv-photo-toggle",
+    "cv-photo-uploaded",
+    "cv-lang-change",
+    "cv-livepreview-ready",
+  ].forEach((n) => document.addEventListener(n, scheduleLive));
+  window.addEventListener("resize", () => {
+    fitLive();
+    if (desktopMq.matches) scheduleLive();
+  });
+  desktopMq.addEventListener?.("change", scheduleLive);
+
+  // 1. File Upload -> Browser client-side text extraction
+  const fileInput = document.getElementById(
+    "cv-file-input",
+  ) as HTMLInputElement;
+  if (fileInput) {
+    fileInput.addEventListener("change", async (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (!file) return;
+
+      const fileName = (file.name || "").toLowerCase();
+      const isAllowed =
+        fileName.endsWith(".pdf") ||
+        fileName.endsWith(".docx") ||
+        fileName.endsWith(".doc");
+      if (!isAllowed) {
+        fileStatus.className = "mt-2 text-xs font-bold text-rose-700";
+        fileStatus.textContent = T("m_file_type");
+        return;
+      }
+
+      fileStatus.className = "mt-2 text-xs font-bold text-slate-700";
+      fileStatus.textContent = T("m_reading");
+      try {
+        const r = await extractResumeText(file);
+        if (r.empty || r.text.length < 200) {
+          fileStatus.className = "mt-2 text-xs font-bold text-amber-700";
+          fileStatus.textContent = T("m_file_short");
+          return;
+        }
+        text.value = r.text.slice(0, 40000);
+        text.dispatchEvent(new Event("input", { bubbles: true }));
+        fileStatus.className = "mt-2 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5";
+        fileStatus.textContent =
+          T("m_file_ok", { n: r.text.length.toLocaleString(curUi === "he" ? "he-IL" : curUi === "ar" ? "ar" : "en-US") }) +
+          " — " +
+          (curUi === "ar"
+            ? "يرجى مراجعة وتأكيد الحقول المستخرجة (الاسم، الهاتف، البريد، الخبرة والتعليم) وإكمال أي حقل فارغ يدوياً قبل المتابعة."
+            : curUi === "en"
+              ? "Please review and confirm extracted fields (name, phone, email, experience, education) and fill any blank field before continuing."
+              : "יש לבדוק ולאשר את הפרטים שנקלטו (שם, טלפון, אימייל, ניסיון והשכלה) ולהשלים ידנית שדות שנותרו ריקים לפני ההמשך.");
+
+        // Clear red error messages
+        const submitStatus = document.getElementById("cv-status");
+        if (submitStatus) {
+          submitStatus.textContent = "";
+          submitStatus.className =
+            "mt-2 text-center text-sm font-bold text-slate-700";
+        }
+        text.setCustomValidity("");
+        text.classList.remove("border-rose-500");
+      } catch {
+        fileStatus.className = "mt-2 text-xs font-bold text-rose-700";
+        fileStatus.textContent = T("m_file_fail");
+      }
+    });
+  }
+
+  // 2. Scratch Mode Form Builder
+  const jobsBox = document.getElementById("sc-jobs") as HTMLElement;
+  let jobCount = 0;
+  function addJob() {
+    if (jobCount >= 5) return;
+    jobCount++;
+    const n = jobCount;
+    const box = document.createElement("div");
+    box.className =
+      "rounded-2xl border border-slate-200 p-4 space-y-3 bg-white";
+    // The cards carry data-i18n* so a language change translates the ones already on the page too.
+    box.innerHTML = `
+      <p class="font-black text-xs text-slate-800" data-job-title="${n}"></p>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <div><label for="sc-co-${n}" class="block font-bold text-xs mb-1" data-i18n="job_co"></label><input id="sc-co-${n}" data-sc maxlength="120" class="w-full rounded-xl border border-slate-300 p-2 text-sm" /></div>
+        <div><label for="sc-role-${n}" class="block font-bold text-xs mb-1" data-i18n="job_role"></label><input id="sc-role-${n}" data-sc maxlength="120" class="w-full rounded-xl border border-slate-300 p-2 text-sm" /></div>
+        <div><label for="sc-from-${n}" class="block font-bold text-xs mb-1" data-i18n="job_from"></label><input id="sc-from-${n}" data-sc type="text" maxlength="10" data-i18n-ph="job_from_ph" class="w-full rounded-xl border border-slate-300 p-2 text-sm" /></div>
+        <div><label for="sc-to-${n}" class="block font-bold text-xs mb-1" data-i18n="job_to"></label><input id="sc-to-${n}" data-sc type="text" maxlength="10" data-i18n-ph="job_to_ph" class="w-full rounded-xl border border-slate-300 p-2 text-sm" /><label class="flex items-center gap-1.5 mt-1 text-xs min-h-[44px]"><input type="checkbox" id="sc-now-${n}" data-sc class="w-4 h-4" /> <span data-i18n="job_now"></span></label></div>
+      </div>
+      <div>
+        <label for="sc-done-${n}" class="block font-bold text-xs mb-1" data-i18n="job_done"></label>
+        <textarea id="sc-done-${n}" data-sc rows="2" maxlength="1200" data-i18n-ph="job_done_ph" class="w-full rounded-xl border border-slate-300 p-2 text-sm"></textarea>
+      </div>
+    `;
+    jobsBox.appendChild(box);
+    applyI18n(box);
+    paintJobTitles();
+  }
+  function paintJobTitles() {
+    jobsBox.querySelectorAll<HTMLElement>("[data-job-title]").forEach((el) => {
+      const n = Number(el.dataset.jobTitle);
+      el.textContent = T("job_n", { n }) + (n === 1 ? T("job_cur") : "");
+    });
+  }
+  addJob();
+  addJob();
+  document.getElementById("sc-add-job")?.addEventListener("click", addJob);
+
+  const getVal = (id: string) =>
+    (document.getElementById(id) as HTMLInputElement | null)?.value.trim() ??
+    "";
+  function composeScratch() {
+    const lines: string[] = [];
+    if (getVal("sc-about")) lines.push(T("h_summary"), getVal("sc-about"), "");
+    lines.push(T("h_exp"));
+    for (let n = 1; n <= jobCount; n++) {
+      if (!getVal(`sc-co-${n}`) && !getVal(`sc-role-${n}`)) continue;
+      const now = (document.getElementById(`sc-now-${n}`) as HTMLInputElement)
+        ?.checked;
+      lines.push(
+        `${getVal(`sc-role-${n}`)} — ${getVal(`sc-co-${n}`)} (${getVal(`sc-from-${n}`) || "?"} – ${now ? T("h_now") : getVal(`sc-to-${n}`) || "?"})`,
+      );
+      // One bullet per achievement: new lines, ";" and typed bullet marks all separate items.
+      splitBulletLines(getVal(`sc-done-${n}`)).forEach((l) =>
+        lines.push(`- ${l}`),
+      );
+      lines.push("");
+    }
+    if (getVal("sc-edu-inst") || getVal("sc-edu-deg"))
+      lines.push(
+        T("h_edu"),
+        [getVal("sc-edu-deg"), getVal("sc-edu-inst"), getVal("sc-edu-year")]
+          .filter(Boolean)
+          .join(", "),
+        "",
+      );
+    if (getVal("sc-skills")) lines.push(T("h_skills"), getVal("sc-skills"), "");
+    if (getVal("sc-langs")) lines.push(T("h_langs"), getVal("sc-langs"), "");
+    if (getVal("sc-service"))
+      lines.push(T("h_service"), getVal("sc-service"), "");
+    const extra = [
+      getVal("sc-city") && `${T("h_city")} ${getVal("sc-city")}`,
+      getVal("sc-license") && `${T("h_license")} ${getVal("sc-license")}`,
+      getVal("sc-area") && `${T("h_area")} ${getVal("sc-area")}`,
+    ].filter(Boolean);
+    if (extra.length) lines.push(T("h_extra"), ...extra);
+    text.value = lines.join("\n").trim();
+    text.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  const isScratchMode = () =>
+    (
+      form?.querySelector(
+        'input[name="mode"]:checked',
+      ) as HTMLInputElement | null
+    )?.value === "scratch";
+  // Only in the from-scratch mode: otherwise a restored or cleared checkbox in the hidden answers would overwrite a file's text.
+  const composeOnEdit = () => {
+    if (isScratchMode()) composeScratch();
+  };
+  scratchBox?.addEventListener("input", composeOnEdit);
+  scratchBox?.addEventListener("change", composeOnEdit);
+  /** Rebuilds the text from the scratch answers (headings follow the language) only when answers exist and that mode is on. */
+  function composeIfFilled() {
+    const isScratch = isScratchMode();
+    const filled = Array.from(
+      scratchBox?.querySelectorAll<HTMLInputElement>(
+        "input[type=text], input:not([type]), textarea",
+      ) ?? [],
+    ).some((el) => el.value.trim());
+    if (isScratch && filled) composeScratch();
+  }
+
+  // 3. Mode Toggle (מאפס vs שדרוג)
+  const hintScratch: Record<Ui, string> = {
+    he: "נבנה אוטומטית מהפרטים שהזנתם (ניתן לערוך גם כאן)",
+    en: "Built automatically from the details you entered (you can edit here too)",
+    ar: "يُبنى تلقائيًا من التفاصيل التي أدخلتها (يمكنك التعديل هنا أيضًا)",
+  };
+  const hintFile: Record<Ui, string> = {
+    he: "מתמלא אוטומטית מקובץ, או הדביקו טקסט כאן",
+    en: "Fills in automatically from a file, or paste text here",
+    ar: "يمتلئ تلقائيًا من الملف، أو الصق النص هنا",
+  };
+  function setMode(mode: string) {
+    const isScratch = mode === "scratch";
+    if (scratchBox) scratchBox.hidden = !isScratch;
+    if (fileBox) fileBox.hidden = isScratch;
+    // From scratch the text box is hidden (it is built from the answers), so it must not block the
+    // form as a hidden "missing field"; the answers are checked on send instead (scratchTooShort).
+    if (text) text.required = !isScratch;
+    const hint = document.getElementById("cv-text-hint");
+    if (hint) {
+      hint.textContent = isScratch ? hintScratch[curUi] : hintFile[curUi];
+    }
+    updateModeBar();
+  }
+  /** The bar above the form names the chosen path (same words as the hidden radio cards). */
+  function updateModeBar() {
+    const m =
+      (
+        form?.querySelector(
+          'input[name="mode"]:checked',
+        ) as HTMLInputElement | null
+      )?.value === "scratch"
+        ? "scratch"
+        : "file";
+    const cur = document.getElementById("cv-mode-current");
+    const src = document.getElementById(
+      m === "scratch" ? "cv-mode-scratch-title" : "cv-mode-file-title",
+    );
+    if (cur && src) cur.textContent = src.textContent;
+  }
+
+  form
+    ?.querySelectorAll<HTMLInputElement>('input[name="mode"]')
+    .forEach((r) => {
+      r.addEventListener("change", () => r.checked && setMode(r.value));
+    });
+
+  // Check URL params and hash for mode
+  try {
+    let urlMode = new URLSearchParams(location.search).get("mode");
+    if (!urlMode) {
+      if (location.hash === "#tab-scratch") urlMode = "scratch";
+      else if (location.hash === "#tab-polish") urlMode = "file";
+    }
+    if (urlMode === "scratch" || urlMode === "file") {
+      const targetRadio = form?.querySelector<HTMLInputElement>(
+        `input[name="mode"][value="${urlMode}"]`,
+      );
+      if (targetRadio) {
+        targetRadio.checked = true;
+        setMode(urlMode);
+      }
+    }
+  } catch {}
+
+  // 3a. Opening screen: the two buttons pick the path, reveal the form and keep ?mode= in the address.
+  function chooseMode(mode: "file" | "scratch") {
+    const r = form?.querySelector<HTMLInputElement>(
+      `input[name="mode"][value="${mode}"]`,
+    );
+    if (r) {
+      const was = r.checked;
+      r.checked = true;
+      if (!was) r.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    setMode(mode);
+    try {
+      const u = new URL(location.href);
+      u.searchParams.set("mode", mode);
+      history.replaceState(null, "", u.toString());
+    } catch {}
+    scheduleLive();
+  }
+  function startWith(mode: "file" | "scratch") {
+    chooseMode(mode);
+    if (rootMain) rootMain.dataset.cvStart = "open";
+    requestAnimationFrame(() => {
+      const calm = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      document.getElementById("cv-mode-bar")?.scrollIntoView({
+        behavior: calm ? "auto" : "smooth",
+        block: "start",
+      });
+      form?.focus({ preventScroll: true });
+      scheduleLive();
+    });
+  }
+  document
+    .getElementById("cv-start-file")
+    ?.addEventListener("click", () => startWith("file"));
+  document
+    .getElementById("cv-start-scratch")
+    ?.addEventListener("click", () => startWith("scratch"));
+  document.getElementById("cv-mode-switch")?.addEventListener("click", () => {
+    const m = (
+      form?.querySelector(
+        'input[name="mode"]:checked',
+      ) as HTMLInputElement | null
+    )?.value;
+    chooseMode(m === "scratch" ? "file" : "scratch");
+  });
+  updateModeBar();
+
+  // 3b. Language Switcher (العربية / English switch the whole page UI, Hebrew restores)
+  const arabicTranslations: Record<string, string> = {
+    "cv-page-title": "سيرة ذاتية مخصصة بدقة للوظيفة",
+    "cv-page-desc":
+      "ابنِ سيرتك الذاتية من الصفر أو طوّر سيرة قائمة. نلائمها مباشرة لمتطلبات مسؤولي التوظيف ولأنظمة التصفية (ATS)، دون اختلاق خبرة، ومع موافقة مسبقة قبل إعداد الملفات.",
+    "cv-trust-1-title": "\u0628\u062F\u0648\u0646 اختلاقات",
+    "cv-trust-1-desc": "فقط ما قدمته — لن نضيف خبرة وهمية",
+    "cv-trust-2-title": "موافقة قبل الإصدار",
+    "cv-trust-2-desc": "مشاهدة تقرير الملاءمة والموافقة قبل إعداد الملفات",
+    "cv-trust-3-title": "فحص ATS فوري",
+    "cv-trust-3-desc": "قراءة الملف ومقارنة الكلمات مباشرة في المتصفح",
+    "cv-step-1-title": "الخطوة الأولى",
+    "cv-step-1-desc": "اختيار المسار وإدخال التفاصيل",
+    "cv-step-2-title": "الخطوة الثانية",
+    "cv-step-2-desc": "مشاهدة الملاءمة والموافقة على المسودة",
+    "cv-step-3-title": "الخطوة الثالثة",
+    "cv-step-3-desc": `دفع ${PRICES.cv_custom} ش.ج واستلام الملفات الجاهزة`,
+    "cv-mode-legend": "1. كيف ترغب في البدء؟",
+    "cv-mode-file-title": "ترقية سيرة ذاتية موجودة",
+    "cv-mode-file-desc": "لدي ملف (PDF أو Word) أو نص جاهز",
+    "cv-mode-scratch-title": "سيرة ذاتية من الصفر",
+    "cv-mode-scratch-desc": "ليس لدي ملف — سنبني معاً بأسئلة قصيرة",
+    "cv-lang-legend": "لغة السيرة الذاتية",
+    "cv-photo-legend": "مع صورة شخصية أم بدون؟",
+    "cv-photo-none-text": "\u0628\u062F\u0648\u0646 صورة",
+    "cv-photo-upload-text": "مع صورتي الشخصية",
+    "cv-file-label": "رفع ملف السيرة الذاتية الحالي (PDF أو Word)",
+    "cv-file-desc":
+      "تتم قراءة الملف مباشرة على جهازك لفحص الـ ATS والصياغة. لا يتم حفظ أي شيء قبل الإرسال.",
+    "cv-text-label": "محتوى السيرة الذاتية",
+    "cv-text-hint": "يمتلئ تلقائياً من الملف، أو الصق النص هنا",
+    "cv-jobad-label": "نص إعلان الوظيفة (موصى به للملاءمة القصوى)",
+    "cv-jobad-badge": "اختياري",
+    "cv-jobtitle-label": "المسمى الوظيفي المطلوب",
+    "cv-company-label": "اسم الشركة (اختياري)",
+    "cv-template-legend": "نمط تصميم القالب (يُحفظ المحتوى عند التبديل):",
+    "cv-tmpl-classic-title": "كلاسيكي تجاري",
+    "cv-tmpl-classic-desc": "قياسي ومتوازن",
+    "cv-tmpl-clean-title": "قيادة الأهداف B2B",
+    "cv-tmpl-clean-desc": "تركيز على الـ KPIs",
+    "cv-tmpl-executive-title": "كبار التنفيذيين",
+    "cv-tmpl-executive-desc": "إدارة وقيادة فرق",
+    "cv-tmpl-modern-title": "تقني وتكنولوجي",
+    "cv-tmpl-modern-desc": "عصري ونظيف",
+    "cv-preview-title": "فحص الملاءمة مجاناً",
+    "cv-preview-btn-text": "👁️ معاينة الملف",
+    "cv-preview-text":
+      "ارفع السيرة الذاتية أو اكتب التفاصيل بالأعلى لمشاهدة فحص الملاءمة ودرجة ATS مجاناً.",
+    "cv-contact-title": "تفاصيل استلام الملفات الجاهزة",
+    "cv-name-label": "الاسم الكامل *",
+    "cv-phone-label": "الهاتف *",
+    "cv-email-label": "البريد الإلكتروني لاستلام الملفات **",
+    "cv-submit-text": `المتابعة للدفع الآمن (${PRICES.cv_custom} ش.ج) ←`,
+    "cv-price-text": `${PRICES.cv_custom} ش.ج · يشمل ض.ق.م`,
+    "cv-formats-text": "PDF مصمم · نسخة ATS · ملف Word",
+  };
+
+  // English UI: translation of the existing Hebrew copy (no new claims). Same element ids as the Arabic map.
+  const englishTranslations: Record<string, string> = {
+    "cv-page-title": "A CV that fits the job exactly",
+    "cv-page-desc":
+      "Build from scratch or upgrade your existing CV. We tailor it to recruiters and to applicant tracking systems (ATS), without inventing experience, and you approve before the files are produced.",
+    "cv-trust-1-title": "Nothing invented",
+    "cv-trust-1-desc":
+      "Only what you gave us. We never add made-up experience.",
+    "cv-trust-2-title": "Approve before production",
+    "cv-trust-2-desc":
+      "See the match report and approve before the files are produced",
+    "cv-trust-3-title": "ATS check without sending",
+    "cv-trust-3-desc":
+      "The file is read and the keywords compared right in your browser",
+    "cv-step-1-title": "Step one",
+    "cv-step-1-desc": "Choose a path and enter your details",
+    "cv-step-2-title": "Step two",
+    "cv-step-2-desc": "See the match and approve the draft",
+    "cv-step-3-title": "Step three",
+    "cv-step-3-desc": `Pay ${PRICES.cv_custom} ILS and get the finished files`,
+    "cv-mode-legend": "1. How would you like to start?",
+    "cv-mode-file-title": "Upgrade an existing CV",
+    "cv-mode-file-desc": "I have a file (PDF or Word) or existing text",
+    "cv-mode-scratch-title": "CV from scratch",
+    "cv-mode-scratch-desc":
+      "No file. We'll build it together with a few short questions",
+    "cv-lang-legend": "CV language",
+    "cv-photo-legend": "With a photo or without?",
+    "cv-photo-none-text": "No photo",
+    "cv-photo-upload-text": "With my photo",
+    "cv-file-label": "Upload your current CV (PDF or Word)",
+    "cv-file-desc":
+      "The file is read on your own computer or phone for the ATS check and wording. Nothing is saved before you send.",
+    "cv-text-label": "CV content",
+    "cv-text-hint": "Fills in automatically from a file, or paste text here",
+    "cv-jobad-label": "Job ad text (recommended for the best match)",
+    "cv-jobad-badge": "Optional",
+    "cv-jobtitle-label": "Target job title",
+    "cv-company-label": "Company name (optional)",
+    "cv-template-legend":
+      "Template style (your content is kept when you switch):",
+    "cv-tmpl-classic-title": "Classic commercial",
+    "cv-tmpl-classic-desc": "Standard and balanced",
+    "cv-tmpl-clean-title": "B2B target leaders",
+    "cv-tmpl-clean-desc": "Focus on KPIs",
+    "cv-tmpl-executive-title": "Senior",
+    "cv-tmpl-executive-desc": "Management and team leadership",
+    "cv-tmpl-modern-title": "Tech",
+    "cv-tmpl-modern-desc": "Modern and clean",
+    "cv-preview-title": "Free match check",
+    "cv-preview-btn-text": "👁️ Preview the file",
+    "cv-preview-text":
+      "Upload a CV or type your details above to see a free match check and ATS scores.",
+    "cv-contact-title": "Where to send the finished files",
+    "cv-name-label": "Full name *",
+    "cv-phone-label": "Phone *",
+    "cv-email-label": "Email for the files **",
+    "cv-submit-text": `Continue to secure payment (${PRICES.cv_custom} ILS) →`,
+    "cv-price-text": `${PRICES.cv_custom} ILS · VAT included`,
+    "cv-formats-text": "Designed PDF · ATS version · Word file",
+  };
+
+  if (document.getElementById("cv-main")?.dataset.senior === "true") {
+    arabicTranslations["cv-page-title"] = "سيرة ذاتية للمناصب العليا";
+    arabicTranslations["cv-page-desc"] =
+      "ملاءمة لمدراء المبيعات والمناطق: تركيز على إدارة الأرباح والخسائر (P&L)، قيادة الفرق واتفاقيات رواتب كبار المدراء، بصياغة تعتمد على الإنجازات التجارية وتحقيق الأهداف.";
+    englishTranslations["cv-page-title"] = "Executive CVs";
+    englishTranslations["cv-page-desc"] =
+      "For sales and regional managers: P&L ownership, team leadership and senior pay agreements, written around commercial achievements and targets met.";
+  }
+
+  // The visible lead under the H1 says the same as cv-page-desc (22.11.2026: it stayed Hebrew in en / ar).
+  arabicTranslations["cv-page-lead"] = arabicTranslations["cv-page-desc"];
+  englishTranslations["cv-page-lead"] = englishTranslations["cv-page-desc"];
+
+  let privacyOriginal: string | undefined;
+  const hebrewDefaults: Record<string, string> = {};
+  for (const key of Object.keys(arabicTranslations)) {
+    const el = document.getElementById(key);
+    if (el) hebrewDefaults[key] = el.textContent || "";
+  }
+
+  function setLanguage(lang: string) {
+    // The page follows the CV language: Arabic and English UIs; Hebrew (and Hebrew + English) keep Hebrew.
+    const ui = lang === "ar" ? "ar" : lang === "en" ? "en" : "he";
+    const dict =
+      ui === "ar"
+        ? arabicTranslations
+        : ui === "en"
+          ? englishTranslations
+          : null;
+    const t = (he: string, ar: string, en: string) =>
+      ui === "ar" ? ar : ui === "en" ? en : he;
+    curUi = ui;
+    document.documentElement.lang = ui;
+    document.documentElement.dir = ui === "en" ? "ltr" : "rtl";
+    // Language hook for the shared components (path menu, ATS panel, form and draft messages, payment gate).
+    if (ui === "he") delete document.documentElement.dataset.uiLang;
+    else document.documentElement.dataset.uiLang = ui;
+    // The page body and the form carry their own dir="rtl", so flip them too (the header stays as is).
+    // Only elements that started as RTL; fields that are LTR on purpose (phone, email) keep their dir.
+    document
+      .querySelectorAll<HTMLElement>("#cv-main, #cv-main [dir]")
+      .forEach((el) => {
+        el.dataset.baseDir ??= el.dir;
+        if (el.dataset.baseDir === "rtl") el.dir = ui === "en" ? "ltr" : "rtl";
+      });
+
+    for (const id of Object.keys(arabicTranslations)) {
+      const el = document.getElementById(id);
+      if (el)
+        el.textContent = dict?.[id] ?? hebrewDefaults[id] ?? el.textContent;
+    }
+    applyI18n();
+    paintJobTitles();
+    // The text-box hint depends on the mode as well as the language.
+    setMode(
+      (
+        form?.querySelector(
+          'input[name="mode"]:checked',
+        ) as HTMLInputElement | null
+      )?.value ?? "file",
+    );
+    // Privacy line (shared component): rebuilt with its two links in the CV language; Hebrew restores the original.
+    const privacyText =
+      document.querySelector<HTMLElement>("#cv-privacy ~ span");
+    if (privacyText) {
+      privacyOriginal ??= privacyText.innerHTML;
+      if (ui === "he") privacyText.innerHTML = privacyOriginal;
+      else
+        privacyText.innerHTML = `${T("privacy_pre")}<a href="/terms/" class="underline hover:text-secondary-blue">${T("privacy_terms")}${T("in_hebrew")}</a>${T("privacy_and")}<a href="${T("privacy_href")}" class="underline hover:text-secondary-blue">${T("privacy_policy")}${ui === "en" ? T("in_hebrew") : ""}</a>.`;
+    }
+    // Draft note, its clear buttons and "continue later" (FormAutosave is shared; only the text changes here)
+    document
+      .querySelectorAll<HTMLElement>("[data-autosave-restored-text]")
+      .forEach((el) => {
+        el.textContent = T("as_restored");
+      });
+    document
+      .querySelectorAll<HTMLElement>("[data-autosave-restored-clear]")
+      .forEach((el) => {
+        el.textContent = T("as_clear");
+      });
+    document
+      .querySelectorAll<HTMLElement>(
+        "[data-autosave-note] button[data-autosave-clear]:not([data-autosave-restored-clear]) span:last-child",
+      )
+      .forEach((el) => {
+        el.textContent = T("as_clear_all");
+      });
+    document
+      .querySelectorAll<HTMLElement>(".as-later-label > span")
+      .forEach((el) => {
+        el.textContent = T("as_later_note");
+      });
+    document
+      .querySelectorAll<HTMLElement>("[data-later-send]")
+      .forEach((el) => {
+        el.textContent = T("as_later_btn");
+      });
+    document
+      .querySelectorAll<HTMLElement>("#cv-unified-form .fx-note")
+      .forEach((el) => {
+        el.innerHTML = T("fx_note");
+      });
+    composeIfFilled();
+    const shortNote = document.getElementById("cv-scratch-short");
+    if (shortNote) shortNote.textContent = T("m_scratch_short");
+
+    // Menu toggle and drawer title
+    const menuToggleText = document.getElementById("mobile-menu-text");
+    if (menuToggleText)
+      menuToggleText.textContent = t("תפריט", "القائمة", "Menu");
+    const menuDrawerTitle = document.getElementById("mobile-drawer-title");
+    if (menuDrawerTitle)
+      menuDrawerTitle.textContent = t("תפריט", "القائمة", "Menu");
+    const menuCloseBtn =
+      document.getElementById("mobile-menu-close-btn") ||
+      document.getElementById("mobile-menu-close");
+    if (menuCloseBtn)
+      menuCloseBtn.setAttribute(
+        "aria-label",
+        t("סגירת תפריט", "إغلاق القائمة", "Close menu"),
+      );
+
+    // Bottom nav bar items
+    const bHome = document.querySelector(
+      '[data-bottom-nav="home"] .nav-label-span',
+    );
+    if (bHome) bHome.textContent = t("בית", "الرئيسية", "Home");
+    const bServices = document.querySelector(
+      '[data-bottom-nav="services"] .nav-label-span',
+    );
+    if (bServices) bServices.textContent = t("שירותים", "الخدمات", "Services");
+    const bAsk = document.querySelector(
+      '[data-bottom-nav="ask"] .nav-label-span',
+    );
+    if (bAsk) bAsk.textContent = t("יש לי שאלה", "لدي سؤال", "Ask");
+    const bContact = document.querySelector(
+      '[data-bottom-nav="contact"] .nav-label-span',
+    );
+    if (bContact) bContact.textContent = t("פניות", "تواصل", "Contact");
+
+    // Header desktop navigation items
+    const dHome = document.querySelector(
+      'nav[aria-label="ניווט ראשי"] a[href="/"]',
+    );
+    if (dHome) dHome.textContent = t("בית", "الرئيسية", "Home");
+    const dCv = document.querySelector(
+      'nav[aria-label="ניווט ראשי"] a[href="/services/cv/"]',
+    );
+    if (dCv) dCv.textContent = t("קורות חיים", "سيرة ذاتية", "CV");
+    const dFlag = document.querySelector("#flagship-services-btn span");
+    if (dFlag) dFlag.textContent = t("השירותים", "الخدمات", "Services");
+    const dBlog = document.querySelector(
+      'nav[aria-label="ניווט ראשי"] a[href="/blog/"]',
+    );
+    if (dBlog)
+      dBlog.textContent = t("ידע ומאמרים", "المعرفة والمقالات", "Articles");
+    const dAsk = document.querySelector(
+      'nav[aria-label="ניווט ראשי"] a[href="/ask/"]',
+    );
+    if (dAsk) dAsk.textContent = t("יש לי שאלה", "لدي سؤال", "Ask a question");
+    const dContact = document.querySelector(
+      'nav[aria-label="ניווט ראשי"] a[href="/contact/"]',
+    );
+    if (dContact) dContact.textContent = t("צור קשר", "تواصل", "Contact");
+    // Documents mega-menu link: the Arabic label is the one the Arabic header already uses.
+    const dDocs = document.querySelector<HTMLElement>(
+      "[data-docs-mega] a.desktop-nav-link",
+    );
+    if (dDocs) {
+      dDocs.dataset.heLabel ??= (dDocs.textContent || "").trim();
+      // The header now shows DOCS_SECTION_NAME (no price). The price parse below uses DOCS_SECTION_LABEL from documents-hub.ts,
+      // so a price change carries over.
+      // The en wording is a translation awaiting Oded's approval.
+      const docsPrice = (dDocs.dataset.heLabel.match(/\d+/) || [""])[0];
+      const priced = (label: string, cur: string) =>
+        docsPrice ? `${label} (${docsPrice} ${cur})` : label;
+      dDocs.textContent = t(
+        dDocs.dataset.heLabel,
+        priced("كل مستند ومستند", "ش.ج"),
+        priced("Every document", "ILS"),
+      );
+    }
+    // Sign-in button, accessibility item of the bottom bar and the breadcrumb (the brand name stays).
+    const dLogin = document.querySelector(
+      '.site-header-cta a[href="/account/"]',
+    );
+    if (dLogin) dLogin.textContent = t("כניסה", "دخول", "Sign in");
+    // Mobile menu account link (Oded 14.11: "ההזמנות והמסמכים שלי").
+    const mLogin = document.querySelector(".mm-login");
+    if (mLogin)
+      mLogin.textContent = t(
+        "ההזמנות והמסמכים שלי",
+        "طلباتي ومستنداتي",
+        "My orders and documents",
+      );
+    const bA11y = document.querySelector("[data-a11y-toggle] .nav-label-span");
+    if (bA11y)
+      bA11y.textContent = t("נגישות", "إمكانية الوصول", "Accessibility");
+    // Keep the accessible name in line with the visible label (WCAG 2.5.3).
+    // The assistant answers in Hebrew only, so it is hidden on an English or Arabic CV page instead of mixing languages.
+    const conciergeWrap = document.getElementById(
+      "legal-concierge-trigger-wrap",
+    );
+    if (conciergeWrap) conciergeWrap.style.display = ui === "he" ? "" : "none";
+    const bA11yBtn = document.querySelector<HTMLElement>("[data-a11y-toggle]");
+    if (bA11yBtn?.hasAttribute("aria-label")) {
+      bA11yBtn.dataset.heAria ??= bA11yBtn.getAttribute("aria-label") || "";
+      bA11yBtn.setAttribute(
+        "aria-label",
+        t(
+          bA11yBtn.dataset.heAria,
+          "فتح قائمة إمكانية الوصول",
+          "Open the accessibility menu",
+        ),
+      );
+    }
+    const crumbWords: Record<string, [string, string]> = {
+      "דף הבית": ["الرئيسية", "Home"],
+      "קורות חיים": ["سيرة ذاتية", "CV"],
+      "בניית קורות חיים מאפס": [
+        "بناء سيرة ذاتية من الصفر",
+        "Build a CV from scratch",
+      ],
+      "שדרוג קורות חיים": ["ترقية السيرة الذاتية", "Upgrade your CV"],
+      "קורות חיים לבכירים": [
+        "سيرة ذاتية للمناصب العليا",
+        "CVs for senior roles",
+      ],
+    };
+    document
+      .querySelectorAll<HTMLElement>(".site-crumbs-link, .site-crumbs-current")
+      .forEach((el) => {
+        el.dataset.he ??= (el.textContent || "").trim();
+        const w = crumbWords[el.dataset.he];
+        el.textContent = w ? t(el.dataset.he, w[0], w[1]) : el.dataset.he;
+      });
+
+    // Autosave note
+    const autoSaveText = document.querySelector("[data-autosave-text]");
+    if (autoSaveText) {
+      autoSaveText.textContent = t(
+        "הפרטים נשמרים אוטומטית בדפדפן עד 14 יום (ללא קבצים מטעמי אבטחה) – ניתן לחזור ולהמשיך בכל עת",
+        "يتم حفظ التفاصيل تلقائياً في المتصفح حتى 14 يوماً (بدون ملفات لأسباب أمنية) – يمكنك العودة والمتابعة في أي وقت",
+        "Your details are saved in this browser for up to 14 days (no files, for security). Come back and continue any time.",
+      );
+    }
+    const autoSaveSummary = document.querySelector(".as-later summary");
+    if (autoSaveSummary) {
+      autoSaveSummary.textContent = t(
+        "📧 להמשיך אחר כך, גם ממכשיר אחר",
+        "📧 المتابعة لاحقاً، حتى من جهاز آخر",
+        "📧 Continue later, even on another device",
+      );
+    }
+
+    if (text) {
+      text.placeholder = t(
+        "הדביקו כאן את הטקסט של קורות החיים, או העלו קובץ למעלה...",
+        "الصق هنا نص السيرة الذاتية، أو ارفع ملفاً بالأعلى...",
+        "Paste your CV text here, or upload a file above...",
+      );
+    }
+    if (ad) {
+      ad.placeholder = t(
+        "הדביקו את מודעת הדרושים כאן...",
+        "الصق إعلان الوظيفة هنا...",
+        "Paste the job ad here...",
+      );
+    }
+    if (titleInput) {
+      titleInput.placeholder = t(
+        "למשל: סוכן מכירות שטח / מנהל תיקי לקוחות",
+        "مثلاً: مندوب مبيعات ميداني / مدير حسابات",
+        "For example: field sales agent / account manager",
+      );
+    }
+    const companyInput = document.getElementById(
+      "cv-company",
+    ) as HTMLInputElement | null;
+    if (companyInput)
+      companyInput.placeholder = t(
+        "שם החברה המגייסת...",
+        "اسم الشركة المُوظِّفة...",
+        "Hiring company name...",
+      );
+    const nameInput = document.getElementById(
+      "cv-name",
+    ) as HTMLInputElement | null;
+    if (nameInput)
+      nameInput.placeholder = t("שם מלא", "الاسم الكامل", "Full name");
+    document
+      .querySelectorAll<HTMLElement>(".cv-faq-link-text")
+      .forEach((el) => {
+        el.textContent = t("שאלות נפוצות", "الأسئلة الشائعة", "FAQ");
+      });
+    translatePayment(ui);
+    // Content that exists in Hebrew only (long explanations, FAQ, before/after example) and the he/ar interface switch
+    // (the CV language now drives the interface) are hidden outside Hebrew.
+    document
+      .querySelectorAll<HTMLElement>("[data-he-only], .cvui")
+      .forEach((el) => {
+        el.style.display = ui !== "he" ? "none" : "";
+      });
+    // Shared components (path menu, ATS panel, form messages, draft messages) follow the same language.
+    document.dispatchEvent(
+      new CustomEvent("ui-lang-change", { detail: { lang: ui } }),
+    );
+    scheduleLive();
+  }
+
+  form
+    ?.querySelectorAll<HTMLInputElement>('input[name="lang"]')
+    .forEach((r) => {
+      r.addEventListener("change", () => r.checked && setLanguage(r.value));
+    });
+  // Opening-screen language choice: a view of the same radios (single source of truth).
+  const paintStartLang = () => {
+    const cur =
+      form?.querySelector<HTMLInputElement>('input[name="lang"]:checked')
+        ?.value ?? "he";
+    document
+      .querySelectorAll<HTMLElement>("[data-start-lang]")
+      .forEach((b) =>
+        b.setAttribute("aria-pressed", String(b.dataset.startLang === cur)),
+      );
+  };
+  document.querySelectorAll<HTMLElement>("[data-start-lang]").forEach((b) => {
+    b.addEventListener("click", () => {
+      const r = form?.querySelector<HTMLInputElement>(
+        `input[name="lang"][value="${b.dataset.startLang}"]`,
+      );
+      if (!r) return;
+      if (!r.checked) {
+        r.checked = true;
+        r.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      paintStartLang();
+    });
+  });
+  form?.addEventListener("change", paintStartLang);
+  form?.addEventListener("autosave:restored", paintStartLang);
+
+  // Draft restore (FormAutosave): job cards 3-5 are created on demand, so make them exist before their values are filled,
+  // and an explicit ?mode= in the address wins over the mode saved in the draft.
+  form?.addEventListener("autosave:before-restore", (e) => {
+    const values =
+      (e as CustomEvent<{ values: Record<string, string | boolean> }>).detail
+        ?.values ?? {};
+    let max = 0;
+    for (const k of Object.keys(values)) {
+      const m = k.match(/^sc-(?:co|role|from|to|now|done)-(\d+)$/);
+      if (m) max = Math.max(max, Number(m[1]));
+    }
+    while (jobCount < Math.min(max, 5)) addJob();
+    try {
+      const q = new URLSearchParams(location.search);
+      if (q.get("mode")) delete values["mode"];
+      // An explicit ?lang= in the address wins over the language saved in the draft.
+      if (q.get("lang") === "en" || q.get("lang") === "ar")
+        delete values["lang"];
+    } catch {}
+  });
+
+  // /services/cv/ links here with ?lang=en|ar: check that CV language on arrival.
+  try {
+    const wantLang = new URLSearchParams(location.search).get("lang");
+    if (wantLang === "en" || wantLang === "ar") {
+      const r = form?.querySelector<HTMLInputElement>(
+        `input[name="lang"][value="${wantLang}"]`,
+      );
+      if (r && !r.checked) {
+        r.checked = true;
+        r.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    }
+  } catch {}
+
+  // 4. Photo Upload Handling with Canvas Square Crop
+  let photoData = "";
+  const photoBox = document.getElementById("cv-photo-box") as HTMLElement;
+  form
+    ?.querySelectorAll<HTMLInputElement>('input[name="photoChoice"]')
+    .forEach((r) => {
+      r.addEventListener("change", () => {
+        if (photoBox) photoBox.hidden = r.value !== "upload" || !r.checked;
+      });
+    });
+
+  /** Puts the page in the state of the form's checked choices (language, mode, photo): used after a draft was restored. */
+  function syncFromForm() {
+    const checked = (name: string) =>
+      form?.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)
+        ?.value;
+    const l = checked("lang");
+    if (l && l !== "he") setLanguage(l);
+    const m = checked("mode");
+    if (m) setMode(m);
+    if (photoBox) photoBox.hidden = checked("photoChoice") !== "upload";
+    paintStartLang();
+    // From scratch the text is built from the answers; only when some were restored (never clobber a pasted text).
+    composeIfFilled();
+  }
+  // FormAutosave restores after the page scripts ran (event below); if it ran first, the state is already in the form.
+  form?.addEventListener("autosave:restored", syncFromForm);
+  syncFromForm();
+
+  const photoInput = document.getElementById(
+    "cv-photo-input",
+  ) as HTMLInputElement;
+  photoInput?.addEventListener("change", async (e) => {
+    const file = (e.target as HTMLInputElement).files?.[0];
+    const status = document.getElementById("cv-photo-status") as HTMLElement;
+    if (!file) return;
+    const img = new Image();
+    img.src = URL.createObjectURL(file);
+    try {
+      await img.decode();
+    } catch {
+      if (status) status.textContent = T("m_photo_open");
+      return;
+    }
+    const side = Math.min(img.naturalWidth, img.naturalHeight);
+    if (side < 300) {
+      if (status) status.textContent = T("m_photo_small");
+      return;
+    }
+    const c = document.createElement("canvas");
+    c.width = c.height = 360;
+    c.getContext("2d")!.drawImage(
+      img,
+      (img.naturalWidth - side) / 2,
+      (img.naturalHeight - side) / 2.4,
+      side,
+      side,
+      0,
+      0,
+      360,
+      360,
+    );
+    photoData = c.toDataURL("image/jpeg", 0.85);
+    const prev = document.getElementById(
+      "cv-photo-preview",
+    ) as HTMLImageElement;
+    if (prev) {
+      prev.src = photoData;
+      prev.hidden = false;
+    }
+    if (status) status.textContent = T("m_photo_ready");
+  });
+
+  // 5. Template Style Selector
+  const styleButtons =
+    document.querySelectorAll<HTMLButtonElement>(".cv-style-btn");
+  const hiddenTemplateInput = document.getElementById(
+    "cv-selected-template",
+  ) as HTMLInputElement;
+  styleButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const style = btn.dataset.style || "classic";
+      if (hiddenTemplateInput) hiddenTemplateInput.value = style;
+
+      styleButtons.forEach((b) => {
+        const isCurrent = b === btn;
+        b.setAttribute("aria-checked", isCurrent ? "true" : "false");
+        const ind = b.querySelector(".cv-style-indicator");
+        const strong = b.querySelector("strong");
+        if (isCurrent) {
+          b.className =
+            "cv-style-btn p-3 rounded-xl border-2 transition-all flex flex-col justify-between text-right cursor-pointer border-[#222120] bg-blue-50/50 shadow-xs";
+          if (ind)
+            ind.className =
+              "cv-style-indicator w-2.5 h-2.5 rounded-full bg-[#BDBAB2]";
+          if (strong)
+            strong.className = "block text-xs font-black text-[#222120]";
+        } else {
+          b.className =
+            "cv-style-btn p-3 rounded-xl border-2 transition-all flex flex-col justify-between text-right cursor-pointer border-slate-200 bg-white hover:border-slate-300";
+          if (ind)
+            ind.className =
+              "cv-style-indicator w-2.5 h-2.5 rounded-full bg-slate-300";
+          if (strong)
+            strong.className = "block text-xs font-black text-slate-900";
+        }
+      });
+    });
+  });
+
+  // Support ?track=seniors via URL query param dynamically
+  function enforceSeniorsTrack() {
+    const urlTrack = new URLSearchParams(window.location.search).get("track");
+    const seniorPage =
+      document.getElementById("cv-main")?.dataset.senior === "true";
+    if (seniorPage || urlTrack === "seniors" || urlTrack === "executive") {
+      const pageTitle = document.getElementById("cv-page-title");
+      const pageDesc = document.getElementById("cv-page-desc");
+      if (!seniorPage && pageTitle)
+        pageTitle.textContent = "קורות חיים לבכירים ומנהלי מכירות";
+      if (!seniorPage && pageDesc)
+        pageDesc.textContent =
+          "התאמה למנהלי מכירות ואזור: דגש על ניהול P&L, הובלת צוותים והסכמי שכר בכירים, מנוסחים לפי הישגים מסחריים ועמידה ביעדים.";
+
+      const jobTitleInput = document.getElementById(
+        "cv-job-title",
+      ) as HTMLInputElement;
+      if (jobTitleInput && !jobTitleInput.value) {
+        jobTitleInput.placeholder =
+          "למשל: מנהל מכירות ארצי / סמנכ״ל / מנהל אזור";
+      }
+
+      // The 16-design picker replaced the old style buttons: check its card and let it update every field.
+      const execRadio = document.querySelector<HTMLInputElement>(
+        'input[name="cv_selected_template"][value="executive"]',
+      );
+      if (execRadio) execRadio.checked = true;
+      const w = window as unknown as {
+        selectCvTemplate?: (id: string) => void;
+      };
+      if (w.selectCvTemplate) w.selectCvTemplate("executive");
+      else if (hiddenTemplateInput) hiddenTemplateInput.value = "executive";
+    }
+  }
+
+  enforceSeniorsTrack();
+  setTimeout(enforceSeniorsTrack, 60);
+  setTimeout(enforceSeniorsTrack, 300);
+
+  // 6. Prominent Live Match & Preview Engine
+  const previewBox = document.getElementById("cv-match-preview") as HTMLElement;
+  const esc = (s: string) =>
+    s.replace(
+      /[&<>"]/g,
+      (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!,
+    );
+  const PREVIEW_BTN = (label: string) => `
+          <button type="button" data-cfp-open class="px-3.5 py-1.5 min-h-[44px] rounded-xl border border-[#1A52A6] bg-[#1F5FBF] hover:bg-[#174A96] text-white hover:text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-2xs transition-colors">
+            <span>${label}</span>
+          </button>`;
+  function renderMatchPreview() {
+    if (!previewBox) return;
+    const textVal = text?.value || "";
+    const adVal = ad?.value || "";
+    const loc = curUi === "he" ? "he-IL" : curUi === "ar" ? "ar" : "en-US";
+
+    if (textVal.length >= 200 && adVal.trim().length < 80) {
+      previewBox.innerHTML = `
+        <div class="flex items-center justify-between">
+          <strong class="text-sm font-black text-[#222120]">${T("mp_ok", { n: textVal.length.toLocaleString(loc) })}</strong>
+          ${PREVIEW_BTN(T("mp_btn"))}
+        </div>
+        <p class="text-xs text-slate-700">${T("mp_note")}</p>
+      `;
+      return;
+    }
+
+    if (textVal.length < 200 || adVal.length < 80) return;
+
+    try {
+      const job = parseJobAd(adVal);
+      const cv: CvData = {
+        lang: "he",
+        basics: { name: "", label: "", summary: textVal },
+        work: [],
+        education: [],
+        skills: [],
+      };
+      const r = matchCvToJob(cv, job);
+      if (!r.items.length) {
+        previewBox.innerHTML = `
+          <div class="flex items-center justify-between">
+            <strong class="text-sm font-black text-[#222120]">${T("mp_title")}</strong>
+            ${PREVIEW_BTN(T("mp_btn"))}
+          </div>
+          <p class="text-xs text-slate-700">${T("mp_none")}</p>
+        `;
+        return;
+      }
+      const found = r.items.filter((i) => i.status !== "missing");
+      const missing = r.items.filter((i) => i.status === "missing");
+      const pct = Math.round((found.length / r.items.length) * 100);
+
+      previewBox.innerHTML = `
+        <div class="flex items-center justify-between">
+          <strong class="text-sm font-black text-[#222120]">${T("mp_pct", { n: pct })}</strong>
+          ${PREVIEW_BTN(T("mp_btn"))}
+        </div>
+        <p class="text-xs text-slate-700 font-bold">${T("mp_found", { a: found.length, b: r.items.length })}</p>
+        <div class="cv-meter" aria-hidden="true"><i style="width:${pct}%"></i></div>
+        ${found.length ? `<p class="text-[11px] text-[#5B6B3A]"><b>${T("mp_in")}</b> ${found.map((i) => esc(i.keyword)).join(" · ")}</p>` : ""}
+        ${missing.length ? `<p class="text-[11px] text-[#1A52A6]"><b>${T("mp_miss")}</b> ${missing.map((i) => esc(i.keyword)).join(" · ")} ${T("mp_ask")}</p>` : ""}
+      `;
+    } catch {}
+  }
+
+  text?.addEventListener("input", renderMatchPreview);
+
+  // ATS score panel: it only listens for this event. File extraction above also fires "input" on the textarea.
+  function updateCvCounter() {
+    const count = (text?.value || "").length;
+    const counterEl = document.getElementById("cv-text-counter");
+    if (counterEl) {
+      counterEl.textContent = count + " / 200";
+      counterEl.className =
+        count >= 200
+          ? "font-bold text-emerald-700"
+          : "font-bold text-amber-700";
+    }
+  }
+  function pushAtsUpdate() {
+    updateCvCounter();
+    const urlTrack = new URLSearchParams(window.location.search).get("track");
+    const senior =
+      document.getElementById("cv-main")?.dataset.senior === "true" ||
+      urlTrack === "seniors" ||
+      urlTrack === "executive";
+    window.dispatchEvent(
+      new CustomEvent("cv-ats:update", {
+        detail: {
+          text: text?.value || "",
+          domain: domainForTrack(senior ? "executive" : "field_agent"),
+        },
+      }),
+    );
+  }
+  text?.addEventListener("input", pushAtsUpdate);
+  setTimeout(pushAtsUpdate, 0);
+  ad?.addEventListener("input", renderMatchPreview);
+
+  // 7. Payment Box Switching (Single language vs Bilingual)
+  function showPayBox(serviceId: string) {
+    document.querySelectorAll<HTMLElement>("[data-cv-pay]").forEach((el) => {
+      el.hidden = el.dataset.cvPay !== serviceId;
+    });
+  }
+
+  // 8. Single Primary Submit Button & Handler
+  const statusEl = document.getElementById("cv-status") as HTMLElement;
+  const submitBtn = document.getElementById("cv-submit") as HTMLButtonElement;
+  const idleSubmitLabel = submitBtn?.textContent ?? "";
+  const resetCvSubmitState = () => {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      if (idleSubmitLabel) submitBtn.textContent = idleSubmitLabel;
+    }
+    try {
+      sessionStorage.removeItem("cv-custom-service-request-id");
+    } catch {}
+  };
+  form?.addEventListener("input", resetCvSubmitState);
+  form?.addEventListener("change", resetCvSubmitState);
+
+  // From scratch: the CV is built from the answers and needs enough of them (the server asks for 200+ characters).
+  function scratchTooShort(): boolean {
+    if (
+      (form?.querySelector('input[name="mode"]:checked') as HTMLInputElement)
+        ?.value !== "scratch"
+    )
+      return false;
+    composeScratch();
+    if (text.value.trim().length >= 200) return false;
+    let note = document.getElementById("cv-scratch-short");
+    if (!note) {
+      note = document.createElement("p");
+      note.id = "cv-scratch-short";
+      note.setAttribute("role", "alert");
+      note.className =
+        "rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm font-bold text-red-800";
+      scratchBox?.prepend(note);
+    }
+    note.textContent = T("m_scratch_short");
+    const firstEmpty = ["sc-role-1", "sc-co-1", "sc-done-1", "sc-about"]
+      .map((id) => document.getElementById(id) as HTMLInputElement | null)
+      .find((el) => el && !el.value.trim());
+    (firstEmpty ?? note).scrollIntoView({
+      behavior: "smooth",
+      block: "center",
+    });
+    firstEmpty?.focus({ preventScroll: true });
+    return true;
+  }
+
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    if (scratchTooShort()) return;
+    document.getElementById("cv-scratch-short")?.remove();
+
+    const lang =
+      (form.querySelector('input[name="lang"]:checked') as HTMLInputElement)
+        ?.value ?? "he";
+    const wantsPhoto =
+      (
+        form.querySelector(
+          'input[name="photoChoice"]:checked',
+        ) as HTMLInputElement
+      )?.value === "upload";
+
+    if (wantsPhoto && !photoData) {
+      if (statusEl) statusEl.textContent = T("m_photo_need");
+      return;
+    }
+    if (
+      wantsPhoto &&
+      !(document.getElementById("cv-photo-consent") as HTMLInputElement)
+        ?.checked
+    ) {
+      if (statusEl) statusEl.textContent = T("m_photo_consent");
+      return;
+    }
+
+    const privacy = document.getElementById(
+      "cv-privacy",
+    ) as HTMLInputElement | null;
+    const nameInput = document.getElementById("cv-name") as HTMLInputElement;
+    const phoneInput = document.getElementById("cv-phone") as HTMLInputElement;
+    const emailInput = document.getElementById("cv-email") as HTMLInputElement;
+
+    if (!text.value.trim() || text.value.trim().length < 200) {
+      if (statusEl) statusEl.textContent = T("m_need_text");
+      return;
+    }
+
+    if (submitBtn) submitBtn.disabled = true;
+    if (statusEl) statusEl.textContent = T("m_saving");
+
+    try {
+      const mode =
+        (form.querySelector('input[name="mode"]:checked') as HTMLInputElement)
+          ?.value === "scratch"
+          ? "scratch"
+          : "file";
+      const template = hiddenTemplateInput?.value || "classic";
+
+      const res = await fetch("/api/submit-cv-custom", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: nameInput?.value || "",
+          phone: phoneInput?.value || "",
+          email: emailInput?.value || "",
+          cvText: text.value,
+          jobAd: ad?.value || "",
+          jobTitle: titleInput?.value || "",
+          company:
+            (document.getElementById("cv-company") as HTMLInputElement)
+              ?.value || "",
+          lang,
+          template,
+          // Density / font size from the full preview, so the PDFs match what was shown.
+          cvFit: (
+            window as unknown as { cvPreviewFit?: () => unknown }
+          ).cvPreviewFit?.(),
+          mode,
+          photo: wantsPhoto ? photoData : "",
+          photoConsent: wantsPhoto,
+          privacy: privacy ? privacy.checked : true,
+        }),
+      });
+
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok || !d.ok) throw new Error(d.error || T("m_send_fail"));
+
+      sessionStorage.setItem("cv-custom-service-request-id", d.requestId);
+      sessionStorage.setItem("cv-custom-service-id", d.serviceId);
+      showPayBox(d.serviceId);
+
+      sessionStorage.setItem(`resume-submitted:${location.pathname}`, "1");
+      document.dispatchEvent(new CustomEvent("resume-form:submitted"));
+
+      if (statusEl) statusEl.textContent = T("m_saved");
+      if (submitBtn) submitBtn.textContent = T("m_sent_btn");
+
+      // Smooth scroll to payment box
+      const payStep = document.getElementById("cv-payment-step");
+      if (payStep) {
+        payStep.scrollIntoView({ behavior: "smooth" });
+      }
+    } catch (err) {
+      if (statusEl)
+        statusEl.textContent = (err as Error).message || T("m_send_err");
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+</script>

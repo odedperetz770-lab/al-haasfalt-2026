@@ -1,0 +1,17 @@
+PASS  article without image created  {"status":200}
+PASS  article with image created  {"status":200}
+PASS  quote A (no image) = doc_article 30  {"serviceId":"doc_article","amount":30}
+PASS  quote B (image) = doc_article_image 35, browser sent doc_document  {"serviceId":"doc_article_image","amount":35}
+PASS  coupon A: list 30  {"valid":true,"percent":10,"amount":27,"listAmount":30,"free":false}
+PASS  coupon B: list 35 even when browser sends doc_article  {"valid":true,"percent":10,"amount":31,"listAmount":35,"free":false}
+PASS  create-order B with cheaper id → charged 35  {"status":200,"amount":"35.00"}
+PASS  create-order B as another product (cv_polish 49) → 400 service_mismatch  {"status":400,"err":"service_mismatch"}
+PASS  create-order A sent as image id + coupon → doc_article 30 −10% = 27  {"status":200,"amount":"27.00"}
+PASS  capture B 35 → activated  {"status":200,"verified":true}
+PASS  capture A 27 (coupon) → activated  {"status":200,"verified":true}
+PASS  forged: image request paid as doc_article 30 → not activated  {"status":400,"verified":false,"err":"התשלום אינו תואם להזמנה. קיבלנו התראה ונחזור אליכם."}
+PASS  forged: right id, 5 ₪, no stored quote → not activated  {"status":400,"verified":false,"err":"התשלום אינו תואם להזמנה. קיבלנו התראה ונחזור אליכם."}
+PASS  forged: legacy-shape custom_id at 5 ₪ (no version, no record) → not activated (review)  {"status":400,"verified":false,"err":"התשלום אינו תואם להזמנה. קיבלנו התראה ונחזור אליכם."}
+PASS  replay of paid order on another request → not activated  {"status":400,"verified":false,"err":"התשלום הזה כבר שויך להזמנה אחרת."}
+
+15/15 passed

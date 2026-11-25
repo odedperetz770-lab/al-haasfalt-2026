@@ -1,0 +1,1204 @@
+---
+import AnswerFirst from '../../components/AnswerFirst.astro';
+import DatabaseUpsell from "../../components/DatabaseUpsell.astro";
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DocSamplePreview from '../../components/DocSamplePreview.astro';
+import DocumentLanguageSelector from '../../components/DocumentLanguageSelector.astro';
+import RelatedArticles from '../../components/RelatedArticles.astro';
+import SchemaOrg from '../../components/SchemaOrg.astro';
+import SourcesTelemetryBar from '../../components/SourcesTelemetryBar.astro';
+import FieldHint from '../../components/FieldHint.astro';
+import ChoiceHelp from '../../components/ChoiceHelp.astro';
+import LegalDisclaimer from '../../components/LegalDisclaimer.astro';
+import LegalHeaderNotice from '../../components/LegalHeaderNotice.astro';
+import SubmissionGuideSection from '../../components/SubmissionGuideSection.astro';
+import ServicePurposeBox from '../../components/ServicePurposeBox.astro';
+import ArabicServiceCta from '../../components/ArabicServiceCta.astro';
+import RelatedBlogHeroSplit from '../../components/RelatedBlogHeroSplit.astro';
+import { IL_PHONE_PATTERN, IL_PHONE_TITLE } from '../../lib/field-dictionary';
+import ProcessSteps from '../../components/ProcessSteps.astro';
+import { SLA_DELIVERY_LINE } from '../../lib/sla';
+import PrivacyAgree from '../../components/PrivacyAgree.astro';
+import CustomerAccountGate from '../../components/CustomerAccountGate.astro';
+
+const rawRoleParam = Astro.url.searchParams.get("requestedBy");
+const hasRoleInUrl = Boolean(rawRoleParam && (rawRoleParam === "employer" || rawRoleParam === "agent" || rawRoleParam === "employee"));
+const requestedByPrefill = rawRoleParam === "employer" ? "employer" : (rawRoleParam === "agent" || rawRoleParam === "employee") ? "agent" : "";
+const bannerTitle = requestedByPrefill === "employer"
+  ? "מסלול מעסיק – הפקת טיוטת הסכם העסקה לשטח"
+  : requestedByPrefill === "agent"
+    ? "מסלול סוכן – הפקת טיוטת הסכם העסקה לשטח"
+    : "";
+---
+
+<BaseLayout
+  title="חוזה עבודה לסוכן שטח בקליק – בנייה מותאמת"
+  description="חוזה עבודה בקליק: הקמת חוזה העסקה לסוכן שטח בישראל: שאלון, טיוטה ממאגר ידע, בדיקות איכות אוטומטיות לפני משלוח. לא ייעוץ משפטי."
+>
+  <SchemaOrg slot="head" type="Service" title="בניית והקמת חוזה עבודה" description="בניית חוזה העסקה מותאם אישית למכירות שטח." url="https://al-haasfalt.com/services/contract-construction" />
+
+  <div class="min-h-screen bg-gray-50 py-12 text-[#222120]" dir="rtl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="bg-white text-slate-900 p-8 md:p-10 rounded-3xl mb-8 shadow-sm border border-slate-200 text-right relative overflow-hidden">
+        <RelatedBlogHeroSplit pageHref="/services/contract-construction" labels={["חוזה", "סוכני שטח", "העסקה"]}>
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200/80 tracking-wide mb-4">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+          בדיקות איכות אוטומטיות לפני משלוח
+        </span>
+        <h1 class="text-3xl md:text-5xl font-black mb-3 text-slate-900 tracking-tight">בניית חוזה עבודה מותאם לשטח</h1>
+        <p class="text-slate-600 text-base md:text-lg leading-relaxed max-w-2xl font-normal">
+          בחרו צד — מעסיק או סוכן — ונקבל טיוטה מדויקת המבוססת אך ורק על מאגר המקורות המוסמך של על האספלט ודיני העבודה בישראל. הסדרת יחסי עבודה תקינים, נספחי רכב ועמלות מדורגות למניעת חשיפות עתידיות. <strong>הטיוטה אינה ייעוץ משפטי</strong> ואינה תחליף לבדיקת עורך/ת דין טרם החתימה.
+        </p>
+        </RelatedBlogHeroSplit>
+      </div>
+
+      <AnswerFirst />
+
+      <ServicePurposeBox
+        purpose="ממלאים את התנאים — כמעסיק או כסוכן — ומקבלים טיוטת חוזה שטח שנבדקה מול דיני העבודה."
+        youGet="טיוטה מקצועית ומותאמת. נשלחת ישירות למייל שצוין בטופס."
+        notThis="אין טופס משותף לשני הצדדים ואין משלוח מייל לצד השני מהבקשה הזו. הטיוטה אינה ייעוץ משפטי."
+      />
+      <div class="mb-6 w-full">
+        <ProcessSteps
+          jumpHref="#contract-role-gate"
+          steps={[
+            { title: "ממלאים שאלון", description: "מעסיק או סוכן — לחצן אחד. אין העלאת קובץ בשאלון הזה." },
+            { title: "שליחה", description: "הפרטים נשמרים במערכת." },
+            { title: "בדיקות איכות אוטומטיות", description: SLA_DELIVERY_LINE },
+          ]}
+        />
+      </div>
+
+      <LegalDisclaimer class="mb-6" />
+      <ArabicServiceCta href="/ar/services/contract-construction/" />
+
+      <CustomerAccountGate nextPath="/services/contract-construction/">
+      <div class="bg-white p-6 sm:p-8 rounded-3xl border border-gray-200 shadow-md">
+        <!-- ROLE GATE (לפני בחירת צד) -->
+        <div id="contract-role-gate" class:list={["space-y-4", requestedByPrefill && "hidden"]}>
+          <p class="text-sm font-bold text-gray-800">מי ממלא את הבקשה? לחצן אחד — לא את שניהם.</p>
+          <ChoiceHelp>
+            בוחרים מעסיק או סוכן. הטיוטה חוזרת רק למייל של מי שמילא כאן — אין משלוח אוטומטי לצד השני.
+          </ChoiceHelp>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <button type="button" data-contract-role="employer" class="contract-role-btn text-right rounded-2xl border border-gray-300 p-5 hover:border-secondary-blue hover:bg-slate-50 transition-colors">
+              <span class="block text-xs font-bold text-secondary-blue mb-1">לחצן מעסיק</span>
+              <span class="block text-base font-black text-primary-dark">אני מעסיק — מפיק חוזה לסוכן</span>
+              <span class="mt-2 block text-xs text-gray-500">הטיוטה חוזרת רק למייל של המעסיק שמילא כאן</span>
+            </button>
+            <button type="button" data-contract-role="agent" class="contract-role-btn text-right rounded-2xl border border-gray-300 p-5 hover:border-secondary-blue hover:bg-slate-50 transition-colors">
+              <span class="block text-xs font-bold text-secondary-blue mb-1">לחצן סוכן</span>
+              <span class="block text-base font-black text-primary-dark">אני סוכן שטח — מבקש טיוטה להסכם שלי</span>
+              <span class="mt-2 block text-xs text-gray-500">הטיוטה חוזרת רק למייל של הסוכן שמילא כאן</span>
+            </button>
+          </div>
+          <p class="text-xs text-gray-500 leading-relaxed">לא ממלאים מעסיק וסוכן באותו שאלון. אין רישום של שני הצדדים לאותו מייל, ואין שליחה לשניהם.</p>
+          <div class="pt-4">
+            <DocSamplePreview id="contract-construction" label="חוזה העבודה" />
+          </div>
+        </div>
+
+        <!-- WIZARD WORKSPACE (לאחר בחירת צד) -->
+        <div id="contract-wizard-workspace" class:list={["space-y-6", !requestedByPrefill && "hidden"]}>
+          <LegalHeaderNotice />
+          <!-- Header Banner & Role Switch -->
+          <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-[#BDBAB2]"></span>
+              <p id="contract-role-banner" class="text-sm sm:text-base font-black text-primary-dark">{bannerTitle}</p>
+            </div>
+            <button type="button" id="contract-role-change" class:list={["inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition shadow-xs cursor-pointer", hasRoleInUrl && "hidden"]}>
+              <span aria-hidden="true">→</span>
+              <span>חזרה לבחירת צד</span>
+            </button>
+          </div>
+
+          <!-- STEPPER PROGRESS BAR (1 -> 2 -> 3) -->
+          <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs" aria-label="שלבי התהליך">
+            <div class="flex items-center justify-between max-w-xl mx-auto relative">
+              <!-- Background Line -->
+              <div class="absolute top-5 left-10 right-10 -translate-y-1/2 h-1 bg-slate-200 -z-0"></div>
+              <!-- Active Progress Line -->
+              <div id="wizard-progress-bar" class="absolute top-5 right-10 -translate-y-1/2 h-1 bg-[#BDBAB2] transition-all duration-300 -z-0" style="width: 0%;"></div>
+
+              <!-- Step 1 Button -->
+              <button type="button" class="wizard-step-indicator relative z-10 flex flex-col items-center gap-1.5 focus:outline-none cursor-pointer" data-step="1">
+                <div id="step-badge-1" class="w-10 h-10 rounded-full flex items-center justify-center font-black text-sm transition-all duration-200 bg-[#222120] text-white ring-4 ring-[#BDBAB2]/40 shadow-md">
+                  1
+                </div>
+                <span id="step-text-1" class="text-xs sm:text-sm font-black text-[#222120]">הצדדים להסכם</span>
+              </button>
+
+              <!-- Step 2 Button -->
+              <button type="button" class="wizard-step-indicator relative z-10 flex flex-col items-center gap-1.5 focus:outline-none cursor-pointer" data-step="2">
+                <div id="step-badge-2" class="w-10 h-10 rounded-full flex items-center justify-center font-black text-sm transition-all duration-200 bg-slate-100 text-slate-400 border border-slate-300">
+                  2
+                </div>
+                <span id="step-text-2" class="text-xs sm:text-sm font-semibold text-slate-400">תפקיד ושכר</span>
+              </button>
+
+              <!-- Step 3 Button -->
+              <button type="button" class="wizard-step-indicator relative z-10 flex flex-col items-center gap-1.5 focus:outline-none cursor-pointer" data-step="3">
+                <div id="step-badge-3" class="w-10 h-10 rounded-full flex items-center justify-center font-black text-sm transition-all duration-200 bg-slate-100 text-slate-400 border border-slate-300">
+                  3
+                </div>
+                <span id="step-text-3" class="text-xs sm:text-sm font-semibold text-slate-400">עמלות ואישור</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- MOBILE TABS SWITCHER (< md) -->
+          <div class="md:hidden flex rounded-2xl bg-slate-100 p-1.5 border border-slate-200 shadow-inner">
+            <button type="button" id="tab-btn-form" class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-black transition flex items-center justify-center gap-1.5 bg-[#222120] text-white shadow-sm">
+              <span>✍️</span>
+              <span>עריכה</span>
+              <span class="text-[11px] font-normal opacity-90">(שלב <span id="mobile-step-num">1</span>/3)</span>
+            </button>
+            <button type="button" id="tab-btn-preview" class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-black transition flex items-center justify-center gap-1.5 text-slate-700 hover:text-slate-900">
+              <span>👁️</span>
+              <span>תצוגה מקדימה</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#BDBAB2]/20 text-[#222120] border border-[#BDBAB2]/40">A4 חי</span>
+            </button>
+          </div>
+
+          <!-- CONFIRMATION PANEL (shown after successful submit) -->
+          <div id="contract-gen-confirmation" class="hidden rounded-3xl border border-emerald-200 bg-emerald-50/80 p-6 sm:p-8 text-right space-y-4" role="status" aria-live="polite">
+            <div class="flex items-start gap-3">
+              <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white text-lg font-black" aria-hidden="true">✓</span>
+              <div class="space-y-1.5">
+                <h2 class="text-lg sm:text-xl font-black text-emerald-950">הבקשה להפקת טיוטת חוזה העבודה נקלטה בהצלחה</h2>
+                <p id="contract-gen-confirm-order" class="text-sm font-bold text-emerald-900"></p>
+                <p id="contract-gen-confirm-email" class="text-xs sm:text-sm text-emerald-900/90 leading-relaxed"></p>
+              </div>
+            </div>
+            <div class="pt-2">
+              <button type="button" id="contract-gen-new-btn" class="min-h-[44px] px-5 py-2.5 rounded-xl border border-emerald-700 bg-white hover:bg-emerald-50 text-emerald-900 font-bold text-xs sm:text-sm cursor-pointer transition-colors">
+                הפקת חוזה נוסף
+              </button>
+            </div>
+          </div>
+
+          <!-- SPLIT SCREEN LAYOUT: 50% Form Right / 50% Live Sticky A4 Preview Left -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+            <!-- RIGHT COLUMN (Form Wizard) -->
+            <div id="col-form" class="w-full md:col-span-6 lg:col-span-6 space-y-6">
+              <form id="contract-gen-form" class="space-y-6">
+                <DocumentLanguageSelector />
+                <input type="hidden" name="requestedBy" id="requested-by" value={requestedByPrefill} />
+
+                <!-- ================= WIZARD STEP 1: הצדדים להסכם ================= -->
+                <div id="wizard-step-1" class="wizard-step space-y-6">
+                  <div class="border-b border-slate-200 pb-3">
+                    <h2 class="text-lg font-black text-[#222120]">שלב 1: הצדדים להסכם העבודה</h2>
+                    <p class="text-xs text-slate-500 mt-1">מלאו את פרטי המעסיק וסוכן השטח. השדות מתעדכנים ישירות בדף הטיוטה.</p>
+                  </div>
+
+                  <!-- SECTION: מעסיק ממלא -->
+                  <div id="section-employer" class:list={["space-y-6", requestedByPrefill !== "employer" && "hidden"]}>
+                    <!-- בלוק 1: פרטי המעסיק / החברה (שלך) -->
+                    <div class="space-y-4 bg-slate-50/70 p-4 sm:p-5 rounded-2xl border border-slate-200">
+                      <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-[#222120]"></span>
+                        פרטי המעסיק / החברה (שלך)
+                      </h3>
+                      <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                          <label class="block text-xs font-bold text-gray-700 mb-1.5">שם החברה / המעסיק *</label>
+                          <input type="text" name="emp_employerName" data-company-lookup data-company-id-target="[name=emp_employerTaxId]" data-company-address-target="[name=emp_employerAddress]" data-req="true" minlength="2" maxlength="100" placeholder="שם החברה המעסיקה" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:border-[#222120] focus:ring-1 focus:ring-[#222120]" />
+                        </div>
+                        <div>
+                          <label class="block text-xs font-bold text-gray-700 mb-1.5">ח.פ / ע.מ / ת.ז מעסיק *</label>
+                          <input type="text" name="emp_employerTaxId" data-req="true" minlength="9" maxlength="9" pattern="[0-9]{9}" title="9 ספרות של מספר מזהה" placeholder="515000000" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:border-[#222120] focus:ring-1 focus:ring-[#222120]" />
+                        </div>
+                      </div>
+                      <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1.5">כתובת רשומה מלאה *</label>
+                        <input type="text" name="emp_employerAddress" data-req="true" minlength="4" maxlength="150" placeholder="רחוב, מספר בית, עיר" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:border-[#222120] focus:ring-1 focus:ring-[#222120]" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1.5">איש קשר מורשה חתימה</label>
+                        <input type="text" name="emp_signatoryName" maxlength="100" placeholder="שם מורשה חתימה (אופציונלי)" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm" />
+                      </div>
+                      <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                          <label class="block text-xs font-bold text-gray-700 mb-1.5">טלפון לקבלת הטיוטה *</label>
+                          <input type="tel" name="emp_contactPhone" data-req="true" minlength="9" maxlength="15" pattern={IL_PHONE_PATTERN} title={IL_PHONE_TITLE} placeholder="050-0000000" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm" />
+                          <FieldHint kind="write" text={IL_PHONE_TITLE} />
+                        </div>
+                        <div>
+                          <label class="block text-xs font-bold text-gray-700 mb-1.5">מייל לקבלת הטיוטה *</label>
+                          <input type="email" name="emp_contactEmail" data-req="true" maxlength="150" placeholder="your@company.com" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm" />
+                          <p class="mt-1 text-[11px] text-gray-500">הטיוטה לא תישלח לסוכן — רק למייל זה.</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- בלוק 2: פרטי העובד (סוכן השטח) -->
+                    <div class="space-y-4 bg-slate-50/70 p-4 sm:p-5 rounded-2xl border border-slate-200">
+                      <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-[#BDBAB2]"></span>
+                        פרטי העובד (סוכן השטח)
+                      </h3>
+                      <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                          <label class="block text-xs font-bold text-gray-700 mb-1.5">שם מלא של הסוכן *</label>
+                          <input type="text" name="emp_employeeName" data-req="true" minlength="2" maxlength="100" placeholder="שם מלא של הסוכן" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm" />
+                        </div>
+                        <div>
+                          <label class="block text-xs font-bold text-gray-700 mb-1.5">מספר תעודת זהות של הסוכן *</label>
+                          <input type="text" name="emp_employeeIdNumber" data-req="true" minlength="9" maxlength="9" pattern="[0-9]{9}" title="9 ספרות של תעודת זהות" placeholder="012345678" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm" />
+                        </div>
+                      </div>
+                      <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                          <label class="block text-xs font-bold text-gray-700 mb-1.5">טלפון הסוכן</label>
+                          <input type="tel" name="emp_employeePhone" minlength="9" maxlength="15" pattern={IL_PHONE_PATTERN} title={IL_PHONE_TITLE} placeholder="טלפון הסוכן (אופציונלי)" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm" />
+                        </div>
+                        <div>
+                          <label class="block text-xs font-bold text-gray-700 mb-1.5">כתובת מגורים של הסוכן</label>
+                          <input type="text" name="emp_employeeAddress" minlength="4" maxlength="150" placeholder="עיר, רחוב ומספר" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- SECTION: סוכן ממלא -->
+                  <div id="section-agent" class:list={["space-y-6", requestedByPrefill !== "agent" && "hidden"]}>
+                    <!-- בלוק 1: הפרטים האישיים שלך (הסוכן) -->
+                    <div class="space-y-4 bg-slate-50/70 p-4 sm:p-5 rounded-2xl border border-slate-200">
+                      <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-[#BDBAB2]"></span>
+                        הפרטים האישיים שלך (הסוכן)
+                      </h3>
+                      <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                          <label class="block text-xs font-bold text-gray-700 mb-1.5">שם מלא *</label>
+                          <input type="text" name="agent_name" data-req="true" minlength="2" maxlength="100" placeholder="שם פרטי ומשפחה" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm" />
+                        </div>
+                        <div>
+                          <label class="block text-xs font-bold text-gray-700 mb-1.5">תעודת זהות *</label>
+                          <input type="text" name="agent_idNumber" data-req="true" minlength="9" maxlength="9" pattern="[0-9]{9}" title="9 ספרות של תעודת זהות" placeholder="012345678" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm" />
+                        </div>
+                      </div>
+                      <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                          <label class="block text-xs font-bold text-gray-700 mb-1.5">טלפון לקבלת הטיוטה *</label>
+                          <input type="tel" name="agent_phone" data-req="true" minlength="9" maxlength="15" pattern={IL_PHONE_PATTERN} title={IL_PHONE_TITLE} placeholder="מספר טלפון נייד" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm" />
+                          <FieldHint kind="write" text={IL_PHONE_TITLE} />
+                        </div>
+                        <div>
+                          <label class="block text-xs font-bold text-gray-700 mb-1.5">מייל לקבלת הטיוטה *</label>
+                          <input type="email" name="agent_email" data-req="true" maxlength="150" placeholder="your@email.com" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm" />
+                          <p class="mt-1 text-[11px] text-gray-500">הטיוטה לא תישלח למעסיק — רק למייל זה.</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- בלוק 2: פרטי החברה / המעסיק -->
+                    <div class="space-y-4 bg-slate-50/70 p-4 sm:p-5 rounded-2xl border border-slate-200">
+                      <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-[#222120]"></span>
+                        פרטי החברה / המעסיק
+                      </h3>
+                      <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                          <label class="block text-xs font-bold text-gray-700 mb-1.5">שם החברה המעסיקה *</label>
+                          <input type="text" name="agent_employerName" data-company-lookup data-company-id-target="[name=agent_employerTaxId]" data-req="true" minlength="2" maxlength="100" placeholder="שם החברה המעסיקה" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm" />
+                        </div>
+                        <div>
+                          <label class="block text-xs font-bold text-gray-700 mb-1.5">ח.פ / ע.מ (אם ידוע, אופציונלי)</label>
+                          <input type="text" name="agent_employerTaxId" maxlength="9" pattern="[0-9]{9}" title="9 ספרות של מספר מזהה" placeholder="515000000 (אופציונלי)" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm" />
+                        </div>
+                      </div>
+                      <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1.5">שם המנהל הישיר</label>
+                        <input type="text" name="agent_managerName" maxlength="100" placeholder="שם מנהל המכירות / מנהל ישיר (אופציונלי)" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Step 1 Next Button -->
+                  <div class="pt-4">
+                    <button type="button" id="btn-step1-next" class="btn-lift w-full py-4 px-6 rounded-2xl font-black text-sm sm:text-base text-white hover:text-white bg-[#222120] hover:bg-black border-b-4 border-[#BDBAB2] shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer">
+                      <span>המשך לשלב 2: הגדרת תפקיד ושכר</span>
+                      <span aria-hidden="true">←</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- ================= WIZARD STEP 2: תפקיד ושכר ================= -->
+                <div id="wizard-step-2" class="wizard-step space-y-6 hidden">
+                  <div class="border-b border-slate-200 pb-3">
+                    <h2 class="text-lg font-black text-[#222120]">שלב 2: הגדרת התפקיד, שכר בסיס ורכב</h2>
+                    <p class="text-xs text-slate-500 mt-1">הגדירו את תנאי המשרה, היקף השעות, שכר הבסיס ותנאי הרכב בשטח.</p>
+                  </div>
+
+                  <div class="space-y-4 bg-slate-50/70 p-4 sm:p-5 rounded-2xl border border-slate-200">
+                    <div class="grid sm:grid-cols-2 gap-4">
+                      <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1.5">תפקיד / הגדרת אחריות *</label>
+                        <input type="text" name="roleTitle" required placeholder="לדוגמה: סוכן שטח בכיר" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm" />
+                      </div>
+                      <div>
+                        <label for="cc-start-date" class="block text-xs font-bold text-gray-700 mb-1.5">תאריך תחילת עבודה *</label>
+                        <input id="cc-start-date" type="date" name="startDate" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm" />
+                      </div>
+                    </div>
+                    <div class="grid sm:grid-cols-2 gap-4">
+                      <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1.5">היקף משרה *</label>
+                        <select name="employmentType" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm">
+                          <option value="full_time">משרה מלאה</option>
+                          <option value="part_time">משרה חלקית</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1.5">ימי ושעות עבודה</label>
+                        <input type="text" name="workDays" placeholder="לדוגמה: א'-ה', 08:00-17:00" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm" />
+                      </div>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold text-gray-700 mb-1.5">שכר בסיס (ברוטו לחודש) *</label>
+                      <input type="text" name="baseSalary" required placeholder="לדוגמה: 12,000 ₪" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm" />
+                    </div>
+                    <div>
+                      <label for="cc-vehicleTerms" class="block text-xs font-bold text-gray-700 mb-1.5">רכב והוצאות נסיעה</label>
+                      <textarea id="cc-vehicleTerms" name="vehicleTerms" rows="2" placeholder="תנאי רכב צמוד / הגבלת ק״מ / החזר הוצאות דלק ונסיעות" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm"></textarea>
+                    </div>
+                  </div>
+
+                  <!-- Step 2 Navigation Buttons -->
+                  <div class="flex items-center gap-3 pt-4">
+                    <button type="button" id="btn-step2-prev" class="py-3.5 px-5 rounded-2xl text-xs sm:text-sm font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 transition cursor-pointer">
+                      <span aria-hidden="true">→</span>
+                      <span>חזרה לשלב 1</span>
+                    </button>
+                    <button type="button" id="btn-step2-next" class="btn-lift flex-1 py-4 px-6 rounded-2xl font-black text-sm sm:text-base text-white hover:text-white bg-[#222120] hover:bg-black border-b-4 border-[#BDBAB2] shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer">
+                      <span>המשך לשלב 3: עמלות ואישור</span>
+                      <span aria-hidden="true">←</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- ================= WIZARD STEP 3: עמלות, תנאים והפקה ================= -->
+                <div id="wizard-step-3" class="wizard-step space-y-6 hidden">
+                  <div class="border-b border-slate-200 pb-3">
+                    <h2 class="text-lg font-black text-[#222120]">שלב 3: מודל עמלות ויעדים, תנאים סוציאליים ואישור</h2>
+                    <p class="text-xs text-slate-500 mt-1">השלימו את מודל העמלות, תנאי הסיום והסודיות, ואשרו את ההפקה.</p>
+                  </div>
+
+                  <div class="space-y-4 bg-slate-50/70 p-4 sm:p-5 rounded-2xl border border-slate-200">
+                    <div>
+                      <label for="cc-commissionSummary" class="block text-xs font-bold text-gray-700 mb-1.5">מודל עמלות ויעדים</label>
+                      <textarea id="cc-commissionSummary" name="commissionSummary" rows="2" placeholder="אחוז עמלה מהכנסה/רווח, מדרגות יעד חודשי ומועד תשלום" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm"></textarea>
+                    </div>
+                    <div class="grid sm:grid-cols-2 gap-4">
+                      <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1.5">ימי חופשה שנתיים</label>
+                        <input type="number" name="vacationDays" min="0" max="60" placeholder="לדוגמה: 14" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1.5">תקופת ניסיון (חודשים)</label>
+                        <input type="number" name="probationMonths" min="0" max="12" placeholder="לדוגמה: 3" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm" />
+                      </div>
+                    </div>
+                    <div class="grid sm:grid-cols-2 gap-4">
+                      <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1.5">הודעה מוקדמת (ימים)</label>
+                        <input type="number" name="noticePeriodDays" min="0" max="180" placeholder="לדוגמה: 30" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm" />
+                      </div>
+                      <div>
+                        <label for="cc-benefitsSummary" class="block text-xs font-bold text-gray-700 mb-1.5">הטבות ופנסיה</label>
+                        <input type="text" id="cc-benefitsSummary" name="benefitsSummary" placeholder="קרן השתלמות, הפרשות סוציאליות, אש״ל" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm" />
+                      </div>
+                    </div>
+                    <div>
+                      <label for="cc-nonCompete" class="block text-xs font-bold text-gray-700 mb-1.5">הגבלת תחרות ואי-שידול</label>
+                      <textarea id="cc-nonCompete" name="nonCompete" rows="2" placeholder="תקופת אי-תחרות ואי-פנייה ללקוחות המעסיק (אם רלוונטי)" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm"></textarea>
+                    </div>
+                    <div class="pt-1">
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" name="confidentiality" checked class="rounded text-[#222120] focus:ring-[#BDBAB2]" />
+                        <span class="text-xs font-bold text-slate-800">לכלול סעיף שמירת סודיות וסודות מסחריים סטנדרטי</span>
+                      </label>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold text-gray-700 mb-1.5">תנאים והערות נוספות</label>
+                      <textarea name="additionalTerms" rows="2" placeholder="תנאים מיוחדים שתרצו שיופיעו בטיוטה (אופציונלי)" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm"></textarea>
+                    </div>
+                  </div>
+
+                  <!-- MANDATORY LEGAL DISCLAIMER CHECKBOX -->
+                  <div class="p-4 rounded-2xl bg-amber-50/90 border border-amber-200 text-right space-y-2">
+                    <label class="flex items-start gap-2.5 text-xs text-amber-950 font-bold cursor-pointer">
+                      <input type="checkbox" id="contract-legal-confirm" required class="mt-0.5 rounded border-amber-300 text-[#222120] focus:ring-[#BDBAB2]" />
+                      <span>קראתי ואני מאשר/ת כי המערכת הינה כלי עזר טכני לעריכת טיוטה בלבד, אינה מעניקה ייעוץ משפטי, והשימוש במסמך הינו באחריותי הבלעדית.</span>
+                    </label>
+                  </div>
+
+                  <PrivacyAgree id="contract-privacy" />
+
+                  <p id="contract-gen-status" role="status" aria-live="polite" class="hidden text-sm font-medium px-4 py-3 rounded-xl"></p>
+
+                  <!-- Step 3 Navigation / Submit Button -->
+                  <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+                    <button type="button" id="btn-step3-prev" class="py-4 px-5 rounded-2xl text-xs sm:text-sm font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 transition cursor-pointer">
+                      <span aria-hidden="true">→</span>
+                      <span>חזרה לשלב 2</span>
+                    </button>
+                    <button id="contract-gen-submit" type="submit" class="btn-lift flex-1 py-4 px-6 bg-[#222120] hover:bg-black border-b-4 border-[#BDBAB2] text-white hover:text-white font-black text-sm sm:text-base rounded-2xl shadow-md transition-all disabled:opacity-60 disabled:text-gray-200 cursor-pointer">
+                      הפקת טיוטת הסכם העסקה (PDF)
+                    </button>
+                    <button
+                      type="button"
+                      data-open-doc-preview="contract_construction"
+                      class="min-h-[52px] px-5 py-3 rounded-2xl border-2 border-[#222120] text-[#222120] bg-blue-50/70 hover:bg-blue-100 font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
+                    >
+                      <span>👁️</span>
+                      <span>תצוגה מקדימה של המסמך</span>
+                    </button>
+                  </div>
+
+                  <!-- Quiet Contextual Recommendation -->
+                  <div class="mt-3.5 p-3 rounded-xl border border-slate-200/80 bg-slate-50/70 text-right flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-slate-600">
+                    <div class="flex items-center gap-2">
+                      <span class="text-slate-400" aria-hidden="true">💡</span>
+                      <span>לניהול סיכונים משפטי מלא, מומלץ לשלב את כלי מחולל מסמכים דיגיטלי ומעטפת בדיקת הסכמים</span>
+                    </div>
+                    <a href="/services/legal-tech/" class="text-xs font-bold text-secondary-blue hover:underline shrink-0">
+                      למידע נוסף ←
+                    </a>
+                  </div>
+
+                  <!-- Trust Micro-Copy -->
+                  <div class="mt-2.5 flex items-center justify-center gap-2 text-[11px] font-medium text-slate-500">
+                    <span aria-hidden="true">🔒</span>
+                    <span>חישוב והפקה דיסקרטיים לחלוטין · מותאם למשק הישראלי ולמערכי שטח B2B</span>
+                  </div>
+                </div>
+              </form>
+            </div>
+
+            <!-- LEFT COLUMN: STICKY LIVE A4 PREVIEW (50% on Desktop) -->
+            <div id="col-preview" class="hidden md:block w-full md:col-span-6 lg:col-span-6 md:sticky md:top-20">
+              <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+                <!-- Preview Top Header -->
+                <div class="flex items-center justify-between pb-3.5 mb-3 border-b border-slate-200">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span class="text-xs sm:text-sm font-black text-[#222120]">תצוגה מקדימה חיה (A4)</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-[10px] sm:text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">פורמט A4 תקני</span>
+                    <span class="text-[10px] sm:text-[11px] font-bold text-amber-900 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">0ms סנכרון</span>
+                  </div>
+                </div>
+
+                <!-- Scrollable Viewport for the A4 Sheet -->
+                <div class="bg-slate-100/90 rounded-2xl p-3 sm:p-4 border border-slate-200 overflow-y-auto max-h-[720px] shadow-inner">
+                  <!-- The A4 Paper Document -->
+                  <div data-ui-keep class="contract-a4-preview aspect-[1/1.414] bg-white rounded shadow-xl border border-slate-200/90 p-5 sm:p-7 md:p-8 text-slate-800 text-[11px] sm:text-xs leading-relaxed relative flex flex-col justify-between select-text mx-auto w-full" style="font-family: 'Heebo', 'Rubik', Arial, sans-serif; direction: rtl; unicode-bidi: isolate;">
+                    <!-- Faint Watermark -->
+                    <div class="absolute inset-0 flex items-center justify-center pointer-events-none select-none opacity-[0.03] rotate-[-25deg]">
+                      <span class="text-4xl sm:text-5xl font-black text-slate-900 uppercase tracking-widest">טיוטת חוזה עבודה</span>
+                    </div>
+
+                    <!-- Contract Document Content -->
+                    <div class="space-y-3.5">
+                      <!-- Brand Gold Accent Bar -->
+                      <div class="h-1 bg-gradient-to-r from-[#222120] via-[#BDBAB2] to-[#222120] rounded-full mb-2"></div>
+
+                      <!-- Document Title -->
+                      <div class="text-center pb-2.5 border-b border-slate-300">
+                        <div class="text-[9px] tracking-wider text-[#BDBAB2] font-bold uppercase mb-0.5">על האספלט · מחולל הסכמים מסחריים לשטח</div>
+                        <h3 class="text-sm sm:text-base font-black text-[#222120]">הסכם עבודה אישי ותנאי העסקה</h3>
+                        <div class="text-[9px] sm:text-[10px] text-slate-500 mt-0.5">
+                          נערך ונחתם ביום: <span id="pv-today-date" class="font-bold text-slate-700">--/--/----</span>
+                        </div>
+                      </div>
+
+                      <!-- Parties (בין ... לבין ...) -->
+                      <div class="text-[10px] sm:text-[11px] leading-relaxed bg-slate-50/70 p-2.5 rounded-lg border border-slate-200/70 space-y-1.5">
+                        <div>
+                          <strong>בין:</strong> <span id="pv-employer-name" class="font-bold text-[#222120]">[שם המעסיק / החברה]</span>,
+                          ח.פ/ת.ז: <span id="pv-employer-id" class="font-bold text-slate-700">[מספר ח.פ]</span>,
+                          כתובת: <span id="pv-employer-address" class="text-slate-700">[כתובת רשומה]</span>
+                          <span class="text-slate-500 font-semibold">(להלן: "המעסיק") מצד אחד;</span>
+                        </div>
+                        <div>
+                          <strong>לבין:</strong> <span id="pv-employee-name" class="font-bold text-[#222120]">[שם סוכן השטח]</span>,
+                          ת.ז: <span id="pv-employee-id" class="font-bold text-slate-700">[ת.ז סוכן]</span>,
+                          כתובת / קשר: <span id="pv-employee-address" class="text-slate-700">[כתובת/טלפון]</span>
+                          <span class="text-slate-500 font-semibold">(להלן: "העובד") מצד שני;</span>
+                        </div>
+                      </div>
+
+                      <!-- Preamble -->
+                      <div class="text-[9px] sm:text-[10px] text-slate-600 leading-snug">
+                        הואיל והמעסיק מעוניין להעסיק את העובד כאיש מכירות וסוכן שטח, והואיל והעובד הצהיר כי הוא בעל הכישורים והניסיון המתאימים למילוי התפקיד, הוסכם והותנה בין הצדדים כדלקמן:
+                      </div>
+
+                      <!-- Contract Articles -->
+                      <div class="space-y-2 text-[10px] sm:text-[11px]">
+                        <!-- Article 1: Role -->
+                        <div class="border-b border-slate-100 pb-1">
+                          <span class="font-bold text-[#222120]">1. הגדרת התפקיד והיקף משרה:</span>
+                          <span> העובד יועסק בתפקיד </span>
+                          <span id="pv-role-title" class="font-bold text-[#222120]">[הגדרת תפקיד]</span>
+                          <span> החל מיום </span>
+                          <span id="pv-start-date" class="font-bold text-slate-800">[תאריך תחילה]</span>
+                          <span>, בהיקף </span>
+                          <span id="pv-employment-type" class="font-bold text-slate-800">[היקף משרה]</span>
+                          <span> (<span id="pv-work-days" class="text-slate-700">[ימי ושעות עבודה]</span>).</span>
+                        </div>
+
+                        <!-- Article 2: Base Salary -->
+                        <div class="border-b border-slate-100 pb-1">
+                          <span class="font-bold text-[#222120]">2. שכר בסיס ותמורה:</span>
+                          <span> שכר הבסיס של העובד יעמוד על סך של </span>
+                          <span id="pv-base-salary" class="font-bold text-[#222120]">[שכר בסיס ברוטו]</span>
+                          <span> ברוטו לחודש, וישולם כחוק לא יאוחר מה-9 לכל חודש קלנדרי.</span>
+                        </div>
+
+                        <!-- Article 3: Vehicle -->
+                        <div class="border-b border-slate-100 pb-1">
+                          <span class="font-bold text-[#222120]">3. רכב ונסיעות:</span>
+                          <span> </span>
+                          <span id="pv-vehicle" class="text-slate-700">[הסדר רכב חברה / החזר הוצאות דלק ונסיעות]</span>
+                        </div>
+
+                        <!-- Article 4: Commissions -->
+                        <div class="border-b border-slate-100 pb-1">
+                          <span class="font-bold text-[#222120]">4. מודל עמלות ויעדי מכירה:</span>
+                          <span> </span>
+                          <span id="pv-commission" class="text-slate-700">[מבנה עמלות ובונוסים בהתאם למדיניות המכירות]</span>
+                        </div>
+
+                        <!-- Article 5: Vacation & Benefits -->
+                        <div class="border-b border-slate-100 pb-1">
+                          <span class="font-bold text-[#222120]">5. תנאים סוציאליים וחופשה:</span>
+                          <span> זכאות ל-</span>
+                          <span id="pv-vacation" class="font-bold text-slate-800">[ימי חופשה כחוק]</span>
+                          <span> ימי חופשה שנתית. הפרשות פנסיוניות וסוציאליות: </span>
+                          <span id="pv-benefits" class="text-slate-700">[קרן השתלמות ופנסיה]</span>.
+                        </div>
+
+                        <!-- Article 6: Probation & Termination -->
+                        <div class="border-b border-slate-100 pb-1">
+                          <span class="font-bold text-[#222120]">6. תקופת ניסיון וסיום יחסי עבודה:</span>
+                          <span> תקופת ניסיון בת </span>
+                          <span id="pv-probation" class="font-bold text-slate-800">[חודשי ניסיון]</span>
+                          <span>. הודעה מוקדמת: </span>
+                          <span id="pv-notice" class="font-bold text-slate-800">[ימי הודעה מוקדמת]</span>
+                          <span>. הגבלת תחרות ואי-שידול: </span>
+                          <span id="pv-non-compete" class="text-slate-700">[אי-שידול לקוחות]</span>
+                          <span>. </span>
+                          <span id="pv-confidentiality" class="text-slate-700">[חל סעיף סודיות מלא]</span>.
+                        </div>
+
+                        <!-- Article 7: Additional Terms -->
+                        <div id="pv-row-additional" class="border-b border-slate-100 pb-1">
+                          <span class="font-bold text-[#222120]">7. תנאים נוספים:</span>
+                          <span> </span>
+                          <span id="pv-additional-terms" class="text-slate-700">[תנאים מוסכמים נוספים ככל שצוינו]</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Signatures Area -->
+                    <div class="pt-4 mt-3 border-t border-slate-300">
+                      <div class="text-[9px] text-slate-500 font-bold mb-2 text-center">ולראיה באו הצדדים על החתום:</div>
+                      <div class="grid grid-cols-2 gap-4 text-center text-[9px] sm:text-[10px]">
+                        <div class="space-y-1">
+                          <div class="border-b border-slate-400 pb-2 h-6"></div>
+                          <div class="font-bold text-[#222120]">חתימת המעסיק</div>
+                          <div id="pv-sig-employer" class="text-slate-600 font-medium">[שם המעסיק]</div>
+                        </div>
+                        <div class="space-y-1">
+                          <div class="border-b border-slate-400 pb-2 h-6"></div>
+                          <div class="font-bold text-[#222120]">חתימת העובד</div>
+                          <div id="pv-sig-employee" class="text-slate-600 font-medium">[שם העובד]</div>
+                        </div>
+                      </div>
+                      <div class="mt-3 pt-1 border-t border-slate-200 text-[8px] text-slate-400 text-center">
+                        טיוטה שנערכה במערכת 'על האספלט' · נבדקה מול מקורות דיני עבודה ציבוריים · אינו מהווה ייעוץ משפטי
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      </CustomerAccountGate>
+
+      <!-- Disclaimer אי-הסגת גבול מקצוע עריכת הדין -->
+      <div class="mt-10 p-5 rounded-2xl bg-amber-50 border border-amber-200/90 text-right text-slate-800 shadow-xs" role="note">
+        <div class="flex items-start gap-3">
+          <span class="text-xl shrink-0" aria-hidden="true">⚖️</span>
+          <div>
+            <h4 class="font-bold text-sm text-amber-950 mb-1">הבהרה משפטית חשובה (דיסקליימר):</h4>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
+              השירות, האתר והמסמכים המופקים אינם מהווים ייעוץ משפטי, אינם ניתנים על ידי עורך דין ואינם תחליף לייעוץ משפטי פרטני. השימוש במסמכים הינו באחריות המשתמש בלבד.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sources and live status sit below the form -->
+      <div class="mt-8 space-y-3">
+        <SourcesTelemetryBar
+          service="contract-generation"
+          title="מקורות לדף בניית החוזה"
+          connectedText="אתרי דיני עבודה ציבוריים עונים."
+          fallbackText="הרכבת טיוטת חוזה פועלת מול רשימת בדיקה שמורה"
+        />
+      </div>
+      <SubmissionGuideSection service="contract_generation" />
+      <DatabaseUpsell context="employer" class="my-8" />
+      <RelatedArticles labels={["סוכני שטח", "ניהול סוכני שטח", "ייעוץ חברות לאנשי מכירות שטח"]} />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .contract-a4-preview,
+  .contract-a4-preview * {
+    font-family: 'Heebo', 'Rubik', Arial, sans-serif !important;
+    direction: rtl;
+    unicode-bidi: isolate;
+  }
+</style>
+
+<script is:inline>
+  const form = document.getElementById('contract-gen-form');
+  // Phones may be typed as on the example (050-0000000): keep the digits, so the form accepts them.
+  form?.querySelectorAll('input[type="tel"]').forEach((input) => {
+    input.addEventListener('change', () => { input.value = input.value.replace(/[\s-]/g, ''); });
+  });
+  const statusEl = document.getElementById('contract-gen-status');
+  const submitBtn = document.getElementById('contract-gen-submit');
+  const gate = document.getElementById('contract-role-gate');
+  const workspace = document.getElementById('contract-wizard-workspace');
+  const roleInput = document.getElementById('requested-by');
+  const banner = document.getElementById('contract-role-banner');
+  const changeBtn = document.getElementById('contract-role-change');
+  const sectionEmployer = document.getElementById('section-employer');
+  const sectionAgent = document.getElementById('section-agent');
+
+  // Mobile Tabs elements
+  const tabBtnForm = document.getElementById('tab-btn-form');
+  const tabBtnPreview = document.getElementById('tab-btn-preview');
+  const colForm = document.getElementById('col-form');
+  const colPreview = document.getElementById('col-preview');
+
+  // Stepper state
+  let currentStep = 1;
+
+  function checkUrlRole() {
+    try {
+      const p = new URLSearchParams(window.location.search).get('requestedBy');
+      if (p === 'employer') return 'employer';
+      if (p === 'agent' || p === 'employee') return 'agent';
+    } catch (_) {}
+    return null;
+  }
+
+  const urlRole = checkUrlRole();
+
+  function toggleSectionFields(container, enable) {
+    if (!container) return;
+    const inputs = container.querySelectorAll('input, select, textarea');
+    inputs.forEach((input) => {
+      input.disabled = !enable;
+      if (input.hasAttribute('data-req')) {
+        input.required = enable;
+      }
+    });
+  }
+
+  function applyRole(role, isFromUrl = false) {
+    if (!roleInput || !form || !gate || !workspace) return;
+    const normalizedRole = role === 'employer' ? 'employer' : 'agent';
+    roleInput.value = normalizedRole;
+    workspace.classList.remove('hidden');
+    gate.classList.add('hidden');
+
+    if (banner) {
+      banner.textContent = normalizedRole === 'employer'
+        ? 'מסלול מעסיק – הפקת טיוטת הסכם העסקה לשטח'
+        : 'מסלול סוכן – הפקת טיוטת הסכם העסקה לשטח';
+    }
+
+    if (changeBtn) {
+      if (isFromUrl || urlRole) {
+        changeBtn.classList.add('hidden');
+      } else {
+        changeBtn.classList.remove('hidden');
+      }
+    }
+
+    if (normalizedRole === 'employer') {
+      sectionEmployer?.classList.remove('hidden');
+      sectionAgent?.classList.add('hidden');
+      toggleSectionFields(sectionEmployer, true);
+      toggleSectionFields(sectionAgent, false);
+    } else {
+      sectionEmployer?.classList.add('hidden');
+      sectionAgent?.classList.remove('hidden');
+      toggleSectionFields(sectionEmployer, false);
+      toggleSectionFields(sectionAgent, true);
+    }
+
+    goToStep(1, true);
+    updatePreview();
+  }
+
+  document.querySelectorAll('[data-contract-role]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const role = btn.getAttribute('data-contract-role');
+      applyRole(role, false);
+    });
+  });
+
+  changeBtn?.addEventListener('click', () => {
+    if (!form || !gate || !roleInput || !workspace) return;
+    workspace.classList.add('hidden');
+    gate.classList.remove('hidden');
+    roleInput.value = '';
+    toggleSectionFields(sectionEmployer, false);
+    toggleSectionFields(sectionAgent, false);
+  });
+
+  // Mobile tab toggling (< md)
+  function setMobileView(view) {
+    if (view === 'form') {
+      colForm?.classList.remove('hidden');
+      colPreview?.classList.add('hidden');
+      tabBtnForm?.classList.add('bg-[#222120]', 'text-white', 'shadow-sm');
+      tabBtnForm?.classList.remove('text-slate-700');
+      tabBtnPreview?.classList.remove('bg-[#222120]', 'text-white', 'shadow-sm');
+      tabBtnPreview?.classList.add('text-slate-700');
+    } else {
+      colForm?.classList.add('hidden');
+      colPreview?.classList.remove('hidden');
+      window.dispatchEvent(new CustomEvent("preview:open", { detail: { tool: "contract-construction" } }));
+      tabBtnPreview?.classList.add('bg-[#222120]', 'text-white', 'shadow-sm');
+      tabBtnPreview?.classList.remove('text-slate-700');
+      tabBtnForm?.classList.remove('bg-[#222120]', 'text-white', 'shadow-sm');
+      tabBtnForm?.classList.add('text-slate-700');
+    }
+  }
+
+  tabBtnForm?.addEventListener('click', () => setMobileView('form'));
+  tabBtnPreview?.addEventListener('click', () => setMobileView('preview'));
+
+  // Stepper Step Validation
+  function validateStep1() {
+    const activeSection = roleInput.value === 'employer' ? sectionEmployer : sectionAgent;
+    if (!activeSection) return false;
+    const requiredInputs = activeSection.querySelectorAll('input[required]');
+    for (const input of requiredInputs) {
+      if (!input.checkValidity()) {
+        input.reportValidity();
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function validateStep2() {
+    const step2El = document.getElementById('wizard-step-2');
+    if (!step2El) return false;
+    const requiredInputs = step2El.querySelectorAll('input[required], select[required]');
+    for (const input of requiredInputs) {
+      if (!input.checkValidity()) {
+        input.reportValidity();
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function goToStep(targetStep, skipValidation = false, skipPush = false) {
+    if (targetStep < 1 || targetStep > 3) return;
+    const prev = currentStep;
+
+    if (!skipValidation) {
+      if (targetStep === 2 && currentStep === 1) {
+        if (!validateStep1()) return;
+      } else if (targetStep === 3 && currentStep === 2) {
+        if (!validateStep2()) return;
+      } else if (targetStep === 3 && currentStep === 1) {
+        if (!validateStep1()) return;
+        if (!validateStep2()) return;
+      }
+    }
+
+    currentStep = targetStep;
+
+    // Show active step container
+    for (let i = 1; i <= 3; i++) {
+      const stepEl = document.getElementById(`wizard-step-${i}`);
+      if (stepEl) {
+        if (i === currentStep) {
+          stepEl.classList.remove('hidden');
+        } else {
+          stepEl.classList.add('hidden');
+        }
+      }
+    }
+
+    // Update progress bar width
+    const progressBar = document.getElementById('wizard-progress-bar');
+    if (progressBar) {
+      progressBar.style.width = currentStep === 1 ? '0%' : currentStep === 2 ? '50%' : '100%';
+    }
+
+    // Update Stepper badges
+    for (let i = 1; i <= 3; i++) {
+      const badge = document.getElementById(`step-badge-${i}`);
+      const text = document.getElementById(`step-text-${i}`);
+      if (!badge || !text) continue;
+
+      if (i === currentStep) {
+        badge.className = 'w-10 h-10 rounded-full flex items-center justify-center font-black text-sm transition-all duration-200 bg-[#222120] text-white ring-4 ring-[#BDBAB2]/40 shadow-md';
+        badge.textContent = String(i);
+        text.className = 'text-xs sm:text-sm font-black text-[#222120]';
+      } else if (i < currentStep) {
+        badge.className = 'w-10 h-10 rounded-full flex items-center justify-center font-black text-sm transition-all duration-200 bg-[#222120] text-white shadow-sm';
+        badge.textContent = '✓';
+        text.className = 'text-xs sm:text-sm font-bold text-slate-700';
+      } else {
+        badge.className = 'w-10 h-10 rounded-full flex items-center justify-center font-black text-sm transition-all duration-200 bg-slate-100 text-slate-400 border border-slate-300';
+        badge.textContent = String(i);
+        text.className = 'text-xs sm:text-sm font-semibold text-slate-400';
+      }
+    }
+
+    // Update mobile step number
+    const mobileNum = document.getElementById('mobile-step-num');
+    if (mobileNum) mobileNum.textContent = String(currentStep);
+
+    // Scroll form into view gently
+    form?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    updatePreview();
+
+    if (!skipPush && (targetStep !== prev || window.location.hash !== `#step-${targetStep}`)) {
+      try {
+        history.pushState({ ccStep: targetStep }, '', window.location.pathname + window.location.search + `#step-${targetStep}`);
+      } catch (_) {}
+    }
+  }
+
+  window.addEventListener('popstate', (e) => {
+    let target = -1;
+    if (e.state && typeof e.state.ccStep === 'number') {
+      target = e.state.ccStep;
+    } else {
+      const m = window.location.hash.match(/^#step-(\d+)$/i);
+      if (m) target = parseInt(m[1], 10);
+    }
+    if (target >= 1 && target <= 3 && target !== currentStep) {
+      goToStep(target, true, true);
+    }
+  });
+
+  // Stepper buttons
+  document.getElementById('btn-step1-next')?.addEventListener('click', () => goToStep(2));
+  document.getElementById('btn-step2-prev')?.addEventListener('click', () => goToStep(1, true));
+  document.getElementById('btn-step2-next')?.addEventListener('click', () => goToStep(3));
+  document.getElementById('btn-step3-prev')?.addEventListener('click', () => goToStep(2, true));
+
+  document.querySelectorAll('.wizard-step-indicator').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetStep = Number(btn.getAttribute('data-step'));
+      if (targetStep) goToStep(targetStep);
+    });
+  });
+
+  // Reactive Live A4 Preview Engine (0ms)
+  function setPv(id, val, fallback) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const trimmed = (val || '').trim();
+    if (trimmed) {
+      el.textContent = trimmed;
+      el.classList.remove('bg-amber-50', 'text-amber-800', 'border', 'border-amber-200/80', 'px-1', 'py-0.5', 'rounded');
+    } else {
+      el.textContent = fallback;
+      el.classList.add('bg-amber-50', 'text-amber-800', 'border', 'border-amber-200/80', 'px-1', 'py-0.5', 'rounded');
+    }
+  }
+
+  function updatePreview() {
+    const activeRole = roleInput ? roleInput.value : '';
+    const now = new Date();
+    const dateFormatted = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+    const dateEl = document.getElementById('pv-today-date');
+    if (dateEl) dateEl.textContent = dateFormatted;
+
+    let employerName = '';
+    let employerTaxId = '';
+    let employerAddress = '';
+    let employeeName = '';
+    let employeeId = '';
+    let employeeAddress = '';
+
+    if (activeRole === 'employer') {
+      employerName = form?.querySelector('[name="emp_employerName"]')?.value || '';
+      employerTaxId = form?.querySelector('[name="emp_employerTaxId"]')?.value || '';
+      employerAddress = form?.querySelector('[name="emp_employerAddress"]')?.value || '';
+      employeeName = form?.querySelector('[name="emp_employeeName"]')?.value || '';
+      employeeId = form?.querySelector('[name="emp_employeeIdNumber"]')?.value || '';
+      const phone = form?.querySelector('[name="emp_employeePhone"]')?.value || '';
+      const addr = form?.querySelector('[name="emp_employeeAddress"]')?.value || '';
+      employeeAddress = [addr, phone ? `טלפון: ${phone}` : ''].filter(Boolean).join(' | ');
+    } else {
+      employeeName = form?.querySelector('[name="agent_name"]')?.value || '';
+      employeeId = form?.querySelector('[name="agent_idNumber"]')?.value || '';
+      const phone = form?.querySelector('[name="agent_phone"]')?.value || '';
+      const email = form?.querySelector('[name="agent_email"]')?.value || '';
+      employeeAddress = [phone ? `טלפון: ${phone}` : '', email].filter(Boolean).join(' | ');
+      employerName = form?.querySelector('[name="agent_employerName"]')?.value || '';
+      employerTaxId = form?.querySelector('[name="agent_employerTaxId"]')?.value || '';
+    }
+
+    setPv('pv-employer-name', employerName, '[שם המעסיק / החברה]');
+    setPv('pv-employer-id', employerTaxId, '[ח.פ / ע.מ]');
+    setPv('pv-employer-address', employerAddress, '[כתובת רשומה]');
+    setPv('pv-sig-employer', employerName, '[שם המעסיק]');
+
+    setPv('pv-employee-name', employeeName, '[שם סוכן השטח]');
+    setPv('pv-employee-id', employeeId, '[ת.ז סוכן]');
+    setPv('pv-employee-address', employeeAddress, '[כתובת / פרטי קשר סוכן]');
+    setPv('pv-sig-employee', employeeName, '[שם העובד]');
+
+    // Step 2 values
+    const roleTitle = form?.querySelector('[name="roleTitle"]')?.value || '';
+    setPv('pv-role-title', roleTitle, '[הגדרת תפקיד]');
+
+    const rawStartDate = form?.querySelector('[name="startDate"]')?.value || '';
+    let formattedStartDate = '';
+    if (rawStartDate) {
+      const parts = rawStartDate.split('-');
+      if (parts.length === 3) formattedStartDate = `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+    setPv('pv-start-date', formattedStartDate, '[תאריך תחילת עבודה]');
+
+    const empTypeVal = form?.querySelector('[name="employmentType"]')?.value;
+    const empTypeText = empTypeVal === 'part_time' ? 'משרה חלקית' : 'משרה מלאה';
+    setPv('pv-employment-type', empTypeText, 'משרה מלאה');
+
+    const workDays = form?.querySelector('[name="workDays"]')?.value || '';
+    setPv('pv-work-days', workDays, 'ימי ושעות עבודה כפי שיוגדרו');
+
+    const baseSalary = form?.querySelector('[name="baseSalary"]')?.value || '';
+    setPv('pv-base-salary', baseSalary, '[שכר בסיס ברוטו]');
+
+    const vehicleTerms = form?.querySelector('[name="vehicleTerms"]')?.value || '';
+    setPv('pv-vehicle', vehicleTerms, 'רכב חברה / החזר הוצאות דלק ונסיעות כמקובל');
+
+    // Step 3 values
+    const commission = form?.querySelector('[name="commissionSummary"]')?.value || '';
+    setPv('pv-commission', commission, 'עמלות ובונוסים בהתאם לעמידה ביעדי מכירה חודשיים');
+
+    const vacationDays = form?.querySelector('[name="vacationDays"]')?.value || '';
+    setPv('pv-vacation', vacationDays ? `${vacationDays} ימים` : '', 'כקבוע בחוק');
+
+    const benefits = form?.querySelector('[name="benefitsSummary"]')?.value || '';
+    setPv('pv-benefits', benefits, 'קרן השתלמות, הפרשות לפנסיה ופיצויים כחוק');
+
+    const probation = form?.querySelector('[name="probationMonths"]')?.value || '';
+    setPv('pv-probation', probation ? `${probation} חודשים` : '', 'ללא תקופת ניסיון מיוחדת');
+
+    const notice = form?.querySelector('[name="noticePeriodDays"]')?.value || '';
+    setPv('pv-notice', notice ? `${notice} ימים` : '', 'כקבוע בחוק הודעה מוקדמת');
+
+    const nonCompete = form?.querySelector('[name="nonCompete"]')?.value || '';
+    setPv('pv-non-compete', nonCompete, 'אי-שידול לקוחות וספקים');
+
+    const confidentialityChecked = form?.querySelector('[name="confidentiality"]')?.checked;
+    setPv('pv-confidentiality', confidentialityChecked ? 'חל סעיף סודיות מסחרית מלא' : 'ללא סעיף סודיות ייעודי', 'חל סעיף סודיות');
+
+    const additionalTerms = form?.querySelector('[name="additionalTerms"]')?.value || '';
+    setPv('pv-additional-terms', additionalTerms, 'תנאי עבודה סטנדרטיים');
+  }
+
+  // Reactive listeners for 0ms live updating
+  form?.addEventListener('input', updatePreview);
+  form?.addEventListener('change', updatePreview);
+
+  // Expose live A4 contract preview for DocumentPreviewModal ("תצוגה מקדימה של המסמך")
+  window.contractConstructionPreviewHtml = function() {
+    updatePreview();
+    const sheet = document.querySelector('.contract-a4-preview');
+    return sheet ? '<div dir="rtl" class="space-y-3 text-xs leading-relaxed">' + sheet.innerHTML + '</div>' : '';
+  };
+
+  // Initialize roles
+  if (urlRole) {
+    applyRole(urlRole, true);
+  } else if (roleInput && roleInput.value) {
+    applyRole(roleInput.value, false);
+  } else {
+    toggleSectionFields(sectionEmployer, false);
+    toggleSectionFields(sectionAgent, false);
+  }
+
+  function showStatus(text, kind) {
+    if (!statusEl) return;
+    statusEl.classList.remove('hidden', 'bg-red-50', 'text-red-700', 'bg-green-50', 'text-green-700');
+    statusEl.classList.add(kind === 'error' ? 'bg-red-50' : 'bg-green-50', kind === 'error' ? 'text-red-700' : 'text-green-700');
+    statusEl.textContent = text;
+  }
+
+  // Submit to Claude Backend
+  if (form) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const legalConfirm = document.getElementById('contract-legal-confirm');
+      if (legalConfirm && !legalConfirm.checked) {
+        showStatus('יש לאשר את הדיסקליימר המשפטי לפני הפקת המסמך.', 'error');
+        legalConfirm.focus();
+        return;
+      }
+
+      form.querySelectorAll('input[type="tel"]').forEach((i) => { i.value = i.value.replace(/[\s-]/g, ''); });
+      if (!form.reportValidity()) return;
+      const data = new FormData(form);
+      const activeRole = roleInput ? roleInput.value : '';
+      if (activeRole !== 'employer' && activeRole !== 'agent' && activeRole !== 'employee') {
+        showStatus('יש לבחור לחצן מעסיק או לחצן סוכן לפני השליחה.', 'error');
+        return;
+      }
+
+      let contactName = '';
+      let contactPhone = '';
+      let contactEmail = '';
+      let employerName = '';
+      let employerTaxId = '';
+      let employerAddress = '';
+      let employeeName = '';
+      let employeeIdNumber = '';
+      let employeeAddress = '';
+      let managerName = '';
+
+      if (activeRole === 'employer') {
+        employerName = String(data.get('emp_employerName') || '').trim();
+        employerTaxId = String(data.get('emp_employerTaxId') || '').trim();
+        employerAddress = String(data.get('emp_employerAddress') || '').trim();
+        const signatory = String(data.get('emp_signatoryName') || '').trim();
+        contactName = signatory || employerName;
+        contactPhone = String(data.get('emp_contactPhone') || '').trim();
+        contactEmail = String(data.get('emp_contactEmail') || '').trim();
+        employeeName = String(data.get('emp_employeeName') || '').trim();
+        employeeIdNumber = String(data.get('emp_employeeIdNumber') || '').trim();
+        const empPhone = String(data.get('emp_employeePhone') || '').trim();
+        const empAddr = String(data.get('emp_employeeAddress') || '').trim();
+        employeeAddress = [empAddr, empPhone ? `טלפון: ${empPhone}` : ''].filter(Boolean).join(' | ');
+      } else {
+        contactName = String(data.get('agent_name') || '').trim();
+        employeeName = contactName;
+        employeeIdNumber = String(data.get('agent_idNumber') || '').trim();
+        contactPhone = String(data.get('agent_phone') || '').trim();
+        contactEmail = String(data.get('agent_email') || '').trim();
+        employerName = String(data.get('agent_employerName') || '').trim();
+        employerTaxId = String(data.get('agent_employerTaxId') || '').trim();
+        managerName = String(data.get('agent_managerName') || '').trim();
+      }
+
+      if (contactEmail && /[;,\s]/.test(contactEmail.replace(/@/g, ''))) {
+        showStatus('יש למלא כתובת מייל אחת בלבד — של מי שמגיש, לא של שני הצדדים.', 'error');
+        return;
+      }
+
+      const payload = {
+        documentLanguage: data.get('documentLanguage') || 'he',
+        requestedBy: activeRole === 'employer' ? 'employer' : 'agent',
+        contactName,
+        contactPhone,
+        contactEmail,
+        employerName,
+        employerTaxId: employerTaxId || undefined,
+        employerAddress: employerAddress || undefined,
+        employeeName,
+        employeeIdNumber: employeeIdNumber || undefined,
+        employeeAddress: employeeAddress || undefined,
+        managerName: managerName || undefined,
+        roleTitle: data.get('roleTitle'),
+        startDate: data.get('startDate'),
+        employmentType: data.get('employmentType'),
+        workDays: data.get('workDays'),
+        baseSalary: data.get('baseSalary'),
+        vacationDays: data.get('vacationDays') ? Number(data.get('vacationDays')) : null,
+        commissionSummary: data.get('commissionSummary'),
+        vehicleTerms: data.get('vehicleTerms'),
+        benefitsSummary: data.get('benefitsSummary'),
+        probationMonths: data.get('probationMonths') ? Number(data.get('probationMonths')) : null,
+        noticePeriodDays: data.get('noticePeriodDays') ? Number(data.get('noticePeriodDays')) : null,
+        nonCompete: data.get('nonCompete'),
+        confidentiality: data.get('confidentiality') === 'on',
+        additionalTerms: data.get('additionalTerms'),
+      };
+
+      if (!submitBtn) return;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'שולח להפקה...';
+      try {
+        const res = await fetch('/api/submit-contract-generation', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const body = await res.json().catch(() => null);
+        if (res.ok) {
+          const orderRef = (body && (body.orderNo || body.orderId || body.requestId)) ? String(body.orderNo || body.orderId || body.requestId) : '';
+          showStatus(
+            orderRef
+              ? `הבקשה נקלטה בהצלחה (מספר הזמנה: ${orderRef}). טיוטת החוזה תישלח למייל ${contactEmail}.`
+              : `הבקשה נקלטה בהצלחה! טיוטת החוזה תישלח ישירות למייל ${contactEmail}.`,
+            'success'
+          );
+          const confirmBox = document.getElementById('contract-gen-confirmation');
+          const confirmOrder = document.getElementById('contract-gen-confirm-order');
+          const confirmEmail = document.getElementById('contract-gen-confirm-email');
+          if (confirmOrder) {
+            confirmOrder.textContent = orderRef ? `מספר הזמנה: ${orderRef}` : 'הבקשה נשמרה במערכת.';
+          }
+          if (confirmEmail) {
+            confirmEmail.textContent = contactEmail
+              ? `הטיוטה בעיבוד ותישלח לכתובת המייל שהזנתם: ${contactEmail}.`
+              : 'הטיוטה בעיבוד ותישלח אליכם בהקדם.';
+          }
+          if (confirmBox) {
+            confirmBox.classList.remove('hidden');
+            colForm?.classList.add('hidden');
+            confirmBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          const newBtn = document.getElementById('contract-gen-new-btn');
+          if (newBtn && !newBtn.dataset.bound) {
+            newBtn.dataset.bound = '1';
+            newBtn.addEventListener('click', () => {
+              const keepRole = roleInput ? roleInput.value : 'employer';
+              confirmBox?.classList.add('hidden');
+              colForm?.classList.remove('hidden');
+              form.reset();
+              applyRole(keepRole, Boolean(urlRole));
+            });
+          }
+        } else {
+          showStatus((body && body.error) || 'משהו השתבש. אפשר לנסות שוב.', 'error');
+        }
+      } catch (err) {
+        showStatus('משהו השתבש. אפשר לנסות שוב.', 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'הפקת טיוטת הסכם העסקה (PDF)';
+      }
+    });
+  }
+</script>

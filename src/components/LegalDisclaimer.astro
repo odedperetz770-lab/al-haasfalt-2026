@@ -1,0 +1,55 @@
+---
+import {
+  LEGAL_DISCLAIMER_TITLE,
+  LEGAL_DISCLAIMER_PARAGRAPHS,
+  LEGAL_DISCLAIMER_TITLE_AR,
+  LEGAL_DISCLAIMER_PARAGRAPHS_AR,
+} from "../lib/legal-disclaimer";
+import { SERVICE_START_NOTICE, SERVICE_START_NOTICE_AR } from "../content/disclaimers";
+
+interface Props {
+  compact?: boolean;
+  locale?: "he" | "ar";
+  class?: string;
+  variant?: "general" | "construction";
+}
+
+const { compact = false, locale = "he", class: className = "", variant = "general" } = Astro.props;
+const title = locale === "ar" ? LEGAL_DISCLAIMER_TITLE_AR : LEGAL_DISCLAIMER_TITLE;
+const paragraphs = locale === "ar" ? LEGAL_DISCLAIMER_PARAGRAPHS_AR : LEGAL_DISCLAIMER_PARAGRAPHS;
+---
+
+{variant === "construction" ? (
+  <div class:list={["p-4 bg-slate-100 rounded-xl border border-slate-200 text-xs text-slate-600 leading-relaxed text-right", className]} dir="rtl">
+    <p class="font-bold text-slate-800 mb-1">⚠️ הבהרה משפטית חשובה:</p>
+    <p class="mb-1.5" lang="he">{SERVICE_START_NOTICE}</p>
+    <p>
+      השירות מהווה כלי עזר טכנולוגי ראשוני בלבד המבוסס על בינה מלאכותית, ואינו מהווה ייעוץ משפטי או חוות דעת מקצועית. 
+      דיני העבודה בישראל מורכבים ותלויים בהסכמים קיבוציים וצווי הרחבה ענפיים (כגון צו ההרחבה בענף הבנייה). 
+      מומלץ להיוועץ בעורך דין לדיני עבודה טרם חתימה על חוזה.
+    </p>
+  </div>
+) : (
+  <aside
+    class:list={[
+      "legal-disclaimer rounded-2xl border border-slate-200 bg-slate-50 text-slate-700 leading-relaxed",
+      compact ? "p-4 text-xs space-y-1.5" : "p-5 text-sm space-y-2",
+      className,
+    ]}
+    dir="rtl"
+    lang={locale === "ar" ? "ar" : "he"}
+    role="note"
+  >
+    <p class:list={["font-bold text-primary-dark", compact ? "text-xs" : "text-sm"]}>{title}</p>
+    {/* The two that matter most stay visible: not lawyers (section 20), and not connected / not filing for you. */}
+    <p lang={locale === "ar" ? "ar" : "he"}>{locale === "ar" ? SERVICE_START_NOTICE_AR : SERVICE_START_NOTICE}</p>
+    <p>{paragraphs[1]}</p>
+    <p>{paragraphs[2]}</p>
+    <details>
+      <summary class="list-item min-h-[44px] cursor-pointer py-3 font-bold text-primary-dark">{locale === "ar" ? "المزيد" : "עוד על השירות"}</summary>
+      <p class="mt-1.5">{paragraphs[0]}</p>
+      <p class="mt-1.5">{paragraphs[3]}</p>
+    </details>
+    <slot />
+  </aside>
+)}

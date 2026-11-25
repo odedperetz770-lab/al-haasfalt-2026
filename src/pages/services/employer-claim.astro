@@ -1,0 +1,890 @@
+---
+import ServiceStartShell from "../../components/ServiceStartShell.astro";
+import "../../styles/pilot-theme.css";
+import AnswerFirst from "../../components/AnswerFirst.astro";
+import { PRICES, priceLabel } from "../../config/prices";
+import ServiceFaqShort from "../../components/ServiceFaqShort.astro";
+import FormAutosave from "../../components/FormAutosave.astro";
+import DocumentLanguageSelector from "../../components/DocumentLanguageSelector.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import RelatedArticles from "../../components/RelatedArticles.astro";
+import SchemaOrg from "../../components/SchemaOrg.astro";
+import SourcesTelemetryBar from "../../components/SourcesTelemetryBar.astro";
+import FieldHint from "../../components/FieldHint.astro";
+import ChoiceHelp from "../../components/ChoiceHelp.astro";
+import HowToUpload from "../../components/HowToUpload.astro";
+import LegalDisclaimer from "../../components/LegalDisclaimer.astro";
+import CustomerAccountGate from "../../components/CustomerAccountGate.astro";
+import HearingIntake from "../../components/HearingIntake.astro";
+import FilingGuide from "../../components/FilingGuide.astro";
+import NextSteps from "../../components/NextSteps.astro";
+import PaymentGate from "../../components/PaymentGate.astro";
+import ServicePaymentBox from "../../components/ServicePaymentBox.astro";
+import {
+  formatSmallClaimsCeilingIls,
+  SMALL_CLAIMS_CEILING_AS_OF_YEAR,
+  SMALL_CLAIMS_CEILING_SOURCE_URL,
+  SMALL_CLAIMS_CEILING_ILS,
+} from "../../lib/small-claims-ceiling";
+import {
+  COURT_LIST_SOURCE,
+  LABOR_COURT_LOCATIONS,
+  MAGISTRATE_COURT_LOCATIONS,
+  SMALL_CLAIMS_COURT_LOCATIONS,
+} from "../../lib/court-venues";
+import ServicePurposeBox from "../../components/ServicePurposeBox.astro";
+import ProcessSteps from "../../components/ProcessSteps.astro";
+import PrivacyAgree from "../../components/PrivacyAgree.astro";
+import ArabicServiceCta from "../../components/ArabicServiceCta.astro";
+import RelatedBlogHeroSplit from "../../components/RelatedBlogHeroSplit.astro";
+import { IL_PHONE_PATTERN, IL_PHONE_TITLE } from "../../lib/field-dictionary";
+import { SLA_DELIVERY_LINE_AI } from "../../lib/sla";
+
+const smallClaimsCeilingLabel = formatSmallClaimsCeilingIls();
+---
+
+<BaseLayout
+  titleExact
+  title="תביעה נגד מעסיק בקליק – שכר, עמלות ורכב | על האספלט"
+  description="תביעה נגד מעסיק בקליק: סיוע לסוכן שטח בכל ישראל כשלדעתו נפגעו זכויות: שכר, עמלות, רכב, תנאים, שימוע או פיטורים — ולא רק פיטורים. כלי לסידור הראיות ולכתיבת התביעה בעצמכם. לא ייעוץ משפטי."
+>
+  <SchemaOrg
+    slot="head"
+    type="Service"
+    title="זכויות לסוכן שטח"
+    description="כלי לסידור חומרים מול מעסיק, לעובדים ולסוכני שטח שכותבים את התביעה בעצמם."
+    url="https://al-haasfalt.com/services/employer-claim"
+  />
+
+  <div
+    class="min-h-screen bg-slate-50 py-5 sm:py-10 text-slate-900"
+    dir="rtl"
+    data-pilot-family="legal"
+  >
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* TODO: תוכן ממתין לאישור עודד: מסך הפתיחה, שורת המחיר וכותרות האקורדיון (שלב 4, 12.11) */}
+      <ServiceStartShell
+        title="סיוע לסוכן שטח כשלדעתו נפגעו הזכויות"
+        pilotTheme="legal"
+        gets={[
+          "ציר זמן, סכומים מהמסמכים, סתירות ומה שחסר",
+          "נספחים ממוספרים",
+          "סידור חומרים וראיות לכתיבת תביעה בעצמכם",
+        ]}
+        price={`${priceLabel("employer_claim")}`}
+        note="השירות לעובדים ולאנשי שטח בלבד, לא למעסיקים."
+        flowTitle="זכויות לסוכן שטח"
+        storageKey="employer-claim-started"
+      >
+        <ArabicServiceCta
+          slot="intro-extra"
+          href="/ar/services/employer-claim/"
+        />
+        <aside
+          slot="intro-preview"
+          class="rounded-2xl border border-blue-200 bg-white p-5 shadow-sm text-right space-y-3 h-full flex flex-col justify-between"
+        >
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center rounded-md bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-[11px] font-bold text-blue-800">
+                המחשה לדוגמה — לא ייעוץ משפטי
+              </span>
+              <span class="text-[11px] font-semibold text-slate-500">
+                מבנה התיק
+              </span>
+            </div>
+            <h2 class="text-sm font-black text-slate-900 mb-2">דוגמת פלט: תיק ראיות מסודר לכתיבת התביעה בעצמכם</h2>
+            <div class="space-y-2 text-xs">
+              <div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+                <p class="font-bold text-slate-900">
+                  1. ציר זמן וסכומים מהמסמכים
+                </p>
+                <p class="text-slate-600 mt-0.5">
+                  ריכוז אירועים, תלושים, הודעות וואטסאפ וסימון פערים שחסרים.
+                </p>
+              </div>
+              <div class="rounded-xl border border-blue-200 bg-blue-50/70 p-2.5">
+                <p class="font-bold text-blue-950">2. נספחים ממוספרים ומסמך רקע מסודר</p>
+                <p class="text-blue-900 mt-0.5">סידור כל החומרים והראיות כבסיס לכתיבת התביעה בעצמכם לבית הדין.</p>
+              </div>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-600 border-t border-slate-100 pt-2.5 leading-relaxed">
+            הדרכה לפי שלב: 1) ממלאים פרטים ומעלים חומרים · 2) מסדרים אירועים וסכומים · 3) מקבלים תיק ראיות ונספחים ממוספרים לכתיבת התביעה בעצמכם. ללא הבטחת תוצאה.
+          </p>
+        </aside>
+
+        <CustomerAccountGate nextPath="/services/employer-claim/">
+          <FormAutosave target="#employer-claim-form" />
+          <form
+            id="employer-claim-form"
+            class="bg-white p-5 sm:p-8 rounded-3xl border border-slate-200 shadow-md space-y-6 scroll-mt-28"
+            data-wizard
+          >
+            <DocumentLanguageSelector />
+            <h2 class="text-2xl font-bold">נתחיל לסדר את החומרים</h2>
+            <p class="text-sm text-slate-600 -mt-2">
+              רק מה שצריך כדי שנוכל לעזור. אפשר להעלות גם אם זה עדיין מבולגן.
+            </p>
+            <div
+              data-wizard-step="הפרטים שלכם"
+              data-step-icon="👤"
+              class="space-y-6"
+            >
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-bold mb-2">שם מלא</label>
+                  <input
+                    type="text"
+                    name="name"
+                    required
+                    minlength="2"
+                    maxlength="100"
+                    class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm"
+                  />
+                </div>
+                <div>
+                  <label class="block text-sm font-bold mb-2">טלפון</label>
+                  <input
+                    type="tel"
+                    name="phone"
+                    required
+                    minlength="9"
+                    maxlength="15"
+                    pattern={IL_PHONE_PATTERN}
+                    title={IL_PHONE_TITLE}
+                    class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm"
+                  />
+                  <FieldHint kind="write" text={IL_PHONE_TITLE} />
+                </div>
+              </div>
+              <div>
+                <label class="block text-sm font-bold mb-2">
+                  אימייל לקבלת העותק
+                </label>
+                <input
+                  type="email"
+                  name="email"
+                  required
+                  maxlength="150"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+            </div>
+
+            <div data-wizard-step="לאן מגישים" data-step-icon="⚖️">
+              <fieldset>
+                <legend class="block text-sm font-bold mb-1">
+                  יעד הגשה (חובה)
+                </legend>
+                <p class="text-sm text-slate-600 mb-3">
+                  לא בטוחים? שכר, עמלות, פיצויים ושימוע — בית הדין לעבודה. החזר
+                  כספי קטן שאינו שכר (למשל הוצאות רכב שלא הוחזרו) — אפשר גם
+                  בתביעות קטנות.
+                </p>
+                <div class="grid gap-3">
+                  <div class="p-4 rounded-xl border border-slate-200 hover:border-[#BDBAB2] transition">
+                    <label class="flex items-start gap-3 cursor-pointer">
+                      <input
+                        type="radio"
+                        name="courtVenue"
+                        value="labor"
+                        required
+                        class="mt-1"
+                      />
+                      <span>
+                        <strong>בית הדין האזורי לעבודה</strong> — שכר, הלנה,
+                        פנסיה, שימוע, עמלות, פיצויים
+                      </span>
+                    </label>
+                    <div
+                      class="court-location-panel hidden mt-3 ms-7 space-y-2"
+                      data-venue-panel="labor"
+                    >
+                      <label
+                        for="court-location-labor"
+                        class="block text-xs font-bold"
+                      >
+                        מקום בית הדין (חובה)
+                      </label>
+                      <select
+                        id="court-location-labor"
+                        data-venue-select="labor"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm bg-white"
+                      >
+                        <option value="">בחרו בית דין אזורי</option>
+                        {LABOR_COURT_LOCATIONS.map((loc) => (
+                          <option value={loc.id}>{loc.label}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                  <div class="p-4 rounded-xl border border-slate-200 hover:border-[#BDBAB2] transition">
+                    <label class="flex items-start gap-3 cursor-pointer">
+                      <input
+                        type="radio"
+                        name="courtVenue"
+                        value="small_claims"
+                        class="mt-1"
+                      />
+                      <span>
+                        <strong>בית משפט לתביעות קטנות</strong> — סכסוכים כספיים
+                        עד {smallClaimsCeilingLabel} (נכון ל־
+                        {SMALL_CLAIMS_CEILING_AS_OF_YEAR})
+                      </span>
+                    </label>
+                    <div
+                      class="court-location-panel hidden mt-3 ms-7 space-y-3"
+                      data-venue-panel="small_claims"
+                    >
+                      <label
+                        for="court-location-small_claims"
+                        class="block text-xs font-bold"
+                      >
+                        שלוחת תביעות קטנות (חובה)
+                      </label>
+                      <select
+                        id="court-location-small_claims"
+                        data-venue-select="small_claims"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm bg-white"
+                      >
+                        <option value="">בחרו שלוחה</option>
+                        {SMALL_CLAIMS_COURT_LOCATIONS.map((loc) => (
+                          <option value={loc.id}>{loc.label}</option>
+                        ))}
+                      </select>
+                      <label for="claim-amount" class="block text-xs font-bold">
+                        סכום התביעה בש״ח (חובה בתביעות קטנות)
+                      </label>
+                      <input
+                        type="number"
+                        id="claim-amount"
+                        name="claimAmount"
+                        min="1"
+                        max={SMALL_CLAIMS_CEILING_ILS}
+                        step="1"
+                        inputmode="numeric"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm"
+                        placeholder={`עד ${SMALL_CLAIMS_CEILING_ILS.toLocaleString("he-IL")}`}
+                      />
+                    </div>
+                  </div>
+                  <div class="p-4 rounded-xl border border-slate-200 hover:border-[#BDBAB2] transition">
+                    <label class="flex items-start gap-3 cursor-pointer">
+                      <input
+                        type="radio"
+                        name="courtVenue"
+                        value="magistrate"
+                        class="mt-1"
+                      />
+                      <span>
+                        <strong>בית משפט השלום</strong> — תביעות כספיות/אזרחיות
+                        מחוץ לסמכות הבלעדית של בית הדין
+                      </span>
+                    </label>
+                    <div
+                      class="court-location-panel hidden mt-3 ms-7 space-y-2"
+                      data-venue-panel="magistrate"
+                    >
+                      <label
+                        for="court-location-magistrate"
+                        class="block text-xs font-bold"
+                      >
+                        מקום בית משפט השלום (חובה)
+                      </label>
+                      <select
+                        id="court-location-magistrate"
+                        data-venue-select="magistrate"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm bg-white"
+                      >
+                        <option value="">בחרו בית משפט השלום</option>
+                        {MAGISTRATE_COURT_LOCATIONS.map((loc) => (
+                          <option value={loc.id}>{loc.label}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                </div>
+                <ChoiceHelp>
+                  חובה לבחור ערכאה אחת לפי מה שאתם מתכוונים להגיש. זה סיווג
+                  בטופס — לא ייעוץ משפטי ולא הבטחה לסמכות בית המשפט.
+                </ChoiceHelp>
+                <p class="mt-3 text-xs text-slate-500 leading-relaxed">
+                  התקרה לפי הרשות השופטת,{" "}
+                  <a
+                    class="underline decoration-slate-300 hover:text-[#1A52A6]"
+                    href={SMALL_CLAIMS_CEILING_SOURCE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    הגשת תביעה קטנה (gov.il)
+                  </a>
+                  . הסכום מתעדכן מדי שנה. אינו ייעוץ משפטי. מיקומים לפי מאגר
+                  2026:{" "}
+                  <a
+                    class="underline decoration-slate-300 hover:text-[#1A52A6]"
+                    href={COURT_LIST_SOURCE}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    מאגר בתי משפט ובתי דין לעבודה (data.gov.il)
+                  </a>
+                  . כותרת כתב התביעה: לכבוד [סוג הערכאה] הנמצא ב[מקום].
+                </p>
+              </fieldset>
+            </div>
+
+            <div
+              data-wizard-step="מה קרה"
+              data-step-icon="📝"
+              class="space-y-6"
+            >
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="ec-employer" class="block text-sm font-bold mb-2">
+                    שם המעסיק / החברה *
+                  </label>
+                  <input
+                    id="ec-employer"
+                    name="employerName"
+                    required
+                    minlength="2"
+                    maxlength="120"
+                    class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm"
+                    placeholder="כפי שמופיע בתלוש"
+                  />
+                </div>
+                <div>
+                  <label for="ec-role" class="block text-sm font-bold mb-2">
+                    התפקיד שלכם
+                  </label>
+                  <input
+                    id="ec-role"
+                    name="roleTitle"
+                    maxlength="100"
+                    class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm"
+                    placeholder="לדוגמה: סוכן שטח"
+                  />
+                </div>
+                <div>
+                  <label for="ec-start" class="block text-sm font-bold mb-2">
+                    תחילת העבודה
+                  </label>
+                  <input
+                    id="ec-start"
+                    name="employmentStart"
+                    type="month"
+                    class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm"
+                  />
+                </div>
+                <div>
+                  <label for="ec-end" class="block text-sm font-bold mb-2">
+                    סיום העבודה (אם הסתיימה)
+                  </label>
+                  <input
+                    id="ec-end"
+                    name="employmentEnd"
+                    type="month"
+                    class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm"
+                  />
+                </div>
+              </div>
+              <fieldset>
+                <legend class="block text-sm font-bold mb-2">
+                  על מה התביעה? (אפשר לסמן כמה)
+                </legend>
+                <div class="grid sm:grid-cols-2 gap-2 text-sm">
+                  {[
+                    "שכר שלא שולם או שולם באיחור",
+                    "עמלות / בונוסים",
+                    "החזר הוצאות רכב ודלק",
+                    "פיצויי פיטורים",
+                    "הודעה מוקדמת",
+                    "ימי חופשה / הבראה",
+                    "הפרשות לפנסיה",
+                    "שעות נוספות",
+                    "פיטורים בלי שימוע כדין",
+                    "אחר",
+                  ].map((t) => (
+                    <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 min-h-[44px]">
+                      <input
+                        type="checkbox"
+                        name="claimTopics"
+                        value={t}
+                        class="w-5 h-5"
+                      />{" "}
+                      <span>{t}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <div>
+                <label for="ec-story" class="block text-sm font-bold mb-2">
+                  מה קרה, במילים שלכם *
+                </label>
+                <textarea
+                  id="ec-story"
+                  name="freeText"
+                  rows="4"
+                  required
+                  minlength="20"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm"
+                  placeholder="מה סוכם, מה קיבלתם בפועל, וממתי"
+                ></textarea>
+                <FieldHint
+                  kind="write"
+                  text="מה קרה בפועל — שכר, עמלות, רכב, תנאים, שימוע או פיטורים — בלי ניסוח משפטי. כמה משפטים מספיקים."
+                />
+              </div>
+
+              <HearingIntake />
+            </div>
+
+            <div
+              data-wizard-step="מסמכים ושליחה"
+              data-step-icon="📎"
+              class="space-y-6"
+            >
+              <div class="grid gap-4">
+                <HowToUpload />
+                <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
+                  <label class="block text-xs font-bold" for="files-docs">
+                    מסמכים וטפסים (תלושים, חוזה, מכתבים — גם בלי מכתב פיטורין)
+                  </label>
+                  <div class="file-dropzone">
+                    <input
+                      type="file"
+                      id="files-docs"
+                      accept=".pdf,.docx,.doc"
+                      multiple
+                    />
+                    <p class="text-sm font-medium text-primary-dark">
+                      לחץ כאן להעלאה, או גרור קובץ לתיבה
+                    </p>
+                    <p class="text-[10px] text-gray-500">PDF, DOCX או DOC</p>
+                  </div>
+                  <FieldHint
+                    kind="upload"
+                    text="PDF, DOCX או DOC, עד 25MB לקובץ, עד 12 קבצים בכל הטופס."
+                    example="למשל: tlush-sachar.pdf"
+                  />
+                  <div
+                    id="file-count-docs"
+                    class="text-[11px] font-bold text-green-700 hidden"
+                  ></div>
+                </div>
+                <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
+                  <label class="block text-xs font-bold" for="files-images">
+                    תמונות וצילומי מסך (וואטסאפ / SMS)
+                  </label>
+                  <div class="file-dropzone">
+                    <input
+                      type="file"
+                      id="files-images"
+                      accept=".png,.jpg,.jpeg,.webp"
+                      multiple
+                    />
+                    <p class="text-sm font-medium text-primary-dark">
+                      לחץ כאן להעלאה, או גרור תמונה לתיבה
+                    </p>
+                    <p class="text-[10px] text-gray-500">PNG, JPG, WEBP</p>
+                  </div>
+                  <FieldHint
+                    kind="upload"
+                    text="PNG, JPG או WEBP, עד 25MB לקובץ."
+                  />
+                  <HowToUpload variant="photo" />
+                  <div
+                    id="file-count-images"
+                    class="text-[11px] font-bold text-green-700 hidden"
+                  ></div>
+                </div>
+                <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
+                  <label class="block text-xs font-bold" for="files-audio">
+                    הקלטות קול
+                  </label>
+                  <div class="file-dropzone">
+                    <input
+                      type="file"
+                      id="files-audio"
+                      accept=".mp3,.wav,.m4a,.webm"
+                      multiple
+                    />
+                    <p class="text-sm font-medium text-primary-dark">
+                      לחץ כאן להעלאה, או גרור קובץ שמע לתיבה
+                    </p>
+                    <p class="text-[10px] text-gray-500">MP3, WAV, M4A, WEBM</p>
+                  </div>
+                  <FieldHint
+                    kind="upload"
+                    text="MP3, WAV, M4A או WEBM, עד 25MB לקובץ (הקלטות שימוע, שיחות עבודה)."
+                  />
+                  <HowToUpload variant="audio" />
+                  <div
+                    id="file-count-audio"
+                    class="text-[11px] font-bold text-green-700 hidden"
+                  ></div>
+                </div>
+              </div>
+
+              <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <p class="mb-2 text-base font-black text-slate-900">
+                  זה מה שמילאתם. נכון?
+                </p>
+                <div data-wizard-summary></div>
+              </div>
+              <PrivacyAgree id="claim-privacy" />
+              <p
+                id="claim-status"
+                role="status"
+                aria-live="polite"
+                class="hidden text-sm font-medium px-4 py-3 rounded-xl"
+              ></p>
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <button
+                  id="claim-submit"
+                  type="submit"
+                  class="btn-lift w-full sm:flex-1 py-4 bg-primary-dark hover:bg-secondary-blue text-white hover:text-white font-black text-base rounded-2xl shadow-md transition-all cursor-pointer disabled:opacity-60 disabled:text-gray-200"
+                >
+                  שליחת הפרטים והמשך לתשלום
+                </button>
+                <button
+                  type="button"
+                  data-open-doc-preview="employer_claim"
+                  class="w-full sm:w-auto min-h-[52px] px-5 py-3 rounded-2xl border-2 border-primary-dark text-primary-dark bg-blue-50/70 hover:bg-blue-100 font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
+                >
+                  <span>👁️</span>
+                  <span>תצוגה מקדימה של המסמך</span>
+                </button>
+              </div>
+            </div>
+          </form>
+          <div class="mt-8">
+            <PaymentGate
+              gateId="employer-claim"
+              formAnchor="#employer-claim-form"
+              submittedNote="הפרטים נקלטו. אחרי התשלום נכתוב את כתב התביעה לפי מה ששלחת בלבד, והוא יישלח אליך למייל."
+            >
+              <ServicePaymentBox
+                price={priceLabel("employer_claim")}
+                priceNote="כתב תביעה מסודר לבית הדין לעבודה, לפי הפרטים והמסמכים שלך"
+                amount={String(PRICES.employer_claim)}
+                itemName="תביעה נגד מעסיק — כתב תביעה לבית הדין לעבודה"
+                ctaLabel="המשך לתשלום"
+                trackingId="employer_claim_paypal"
+                serviceId="employer_claim"
+                activatesServiceRequestFromSessionKey="employer-claim-service-request-id"
+                disclaimer={[
+                  "כתב התביעה נכתב רק אחרי התשלום, ורק מהפרטים והמסמכים ששלחת.",
+                  "ההגשה לבית הדין לעבודה היא עצמאית — מקבלים הנחיה מפורטת.",
+                ]}
+              />
+            </PaymentGate>
+          </div>
+          <FilingGuide guide="labor" />
+        </CustomerAccountGate>
+        <Fragment slot="extras">
+          <details class="svc-acc">
+            <summary>לפני שמתחילים</summary>
+            <div class="svc-acc-body">
+              <div class="bg-amber-50 border border-amber-200 text-amber-950 p-4 rounded-2xl mb-6 text-sm leading-relaxed">
+                <p class="font-black mb-1">
+                  השירות הזה לעובדים ולאנשי שטח — לא למעסיקים
+                </p>
+                <p>
+                  אם לדעתו נפגעו לך זכויות בעבודה — שכר, עמלות, רכב, תנאים,
+                  שימוע, פיטורים או פגיעה אחרת — אפשר להתחיל כאן. זה לא קביעה
+                  ש«לא היה כחוק». לא מציעים את זה למעסיקים (שבדרך כלל מיוצגים על
+                  ידי עורכי דין קבועים).
+                </p>
+              </div>
+
+              <LegalDisclaimer class="mb-6" />
+              <!-- Disclaimer אי-הסגת גבול מקצוע עריכת הדין -->
+              <div
+                class="mt-10 p-5 rounded-2xl bg-amber-50 border border-amber-200/90 text-right text-slate-800 shadow-xs"
+                role="note"
+              >
+                <div class="flex items-start gap-3">
+                  <span class="text-xl shrink-0" aria-hidden="true">
+                    ⚖️
+                  </span>
+                  <div>
+                    <h4 class="font-bold text-sm text-amber-950 mb-1">
+                      הבהרה משפטית חשובה (דיסקליימר):
+                    </h4>
+                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
+                      השירות, האתר והמסמכים המופקים אינם מהווים ייעוץ משפטי,
+                      אינם ניתנים על ידי עורך דין ואינם תחליף לייעוץ משפטי
+                      פרטני. השימוש במסמכים הינו באחריות המשתמש בלבד.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </details>
+          <details class="svc-acc">
+            <summary>שאלות נפוצות</summary>
+            <div class="svc-acc-body">
+              <ServiceFaqShort />
+              <AnswerFirst />
+            </div>
+          </details>
+          <details class="svc-acc">
+            <summary>איך זה עובד</summary>
+            <div class="svc-acc-body">
+              <ServicePurposeBox
+                purpose="מרגישים שנפגעו הזכויות שלכם בעבודה — גם בלי פיטורים? בונים ריכוז מסמכים מסודר מול המעסיק, מהראיות שלכם וממקורות ציבוריים."
+                youGet="החומר שלכם מסודר: ציר זמן, סכומים מהמסמכים, סתירות, מה חסר ונספחים ממוספרים, לכתיבת כתב התביעה בעצמכם. אתם מגישים בעצמכם, עם הסבר מפורט לאן ואיך. המערכת לא מוסיפה טענות משפטיות."
+                notThis="השירות לעובדים ולאנשי שטח בלבד — לא למעסיקים. אינו ייעוץ משפטי."
+                price={priceLabel("employer_claim")}
+                serviceId="employer_claim"
+                prepare={[
+                  "תלושי שכר, חוזה או מכתבים מהמעסיק",
+                  "צילומי מסך של הודעות (וואטסאפ / SMS), אם יש",
+                  "הקלטות, אם יש",
+                ]}
+                startHref="#employer-claim-form"
+              />
+              <div class="mb-6 max-w-2xl">
+                <ProcessSteps
+                  jumpHref="#employer-claim-form"
+                  steps={[
+                    {
+                      title: "מעלים ראיות",
+                      description:
+                        "שכר, עמלות, רכב או שימוע — מה שיש בכרטיס למטה.",
+                    },
+                    {
+                      title: "תשלום",
+                      description: `${priceLabel("employer_claim")}.`,
+                    },
+                    {
+                      title: "ניתוח במערכות AI מתקדמות",
+                      description: SLA_DELIVERY_LINE_AI,
+                    },
+                  ]}
+                />
+              </div>
+            </div>
+          </details>
+          <details class="svc-acc">
+            <summary>כלים ומקורות</summary>
+            <div class="svc-acc-body">
+              <div class="mt-8 space-y-3">
+                <SourcesTelemetryBar
+                  service="employer-claim"
+                  title="מקורות לדף זכויות לסוכן שטח"
+                  connectedText="אתרי דיני עבודה ציבוריים עונים."
+                  fallbackText="הניתוח פועל במצב גיבוי מקומי — לפי הראיות שהועלו ומקורות ציבוריים"
+                />
+              </div>
+            </div>
+          </details>
+          <details class="svc-acc">
+            <summary>עוד שירותים ומאמרים</summary>
+            <div class="svc-acc-body">
+              <RelatedBlogHeroSplit
+                pageHref="/services/employer-claim"
+                labels={["זכויות עובדים", "סוכני שטח", "פיטורים"]}
+              >
+                <RelatedArticles
+                  labels={[
+                    "סוכני שטח",
+                    "ניהול סוכני שטח",
+                    "השמה של אנשי מכירות שטח",
+                  ]}
+                />
+              </RelatedBlogHeroSplit>
+            </div>
+          </details>
+        </Fragment>
+      </ServiceStartShell>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { extractResumeText } from "../../lib/resume-extract-client";
+
+  const form = document.getElementById("employer-claim-form");
+  const statusEl = document.getElementById("claim-status");
+  const submitBtn = document.getElementById("claim-submit");
+  ["docs", "images", "audio", "video", "hearing"].forEach((cat) => {
+    const input = document.getElementById("files-" + cat);
+    const countDiv = document.getElementById("file-count-" + cat);
+    if (input && countDiv) {
+      input.addEventListener("change", () => {
+        if (input.files && input.files.length > 0) {
+          countDiv.classList.remove("hidden");
+          countDiv.textContent =
+            "נבחרו " +
+            input.files.length +
+            " קבצים (" +
+            Array.from(input.files)
+              .map((f) => f.name)
+              .join(", ") +
+            ")";
+        } else {
+          countDiv.classList.add("hidden");
+          countDiv.textContent = "";
+        }
+      });
+    }
+  });
+  function showStatus(text, kind) {
+    statusEl.classList.remove(
+      "hidden",
+      "bg-red-50",
+      "text-red-700",
+      "bg-green-50",
+      "text-green-700",
+    );
+    statusEl.classList.add(
+      kind === "error" ? "bg-red-50" : "bg-emerald-50",
+      kind === "error" ? "text-red-700" : "text-green-800",
+    );
+    statusEl.innerHTML = text;
+  }
+  function syncVenuePanels() {
+    if (!form) return;
+    const chosen = form.querySelector('input[name="courtVenue"]:checked');
+    const venue = chosen ? chosen.value : "";
+    form.querySelectorAll("[data-venue-panel]").forEach((panel) => {
+      const match = panel.getAttribute("data-venue-panel") === venue;
+      panel.classList.toggle("hidden", !match);
+      panel.querySelectorAll("select, input").forEach((el) => {
+        el.disabled = !match;
+      });
+    });
+    form.querySelectorAll("[data-venue-select]").forEach((sel) => {
+      const match = sel.getAttribute("data-venue-select") === venue;
+      sel.required = match;
+      if (!match) sel.value = "";
+    });
+    const amount = document.getElementById("claim-amount");
+    if (amount) {
+      amount.required = venue === "small_claims";
+      if (venue !== "small_claims") amount.value = "";
+    }
+  }
+  if (form) {
+    form.querySelectorAll('input[name="courtVenue"]').forEach((radio) => {
+      radio.addEventListener("change", syncVenuePanels);
+    });
+    syncVenuePanels();
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      const data = new FormData(form);
+      const files = [];
+      ["docs", "images", "audio", "video", "hearing"].forEach((cat) => {
+        const input = document.getElementById("files-" + cat);
+        if (input && input.files) files.push(...Array.from(input.files));
+      });
+      if (files.length === 0) {
+        showStatus("יש להעלות לפחות קובץ אחד.", "error");
+        return;
+      }
+      const venue = data.get("courtVenue");
+      const locationSel = form.querySelector(
+        '[data-venue-select="' + venue + '"]',
+      );
+      const courtLocation = locationSel ? locationSel.value : "";
+      if (!courtLocation) {
+        showStatus("יש לבחור מקום הגשה מתוך הרשימה של הערכאה שנבחרה.", "error");
+        return;
+      }
+      submitBtn.disabled = true;
+      const fd = new FormData();
+      fd.append("name", data.get("name"));
+      fd.append(
+        "documentLanguage",
+        String(data.get("documentLanguage") || "he"),
+      );
+      fd.append("phone", data.get("phone"));
+      fd.append("email", data.get("email"));
+      fd.append("courtVenue", venue);
+      fd.append("courtLocation", courtLocation);
+      if (venue === "small_claims")
+        fd.append("claimAmount", data.get("claimAmount") || "");
+      // The structured answers travel at the top of the case text, so the draft and the admin view see them.
+      const topics = data.getAll("claimTopics").join(", ");
+      const facts = [
+        "מעסיק: " + (data.get("employerName") || ""),
+        data.get("roleTitle") ? "תפקיד: " + data.get("roleTitle") : "",
+        data.get("employmentStart")
+          ? "תחילת עבודה: " + data.get("employmentStart")
+          : "",
+        data.get("employmentEnd")
+          ? "סיום עבודה: " + data.get("employmentEnd")
+          : "",
+        topics ? "רכיבי התביעה: " + topics : "",
+      ]
+        .filter(Boolean)
+        .join(" | ");
+      fd.append("freeText", facts + " || " + (data.get("freeText") || ""));
+      [
+        "hearingLetter",
+        "hearingLetterDate",
+        "hearingHeld",
+        "hearingDate",
+        "hearingAttended",
+        "hearingFormat",
+        "hearingOutcome",
+        "hearingHowItWent",
+        "hearingWhatHappened",
+      ].forEach((key) => {
+        const value = data.get(key);
+        if (value) fd.append(key, value);
+      });
+      files.forEach((f) => fd.append("files", f));
+
+      // Gemini can't read .docx/.doc as inline binary content (only
+      // PDF/image/audio/video/plain-text) - extract client-side so a Word
+      // contract or protocol upload still gets a real AI pass instead of
+      // silently falling back to the filename-only rule engine.
+      const docxExtracted = {};
+      for (const f of files) {
+        const isDocx =
+          f.type ===
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
+          f.type === "application/msword" ||
+          /\.docx?$/i.test(f.name);
+        if (!isDocx) continue;
+        try {
+          const { text } = await extractResumeText(f);
+          if (text) docxExtracted[f.name] = text;
+        } catch {
+          // Extraction failed - file still uploads for the human reviewer.
+        }
+      }
+      if (Object.keys(docxExtracted).length) {
+        fd.append("docxExtractedText", JSON.stringify(docxExtracted));
+      }
+
+      try {
+        const res = await fetch("/api/submit-employer-claim", {
+          method: "POST",
+          body: fd,
+        });
+        const body = await res.json().catch(() => null);
+        if (res.ok && body && body.ok) {
+          showStatus(body.message || "הפרטים נקלטו. המשיכו לתשלום למטה.", "ok");
+          if (body.requestId)
+            sessionStorage.setItem(
+              "employer-claim-service-request-id",
+              body.requestId,
+            );
+          document.dispatchEvent(new CustomEvent("resume-form:submitted"));
+        } else {
+          showStatus((body && body.error) || "תקלה בשליחה.", "error");
+        }
+      } catch {
+        showStatus("תקלת רשת. נסו שוב.", "error");
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  }
+</script>

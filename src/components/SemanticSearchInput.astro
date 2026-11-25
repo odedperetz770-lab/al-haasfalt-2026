@@ -1,0 +1,157 @@
+---
+/**
+ * SemanticSearchInput.astro
+ * Prominent homepage search bar allowing free-text natural language descriptions.
+ * Placeholder Prompt: "ספר לנו מה קרה במילים שלך..."
+ * Keyword Intent Mapping Engine:
+ * - "פנסיה" / "הלנת שכר" / "שימוע" / "התפטרות" -> /services/labor/
+ * - "איחור טכנאי" -> /services/consumer/technician
+ * - "טיסה בוטלה" / "עיכוב בטיסה" -> /services/flight-compensation/
+ * - "חוק הספאם" / "הודעת פרסומת" -> /services/consumer/spam
+ * - "ערבות שכירות" / "פיקדון" -> /services/deposit-recovery/
+ */
+interface Props {
+  class?: string;
+  placeholder?: string;
+  id?: string;
+}
+
+const {
+  class: className = "",
+  placeholder = "ספר לנו מה קרה במילים שלך...",
+  id = "semantic-search-astro",
+} = Astro.props;
+---
+
+<div
+  id={id}
+  class={`semantic-search-box w-full max-w-3xl mx-auto my-6 text-right ${className}`}
+  dir="rtl"
+>
+  <div class="relative">
+    <div class="relative flex items-center">
+      <input
+        type="text"
+        id={`${id}-input`}
+        class="w-full py-4 pr-12 pl-28 rounded-2xl border-2 border-slate-300 focus:border-amber-500 focus:ring-4 focus:ring-amber-100 bg-white text-slate-900 placeholder:text-slate-400 font-medium text-sm sm:text-base shadow-sm transition-all"
+        placeholder={placeholder}
+        autocomplete="off"
+      />
+      <div class="absolute right-4 text-slate-400 pointer-events-none text-xl">
+        🔍
+      </div>
+      <button
+        type="button"
+        id={`${id}-submit`}
+        class="absolute left-2.5 min-h-11 inline-flex items-center py-2 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs sm:text-sm shadow-xs transition-all cursor-pointer"
+      >
+        איתור כלי
+      </button>
+    </div>
+
+    <!-- Quick Suggestion Pills -->
+    <div class="flex items-center gap-2 mt-2.5 flex-wrap text-xs text-slate-500">
+      <span class="font-bold">חיפושים נפוצים:</span>
+      {[
+        { text: "פנסיה שלא שולמה", q: "פנסיה" },
+        { text: "איחור טכנאי", q: "איחור טכנאי" },
+        { text: "ביטול טיסה", q: "ביטול טיסה" },
+        { text: "הודעת ספאם", q: "הודעת פרסומת" },
+        { text: "ערבות שכירות", q: "ערבות שכירות" },
+      ].map((tag) => (
+        <button
+          type="button"
+          class="semantic-tag-btn inline-flex items-center min-h-11 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-amber-50 hover:text-amber-900 border border-slate-200 transition-colors cursor-pointer text-[11px]"
+          data-query={tag.q}
+        >
+          {tag.text}
+        </button>
+      ))}
+    </div>
+
+    <!-- Live Match Card -->
+    <div
+      id={`${id}-match-card`}
+      class="hidden mt-3 p-4 rounded-2xl bg-white border-2 border-amber-400 shadow-md flex items-center justify-between flex-wrap gap-3 transition-all"
+    >
+      <div>
+        <span
+          id={`${id}-match-category`}
+          class="text-[10px] font-black uppercase text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200"
+        >
+        </span>
+        <h4 id={`${id}-match-label`} class="font-black text-slate-900 text-sm sm:text-base mt-1">
+        </h4>
+      </div>
+      <a
+        id={`${id}-match-link`}
+        href="/services/"
+        class="inline-flex items-center min-h-11 py-2 px-4 rounded-xl bg-slate-900 hover:bg-amber-800 text-white font-bold text-xs shadow-xs transition-all no-underline"
+      >
+        למעבר לכלי המדויק ←
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { resolveSearchIntent } from "../lib/eligibility-engine.ts";
+
+  function initSemanticSearch() {
+    const root = document.querySelector(".semantic-search-box");
+    if (!root) return;
+
+    const input = root.querySelector("input") as HTMLInputElement | null;
+    const matchCard = root.querySelector("[id$='-match-card']") as HTMLElement | null;
+    const matchCat = root.querySelector("[id$='-match-category']") as HTMLElement | null;
+    const matchLabel = root.querySelector("[id$='-match-label']") as HTMLElement | null;
+    const matchLink = root.querySelector("[id$='-match-link']") as HTMLAnchorElement | null;
+    const tags = root.querySelectorAll(".semantic-tag-btn");
+
+    function updateQuery(q: string) {
+      if (!input) return;
+      input.value = q;
+      evaluate(q);
+    }
+
+    function evaluate(val: string) {
+      const trimmed = val.trim();
+      if (!matchCard || !matchCat || !matchLabel || !matchLink) return;
+
+      if (trimmed.length < 2) {
+        matchCard.classList.add("hidden");
+        return;
+      }
+
+      const match = resolveSearchIntent(trimmed);
+      matchCat.textContent = `קטגוריה: ${match.category}`;
+      matchLabel.textContent = match.label;
+      matchLink.href = match.route;
+      matchCard.classList.remove("hidden");
+    }
+
+    input?.addEventListener("input", (e) => {
+      evaluate((e.target as HTMLInputElement).value);
+    });
+
+    tags.forEach((tag) => {
+      tag.addEventListener("click", () => {
+        const q = tag.getAttribute("data-query") || "";
+        updateQuery(q);
+      });
+    });
+
+    const submitBtn = root.querySelector("button[id$='-submit']");
+    submitBtn?.addEventListener("click", () => {
+      if (matchLink && !matchCard?.classList.contains("hidden")) {
+        window.location.href = matchLink.href;
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initSemanticSearch);
+  } else {
+    initSemanticSearch();
+  }
+</script>

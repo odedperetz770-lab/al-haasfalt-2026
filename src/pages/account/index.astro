@@ -1,0 +1,187 @@
+---
+import { MATCH_ENABLED } from "../../lib/match-visibility";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import CustomerAccountGate from "../../components/CustomerAccountGate.astro";
+---
+
+<BaseLayout
+  title="החשבון שלי"
+  description="אזור אישי וניהול חשבון בעל האספלט — כניסה עם אימייל למעקב פניות, טריטוריות וסטטוס שירותים."
+>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12" dir="rtl">
+    <h1 class="text-2xl font-black text-primary-dark mb-3">החשבון שלי</h1>
+    <p class="text-sm leading-relaxed text-slate-700 mb-6">
+      כאן רואים את כל ההזמנות שלכם, מורידים מסמכים ומבקשים תיקון. הזינו את כתובת המייל שאיתה ביצעתם את ההזמנה באתר — יישלח אליכם קוד זיהוי חד-פעמי בן 6 ספרות לכניסה מיידית ומאובטחת ללא סיסמה.
+    </p>
+    <section class="mb-8" aria-labelledby="my-requests-title">
+      <h2 id="my-requests-title" class="text-lg font-black text-[#222120] mb-1">ההזמנות שלי</h2>
+      <div class="flex flex-wrap gap-2 text-[11px] font-bold mb-4" aria-label="מקרא">
+        <span class="req-badge req-amber">ממתין</span>
+        <span class="req-badge req-blue">בטיפול</span>
+        <span class="req-badge req-green">הופק ונשלח</span>
+      </div>
+      <div id="my-requests" class="grid gap-3" aria-live="polite">
+        <p class="text-sm text-slate-500">טוען את ההזמנות שלך…</p>
+      </div>
+      <form id="code-login" class="acct-code hidden" novalidate>
+        <h3 class="text-lg font-black text-[#222120]">כניסה בלי סיסמה</h3>
+        <p class="text-base text-slate-700">נשלח לכם קוד של 6 ספרות למייל שאיתו הזמנתם.</p>
+        <div data-step="email">
+          <label for="code-email" class="acct-label">המייל שלכם</label>
+          <input id="code-email" name="email" type="email" inputmode="email" autocomplete="email" dir="ltr" required class="acct-input" placeholder="name@gmail.com" />
+          <button type="submit" class="acct-btn">שלחו לי קוד</button>
+        </div>
+        <div data-step="code" hidden>
+          <label for="code-digits" class="acct-label">הקוד מהמייל (6 ספרות)</label>
+          <input id="code-digits" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" dir="ltr" class="acct-input acct-digits" />
+          <button type="submit" class="acct-btn">כניסה</button>
+          <button type="button" data-restart class="acct-link">לא קיבלתי קוד / מייל אחר</button>
+        </div>
+        <p data-msg role="status" aria-live="polite" class="acct-msg"></p>
+      </form>
+    </section>
+    <CustomerAccountGate nextPath={Astro.url.searchParams.get("next") || "/account/"} heading="כניסה לאזור האישי (מאגר והזמנות)">
+      <p class="text-sm text-primary-dark mb-4">קיצורי דרך:</p>
+      <ul class="space-y-3 text-sm">
+        <li>
+          {MATCH_ENABLED && (<a href="/match/portal/" class="font-bold text-secondary-blue underline">המסמכים וההזמנות שלי</a>)}
+        </li>
+        <li>
+          <a href="/database/" class="font-bold text-secondary-blue underline">מאגר הנתונים</a>
+        </li>
+        <li>
+          <a href="/contact/?category=support" class="font-bold text-secondary-blue underline">תמיכה טכנית והחזרים</a>
+        </li>
+      </ul>
+    </CustomerAccountGate>
+  </section>
+</BaseLayout>
+
+<style is:global>
+  .req-badge { display: inline-flex; align-items: center; gap: 0.3rem; border-radius: 999px; padding: 0.2rem 0.65rem; border: 1px solid; }
+  .req-badge::before { content: ""; width: 0.45rem; height: 0.45rem; border-radius: 999px; background: currentColor; }
+  .req-amber { color: #1F5FBF; background: #fffbeb; border-color: #F2F1EE; }
+  .req-blue { color: #1F5FBF; background: #F5F4F1; border-color: #DAD8D2; }
+  .req-green { color: #15803d; background: #f0fdf4; border-color: #bbf7d0; }
+  .req-slate { color: #5E5C57; background: #FCFCFA; border-color: #E5E4E0; }
+  .req-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35rem; margin-top: 0.75rem; }
+  .req-step { text-align: center; font-size: 0.7rem; font-weight: 700; color: #A89886; }
+  .req-step i { display: block; height: 0.3rem; border-radius: 999px; background: #E5E4E0; margin-bottom: 0.3rem; }
+  .req-step.done { color: #15803d; }
+  .req-step.done i { background: #22c55e; }
+  .req-step.now { color: #1F5FBF; }
+  .req-step.now i { background: #1A52A6; }
+  .acct-code { margin-top: 0.5rem; border: 2px solid #DAD8D2; background: #F5F4F1; border-radius: 1rem; padding: 1.1rem; display: grid; gap: 0.6rem; }
+  .acct-code.hidden { display: none; }
+  .acct-code [data-step] { display: grid; gap: 0.6rem; }
+  .acct-code [data-step][hidden] { display: none; }
+  .acct-label { font-weight: 800; color: #222120; font-size: 1rem; }
+  .acct-input { width: 100%; min-height: 52px; font-size: 18px; border: 2px solid #A89886; border-radius: 0.75rem; padding: 0.6rem 0.9rem; background: #fff; }
+  .acct-digits { letter-spacing: 0.5em; text-align: center; font-size: 26px; font-weight: 800; }
+  .acct-btn { min-height: 52px; border-radius: 0.75rem; background: #222120; color: #fff; font-weight: 800; font-size: 1.05rem; cursor: pointer; }
+  .acct-btn:disabled { opacity: 0.6; cursor: wait; }
+  .acct-link { min-height: 44px; color: #1F5FBF; font-weight: 700; text-decoration: underline; background: none; cursor: pointer; }
+  .acct-msg { font-size: 1rem; font-weight: 700; color: #b91c1c; }
+  .acct-msg.ok { color: #15803d; }
+</style>
+
+<script is:inline>
+  (function () {
+    var box = document.getElementById("my-requests");
+    if (!box) return;
+    function esc(s) {
+      return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
+    }
+    function date(s) {
+      var d = new Date(s);
+      return isNaN(d) ? "" : d.toLocaleDateString("he-IL");
+    }
+    var STEPS = ["📥 התקבל", "⚙️ בטיפול", "✅ נשלח"];
+    function card(r) {
+      var steps = STEPS.map(function (label, i) {
+        var n = i + 1;
+        var cls = n < r.step || (n === r.step && r.tone === "green") ? "done" : n === r.step ? "now" : "";
+        return '<div class="req-step ' + cls + '"><i></i>' + label + "</div>";
+      }).join("");
+      return '<article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">' +
+        '<div class="flex items-start justify-between gap-2">' +
+        '<div><h3 class="font-black text-[#222120] text-sm">' + esc(r.service) + "</h3>" +
+        '<p class="text-xs text-slate-500 mt-0.5">📅 ' + esc(date(r.createdAt)) + " · מס׳ " + esc(r.ref) + "</p></div>" +
+        '<span class="req-badge req-' + esc(r.tone) + ' text-[11px] font-bold shrink-0">' + esc(r.label) + "</span></div>" +
+        '<div class="req-steps">' + steps + "</div>" +
+        (r.orderUrl && /^\/order\/[a-f0-9]{64}$/.test(r.orderUrl) ? '<a href="' + r.orderUrl + '" class="mt-3 inline-block rounded-xl bg-[#222120] px-4 py-2 text-xs font-bold text-white">פתיחת ההזמנה · הורדות · תיקון</a>' : "") +
+        "</article>";
+    }
+    var form = document.getElementById("code-login");
+    function load() {
+    return fetch("/api/account/requests", { credentials: "include", headers: { Accept: "application/json" } })
+      .then(function (res) {
+        if (res.status === 401) return { needLogin: true };
+        return res.ok ? res.json() : null;
+      })
+      .then(function (data) {
+        if (data && data.needLogin) {
+          box.innerHTML = "";
+          if (form) form.classList.remove("hidden");
+          return;
+        }
+        if (form) form.classList.add("hidden");
+        if (!data || !data.requests) {
+          box.innerHTML = '<p class="text-sm text-slate-500">לא הצלחנו לטעון את הבקשות כרגע. נסו לרענן את העמוד.</p>';
+          return;
+        }
+        if (!data.requests.length) {
+          box.innerHTML = '<div class="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-5 text-center text-sm text-slate-600">עוד אין בקשות בחשבון הזה. <a href="/services/" class="font-bold text-[#1A52A6]">לכל השירותים</a></div>';
+          return;
+        }
+        box.innerHTML = data.requests.map(card).join("");
+      })
+      .catch(function () {
+        box.innerHTML = '<p class="text-sm text-slate-500">לא הצלחנו לטעון את הבקשות כרגע. נסו לרענן את העמוד.</p>';
+      });
+    }
+    load();
+    if (!form) return;
+    var emailStep = form.querySelector('[data-step="email"]');
+    var codeStep = form.querySelector('[data-step="code"]');
+    var msg = form.querySelector("[data-msg]");
+    var emailInput = form.querySelector("#code-email");
+    var codeInput = form.querySelector("#code-digits");
+    function say(text, ok) { msg.textContent = text || ""; msg.classList.toggle("ok", !!ok); }
+    function post(url, body) {
+      return fetch(url, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body) })
+        .then(function (res) { return res.json().catch(function () { return {}; }); })
+        .catch(function () { return { ok: false, error: "אין חיבור כרגע. בדקו את האינטרנט ונסו שוב." }; });
+    }
+    form.querySelector("[data-restart]").addEventListener("click", function () {
+      codeStep.hidden = true; emailStep.hidden = false; codeInput.value = ""; say(""); emailInput.focus();
+    });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var btn = (codeStep.hidden ? emailStep : codeStep).querySelector(".acct-btn");
+      btn.disabled = true;
+      if (codeStep.hidden) {
+        var email = emailInput.value.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { btn.disabled = false; say("כתבו כתובת מייל מלאה, למשל name@gmail.com"); emailInput.focus(); return; }
+        say("שולחים קוד…", true);
+        post("/api/account/code", { email: email }).then(function (r) {
+          btn.disabled = false;
+          if (!r.ok) { say(r.error || "לא הצלחנו לשלוח קוד. נסו שוב."); return; }
+          emailStep.hidden = true; codeStep.hidden = false;
+          say("שלחנו קוד ל-" + email + ". בדקו גם בתיקיית הספאם.", true);
+          codeInput.focus();
+        });
+      } else {
+        var code = codeInput.value.replace(/\D/g, "");
+        if (code.length !== 6) { btn.disabled = false; say("הקוד הוא 6 ספרות מהמייל."); codeInput.focus(); return; }
+        post("/api/account/code/verify", { email: emailInput.value.trim(), code: code }).then(function (r) {
+          btn.disabled = false;
+          if (!r.ok) { say(r.error || "הקוד לא התקבל. נסו שוב."); return; }
+          say("");
+          box.innerHTML = '<p class="text-sm text-slate-500">טוען את ההזמנות שלך…</p>';
+          load();
+        });
+      }
+    });
+  })();
+</script>

@@ -1,0 +1,72 @@
+{
+  "name": "al-haasfalt",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "prebuild": "node --experimental-strip-types --no-warnings scripts/related-report.mjs --check --quiet",
+    "build": "node --max-old-space-size=4096 ./node_modules/astro/bin/astro.mjs build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "verify-stack": "node scripts/verify-stack.mjs",
+    "deploy-guard": "node scripts/deploy-guard.mjs",
+    "deploy": "npm test && npm run typecheck && npm run build && npm run deploy-guard && wrangler deploy",
+    "test": "node scripts/run-tests.mjs",
+    "typecheck": "astro sync && node ./node_modules/typescript/lib/tsc.js --noEmit -p tsconfig.json",
+    "check": "astro sync && node ./node_modules/typescript/lib/tsc.js --noEmit -p tsconfig.json",
+    "mobile1": "bash scripts/mobile1-setup.sh",
+    "add-day": "node scripts/add-day.cjs",
+    "e2e:core": "node tests/e2e/core-services.e2e.mjs",
+    "e2e:docs": "node --experimental-strip-types --no-warnings --import ./scripts/test-resolve-register.mjs tests/e2e/gen-legal-documents.ts tests/e2e/artifacts/docs && python3 tests/e2e/print-docs.py tests/e2e/artifacts/docs && python3 tests/e2e/verify-files.py tests/e2e/artifacts/cv tests/e2e/artifacts/docs"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.2.2",
+    "@astrojs/react": "^7.1.2",
+    "@astrojs/sitemap": "^3.7.3",
+    "@pdf-lib/fontkit": "^1.1.1",
+    "@tailwindcss/vite": "^4.3.3",
+    "astro": "^7.1.6",
+    "astronomy-engine": "^2.1.19",
+    "axios": "^1.19.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "docx": "^9.8.1",
+    "dotenv": "^17.4.2",
+    "framer-motion": "^14.9.0",
+    "lucide-react": "^1.67.0",
+    "mammoth": "^1.12.1",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.2.108",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.0",
+    "tailwindcss": "^4.3.3",
+    "three": "^0.185.1",
+    "unpdf": "^1.8.1",
+    "wrangler": "^4.121.0"
+  },
+  "description": "אתר תדמית + בלוג לעודד פרץ - מנהל מכירות ומנהל מסחרי, ליווי סוכני וארגוני מכירות שטח.",
+  "main": "index.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/odedperetz770-lab/-al-haasfalt.com.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/odedperetz770-lab/-al-haasfalt.com/issues"
+  },
+  "homepage": "https://github.com/odedperetz770-lab/-al-haasfalt.com#readme",
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20260811.1",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "axe-core": "^4.13.0",
+    "playwright-core": "^1.63.0",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,87 @@
+---
+/**
+ * Same-hash clicks do nothing in the browser. Always scrollIntoView.
+ * If the target sits in a hidden CustomerAccountGate slot, scroll the visible gate instead.
+ */
+---
+
+<script is:inline>
+  (function () {
+    if (window.__asphaltHashScroll) return;
+    window.__asphaltHashScroll = true;
+
+    function isHidden(node) {
+      if (!node || node === document.documentElement) return false;
+      var st = window.getComputedStyle(node);
+      return st.display === "none" || st.visibility === "hidden";
+    }
+
+    function visibleTarget(el) {
+      var n = el;
+      var hidden = null;
+      while (n && n !== document.documentElement) {
+        if (isHidden(n)) hidden = n;
+        n = n.parentElement;
+      }
+      if (!hidden) return el;
+      n = hidden.parentElement;
+      while (n && n !== document.documentElement) {
+        if (!isHidden(n)) return n;
+        n = n.parentElement;
+      }
+      return document.getElementById("customer-account-gate") || el;
+    }
+
+    function resolveEl(id) {
+      var el = document.getElementById(id);
+      if (el) return el;
+      return document.getElementById("customer-account-gate");
+    }
+
+    function scrollToId(id) {
+      var el = resolveEl(id);
+      if (!el) return false;
+      visibleTarget(el).scrollIntoView({ behavior: "smooth", block: "start" });
+      return true;
+    }
+
+    function hashId(href) {
+      if (!href || href.charAt(0) !== "#") return "";
+      return href.slice(1);
+    }
+
+    document.addEventListener("click", function (e) {
+      var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+      if (!a) return;
+      var href = a.getAttribute("href") || "";
+      var id = hashId(href);
+      var watched =
+        id === "upload-section" ||
+        id === "driver-shield-form" ||
+        id === "customer-account-gate" ||
+        id === "agent-unlock" ||
+        a.hasAttribute("data-process-jump");
+      if (!watched || !id) return;
+      e.preventDefault();
+      scrollToId(id);
+      if (history.replaceState) history.replaceState(null, "", href);
+    });
+
+    function scrollHash() {
+      var id = hashId(location.hash);
+      if (
+        id === "upload-section" ||
+        id === "driver-shield-form" ||
+        id === "customer-account-gate" ||
+        id === "agent-unlock"
+      ) {
+        scrollToId(id);
+      }
+    }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", scrollHash);
+    } else {
+      scrollHash();
+    }
+  })();
+</script>

@@ -1,0 +1,229 @@
+---
+/**
+ * GoReady · דף הכנה מיידי (חינם): a 30-second opening from the user's own story, the five hardest
+ * likely questions with pointers to their facts, what not to say under pressure, a
+ * hearing-day checklist and a timeline sheet. On the device only; prints as one page set.
+ */
+import { CASE_KINDS, DONT_SAY, HEARING_DAY } from "../lib/hearing-prep";
+import LegalHeaderNotice from "./LegalHeaderNotice.astro";
+const kinds = Object.entries(CASE_KINDS);
+---
+
+<section class="hp" dir="rtl" id="hearing-prep" aria-labelledby="hp-title">
+  <LegalHeaderNotice />
+  <p class="hp-eyebrow">מגיעים מוכנים · דף הכנה מיידי (חינם)</p>
+  <h2 id="hp-title" class="hp-title">דף הכנה מיידי (חינם): פתיח, שאלות קשות וציר זמן</h2>
+  <p class="hp-lead">כותבים את הסיפור במילים שלכם. מקבלים פתיח של 30 שניות, את חמש השאלות הקשות שכדאי להתכונן אליהן עם הפניה לעובדות שלכם, ודף מסודר להדפסה.</p>
+
+  <div class="hp-grid">
+    <label class="hp-wide">סוג העניין
+      <select class="hp-input" data-hp="kind">{kinds.map(([id, label]) => <option value={id}>{label}</option>)}</select>
+    </label>
+    <label class="hp-wide">מי אתם (משפט אחד)<input class="hp-input" data-hp="who" placeholder="שמי דנה, יש לי עסק לאספקת מוצרי ניקיון" /></label>
+    <label class="hp-wide">מה קרה (שניים-שלושה משפטים)<textarea class="hp-input" rows="3" data-hp="happened" placeholder="סיפקתי סחורה ב-01/02 בסך 12,400 ₪, החשבונית לא שולמה למרות שתי תזכורות"></textarea></label>
+    <label>מה אתם מבקשים<input class="hp-input" data-hp="ask" placeholder="לחייב את הנתבעת לשלם 12,400 ₪" /></label>
+    <label>המסמך המרכזי<input class="hp-input" data-hp="keyDoc" placeholder="נספח 1, החשבונית" /></label>
+  </div>
+
+  <div class="hp-tl">
+    <p class="hp-sub">ציר זמן (תאריך · מה קרה · נספח)</p>
+    <div data-hp-tl></div>
+    <button type="button" class="hp-btn hp-btn--ghost" data-hp-addrow>+ אירוע</button>
+  </div>
+
+  <button type="button" class="hp-btn" data-hp-build>הפקת דף הכנה מיידי (חינם)</button>
+
+  <div class="hp-out" data-hp-out hidden>
+    <article id="hp-print" class="hp-sheet" data-hp-sheet></article>
+    <div class="hp-actions">
+      <button type="button" class="hp-btn" data-hp-print>הדפסה / שמירה כ-PDF</button>
+      <a class="hp-link" href="/tools/evidence-index/">לרשימת הנספחים הממוספרת ←</a>
+    </div>
+  </div>
+
+  <template data-hp-static>
+    <section class="hp-s-block"><h3>מה לא לומר תחת לחץ</h3><ul>{DONT_SAY.map((t) => <li>{t}</li>)}</ul></section>
+    <section class="hp-s-block"><h3>צ׳ק-ליסט ליום הדיון</h3><ul class="hp-check">{HEARING_DAY.map((t) => <li>{t}</li>)}</ul></section>
+  </template>
+  <p class="hp-note">הנתונים נשמרים אוטומטית במכשיר זה ברענון. דף הכנה שנבנה רק ממה שכתבתם. כלי הכנה והסבר, לא ייעוץ משפטי.</p>
+</section>
+
+<script>
+  import { buildOpening, hardQuestions, type CaseKind, type StoryInput } from "../lib/hearing-prep";
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+  const heDate = (iso: string) => (/^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso.split("-").reverse().join("/") : iso);
+  const STORAGE_KEY = "goready_hearing_prep_draft";
+
+  function setup() {
+    const root = document.getElementById("hearing-prep");
+    if (!root || root.dataset.bound) return;
+    root.dataset.bound = "1";
+    const v = (k: string) => (root.querySelector<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>(`[data-hp="${k}"]`)?.value ?? "").trim();
+    const setV = (k: string, val: string) => {
+      const el = root.querySelector<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>(`[data-hp="${k}"]`);
+      if (el && val !== undefined && val !== null) el.value = val;
+    };
+    const tl = root.querySelector<HTMLElement>("[data-hp-tl]")!;
+
+    const saveDraft = () => {
+      try {
+        const rows = Array.from(tl.querySelectorAll<HTMLElement>(".hp-tlrow")).map((r) => ({
+          date: r.querySelector<HTMLInputElement>('[data-tl="date"]')?.value || "",
+          event: r.querySelector<HTMLInputElement>('[data-tl="event"]')?.value || "",
+          doc: r.querySelector<HTMLInputElement>('[data-tl="doc"]')?.value || "",
+        }));
+        const draft = {
+          kind: v("kind"),
+          who: v("who"),
+          happened: v("happened"),
+          ask: v("ask"),
+          keyDoc: v("keyDoc"),
+          timeline: rows,
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
+      } catch {}
+    };
+
+    const addRow = (saved?: { date?: string; event?: string; doc?: string }) => {
+      const currentCount = tl.querySelectorAll(".hp-tlrow").length;
+      const defaultDocPlaceholder = `נספח ${currentCount + 2}`;
+      const row = document.createElement("div");
+      row.className = "hp-tlrow";
+      row.innerHTML = `<label>תאריך<input type="date" class="hp-input" data-tl="date" value="${esc(saved?.date || "")}"></label><label>מה קרה<input class="hp-input" data-tl="event" value="${esc(saved?.event || "")}"></label><label>נספח<input class="hp-input" data-tl="doc" placeholder="${defaultDocPlaceholder}" value="${esc(saved?.doc || "")}"></label><button type="button" class="hp-x" aria-label="הסרת האירוע">✕</button>`;
+      row.querySelector("button")!.addEventListener("click", () => {
+        row.remove();
+        saveDraft();
+      });
+      tl.appendChild(row);
+    };
+
+    // Restore draft from localStorage
+    let loaded = false;
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          if (parsed.kind) setV("kind", parsed.kind);
+          if (parsed.who) setV("who", parsed.who);
+          if (parsed.happened) setV("happened", parsed.happened);
+          if (parsed.ask) setV("ask", parsed.ask);
+          if (parsed.keyDoc) setV("keyDoc", parsed.keyDoc);
+          if (Array.isArray(parsed.timeline) && parsed.timeline.length > 0) {
+            tl.innerHTML = "";
+            parsed.timeline.forEach((item: any) => addRow(item));
+            loaded = true;
+          }
+        }
+      }
+    } catch {}
+
+    if (!loaded) {
+      tl.innerHTML = "";
+      addRow(); // row 1 suggests "נספח 2"
+      addRow(); // row 2 suggests "נספח 3"
+    }
+
+    root.querySelector("[data-hp-addrow]")!.addEventListener("click", () => {
+      addRow();
+      saveDraft();
+    });
+
+    root.addEventListener("input", saveDraft);
+    root.addEventListener("change", saveDraft);
+
+    const out = root.querySelector<HTMLElement>("[data-hp-out]")!;
+    const sheet = root.querySelector<HTMLElement>("[data-hp-sheet]")!;
+    const statics = root.querySelector<HTMLTemplateElement>("[data-hp-static]")!;
+
+    root.querySelector("[data-hp-build]")!.addEventListener("click", () => {
+      saveDraft();
+      const timeline = Array.from(tl.querySelectorAll<HTMLElement>(".hp-tlrow"))
+        .map((r) => ({
+          date: r.querySelector<HTMLInputElement>('[data-tl="date"]')!.value,
+          event: r.querySelector<HTMLInputElement>('[data-tl="event"]')!.value.trim(),
+          doc: r.querySelector<HTMLInputElement>('[data-tl="doc"]')!.value.trim(),
+        }))
+        .filter((r) => r.event)
+        .sort((a, b) => (a.date || "9").localeCompare(b.date || "9"));
+      const story: StoryInput = { kind: v("kind") as CaseKind, who: v("who"), happened: v("happened"), ask: v("ask"), keyDoc: v("keyDoc"), timeline };
+      const opening = buildOpening(story);
+      const qs = hardQuestions(story);
+      sheet.innerHTML = `
+        <h3 class="hp-s-h">דף הכנה מיידי (חינם)</h3>
+        <section class="hp-s-block"><h3>פתיח של 30 שניות</h3>
+          <p class="hp-open">${story.happened || story.ask ? esc(opening.text) : "כתבו מה קרה ומה אתם מבקשים כדי לבנות פתיח."}</p>
+          <p class="hp-meta">${opening.words} מילים · בערך ${opening.seconds} שניות בקצב רגוע${opening.tooLong ? " · ארוך מדי: קצרו למשפט אחד על מה שקרה" : ""}</p>
+        </section>
+        <section class="hp-s-block"><h3>חמש השאלות הקשות להתכונן אליהן</h3>
+          <ol class="hp-qs">${qs.map((q) => `<li><b>${esc(q.q)}</b><span class="hp-ptr${q.gap ? " hp-gap" : ""}">${q.gap ? "חסר: " : "על מה להצביע: "}${esc(q.pointer)}</span></li>`).join("")}</ol>
+        </section>
+        ${timeline.length ? `<section class="hp-s-block"><h3>ציר זמן</h3><table><thead><tr><th>תאריך</th><th>מה קרה</th><th>נספח</th></tr></thead><tbody>${timeline.map((r) => `<tr><td>${esc(heDate(r.date))}</td><td>${esc(r.event)}</td><td>${esc(r.doc)}</td></tr>`).join("")}</tbody></table></section>` : ""}
+      `;
+      sheet.appendChild(statics.content.cloneNode(true));
+      const printFooter = document.createElement("div");
+      printFooter.className = "hp-print-footer";
+      printFooter.textContent = "כלי הכנה והסבר, לא ייעוץ משפטי";
+      sheet.appendChild(printFooter);
+
+      out.hidden = false;
+      out.scrollIntoView({ behavior: "smooth", block: "start" });
+      window.dispatchEvent(new CustomEvent("preview:open", { detail: { tool: "goready-hearing-prep" } }));
+    });
+    root.querySelector("[data-hp-print]")!.addEventListener("click", () => {
+      document.body.classList.add("hp-printing");
+      const done = () => { document.body.classList.remove("hp-printing"); removeEventListener("afterprint", done); };
+      addEventListener("afterprint", done);
+      print();
+    });
+  }
+  setup();
+  document.addEventListener("astro:page-load", setup);
+</script>
+
+<style is:global>
+  .hp { background: #fff; border: 1px solid #E5E4E0; border-radius: 24px; padding: 20px; display: grid; gap: 14px; text-align: right; }
+  @media (min-width: 640px) { .hp { padding: 28px; } }
+  .hp-eyebrow { margin: 0; color: #8a6d1a; font-weight: 800; font-size: 0.8rem; }
+  .hp-title { margin: 0; font-size: 1.35rem; font-weight: 900; color: #222120; }
+  .hp-lead { margin: 0; color: #4A4844; line-height: 1.6; font-size: 0.95rem; }
+  .hp-grid { display: grid; gap: 10px; grid-template-columns: 1fr; }
+  @media (min-width: 640px) { .hp-grid { grid-template-columns: 1fr 1fr; } .hp-wide { grid-column: 1 / -1; } }
+  .hp label { display: grid; gap: 4px; font-size: 0.85rem; font-weight: 700; color: #222120; }
+  .hp-input { width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1px solid #D3D1CB; background: #fff; color: #222120; font: inherit; font-size: 0.95rem; }
+  .hp-input:focus-visible { outline: 3px solid #BDBAB2; outline-offset: 1px; }
+  .hp-sub { margin: 0 0 6px; font-weight: 800; color: #222120; font-size: 0.9rem; }
+  .hp-tlrow { display: grid; grid-template-columns: 1fr; gap: 8px; align-items: end; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px dashed #E5E4E0; }
+  @media (min-width: 640px) { .hp-tlrow { grid-template-columns: 9rem 1fr 7rem auto; border-bottom: 0; padding-bottom: 0; } }
+  /* Small round remove button. On mobile the row is one column, so without justify-self it stretched full width and looked like an empty input. */
+  .hp-x { justify-self: end; width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; border: 1px solid #DEDCD6; background: #F6EFE5; color: #6E3226; font-size: 1rem; font-weight: 700; line-height: 1; cursor: pointer; }
+  .hp-x:hover, .hp-x:focus-visible { background: #EADFCF; border-color: #6E3226; }
+  .hp-btn { justify-self: start; min-height: 48px; padding: 10px 18px; border-radius: 12px; border: 0; background: #222120; color: #fff; font-weight: 900; cursor: pointer; border-bottom: 3px solid #BDBAB2; }
+  .hp-btn--ghost { background: #fff; color: #222120; border: 1px solid #222120; }
+  .hp-out { display: grid; gap: 10px; }
+  .hp-sheet { border: 1px solid #E5E4E0; border-radius: 14px; padding: 18px; color: #111827; line-height: 1.6; font-size: 0.93rem; overflow-x: auto; }
+  .hp-s-h { margin: 0 0 8px; text-align: center; font-size: 1.15rem; font-weight: 900; color: #222120; }
+  .hp-s-block { margin-top: 12px; }
+  .hp-s-block h3 { margin: 0 0 6px; font-size: 1rem; font-weight: 900; color: #222120; border-bottom: 2px solid #BDBAB2; display: inline-block; }
+  .hp-open { margin: 0; padding: 10px 12px; background: #faf7ee; border-inline-start: 4px solid #BDBAB2; border-radius: 6px; font-size: 1rem; }
+  .hp-meta { margin: 4px 0 0; font-size: 0.8rem; color: #706E68; }
+  .hp-qs { padding-inline-start: 1.3rem; display: grid; gap: 8px; }
+  .hp-ptr { display: block; color: #4A4844; font-size: 0.88rem; }
+  .hp-gap { color: #9f1239; font-weight: 700; }
+  .hp-sheet table { width: 100%; border-collapse: collapse; }
+  .hp-sheet th, .hp-sheet td { border: 1px solid #D3D1CB; padding: 5px 8px; text-align: start; }
+  .hp-sheet th { background: #222120; color: #fff; }
+  .hp-sheet ul { padding-inline-start: 1.2rem; display: grid; gap: 4px; }
+  .hp-check { list-style: "☐  "; }
+  .hp-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .hp-link { font-weight: 800; color: #222120; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
+  .hp-note { margin: 0; font-size: 0.82rem; color: #5E5C57; }
+  .hp-print-footer { text-align: center; color: #5E5C57; font-size: 0.82rem; font-weight: 700; margin-top: 18px; padding-top: 10px; border-top: 1px solid #D3D1CB; }
+  @media print {
+    body.hp-printing * { visibility: hidden !important; }
+    body.hp-printing #hp-print, body.hp-printing #hp-print * { visibility: visible !important; }
+    body.hp-printing #hp-print { position: absolute; inset: 0 0 auto 0; border: 0; padding: 14mm; font-size: 11pt; }
+    body.hp-printing #hp-print th, body.hp-printing .hp-open { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body.hp-printing .hp-print-footer { color: #000; border-top: 1px solid #000; }
+  }
+</style>

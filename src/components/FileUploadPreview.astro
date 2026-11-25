@@ -1,0 +1,486 @@
+---
+/**
+ * Site-wide visual file preview. Under every file input it shows a compact
+ * grid of cards: a thumbnail for images, an icon per type (PDF, Word, sheet,
+ * audio, video), the file name and a green check. Forms keep their own
+ * logic; inputs that already list files opt out with data-file-preview="off".
+ */
+---
+
+<style is:global>
+  .fup-drop {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 1rem 1.1rem;
+    border: 2px dashed #1F5FBF;
+    border-radius: 1rem;
+    background: #F8FAFC;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    text-align: start;
+  }
+  .fup-cam { display: flex; align-items: center; justify-content: center; gap: 0.4rem; width: 100%; min-height: 48px; margin-top: 0.5rem; border-radius: 0.9rem; border: 2px solid #1F5FBF; background: #fff; color: #1F5FBF; font-weight: 800; font-size: 1rem; cursor: pointer; }
+  .fup-cam:active { background: #EEF4FC; }
+  @media (pointer: fine) { .fup-cam { display: none; } }
+  .fup-drop:hover, .fup-drop.fup-over { border-color: #174A96; background: #EEF4FC; }
+  .fup-drop.fup-has { border-style: dashed; border-color: #1F5FBF; background: #F4F7FC; }
+  .fup-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+  }
+  .fup-count {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #1E293B;
+    background: #EEF4FC;
+    border: 1px solid #C6D8F3;
+    border-radius: 999px;
+    padding: 0.25rem 0.7rem;
+  }
+  .fup-add-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 44px;
+    padding: 0.4rem 0.9rem;
+    border-radius: 0.75rem;
+    border: 1px solid #1F5FBF;
+    background: #FFFFFF;
+    color: #1F5FBF;
+    font-size: 0.85rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .fup-add-btn:hover { background: #EEF4FC; }
+  .fup-remove {
+    position: absolute;
+    top: -0.45rem;
+    right: -0.45rem;
+    width: 1.55rem;
+    height: 1.55rem;
+    border-radius: 999px;
+    border: 1px solid #CBD5E1;
+    background: #FFFFFF;
+    color: #1E293B;
+    font-size: 0.85rem;
+    font-weight: 900;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+  }
+  .fup-remove:hover { background: #FEF2F2; border-color: #FCA5A5; color: #B91C1C; }
+  .fup-drop:focus-within { outline: 3px solid #1F5FBF; outline-offset: 2px; }
+  .fup-drop > input[type="file"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .fup-drop-ic {
+    flex: none;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.85rem;
+    background: #1F5FBF;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.45rem;
+  }
+  .fup-drop.fup-has .fup-drop-ic { background: #16a34a; }
+  .fup-drop-title { display: block; font-size: 0.95rem; font-weight: 800; color: #222120; }
+  .fup-drop-sub { display: block; font-size: 0.75rem; color: #5E5C57; margin-top: 0.15rem; }
+  .fup-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+  }
+  .fup-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.45rem 0.35rem 0.4rem;
+    border: 1px solid #bbf7d0;
+    border-radius: 0.8rem;
+    background: #f0fdf4;
+    text-align: center;
+    min-width: 0;
+    animation: fup-in 0.18s ease-out;
+  }
+  .fup-thumb {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 0.55rem;
+    background: #ffffff;
+    border: 1px solid #E5E4E0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-size: 1.7rem;
+  }
+  .fup-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .fup-ext {
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #5E5C57;
+    margin-top: -0.2rem;
+  }
+  .fup-name {
+    width: 100%;
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: #222120;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    direction: ltr;
+  }
+  .fup-size {
+    font-size: 0.6rem;
+    color: #706E68;
+  }
+  .fup-check {
+    position: absolute;
+    top: -0.4rem;
+    left: -0.4rem;
+    width: 1.3rem;
+    height: 1.3rem;
+    border-radius: 999px;
+    background: #16a34a;
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 2px #fff;
+  }
+  @keyframes fup-in {
+    from { opacity: 0; transform: scale(0.94); }
+    to { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fup-card { animation: none; }
+  }
+</style>
+
+<script>
+  type Kind = { icon: string; label: string };
+
+  /** Language hook: a page that translates its UI (the CV page) sets <html data-ui-lang="en|ar">; other pages stay Hebrew. */
+  const tx = (he: string, en: string, ar: string): string => {
+    const l = document.documentElement.dataset.uiLang;
+    return l === "en" ? en : l === "ar" ? ar : he;
+  };
+
+  function kindOf(file: File): Kind {
+    const name = file.name.toLowerCase();
+    const type = file.type;
+    if (type.startsWith("image/") || /\.(heic|heif)$/.test(name)) return { icon: "🖼️", label: "תמונה" };
+    if (type === "application/pdf" || name.endsWith(".pdf")) return { icon: "📄", label: "PDF" };
+    if (/\.(docx?|rtf|odt)$/.test(name)) return { icon: "📝", label: "WORD" };
+    if (/\.(xlsx?|csv|ods)$/.test(name)) return { icon: "📊", label: "טבלה" };
+    if (type.startsWith("audio/") || /\.(mp3|wav|m4a|ogg|aac)$/.test(name)) return { icon: "🎧", label: "הקלטה" };
+    if (type.startsWith("video/") || /\.(mp4|mov|webm|avi)$/.test(name)) return { icon: "🎬", label: "וידאו" };
+    if (/\.(txt|md)$/.test(name)) return { icon: "📃", label: "טקסט" };
+    return { icon: "📎", label: "קובץ" };
+  }
+
+  function sizeLabel(bytes: number): string {
+    if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
+  // Previews already shown per input, so forms that clear the input after
+  // storing the files (to allow adding more) still show everything picked.
+  const MAX_FILES = 6;
+  const shown = new WeakMap<HTMLInputElement, File[]>();
+
+  function syncInputFiles(input: HTMLInputElement, files: File[]) {
+    try {
+      const dt = new DataTransfer();
+      files.forEach((f) => dt.items.add(f));
+      input.files = dt.files;
+      input.dataset.fupSync = "1";
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+      setTimeout(() => { delete input.dataset.fupSync; }, 0);
+    } catch (_e) {}
+  }
+
+  function toolbarFor(input: HTMLInputElement, grid: HTMLElement): HTMLElement {
+    const next = grid.nextElementSibling;
+    if (next instanceof HTMLElement && next.classList.contains("fup-toolbar")) return next;
+    const bar = document.createElement("div");
+    bar.className = "fup-toolbar";
+    const count = document.createElement("span");
+    count.className = "fup-count";
+    const addBtn = document.createElement("button");
+    addBtn.type = "button";
+    addBtn.className = "fup-add-btn";
+    addBtn.textContent = tx("+ הוסף קובץ נוסף", "+ Add another file", "+ أضف ملفاً آخر");
+    addBtn.addEventListener("click", () => input.click());
+    bar.append(count, addBtn);
+    grid.insertAdjacentElement("afterend", bar);
+    return bar;
+  }
+
+  function gridFor(input: HTMLInputElement): HTMLElement {
+    const anchor = input.closest(".fup-drop, .file-dropzone, label") ?? input;
+    const next = anchor.nextElementSibling;
+    if (next instanceof HTMLElement && next.classList.contains("fup-grid")) return next;
+    const grid = document.createElement("div");
+    grid.className = "fup-grid";
+    grid.setAttribute("aria-live", "polite");
+    anchor.insertAdjacentElement("afterend", grid);
+    return grid;
+  }
+
+  function card(file: File, index: number, input: HTMLInputElement): HTMLElement {
+    const kind = kindOf(file);
+    const el = document.createElement("div");
+    el.className = "fup-card";
+    const thumb = document.createElement("div");
+    thumb.className = "fup-thumb";
+    if (file.type.startsWith("image/") && file.size < 15 * 1024 * 1024) {
+      const img = document.createElement("img");
+      img.alt = "";
+      img.src = URL.createObjectURL(file);
+      img.onload = () => URL.revokeObjectURL(img.src);
+      img.onerror = () => {
+        thumb.textContent = kind.icon;
+      };
+      thumb.appendChild(img);
+    } else {
+      thumb.textContent = kind.icon;
+    }
+    const ext = document.createElement("span");
+    ext.className = "fup-ext";
+    ext.textContent = kind.label;
+    const name = document.createElement("span");
+    name.className = "fup-name";
+    name.textContent = file.name;
+    name.title = file.name;
+    const size = document.createElement("span");
+    size.className = "fup-size";
+    size.textContent = sizeLabel(file.size);
+    const check = document.createElement("span");
+    check.className = "fup-check";
+    check.setAttribute("aria-label", "הועלה");
+    check.textContent = "✓";
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "fup-remove";
+    remove.setAttribute("aria-label", tx(`הסר ${file.name}`, `Remove ${file.name}`, `إزالة ${file.name}`));
+    remove.textContent = "×";
+    remove.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const current = [...(shown.get(input) ?? [])];
+      current.splice(index, 1);
+      render(input, current);
+      syncInputFiles(input, current);
+    });
+    el.append(check, remove, thumb, ext, name, size);
+    return el;
+  }
+
+  function render(input: HTMLInputElement, files: File[]) {
+    const maxFiles = Number(input.dataset.maxFiles || MAX_FILES);
+    const bounded = files.slice(0, maxFiles);
+    shown.set(input, bounded);
+    const wrap = input.closest<HTMLElement>(".fup-drop");
+    if (wrap) setFace(wrap, input, bounded);
+    input.closest(".file-dropzone")?.classList.toggle("fup-has", bounded.length > 0);
+    const grid = gridFor(input);
+    grid.replaceChildren(...bounded.map((f, idx) => card(f, idx, input)));
+    grid.hidden = bounded.length === 0;
+    const bar = toolbarFor(input, grid);
+    const count = bar.querySelector<HTMLElement>(".fup-count");
+    const addBtn = bar.querySelector<HTMLButtonElement>(".fup-add-btn");
+    if (count) count.textContent = tx(`${bounded.length} מתוך ${maxFiles}`, `${bounded.length} of ${maxFiles}`, `${bounded.length} من ${maxFiles}`);
+    if (addBtn) addBtn.hidden = bounded.length >= maxFiles;
+    bar.hidden = bounded.length === 0;
+  }
+
+  // Every visible native file input becomes a large tap/drop card. The input
+  // stays in place (transparent, covering the card), so forms, validation and
+  // drag-and-drop keep working. Opt out with data-file-ui="native".
+  function acceptHint(input: HTMLInputElement): string {
+    const a = (input.accept || "").toLowerCase();
+    const parts: string[] = [];
+    if (/pdf/.test(a)) parts.push("PDF");
+    if (/image|jpe?g|png|heic/.test(a)) parts.push(tx("תמונה", "Image", "صورة"));
+    if (/doc|word/.test(a)) parts.push("Word");
+    if (/audio|mp3|m4a|wav/.test(a)) parts.push(tx("הקלטה", "Recording", "تسجيل"));
+    if (/video|mp4|mov/.test(a)) parts.push(tx("וידאו", "Video", "فيديو"));
+    return parts.length ? parts.join(" · ") : `PDF · ${tx("תמונה", "Image", "صورة")} · Word`;
+  }
+
+  function setFace(wrap: HTMLElement, input: HTMLInputElement, files: File[]) {
+    const title = wrap.querySelector<HTMLElement>(".fup-drop-title");
+    const sub = wrap.querySelector<HTMLElement>(".fup-drop-sub");
+    const ic = wrap.querySelector<HTMLElement>(".fup-drop-ic");
+    if (!title || !sub || !ic) return;
+    if (files.length) {
+      wrap.classList.add("fup-has");
+      ic.textContent = "✓";
+      title.textContent = files.length === 1 ? tx(`נבחר: ${files[0].name}`, `Selected: ${files[0].name}`, `تم اختيار: ${files[0].name}`) : tx(`נבחרו ${files.length} קבצים`, `${files.length} files selected`, `تم اختيار ${files.length} ملفات`);
+      sub.textContent = input.multiple ? tx("לחצו כדי להוסיף עוד קבצים", "Click to add more files", "انقر لإضافة ملفات أخرى") : tx("לחצו כדי להחליף קובץ", "Click to replace the file", "انقر لاستبدال الملف");
+    } else {
+      wrap.classList.remove("fup-has");
+      ic.textContent = input.multiple ? "📎" : "📄";
+      title.textContent = input.multiple ? tx("לחצו לבחירת קבצים", "Click to choose files", "انقر لاختيار الملفات") : tx("לחצו לבחירת קובץ", "Click to choose a file", "انقر لاختيار ملف");
+      sub.textContent = tx(`או גררו לכאן · ${acceptHint(input)} · אפשר גם לצלם מהטלפון`, `or drag it here · ${acceptHint(input)} · you can also take a photo with your phone`, `أو اسحبه إلى هنا · ${acceptHint(input)} · ويمكنك أيضًا التصوير بالهاتف`);
+    }
+  }
+
+  function enhance(input: HTMLInputElement) {
+    if (input.dataset.fupUi || input.dataset.fileUi === "native") return;
+    if (input.closest(".fup-drop")) return;
+    const cs = getComputedStyle(input);
+    if (input.hidden || cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0) return;
+    if (input.classList.contains("sr-only") || input.classList.contains("hidden")) return;
+    if (input.offsetWidth <= 2 && input.offsetHeight <= 2) return;
+    input.dataset.fupUi = "1";
+    const wrap = document.createElement("div");
+    wrap.className = "fup-drop";
+    const ic = document.createElement("span");
+    ic.className = "fup-drop-ic";
+    ic.setAttribute("aria-hidden", "true");
+    const text = document.createElement("span");
+    const title = document.createElement("span");
+    title.className = "fup-drop-title";
+    const sub = document.createElement("span");
+    sub.className = "fup-drop-sub";
+    text.append(title, sub);
+    input.insertAdjacentElement("beforebegin", wrap);
+    wrap.append(ic, text, input);
+    setFace(wrap, input, []);
+    input.addEventListener("dragenter", () => wrap.classList.add("fup-over"));
+    input.addEventListener("dragleave", () => wrap.classList.remove("fup-over"));
+    input.addEventListener("drop", () => wrap.classList.remove("fup-over"));
+    // Inputs that list their own files (no preview grid) still get the chosen name on the card.
+    input.addEventListener("change", () => {
+      if (input.dataset.filePreview === "off") setFace(wrap, input, Array.from(input.files ?? []));
+    });
+  }
+
+  // Custom drop zones (.file-dropzone) keep their own markup; only the drag highlight is added here.
+  for (const type of ["dragenter", "dragleave", "drop"]) {
+    document.addEventListener(type, (e) => {
+      const zone = (e.target as HTMLElement | null)?.closest?.(".file-dropzone");
+      if (zone) zone.classList.toggle("fup-over", type === "dragenter");
+    }, true);
+  }
+
+  /**
+   * "Take a photo now" next to every upload that takes images: opens the phone
+   * camera straight away. The same input receives the photo, so each form's
+   * own logic is unchanged. Hidden on devices with a mouse (CSS below).
+   */
+  function acceptsImages(input: HTMLInputElement): boolean {
+    const a = (input.accept || "").toLowerCase();
+    return !a || a.includes("image") || /\.(jpe?g|png|webp|heic)/.test(a);
+  }
+  function offerCamera(input: HTMLInputElement) {
+    if (input.dataset.cameraOffered || input.disabled || input.hasAttribute("capture") || !acceptsImages(input)) return;
+    const anchor = input.closest<HTMLElement>(".fup-drop, .file-dropzone, label") ?? (input.offsetParent ? input : null);
+    if (!anchor) return;
+    input.dataset.cameraOffered = "1";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "fup-cam";
+    btn.textContent = tx("📷 צלם עכשיו במצלמה", "📷 Take a photo now", "📷 صوّر الآن بالكاميرا");
+    btn.addEventListener("click", () => {
+      input.setAttribute("capture", "environment");
+      input.click();
+      window.setTimeout(() => input.removeAttribute("capture"), 1500);
+    });
+    anchor.insertAdjacentElement("afterend", btn);
+  }
+
+  function enhanceAll() {
+    document.querySelectorAll<HTMLInputElement>('input[type="file"]').forEach((input) => {
+      enhance(input);
+      offerCamera(input);
+    });
+  }
+  enhanceAll();
+  // A page that translates its UI fires this after it changes language: repaint the cards and camera buttons.
+  document.addEventListener("ui-lang-change", () => {
+    document.querySelectorAll<HTMLElement>(".fup-drop").forEach((wrap) => {
+      const input = wrap.querySelector<HTMLInputElement>('input[type="file"]');
+      if (input) setFace(wrap, input, shown.get(input) ?? Array.from(input.files ?? []));
+    });
+    document.querySelectorAll<HTMLElement>(".fup-cam").forEach((b) => { b.textContent = tx("📷 צלם עכשיו במצלמה", "📷 Take a photo now", "📷 صوّر الآن بالكاميرا"); });
+  });
+  let pending = 0;
+  new MutationObserver(() => {
+    if (pending) return;
+    pending = window.setTimeout(() => {
+      pending = 0;
+      enhanceAll();
+    }, 150);
+  // Attribute changes too: wizards reveal later steps by toggling classes, and
+  // the upload fields inside them must be enhanced when they appear.
+  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "hidden", "style"] });
+
+  // Capture phase: runs before the form's own change handler, which may clear the input.
+  document.addEventListener(
+    "change",
+    (e) => {
+      const input = e.target;
+      if (!(input instanceof HTMLInputElement) || input.type !== "file") return;
+      if (input.dataset.fupSync === "1") return;
+      if (input.files?.length) input.closest(".file-dropzone")?.classList.add("fup-has");
+      if (input.dataset.filePreview === "off") return;
+      const picked = Array.from(input.files ?? []);
+      if (!picked.length) return;
+      const before = shown.get(input) ?? [];
+      // Macrotask: runs after the form's own change handlers (microtasks would run before them).
+      setTimeout(() => {
+        // Input cleared by the form = files were collected; keep adding. Otherwise merge when adding more.
+        const cleared = !(input.files && input.files.length);
+        const merged = input.multiple ? [...before, ...picked] : picked;
+        if (input.multiple && !cleared && before.length > 0) syncInputFiles(input, merged.slice(0, MAX_FILES));
+        render(input, merged);
+      }, 0);
+    },
+    true,
+  );
+
+  // Form reset clears the previews too.
+  document.addEventListener(
+    "reset",
+    (e) => {
+      const form = e.target;
+      if (!(form instanceof HTMLFormElement)) return;
+      form.querySelectorAll<HTMLInputElement>('input[type="file"]').forEach((input) => {
+        if (shown.has(input)) render(input, []);
+      });
+    },
+    true,
+  );
+</script>

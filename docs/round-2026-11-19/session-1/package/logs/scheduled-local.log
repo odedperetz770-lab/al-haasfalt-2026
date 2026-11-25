@@ -1,0 +1,13 @@
+# Local weekly cron (0 3 * * SUN) via wrangler --test-scheduled, 2026-11-19T18:51:47+02:00. Same throwaway state, dummy data.
+Ran scheduled event [HTTP 200]
+Worker log lines (retention part):
+  [email] RESEND_API_KEY missing - email not sent: מחיקת מידע לפי מדיניות השמירה — 1 תיקים
+  (no address in the line: the log fix from this session)
+Unrelated pre-existing warning in the same run: notifications_log has no column recipient_email (local schema from migrations up to 0027).
+## state after cron
+[{"id":"demo-neighbour","status":"COMPLETED","payload_json":"{\"cvText\":\"דמה ג\"}"},{"id":"demo-old-done","status":"COMPLETED","payload_json":"{\"purgedAt\":\"2026-11-19T16:51:48.917Z\",\"purgeReason\":\"delivered\"}"},{"id":"demo-paid","status":"COMPLETED","payload_json":"{\"purgedAt\":\"2026-11-19T16:51:00.798Z\",\"purgeReason\":\"request\"}"},{"id":"demo-revision","status":"IN_PROGRESS","payload_json":"{\"cvText\":\"דמה ה\"}"},{"id":"demo-unpaid","status":"AWAITING_PAYMENT","payload_json":"{\"freeText\":\"דמה\"}"}]
+[{"service_request_id":"demo-neighbour","storage_key":"demo/c-v1.pdf"},{"service_request_id":"demo-revision","storage_key":"demo/e-v1.pdf"}]
+demo/c-v1.pdf: exists
+demo/d-v1.pdf: deleted
+demo/e-v1.pdf: exists
+Expected: demo-old-done purged (COMPLETED, last activity 1.2.2026); demo-revision kept (IN_PROGRESS, delivered 1.2 but revision active); demo-unpaid kept (18 days < 30); demo-neighbour kept (9 days).

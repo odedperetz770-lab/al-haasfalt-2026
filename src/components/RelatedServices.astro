@@ -1,0 +1,110 @@
+---
+import { relatedServicesForPost } from "../lib/internal-links";
+import { MATCH_ENABLED } from "../lib/match-visibility";
+
+interface Props {
+  labels?: string[];
+  title?: string;
+}
+
+const { labels = [], title = "" } = Astro.props;
+const specificLinks = relatedServicesForPost(labels, title);
+---
+
+<section class="mt-14 pt-10 border-t border-slate-200/80" data-price-context="other" aria-labelledby="related-services-heading">
+  <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3 text-right">
+    <div>
+      <span class="inline-block text-xs font-black tracking-wider text-amber-600 uppercase mb-1">
+        כלים ושירותים בשטח
+      </span>
+      <h2 id="related-services-heading" class="text-2xl sm:text-3xl font-black text-slate-900">
+        שירותים מומלצים להמשך עבודה
+      </h2>
+    </div>
+    <p class="text-sm text-slate-500 max-w-md">
+      מעטפת מסחרית ומשפטית מלאה לסוכני שטח ולמנהלי מכירות — תוצרים ברורים ללא התחייבות.
+    </p>
+  </div>
+
+  {/* Core Services Grid: B2B Database, MATCH / field form, Legal */}
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+    <!-- Card 1: B2B Database -->
+    <div class="rounded-2xl border border-sky-200/80 bg-gradient-to-br from-white to-sky-50/50 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+      <div>
+        <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-black text-lg mb-3">
+          📊
+        </div>
+        <h3 class="text-lg font-black text-slate-900 mb-1.5">טריטוריה חדשה? הלקוחות כבר ברשימה</h3>
+        <p class="text-xs text-slate-600 leading-relaxed mb-4">
+          נקודות מכירה וסיטונאים מפולחים לפי טריטוריה (צפון, מרכז, דרום, ירושלים) עם חיוג וניווט Waze ישיר.
+        </p>
+      </div>
+      <a
+        href="/database/"
+        class="inline-flex items-center justify-between w-full min-h-11 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition-colors"
+      >
+        <span>לרכישת קטגוריה בטריטוריה</span>
+        <span class="rtl:rotate-180">←</span>
+      </a>
+    </div>
+
+    {/* Card 2: MATCH while it is live, otherwise the new-client field form (src/lib/match-visibility.ts) */}
+    {MATCH_ENABLED ? (
+    <div class="rounded-2xl border border-teal-200/80 bg-gradient-to-br from-white to-teal-50/50 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+      <div>
+        <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-800 flex items-center justify-center font-black text-lg mb-3">
+          🤝
+        </div>
+        <h3 class="text-lg font-black text-slate-900 mb-1.5">שירות MATCH להשמה</h3>
+        <p class="text-xs text-slate-600 leading-relaxed mb-4">
+          חיבור ישיר ומדויק בין סוכני שטח מנוסים למעסיקים בשטח. דיסקרטיות מוחלטת ללא דמי השמה מנופחים.
+        </p>
+      </div>
+      {MATCH_ENABLED && (<a
+        href="/services/match/"
+        class="inline-flex items-center justify-between w-full min-h-11 px-3.5 py-2 rounded-xl bg-[#0d9488] hover:bg-[#0f766e] text-white text-xs font-bold transition-colors shadow-sm"
+      >
+        <span>כניסה לשירות MATCH</span>
+        <span class="rtl:rotate-180">←</span>
+      </a>)}
+    </div>
+    ) : null}
+
+    <!-- Card 3: Legal Department -->
+    <div class="rounded-2xl border border-rose-200/80 bg-gradient-to-br from-white to-rose-50/50 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+      <div>
+        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-black text-lg mb-3">
+          ⚖️
+        </div>
+        <h3 class="text-lg font-black text-slate-900 mb-1.5">הסדרת הסכמים מסחריים ומגיעים מוכנים</h3>
+        <p class="text-xs text-slate-600 leading-relaxed mb-4">
+          בדיקת חוזה עבודה לפני שחותמים, הגנה על עמלות מכירה ודרישות שכר, וריכוז ראיות מקצועי לסכסוכי עבודה.
+        </p>
+      </div>
+      <a
+        href="/goready/"
+        class="inline-flex items-center justify-between w-full min-h-11 px-3.5 py-2 rounded-xl bg-[#1F5FBF] hover:bg-[#174A96] text-white text-xs font-bold transition-colors shadow-sm"
+      >
+        <span>ליווי ובדיקת הסכמים</span>
+        <span class="rtl:rotate-180">←</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Additional Contextual Services if matched -->
+  {specificLinks.length > 0 && (
+    <div class="mt-6 p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+      <span class="text-xs font-bold text-slate-700 block mb-2">שירותים וכלים ספציפיים לנושא המאמר:</span>
+      <div class="flex flex-wrap gap-2">
+        {specificLinks.map((item) => (
+          <a
+            href={item.href}
+            class="inline-flex items-center min-h-11 text-xs font-semibold px-3 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-300 text-sky-800 hover:text-sky-950 transition-colors"
+          >
+            {item.title} ←
+          </a>
+        ))}
+      </div>
+    </div>
+  )}
+</section>

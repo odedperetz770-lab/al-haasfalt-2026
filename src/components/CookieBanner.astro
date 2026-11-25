@@ -1,0 +1,114 @@
+---
+// 21.11.2026: Arabic text on /ar pages; the banner can be reopened ("הגדרות עוגיות") to change or withdraw consent.
+const isAr = Astro.url.pathname === "/ar" || Astro.url.pathname.startsWith("/ar/");
+---
+
+<div
+  id="cookie-consent-banner"
+  class="hidden fixed inset-x-0 bottom-0 z-[70] max-md:min-h-[var(--mobile-bar-h,0px)] max-md:pb-[env(safe-area-inset-bottom,0px)] border-t border-slate-200 bg-white text-slate-900 shadow-2xl"
+  dir="rtl"
+  lang={isAr ? "ar" : "he"}
+  role="region"
+  aria-labelledby="cookie-banner-title"
+>
+  <!-- Compact on phones: one row (text + two buttons, 44px touch height). Until a choice is made it
+       covers the bottom bar (at least --mobile-bar-h tall, see lib/mobile-float-stack.ts) instead of
+       stacking a second strip on top of it. -->
+  <div class="mx-auto flex max-w-6xl flex-row items-center justify-between gap-2 px-3 py-2 sm:gap-6 sm:px-4 sm:py-3">
+    <p id="cookie-banner-title" class="min-w-0 text-xs leading-snug text-slate-800 sm:text-sm">
+      {isAr ? (
+        <>يستخدم الموقع ملفات تعريف الارتباط (Cookies) والتخزين المحلي (LocalStorage) لتشغيل الموقع وحفظ المسودات، وللإحصاء فقط إذا وافقتم. يمكن تغيير الاختيار في أي وقت من «إعدادات ملفات تعريف الارتباط» أسفل الصفحة. للمزيد: <a href="/ar/privacy/" class="font-bold text-blue-800 underline underline-offset-2">سياسة الخصوصية</a> و<a href="/terms/" class="font-bold text-blue-800 underline underline-offset-2">شروط الاستخدام (بالعبرية)</a>.</>
+      ) : (
+        <>האתר משתמש בעוגיות (Cookies) ובאחסון מקומי (LocalStorage) לצורך תפעול תקין, שמירת טיוטות וניתוח סטטיסטי. אפשר לשנות את הבחירה בכל זמן ב"הגדרות עוגיות" בתחתית העמוד. למידע נוסף: <a href="/terms/" class="font-bold text-blue-800 underline underline-offset-2">תקנון ותנאי שימוש</a> ו<a href="/privacy/" class="font-bold text-blue-800 underline underline-offset-2">מדיניות פרטיות</a>.</>
+      )}<!-- TODO: תוכן ממתין לאישור עודד (21.11.2026, סבב פרטיות שלב 2) -->
+    </p>
+    <div class="flex shrink-0 items-center gap-2">
+      <button
+        type="button"
+        id="cookie-consent-accept"
+        class="min-h-[44px] rounded-xl bg-[#1F5FBF] px-3 text-sm font-black text-white cursor-pointer sm:min-h-[48px] sm:px-5 sm:text-base"
+      >
+        {isAr ? "أوافق" : "אני מסכים"}
+      </button>
+      <button
+        type="button"
+        id="cookie-consent-dismiss"
+        class="min-h-[44px] rounded-xl border-2 border-slate-300 px-3 text-sm font-bold text-slate-800 cursor-pointer sm:min-h-[48px] sm:px-4 sm:text-base"
+      >
+        {isAr ? "إغلاق" : "סגירה"}
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { CONSENT_KEY as KEY, grantAnalyticsConsent, withdrawAnalyticsConsent } from "../lib/analytics";
+  import { clearMarketingStorage } from "../lib/marketing-attribution";
+  import { ANALYTICS } from "../consts";
+
+  function hide(el: HTMLElement | null) {
+    if (el) el.classList.add("hidden");
+  }
+
+  function init() {
+    const banner = document.getElementById("cookie-consent-banner");
+    if (!banner) return;
+    let current: string | null = null;
+    try {
+      current = localStorage.getItem(KEY);
+    } catch {
+      /* private mode */
+    }
+    const show = () => banner.classList.remove("hidden");
+
+    const store = (value: "accepted" | "dismissed") => {
+      let prev: string | null = null;
+      try {
+        prev = localStorage.getItem(KEY);
+        localStorage.setItem(KEY, value);
+      } catch {
+        /* private mode */
+      }
+      hide(banner);
+      if (value !== "accepted") {
+        // Withdrawal (or a plain "no"): stop non-essential measurement from now on and drop its local identifiers.
+        if (prev === "accepted") withdrawAnalyticsConsent(ANALYTICS.gaMeasurementId);
+        clearMarketingStorage();
+      }
+    };
+
+    if (banner.dataset.bound !== "1") {
+      banner.dataset.bound = "1";
+      document.getElementById("cookie-consent-accept")?.addEventListener("click", () => {
+        try {
+          (window as unknown as Record<string, unknown>)[`ga-disable-${ANALYTICS.gaMeasurementId}`] = false;
+        } catch {
+          /* */
+        }
+        store("accepted");
+        grantAnalyticsConsent();
+      });
+      document.getElementById("cookie-consent-dismiss")?.addEventListener("click", () => store("dismissed"));
+    }
+
+    // "הגדרות עוגיות" (footer, privacy page): reopen the banner to change or withdraw the choice.
+    (window as unknown as { openCookieSettings?: () => void }).openCookieSettings = () => {
+      show();
+      document.getElementById("cookie-consent-accept")?.focus();
+    };
+    document.querySelectorAll<HTMLElement>("[data-open-cookie-settings]").forEach((el) => {
+      if (el.dataset.bound === "1") return;
+      el.dataset.bound = "1";
+      el.addEventListener("click", (e) => {
+        e.preventDefault();
+        (window as unknown as { openCookieSettings?: () => void }).openCookieSettings?.();
+      });
+    });
+
+    if (current) hide(banner);
+    else show();
+  }
+
+  init();
+  document.addEventListener("astro:page-load", init);
+</script>

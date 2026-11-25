@@ -1,0 +1,154 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import FaqAccordion from "../components/FaqAccordion.astro";
+import { SMALL_CLAIMS_CEILING_ILS } from "../lib/small-claims-ceiling";
+import { REVISION_WINDOW_HOURS } from "../lib/revision-window";
+import { FAQ_CATEGORIES, SERVICE_FAQ } from "../data/service-faq";
+import { coreFaqData } from "../content/faqData";
+
+const ceiling = SMALL_CLAIMS_CEILING_ILS.toLocaleString("he-IL");
+
+const general = [
+  {
+    question: "אתם מגישים את המסמך לבית המשפט או לרשות במקומי?",
+    answer:
+      "לא. במסמכים המשפטיים אתם כותבים את התוכן במילים שלכם, והכלי מסדר אותו (שפה, סדר, מספור, נספחים) ומסביר בפירוט לאן ואיך מגישים. את ההגשה אתם עושים, למשל בנט המשפט או בפורטל של הרשות. המערכת לא מחוברת לבתי המשפט או לרשויות ולא מגישה בשמכם.",
+  },
+  {
+    question: "איך משלמים?",
+    answer:
+      "רק באתר, בכרטיס אשראי או ב-PayPal, בתשלום מאובטח. אין תשלום בהעברה או בחשבונית לתשלום מאוחר. אישור תשלום נשלח למייל לאחר אימות התשלום.",
+  },
+  {
+    question: "תוך כמה זמן אקבל מענה?",
+    answer:
+      "עד 2 ימי עסקים, ולרוב מהר יותר. שבתות וחגים לא נספרים. אחרי התשלום תקבלו מייל אישור, והמסמך עצמו יגיע למייל כשהוא מוכן.",
+  },
+  {
+    question: "מה אם משהו לא מדויק, או שהגיע מידע חדש?",
+    answer:
+      "אם נפלה טעות בפרטים שהזנתם או שצריך להשלים מידע, פנו אלינו דרך דף יצירת הקשר (/contact/?category=support) עם מספר ההזמנה.",
+  },
+  {
+    question: "אפשר לבטל ולקבל את הכסף בחזרה?",
+    answer:
+      // Wording approved by Oded 14.11.2026.
+      "אפשר לבקש ביטול והחזר תוך 14 יום מהרכישה. ההחזר חוזר לאמצעי התשלום המקורי תוך 14 ימי עסקים מאישור הבקשה. לא קיבלתם את המסמך, או שהוא יצא שגוי בגלל תקלה אצלנו? מגישים בקשה בטופס בקשת ההחזר (/refund-request/), עם המייל ששימש לתשלום ומספר ההזמנה, ואנחנו מחזירים את מלוא הסכום. פרטים מלאים, כולל מה קורה כשמסמך כבר הוכן והורד, נמצאים במדיניות הביטול וההחזר (/refund-policy/).",
+  },
+  {
+    question: "זה ייעוץ משפטי?",
+    answer:
+      "לא. אנחנו לא עורכי דין, ולפי סעיף 20 לחוק לשכת עורכי הדין, תשכ״א-1961, ייצוג וייעוץ משפטי שמורים לעורכי דין בלבד. המערכת הינה כלי עזר טכנולוגי ואוטומטי לשירות עצמי (Self-Help): אתם מזינים את הפרטים, והמערכת מסדרת ובודקת שלמות צורנית, מבלי להוסיף טענות משפטיות עצמאיות או להפעיל שיקול דעת משפטי. אם המקרה מורכב, כדאי להתייעץ עם עורך דין.",
+  },
+];
+
+const smallClaims = [
+  {
+    question: "מה הסכום המקסימלי לתביעה קטנה?",
+    answer: `נכון ל-2026, עד ${ceiling} ₪. הסכום מתעדכן מדי שנה, ולכן כדאי לוודא אותו באתר הרשות השופטת לפני ההגשה. אם התביעה גבוהה יותר — אפשר להפחית אותה לתקרה, או לתבוע בבית משפט השלום.`,
+  },
+  {
+    question: "מי יכול להגיש תביעה קטנה?",
+    answer:
+      "אדם פרטי. חברה או תאגיד לא יכולים להגיש תביעה קטנה (אבל אפשר לתבוע אותם). בנוסף, יש הגבלה של עד 5 תביעות קטנות בשנה באותו בית משפט.",
+  },
+  {
+    question: "כמה עולה האגרה?",
+    answer:
+      "האגרה משולמת לבית המשפט בנפרד מהשירות שלנו: 1% מסכום התביעה, ולא פחות מ-50 ₪. בדף התביעה הקטנה יש מחשבון, והסכום המדויק מחושב בנט המשפט.",
+  },
+  {
+    question: "מה מקבלים בסוף?",
+    answer:
+      "טיוטת כתב תביעה (או כתב הגנה) מסודרת, וגם ספר נספחים ממוספר בקובץ PDF אחד — עם תוכן עניינים ומספרי עמודים — מוכן להעלאה לנט המשפט. אפשר גם להוריד את המסמך לעריכה ב-Word.",
+  },
+];
+---
+
+<BaseLayout
+  title="שאלות ותשובות | על האספלט"
+  description="איך עובדים השירותים באתר: אנחנו מכינים — אתם מגישים; תשלום באשראי או PayPal; מענה עד 2 ימי עסקים; הזדמנות שנייה ללא תשלום; החזרים; ותביעות קטנות."
+>
+  <main class="max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-14" dir="rtl">
+    <p class="text-xs font-bold text-[#1F5FBF] mb-2">לפני שמתחילים</p>
+    <h1 class="text-2xl sm:text-3xl font-black text-[#222120] mb-4">שאלות נפוצות</h1>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+      <a href="/ask/" class="flex items-center justify-between gap-2 rounded-2xl border-2 border-blue-200 bg-blue-50 px-4 py-3 font-bold text-blue-900 hover:bg-blue-100 no-underline text-xs">
+        <span>❓ יש לכם שאלה משפטית? חיפוש במאגר</span><span aria-hidden="true">←</span>
+      </a>
+      <a href="/how-it-works/" class="flex items-center justify-between gap-2 rounded-2xl border-2 border-amber-200 bg-amber-50/80 px-4 py-3 font-bold text-amber-900 hover:bg-amber-100 no-underline text-xs">
+        <span>🗺️ איך זה עובד? מסלול 6 השלבים המלא</span><span aria-hidden="true">←</span>
+      </a>
+    </div>
+
+    <!-- 4 CORE FAQ ITEMS (Section 20 Self-Help, Independent Filing, Pricing, Revision Guarantee) -->
+    <section class="mb-10 p-5 sm:p-6 rounded-2xl bg-amber-50/70 border-2 border-amber-200/90 shadow-xs">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="text-xl">⭐</span>
+        <h2 class="text-base sm:text-lg font-black text-amber-950 m-0">4 עקרונות המפתח של השירות</h2>
+      </div>
+      <p class="text-xs text-amber-900 mb-4 leading-relaxed font-normal">
+        המידע המרכזי והמחייב לגבי מסגרת השירות העצמי (סעיף 20), אופן ההגשה וחלון התיקונים:
+      </p>
+      <FaqAccordion items={coreFaqData.map((f) => ({ question: f.question, answer: f.answer }))} />
+    </section>
+
+    <p class="text-slate-600 mb-8">התשובות הקצרות לשאלות שהכי הרבה אנשים שואלים לפני שהם מזמינים.</p>
+
+    <h2 class="text-xl font-black text-[#1F5FBF] mb-3">מידע כללי</h2>
+    <FaqAccordion items={general} />
+
+    <h2 class="text-xl font-black text-[#1F5FBF] mt-10 mb-3">תביעות קטנות</h2>
+    <FaqAccordion items={smallClaims} />
+
+    <h2 class="text-xl font-black text-[#1F5FBF] mt-12 mb-1">לפי שירות</h2>
+    <p class="text-slate-600 mb-4 text-sm">לכל שירות פס שאלות משלו. לוחצים על השירות כדי לפתוח.</p>
+    <nav aria-label="נושאים" class="mb-6 flex flex-wrap gap-2">
+      {FAQ_CATEGORIES.map((c, ci) => (
+        <a href={`#faq-cat-${ci}`} class="rounded-full border border-slate-300 bg-white px-3 py-1 text-sm font-bold text-[#1F5FBF] hover:border-[#BDBAB2]">{c.title}</a>
+      ))}
+    </nav>
+    {FAQ_CATEGORIES.map((c, ci) => (
+      <section id={`faq-cat-${ci}`} class="scroll-mt-28 mt-8">
+        <h3 class="text-lg font-black text-[#222120] mb-3">{c.title}</h3>
+        <div class="space-y-3">
+          {c.services.filter((sv) => SERVICE_FAQ[sv.key]?.length).map((sv) => (
+            <details class="faq-svc rounded-2xl border border-slate-200 bg-white shadow-sm open:border-[#BDBAB2]/60">
+              <summary class="flex cursor-pointer list-none items-center gap-3 px-4 py-4 sm:px-5 font-bold text-[#222120]">
+                <span class="flex-1">{sv.label}</span>
+                <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-600">{SERVICE_FAQ[sv.key].length}</span>
+                <span aria-hidden="true" class="faq-svc-chev text-slate-400">▾</span>
+              </summary>
+              <div class="space-y-2 border-t border-slate-100 px-4 pb-4 pt-3 sm:px-5">
+                {SERVICE_FAQ[sv.key].map((i) => (
+                  <details class="rounded-xl bg-slate-50 px-3 py-2">
+                    <summary class="cursor-pointer font-semibold text-[#1F5FBF]">{i.q}</summary>
+                    <p class="mt-2 text-slate-700 leading-relaxed">{i.a}</p>
+                    {i.links?.length ? (
+                      <p class="mt-2 flex flex-wrap gap-3 text-sm">
+                        {i.links.map((l) => (
+                          <a href={l.href} class="font-bold text-[#1A52A6] underline" {...(l.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}>{l.label} ←</a>
+                        ))}
+                      </p>
+                    ) : null}
+                  </details>
+                ))}
+                <p class="pt-1 text-sm"><a href={sv.href} class="font-bold text-[#1A52A6] underline">לדף השירות ←</a></p>
+              </div>
+            </details>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <p class="mt-10 text-sm text-slate-600">
+      נתקלת בתקלה טכנית או צורך בהחזר כספי? <a href="/contact/?category=support" class="font-bold text-[#1A52A6] underline">פנה לתמיכה הטכנית</a> ·
+      <a href="/refund-policy/" class="font-bold text-[#1A52A6] underline">מדיניות ההחזרים</a>
+    </p>
+  </main>
+</BaseLayout>
+
+<style>
+  .faq-svc[open] .faq-svc-chev { transform: rotate(180deg); }
+  .faq-svc summary::-webkit-details-marker { display: none; }
+</style>

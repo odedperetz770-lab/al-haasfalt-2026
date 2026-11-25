@@ -1,0 +1,220 @@
+import { dropMatch } from "./match-visibility.ts";
+/**
+ * First-occurrence auto-linker for blog Markdown.
+ * One href per article; skip text already inside links/headings/code.
+ */
+
+export type AnchorRule = { phrase: string; href: string; title: string };
+
+type MdNode = {
+  type: string;
+  url?: string;
+  title?: string | null;
+  value?: string;
+  children?: MdNode[];
+};
+
+const SKIP = new Set([
+  "link",
+  "linkReference",
+  "image",
+  "imageReference",
+  "definition",
+  "code",
+  "inlineCode",
+  "html",
+  "heading",
+]);
+
+/** Longer phrases first so “דרוש סוכן שטח” wins over “סוכן שטח”. */
+export const ANCHOR_MATRIX: AnchorRule[] = [
+  { phrase: "חיפוש עבודה דיסקרטי", href: "/services/match/", title: "מערכת MATCH לחיבור סוכנים ומעסיקים" },
+  { phrase: "משרות מכירות שטח", href: "/services/match/", title: "מערכת MATCH לחיבור סוכנים ומעסיקים" },
+  { phrase: "החלפת עבודה דיסקרטית", href: "/services/match-candidate/", title: "פרופיל דיסקרטי לסוכני שטח" },
+  { phrase: "סוכן מחפש עבודה", href: "/services/match-candidate/", title: "פרופיל דיסקרטי לסוכני שטח" },
+  { phrase: "השמת אנשי מכירות", href: "/services/match-employer/", title: "גיוס סוכני שטח B2B למעסיקים" },
+  { phrase: "גיוס סוכן שטח", href: "/services/match-employer/", title: "גיוס סוכני שטח B2B למעסיקים" },
+  { phrase: "דרוש סוכן שטח", href: "/services/match-employer/", title: "גיוס סוכני שטח B2B למעסיקים" },
+  { phrase: "פרופיל סוכן", href: "/services/match-candidate/", title: "פרופיל דיסקרטי לסוכני שטח" },
+  { phrase: "סוכני שטח", href: "/services/match/", title: "מערכת MATCH לחיבור סוכנים ומעסיקים" },
+  { phrase: "סוכן שטח", href: "/services/match/", title: "מערכת MATCH לחיבור סוכנים ומעסיקים" },
+
+  { phrase: "לפני שחותמים", href: "/services/before-you-sign/", title: "בדיקת חוזה עבודה לסוכני שטח" },
+  { phrase: "תנאי העסקה בשטח", href: "/services/before-you-sign/", title: "בדיקת חוזה עבודה לסוכני שטח" },
+  { phrase: "הסכם העסקה", href: "/services/before-you-sign/", title: "בדיקת חוזה עבודה לסוכני שטח" },
+  { phrase: "חוזה עבודה", href: "/services/before-you-sign/", title: "בדיקת חוזה עבודה לסוכני שטח" },
+  { phrase: "ניסוח חוזה שטח", href: "/services/contract-construction/", title: "בניית והקמת חוזה עבודה לשטח" },
+  { phrase: "הסכם לסוכן שטח", href: "/services/contract-construction/", title: "בניית והקמת חוזה עבודה לשטח" },
+  { phrase: "בניית חוזה", href: "/services/contract-construction/", title: "בניית והקמת חוזה עבודה לשטח" },
+
+  { phrase: "עמלות שלא שולמו", href: "/services/employer-claim/", title: "בדיקת זכויות והכנת טיוטת תביעה מול מעסיק" },
+  { phrase: "זכויות סוכן שטח", href: "/services/employer-claim/", title: "בדיקת זכויות והכנת טיוטת תביעה מול מעסיק" },
+  { phrase: "פגיעה בעמלות", href: "/services/employer-claim/", title: "בדיקת זכויות והכנת טיוטת תביעה מול מעסיק" },
+  { phrase: "תביעת מעסיק", href: "/services/employer-claim/", title: "בדיקת זכויות והכנת טיוטת תביעה מול מעסיק" },
+  { phrase: "הלנת שכר", href: "/services/employer-claim/", title: "בדיקת זכויות והכנת טיוטת תביעה מול מעסיק" },
+
+  { phrase: "הוצאות רכב שטח", href: "/services/field-agent-calculator/", title: "מחשבון סוכני שטח ושווי רכב" },
+  { phrase: "שווי שימוש רכב", href: "/services/field-agent-calculator/", title: "מחשבון סוכני שטח ושווי רכב" },
+  { phrase: "חישוב עמלות", href: "/services/field-agent-calculator/", title: "מחשבון סוכני שטח ושווי רכב" },
+  { phrase: "מחשבון שכר", href: "/services/field-agent-calculator/", title: "מחשבון סוכני שטח ושווי רכב" },
+
+  { phrase: "נקודות תעבורה", href: "/services/driver-shield/", title: "מגן נהג - פענוח והקלה בדוחות תעבורה" },
+  { phrase: "מצלמת מהירות", href: "/services/driver-shield/", title: "מגן נהג - פענוח והקלה בדוחות תעבורה" },
+  { phrase: "דוח מהירות", href: "/services/driver-shield/", title: "מגן נהג - פענוח והקלה בדוחות תעבורה" },
+  { phrase: "דוח תנועה", href: "/services/driver-shield/", title: "מגן נהג - פענוח והקלה בדוחות תעבורה" },
+  { phrase: "מגן נהג", href: "/services/driver-shield/", title: "מגן נהג - פענוח והקלה בדוחות תעבורה" },
+
+  { phrase: "הוכחת עמלות", href: "/goready/", title: "מגיעים מוכנים - מערך הראיות המוגן של עודד פרץ" },
+  { phrase: "תיעוד מעסיק", href: "/goready/", title: "מגיעים מוכנים - מערך הראיות המוגן של עודד פרץ" },
+  { phrase: "תיק ראיות", href: "/goready/", title: "מגיעים מוכנים - מערך הראיות המוגן של עודד פרץ" },
+
+  { phrase: "קורות חיים לסוכן מכירות", href: "/services/cv-polish/", title: "שדרוג ודיוק קורות חיים לסוכני שטח" },
+  { phrase: "שדרוג קורות חיים", href: "/services/cv-polish/", title: "שדרוג ודיוק קורות חיים לסוכני שטח" },
+  { phrase: "שדרוג וכתיבת קורות חיים", href: "/services/cv-polish/", title: "שדרוג ודיוק קורות חיים לסוכני שטח" },
+  { phrase: 'קו"ח שטח', href: "/services/cv-polish/", title: "שדרוג ודיוק קורות חיים לסוכני שטח" },
+  { phrase: "קו״ח שטח", href: "/services/cv-polish/", title: "שדרוג ודיוק קורות חיים לסוכני שטח" },
+
+  { phrase: "ראיון עבודה סוכן מכירות", href: "/services/interview-prep/", title: "הכנה מקצועית לראיונות עבודה בשטח" },
+  { phrase: "שאלות בראיון שטח", href: "/services/interview-prep/", title: "הכנה מקצועית לראיונות עבודה בשטח" },
+  { phrase: "הכנה לראיון", href: "/services/interview-prep/", title: "הכנה מקצועית לראיונות עבודה בשטח" },
+
+  { phrase: "טריטוריית מכירות", href: "/database/", title: "מאגר הנתונים המסחרי הארצי B2B" },
+  { phrase: "נקודות מכירה", href: "/database/", title: "מאגר הנתונים המסחרי הארצי B2B" },
+  { phrase: "רשימת לקוחות", href: "/database/", title: "מאגר הנתונים המסחרי הארצי B2B" },
+  { phrase: "מאגר עסקים", href: "/database/", title: "מאגר הנתונים המסחרי הארצי B2B" },
+  { phrase: "קו חלוקה", href: "/database/", title: "מאגר הנתונים המסחרי הארצי B2B" },
+
+  { phrase: "כלים סניטריים", href: "/database/ceramics_sanitary/", title: "מאגר מגרשי קרמיקה וכלים סניטריים" },
+  { phrase: "אינסטלציה", href: "/database/ceramics_sanitary/", title: "מאגר מגרשי קרמיקה וכלים סניטריים" },
+  { phrase: "קרמיקה", href: "/database/ceramics_sanitary/", title: "מאגר מגרשי קרמיקה וכלים סניטריים" },
+
+  { phrase: "חלקי חילוף", href: "/database/spare_parts_automotive/", title: "מאגר חלפי רכב ומוסכים ארצי" },
+  { phrase: "חלפים לרכב", href: "/database/spare_parts_automotive/", title: "מאגר חלפי רכב ומוסכים ארצי" },
+  { phrase: "מוסכים", href: "/database/spare_parts_automotive/", title: "מאגר חלפי רכב ומוסכים ארצי" },
+
+  { phrase: "אספקה טכנית", href: "/database/work_tools/", title: "מאגר כלי עבודה ואספקה טכנית" },
+  { phrase: "כלי עבודה", href: "/database/work_tools/", title: "מאגר כלי עבודה ואספקה טכנית" },
+  { phrase: "טמבוריות", href: "/database/work_tools/", title: "מאגר כלי עבודה ואספקה טכנית" },
+
+  { phrase: "חומרי בניין", href: "/database/iron_metals/", title: "מאגר ברזל, מתכות וחומרי בניין" },
+  { phrase: "ברזל ומתכות", href: "/database/iron_metals/", title: "מאגר ברזל, מתכות וחומרי בניין" },
+
+  { phrase: "שתלים דנטליים", href: "/database/dental_implants/", title: "מאגר שתלים דנטליים וציוד למרפאות" },
+  { phrase: "רופאי שיניים", href: "/database/dentists/", title: "מאגר מרפאות שיניים" },
+  { phrase: "מרפאות שיניים", href: "/database/dentists/", title: "מאגר מרפאות שיניים" },
+
+  { phrase: "ציוד תעשייתי", href: "/database/industrial_machines/", title: "מאגר מכונות תעשייתיות" },
+  { phrase: "מכונות תעשייה", href: "/database/industrial_machines/", title: "מאגר מכונות תעשייתיות" },
+
+  { phrase: "שמנים תעשייתיים", href: "/database/fuels_oils/", title: "מאגר דלקים ושמנים" },
+  { phrase: "דלקים ושמנים", href: "/database/fuels_oils/", title: "מאגר דלקים ושמנים" },
+
+  { phrase: "MATCH", href: "/services/match/", title: "מערכת MATCH לחיבור סוכנים ומעסיקים" },
+
+  { phrase: "המחיר הנסתר של 5% עמלה", href: "/blog/2026-08-05-5/", title: "המחיר הנסתר של 5% עמלה" },
+  { phrase: "שאלות ראיון קלאסיות", href: "/blog/2026-08-05-blog-post_05/", title: "למה שאלות ראיון קלאסיות לא עובדות על אנשי מכירות שטח" },
+  { phrase: "לפני שאתם שולחים קורות חיים", href: "/blog/2026-07-01-blog-post_52/", title: "לפני שאתם שולחים קורות חיים" },
+  { phrase: "חברה משפחתית", href: "/blog/family-company-pros-cons/", title: "האם כדאי לעבור לחברה משפחתית" },
+  { phrase: "לא כריש, לא לוחץ", href: "/blog/2026-08-07-blog-post_07/", title: "לא כריש, לא לוחץ: מקצועיות אמיתית לאורך כל תהליך המכירה" },
+  { phrase: "אני אחזור אליך", href: "/blog/2026-08-07-blog-post_592/", title: "אני אחזור אליך - ההבטחה הכי חשובה שסוכן שטח נותן" },
+  { phrase: "מערכת CRM", href: "/blog/2026-07-30-crm/", title: "הידע הארגוני שאף מערכת CRM לא יכולה לשמור" },
+  { phrase: "מערכות CRM", href: "/blog/2026-07-30-crm/", title: "הידע הארגוני שאף מערכת CRM לא יכולה לשמור" },
+  { phrase: "עמלה, גבייה", href: "/blog/2026-07-30-blog-post_30/", title: "עמלה, גבייה וסיכון אשראי" },
+  { phrase: "תנאים סוציאליים", href: "/blog/2026-06-30-blog-post_20/", title: "מודעות דרושים לסוכני מכירות שטח" },
+].sort((a, b) => b.phrase.length - a.phrase.length);
+
+function isWordChar(ch: string | undefined): boolean {
+  if (!ch) return false;
+  return /[\u0590-\u05FFa-zA-Z0-9]/.test(ch);
+}
+
+/** "/services/match" and "/services/match/" are the same page. */
+const samePage = (href: string) => href.replace(/\/+$/, "") || "/";
+
+function firstHit(text: string, usedHrefs: Set<string>): (AnchorRule & { index: number }) | null {
+  let best: (AnchorRule & { index: number }) | null = null;
+  for (const rule of ANCHOR_MATRIX) {
+    if (usedHrefs.has(samePage(rule.href))) continue;
+    let from = 0;
+    while (from < text.length) {
+      const index = text.indexOf(rule.phrase, from);
+      if (index === -1) break;
+      const before = text[index - 1];
+      const after = text[index + rule.phrase.length];
+      if (isWordChar(before) || isWordChar(after)) {
+        from = index + 1;
+        continue;
+      }
+      if (!best || index < best.index || (index === best.index && rule.phrase.length > best.phrase.length)) {
+        best = { ...rule, index };
+      }
+      break;
+    }
+  }
+  return best;
+}
+
+export function injectInternalLinks(
+  tree: MdNode,
+  opts: { skipHrefs?: Iterable<string>; maxLinks?: number } = {},
+): number {
+  const used = new Set([...(opts.skipHrefs ?? [])].map(samePage));
+  const maxLinks = opts.maxLinks ?? 10;
+  let added = 0;
+
+  const splitText = (value: string): MdNode[] => {
+    const parts: MdNode[] = [];
+    let remaining = value;
+    while (remaining) {
+      if (added >= maxLinks) {
+        parts.push({ type: "text", value: remaining });
+        break;
+      }
+      const hit = firstHit(remaining, used);
+      if (!hit) {
+        parts.push({ type: "text", value: remaining });
+        break;
+      }
+      if (hit.index > 0) parts.push({ type: "text", value: remaining.slice(0, hit.index) });
+      parts.push({
+        type: "link",
+        url: hit.href,
+        title: hit.title,
+        children: [{ type: "text", value: hit.phrase }],
+      });
+      used.add(samePage(hit.href));
+      added += 1;
+      remaining = remaining.slice(hit.index + hit.phrase.length);
+    }
+    return parts;
+  };
+
+  const walk = (node: MdNode) => {
+    if (!node.children || SKIP.has(node.type)) return;
+    const next: MdNode[] = [];
+    for (const child of node.children) {
+      if (child.type === "text" && typeof child.value === "string") {
+        next.push(...splitText(child.value));
+      } else {
+        walk(child);
+        next.push(child);
+      }
+    }
+    node.children = next;
+  };
+
+  walk(tree);
+  return added;
+}
+
+export function remarkAutoInternalLinks() {
+  return (tree: MdNode, file?: { history?: string[]; path?: string }) => {
+    const src = (file?.history?.[0] ?? file?.path ?? "").replace(/\\/g, "/");
+    const match = src.match(/blog-posts\/([^/]+)\.md$/);
+    const skip = match ? [`/blog/${match[1]}`, `/blog/${match[1]}/`] : [];
+    injectInternalLinks(tree, { skipHrefs: skip, maxLinks: 10 });
+  };
+}
+
+// MATCH hidden until relaunch (src/lib/match-visibility.ts).
+dropMatch(ANCHOR_MATRIX, (r) => [r.href, r.title]);

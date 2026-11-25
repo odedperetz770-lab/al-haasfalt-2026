@@ -1,0 +1,189 @@
+---
+// TODO: תוכן ממתין לאישור עודד — all the page wording below is a draft. The service is hidden (no nav, no sitemap, noindex)
+// until EVIDENCE_TRANSCRIPT_LIVE is turned on after Oded approves the text and the affidavit.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SelfHelpAck from "../../components/SelfHelpAck.astro";
+import PaymentGate from "../../components/PaymentGate.astro";
+import ServicePaymentBox from "../../components/ServicePaymentBox.astro";
+import ServiceStartShell from "../../components/ServiceStartShell.astro";
+import DocDraftGuard from "../../components/DocDraftGuard.astro";
+import "../../styles/pilot-theme.css";
+import { EVIDENCE_TRANSCRIPT_LIVE } from "../../lib/evidence-transcript";
+import { PRICES } from "../../config/prices";
+
+const live: boolean = EVIDENCE_TRANSCRIPT_LIVE;
+const price = `${PRICES.evidence_transcript} ₪`;
+const field = "w-full rounded-xl border border-[#E5E4E0] bg-white px-3 py-3 text-base text-[#222120]";
+---
+
+<BaseLayout title={live ? "תמליל הקלטה כנספח | על האספלט" : "על האספלט"} description={live ? "תמליל ממוספר של הקלטה או של טקסט מודבק." : "העמוד אינו זמין כרגע."} noIndex={true}>
+  {!live && (
+    <main class="max-w-xl mx-auto px-4 py-16 text-center">
+      <h1 class="text-2xl font-black text-[#222120]">העמוד אינו זמין כרגע</h1>
+    </main>
+  )}
+  {live && (
+    <main class="max-w-4xl mx-auto px-4 py-8 text-slate-900" dir="rtl" data-pilot-family="legal">
+      {/* TODO: תוכן ממתין לאישור עודד: מסך הפתיחה, שורת המחיר וכותרות האקורדיון (שלב 4, 12.11) */}
+      <ServiceStartShell
+        title="תמליל הקלטה כנספח"
+        gets={[
+          "תמליל ממוספר עם זמנים",
+          "סימון השורות החשובות",
+          "תצהיר של עורך/ת התמלול",
+        ]}
+        price={price}
+        note="כלי לעזרה עצמית."
+        flowTitle="תמליל הקלטה כנספח"
+        storageKey="evidence-transcript-started"
+      >
+      <form id="et-form" class="space-y-4 rounded-2xl border border-[#E5E4E0] bg-white p-4 sm:p-6">
+        <label class="block text-sm font-bold">כותרת התמליל<input id="et-title" class={field} maxlength="150" required /></label>
+        <label class="block text-sm font-bold">מספר תיק (לא חובה)<input id="et-case" class={field} maxlength="100" /></label>
+        <label class="block text-sm font-bold">שם עורך/ת התמלול<input id="et-name" class={field} maxlength="100" required /></label>
+        <label class="block text-sm font-bold">הדבקת טקסט<textarea id="et-text" rows="6" class={field} maxlength="30000"></textarea></label>
+        <label class="block text-sm font-bold">או הקלטה (עד <bdi>8 MB</bdi>)<input id="et-audio" type="file" accept="audio/*" class={field} /></label>
+        <button id="et-prepare" type="button" class="w-full min-h-[48px] rounded-xl bg-[#1F5FBF] hover:bg-[#174A96] text-white hover:text-white font-black text-sm cursor-pointer transition-all">הכנת תמליל</button>
+        <p id="et-status" role="status" aria-live="polite" class="text-sm font-medium"></p>
+      </form>
+
+      <section id="et-result" class="hidden mt-8" aria-label="תצוגה מקדימה">
+        <p class="text-sm mb-2">לחצו על מספר שורה כדי לסמן או לבטל סימון.</p>
+        <DocDraftGuard>
+          <div id="et-sheet" class="rounded-2xl border border-[#E5E4E0] bg-white p-4 sm:p-6 overflow-x-auto"></div>
+        </DocDraftGuard>
+
+        <div class="mt-6 space-y-3 rounded-2xl border border-[#E5E4E0] bg-white p-4 sm:p-6">
+          <label class="block text-sm font-bold">שם מלא לשליחה<input id="et-cname" class={field} maxlength="100" /></label>
+          <label class="block text-sm font-bold">אימייל<input id="et-cmail" type="email" class={field} maxlength="150" /></label>
+          <label class="block text-sm font-bold">טלפון<input id="et-cphone" type="tel" class={field} maxlength="30" /></label>
+          <SelfHelpAck id="et-self-help-ack" />
+          <button id="et-submit" type="button" class="w-full min-h-[48px] rounded-xl bg-[#1F5FBF] hover:bg-[#174A96] text-white hover:text-white font-black text-sm cursor-pointer transition-all">המשך לתשלום</button>
+          <p id="et-submit-status" role="status" aria-live="polite" class="text-sm font-medium"></p>
+        </div>
+
+        <div class="mt-6">
+          <PaymentGate gateId="evidence-transcript" formAnchor="#et-result" submittedNote="הפרטים נקלטו. אחרי התשלום והבדיקה התמליל יישלח למייל.">
+            <ServicePaymentBox
+              price={price}
+              priceNote={`תמליל ממוספר עם תצהיר — ${price}`}
+              amount={String(PRICES.evidence_transcript)}
+              itemName="תמליל הקלטה כנספח"
+              ctaLabel="המשך לתשלום"
+              trackingId="evidence_transcript_paypal"
+              serviceId="evidence_transcript"
+              activatesServiceRequestFromSessionKey="evidence-transcript-service-request-id"
+              disclaimer={["התמליל נערך מתוך מה שהועלה, בלי תוספות.", "כלי לעזרה עצמית."]}
+            />
+          </PaymentGate>
+        </div>
+      </section>
+
+      <Fragment slot="extras">
+        <details class="svc-acc">
+          <summary>איך זה עובד</summary>
+          <div class="svc-acc-body">
+            <p class="text-sm">מדביקים טקסט או מעלים הקלטה, מקבלים תמליל ממוספר עם זמנים, מסמנים את השורות החשובות ומוסיפים תצהיר של עורך/ת התמלול.</p>
+          </div>
+        </details>
+      </Fragment>
+      </ServiceStartShell>
+    </main>
+  )}
+</BaseLayout>
+
+<script>
+  import { transcriptHtml, type TranscriptSegment } from "../../lib/evidence-transcript";
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
+  const form = $("et-form");
+  if (form) {
+    let segments: TranscriptSegment[] = [];
+    const highlighted = new Set<number>();
+    const status = $("et-status")!;
+    const say = (el: HTMLElement, text: string, bad = false) => {
+      el.textContent = text;
+      el.style.color = bad ? "#8A2E1F" : "#222120";
+    };
+
+    const render = () => {
+      const sheet = $("et-sheet")!;
+      sheet.innerHTML = transcriptHtml({
+        title: $<HTMLInputElement>("et-title")!.value,
+        caseRef: $<HTMLInputElement>("et-case")!.value || undefined,
+        segments,
+        highlighted,
+        affidavit: { name: $<HTMLInputElement>("et-name")!.value, date: new Date().toLocaleDateString("he-IL") },
+      });
+      sheet.querySelectorAll("tbody tr").forEach((tr, i) => {
+        const cell = tr.firstElementChild as HTMLElement;
+        const n = segments[i].n;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = String(n);
+        btn.setAttribute("aria-pressed", String(highlighted.has(n)));
+        btn.setAttribute("aria-label", `סימון שורה ${n}`);
+        btn.style.cssText = "min-width:44px;min-height:44px;background:transparent;border:1px solid #E5E4E0;border-radius:8px;cursor:pointer;font:inherit";
+        btn.addEventListener("click", () => {
+          if (highlighted.has(n)) highlighted.delete(n);
+          else highlighted.add(n);
+          render();
+        });
+        cell.textContent = "";
+        cell.appendChild(btn);
+      });
+    };
+
+    $("et-prepare")!.addEventListener("click", async () => {
+      const fd = new FormData();
+      const file = $<HTMLInputElement>("et-audio")!.files?.[0];
+      if (file) fd.append("audio", file);
+      else fd.append("text", $<HTMLTextAreaElement>("et-text")!.value);
+      say(status, "מכין תמליל...");
+      try {
+        const res = await fetch("/api/evidence-transcript/prepare", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok || !data.ok) return say(status, data.error || "ההכנה לא הצליחה.", true);
+        segments = data.segments;
+        highlighted.clear();
+        render();
+        $("et-result")!.classList.remove("hidden");
+        say(status, data.sample ? "זו דוגמה בלבד." : "");
+      } catch {
+        say(status, "שגיאת רשת, נסו שוב.", true);
+      }
+    });
+
+    $("et-submit")!.addEventListener("click", async () => {
+      const out = $("et-submit-status")!;
+      const ack = $<HTMLInputElement>("et-self-help-ack")!;
+      if (!ack.checked) return say(out, "יש לאשר את התיבה לפני המשך.", true);
+      say(out, "שומר...");
+      try {
+        const res = await fetch("/api/submit-evidence-transcript", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contactName: $<HTMLInputElement>("et-cname")!.value,
+            contactEmail: $<HTMLInputElement>("et-cmail")!.value,
+            contactPhone: $<HTMLInputElement>("et-cphone")!.value,
+            title: $<HTMLInputElement>("et-title")!.value,
+            caseRef: $<HTMLInputElement>("et-case")!.value,
+            transcriberName: $<HTMLInputElement>("et-name")!.value,
+            segments,
+            highlighted: [...highlighted],
+            selfHelpAck: true,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) return say(out, data.error || "השמירה לא הצליחה.", true);
+        sessionStorage.setItem("evidence-transcript-service-request-id", data.requestId);
+        sessionStorage.setItem(`resume-submitted:${location.pathname}`, "1");
+        document.dispatchEvent(new CustomEvent("resume-form:submitted"));
+        say(out, "נשמר. ממשיכים לתשלום למטה.");
+      } catch {
+        say(out, "שגיאת רשת, נסו שוב.", true);
+      }
+    });
+  }
+</script>

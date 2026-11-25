@@ -1,0 +1,38 @@
+---
+/**
+ * Sends a short intake form (spam, technician delay...) to the working demand-letter
+ * generator at /documents/letters/demand/, with what the visitor typed already filled in.
+ * Before this, those forms posted to /services/demand-letters, which ignored the details:
+ * the visitor landed on a hub page and had to start over.
+ *
+ * Usage: <form data-letter-handoff data-topic="..."> with a field named "company";
+ * every other labelled field is copied, as "label: value" lines, into the letter's
+ * "on what is the demand" box.
+ */
+---
+
+<script>
+  document.querySelectorAll<HTMLFormElement>("form[data-letter-handoff]").forEach((form) => {
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      const lines: string[] = [];
+      const topic = form.dataset.topic?.trim();
+      if (topic) lines.push(topic);
+      let debtor = "";
+      for (const el of Array.from(form.elements) as HTMLInputElement[]) {
+        if (!el.name || el.type === "hidden" || el.type === "submit" || !el.value.trim()) continue;
+        if (el.name === "company") {
+          debtor = el.value.trim();
+          continue;
+        }
+        const label = el.closest("div")?.querySelector("label")?.textContent?.trim().replace(/\s+/g, " ");
+        lines.push(label ? `${label}: ${el.value.trim()}` : el.value.trim());
+      }
+      const params = new URLSearchParams();
+      if (debtor) params.set("debtor", debtor);
+      if (lines.length) params.set("debtGrounds", lines.join("\n"));
+      location.href = `/documents/letters/demand/?${params.toString()}`;
+    });
+  });
+</script>

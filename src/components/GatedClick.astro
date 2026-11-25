@@ -1,0 +1,228 @@
+---
+/**
+ * Logged-out click on a gated CTA → #customer-account-gate + sessionStorage afterLogin.
+ * After login/register, CustomerAccountGate reveals the service and applies intent.
+ */
+---
+
+<script>
+  import {
+    AFTER_LOGIN_KEY,
+    classifyGatedClick,
+    isGatedHash,
+    mergeIntent,
+    parseAfterLogin,
+    pathsMatch,
+    serializeAfterLogin,
+    type AfterLoginIntent,
+  } from "../lib/after-login";
+
+  declare global {
+    interface Window {
+      __asphaltGatedClick?: boolean;
+      __asphaltHashScroll?: boolean;
+    }
+  }
+
+  if (!window.__asphaltGatedClick) {
+    window.__asphaltGatedClick = true;
+
+    function gateEl(): HTMLElement | null {
+      return document.getElementById("customer-account-gate");
+    }
+
+    function isHidden(node: Element | null): boolean {
+      if (!node || node === document.documentElement) return false;
+      const st = window.getComputedStyle(node);
+      return st.display === "none" || st.visibility === "hidden";
+    }
+
+    function isEffectivelyHidden(node: Element | null): boolean {
+      let n = node;
+      while (n && n !== document.documentElement) {
+        if (isHidden(n)) return true;
+        n = n.parentElement;
+      }
+      return false;
+    }
+
+    function gateShowingAuth(): boolean {
+      const gate = gateEl();
+      if (!gate) return false;
+      const auth = gate.querySelector("[data-cag-auth]");
+      const content = gate.querySelector("[data-cag-content]");
+      if (auth && !isHidden(auth)) return true;
+      if (content && isHidden(content)) return true;
+      return false;
+    }
+
+    function visibleTarget(el: Element): Element {
+      let n: Element | null = el;
+      let hidden: Element | null = null;
+      while (n && n !== document.documentElement) {
+        if (isHidden(n)) hidden = n;
+        n = n.parentElement;
+      }
+      if (!hidden) return el;
+      n = hidden.parentElement;
+      while (n && n !== document.documentElement) {
+        if (!isHidden(n)) return n;
+        n = n.parentElement;
+      }
+      return gateEl() || el;
+    }
+
+    function focusGate() {
+      const gate = gateEl();
+      if (!gate) return;
+      visibleTarget(gate).scrollIntoView({ behavior: "smooth", block: "start" });
+      const auth = gate.querySelector("[data-cag-auth]");
+      if (auth && isHidden(auth)) return;
+      const email = gate.querySelector<HTMLInputElement>('input[name="email"]');
+      if (email && !isEffectivelyHidden(email)) {
+        try {
+          email.focus({ preventScroll: true });
+        } catch {
+          email.focus();
+        }
+      }
+    }
+
+    function scrollToCardOrGate(id: string) {
+      const el = id ? document.getElementById(id) : null;
+      if (el && !isEffectivelyHidden(el)) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      const content = document.querySelector("[data-cag-content]");
+      if (content && !isHidden(content)) {
+        (el && content.contains(el) ? el : content).scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      focusGate();
+    }
+
+    function saveIntent(partial: Partial<AfterLoginIntent>) {
+      const path = partial.path || location.pathname + (location.search || "");
+      sessionStorage.setItem(AFTER_LOGIN_KEY, serializeAfterLogin(mergeIntent(path, partial)));
+    }
+
+    function applyIntent(intent: AfterLoginIntent) {
+      if (intent.region && intent.region !== "all") {
+        sessionStorage.setItem("db-unlock-region", intent.region);
+        window.dispatchEvent(new CustomEvent("asphalt:db-region", { detail: { region: intent.region } }));
+        const sel = document.getElementById("db-unlock-region") as HTMLSelectElement | null;
+        if (sel) sel.value = intent.region;
+      }
+      if (intent.track) {
+        const card = document.querySelector<HTMLElement>(`.track-card[data-track="${intent.track}"]`);
+        if (card) card.click();
+      }
+      if (intent.action === "join-map") {
+        const modal = document.getElementById("join-db-modal");
+        if (modal) modal.classList.remove("hidden");
+      }
+      const hash = intent.hash;
+      if (hash) {
+        const el = document.getElementById(hash);
+        if (el) visibleTarget(el).scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function consumeIfLoggedIn() {
+      if (gateShowingAuth()) return;
+      const intent = parseAfterLogin(sessionStorage.getItem(AFTER_LOGIN_KEY));
+      if (!intent) return;
+      if (!pathsMatch(intent.path, location.pathname)) return;
+      sessionStorage.removeItem(AFTER_LOGIN_KEY);
+      window.setTimeout(() => applyIntent(intent), 50);
+    }
+
+    document.addEventListener(
+      "click",
+      (e) => {
+        const target = e.target as Element | null;
+        if (!target || !target.closest) return;
+        const hit = target.closest<HTMLElement>(
+          "a[href], button, [data-gated-cta], [data-process-jump], .buy-region-btn, .track-card, [data-topic-helper], .contract-role-btn",
+        );
+        if (!hit) return;
+
+        const href = hit.getAttribute("href");
+        const classified = classifyGatedClick({
+          href,
+          id: hit.id || "",
+          className: hit.className?.toString?.() || "",
+          hasGatedAttr: hit.hasAttribute("data-gated-cta") || hit.hasAttribute("data-process-jump"),
+          isProcessJump: hit.hasAttribute("data-process-jump"),
+          dataTrack: hit.getAttribute("data-track"),
+          dataRegion:
+            hit.getAttribute("data-region") ||
+            hit.closest("[data-region]")?.getAttribute("data-region") ||
+            null,
+          dataAction: hit.getAttribute("data-after-action"),
+        });
+
+        const hash =
+          href && href.charAt(0) === "#"
+            ? href.slice(1)
+            : href && href.includes("#")
+              ? href.slice(href.indexOf("#") + 1)
+              : "";
+        const hashJump = Boolean(hash) && (isGatedHash(hash) || hit.hasAttribute("data-process-jump"));
+        // A gated hash on ANOTHER page (e.g. "/database#agent-unlock" clicked on a
+        // category page) must navigate there - the target doesn't exist on this page.
+        const hrefPath = href && href.charAt(0) !== "#" ? href.split("#")[0] : "";
+        const samePage = !hrefPath || !hrefPath.startsWith("/") || pathsMatch(hrefPath, location.pathname);
+
+        if (hit.hasAttribute("data-process-jump") || (hashJump && samePage)) {
+          e.preventDefault();
+          scrollToCardOrGate(hash || "customer-account-gate");
+          if (history.replaceState && hash) history.replaceState(null, "", `#${hash}`);
+          if (gateShowingAuth()) {
+            saveIntent({
+              ...classified.intent,
+              hash: hash || classified.intent.hash,
+            });
+          }
+          return;
+        }
+
+        if (!classified.gated) return;
+        if (!gateShowingAuth()) return;
+
+        const sameHostLink =
+          Boolean(href) && href!.charAt(0) !== "#" && !href!.startsWith("mailto:") && !href!.startsWith("tel:");
+        if (sameHostLink && href!.startsWith("/") && !href!.startsWith("//")) {
+          saveIntent({ ...classified.intent, path: href!.split("#")[0] });
+          return;
+        }
+
+        e.preventDefault();
+        e.stopPropagation();
+        const regionTab = document.querySelector<HTMLElement>('.region-tab[aria-selected="true"]');
+        const region =
+          classified.intent.region || regionTab?.getAttribute("data-region") || undefined;
+        saveIntent({
+          ...classified.intent,
+          region: region && region !== "all" ? region : classified.intent.region,
+        });
+        focusGate();
+      },
+      true,
+    );
+
+    document.addEventListener("asphalt:logged-in", () => consumeIfLoggedIn());
+
+    function onReady() {
+      consumeIfLoggedIn();
+      const id = location.hash.slice(1);
+      if (id && (isGatedHash(id) || id === "customer-account-gate")) {
+        const el = document.getElementById(id) || gateEl();
+        if (el) visibleTarget(el).scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", onReady);
+    else onReady();
+  }
+</script>

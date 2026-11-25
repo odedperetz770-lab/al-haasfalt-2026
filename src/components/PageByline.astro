@@ -1,0 +1,35 @@
+---
+/**
+ * Author line + last-updated date for a service page, and the matching WebPage schema.
+ * Rendered by BaseLayout only for paths listed in src/data/page-updated.ts.
+ */
+import { PAGE_AUTHOR, hebrewDate } from "../data/page-updated";
+import { SITE_NAME, SITE_URL } from "../consts";
+
+interface Props {
+  updated: string;
+  title: string;
+  description?: string;
+  url: string;
+}
+const { updated, title, description, url } = Astro.props;
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  name: title,
+  ...(description ? { description } : {}),
+  url,
+  inLanguage: "he-IL",
+  dateModified: updated,
+  author: { "@type": "Person", name: PAGE_AUTHOR.name, jobTitle: PAGE_AUTHOR.role, url: `${SITE_URL}${PAGE_AUTHOR.url}` },
+  publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+};
+---
+<div class="max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-4">
+  <p class="page-byline text-xs sm:text-sm text-slate-600">
+    <a href={PAGE_AUTHOR.url} class="font-bold text-slate-800 hover:text-[#1F5FBF]">{PAGE_AUTHOR.name}</a>, {PAGE_AUTHOR.role}
+    <span aria-hidden="true"> · </span>
+    עודכן לאחרונה: <time datetime={updated}>{hebrewDate(updated)}</time>
+  </p>
+</div>
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />

@@ -1,0 +1,623 @@
+---
+import AnswerFirst from '../components/AnswerFirst.astro';
+import { PRICES, priceLabel } from "../config/prices";
+import ServiceFaqShort from "../components/ServiceFaqShort.astro";
+import SmallClaimsPathNav from '../components/SmallClaimsPathNav.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import ServiceStatusLed from '../components/ServiceStatusLed.astro';
+import KnowledgeBaseWidget from '../components/KnowledgeBaseWidget.astro';
+import LegalDisclaimer from '../components/LegalDisclaimer.astro';
+import { CONTACT } from '../consts';
+import FieldHint from '../components/FieldHint.astro';
+import ChoiceHelp from '../components/ChoiceHelp.astro';
+import HowToUpload from '../components/HowToUpload.astro';
+import PrivacyAgree from '../components/PrivacyAgree.astro';
+import PaymentGate from '../components/PaymentGate.astro';
+import ServicePaymentBox from '../components/ServicePaymentBox.astro';
+import ArabicServiceCta from '../components/ArabicServiceCta.astro';
+import { SLA_DELIVERY_LINE_AI, SLA_REPLY_SHORT } from '../lib/sla';
+import { IL_PHONE_TITLE } from '../lib/field-dictionary';
+import FilingGuide from '../components/FilingGuide.astro';
+import NextSteps from '../components/NextSteps.astro';
+import ComplementaryServiceCard from '../components/ComplementaryServiceCard.astro';
+import FormAutosave from '../components/FormAutosave.astro';
+import HearingPrep from '../components/HearingPrep.astro';
+import LegalHeaderNotice from '../components/LegalHeaderNotice.astro';
+
+const goReadyFaqs = [
+  {
+    q: "מה זה מגיעים מוכנים?",
+    a: "מגיעים מוכנים מיועד למי שיש לו דיון, שימוע או בירור ורוצה להבין איפה הוא עומד. מעלים את כל החומר (מסמכים, תמונות, הקלטות, תמלולים וקישורים), והמערכת סורקת אותו ואת המקורות המשפטיים הרלוונטיים ומפיקה דוח מצב על מה שזוהה.",
+  },
+  {
+    q: "האם זה ייעוץ משפטי?",
+    a: "לא. המערכת אינה משרד עורכי דין ואינה מעניקה ייעוץ משפטי. היא כלי טכנולוגי לסידור ראיות, הצלבת נתונים ובניית ציר זמן מהחומרים שהעליתם.",
+  },
+  {
+    q: "מה מקבלים אחרי ההעלאה?",
+    a: "דוח מצב שמתחיל ברשימת המקורות שנסרקו, ואחריה: מה זוהה בחומר, ציר זמן ממוספר, מיפוי דמויות, סתירות בין מסמכים, ראיות חסרות וספר נספחים. הדוח מופק אוטומטית ונשלח למייל, עד 2 ימי עסקים (לרוב מהיר יותר).",
+  },
+  {
+    q: "מה קורה אם נזכרתי במסמך נוסף לאחר השליחה?",
+    a: "עם שליחת הדוח תקבלו קישור אישי המאפשר להעלות מסמך נוסף או לתקן פרטים בחינם למשך 72 שעות.",
+  }
+];
+
+const goReadySchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Service",
+      "@id": "https://al-haasfalt.com/goready#service",
+      "name": "מגיעים מוכנים — הכנה לדיון",
+      "serviceType": "תמונת מצב מראיות לפני דיון משפטי",
+      "description": "מגיעים מוכנים למי שמרגיש חוסר ודאות לפני דיון משפטי ורוצה להגיע מוכן: מעלים מסמכים, צילומים והקלטות. תמונת מצב מול מאגרי ידע מחוברים. נוצר אוטומטית (מערכת ובינה מלאכותית). לא ייעוץ משפטי.",
+      "url": "https://al-haasfalt.com/goready",
+      "inLanguage": "he",
+      "areaServed": { "@type": "Country", "name": "IL" },
+      "provider": {
+        "@type": "Organization",
+        "name": "על האספלט",
+        "url": "https://al-haasfalt.com"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://al-haasfalt.com/goready#faq",
+      "mainEntity": goReadyFaqs.map((item) => ({
+        "@type": "Question",
+        "name": item.q,
+        "acceptedAnswer": { "@type": "Answer", "text": item.a },
+      })),
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="מגיעים מוכנים – הכנה לדיון, שימוע או בירור | על האספלט"
+  description={`הולכים לדיון, שימוע או בירור? מעלים מסמכים והתכתבויות ומקבלים סידור טענות, ציר זמן ושאלות לתרגול. מתאים לכל אחד. ${priceLabel("goready")}.`}
+  canonicalPath="/goready/"
+>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(goReadySchema)} />
+
+  <Hero
+    eyebrow="מגיעים מוכנים · הכנה לדיון, שימוע או בירור"
+    title="מגיעים מוכנים לדיון, גם כתובעים וגם כנתבעים"
+    subtitle={`כלי הכנה והסבר, לא ייעוץ משפטי. שני כלים לבחירתכם: דף הכנה מיידי (חינם) לבנייה עצמית, או הדוח המלא (${priceLabel("goready")}) לסריקה, הצלבת ראיות וזיהוי סתירות.`}
+    textureClass="road-lines-texture"
+    size="compact"
+    primaryCta={{ label: `להפקת הדוח המלא (${priceLabel("goready")})`, href: "#upload-section" }}
+    secondaryCta={{ label: "דף הכנה לדיון", href: "#hearing-prep" }}
+  />
+
+  <main class="min-h-screen bg-slate-50 text-slate-900 pb-16 selection:bg-blue-600 selection:text-white" dir="rtl">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+      <h2 class="text-xl sm:text-2xl font-black text-[#222120]">הכנה לכל דיון, שימוע או בירור: מה לומר, מה ישאלו ואיזה מסמך להראות</h2>
+      <AnswerFirst />
+      <ArabicServiceCta href="/ar/goready/" />
+      <SmallClaimsPathNav />
+      <ServiceStatusLed
+        service="goready"
+        connectedText="אתרים ציבוריים (עבודה / ירושה / חקיקה) עונים."
+        fallbackText="מגיעים מוכנים פועל במצב גיבוי מקומי"
+      />
+
+      <ServiceFaqShort />
+      <!-- MAIN COMPACT WORKSPACE (ABOVE THE FOLD) -->
+      <div id="upload-section" class="bg-white rounded-3xl border border-slate-200 border-t-4 border-t-[#9F1239] shadow-xl p-5 sm:p-8 scroll-mt-20">
+        <LegalHeaderNotice />
+        <FormAutosave target="#upload-section" />
+
+        <div class="flex items-center justify-between pb-4 mb-6 border-b border-slate-100 flex-wrap gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-full bg-[#9F1239] text-white flex items-center justify-center font-bold text-sm">📁</span>
+            <div>
+              <h2 class="text-base sm:text-lg font-black text-slate-900">העלאת חומרי המקרה להפקת הדוח המלא ({priceLabel("goready")})</h2>
+              <p class="text-xs text-slate-500">ממלאים פרטים, מצרפים קבצים ומקבלים דוח מעומד ומסודר למייל.</p>
+            </div>
+          </div>
+          <span class="text-xs font-black text-[#881337] bg-[#FFF1F2] border border-[#FECDD3] px-3 py-1 rounded-xl">
+            הדוח המלא ({priceLabel("goready")})
+          </span>
+        </div>
+
+          <!-- 2-Column Responsive Layout: Contact on Right (in RTL), Upload on Left -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- RIGHT (RTL): Contact & Classification (5 cols) -->
+            <div class="lg:col-span-5 space-y-3.5 bg-slate-50/70 p-4 sm:p-5 rounded-2xl border border-slate-200">
+              <h3 class="text-xs font-black text-slate-800 flex items-center gap-1.5 pb-2 border-b border-slate-200/80">
+                <span>👤</span> <span>פרטי הפנייה וסיווג המקרה</span>
+              </h3>
+
+              <div>
+                <label for="goready-name" class="block text-xs font-bold text-slate-700 mb-1">שם מלא *</label>
+                <input type="text" id="goready-name" placeholder="ישראל ישראלי" required class="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500" />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="goready-phone" class="block text-xs font-bold text-slate-700 mb-1">טלפון נייד *</label>
+                  <input type="tel" id="goready-phone" placeholder="050-0000000" required class="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                  <label for="goready-email" class="block text-xs font-bold text-slate-700 mb-1">דוא"ל לקבלת הדוח *</label>
+                  <input type="email" id="goready-email" placeholder="name@example.com" required class="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500" />
+                </div>
+              </div>
+
+              <div>
+                <label for="goready-legal-domain" class="block text-xs font-bold text-slate-700 mb-1">תחום</label>
+                <select id="goready-legal-domain" class="min-h-11 w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-blue-500">
+                  <option value="אזרחי" selected>⚖️ אזרחי כללי</option>
+                  <option value="עבודה">💼 עובד-מעביד / תנאי העסקה</option>
+                  <option value="שכירות ודיור">🏠 שכירות ודיור</option>
+                  <option value="צרכנות">🛒 צרכנות ושירותים</option>
+                  <option value="משפחה">👪 משפחה</option>
+                  <option value="ירושה">📜 ירושה ועיזבון</option>
+                  <option value="עסקי / מסחרי">🤝 עסקי / מסחרי</option>
+                  <option value="נזיקין">🩹 נזיקין וביטוח</option>
+                  <option value="custom">✏️ הקלדה חופשית</option>
+                </select>
+                <input type="text" id="goready-legal-domain-custom" placeholder="הקלידו את התחום" class="hidden mt-2 w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs" />
+              </div>
+
+              <div>
+                <label for="goready-free-text" class="block text-xs font-bold text-slate-700 mb-1">תקציר המקרה והדגשים שלכם (אופציונלי)</label>
+                <textarea id="goready-free-text" placeholder="ספרו בקצרה מה קרה, מה חשוב לכם שנבדוק בחומרים..." rows="3" class="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs resize-none"></textarea>
+              </div>
+
+              <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-[11px] text-blue-900 leading-tight flex items-center gap-2">
+                <span>⏱️</span>
+                <span><strong>זמני טיפול:</strong> {SLA_DELIVERY_LINE_AI}</span>
+              </div>
+            </div>
+
+            <!-- LEFT (RTL): Unified Evidence Dropzone & Submission (7 cols) -->
+            <div class="lg:col-span-7 space-y-4">
+              
+              <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                <h3 class="text-xs font-black text-slate-800 flex items-center gap-1.5">
+                  <span>📎</span> <span>צירוף ראיות ומסמכים (עד 12 קבצים, 25MB לקובץ)</span>
+                </h3>
+                <span class="text-[11px] text-slate-500 font-bold">PDF, Word, תמונות, שמע</span>
+              </div>
+
+              <!-- 4 COMPACT TILE DROPZONES -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                
+                <!-- 1. Documents -->
+                <div class="p-3 bg-slate-50 hover:bg-slate-100/80 rounded-2xl border border-slate-200 transition-colors">
+                  <div class="flex justify-between items-center mb-1.5">
+                    <span class="text-xs font-bold text-slate-800 flex items-center gap-1">
+                      <span>📄</span> <span>חוזים ומסמכים</span>
+                    </span>
+                    <span class="text-[10px] text-slate-400 font-mono">PDF, DOCX</span>
+                  </div>
+                  <label class="block cursor-pointer p-3 border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-xl text-center bg-white">
+                    <input type="file" id="files-docs" accept=".pdf,.docx,.doc" multiple class="hidden" />
+                    <span class="text-xs text-blue-700 font-bold block">בחירת קובצי מסמכים</span>
+                    <span class="text-[10px] text-slate-400">או גרירה לכאן</span>
+                  </label>
+                  <div id="file-count-docs" class="text-[10px] font-bold text-emerald-700 mt-1.5 hidden"></div>
+                </div>
+
+                <!-- 2. Screenshots -->
+                <div class="p-3 bg-slate-50 hover:bg-slate-100/80 rounded-2xl border border-slate-200 transition-colors">
+                  <div class="flex justify-between items-center mb-1.5">
+                    <span class="text-xs font-bold text-slate-800 flex items-center gap-1">
+                      <span>🖼️</span> <span>צילומי מסך וואטסאפ/מייל</span>
+                    </span>
+                    <span class="text-[10px] text-slate-400 font-mono">JPG, PNG</span>
+                  </div>
+                  <div class="space-y-2">
+                    <label class="block cursor-pointer p-2.5 border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-xl text-center bg-white">
+                      <input type="file" id="files-images" accept=".png,.jpg,.jpeg,.webp" multiple class="hidden" />
+                      <span class="text-xs text-blue-700 font-bold block">בחירת תמונות מהמכשיר</span>
+                      <span class="text-[10px] text-slate-400">צילומי הודעות או מסמכים</span>
+                    </label>
+                    <label class="flex items-center justify-center gap-1.5 cursor-pointer p-2 bg-blue-50 hover:bg-blue-100 text-blue-900 rounded-xl text-center border border-blue-200 transition-colors shadow-2xs">
+                      <input type="file" id="files-camera" accept="image/*" capture="environment" class="hidden" />
+                      <span class="text-sm">📸</span>
+                      <span class="text-xs font-black">צילום ישיר במצלמת הטלפון</span>
+                    </label>
+                  </div>
+                  <div id="file-count-images" class="text-[10px] font-bold text-emerald-700 mt-1.5 hidden"></div>
+                  <div id="file-count-camera" class="text-[10px] font-bold text-emerald-700 mt-1.5 hidden"></div>
+                </div>
+
+                <!-- 3. Audio -->
+                <div class="p-3 bg-slate-50 hover:bg-slate-100/80 rounded-2xl border border-slate-200 transition-colors">
+                  <div class="flex justify-between items-center mb-1.5">
+                    <span class="text-xs font-bold text-slate-800 flex items-center gap-1">
+                      <span>🎙️</span> <span>הקלטות שמע</span>
+                    </span>
+                    <span class="text-[10px] text-slate-400 font-mono">MP3, M4A, WAV</span>
+                  </div>
+                  <label class="block cursor-pointer p-3 border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-xl text-center bg-white">
+                    <input type="file" id="files-audio" accept=".mp3,.wav,.m4a,.webm" multiple class="hidden" />
+                    <span class="text-xs text-blue-700 font-bold block">בחירת קובצי שמע</span>
+                    <span class="text-[10px] text-slate-400">שיחות או שימועים</span>
+                  </label>
+                  <div id="file-count-audio" class="text-[10px] font-bold text-emerald-700 mt-1.5 hidden"></div>
+                </div>
+
+                <!-- 4. Transcripts -->
+                <div class="p-3 bg-slate-50 hover:bg-slate-100/80 rounded-2xl border border-slate-200 transition-colors">
+                  <div class="flex justify-between items-center mb-1.5">
+                    <span class="text-xs font-bold text-slate-800 flex items-center gap-1">
+                      <span>📝</span> <span>תמלולים ופרוטוקולים</span>
+                    </span>
+                    <span class="text-[10px] text-slate-400 font-mono">PDF, TXT</span>
+                  </div>
+                  <label class="block cursor-pointer p-3 border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-xl text-center bg-white">
+                    <input type="file" id="files-transcripts" accept=".pdf,.txt,.docx" multiple class="hidden" />
+                    <span class="text-xs text-blue-700 font-bold block">בחירת תמלולים</span>
+                    <span class="text-[10px] text-slate-400">פרוטוקול או טקסט</span>
+                  </label>
+                  <div id="file-count-transcripts" class="text-[10px] font-bold text-emerald-700 mt-1.5 hidden"></div>
+                </div>
+
+              </div>
+
+              <!-- Media URL -->
+              <div class="space-y-1">
+                <label for="goready-transcript" class="block text-[11px] font-bold text-primary-dark">תמלול או טקסט של שיחה (לא חובה)</label>
+                <textarea id="goready-transcript" name="transcriptText" rows="4" maxlength="30000" class="w-full p-2.5 border border-gray-300 rounded-xl text-xs" placeholder="הדביקו כאן תמלול של הקלטה, שיחת וואטסאפ או פרוטוקול"></textarea>
+                <p class="text-[10px] text-slate-500">אפשר להדביק עד כ-30,000 תווים. המערכת קוראת את הטקסט כמו שהוא.</p>
+              </div>
+              <div class="space-y-1">
+                <label for="goready-links" class="block text-[11px] font-bold text-primary-dark">קישורים (לא חובה, עד 5, שורה לכל קישור)</label>
+                <textarea id="goready-links" name="linksText" rows="3" dir="ltr" inputmode="url" class="w-full p-2.5 border border-gray-300 rounded-xl text-xs" placeholder="https://"></textarea>
+                <p class="text-[10px] text-slate-500">עמודים ציבוריים (כתבה, אתר, עמוד של בית משפט) נקראים כטקסט. וידאו, רשתות חברתיות וקבצי ענן שדורשים התחברות מופיעים בדוח כ"ייבדק ידנית".</p>
+              </div>
+
+              <div class="pt-2">
+                <PrivacyAgree id="goready-privacy" />
+              </div>
+
+              <!-- What the report will look like, before paying (same preview window as the other services). -->
+              <button type="button" data-open-doc-preview="goready" class="w-full min-h-[44px] rounded-xl border border-slate-300 bg-white px-4 text-sm font-bold text-[#222120] hover:bg-slate-50 cursor-pointer">
+                תצוגה מקדימה של מבנה הדוח
+              </button>
+              <!-- SUBMIT BUTTON -->
+              <button
+                type="button"
+                id="goready-submit-btn"
+                data-label={`⚡ שליחת הראיות להפקת הדוח המלא (${priceLabel("goready")})`}
+                class="w-full py-3.5 bg-[#9F1239] hover:bg-[#881337] text-white font-black text-sm rounded-xl shadow-lg transition-all active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2"
+              >
+                <span>⚡ שליחת הראיות להפקת הדוח המלא ({priceLabel("goready")})</span>
+              </button>
+
+              <!-- Live Processing Log -->
+              <div id="processing-logs-container" class="hidden bg-slate-50 border border-slate-200 p-4 rounded-xl">
+                <h4 class="text-xs font-bold text-slate-500 mb-2">מצב העיבוד:</h4>
+                <div id="processing-logs" class="space-y-2 text-xs font-semibold text-slate-900"></div>
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- PAYMENT GATE CONTAINER -->
+          <div class="mt-8 border-t border-slate-200 pt-6">
+            <PaymentGate gateId="goready" formAnchor="#upload-section" submittedNote="החומרים נקלטו בהצלחה. לאחר השלמת התשלום המערכת תסדר את הראיות והדוח המעומד יישלח ישירות למייל.">
+              <ServicePaymentBox
+                price={priceLabel("goready")}
+                priceNote={`הדוח המלא (${priceLabel("goready")}): ריכוז ראיות מלא, ציר זמן וזיהוי סתירות ב-AI`}
+                amount={String(PRICES.goready)}
+                itemName={`מגיעים מוכנים - הדוח המלא (${priceLabel("goready")})`}
+                ctaLabel={`המשך לתשלום עבור הדוח המלא (${priceLabel("goready")})`}
+                trackingId="goready_paypal"
+                serviceId="goready"
+                activatesServiceRequestFromSessionKey="goready-service-request-id"
+                disclaimer={[`הדוח המלא (${priceLabel("goready")}): הקבצים מסודרים ומוצלבים, והמסמך נשלח למייל עד 2 ימי עסקים.`, "זכאות לתוספת מסמך בחינם: תוכלו להעלות ראיה נוספת תוך 72 שעות ללא עלות."]}
+              />
+            </PaymentGate>
+          </div>
+
+        </div>
+
+      <!-- COLLAPSIBLE ACCORDIONS (ZERO CLUTTER, OPEN ON CLICK) -->
+      <div class="space-y-3 pt-4">
+        
+        <!-- ACCORDION 1: WHAT YOU GET IN THE REPORT -->
+        <details class="group bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs open:ring-2 open:ring-blue-100 transition-all">
+          <summary class="min-h-11 flex items-center justify-between font-black text-sm text-slate-900 cursor-pointer list-none">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center text-xs">📋</span>
+              <span>מה כולל דוח ההכנה המסכם של מגיעים מוכנים?</span>
+            </div>
+            <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+          </summary>
+          <div class="pt-4 border-t border-slate-100 mt-3 text-xs text-slate-600 leading-relaxed grid sm:grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <div class="font-bold text-slate-900 flex items-center gap-1.5">
+                <span>⏱️</span> <span>ציר זמן כרונולוגי ממוספר:</span>
+              </div>
+              <p>המערכת בונה ציר אירועים מדויק המקשר כל אירוע וטענה ישירות למסמך או הראיה התומכת בו.</p>
+            </div>
+            <div class="space-y-2">
+              <div class="font-bold text-slate-900 flex items-center gap-1.5">
+                <span>🔍</span> <span>איתור סתירות וראיות חסרות:</span>
+              </div>
+              <p>הצלבה אוטומטית בין מה שנאמר בהודעות, בהסכמים או בתלושים, כדי לזהות חוסר עקביות של הצד שכנגד.</p>
+            </div>
+            <div class="space-y-2">
+              <div class="font-bold text-slate-900 flex items-center gap-1.5">
+                <span>📚</span> <span>ספר נספחים מעומד (A4):</span>
+              </div>
+              <p>כל המוצגים והמסמכים ממוספרים ומסודרים מוכנים להגשה לבית המשפט או להצגה בדיון.</p>
+            </div>
+            <div class="space-y-2">
+              <div class="font-bold text-slate-900 flex items-center gap-1.5">
+                <span>⚖️</span> <span>עקרונות חוק רלוונטיים:</span>
+              </div>
+              <p>שליפת סעיפי חוק מעודכנים מספר החוקים הפתוח התואמים את סוג הסכסוך שלכם.</p>
+            </div>
+          </div>
+        </details>
+
+        <!-- ACCORDION 2: HOW IT WORKS (3 SIMPLE STEPS) -->
+        <details id="goready-how" class="scroll-mt-24 group bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs open:ring-2 open:ring-blue-100 transition-all">
+          <summary class="min-h-11 flex items-center justify-between font-black text-sm text-slate-900 cursor-pointer list-none">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center text-xs">⚡</span>
+              <span>איך התהליך עובד (3 צעדים מהירים)</span>
+            </div>
+            <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+          </summary>
+          <div class="pt-4 border-t border-slate-100 mt-3 text-xs text-slate-600 leading-relaxed grid sm:grid-cols-3 gap-3">
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+              <strong class="font-bold text-slate-900 block mb-1">1. מעלים מה שיש</strong>
+              <p>חוזים, צילומי מסך, הודעות קוליות, תלושים או תמלולים — אין צורך למיין מראש.</p>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+              <strong class="font-bold text-slate-900 block mb-1">2. סידור החומרים והטענות</strong>
+              <p>המערכת מחלצת עובדות, מסדרת ציר זמן, ממספרת מוצגים ומצליבה נתונים.</p>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+              <strong class="font-bold text-slate-900 block mb-1">3. קבלת דוח ישירות למייל</strong>
+              <p>הדוח המעומד מגיע למייל תוך 2 ימי עסקים (לרוב מהיר יותר) מוכן לשימוש.</p>
+            </div>
+          </div>
+        </details>
+
+        <!-- ACCORDION 3: FAQ -->
+        <details class="group bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs open:ring-2 open:ring-blue-100 transition-all">
+          <summary class="min-h-11 flex items-center justify-between font-black text-sm text-slate-900 cursor-pointer list-none">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-xs">❓</span>
+              <span>שאלות נפוצות ותשובות (FAQ)</span>
+            </div>
+            <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+          </summary>
+          <div class="pt-4 border-t border-slate-100 mt-3 space-y-3 text-xs leading-relaxed divide-y divide-slate-100">
+            {goReadyFaqs.map((faq) => (
+              <div class="pt-2 first:pt-0">
+                <h4 class="font-bold text-slate-900 mb-1">{faq.q}</h4>
+                <p class="text-slate-600">{faq.a}</p>
+              </div>
+            ))}
+          </div>
+        </details>
+
+        <!-- ACCORDION 4: EVIDENCE UPLOAD GUIDE -->
+        <details class="group bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs open:ring-2 open:ring-blue-100 transition-all">
+          <summary class="min-h-11 flex items-center justify-between font-black text-sm text-slate-900 cursor-pointer list-none">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-xs">📖</span>
+              <span>מדריך הכנת ראיות: מה כדאי להעלות ואיך לצלם נכון</span>
+            </div>
+            <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+          </summary>
+          <div class="pt-4 border-t border-slate-100 mt-3 text-xs text-slate-600 leading-relaxed space-y-2">
+            <p><strong>חוזים והסכמים:</strong> מומלץ להעלות את המסמך המלא כולל כל הנספחים והתנאים שסוכמו.</p>
+            <p><strong>צילומי וואטסאפ ומיילים:</strong> ודאו שהתאריך, השעה ושם איש הקשר מופיעים בבירור בתמונה.</p>
+            <p><strong>הקלטות שמע:</strong> קבצי MP3 / M4A נשמרים באחסון מאובטח ומשויכים לתיק שלכם.</p>
+            <p class="text-slate-500 pt-1">זכרו: ככל שהחומר שתעלו יהיה מלא וברור יותר, כך הדוח המסכם יהיה מדויק ומקיף יותר.</p>
+          </div>
+        </details>
+      </div>
+
+
+
+      <!-- LEGAL DISCLAIMER -->
+      <LegalDisclaimer class="mt-4" />
+
+      <HearingPrep />
+
+
+      <!-- COMPLEMENTARY SERVICES ROW (COMPACT) - Hidden per UX instructions -->
+      <div class="pt-6 border-t border-slate-200 hidden" style="display: none !important;">
+        <h3 class="text-xs font-black text-slate-700 mb-3">שירותים משלימים בפורטל המשפטי:</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <ComplementaryServiceCard
+            title="תביעות קטנות וכתב הגנה"
+            description="מחולל כתבי תביעה והגנה A4 תקני להגשה מקוונת בנט המשפט."
+            ctaLabel="למחולל תביעות"
+            ctaHref="/services/small-claim-filing/"
+            priceBadge={priceLabel("goready")}
+            tag="שירות עצמי"
+          />
+          <ComplementaryServiceCard
+            title="בדיקת חוזה עבודה"
+            description="בדיקה מקיפה של סעיפי החוזה, רכב, אי-תחרות ועמלות."
+            ctaLabel="לבדיקת חוזה"
+            ctaHref="/services/before-you-sign/"
+            priceBadge={priceLabel("goready")}
+            tag="בדיקה לפני חתימה"
+          />
+          <ComplementaryServiceCard
+            title="מגן נהג שטח"
+            description="פענוח דוחות תנועה ומכתב ערעור מנומק לפי החוק."
+            ctaLabel="למגן נהג"
+            ctaHref="/services/driver-shield/"
+            priceBadge={priceLabel("goready")}
+            tag="ערעור דוחות"
+          />
+        </div>
+      </div>
+
+
+
+    </div>
+  </main>
+</BaseLayout>
+
+<script>
+  import { extractResumeText } from "../lib/resume-extract-client";
+
+  // Add live file counters and dynamic file selection feedback
+  ['docs', 'images', 'camera', 'audio', 'transcripts'].forEach(cat => {
+    const input = document.getElementById(`files-${cat}`) as HTMLInputElement | null;
+    const countDiv = document.getElementById(`file-count-${cat}`);
+    if (input && countDiv) {
+      input.addEventListener('change', () => {
+        if (input.files && input.files.length > 0) {
+          countDiv.classList.remove('hidden');
+          countDiv.textContent = `✓ נבחרו ${input.files.length} קבצים`;
+        } else {
+          countDiv.classList.add('hidden');
+          countDiv.textContent = '';
+        }
+      });
+    }
+  });
+
+  const submitBtn = document.getElementById('goready-submit-btn');
+  const logsContainer = document.getElementById('processing-logs-container');
+  const logsDiv = document.getElementById('processing-logs');
+
+  const domainSelect = document.getElementById('goready-legal-domain');
+  const domainCustom = document.getElementById('goready-legal-domain-custom');
+  if (domainSelect && domainCustom) {
+    domainSelect.addEventListener('change', () => {
+      domainCustom.classList.toggle('hidden', domainSelect.value !== 'custom');
+    });
+  }
+
+  if (submitBtn) {
+    submitBtn.addEventListener('click', async (e) => {
+      e.preventDefault();
+
+      const nameEl = document.getElementById('goready-name');
+      const phoneEl = document.getElementById('goready-phone');
+      const emailEl = document.getElementById('goready-email');
+      const freeTextEl = document.getElementById('goready-free-text');
+      const legalDomainEl = document.getElementById('goready-legal-domain');
+      const legalCustomEl = document.getElementById('goready-legal-domain-custom');
+
+      const allFiles = [];
+      ['docs', 'images', 'camera', 'audio', 'transcripts'].forEach(cat => {
+        const input = document.getElementById(`files-${cat}`);
+        if (input && input.files) allFiles.push(...Array.from(input.files));
+      });
+
+      if (!nameEl.value || !phoneEl.value || !emailEl.value) {
+        alert('נא למלא שם, טלפון ואימייל.');
+        return;
+      }
+      const transcriptEl = document.getElementById('goready-transcript') as HTMLTextAreaElement | null;
+      const linksEl = document.getElementById('goready-links') as HTMLTextAreaElement | null;
+      const hasLinks = !!(linksEl && /https?:\/\//i.test(linksEl.value));
+      const hasTranscript = !!(transcriptEl && transcriptEl.value.trim().length >= 200);
+      if (allFiles.length === 0 && !hasLinks && !hasTranscript) {
+        alert('נא לצרף לפחות קובץ אחד, קישור, או להדביק תמלול (לפחות כמה שורות).');
+        return;
+      }
+      const privacyEl = document.getElementById('goready-privacy');
+      if (privacyEl && privacyEl instanceof HTMLInputElement && !privacyEl.checked) {
+        alert('יש לאשר את מדיניות הפרטיות.');
+        return;
+      }
+
+      logsContainer.classList.remove('hidden');
+      logsDiv.innerHTML = '<p>📤 שלב 1/3: שולח את קובצי הראיות לאחסון מאובטח...</p>';
+      submitBtn.disabled = true;
+      
+      ((b: any) => { 
+        const t0 = Date.now(); 
+        const base = 'מעלה את החומרים'; 
+        b.textContent = base + '...';
+        const iv = setInterval(() => { 
+          if (!b.disabled || b.dataset.done) { clearInterval(iv); return; } 
+          const sec = Math.round((Date.now() - t0) / 1000); 
+          b.textContent = base + '... ' + sec + ' שנ׳'; 
+        }, 1000); 
+      })(submitBtn);
+
+      const formData = new FormData();
+      formData.append('name', nameEl.value);
+      formData.append('phone', phoneEl.value);
+      formData.append('email', emailEl.value);
+      formData.append('freeText', freeTextEl.value || '');
+      formData.append('legalDomain', legalDomainEl && legalDomainEl.value ? legalDomainEl.value : '');
+      formData.append('legalDomainCustom', legalCustomEl && legalCustomEl.value ? legalCustomEl.value : '');
+      formData.append('transcriptText', transcriptEl?.value || '');
+      formData.append('linksText', linksEl?.value || '');
+      allFiles.forEach(f => formData.append('files', f));
+
+      const docxExtracted = {};
+      for (const f of allFiles) {
+        const isDocx = f.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+          || f.type === 'application/msword'
+          || /\.docx?$/i.test(f.name);
+        if (!isDocx) continue;
+        try {
+          const { text } = await extractResumeText(f);
+          if (text) docxExtracted[f.name] = text;
+        } catch {}
+      }
+      if (Object.keys(docxExtracted).length) {
+        formData.append('docxExtractedText', JSON.stringify(docxExtracted));
+      }
+
+      const stepTimer1 = setTimeout(() => {
+        if (submitBtn.disabled) {
+          logsDiv.innerHTML += '<p>📁 שומר את הקבצים באחסון מאובטח...</p>';
+        }
+      }, 1200);
+
+      const stepTimer2 = setTimeout(() => {
+        if (submitBtn.disabled) {
+          logsDiv.innerHTML += '<p>💳 עוד רגע — ממשיכים לתשלום. ההכנה תרוץ והמסמך יישלח למייל.</p>';
+        }
+      }, 2500);
+
+      try {
+        const res = await fetch('/api/submit-goready', { method: 'POST', body: formData });
+        clearTimeout(stepTimer1);
+        clearTimeout(stepTimer2);
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          logsDiv.innerHTML = `
+            <div class="p-4 bg-emerald-50 border border-emerald-300 rounded-2xl space-y-2 mt-2 text-center">
+              <div class="text-3xl">⚖️✅</div>
+              <div class="font-black text-sm text-emerald-950">${data.message}</div>
+              <p class="text-xs text-emerald-800">הדוח המלא יישלח למייל לאחר השלמת התשלום למטה ועיבוד במערכות AI מתקדמות.</p>
+            </div>
+          `;
+          submitBtn.dataset.done = '1';
+          submitBtn.textContent = '✓ החומרים נשלחו — המשך לתשלום על הדוח המלא למטה';
+          if (data.requestId) sessionStorage.setItem('goready-service-request-id', data.requestId);
+          sessionStorage.setItem(`resume-submitted:${location.pathname}`, '1');
+          document.dispatchEvent(new CustomEvent('resume-form:submitted'));
+        } else {
+          logsDiv.innerHTML = `<p style="color:#b91c1c">✗ ${data.error || 'שגיאה בשליחה'}</p>`;
+          submitBtn.disabled = false;
+          submitBtn.textContent = submitBtn.dataset.label ?? '';
+        }
+      } catch (err) {
+        clearTimeout(stepTimer1);
+        clearTimeout(stepTimer2);
+        logsDiv.innerHTML = '<p style="color:#b91c1c">✗ שגיאת רשת - נסו שוב.</p>';
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'שליחת חומרים — הדוח יגיע למייל';
+      }
+    });
+  }
+</script>

@@ -1,0 +1,658 @@
+---
+import { PRICES, priceLabel } from "../../../config/prices";
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import LegalDisclaimer from '../../../components/LegalDisclaimer.astro';
+import PaymentGate from '../../../components/PaymentGate.astro';
+import ServicePaymentBox from '../../../components/ServicePaymentBox.astro';
+import FieldHint from '../../../components/FieldHint.astro';
+import HowToUpload from '../../../components/HowToUpload.astro';
+import ChoiceHelp from '../../../components/ChoiceHelp.astro';
+import CustomerAccountGate from '../../../components/CustomerAccountGate.astro';
+import SearchableChoice from '../../../components/SearchableChoice.astro';
+import { CITY_NAME_ITEMS } from '../../../lib/israel-cities-geo';
+import {
+  COURT_LIST_SOURCE,
+  SMALL_CLAIMS_CEILING_AS_OF_YEAR,
+  SMALL_CLAIMS_CEILING_ILS,
+  SMALL_CLAIMS_CEILING_SOURCE_URL,
+  SMALL_CLAIMS_COURT_LOCATIONS,
+} from '../../../lib/court-venues';
+import FormAutosave from "../../../components/FormAutosave.astro";
+import SmallClaimWizard from "../../../components/SmallClaimWizard.astro";
+import DocumentLanguageSelector from '../../../components/DocumentLanguageSelector.astro';
+import PrivacyAgree from '../../../components/PrivacyAgree.astro';
+import SelfHelpAck from '../../../components/SelfHelpAck.astro';
+import ServiceStartShell from '../../../components/ServiceStartShell.astro';
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "name": "تقديم دعوى صغيرة (לائحة دعوى) – على الأسفلت",
+  "description": `مولد إعداد لوائح الدعوى الصغيرة حتى ${SMALL_CLAIMS_CEILING_ILS.toLocaleString("he-IL")} ش.ج للمطالبات الاستهلاكية والمالية، مع ترتيب الملاحق وإرشادات التقديم في نت همشباط.`,
+  "url": "https://al-haasfalt.com/ar/services/small-claim-filing/",
+  "offers": {
+    "@type": "Offer",
+    "price": String(PRICES.small_claim_filing),
+    "priceCurrency": "ILS",
+  },
+};
+---
+
+<BaseLayout
+  title="تقديم دعوى صغيرة (لائحة دعوى) – مولد الدعاوى الصغيرة | على الأسفلت"
+  description={`صياغة وترتيب لائحة دعوى صغيرة للمطالبات المالية حتى ${SMALL_CLAIMS_CEILING_ILS.toLocaleString("he-IL")} ش.ج: بنود مرقمة، جدول زمني للأدلة، وإرشادات التقديم في نت همشباط.`}
+  schema={schema}
+  noIndex
+>
+  <main class="min-h-screen bg-[#f3f4f6] text-[#222120] py-6 sm:py-10" dir="rtl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* TODO: תוכן ממתין לאישור עודד: מסך הפתיחה, שורת המחיר וכותרות האקורדיון (שלב 4, 12.11) */}
+      <ServiceStartShell
+        lang="ar"
+        startLabel="ابدأ"
+        backLabel="رجوع"
+        getsLabel="ماذا تحصل"
+        title="هل يدين لك أحد بالمال؟ قم بصياغة لائحة الدعوى بنفسك بمساعدة الأداة الذكية"
+        gets={[
+          "وقائع مرتبة في بنود مرقمة، جدول زمني تسلسلي، تفصيل المبالغ المطالب بها",
+          "فهرس ملاحق مرقم للأدلة وملف Word + PDF",
+          "شرح مفصل لأين وكيف تقدمونها عبر نت همشباط",
+        ]}
+        price={`${PRICES.small_claim_filing} ش.ج`}
+        note="نحن لسنا محامين، وأنت من يقدم الدعوى بنفسك."
+        flowTitle="تقديم دعوى صغيرة"
+        storageKey="small-claim-filing-ar-started"
+      >
+        <p slot="intro-extra" class="mb-6">
+          <a href="/services/small-claim-filing/" class="font-bold" title="الخدمة باللغة العبرية / שירות בעברית">🌐 השירות בעברית (דף מלא)</a>
+        </p>
+
+    <!-- PROMINENT NOTICE: THE FORM ITSELF IS IN HEBREW -->
+    <div class="p-5 sm:p-6 rounded-3xl bg-amber-50 border-2 border-amber-300 text-amber-950 shadow-sm text-right">
+      <div class="flex items-start gap-3.5">
+        <span class="text-3xl shrink-0 mt-0.5">ℹ️</span>
+        <div>
+          <strong class="text-base sm:text-lg font-black block mb-1.5 text-amber-950">
+            تنبيه هام: نموذج تعبئة البيانات والأسئلة متاح حالياً باللغة العبرية (הטופس בעברית)
+          </strong>
+          <p class="text-xs sm:text-sm text-amber-900 leading-relaxed font-semibold mb-2">
+            نظراً لأن نظام المحاكم الإسرائيلي ("נט המשפט") يتطلب تقديم لوائح الدعوى والمستندات الرسمية باللغة العبرية لتسجيلها قانونياً لدى قلم المحكمة، فإن حقول نموذج الإدخال والمعالج التفاعلي أدناه معروضة باللغة العبرية.
+          </p>
+          <p class="text-xs text-amber-800 leading-relaxed">
+            يمكنكم ملء التفاصيل وكتابة وقائع النزاع باللغة العبرية في الحقول المخصصة، وسيقوم النظام بتنظيمها وتنسيق لائحة الدعوى الرسمية وفق المعايير المتبعة في المحاكم.
+          </p>
+        </div>
+      </div>
+    </div>
+      <CustomerAccountGate nextPath="/ar/services/small-claim-filing/">
+        
+        <div class="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs sm:text-sm font-semibold text-amber-950">
+          ⏱️ تقوم بتعبئة النموذج واستلام مسودة مرتبة خلال حتى يومي عمل (في الغالب أسرع بكثير)، وتقوم بتقديمها بنفسك في نت همشباط.
+        </div>
+
+        <!-- Step 1: Free self-help wizard with preview -->
+        <div class="space-y-8 scroll-mt-28" id="sc-wizard-section" data-doc-ui>
+          <SmallClaimWizard />
+        </div>
+
+        <!-- Step 2: Intake Details & Evidence Upload -->
+        <h2 class="mt-10 mb-3 text-xl sm:text-2xl font-black text-[#222120]">
+          שלב 2: שליחת הפרטים והראיות לקבלת כתב התביעה הסופי
+        </h2>
+        <p class="mb-4 text-sm text-slate-600">
+          אחרי השליחה נפתח התשלום ({priceLabel("small_claim_filing")}). המסמך המלא, PDF ו-Word עם נספחים ממוספרים, יישלח אליכם למייל.
+        </p>
+
+        <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6 scroll-mt-28" id="upload-section" data-doc-ui>
+          <DocumentLanguageSelector />
+          <FormAutosave target="#upload-section" />
+          <h2 class="text-xl font-bold text-primary-dark">פרטי התביעה</h2>
+          
+          <div id="sc-carried" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900" hidden>
+            <p class="font-bold">✓ הפרטים מהשלב הקודם כבר כאן — לא צריך למלא שוב.</p>
+            <p id="sc-carried-list" class="mt-1 text-xs"></p>
+            <button type="button" id="sc-carried-edit" class="inline-flex items-center min-h-[44px] mt-1 text-xs font-bold underline">לבדיקה ועריכה</button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-primary-dark mb-1">שם מלא *</label>
+              <input type="text" id="sc-name" required class="min-h-11 w-full p-2.5 border border-gray-300 rounded-xl text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-primary-dark mb-1">טלפון נייד *</label>
+              <input type="tel" id="sc-phone" required class="min-h-11 w-full p-2.5 border border-gray-300 rounded-xl text-xs" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-primary-dark mb-1">אימייל לקבלת הטיוטה *</label>
+            <input type="email" id="sc-email" required class="min-h-11 w-full p-2.5 border border-gray-300 rounded-xl text-xs" />
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-primary-dark mb-1">העיר שלכם</label>
+              <SearchableChoice id="sc-my-city" name="myCity" allowCustom items={CITY_NAME_ITEMS} placeholder="חיפוש עיר…" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-primary-dark mb-1">סכום התביעה המבוקש (₪) *</label>
+              <input type="number" id="sc-amount-final" min="1" max={SMALL_CLAIMS_CEILING_ILS} step="1" required class="w-full p-2.5 border border-gray-300 rounded-xl text-xs" />
+              <ChoiceHelp>
+                תקרה {SMALL_CLAIMS_CEILING_ILS.toLocaleString("he-IL")} ₪ נכון ל־{SMALL_CLAIMS_CEILING_AS_OF_YEAR}.
+              </ChoiceHelp>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-primary-dark mb-1">שם הצד שכנגד (הנתבע) *</label>
+              <input type="text" id="sc-opp-name" required class="min-h-11 w-full p-2.5 border border-gray-300 rounded-xl text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-primary-dark mb-1">עיר/אזור הצד שכנגד *</label>
+              <SearchableChoice id="sc-opp-city" name="opposingPartyCity" required allowCustom items={CITY_NAME_ITEMS} placeholder="חיפוש עיר של הצד שכנגד…" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-primary-dark mb-1" for="sc-court-location">שלוחת תביעות קטנות משוערת (לא חובה)</label>
+            <SearchableChoice
+              id="sc-court-location"
+              name="courtLocation"
+              placeholder="חיפוש שלוחה…"
+              items={SMALL_CLAIMS_COURT_LOCATIONS.map((loc) => ({ value: loc.id, label: loc.label }))}
+            />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-primary-dark mb-1">מה קרה? (תיאור המחלוקת)</label>
+            <textarea id="sc-free-text" rows="4" class="w-full p-2.5 border border-gray-300 rounded-xl text-xs resize-none" placeholder="פרטו כאן את עובדות המקרה, מה סוכם, מה קרה ומתי..."></textarea>
+          </div>
+
+          <!-- Evidence Upload Box -->
+          <div class="p-5 sm:p-6 bg-slate-50/90 rounded-3xl border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200/80 flex-wrap gap-2">
+              <div>
+                <h3 class="text-sm font-black text-slate-900 flex items-center gap-2">
+                  <span>📎</span> <span>צירוף ראיות, מסמכים וחומרים לכתב התביעה</span>
+                </h3>
+                <p class="text-xs text-slate-500 mt-0.5">מעלים חוזים, צילומי מסך, צילום ישיר מהמצלמה, הקלטות ותמלולים (עד 12 קבצים, 25MB לקובץ)</p>
+              </div>
+              <span class="text-[11px] font-bold text-blue-800 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-lg">
+                PDF · תמונות · מצלמה · שמע
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <!-- Documents -->
+              <div class="p-3.5 bg-white rounded-2xl border border-slate-200 shadow-2xs hover:border-blue-400 transition-all flex flex-col justify-between">
+                <div>
+                  <div class="flex justify-between items-center mb-1.5">
+                    <span class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                      <span>📄</span> <span>חוזים, קבלות ומסמכים</span>
+                    </span>
+                    <span class="text-[10px] text-slate-400 font-mono">PDF, DOCX</span>
+                  </div>
+                  <p class="text-[11px] text-slate-500 mb-2.5">הסכם עבודה, חשבוניות, סיכומי שכר, דרישות תשלום</p>
+                </div>
+                <label class="block cursor-pointer p-3 border-2 border-dashed border-slate-300 hover:border-blue-600 rounded-xl text-center bg-slate-50/50 hover:bg-blue-50/30 transition-colors">
+                  <input type="file" id="sc-files-docs" accept=".pdf,.docx,.doc,.txt" multiple class="hidden" />
+                  <span class="text-xs text-blue-700 font-bold block">בחירת קובצי מסמכים</span>
+                  <span class="text-[10px] text-slate-400">או גרירה לכאן</span>
+                </label>
+              </div>
+
+              <!-- Images & Camera -->
+              <div class="p-3.5 bg-white rounded-2xl border border-slate-200 shadow-2xs hover:border-blue-400 transition-all flex flex-col justify-between">
+                <div>
+                  <div class="flex justify-between items-center mb-1.5">
+                    <span class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                      <span>🖼️</span> <span>תמונות וצילומי מסך</span>
+                    </span>
+                    <span class="text-[10px] text-slate-400 font-mono">JPG, PNG</span>
+                  </div>
+                  <p class="text-[11px] text-slate-500 mb-2.5">צילומי וואטסאפ, הודעות SMS, תמונות נזק</p>
+                </div>
+                <div class="space-y-2">
+                  <label class="block cursor-pointer p-2.5 border-2 border-dashed border-slate-300 hover:border-blue-600 rounded-xl text-center bg-slate-50/50 hover:bg-blue-50/30 transition-colors">
+                    <input type="file" id="sc-files-images" accept=".png,.jpg,.jpeg,.webp" multiple class="hidden" />
+                    <span class="text-xs text-blue-700 font-bold block">בחירת תמונות מהמכשיר</span>
+                  </label>
+                  <label class="flex items-center justify-center gap-2 cursor-pointer p-2.5 bg-blue-50 hover:bg-blue-100 text-blue-900 rounded-xl text-center border border-blue-200 transition-colors shadow-2xs">
+                    <input type="file" id="sc-files-camera" accept="image/*" capture="environment" class="hidden" />
+                    <span class="text-base">📸</span>
+                    <span class="text-xs font-black">צילום ישיר במצלמת הטלפון</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Audio -->
+              <div class="p-3.5 bg-white rounded-2xl border border-slate-200 shadow-2xs hover:border-blue-400 transition-all flex flex-col justify-between">
+                <div>
+                  <div class="flex justify-between items-center mb-1.5">
+                    <span class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                      <span>🎙️</span> <span>הקלטות שמע ושיחות</span>
+                    </span>
+                    <span class="text-[10px] text-slate-400 font-mono">MP3, WAV</span>
+                  </div>
+                  <p class="text-[11px] text-slate-500 mb-2.5">הודעות קוליות בוואטסאפ, שיחות מוקלטות</p>
+                </div>
+                <label class="block cursor-pointer p-3 border-2 border-dashed border-slate-300 hover:border-blue-600 rounded-xl text-center bg-slate-50/50 hover:bg-blue-50/30 transition-colors">
+                  <input type="file" id="sc-files-audio" accept=".mp3,.wav,.m4a,.webm,.ogg" multiple class="hidden" />
+                  <span class="text-xs text-blue-700 font-bold block">בחירת קובצי שמע</span>
+                </label>
+              </div>
+
+              <!-- Transcripts -->
+              <div class="p-3.5 bg-white rounded-2xl border border-slate-200 shadow-2xs hover:border-blue-400 transition-all flex flex-col justify-between">
+                <div>
+                  <div class="flex justify-between items-center mb-1.5">
+                    <span class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                      <span>📝</span> <span>קובצי תמלולים ופרוטוקול</span>
+                    </span>
+                    <span class="text-[10px] text-slate-400 font-mono">PDF, TXT</span>
+                  </div>
+                  <p class="text-[11px] text-slate-500 mb-2.5">תמלול מוקלד של שיחה או סיכום פגישה</p>
+                </div>
+                <label class="block cursor-pointer p-3 border-2 border-dashed border-slate-300 hover:border-blue-600 rounded-xl text-center bg-slate-50/50 hover:bg-blue-50/30 transition-colors">
+                  <input type="file" id="sc-files-transcripts" accept=".pdf,.txt,.docx" multiple class="hidden" />
+                  <span class="text-xs text-blue-700 font-bold block">בחירת קובצי תמלול</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Dynamic Attached Evidence List -->
+            <div id="sc-evidence-summary" class="hidden p-3.5 bg-white rounded-2xl border border-emerald-200 space-y-2">
+              <div class="flex items-center justify-between text-xs font-bold text-emerald-900 border-b border-emerald-100 pb-1.5">
+                <span id="sc-total-files-count">✓ נבחרו קבצים</span>
+                <button type="button" id="sc-clear-files-btn" class="text-[11px] text-slate-500 hover:text-red-600 font-medium cursor-pointer">איפוס קבצים</button>
+              </div>
+              <ul id="sc-files-list" class="space-y-1.5 text-xs text-slate-700 max-h-48 overflow-y-auto"></ul>
+            </div>
+
+            <!-- Text Transcript & Links -->
+            <div class="space-y-3 pt-2">
+              <div class="space-y-1">
+                <label for="sc-transcript" class="block text-[11px] font-bold text-primary-dark">
+                  תמלול או טקסט שיחה / וואטסאפ (לא חובה)
+                </label>
+                <textarea
+                  id="sc-transcript"
+                  name="transcriptText"
+                  rows="3"
+                  maxlength="30000"
+                  class="w-full p-2.5 border border-gray-300 rounded-xl text-xs bg-white"
+                  placeholder="הדביקו כאן תמליל של הקלטה, שיחת וואטסאפ או סיכום שיחה רלוונטי לתביעה..."
+                ></textarea>
+              </div>
+
+              <div class="space-y-1">
+                <label for="sc-links" class="block text-[11px] font-bold text-primary-dark">
+                  קישורים תומכים (לא חובה, שורה לכל קישור)
+                </label>
+                <textarea
+                  id="sc-links"
+                  name="linksText"
+                  rows="2"
+                  dir="ltr"
+                  inputmode="url"
+                  class="w-full p-2.5 border border-gray-300 rounded-xl text-xs bg-white font-mono"
+                  placeholder="https://..."
+                ></textarea>
+              </div>
+            </div>
+          </div>
+
+          <PrivacyAgree id="sc-privacy" />
+          <SelfHelpAck id="sc-self-help-ack" />
+          
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <button id="sc-submit-btn" data-label={`המשך לתשלום (${priceLabel("small_claim_filing")}) ←`} class="w-full sm:flex-1 py-4 bg-[#1F5FBF] hover:bg-[#174A96] text-white hover:text-white font-black text-sm rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-60 disabled:text-gray-200">
+              {`המשך לתשלום (${priceLabel("small_claim_filing")}) ←`}
+            </button>
+          </div>
+          <p id="sc-status" role="status" aria-live="polite" class="hidden text-sm font-medium px-4 py-3 rounded-xl"></p>
+        </div>
+
+        <!-- PAYMENT GATE & SERVICE PAYMENT BOX (ARABIC APPROVAL & LABELS) -->
+        <div class="mt-8" dir="rtl" lang="ar">
+          <PaymentGate
+            gateId="small-claim-filing"
+            formAnchor="#upload-section"
+            submittedNote="تم استلام التفاصيل بنجاح. بعد إتمام الدفع ستقوم المنظومة بتنظيم وإعداد ملف الدعوى، وسيتم إرسال الملفات الكاملة إلى بريدكم الإلكتروني."
+          >
+            <ServicePaymentBox
+              price={priceLabel("small_claim_filing")}
+              priceNote="أداة إعداد لائحة الدعوى: ترتيب الوقائع، ترقيم البنود، الملاحق، ملفات Word و PDF"
+              amount={String(PRICES.small_claim_filing)}
+              itemName={`تقديم دعوى صغيرة - مسودة لائحة الدعوى (${priceLabel("small_claim_filing")})`}
+              ctaLabel={`المتابعة للدفع الآمن ${priceLabel("small_claim_filing")} عبر PayPal / بطاقة ائتمان`}
+              trackingId="small_claim_filing_paypal_ar"
+              serviceId="small_claim_filing"
+              activatesServiceRequestFromSessionKey="small-claim-filing-service-request-id"
+              disclaimer={[
+                "أنتم تكتبون الوقائع والمنظومة ترتبها: المنظومة لا تضيف ادعاءات أو بنوداً قانونية من تلقاء نفسها.",
+                "التقديم في نظام المحاكم (נט המשפט) هو مسؤوليتكم، مرفقاً بإرشادات واضحة خطوة بخطوة.",
+                "فاتورة ضريبية رسمية ورابط تحميل المستندات تُرسل تلقائياً إلى بريدكم الإلكتروني فور إتمام الدفع.",
+              ]}
+            />
+          </PaymentGate>
+        </div>
+
+      </CustomerAccountGate>
+        <Fragment slot="extras">
+        <details class="svc-acc"><summary>قبل البدء</summary><div class="svc-acc-body">
+    <!-- Small Claims Ceiling & Eligibility Badge (Arabic) -->
+    <div class="p-4 sm:p-5 rounded-2xl bg-amber-50 border-2 border-amber-300 text-slate-900 shadow-xs">
+      <div class="flex items-start gap-3">
+        <span class="text-2xl shrink-0 mt-0.5">⚖️</span>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap mb-1">
+            <strong class="text-sm sm:text-base font-black text-amber-950">
+              السقف المالي المحدّث لمحكمة الدعاوى الصغيرة: {SMALL_CLAIMS_CEILING_ILS.toLocaleString("he-IL")} ش.ج
+            </strong>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white border border-amber-300 text-amber-900">
+              ساري لعام {SMALL_CLAIMS_CEILING_AS_OF_YEAR} (<a href={SMALL_CLAIMS_CEILING_SOURCE_URL} target="_blank" rel="noopener noreferrer" class="underline hover:text-amber-950">سلطة القضاء gov.il</a>)
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-amber-900 leading-relaxed font-semibold">
+            يرجى الانتباه: محكمة الدعاوى الصغيرة مخصصة للأفراد (شخص خاص أو مصلحة تجارية معفاة/مرخصة) لتقديم حتى 5 دعاوى في السنة في نفس المحكمة. الشركات المحدودة (בע״מ) والجمعيات لا يحق لها تقديم دعوى صغيرة وعليها التوجه لمحكمة الصلح. المنظومة تفحص الأهلية التقنية فقط ولا تشكل استشارة قانونية.
+          </p>
+        </div>
+      </div>
+    </div>
+    <LegalDisclaimer locale="ar" class="my-4" />
+    <!-- Self-Help & Representation Notice (Arabic) -->
+    <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-800 text-xs sm:text-sm leading-relaxed text-right">
+      <h3 class="font-black text-[#222120] text-sm sm:text-base mb-1.5 flex items-center gap-2">
+        <span>🛡️</span> <span>إشعار التمثيل القضائي والمساعدة الذاتية (Self-Help)</span>
+      </h3>
+      <p class="mb-2">
+        في محكمة الدعاوى الصغيرة في إسرائيل، كقاعدة عامة وفق المادة 63 من قانون المحاكم، <strong>يمثل الأطراف أنفسهم ولا يُسمح بتمثيل المحامين</strong> إلا بإذن استثنائي خاص من المحكمة في حالات نادرة. الهدف من هذا المسار هو تمكين المواطنين من الوصول السريع للعدالة بتكلفة رمزية وبإجراءات مبسطة.
+      </p>
+      <p class="text-slate-600 text-xs">
+        الخدمة التي يقدمها الموقع هي أداة مساعدة ذاتية تكنولوجية لتنظيم المعلومات، ترقيم البنود وصياغة الوقائع كما تصفونها. الموقع لا يمثلكم أمام المحكمة ولا يقدم استشارات قانونية خاصة، وتقديم الدعوى في نظام "نت همشباط" أو لدى قلم المحكمة يتم بواسطتكم بشكل مستقل.
+      </p>
+    </div>
+        </div></details>
+        <details class="svc-acc"><summary>كيف يعمل</summary><div class="svc-acc-body">
+    <div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs text-right space-y-4">
+      <h2 class="text-xl sm:text-2xl font-black text-[#222120] pb-2 border-b border-slate-100">
+        ما الذي تقدمه الخدمة وما الذي لا تشمله؟
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+        <div class="p-4 rounded-2xl bg-amber-50/60 border border-amber-200">
+          <strong class="block font-bold text-amber-950 mb-1 text-sm">🎯 هدف الخدمة:</strong>
+          <p class="text-slate-700 leading-relaxed">
+            تكتبون بكلماتكم ما حدث وترفعون الإثباتات والوثائق. تقوم الأداة بترتيبها وصياغتها في لائحة دعوى صغيرة نظامية، مع شرح مفصل لأين وكيف تقدمونها.
+          </p>
+        </div>
+        <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200">
+          <strong class="block font-bold text-emerald-950 mb-1 text-sm">📦 ما الذي ستحصلون عليه:</strong>
+          <p class="text-slate-700 leading-relaxed">
+            وقائع مرتبة في بنود مرقمة، جدول زمني تسلسلي، تفصيل المبالغ المطالب بها، فهرس ملاحق مرقم للأدلة، قائمة بما ينقص للإكمال، وملف Word + PDF جاهز للطباعة أو الرفع.
+          </p>
+        </div>
+        <div class="p-4 rounded-2xl bg-rose-50/60 border border-rose-200">
+          <strong class="block font-bold text-rose-950 mb-1 text-sm">⚠️ ما لا تشمله الخدمة:</strong>
+          <p class="text-slate-700 leading-relaxed">
+            ليست استشارة قانونية ولا تمثيلاً قضائياً ولا تقديماً نيابة عنكم — أنتم من يراجع المسودة ويقدمها في نت همشباط أو لدى سكرتارية المحكمة.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs text-right">
+      <h2 class="text-xl sm:text-2xl font-black text-[#222120] mb-3">
+        كيفية تقديم دعوى صغيرة في إسرائيل (توضيحات وإرشادات)
+      </h2>
+      <p class="text-slate-700 leading-relaxed text-sm sm:text-base mb-4 font-medium">
+        محكمة الدعاوى الصغيرة هي المسار الأسرع والأكثر تيسيراً لحل النزاعات المدنية (قضايا المستهلك، الخدمات المعيبة، نزاعات الإيجار، أضرار المركبات، أو الديون المالية). الجلسة تعقد بدون محامين، ورسوم المحكمة هي 1% فقط من قيمة الدعوى (بحد أدنى 50 ش.ج)، وتصدر الأحكام عادة خلال أشهر معدودة.
+      </p>
+      <div class="p-4 rounded-2xl bg-blue-50/80 border border-blue-200/90 text-xs sm:text-sm text-blue-950 leading-relaxed">
+        <strong class="block text-blue-900 font-bold mb-1">💡 نصيحة قبل التقديم:</strong>
+        تأكدوا من جمع كافة الإثباتات (عقود، إيصالات الدفع، مراسلات الواتساب، والرسائل الخطية). كلما كانت الوقائع مدعومة بالأدلة والمستندات المرقمة، كلما كانت القضية أوضح وأقوى أمام القاضي.
+      </div>
+    </div>
+        </div></details>
+        </Fragment>
+      </ServiceStartShell>
+    </div>
+  </main>
+</BaseLayout>
+
+<script>
+  // Same carry-over as the Hebrew page (one shared implementation): the wizard's details fill this form.
+  import { initSmallClaimCarryOver } from "../../../lib/small-claim-carry-over";
+  initSmallClaimCarryOver();
+</script>
+
+<script>
+  import { extractResumeText } from "../../../lib/resume-extract-client";
+
+  let accumulatedFiles: File[] = [];
+
+  function formatBytes(bytes: number) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+
+  function getFileIcon(file: File) {
+    if (file.type.startsWith('image/')) return '🖼️';
+    if (file.type.startsWith('audio/')) return '🎙️';
+    if (file.type.includes('pdf')) return '📕';
+    if (file.type.includes('word') || /\.docx?$/i.test(file.name)) return '📘';
+    return '📄';
+  }
+
+  function updateFilesListUI() {
+    const summaryBox = document.getElementById('sc-evidence-summary');
+    const totalCount = document.getElementById('sc-total-files-count');
+    const listEl = document.getElementById('sc-files-list');
+    if (!summaryBox || !totalCount || !listEl) return;
+
+    if (accumulatedFiles.length === 0) {
+      summaryBox.classList.add('hidden');
+      listEl.innerHTML = '';
+      return;
+    }
+
+    summaryBox.classList.remove('hidden');
+    totalCount.textContent = `✓ تم اختيار ${accumulatedFiles.length} ملفات / נבחרו קבצים:`;
+    listEl.innerHTML = '';
+
+    accumulatedFiles.forEach((file, index) => {
+      const li = document.createElement('li');
+      li.className = 'flex items-center justify-between p-2 bg-slate-50 rounded-xl border border-slate-200 text-xs';
+      li.innerHTML = `
+        <span class="flex items-center gap-2 truncate max-w-[85%]">
+          <span>${getFileIcon(file)}</span>
+          <span class="font-bold truncate text-slate-800">${file.name}</span>
+          <span class="text-slate-400 font-mono text-[11px]">(${formatBytes(file.size)})</span>
+        </span>
+        <button type="button" class="text-slate-400 hover:text-rose-600 font-bold px-2 py-1 rounded cursor-pointer" data-remove-index="${index}" title="إزالة">✕</button>
+      `;
+      listEl.appendChild(li);
+    });
+
+    listEl.querySelectorAll('[data-remove-index]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const idx = Number((btn as HTMLElement).dataset.removeIndex);
+        if (Number.isFinite(idx)) {
+          accumulatedFiles.splice(idx, 1);
+          updateFilesListUI();
+        }
+      });
+    });
+  }
+
+  function addFiles(files: FileList | File[]) {
+    if (!files || files.length === 0) return;
+    for (const f of Array.from(files)) {
+      if (accumulatedFiles.length >= 12) {
+        showStatus('يمكن رفع حتى 12 ملفاً كحد أقصى (ניתן להעלות עד 12 קבצים).', 'error');
+        break;
+      }
+      const exists = accumulatedFiles.some((item) => item.name === f.name && item.size === f.size);
+      if (!exists) {
+        accumulatedFiles.push(f);
+      }
+    }
+    updateFilesListUI();
+  }
+
+  ['sc-files-docs', 'sc-files-images', 'sc-files-camera', 'sc-files-audio', 'sc-files-transcripts'].forEach((id) => {
+    const el = document.getElementById(id) as HTMLInputElement | null;
+    if (el) {
+      el.addEventListener('change', () => {
+        if (el.files && el.files.length > 0) {
+          addFiles(el.files);
+          el.value = '';
+        }
+      });
+    }
+  });
+
+  document.getElementById('sc-clear-files-btn')?.addEventListener('click', () => {
+    accumulatedFiles = [];
+    updateFilesListUI();
+  });
+
+  const submitBtn = document.getElementById('sc-submit-btn');
+  const statusEl = document.getElementById('sc-status');
+
+  function showStatus(text: string, kind: 'success' | 'error') {
+    if (!statusEl) return;
+    statusEl.classList.remove('hidden', 'bg-red-50', 'text-red-700', 'bg-green-50', 'text-green-700');
+    statusEl.classList.add(kind === 'error' ? 'bg-red-50' : 'bg-green-50', kind === 'error' ? 'text-red-700' : 'text-green-700');
+    statusEl.textContent = text;
+  }
+
+  submitBtn?.addEventListener('click', async (e) => {
+    e.preventDefault();
+    const nameEl = document.getElementById('sc-name') as HTMLInputElement;
+    const phoneEl = document.getElementById('sc-phone') as HTMLInputElement;
+    const emailEl = document.getElementById('sc-email') as HTMLInputElement;
+    const myCityEl = document.getElementById('sc-my-city') as HTMLInputElement;
+    const amountEl = document.getElementById('sc-amount-final') as HTMLInputElement;
+    const oppNameEl = document.getElementById('sc-opp-name') as HTMLInputElement;
+    const oppCityEl = document.getElementById('sc-opp-city') as HTMLInputElement;
+    const freeTextEl = document.getElementById('sc-free-text') as HTMLTextAreaElement;
+    const transcriptEl = document.getElementById('sc-transcript') as HTMLTextAreaElement | null;
+    const linksEl = document.getElementById('sc-links') as HTMLTextAreaElement | null;
+
+    // Proactively sync SearchableChoice fields
+    document.querySelectorAll("[data-searchable-choice]").forEach((root) => {
+      if (typeof (window as any).__syncSearchableChoice === "function") {
+        (window as any).__syncSearchableChoice(root);
+      }
+    });
+
+    const requiredFields = [
+      { el: nameEl, label: 'שם מלא (الاسم الكامل)' },
+      { el: phoneEl, label: 'מספר טלפון (رقم الهاتف)' },
+      { el: emailEl, label: 'כתובת מייל (البريد الإلكتروني)' },
+      { el: oppNameEl, label: 'שם הצד שכנגד (اسم المدعى عليه)' },
+      { el: oppCityEl, label: 'עיר הצד שכנגד (مدينة المدعى عليه)', queryEl: document.getElementById('sc-opp-city-q') },
+      { el: amountEl, label: 'סכום התביעה (مبلغ الدعوى)' },
+    ];
+    const missingFld = requiredFields.find(f => !f.el || !f.el.value.trim());
+    if (missingFld) {
+      showStatus('يرجى ملء الحقل الإلزامي: ' + missingFld.label, 'error');
+      const targetEl = (missingFld as any).queryEl || missingFld.el;
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        try { targetEl.focus(); } catch (_) {}
+      }
+      return;
+    }
+    const amountNum = Number(amountEl.value);
+    if (!Number.isFinite(amountNum) || amountNum < 1) {
+      showStatus('يرجى إدخال مبلغ دعوى صحيح.', 'error');
+      return;
+    }
+    const ceiling = Number(amountEl.max);
+    if (Number.isFinite(ceiling) && amountNum > ceiling) {
+      showStatus(`المبلغ يتجاوز سقف محكمة الدعاوى الصغيرة (${ceiling} ش.ج).`, 'error');
+      return;
+    }
+    const scPrivacy = document.getElementById('sc-privacy');
+    if (scPrivacy instanceof HTMLInputElement && !scPrivacy.checked) {
+      showStatus('يرجى الموافقة على شروط الخصوصية.', 'error');
+      return;
+    }
+    const selfHelpAckEl = document.getElementById('sc-self-help-ack');
+    if (!(selfHelpAckEl instanceof HTMLInputElement) || !selfHelpAckEl.checked) {
+      showStatus('يرجى الإقرار بأن هذه أداة مساعدة ذاتية وليست استشارة قانونية.', 'error');
+      return;
+    }
+
+    const hasLinks = !!(linksEl && /https?:\/\//i.test(linksEl.value));
+    const hasTranscript = !!(transcriptEl && transcriptEl.value.trim().length >= 50);
+    const hasFreeText = freeTextEl.value.trim().length >= 30;
+
+    if (accumulatedFiles.length === 0 && !hasLinks && !hasTranscript && !hasFreeText) {
+      showStatus('يرجى إرفاق وثائق أو صور أو تدوين تفاصيل النزاع في حقل الشرح.', 'error');
+      return;
+    }
+
+    (submitBtn as HTMLButtonElement).disabled = true;
+    submitBtn!.textContent = 'جاري تحليل المستندات وصياغة المسودة...';
+
+    const formData = new FormData();
+    formData.append('selfHelpAck', '1');
+    formData.append('name', nameEl.value);
+    formData.append('phone', phoneEl.value);
+    formData.append('email', emailEl.value);
+    formData.append('myCity', myCityEl.value || '');
+    formData.append('claimAmount', amountEl.value);
+    formData.append('opposingPartyName', oppNameEl.value);
+    formData.append('opposingPartyCity', oppCityEl.value);
+    const courtLoc = document.getElementById('sc-court-location') as HTMLSelectElement | null;
+    formData.append('courtLocation', courtLoc?.value || '');
+    formData.append('freeText', freeTextEl.value || '');
+    formData.append('documentLanguage', (window as any).getDocumentLanguage?.() || 'he');
+    formData.append('transcriptText', transcriptEl?.value || '');
+    formData.append('linksText', linksEl?.value || '');
+    accumulatedFiles.forEach((f) => formData.append('files', f));
+
+    const docxExtracted: Record<string, string> = {};
+    for (const f of accumulatedFiles) {
+      const isDocx = f.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        || f.type === 'application/msword'
+        || /\.docx?$/i.test(f.name);
+      if (!isDocx) continue;
+      try {
+        const { text } = await extractResumeText(f);
+        if (text) docxExtracted[f.name] = text;
+      } catch {
+        // Extraction failed - file still uploads for the reviewer.
+      }
+    }
+    if (Object.keys(docxExtracted).length) {
+      formData.append('docxExtractedText', JSON.stringify(docxExtracted));
+    }
+
+    try {
+      const res = await fetch('/api/submit-small-claim-filing', { method: 'POST', body: formData });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        showStatus('تم استلام التفاصيل بنجاح! يتم الانتقال إلى الدفع أدناه.', 'success');
+        if (data.requestId) sessionStorage.setItem('small-claim-filing-service-request-id', data.requestId);
+        sessionStorage.setItem(`resume-submitted:${location.pathname}`, '1');
+        document.dispatchEvent(new CustomEvent('resume-form:submitted'));
+        submitBtn!.textContent = '✓ تم الإرسال — المتابعة للدفع أدناه';
+      } else {
+        showStatus(data.error || 'حدث خطأ أثناء الإرسال', 'error');
+        (submitBtn as HTMLButtonElement).disabled = false;
+        submitBtn!.textContent = (submitBtn as HTMLElement).dataset.label ?? '';
+      }
+    } catch {
+      showStatus('خطأ في الاتصال بالشبكة. يرجى المحاولة مرة أخرى.', 'error');
+      (submitBtn as HTMLButtonElement).disabled = false;
+      submitBtn!.textContent = (submitBtn as HTMLElement).dataset.label ?? '';
+    }
+  });
+</script>

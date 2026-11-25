@@ -1,0 +1,43 @@
+---
+import BlogLayout from "../../layouts/BlogLayout.astro";
+import { getAllPosts, getCoverImage, getPostSlug, getReadingTime } from "../../lib/posts";
+import { blogCanonicalPath, getCoverAlt, getSeoDescription } from "../../lib/seo-content";
+import { render } from "astro:content";
+
+export async function getStaticPaths() {
+  const posts = await getAllPosts();
+  return posts.map((post, i) => ({
+    params: { slug: getPostSlug(post) },
+    props: {
+      post,
+      prevPost: posts[i + 1] ?? null,
+      nextPost: posts[i - 1] ?? null,
+    },
+  }));
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const { Content } = await render(post);
+const body = post.body ?? "";
+const wordCount = body.split(/\s+/).filter(Boolean).length;
+---
+
+<BlogLayout
+  title={post.data.title}
+  description={getSeoDescription(post.data.title, body)}
+  date={post.data.datePublished ?? post.data.date}
+  modified={post.data.date}
+  author={post.data.author}
+  image={getCoverImage(post)}
+  imageAlt={getCoverAlt(post.data.title, body)}
+  labels={post.data.labels}
+  slug={getPostSlug(post)}
+  readingTime={getReadingTime(body)}
+  wordCount={wordCount}
+  canonicalPath={blogCanonicalPath(getPostSlug(post))}
+  pilotArticle={true}
+  prevPost={prevPost ? { slug: getPostSlug(prevPost), title: prevPost.data.title } : null}
+  nextPost={nextPost ? { slug: getPostSlug(nextPost), title: nextPost.data.title } : null}
+>
+  <Content />
+</BlogLayout>

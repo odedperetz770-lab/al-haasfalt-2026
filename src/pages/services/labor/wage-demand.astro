@@ -1,0 +1,504 @@
+---
+import AnswerFirst from "../../../components/AnswerFirst.astro";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import SchemaOrg from "../../../components/SchemaOrg.astro";
+import LegalHeaderNotice from "../../../components/LegalHeaderNotice.astro";
+import LegalDisclaimer from "../../../components/LegalDisclaimer.astro";
+import FormAutosave from "../../../components/FormAutosave.astro";
+import ServicePaymentBox from "../../../components/ServicePaymentBox.astro";
+import LaborDocDelivery from "../../../components/LaborDocDelivery.astro";
+import SelfHelpAck from "../../../components/SelfHelpAck.astro";
+import LiveDocumentPreview from "../../../components/LiveDocumentPreview.astro";
+import { PRICES, priceLabel } from "../../../config/prices";
+import ServiceStartShell from "../../../components/ServiceStartShell.astro";
+import "../../../styles/pilot-theme.css";
+
+const title =
+  "דרישת תשלום שכר מולן וניכויים אסורים – חוק הגנת השכר | על האספלט";
+const description =
+  "הפקת מכתב התראה דחוף לפני תביעה בגין הלנת שכר וניכויים בלתי חוקיים לפי סעיפים 5, 17 ו-25 לחוק הגנת השכר. התראה על פיצויי הלנה מוגברים בבית הדין לעבודה.";
+---
+
+<BaseLayout title={title} description={description}>
+  <SchemaOrg
+    slot="head"
+    type="Service"
+    title="דרישת תשלום שכר מולן וניכויים אסורים"
+    description={description}
+    url="https://al-haasfalt.com/services/labor/wage-demand"
+  />
+
+  <div
+    class="min-h-screen bg-slate-50 py-5 sm:py-10 text-slate-900"
+    dir="rtl"
+    data-pilot-family="legal"
+  >
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Breadcrumbs -->
+      <div class="flex items-center gap-2 text-xs text-slate-500 mb-4 flex-wrap">
+        <a
+          href="/services/"
+          class="inline-flex items-center min-h-11 hover:text-blue-700 transition-colors"
+        >
+          כל השירותים
+        </a>
+        <span>/</span>
+        <a
+          href="/services/labor/"
+          class="inline-flex items-center min-h-11 hover:text-blue-700 transition-colors"
+        >
+          דיני עבודה
+        </a>
+        <span>/</span>
+        <span class="text-blue-800 font-bold">
+          דרישת שכר מולן וניכויים אסורים
+        </span>
+      </div>
+
+      {/* TODO: תוכן ממתין לאישור עודד: מסך הפתיחה, שורת המחיר וכותרות האקורדיון (שלב 4, 12.11) */}
+      <ServiceStartShell
+        title="התראה לפני תביעה בגין הלנת שכר וניכויים אסורים"
+        pilotTheme="legal"
+        gets={[
+          "מכתב דרישה עובדתי להלנת שכר",
+          "התייחסות לניכויים מהשכר",
+          "התראה לפני פיצויי הלנת שכר מוגברים",
+        ]}
+        price={`${priceLabel("labor_wage_demand")}`}
+        note="כלי עזר טכנולוגי לשירות עצמי (Self-Help), לא ייעוץ משפטי."
+        flowTitle="דרישת שכר מולן וניכויים אסורים"
+        storageKey="labor-wage-demand-started"
+      >
+        <aside
+          slot="intro-preview"
+          class="rounded-2xl border border-blue-200 bg-white p-5 shadow-sm text-right space-y-3 h-full flex flex-col justify-between"
+        >
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center rounded-md bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-[11px] font-bold text-blue-800">
+                המחשה לדוגמה — לא חוות דעת משפטית
+              </span>
+              <span class="text-[11px] font-semibold text-slate-500">
+                מבנה המכתב
+              </span>
+            </div>
+            <h2 class="text-sm font-black text-slate-900 mb-2">
+              מכתב התראה לדוגמה: דרישת שכר מולן
+            </h2>
+            <div class="space-y-2 text-xs">
+              <div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+                <p class="font-bold text-slate-900">
+                  1. פירוט חודשי עבודה וסכומים
+                </p>
+                <p class="text-slate-600 mt-0.5">
+                  ציון תאריך התשלום החוקי (עד ה-9 לחודש), הסכום החסר וניכויים
+                  שלא אושרו בכתב.
+                </p>
+              </div>
+              <div class="rounded-xl border border-blue-200 bg-blue-50/70 p-2.5">
+                <p class="font-bold text-blue-950">
+                  2. דרישה ממוסגרת ומועד תגובה
+                </p>
+                <p class="text-blue-900 mt-0.5">
+                  נוסח רשמי לפי חוק הגנת השכר — לשליחה עצמאית למעסיק.
+                </p>
+              </div>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-600 border-t border-slate-100 pt-2.5 leading-relaxed">
+            הדרכה לפי שלב: 1) מזינים פרטי שכר ותקופה · 2) רואים תצוגה מקדימה של
+            המכתב · 3) מפיקים ומורידים. ללא הבטחת זכאות.
+          </p>
+        </aside>
+
+        <!-- Form Container -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 mb-8">
+          <form id="wage-demand-form" class="space-y-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label
+                  for="wd-emp-name"
+                  class="block text-xs sm:text-sm font-bold text-slate-700 mb-1"
+                >
+                  שם העובד/ת *
+                </label>
+                <input
+                  type="text"
+                  id="wd-emp-name"
+                  name="employeeName"
+                  required
+                  placeholder="ישראל ישראלי"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+              <div>
+                <label
+                  for="wd-emp-id"
+                  class="block text-xs sm:text-sm font-bold text-slate-700 mb-1"
+                >
+                  מספר תעודת זהות
+                </label>
+                <input
+                  type="text"
+                  id="wd-emp-id"
+                  name="employeeId"
+                  placeholder="9 ספרות"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label
+                  for="wd-employer-name"
+                  class="block text-xs sm:text-sm font-bold text-slate-700 mb-1"
+                >
+                  שם המעסיק / החברה *
+                </label>
+                <input
+                  type="text"
+                  id="wd-employer-name"
+                  name="employerName"
+                  required
+                  placeholder="שם החברה המעסיקה"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+              <div>
+                <label
+                  for="wd-date"
+                  class="block text-xs sm:text-sm font-bold text-slate-700 mb-1"
+                >
+                  תאריך המכתב *
+                </label>
+                <input
+                  type="date"
+                  id="wd-date"
+                  name="currentDate"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+            </div>
+
+            <!-- Unpaid Wages Details -->
+            <div class="bg-amber-50/60 p-4 sm:p-6 rounded-2xl border border-amber-200 space-y-4">
+              <h3 class="font-bold text-sm text-amber-950">
+                פרטי השכר המולן (סעיף 9 וסעיף 17 לחוק הגנת השכר):
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label
+                    for="wd-unpaid-months"
+                    class="block text-xs font-bold text-slate-700 mb-1"
+                  >
+                    חודשי השכר שלא שולמו *
+                  </label>
+                  <input
+                    type="text"
+                    id="wd-unpaid-months"
+                    name="unpaidMonths"
+                    placeholder="למשל: ספטמבר 2026, אוקטובר 2026"
+                    class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm"
+                  />
+                </div>
+                <div>
+                  <label
+                    for="wd-total-amount"
+                    class="block text-xs font-bold text-slate-700 mb-1"
+                  >
+                    סכום השכר הכולל המולן ב-₪ *
+                  </label>
+                  <input
+                    type="number"
+                    id="wd-total-amount"
+                    name="totalWageDue"
+                    min="1"
+                    placeholder="למשל: 12500"
+                    class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Illegal Deductions Section -->
+            <div class="bg-slate-50 p-4 sm:p-6 rounded-2xl border border-slate-200 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-sm text-slate-900">
+                  ניכויים אסורים מהשכר (סעיף 25 לחוק הגנת השכר):
+                </h3>
+                <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-amber-900">
+                  <input
+                    type="checkbox"
+                    id="has-illegal-deductions"
+                    name="hasIllegalDeductions"
+                    class="rounded text-amber-600"
+                  />
+                  <span>היו ניכויים אסורים</span>
+                </label>
+              </div>
+
+              <div
+                id="illegal-deductions-inputs"
+                class="grid grid-cols-1 sm:grid-cols-2 gap-4 hidden"
+              >
+                <div>
+                  <label
+                    for="wd-deduct-amount"
+                    class="block text-xs font-bold text-slate-700 mb-1"
+                  >
+                    סכום שנוכה שלא כדין ב-₪
+                  </label>
+                  <input
+                    type="number"
+                    id="wd-deduct-amount"
+                    name="deductAmount"
+                    placeholder="סכום הניכוי"
+                    class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm"
+                  />
+                </div>
+                <div>
+                  <label
+                    for="wd-deduct-reason"
+                    class="block text-xs font-bold text-slate-700 mb-1"
+                  >
+                    עילת הניכוי הנטענת על ידי המעסיק
+                  </label>
+                  <input
+                    type="text"
+                    id="wd-deduct-reason"
+                    name="deductReason"
+                    placeholder="למשל: קנס משמעתי, כיסוי חוסר בקופה, נזק לרכב"
+                    class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label
+                  for="wd-ultimatum"
+                  class="block text-xs sm:text-sm font-bold text-slate-700 mb-1"
+                >
+                  ארכה לתשלום עד לנקיטת הליכים בבית הדין
+                </label>
+                <select
+                  id="wd-ultimatum"
+                  name="ultimatumDays"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm"
+                >
+                  <option value="5">5 ימי עסקים</option>
+                  <option value="7" selected>
+                    7 ימים (סטנדרטי)
+                  </option>
+                  <option value="10">10 ימים</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-200">
+              <button
+                type="button"
+                id="btn-update-wd-preview"
+                class="w-full py-3.5 px-6 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-black text-sm sm:text-base shadow-sm transition-all"
+              >
+                🔄 עדכון תצוגה מקדימה של מכתב ההתראה
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Preview Section -->
+        <div class="mb-8">
+          <h2 class="text-lg font-black text-slate-900 mb-2">
+            תצוגה מקדימה של מכתב ההתראה
+          </h2>
+          <LiveDocumentPreview
+            documentTitle="מכתב התראה לפני תביעה בגין הלנת שכר"
+            documentSubtitle="התראה סטטוטורית לפי סעיפים 5, 17, 25 לחוק הגנת השכר, תשי״ח-1958"
+          >
+            <div id="wd-live-content" class="space-y-4">
+              <p class="text-slate-500 italic">
+                הזן נתונים בטופס לצפייה במכתב המלא.
+              </p>
+            </div>
+          </LiveDocumentPreview>
+        </div>
+
+        <!-- Consent & Payment -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 mb-8">
+          <h2 class="text-lg font-black text-slate-900 mb-4">
+            אישור וקבלת המסמך
+          </h2>
+          <SelfHelpAck />
+
+          <div class="mt-6">
+            <ServicePaymentBox
+              serviceId="labor_wage_demand"
+              price={priceLabel("labor_wage_demand")}
+              priceNote={`הפקת מכתב דרישה לתשלום שכר מולן וניכויים שלא כדין בפורמט Word ו-PDF (משלוח למייל עד 2 ימי עסקים) — ${priceLabel("labor_wage_demand")}`}
+              amount={String(PRICES.labor_wage_demand)}
+              itemName="דרישת תשלום שכר מולן וניכויים אסורים"
+              ctaLabel="המשך לתשלום"
+              trackingId="labor_wage_demand_paypal"
+              disclaimer={[
+                "המכתב נערך על בסיס רכיבי השכר והניכויים שפורטו על ידך.",
+                "השירות הינו כלי עזר טכנולוגי לשירות עצמי (Self-Help) ואינו מהווה ייעוץ משפטי או תחליף לתביעה בבית הדין לעבודה.",
+              ]}
+            />
+            <LaborDocDelivery
+              serviceId="labor_wage_demand"
+              fileName="wage_demand"
+            />
+          </div>
+        </div>
+
+        <FormAutosave target="#wage-demand-form" storageKey="al_labor_wd" />
+
+        <Fragment slot="extras">
+          <details class="svc-acc">
+            <summary>לפני שמתחילים</summary>
+            <div class="svc-acc-body">
+              <LegalHeaderNotice customText="כלי עזר טכנולוגי לשימוש עצמי (Self-Help): המערכת מסייעת לעובד בניסוח מכתב דרישה עובדתי כחוק. אינו מהווה ייעוץ משפטי." />
+              <LegalDisclaimer />
+            </div>
+          </details>
+          <details class="svc-acc">
+            <summary>שאלות נפוצות</summary>
+            <div class="svc-acc-body">
+              <AnswerFirst />
+            </div>
+          </details>
+          <details class="svc-acc">
+            <summary>איך זה עובד</summary>
+            <div class="svc-acc-body">
+              <p class="text-sm text-slate-700 leading-relaxed">
+                חוק הגנת השכר קובע כי שכר עבודה חייב להשתלם לכל המאוחר ב-9
+                לחודש. תשלום לאחר מועד זה מהווה הלנת שכר המזכה בפיצויי הלנה
+                מיוחדים. בנוסף, כל ניכוי מהשכר (קנסות, חוסרים בקופה או נזקים)
+                שאינו מנוי מפורשות בסעיף 25 לחוק מהווה עבירה.
+              </p>
+              <p class="text-xs font-bold text-amber-900">
+                סעיפים 5, 9, 17, 25 לחוק הגנת השכר, תשי״ח-1958
+              </p>
+            </div>
+          </details>
+        </Fragment>
+      </ServiceStartShell>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { buildWageDemandLetter } from "../../../lib/labor-engine";
+
+  function setupWageDemandPage() {
+    const localIsoDate = (d = new Date()) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const todayIso = localIsoDate();
+    const dateInput = document.getElementById("wd-date") as HTMLInputElement;
+    if (dateInput && !dateInput.value) dateInput.value = todayIso;
+
+    const deductCheckbox = document.getElementById(
+      "has-illegal-deductions",
+    ) as HTMLInputElement;
+    const deductInputs = document.getElementById("illegal-deductions-inputs");
+    deductCheckbox?.addEventListener("change", () => {
+      deductInputs?.classList.toggle("hidden", !deductCheckbox.checked);
+      refresh();
+    });
+
+    function refresh() {
+      const empName =
+        (document.getElementById("wd-emp-name") as HTMLInputElement)?.value ||
+        "[שם העובד/ת]";
+      const empId =
+        (document.getElementById("wd-emp-id") as HTMLInputElement)?.value || "";
+      const employer =
+        (document.getElementById("wd-employer-name") as HTMLInputElement)
+          ?.value || "[שם המעסיק]";
+      const curDate =
+        (document.getElementById("wd-date") as HTMLInputElement)?.value ||
+        todayIso;
+      const unpaidRaw =
+        (document.getElementById("wd-unpaid-months") as HTMLInputElement)
+          ?.value || "[חודשי עבודה]";
+      const unpaidMonths = unpaidRaw
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const totalWage = parseFloat(
+        (document.getElementById("wd-total-amount") as HTMLInputElement)
+          ?.value || "0",
+      );
+      const ultimatum = parseInt(
+        (document.getElementById("wd-ultimatum") as HTMLSelectElement)?.value ||
+          "7",
+        10,
+      );
+
+      const hasDeduct = deductCheckbox?.checked ?? false;
+      const deductAmount = hasDeduct
+        ? parseFloat(
+            (document.getElementById("wd-deduct-amount") as HTMLInputElement)
+              ?.value || "0",
+          )
+        : undefined;
+      const deductReason = hasDeduct
+        ? (document.getElementById("wd-deduct-reason") as HTMLInputElement)
+            ?.value
+        : undefined;
+
+      const doc = buildWageDemandLetter({
+        employeeName: empName,
+        employeeId: empId,
+        employerName: employer,
+        currentDate: curDate,
+        unpaidMonths:
+          unpaidMonths.length > 0 ? unpaidMonths : ["[חודשי שכר מולן]"],
+        totalWageDue: totalWage > 0 ? totalWage : 0,
+        illegalDeductionsAmount: deductAmount,
+        illegalDeductionsReason: deductReason,
+        ultimatumDays: ultimatum,
+      });
+
+      const liveTarget = document.getElementById("wd-live-content");
+      if (liveTarget) {
+        liveTarget.innerHTML = `
+          <div class="border-b pb-3 mb-4">
+            <h3 class="font-bold text-slate-900">${doc.subject}</h3>
+          </div>
+          ${doc.sections
+            .map(
+              (s) => `
+            <div class="space-y-1 mb-4">
+              ${s.heading ? `<h4 class="font-bold text-slate-800 text-sm border-r-2 border-amber-600 pr-2">${s.heading}</h4>` : ""}
+              ${s.content.map((p) => `<p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${p}</p>`).join("")}
+            </div>
+          `,
+            )
+            .join("")}
+        `;
+      }
+    }
+
+    document
+      .querySelectorAll("#wage-demand-form input, #wage-demand-form select")
+      .forEach((el) => {
+        el.addEventListener("input", refresh);
+        el.addEventListener("change", refresh);
+      });
+    document
+      .getElementById("btn-update-wd-preview")
+      ?.addEventListener("click", refresh);
+
+    refresh();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", setupWageDemandPage);
+  } else {
+    setupWageDemandPage();
+  }
+</script>

@@ -1,0 +1,39 @@
+---
+/**
+ * A few questions before the form (the same answers as the full "שאלות ותשובות" bar at the bottom of
+ * the page, src/data/service-faq.ts), each one opens on click, plus a link to all of them.
+ * No new copy: questions and answers come from the service's existing FAQ.
+ */
+import { faqForPath } from "../data/service-faq";
+
+interface Props {
+  /** Path whose questions to show (defaults to the current page). */
+  path?: string;
+  /** How many questions to show before the form. */
+  count?: number;
+}
+const { path = Astro.url.pathname, count = 3 } = Astro.props;
+const items = (faqForPath(path) ?? []).slice(0, count);
+---
+
+{items.length > 0 && (
+  <section class="sfaq-short" dir="rtl" aria-label="שאלות נפוצות לפני שמתחילים">
+    <h2 class="sfaq-short-h">שאלות נפוצות לפני שמתחילים</h2>
+    {items.map((i) => (
+      <details class="sfaq-short-item">
+        <summary>{i.q}</summary>
+        <p>{i.a}</p>
+      </details>
+    ))}
+    <a href="#sfaq" class="sfaq-short-all">לכל השאלות והתשובות ←</a>
+  </section>
+)}
+
+<style>
+  .sfaq-short { margin: 0 0 1.25rem; padding: 0.9rem 1rem; border: 1px solid #E5E4E0; border-radius: 1rem; background: #fff; }
+  .sfaq-short-h { margin: 0 0 0.5rem; font-size: 1rem; font-weight: 900; color: #222120; }
+  .sfaq-short-item { border-top: 1px solid #F2F1EE; }
+  .sfaq-short-item summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 800; font-size: 0.92rem; color: #222120; }
+  .sfaq-short-item p { margin: 0 0 0.75rem; font-size: 0.88rem; line-height: 1.6; color: #4A4844; }
+  .sfaq-short-all { display: inline-flex; min-height: 44px; align-items: center; font-weight: 800; font-size: 0.88rem; color: #1A52A6; text-decoration: none; }
+</style>

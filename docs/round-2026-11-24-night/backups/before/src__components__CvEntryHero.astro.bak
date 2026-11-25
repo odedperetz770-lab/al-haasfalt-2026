@@ -1,0 +1,1153 @@
+---
+interface Props {
+  priceIls?: number;
+}
+import { PRICES, priceLabel } from "../config/prices";
+import CvShowcase from "./CvShowcase.astro";
+const { priceIls = PRICES.cv_polish } = Astro.props;
+// Session 2 design demo (19.11.2026): readable product excerpt instead of the tilted thumbnail.
+// LOCAL PREVIEW ONLY, waiting for Oded's approval: on only when the site is built with
+// PUBLIC_DESIGN_PREVIEW=1. A normal build (and any deploy) renders the current panel unchanged.
+const showcaseV2 = import.meta.env.PUBLIC_DESIGN_PREVIEW === "1";
+---
+
+<section
+  class="cv-entry-hero"
+  data-cv-entry-hero
+  dir="rtl"
+  lang="he"
+  aria-label="כניסה לשירות קורות חיים"
+>
+  <div class="cv-masthead">
+    <div class="cv-kicker-group">
+      <span id="cve-kicker-left">קריירה / קורות חיים</span>
+      <span class="cv-sep-dot" aria-hidden="true">
+        ·
+      </span>
+      <span id="cve-kicker-right">הצעד הבא שלך</span>
+    </div>
+    <div class="cv-lang-row" role="group" aria-label="בחירת שפה">
+      <button
+        type="button"
+        class="cv-lang-btn"
+        data-cve-lang="he"
+        aria-pressed="true"
+      >
+        עברית
+      </button>
+      <span class="cv-lang-sep" aria-hidden="true">
+        /
+      </span>
+      <button
+        type="button"
+        class="cv-lang-btn"
+        data-cve-lang="ar"
+        aria-pressed="false"
+      >
+        العربية
+      </button>
+      <span class="cv-lang-sep" aria-hidden="true">
+        /
+      </span>
+      <button
+        type="button"
+        class="cv-lang-btn"
+        data-cve-lang="en"
+        aria-pressed="false"
+      >
+        English
+      </button>
+    </div>
+  </div>
+
+  <div class="cv-editorial-grid">
+    <!-- Guided Entry Column (Appears First on Mobile 320/390) -->
+    <div class="cv-entry-col">
+      <div class="cv-opening">
+        <h1>
+          <span class="cv-h1-main" id="cve-h1-main">
+            הניסיון שלך.
+          </span>
+          <span class="cv-h1-sub" id="cve-h1-sub">
+            הצעד הבא.
+          </span>
+        </h1>
+        <p class="cv-opening-lead" id="cve-lead">
+          קורות חיים חדשים, שדרוג מסמך קיים או בדיקה חינמית. מתחילים מהמקום שבו
+          אתם נמצאים.
+        </p>
+      </div>
+
+      <!-- Step 1: Explicit Choice (None Pre-Selected) -->
+      <div id="cve-chooser-view">
+        <div class="cv-chooser-head">
+          <h2 class="cv-chooser-title" id="cve-chooser-title">
+            מאיפה מתחילים?
+          </h2>
+          <span class="cv-chooser-count" id="cve-chooser-count">
+            שלושה מסלולים
+          </span>
+        </div>
+
+        <div class="cv-choice-list">
+          <button type="button" class="cv-choice-row" data-cve-option="upgrade">
+            <span class="cv-choice-num">01</span>
+            <span class="cv-choice-body">
+              <span class="cv-choice-title" id="cve-opt1-title">
+                שדרוג מסמך קיים
+              </span>
+              <span class="cv-choice-sub" id="cve-opt1-sub">
+                יש קורות חיים — שדרוג ניסוח ו־ATS · {priceIls} ₪
+              </span>
+            </span>
+            <span class="cv-choice-arrow" aria-hidden="true" data-cve-arrow>
+              ←
+            </span>
+          </button>
+
+          <button type="button" class="cv-choice-row" data-cve-option="scratch">
+            <span class="cv-choice-num">02</span>
+            <span class="cv-choice-body">
+              <span class="cv-choice-title" id="cve-opt2-title">
+                בנייה מאפס
+              </span>
+              <span class="cv-choice-sub" id="cve-opt2-sub">
+                מתחילים מהפרטים המקצועיים · {priceIls} ₪
+              </span>
+            </span>
+            <span class="cv-choice-arrow" aria-hidden="true" data-cve-arrow>
+              ←
+            </span>
+          </button>
+
+          <button type="button" class="cv-choice-row" data-cve-option="free">
+            <span class="cv-choice-num">03</span>
+            <span class="cv-choice-body">
+              <span class="cv-choice-title" id="cve-opt3-title">
+                בדיקה חינם
+              </span>
+              <span class="cv-choice-sub" id="cve-opt3-sub">
+                בדיקה ראשונית לקורות החיים · חינם
+              </span>
+            </span>
+            <span class="cv-choice-arrow" aria-hidden="true" data-cve-arrow>
+              ←
+            </span>
+          </button>
+        </div>
+
+        <p class="cv-ar-link-wrap">
+          <a
+            href="/ar/services/cv-polish/"
+            lang="ar"
+            dir="rtl"
+            class="cv-ar-link"
+            id="cve-ar-direct"
+          >
+            למסלול המלא בערבית ←
+          </a>
+        </p>
+      </div>
+
+      <!-- Step 2: Single Tailored Continuation Area -->
+      <div
+        id="cve-continuation-view"
+        class="cv-continuation-panel"
+        aria-live="polite"
+      >
+        <div class="cv-cont-top">
+          <span class="cv-cont-kicker" id="cve-cont-kicker">
+            מסלול נבחר
+          </span>
+          <button type="button" class="cv-change-btn" id="cve-change-path-btn">
+            שינוי מסלול
+          </button>
+        </div>
+        <h2 class="cv-cont-title" id="cve-cont-title"></h2>
+        <p class="cv-cont-desc" id="cve-cont-desc"></p>
+
+        <div class="cv-focus-bar" id="cve-focus-bar">
+          <span class="cv-focus-label" id="cve-focus-label">
+            מיקוד מסלול:
+          </span>
+          <div class="cv-focus-options" role="group" aria-label="מיקוד מסלול">
+            <button
+              type="button"
+              class="cv-focus-btn"
+              data-cve-track="general"
+              aria-pressed="true"
+              id="cve-trk-general"
+            >
+              כללי
+            </button>
+            <button
+              type="button"
+              class="cv-focus-btn"
+              data-cve-track="field_agent"
+              aria-pressed="false"
+              id="cve-trk-field"
+            >
+              סוכני שטח
+            </button>
+            <button
+              type="button"
+              class="cv-focus-btn"
+              data-cve-track="executive"
+              aria-pressed="false"
+              id="cve-trk-exec"
+            >
+              בכירים
+            </button>
+          </div>
+        </div>
+
+        <div class="cv-cta-wrap">
+          <button type="button" class="cv-cta-primary" id="cve-cta-start">
+            <span id="cve-cta-start-text">המשך להעלאת מסמך</span>
+            <span aria-hidden="true" data-cve-arrow>
+              ←
+            </span>
+          </button>
+          <a
+            href="/services/cv-custom/"
+            class="cv-cta-primary"
+            id="cve-cta-link"
+            hidden
+          >
+            <span id="cve-cta-link-text">המשך</span>
+            <span aria-hidden="true" data-cve-arrow>
+              ←
+            </span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Specimen Column (Existing Clean Template Local Capture) -->
+    <aside class="cv-specimen-col" aria-label="תצוגת תבנית קיימת">
+      <div class="cv-specimen-box">
+        <div class="cv-specimen-head">
+          <span id="cve-spec-left">מילים שמקבלות צורה.</span>
+          <a
+            href="/cv-preview/clean?photo=none"
+            class="cv-specimen-link"
+            id="cve-spec-right"
+          >
+            תבנית Clean הקיימת באתר
+          </a>
+        </div>
+        {!showcaseV2 && (
+          <div class="cv-specimen-frame">
+            <img
+              src="/cv-entry/cv-clean-specimen.png"
+              alt="תבנית Clean הקיימת באתר עם נתוני הדגמה"
+              class="cv-specimen-img"
+              id="cve-specimen-img"
+              width="788"
+              height="860"
+            />
+          </div>
+        )}
+        {showcaseV2 && <CvShowcase />}
+        <div class="cv-specimen-caption" id="cve-spec-caption">
+          תבנית קיימת עם נתוני הדגמה, לא תוצאה אישית.
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <details class="cv-details-block">
+    <summary>
+      <span id="cve-faq-summary">מה כולל המסלול ואיך זה עובד?</span>
+      <span aria-hidden="true">+</span>
+    </summary>
+    <div class="cv-details-grid">
+      <div>
+        <strong id="cve-faq1-t">התאמה למערכות סינון (ATS)</strong>
+        <span id="cve-faq1-d">
+          כותרות תקניות, מילות מפתח רלוונטיות ומבנה נקי שקוראי קורות חיים
+          ומערכות גיוס מזהים היטב.
+        </span>
+      </div>
+      <div>
+        <strong id="cve-faq2-t">נאמנות לניסיון שלך</strong>
+        <span id="cve-faq2-d">
+          הניסוח מתבסס אך ורק על העובדות והניסיון שלך, עם בדיקות איכות אוטומטיות
+          לפני מסירה למייל.
+        </span>
+      </div>
+      <div>
+        <strong id="cve-faq3-t">שפות, מיקודים ומחירים</strong>
+        <span id="cve-faq3-d">
+          תמיכה בעברית, ערבית ואנגלית; מיקוד כללי, סוכני שטח או בכירים. שדרוג או
+          בנייה {priceIls} ₪, בדיקה ראשונית חינם.
+        </span>
+        <span id="cve-faq3-d">
+          תמיכה בעברית, ערבית ואנגלית; מיקוד כללי, סוכני שטח או בכירים. שדרוג או
+          בנייה {priceIls} ₪ (בכירים {priceLabel("cv_executive")}), בדיקה
+          ראשונית חינם.
+        </span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<script define:vars={{ priceIls }}>
+  (function () {
+    const root = document.querySelector("[data-cv-entry-hero]");
+    if (!root) return;
+
+    const COPY = {
+      he: {
+        dir: "rtl",
+        arrow: "←",
+        kickerLeft: "קריירה / קורות חיים",
+        kickerRight: "הצעד הבא שלך",
+        h1Main: "הניסיון שלך.",
+        h1Sub: "הצעד הבא.",
+        lead: "קורות חיים חדשים, שדרוג מסמך קיים או בדיקה חינמית. מתחילים מהמקום שבו אתם נמצאים.",
+        chooserTitle: "מאיפה מתחילים?",
+        chooserCount: "שלושה מסלולים",
+        changePath: "שינוי מסלול",
+        focusLabel: "מיקוד מסלול:",
+        tracks: {
+          general: "כללי",
+          field_agent: "סוכני שטח",
+          executive: "בכירים",
+        },
+        arDirect: "למסלול המלא בערבית ←",
+        specLeft: "מילים שמקבלות צורה.",
+        specRight: "תבנית Clean הקיימת באתר",
+        specCaption: "תבנית קיימת עם נתוני הדגמה, לא תוצאה אישית.",
+        specAlt: "תבנית Clean הקיימת באתר עם נתוני הדגמה",
+        faqSummary: "מה כולל המסלול ואיך זה עובד?",
+        faq1T: "התאמה למערכות סינון (ATS)",
+        faq1D:
+          "כותרות תקניות, מילות מפתח רלוונטיות ומבנה נקי שקוראי קורות חיים ומערכות גיוס מזהים היטב.",
+        faq2T: "נאמנות לניסיון שלך",
+        faq2D:
+          "הניסוח מתבסס אך ורק על העובדות והניסיון שלך, עם בדיקות איכות אוטומטיות לפני מסירה למייל.",
+        faq3T: "שפות, מיקודים ומחירים",
+        faq3D: `תמיכה בעברית, ערבית ואנגלית; מיקוד כללי, סוכני שטח או בכירים. שדרוג או בנייה ${priceIls} ₪, בדיקה ראשונית חינם.`,
+        faq3D: `תמיכה בעברית, ערבית ואנגלית; מיקוד כללי, סוכני שטח או בכירים. שדרוג או בנייה ${priceIls} ₪ (מסלול בכירים בתעריף נפרד בטופס), בדיקה ראשונית חינם.`,
+        options: {
+          upgrade: {
+            shortTitle: "שדרוג מסמך קיים",
+            shortSub: `יש קורות חיים — שדרוג ניסוח ו־ATS · ${priceIls} ₪`,
+            kicker: `01 · שדרוג מסמך קיים (${priceIls} ₪)`,
+            title: "מסמך קיים לשדרוג",
+            desc: "מעלים קובץ קורות חיים קיים (PDF או Word), בוחרים מיקוד ומקבלים ניסוח מחדש מותאם ל־ATS.",
+            cta: "המשך להעלאת מסמך",
+            showTracks: true,
+            href: null,
+          },
+          scratch: {
+            shortTitle: "בנייה מאפס",
+            shortSub: `מתחילים מהפרטים המקצועיים · ${priceIls} ₪`,
+            kicker: `02 · בנייה מאפס (${priceIls} ₪)`,
+            title: "התחלה מהפרטים המקצועיים",
+            desc: "ללא צורך בקובץ קודם — מזינים שלב אחר שלב רקע מקצועי והישגים לבניית מסמך מסודר.",
+            cta: "המשך לבנייה מאפס",
+            showTracks: true,
+            href: "/services/cv-custom/",
+          },
+          free: {
+            shortTitle: "בדיקה חינם",
+            shortSub: "בדיקה ראשונית לקורות החיים · חינם",
+            kicker: "03 · בדיקה חינם (0 ₪)",
+            title: "מסמך לבדיקה ראשונית",
+            desc: "בדיקת התאמה ראשונית לסינון ATS, מילות מפתח וקריאות — ללא תשלום וללא התחייבות.",
+            cta: "המשך לבדיקה חינם",
+            showTracks: false,
+            href: "/tools/ats-check/",
+          },
+        },
+      },
+      ar: {
+        dir: "rtl",
+        arrow: "←",
+        kickerLeft: "المسيرة المهنية / السيرة الذاتية",
+        kickerRight: "خطوتك التالية",
+        h1Main: "خبرتك.",
+        h1Sub: "الخطوة التالية.",
+        lead: "سيرة ذاتية جديدة، ترقية مستند حالي أو فحص مجاني. نبدأ من النقطة التي تقف عندها.",
+        chooserTitle: "من أين نبدأ؟",
+        chooserCount: "ثلاثة مسارات",
+        changePath: "تغيير المسار",
+        focusLabel: "تركيز المسار:",
+        tracks: {
+          general: "عام",
+          field_agent: "مندوبو الميدان",
+          executive: "مناصب عليا",
+        },
+        arDirect: "الانتقال إلى الصفحة العربية الكاملة ←",
+        specLeft: "كلمات تأخذ شكلها.",
+        specRight: "قالب Clean الموجود في الموقع",
+        specCaption: "قالب موجود ببيانات عرض فقط، وليس نتيجة شخصية.",
+        specAlt: "قالب Clean الموجود في الموقع ببيانات عرض",
+        faqSummary: "ماذا يشمل المسار وكيف يعمل؟",
+        faq1T: "التوافق مع أنظمة الفرز (ATS)",
+        faq1D:
+          "عناوين قياسية وكلمات مفتاحية دقيقة وبنية نظيفة تسهل قراءتها آلياً وبشرياً.",
+        faq2T: "الالتزام بواقع خبرتك",
+        faq2D:
+          "الصياغة تعتمد على معطياتك الحقيقية فقط مع فحوصات جودة تلقائية قبل التسليم للبريد.",
+        faq3T: "اللغات والتركيز والأسعار",
+        faq3D: `دعم العربية والعبرية والإنجليزية؛ تركيز عام أو ميداني أو إداري. الترقية أو البناء ${priceIls} ₪، والفحص الأولي مجاني.`,
+        options: {
+          upgrade: {
+            shortTitle: "ترقية مستند حالي",
+            shortSub: `لديّ سيرة ذاتية — تحسين الصياغة وATS · ${priceIls} ₪`,
+            kicker: `01 · ترقية مستند حالي (${priceIls} ₪)`,
+            title: "مستند حالي للترقية",
+            desc: "رفع ملف السيرة الذاتية الحالي (PDF أو Word)، اختيار التركيز، والحصول على صياغة مطوّرة متوافقة مع ATS.",
+            cta: "المتابعة لرفع المستند",
+            showTracks: true,
+            href: null,
+          },
+          scratch: {
+            shortTitle: "بناء من الصفر",
+            shortSub: `البدء من التفاصيل المهنية · ${priceIls} ₪`,
+            kicker: `02 · بناء من الصفر (${priceIls} ₪)`,
+            title: "البدء من التفاصيل المهنية",
+            desc: "دون الحاجة لملف مسبق — إدخال منظم للخبرات والإنجازات لبناء سيرة ذاتية مرتبة من الصفر.",
+            cta: "المتابعة للبناء من الصفر",
+            showTracks: true,
+            href: "/services/cv-custom/",
+          },
+          free: {
+            shortTitle: "فحص مجاني",
+            shortSub: "فحص أولي للسيرة الذاتية · مجاناً",
+            kicker: "03 · فحص مجاني (0 ₪)",
+            title: "مستند للفحص الأولي",
+            desc: "فحص أولي للتوافق مع أنظمة الفرز ATS والكلمات المفتاحية والوضوح — مجاناً ودون التزام.",
+            cta: "المتابعة للفحص المجاني",
+            showTracks: false,
+            href: "/tools/ats-check/",
+          },
+        },
+      },
+      en: {
+        dir: "ltr",
+        arrow: "→",
+        kickerLeft: "Career / CV Services",
+        kickerRight: "Your next step",
+        h1Main: "Your experience.",
+        h1Sub: "The next step.",
+        lead: "A new CV from scratch, an upgrade to an existing file, or a free initial check. Start where you are.",
+        chooserTitle: "Where do we start?",
+        chooserCount: "Three paths",
+        changePath: "Change path",
+        focusLabel: "Track focus:",
+        tracks: {
+          general: "General",
+          field_agent: "Field Sales",
+          executive: "Executive",
+        },
+        arDirect: "Full Arabic service page ←",
+        specLeft: "Words taking shape.",
+        specRight: "Existing Clean template on site",
+        specCaption: "Existing template with demo data, not a personal result.",
+        specAlt: "Existing Clean template on site with demo data",
+        faqSummary: "What each path includes and how it works",
+        faq1T: "ATS Alignment",
+        faq1D:
+          "Standard headings, relevant keywords, and clean structure readable by both ATS parsers and recruiters.",
+        faq2T: "True to Your Facts",
+        faq2D:
+          "Wording is built strictly from your real experience with automated quality checks before email delivery.",
+        faq3T: "Languages, Focus & Pricing",
+        faq3D: `Hebrew, Arabic, and English; General, Field Sales, or Executive focus. Upgrade or build ${priceIls} ₪; initial check is free.`,
+        options: {
+          upgrade: {
+            shortTitle: "Upgrade Existing CV",
+            shortSub: `Have a CV — sharpen wording & ATS fit · ${priceIls} ₪`,
+            kicker: `01 · Upgrade Existing CV (${priceIls} ₪)`,
+            title: "Existing document to upgrade",
+            desc: "Upload your existing CV file (PDF or Word), choose your track focus, and get sharper ATS-aligned phrasing.",
+            cta: "Continue to document upload",
+            showTracks: true,
+            href: null,
+          },
+          scratch: {
+            shortTitle: "Build from Scratch",
+            shortSub: `Start from your professional details · ${priceIls} ₪`,
+            kicker: `02 · Build from Scratch (${priceIls} ₪)`,
+            title: "Start from professional details",
+            desc: "No prior file needed — enter your background and achievements step by step to build a clean CV.",
+            cta: "Continue to build from scratch",
+            showTracks: true,
+            href: "/services/cv-custom/",
+          },
+          free: {
+            shortTitle: "Free ATS Check",
+            shortSub: "Initial scan for your CV · Free",
+            kicker: "03 · Free Check (0 ₪)",
+            title: "Document for initial check",
+            desc: "Run an initial check of ATS compatibility, keywords, and readability — completely free with no commitment.",
+            cta: "Continue to free check",
+            showTracks: false,
+            href: "/tools/ats-check/",
+          },
+        },
+      },
+    };
+
+    let lang = "he";
+    let selectedOption = null;
+    let track = "general";
+
+    function render() {
+      const t = COPY[lang] || COPY.he;
+      root.setAttribute("lang", lang);
+      root.setAttribute("dir", t.dir);
+
+      document.getElementById("cve-kicker-left").textContent = t.kickerLeft;
+      document.getElementById("cve-kicker-right").textContent = t.kickerRight;
+      document.getElementById("cve-h1-main").textContent = t.h1Main;
+      document.getElementById("cve-h1-sub").textContent = t.h1Sub;
+      document.getElementById("cve-lead").textContent = t.lead;
+      document.getElementById("cve-chooser-title").textContent = t.chooserTitle;
+      document.getElementById("cve-chooser-count").textContent = t.chooserCount;
+      document.getElementById("cve-change-path-btn").textContent = t.changePath;
+      document.getElementById("cve-focus-label").textContent = t.focusLabel;
+      document.getElementById("cve-ar-direct").textContent = t.arDirect;
+
+      document.getElementById("cve-spec-left").textContent = t.specLeft;
+      document.getElementById("cve-spec-right").textContent = t.specRight;
+      document.getElementById("cve-spec-caption").textContent = t.specCaption;
+      document
+        .getElementById("cve-specimen-img")
+        ?.setAttribute("alt", t.specAlt);
+
+      document.getElementById("cve-faq-summary").textContent = t.faqSummary;
+      document.getElementById("cve-faq1-t").textContent = t.faq1T;
+      document.getElementById("cve-faq1-d").textContent = t.faq1D;
+      document.getElementById("cve-faq2-t").textContent = t.faq2T;
+      document.getElementById("cve-faq2-d").textContent = t.faq2D;
+      document.getElementById("cve-faq3-t").textContent = t.faq3T;
+      document.getElementById("cve-faq3-d").textContent = t.faq3D;
+
+      root.querySelectorAll("[data-cve-arrow]").forEach((el) => {
+        el.textContent = t.arrow;
+      });
+
+      root.querySelectorAll(".cv-lang-btn").forEach((b) => {
+        b.setAttribute(
+          "aria-pressed",
+          b.getAttribute("data-cve-lang") === lang ? "true" : "false",
+        );
+      });
+
+      const optMap = {
+        upgrade: "cve-opt1",
+        scratch: "cve-opt2",
+        free: "cve-opt3",
+      };
+      Object.keys(optMap).forEach((k) => {
+        const pfx = optMap[k];
+        document.getElementById(`${pfx}-title`).textContent =
+          t.options[k].shortTitle;
+        document.getElementById(`${pfx}-sub`).textContent =
+          t.options[k].shortSub;
+      });
+
+      document.getElementById("cve-trk-general").textContent = t.tracks.general;
+      document.getElementById("cve-trk-field").textContent =
+        t.tracks.field_agent;
+      document.getElementById("cve-trk-exec").textContent = t.tracks.executive;
+      root.querySelectorAll(".cv-focus-btn").forEach((b) => {
+        b.setAttribute(
+          "aria-pressed",
+          b.getAttribute("data-cve-track") === track ? "true" : "false",
+        );
+      });
+
+      const chooserView = document.getElementById("cve-chooser-view");
+      const contView = document.getElementById("cve-continuation-view");
+      const startBtn = document.getElementById("cve-cta-start");
+      const linkBtn = document.getElementById("cve-cta-link");
+
+      if (!selectedOption) {
+        chooserView.style.display = "block";
+        contView.classList.remove("active");
+      } else {
+        chooserView.style.display = "none";
+        contView.classList.add("active");
+        const cur = t.options[selectedOption];
+        document.getElementById("cve-cont-kicker").textContent = cur.kicker;
+        document.getElementById("cve-cont-title").textContent = cur.title;
+        document.getElementById("cve-cont-desc").textContent = cur.desc;
+        document.getElementById("cve-focus-bar").style.display = cur.showTracks
+          ? "flex"
+          : "none";
+
+        if (cur.href) {
+          startBtn.hidden = true;
+          linkBtn.hidden = false;
+          linkBtn.setAttribute("href", cur.href);
+          document.getElementById("cve-cta-link-text").textContent = cur.cta;
+        } else {
+          linkBtn.hidden = true;
+          startBtn.hidden = false;
+          document.getElementById("cve-cta-start-text").textContent = cur.cta;
+        }
+      }
+    }
+
+    root.querySelectorAll(".cv-lang-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        lang = b.getAttribute("data-cve-lang") || "he";
+        render();
+      });
+    });
+
+    root.querySelectorAll(".cv-choice-row").forEach((row) => {
+      row.addEventListener("click", () => {
+        selectedOption = row.getAttribute("data-cve-option");
+        render();
+        document.getElementById("cve-change-path-btn").focus();
+      });
+    });
+
+    document
+      .getElementById("cve-change-path-btn")
+      .addEventListener("click", () => {
+        const prev = selectedOption;
+        selectedOption = null;
+        render();
+        const btn = root.querySelector(
+          `.cv-choice-row[data-cve-option="${prev || "upgrade"}"]`,
+        );
+        if (btn) btn.focus();
+      });
+
+    root.querySelectorAll(".cv-focus-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        track = b.getAttribute("data-cve-track") || "general";
+        render();
+      });
+    });
+
+    // Real ServiceStartShell integration for Option 01 (Upgrade existing CV)
+    document.getElementById("cve-cta-start").addEventListener("click", () => {
+      const realStart = document.querySelector(
+        ".cv-entry-page [data-svc-shell] [data-svc-start]",
+      );
+      if (realStart instanceof HTMLElement) {
+        realStart.click();
+      }
+      root.hidden = true;
+      // Sync selected track if CvPolishForm track input is present in DOM
+      const trackInput = document.querySelector(
+        `#cv-polish-form input[name="track"][value="${track}"]`,
+      );
+      if (trackInput instanceof HTMLInputElement) {
+        trackInput.checked = true;
+        trackInput.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    });
+
+    // Keep CvEntryHero hidden when ServiceStartShell is in "started" state (e.g. reload mid-flow)
+    function syncShellState() {
+      const shell = document.querySelector(".cv-entry-page [data-svc-shell]");
+      if (!shell) return;
+      const isStarted = shell.getAttribute("data-state") === "started";
+      root.hidden = isStarted;
+    }
+
+    function attachShellObserver() {
+      const shell = document.querySelector(".cv-entry-page [data-svc-shell]");
+      if (!shell) return;
+      syncShellState();
+      new MutationObserver(syncShellState).observe(shell, {
+        attributes: true,
+        attributeFilter: ["data-state"],
+      });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", attachShellObserver);
+    } else {
+      attachShellObserver();
+    }
+
+    render();
+  })();
+</script>
+
+<style>
+  .cv-entry-hero {
+    --paper: #f8f9f7;
+    --paper-tint: #eff3f0;
+    --ink: #111c18;
+    --green: #0f4c3a;
+    --green-deep: #0c3b2d;
+    --muted: #3f4b46;
+    --rule: #dfe4e0;
+    --rule-strong: #c5cec8;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 8px 0 24px;
+    color: var(--ink);
+    font-family: "Segoe UI", "Arial", "Tahoma", sans-serif;
+    line-height: 1.45;
+  }
+
+  .cv-entry-hero[hidden] {
+    display: none;
+  }
+
+  .cv-entry-hero button:focus-visible,
+  .cv-entry-hero a:focus-visible,
+  .cv-entry-hero summary:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 2px;
+  }
+
+  .cv-masthead {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 20px;
+  }
+
+  .cv-kicker-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .cv-sep-dot {
+    color: var(--green);
+    font-weight: 900;
+  }
+
+  .cv-lang-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .cv-lang-btn {
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    padding: 4px 6px;
+    min-height: 36px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .cv-lang-btn[aria-pressed="true"] {
+    color: var(--ink);
+    font-weight: 800;
+    border-bottom-color: var(--green);
+  }
+
+  .cv-lang-sep {
+    color: var(--rule-strong);
+    font-size: 0.75rem;
+    user-select: none;
+  }
+
+  .cv-editorial-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(300px, 0.88fr);
+    gap: 40px;
+    align-items: start;
+  }
+
+  @media (max-width: 899px) {
+    .cv-editorial-grid {
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+  }
+
+  .cv-opening h1 {
+    margin: 0 0 10px;
+    font-size: clamp(1.85rem, 4.4vw, 3.05rem);
+    line-height: 1.06;
+    font-weight: 900;
+    letter-spacing: -0.028em;
+  }
+
+  .cv-h1-main {
+    display: block;
+    color: var(--ink);
+  }
+
+  .cv-h1-sub {
+    display: block;
+    color: var(--green);
+    font-weight: 500;
+  }
+
+  .cv-opening-lead {
+    margin: 0 0 20px;
+    font-size: 0.96rem;
+    font-weight: 500;
+    color: var(--muted);
+    max-width: 52ch;
+  }
+
+  .cv-chooser-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--rule-strong);
+  }
+
+  .cv-chooser-title {
+    font-size: 1.15rem;
+    font-weight: 900;
+    color: var(--ink);
+    margin: 0;
+  }
+
+  .cv-chooser-count {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .cv-choice-list {
+    margin: 0;
+    padding: 0;
+  }
+
+  .cv-choice-row {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    text-align: start;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+    padding: 14px 6px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .cv-choice-row:hover {
+    background: var(--paper-tint);
+  }
+
+  .cv-choice-num {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cv-choice-body {
+    min-width: 0;
+  }
+
+  .cv-choice-title {
+    display: block;
+    font-size: 1.05rem;
+    font-weight: 900;
+    color: var(--ink);
+    margin-bottom: 2px;
+  }
+
+  .cv-choice-sub {
+    display: block;
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .cv-choice-arrow {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--green);
+    white-space: nowrap;
+  }
+
+  .cv-ar-link-wrap {
+    margin: 10px 0 0;
+  }
+
+  .cv-ar-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--green);
+    text-decoration: none;
+  }
+
+  .cv-ar-link:hover {
+    text-decoration: underline;
+  }
+
+  .cv-continuation-panel {
+    display: none;
+    padding: 16px 0 12px;
+    border-top: 2px solid var(--green);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .cv-continuation-panel.active {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .cv-cont-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .cv-cont-kicker {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--green);
+  }
+
+  .cv-change-btn {
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--green);
+    padding: 3px 0;
+    min-height: 36px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: var(--green);
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .cv-cont-title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 900;
+    color: var(--ink);
+  }
+
+  .cv-cont-desc {
+    margin: 0;
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--muted);
+    max-width: 58ch;
+  }
+
+  .cv-focus-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    padding: 8px 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .cv-focus-label {
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: var(--muted);
+  }
+
+  .cv-focus-options {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .cv-focus-btn {
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    padding: 4px 2px;
+    min-height: 36px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .cv-focus-btn[aria-pressed="true"] {
+    color: var(--ink);
+    font-weight: 900;
+    border-bottom-color: var(--green);
+  }
+
+  .cv-cta-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    max-width: 360px;
+    min-height: 48px;
+    padding: 12px 20px;
+    background: var(--green-deep);
+    color: #ffffff;
+    border: 0;
+    border-radius: 4px;
+    font-size: 0.96rem;
+    font-weight: 800;
+    cursor: pointer;
+    text-decoration: none;
+    font-family: inherit;
+  }
+
+  .cv-cta-primary[hidden] {
+    display: none;
+  }
+
+  .cv-cta-primary:hover {
+    background: var(--green);
+    color: #ffffff;
+  }
+
+  .cv-specimen-box {
+    background: var(--green-deep);
+    color: #e7efea;
+    padding: 20px 18px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: hidden;
+  }
+
+  @media (max-width: 899px) {
+    .cv-specimen-box {
+      padding: 14px 14px 12px;
+      gap: 10px;
+    }
+  }
+
+  .cv-specimen-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 0.78rem;
+    color: #d5e2da;
+    font-weight: 700;
+  }
+
+  .cv-specimen-link {
+    color: #d5e2da;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .cv-specimen-frame {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 14px 10px;
+    overflow: hidden;
+  }
+
+  .cv-specimen-img {
+    display: block;
+    width: 100%;
+    max-width: 310px;
+    height: auto;
+    background: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    transform: rotate(-3.5deg);
+    transform-origin: center center;
+    box-shadow: 0 12px 28px rgba(5, 24, 18, 0.36);
+  }
+
+  @media (max-width: 899px) {
+    .cv-specimen-frame {
+      height: 195px;
+      align-items: flex-start;
+      padding: 14px 8px 0;
+    }
+    .cv-specimen-img {
+      max-width: 285px;
+    }
+  }
+
+  .cv-specimen-caption {
+    font-size: 0.76rem;
+    color: #c7d7ce;
+    line-height: 1.4;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    padding-top: 8px;
+  }
+
+  .cv-details-block {
+    margin-top: 22px;
+    padding: 10px 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .cv-details-block summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    min-height: 38px;
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .cv-details-grid {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--rule);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+
+  .cv-details-grid strong {
+    display: block;
+    color: var(--ink);
+    margin-bottom: 3px;
+  }
+
+  @media (max-width: 720px) {
+    .cv-details-grid {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .cv-cta-primary {
+      max-width: 100%;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .cv-choice-row {
+      grid-template-columns: 22px minmax(0, 1fr) auto;
+      gap: 8px;
+      padding: 12px 2px;
+    }
+  }
+</style>

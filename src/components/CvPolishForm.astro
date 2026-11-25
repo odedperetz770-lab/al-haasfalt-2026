@@ -1,0 +1,2405 @@
+---
+import FormField from "./ui/FormField.astro";
+import FieldHint from "./FieldHint.astro";
+import HowToUpload from "./HowToUpload.astro";
+import { priceLabel } from "../config/prices";
+import { MAX_FILE_BYTES } from "../lib/cv-polish-config";
+import { LEGAL } from "../consts";
+import FormAutosave from "./FormAutosave.astro";
+import DocumentLanguageSelector from "./DocumentLanguageSelector.astro";
+import CvFullPreview from "./CvFullPreview.astro";
+import CvAtsPanel from "./CvAtsPanel.astro";
+
+interface Props {
+  // cv-polish.astro preselects field; executive-resume.astro preselects executive.
+  defaultTrack?: "field_agent" | "executive" | "general";
+}
+
+const { defaultTrack = "field_agent" } = Astro.props;
+const maxMb = Math.round(MAX_FILE_BYTES / (1024 * 1024));
+const fieldClass =
+  "w-full min-h-11 rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:border-[#222120] focus:ring-1 focus:ring-[#222120] outline-none transition bg-white";
+
+const steps = [
+  { n: 1, label: "פרטים אישיים" },
+  { n: 2, label: "ניסיון תעסוקתי ויעדים" },
+  { n: 3, label: "מיומנויות ואישור" },
+];
+
+const salesDomains = [
+  "קרמיקה וסניטריה",
+  "כלי עבודה וציוד טכני",
+  "חיפויי שיש וקירות",
+  "CNC ועיבוד שבבי",
+  "דלקים ושמנים תעשייתיים",
+  "חלקי חילוף לרכב מסחרי",
+  'חלקי חילוף לטרקטורים וצמ"ה',
+  "חלקי חילוף לאופנועים",
+  "חלקי חילוף לעגורנים ומנופים",
+  "מוצרי אחסון ומידוף תעשייתי",
+  "ציוד רפואי ומיכשור",
+  "שתלים דנטליים וציוד מרפאות",
+  "מרפאות שיניים ורשתות",
+  "חומרי ניקוי תעשייתיים ודבקים",
+  "מכונות תעשייה וקווי ייצור",
+  "ברזל, מתכות ופרופילים",
+  "כללי / אחר",
+];
+
+const execSegments = [
+  "CNC ועיבוד שבבי",
+  "קרמיקה וסניטריה",
+  "כלי עבודה וציוד טכני",
+  "חשמל ותאורה",
+  "בניין ותשתיות",
+  "כללי / אחר",
+];
+
+const execTemplates = [
+  { id: "executive", name: "Executive Leader", sub: "בורדו / סריף יוקרתי" },
+  { id: "boardroom", name: "Boardroom", sub: "מסגרת זהב 2px כהה" },
+  { id: "summit", name: "Summit", sub: "רצועה כהה תואמת ATS" },
+  { id: "ledger", name: "Ledger", sub: "קווי זהב דקים ונקיים" },
+  { id: "atlas", name: "Atlas", sub: "מרכוז קלאסי כפול" },
+] as const;
+
+const workAreas = ["צפון", "ירושלים והסביבה", "דרום", "שרון", "שרון והמרכז", "העמקים", "מרכז", "ארצי"];
+const langLevels = ["שפת אם", "שוטף", "טוב", "בסיסי"];
+const languages = [
+  { flag: "langHebrew", level: "langHebrewLevel", label: "עברית" },
+  { flag: "langEnglish", level: "langEnglishLevel", label: "אנגלית" },
+  { flag: "langArabic", level: "langArabicLevel", label: "ערבית" },
+  { flag: "langRussian", level: "langRussianLevel", label: "רוסית" },
+] as const;
+// Israeli CV convention: if the candidate did not serve, the CV says nothing (no "did not serve" option).
+const militaryOptions = ["שירות חובה", "קבע", "שירות לאומי / אזרחי", "לא רלוונטי"];
+
+// Every new visible string of this component (stage 3). Markup uses it directly; the script reads it from #cvp-stage3-copy.
+// Approved by Oded already: upgradeButton.
+const STAGE3_COPY = {
+  upgradeButton: "✨ שדרג להישג מדיד",
+  upgradeShortHint: "כתבו קודם לפחות משפט אחד על ההישג, ואז נציע ניסוחים.",
+  upgradeLoading: "מכין ניסוחים...",
+  upgradeError: "לא הצלחנו להכין ניסוחים כרגע. אפשר לנסות שוב בעוד רגע.",
+  upgradePick: "בחרו ניסוח (הוא יחליף את הטקסט בתיבה):",
+  llmMark: "ניסוחים אלה הוצעו על ידי מודל שפה (LLM). בדקו אותם לפני השימוש.",
+  sampleMark: "דוגמה קבועה, לא הופקה על ידי מודל שפה. [__] הוא מקום למספר שלכם.",
+  parseFilled: "מילאנו מהקובץ:",
+  parseNothing: "לא זיהינו שם, טלפון או מייל בקובץ. אפשר למלא ידנית.",
+  parseFieldName: "שם",
+  parseFieldPhone: "טלפון",
+  parseFieldEmail: "מייל",
+  stickyScoreLabel: "ציון ATS",
+  stickyToPreview: "תצוגה מקדימה",
+  stickyToForm: "חזרה לטופס",
+  parseScanned: "לא ניתן לחלץ טקסט קריא מהקובץ (ייתכן שמדובר ב־PDF סרוק/תמונה). ניתן למלא את הפרטים ידנית למטה או להמשיך לעיבוד מלא הכולל OCR בתשלום (מופעל רק לאחר אישור התשלום).",
+  parseFoundPrefix: "חולץ מהקובץ:",
+  addWorkBtn: "הוסף מקום עבודה",
+  designNote: "תבנית וגוון (תצוגה ו־PDF מקבלים תבנית+גוון; Word מקבל את הגוון בעימוד חד־טורי נוח לעריכה):",
+  shareTitle: "טקסט לשיתוף (4 שורות מהפרטים שמילאתם)",
+  shareWhatsapp: "שליחה בוואטסאפ",
+  shareEmail: "שליחה במייל",
+};
+
+const STAGE3_COPY_AR = {
+  upgradeButton: "✨ حسّن إلى إنجاز قابل للقياس",
+  upgradeShortHint: "اكتب جملة واحدة على الأقل عن الإنجاز أولاً، ثم سنقترح صياغة محسّنة.",
+  upgradeLoading: "جاري تحضير الصياغة...",
+  upgradeError: "تعذر تحضير الاقتراحات الآن. يمكنك المحاولة مرة أخرى بعد لحظة.",
+  upgradePick: "اختر صياغة (ستستبدل النص في الحقل):",
+  llmMark: "تم اقتراح هذه الصياغات بواسطة نموذج لغة (LLM). راجعها قبل الاستخدام.",
+  sampleMark: "مثال ثابت، لم يُنتَج بواسطة نموذج لغة. [__] هو مكان لرقمك.",
+  parseFilled: "تمت التعبئة من الملف:",
+  parseNothing: "لم يتم التعرف على اسم أو هاتف أو بريد في الملف. يمكنك التعبئة يدوياً.",
+  parseFieldName: "الاسم",
+  parseFieldPhone: "الهاتف",
+  parseFieldEmail: "البريد",
+  parseScanned: "تعذر استخراج نص مقروء من الملف (قد يكون PDF ممسوحاً ضوئياً/صورة). يمكنك تعبئة البيانات يدوياً أدناه أو المتابعة لمعالجة OCR بعد تأكيد الدفع.",
+  parseFoundPrefix: "تم استخراجه من الملف:",
+  addWorkBtn: "أضف مكان عمل",
+  designNote: "القالب واللون (المعاينة وPDF يحصلان على القالب+اللون؛ Word يحصل على اللون بتنسيق عمود واحد مريح للتحرير):",
+  stickyScoreLabel: "نقاط ATS",
+  stickyToPreview: "معاينة حية",
+  stickyToForm: "العودة للنموذج",
+  shareTitle: "نص للمشاركة (4 أسطر من بياناتك)",
+  shareWhatsapp: "إرسال عبر واتساب",
+  shareEmail: "إرسال عبر البريد",
+};
+---
+
+<div class="w-full space-y-6 pb-[calc(var(--mobile-bar-h,0px)+8rem)] md:pb-0" dir="rtl">
+  <div id="cvp-stage3-copy" hidden data-copy={JSON.stringify(STAGE3_COPY)} data-copy-ar={JSON.stringify(STAGE3_COPY_AR)}></div>
+  <!-- CV TEMPLATE STYLE SELECTOR (החלפת עיצוב מבלי שהתוכן יימחק) -->
+  <div hidden class="hidden bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs" aria-label="בחירת סגנון תבנית קורות חיים">
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-3 pb-3 border-b border-slate-100">
+      <div>
+        <span class="text-xs font-bold text-[#BDBAB2] uppercase tracking-wider block mb-0.5">סגנון תבנית קורות חיים</span>
+        <h4 class="text-sm sm:text-base font-black text-[#222120] m-0">בחרו סגנון עיצוב (התוכן נשמר במלואו במעבר בין תבניות):</h4>
+      </div>
+      <span class="text-[11px] font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full border border-slate-200">
+        החלפה חיה בלחיצה · 0ms
+      </span>
+    </div>
+
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5" role="radiogroup" aria-label="סגנון תבנית">
+      <!-- 1: Classic Commercial -->
+      <button
+        type="button"
+        role="radio"
+        class="cv-style-btn p-3 rounded-xl border-2 transition-all flex flex-col justify-between text-right cursor-pointer border-[#222120] bg-blue-50/50 shadow-sm"
+        data-style="classic"
+        aria-checked={defaultTrack === "executive" ? "false" : "true"}
+      >
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="w-6 h-6 rounded-lg bg-[#222120] text-amber-300 text-xs font-black flex items-center justify-center">🏛️</span>
+          <span class="cv-style-indicator w-2.5 h-2.5 rounded-full bg-[#BDBAB2]"></span>
+        </div>
+        <div>
+          <strong class="block text-xs font-black text-[#222120]">מסחרי קלאסי</strong>
+          <span class="text-[10px] text-slate-500 leading-tight block mt-0.5">פרופיל מכירות תקני ומאוזן</span>
+        </div>
+      </button>
+
+      <!-- 2: B2B Growth Leader -->
+      <button
+        type="button"
+        role="radio"
+        class="cv-style-btn p-3 rounded-xl border-2 transition-all flex flex-col justify-between text-right cursor-pointer border-slate-200 bg-white hover:border-slate-300"
+        data-style="b2b"
+        aria-checked="false"
+      >
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-800 text-xs font-black flex items-center justify-center">🎯</span>
+          <span class="cv-style-indicator w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+        </div>
+        <div>
+          <strong class="block text-xs font-black text-slate-900">מובילי יעדים B2B</strong>
+          <span class="text-[10px] text-slate-500 leading-tight block mt-0.5">דגש על KPIs וצמיחת תיק</span>
+        </div>
+      </button>
+
+      <!-- 3: Executive -->
+      <button
+        type="button"
+        role="radio"
+        class="cv-style-btn p-3 rounded-xl border-2 transition-all flex flex-col justify-between text-right cursor-pointer border-slate-200 bg-white hover:border-slate-300"
+        data-style="executive"
+        aria-checked={defaultTrack === "executive" ? "true" : "false"}
+      >
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="w-6 h-6 rounded-lg bg-slate-900 text-white text-xs font-black flex items-center justify-center">👔</span>
+          <span class="cv-style-indicator w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+        </div>
+        <div>
+          <strong class="block text-xs font-black text-slate-900">בכירים</strong>
+          <span class="text-[10px] text-slate-500 leading-tight block mt-0.5">מנהלי חטיבות וסמנכ״לים</span>
+        </div>
+      </button>
+
+      <!-- 4: Tech & Modern -->
+      <button
+        type="button"
+        role="radio"
+        class="cv-style-btn p-3 rounded-xl border-2 transition-all flex flex-col justify-between text-right cursor-pointer border-slate-200 bg-white hover:border-slate-300"
+        data-style="tech"
+        aria-checked="false"
+      >
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 text-xs font-black flex items-center justify-center">⚡</span>
+          <span class="cv-style-indicator w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+        </div>
+        <div>
+          <strong class="block text-xs font-black text-slate-900">טכנולוגי</strong>
+          <span class="text-[10px] text-slate-500 leading-tight block mt-0.5">תעשייה מתקדמת ו-SaaS</span>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <!-- 3-STEP PROGRESS STEPPER (1 -> 2 -> 3) -->
+  <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs" aria-label="שלבי התהליך">
+    <div class="flex items-center justify-between max-w-xl mx-auto relative">
+      <!-- Background Line -->
+      <div class="absolute top-5 left-10 right-10 -translate-y-1/2 h-1 bg-slate-200 -z-0"></div>
+      <!-- Active Progress Line -->
+      <div id="cv-wizard-progress-bar" class="absolute top-5 right-10 -translate-y-1/2 h-1 bg-[#BDBAB2] transition-all duration-300 -z-0" style="width: 0%;"></div>
+
+      <!-- Step 1 Button -->
+      <button type="button" class="cv-step-indicator relative z-10 flex flex-col items-center gap-1.5 focus:outline-none cursor-pointer" data-step="1">
+        <div id="cv-step-badge-1" class="w-10 h-10 rounded-full flex items-center justify-center font-black text-sm transition-all duration-200 bg-[#222120] text-white ring-4 ring-[#BDBAB2]/40 shadow-md">
+          1
+        </div>
+        <span id="cv-step-text-1" class="text-xs sm:text-sm font-black text-[#222120]">פרטים אישיים</span>
+      </button>
+
+      <!-- Step 2 Button -->
+      <button type="button" class="cv-step-indicator relative z-10 flex flex-col items-center gap-1.5 focus:outline-none cursor-pointer" data-step="2">
+        <div id="cv-step-badge-2" class="w-10 h-10 rounded-full flex items-center justify-center font-black text-sm transition-all duration-200 bg-slate-100 text-slate-400 border border-slate-300">
+          2
+        </div>
+        <span id="cv-step-text-2" class="text-xs sm:text-sm font-semibold text-slate-400">ניסיון ויעדים</span>
+      </button>
+
+      <!-- Step 3 Button -->
+      <button type="button" class="cv-step-indicator relative z-10 flex flex-col items-center gap-1.5 focus:outline-none cursor-pointer" data-step="3">
+        <div id="cv-step-badge-3" class="w-10 h-10 rounded-full flex items-center justify-center font-black text-sm transition-all duration-200 bg-slate-100 text-slate-400 border border-slate-300">
+          3
+        </div>
+        <span id="cv-step-text-3" class="text-xs sm:text-sm font-semibold text-slate-400">מיומנויות ואישור</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MOBILE TABS SWITCHER (< md) -->
+  <div class="md:hidden flex rounded-2xl bg-slate-100 p-1.5 border border-slate-200 shadow-inner">
+    <button type="button" id="cv-tab-btn-form" style="min-height:44px" class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-black transition flex items-center justify-center gap-1.5 bg-[#1F5FBF] text-white shadow-sm">
+      <span>✍️</span>
+      <span>עריכה</span>
+      <span class="text-[11px] font-normal opacity-90">(שלב <span id="cv-mobile-step-num">1</span>/3)</span>
+    </button>
+    <button type="button" id="cv-tab-btn-preview" style="min-height:44px" class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-black transition flex items-center justify-center gap-1.5 text-slate-700 hover:text-slate-900">
+      <span>👁️</span>
+      <span>תצוגה מקדימה</span>
+      <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#BDBAB2]/20 text-[#222120] border border-[#BDBAB2]/40">A4 חי</span>
+    </button>
+  </div>
+
+  <!-- SPLIT SCREEN LAYOUT: 50% Form Right / 50% Live Sticky A4 Preview Left -->
+  <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+    <!-- RIGHT COLUMN (Form Wizard) -->
+    <div id="cv-col-form" class="w-full md:col-span-6 lg:col-span-6 space-y-6">
+      <FormAutosave target="#cv-polish-form" />
+      <form id="cv-polish-form" data-default-track={defaultTrack} class="flex flex-col gap-6 bg-white rounded-3xl border border-slate-200 p-5 sm:p-7 shadow-sm">
+        <DocumentLanguageSelector withEnglish biLabel="עברית + English" />
+        <div id="cvp-lang-note" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950" role="status">
+          שדרוג קורות חיים קיימים מופק בעברית. לקורות חיים באנגלית, בערבית או בשתי שפות, בונים אותם בשירות
+          <a id="cvp-lang-link" href="/services/cv-custom/" class="font-black underline">קורות חיים חדשים / מותאם למשרה</a>, עם תרגום מקצועי ותצוגה מקדימה.
+        </div>
+        
+        <!-- ================= STEP 1: פרטים אישיים, פרטי קשר וכותרת מקצועית ================= -->
+        <div data-step-panel="1" class="flex flex-col gap-6">
+          <div class="border-b border-slate-200 pb-3">
+            <h3 data-step-heading tabindex="-1" class="font-black text-[#222120] text-lg outline-none mb-1">
+              שלב 1: הקובץ, פרטי קשר וכותרת מקצועית
+            </h3>
+            <p class="text-xs text-slate-500">
+              מעלים את הקובץ, בודקים את הפרטים שמולאו ובוחרים מסלול. השדות מתעדכנים ישירות בדף קורות החיים (A4).
+            </p>
+          </div>
+
+          <!-- File Upload Dropzone: first (5.11.2026), so the parse fills name / phone / email before the customer types them -->
+          <div class="space-y-3 bg-slate-50/70 p-4 sm:p-5 rounded-2xl border border-slate-200">
+            <h4 class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-[#222120]"></span>
+              מתחילים מהקובץ הקיים: מעלים קורות חיים (PDF או Word), והשם, הטלפון והמייל יתמלאו לבד
+            </h4>
+            <div id="cvp-dropzone" class="file-dropzone relative border-2 border-dashed border-slate-300 hover:border-[#222120] bg-white rounded-2xl p-6 text-center cursor-pointer transition">
+              <input type="file" id="cvp-file" name="cvFile" required accept=".pdf,.docx" class="absolute inset-0 h-full w-full cursor-pointer opacity-0" aria-describedby="cvp-file-hint" />
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-9 h-9 text-[#222120]/60 mx-auto mb-2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+              <p id="cvp-file-label" class="font-bold text-xs sm:text-sm text-[#222120]">גרור לכאן קובץ או לחץ לבחירה מהמכשיר</p>
+              <p id="cvp-file-hint" class="text-[11px] text-slate-500 mt-1">PDF או Word (DOCX) · עד {maxMb}MB</p>
+              <p id="cvp-file-name" class="hidden text-xs font-bold text-emerald-700 mt-2"></p>
+              <div id="cvp-success-feedback" class="hidden"></div>
+            </div>
+            <!-- TODO: תוכן ממתין לאישור עודד: הודעות פרטיות ליד העלאת קובץ ותמונה (21.11.2026) -->
+            <p id="cvp-file-privacy" class="text-xs text-slate-600">אחרי השליחה הקובץ והטקסט נשלחים לשרת שלנו ולשירות בינה מלאכותית חיצוני, רק כדי להפיק את קורות החיים. כדאי לא לכלול מידע אישי שלא נחוץ למשרה (למשל מספר זהות). מה נשמר ומתי נמחק: <a href="/privacy/" target="_blank" rel="noopener noreferrer" class="font-bold underline">מדיניות הפרטיות</a>.</p>
+            <FieldHint kind="upload" text={`חובה. PDF או Word (DOCX), עד ${maxMb}MB.`} example="למשל: cv-shetach.pdf" />
+            <p class="text-xs text-slate-600">אין לכם קובץ? <a href="/tools/resume-builder/" class="font-bold text-[#1A52A6] underline underline-offset-2">בונים קורות חיים מאפס</a></p>
+            <HowToUpload />
+            <p id="cvp-file-error" class="hidden mt-2 text-xs font-medium text-rose-600"></p>
+            <p id="cvp-parse-status" role="status" aria-live="polite" class="hidden mt-2 text-xs font-bold text-[#5B6B3A]"></p>
+          </div>
+
+          <!-- Track Selection -->
+          <fieldset class="border-0 p-0 m-0">
+            <label class="block font-bold text-slate-900 text-xs sm:text-sm mb-2">מסלול קורות חיים</label>
+            <div class="grid sm:grid-cols-3 gap-3.5">
+              <label
+                data-track-card="general"
+                class:list={[
+                  "flex items-start gap-3 p-3.5 rounded-2xl border cursor-pointer transition-all bg-slate-50/70",
+                  defaultTrack === "general" ? "border-[#222120] ring-2 ring-[#222120]/20 shadow-sm bg-white" : "border-slate-200 hover:border-slate-400",
+                ]}
+              >
+                <input type="radio" name="track" value="general" data-autosave-skip checked={defaultTrack === "general"} class="mt-1 h-4 w-4 text-[#222120] focus:ring-[#BDBAB2]" />
+                <div>
+                  <span class="block font-black text-xs sm:text-sm text-[#222120]">קורות חיים כלליים · {priceLabel("cv_polish")}</span>
+                  <span class="block text-[11px] text-slate-500 mt-0.5 leading-relaxed">לכל מקצוע ותחום: שירות, משרד, הייטק, חינוך, בריאות, מסחר ועוד.</span>
+                </div>
+              </label>
+              <label
+                data-track-card="field_agent"
+                class:list={[
+                  "flex items-start gap-3 p-3.5 rounded-2xl border cursor-pointer transition-all bg-slate-50/70",
+                  defaultTrack === "field_agent" ? "border-[#222120] ring-2 ring-[#222120]/20 shadow-sm bg-white" : "border-slate-200 hover:border-slate-400",
+                ]}
+              >
+                <input type="radio" name="track" value="field_agent" data-autosave-skip checked={defaultTrack === "field_agent"} class="mt-1 h-4 w-4 text-[#222120] focus:ring-[#BDBAB2]" />
+                <div>
+                  <span class="block font-black text-xs sm:text-sm text-[#222120]">סוכן ומנהל שטח · {priceLabel("cv_polish")}</span>
+                  <span class="block text-[11px] text-slate-500 mt-0.5 leading-relaxed">ניהול קו וטריטוריה, מכירות B2B ועמידה ביעדים.</span>
+                </div>
+              </label>
+              <label
+                data-track-card="executive"
+                class:list={[
+                  "flex items-start gap-3 p-3.5 rounded-2xl border cursor-pointer transition-all bg-slate-50/70",
+                  defaultTrack === "executive" ? "border-[#222120] ring-2 ring-[#222120]/20 shadow-sm bg-white" : "border-slate-200 hover:border-slate-400",
+                ]}
+              >
+                <input type="radio" name="track" value="executive" data-autosave-skip checked={defaultTrack === "executive"} class="mt-1 h-4 w-4 text-[#222120] focus:ring-[#BDBAB2]" />
+                <div>
+                  <span class="block font-black text-xs sm:text-sm text-[#222120]">בכירים · כל תחום · {priceLabel("cv_executive")}</span>
+                  <span class="block text-[11px] text-slate-500 mt-0.5 leading-relaxed">ניהול בכיר בכל ענף: צוותים, תקציב, אחריות ותוצאות.</span>
+                </div>
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- Personal details -->
+          <div class="space-y-4 bg-slate-50/70 p-4 sm:p-5 rounded-2xl border border-slate-200">
+            <h4 class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-[#222120]"></span>
+              פרטי קשר וכותרת מקצועית
+            </h4>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <FormField id="cvp-name" name="name" label="שם מלא" required minlength="2" maxlength="100" autocomplete="name" placeholder="שם פרטי ומשפחה" />
+              <FormField id="cvp-phone" name="phone" label="טלפון נייד" type="tel" required minlength="9" maxlength="15" pattern="0[0-9\-]{8,14}" autocomplete="tel" placeholder="050-0000000" />
+            </div>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <FormField id="cvp-email" name="email" label="אימייל לקבלת הקובץ" type="email" required maxlength="150" autocomplete="email" placeholder="your@email.com" />
+              <FormField id="cvp-city" name="cvCity" label="עיר מגורים" placeholder="למשל: תל אביב / חיפה / באר שבע" />
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label for="cvp-role" class="block text-xs font-bold text-gray-700 mb-1.5">תפקיד מבוקש / כותרת מקצועית *</label>
+                <input type="text" id="cvp-role" name="desiredRole" required placeholder="למשל: סוכן מכירות שטח B2B / סמנכ״ל מכירות" class={fieldClass} />
+              </div>
+              <div>
+                <label for="cvp-area" class="block text-xs font-bold text-gray-700 mb-1.5">אזור עבודה מועדף *</label>
+                <select id="cvp-area" name="workArea" required class={fieldClass}>
+                  <option value="" disabled selected>בחרו אזור עבודה</option>
+                  {workAreas.map((area) => <option value={area}>{area}</option>)}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Photo upload block (controlled by Photo Toggle, visible when 'עם תמונה' is active) -->
+          <div id="cvp-photo-upload-section" class="hidden space-y-3 bg-blue-50/70 p-4 sm:p-5 rounded-2xl border border-blue-200">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div>
+                <label for="cvp-photo-input" class="block font-black text-xs sm:text-sm text-slate-900 mb-0.5">תמונת פרופיל לקורות החיים</label>
+                <span class="text-xs text-slate-600">רקע בהיר ונקי. המערכת תתאים ותעגל את התמונה אוטומטית לתבנית שבחרתם.</span>
+                <!-- TODO: תוכן ממתין לאישור עודד: הודעות פרטיות ליד העלאת קובץ ותמונה (21.11.2026) -->
+                <span id="cvp-photo-privacy" class="block text-xs text-slate-600 mt-1">התמונה נשמרת אצל ספק האחסון (Cloudflare) ומשמשת רק להפקת קובץ קורות החיים אצל אותו ספק. מה נשמר ומתי נמחק: <a href="/privacy/" target="_blank" rel="noopener noreferrer" class="font-bold underline">מדיניות הפרטיות</a>.</span>
+              </div>
+              <input id="cvp-photo-input" type="file" accept="image/jpeg,image/png" data-autosave-skip class="text-sm block" />
+            </div>
+            <div class="flex items-center gap-3">
+              <img id="cvp-photo-preview-img" alt="תצוגת תמונה" class="w-16 h-16 rounded-full object-cover border-2 border-blue-600 shadow-sm hidden" />
+              <p id="cvp-photo-status" class="text-xs font-bold text-slate-600" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+
+          <div class="pt-2 flex justify-end">
+            <button type="button" data-step-next="1" class="btn-lift py-3.5 px-6 rounded-2xl bg-[#222120] hover:bg-[#174A96] border-b-4 border-[#BDBAB2] text-white font-black text-xs sm:text-sm shadow-md transition-all cursor-pointer">
+              המשך לשלב 2: ניסיון תעסוקתי ויעדים ←
+            </button>
+          </div>
+        </div>
+
+        <!-- ================= STEP 2: ניסיון תעסוקתי, הישגים מסחריים ויעדי שטח ================= -->
+        <div data-step-panel="2" class="hidden flex-col gap-6">
+          <div class="border-b border-slate-200 pb-3">
+            <h3 data-step-heading tabindex="-1" class="font-black text-[#222120] text-lg outline-none mb-1">
+              שלב 2: ניסיון תעסוקתי ויעדי שטח
+            </h3>
+            <p class="text-xs text-slate-500">
+              פרטו את מקומות העבודה והיעדים המסחריים. תיאורי התפקידים וההישגים ישתלבו אוטומטית בדף ה-A4.
+            </p>
+          </div>
+
+          <!-- Dynamic Work History -->
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-[#BDBAB2]"></span>
+                היסטוריה תעסוקתית (סדר כרונולוגי)
+              </h4>
+              <button type="button" id="cvp-add-work" class="min-h-[44px] text-xs font-bold text-[#222120] hover:text-[#BDBAB2] transition flex items-center gap-1 cursor-pointer">
+                <span>➕</span>
+                <span data-cv-add-work-label>הוסף מקום עבודה</span>
+              </button>
+            </div>
+
+            <div id="cvp-work-list" class="flex flex-col gap-4"></div>
+
+            <template id="cvp-work-template">
+              <div data-work-row class="rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col gap-3.5 bg-slate-50/70 relative">
+                <div class="flex items-center justify-between gap-3 border-b border-slate-200/80 pb-2">
+                  <p class="font-bold text-xs sm:text-sm text-[#222120]">מקום עבודה</p>
+                  <button type="button" data-remove-work class="min-h-[44px] px-2 text-xs font-semibold text-rose-600 hover:underline cursor-pointer">✕ הסרה</button>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">מקום / מעסיק *</label>
+                    <input type="text" name="whWorkplace" required maxlength="150" placeholder="שם החברה המעסיקה" class={fieldClass} />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">תפקיד</label>
+                    <input type="text" name="whRoleTitle" maxlength="120" placeholder="למשל: סוכן מכירות שטח / מנהל אזור" class={fieldClass} />
+                  </div>
+                </div>
+                <div class="grid sm:grid-cols-3 gap-3.5">
+                  <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">משנת</label>
+                    <input type="text" name="whFromYear" inputmode="numeric" maxlength="12" placeholder="2020" class={fieldClass} />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">עד שנת</label>
+                    <input type="text" name="whToYear" maxlength="12" placeholder="2024 או היום" class={fieldClass} />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">ענף פעילות</label>
+                    <input type="text" name="whIndustry" maxlength="100" placeholder="למשל: כלי עבודה / קרמיקה" class={fieldClass} />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-gray-700 mb-1">שם חברה (אם שונה מהמעסיק / אופציונלי)</label>
+                  <input type="text" name="whCompany" maxlength="150" placeholder="חברת בת / מותג" class={fieldClass} />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-gray-700 mb-1">תיאור התפקיד ותחומי אחריות</label>
+                  <textarea name="whRoleDescription" rows="2" maxlength="1500" placeholder="מה עשיתם בפועל: טריטוריית שטח, סוגי לקוחות B2B, ניהול קווי חלוקה ומכירה." class={`${fieldClass} resize-y`}></textarea>
+                  <button type="button" data-desc-upgrade data-validate-skip class="mt-2 min-h-[44px] px-4 rounded-xl border border-[#1A52A6] bg-white text-[#1A52A6] font-bold text-xs sm:text-sm cursor-pointer hover:bg-[#F5F4F1] transition-colors">✨ הצע ניסוח משופר לתיאור</button>
+                  <div data-desc-result class="mt-2 text-xs" aria-live="polite"></div>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-gray-700 mb-1">הישגים מסחריים מרכזיים</label>
+                  <textarea name="whAchievements" rows="2" maxlength="1500" placeholder="עמידה ביעדים (%), גידול במחזור, פתיחת נקודות מכירה חדשות, סגירת חוזים אסטרטגיים." class={`${fieldClass} resize-y`}></textarea>
+                  <button type="button" data-ach-upgrade data-validate-skip class="mt-2 min-h-[44px] px-4 rounded-xl border border-[#1A52A6] bg-white text-[#1A52A6] font-bold text-xs sm:text-sm cursor-pointer hover:bg-[#F5F4F1] transition-colors">{STAGE3_COPY.upgradeButton}</button>
+                  <div data-ach-result class="mt-2 text-xs" aria-live="polite"></div>
+                </div>
+              </div>
+            </template>
+          </div>
+
+          <!-- Commercial KPIs & Field Targets: Field Track -->
+          <div data-track-panel="field_agent" class:list={["space-y-4 bg-slate-50/70 p-4 sm:p-5 rounded-2xl border border-slate-200", defaultTrack !== "field_agent" && "hidden"]}>
+            <h4 class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-[#222120]"></span>
+              יעדים והישגי שטח מסחריים (KPIs)
+            </h4>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label for="cvp-domain-taxonomy" class="block text-xs font-bold text-gray-700 mb-1.5">תחום מכירות ענפי</label>
+                <select id="cvp-domain-taxonomy" name="salesDomain" class={fieldClass}>
+                  <option value="" selected>לא בתחום המכירות / כללי</option>
+                  {salesDomains.map((d) => <option value={d}>{d}</option>)}
+                </select>
+              </div>
+              <div>
+                <label for="cvp-experience" class="block text-xs font-bold text-gray-700 mb-1.5">שנות ניסיון במכירות</label>
+                <select id="cvp-experience" name="experience" class={fieldClass}>
+                  <option value="" selected>בחרו ניסיון</option>
+                  <option value="חדש בתחום">חדש בתחום</option>
+                  <option value="1–3 שנים">1–3 שנים</option>
+                  <option value="4–5 שנים">4–5 שנים</option>
+                  <option value="יותר מ-5 שנים">יותר מ-5 שנים</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid sm:grid-cols-3 gap-4">
+              <FormField id="cvp-portfolio" name="portfolioSize" label="תיק לקוחות פעילים" placeholder="למשל: 120 לקוחות B2B" />
+              <FormField id="cvp-new-accounts" name="newAccountsMonthly" label="פתיחת נקודות בחודש" placeholder="למשל: 6–8 לקוחות חדשים" />
+              <FormField id="cvp-target" name="targetAchievementPct" label="אחוזי עמידה ביעד" placeholder="למשל: 115% באופן עקבי" />
+            </div>
+            <div>
+              <label for="cvp-debt" class="block text-xs font-bold text-gray-700 mb-1.5">ניסיון בגבייה ואובליגו</label>
+              <select id="cvp-debt" name="debtCollectionExp" class={fieldClass}>
+                <option value="">לא צוין</option>
+                <option value="yes">כן — ניסיון מוכח בגבייה ומעקב אובליגו</option>
+                <option value="no">לא</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- General track: any profession, minimal fields -->
+          <div data-track-panel="general" class:list={["space-y-4 bg-slate-50/70 p-4 sm:p-5 rounded-2xl border border-slate-200", defaultTrack !== "general" && "hidden"]}>
+            <h4 class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-[#222120]"></span>
+              קצת על הרקע המקצועי שלכם
+            </h4>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label for="cvp-gen-exp" class="block text-xs font-bold text-gray-700 mb-1.5">שנות ניסיון בתחום</label>
+                <select id="cvp-gen-exp" name="experience" class={fieldClass}>
+                  <option value="" selected>בחרו ניסיון</option>
+                  <option value="ללא ניסיון / בוגר טרי">ללא ניסיון / בוגר טרי</option>
+                  <option value="עד שנה">עד שנה</option>
+                  <option value="1–3 שנים">1–3 שנים</option>
+                  <option value="4–9 שנים">4–9 שנים</option>
+                  <option value="10 שנים ומעלה">10 שנים ומעלה</option>
+                </select>
+              </div>
+              <FormField id="cvp-gen-field" name="salesDomain" label="תחום עיסוק" placeholder="למשל: שירות לקוחות, הנהלת חשבונות, הוראה" />
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed m-0">אין צורך בשדות מכירות או ניהול. מלאו את מקומות העבודה וההשכלה, והשאר עלינו.</p>
+          </div>
+
+          <!-- Executive track: senior management in any field + 4 Key Achievements Strip metrics -->
+          <div data-track-panel="executive" class:list={["space-y-4 bg-slate-50/70 p-4 sm:p-5 rounded-2xl border border-slate-200", defaultTrack !== "executive" && "hidden"]}>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-2 m-0">
+                <span class="w-2 h-2 rounded-full bg-[#222120]"></span>
+                פרמטרים ניהוליים ורצועת הישגים מדידים (Key Achievements)
+              </h4>
+              <span id="cvp-exec-metrics-status" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200">
+                הזינו לפחות 2 מדדים להצגת רצועת ההישגים
+              </span>
+            </div>
+            <div>
+              <label for="cvp-exec-exp" class="block text-xs font-bold text-gray-700 mb-1.5">דרגת ניהול מבוקשת</label>
+              <select id="cvp-exec-exp" name="experience" required={defaultTrack === "executive"} class={fieldClass}>
+                <option value="" disabled selected>בחרו דרגה</option>
+                <option>מנכ״ל / CEO / COO</option>
+                <option>סמנכ״ל / VP</option>
+                <option>מנהל חטיבה / מנהל אזור</option>
+                <option>מנהל מחלקה בכיר</option>
+                <option>מנהל פרויקטים / תפעול בכיר</option>
+                <option>בכיר בתחום המכירות</option>
+              </select>
+            </div>
+            <p class="text-xs font-bold text-gray-700">ענפי תעשייה שניהלת:</p>
+            <div class="grid sm:grid-cols-2 gap-2.5">
+              {
+                execSegments.map((v) => (
+                  <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 bg-white cursor-pointer hover:border-[#222120] text-xs">
+                    <input type="checkbox" name="execSegments" value={v} class="h-4 w-4 text-[#222120]" />
+                    <span class="font-semibold text-slate-800">{v}</span>
+                  </label>
+                ))
+              }
+            </div>
+
+            <!-- 4 Key Achievements Strip Inputs (2x2 on Desktop & Mobile <=600px) -->
+            <div class="rounded-xl bg-white p-3.5 border border-[#DEDCD6] space-y-3">
+              <p class="text-[11px] font-bold text-[#222120] m-0">
+                מדדי מפתח כמותיים לראש המסמך (מוצגים ברצועת ההישגים בהזנת 2 מדדים ומעלה; 0–1 מדדים = הסתרה אוטומטית ללא רווח מת):
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <FormField id="cvp-revenue" name="annualRevenueManaged" label="1. P&L / מחזור שנתי מנוהל" placeholder="למשל: 50M ₪" />
+                <FormField id="cvp-team" name="teamSizeManaged" label="2. גודל צוות מנוהל" placeholder="למשל: 35 עובדים" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <FormField id="cvp-exec-target" name="targetAchievementPct" label="3. אחוזי גידול / עמידה ביעדים" placeholder="למשל: 115%" />
+                <FormField id="cvp-trade" name="tradeAgreementsExp" label="4. הסכמי סחר ורשתות / פיתוח עסקי" placeholder="למשל: 6 רשתות" />
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+              <FormField id="cvp-incentive" name="incentiveModelsExp" label="תוכניות תמרוץ (KPIs)" placeholder="למשל: מודל בונוסים מדורג" />
+              <div>
+                <label for="cvp-board" class="block text-xs font-bold text-gray-700 mb-1.5">ממשק להנהלה / דירקטוריון</label>
+                <select id="cvp-board" name="boardInterface" class={fieldClass}>
+                  <option value="">לא צוין</option>
+                  <option>דיווח ישיר לדירקטוריון / בעלי מניות</option>
+                  <option>דיווח למנכ״ל החברה</option>
+                  <option>חבר הנהלה מצומצמת</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Education -->
+          <div class="space-y-4 bg-slate-50/70 p-4 sm:p-5 rounded-2xl border border-slate-200">
+            <h4 class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-[#222120]"></span>
+              השכלה והכשרות מקצועיות
+            </h4>
+            <div class="grid sm:grid-cols-3 gap-4">
+              <div>
+                <label for="cvp-edu-degree" class="block text-xs font-bold text-gray-700 mb-1.5">תואר / הכשרה</label>
+                <select id="cvp-edu-degree" name="educationDegree" class={fieldClass}>
+                  <option value="">לא צוין</option>
+                  <option>תואר ראשון</option>
+                  <option>תואר שני</option>
+                  <option>MBA</option>
+                  <option>הנדסאי / תעודה</option>
+                  <option>קורס מכירות / ניהול</option>
+                  <option>אחר</option>
+                </select>
+              </div>
+              <FormField id="cvp-edu-inst" name="educationInstitution" label="מוסד לימודים" placeholder="שם המוסד / מכללה" />
+              <FormField id="cvp-edu-years" name="educationYears" label="שנות לימוד" placeholder="2016–2019" />
+            </div>
+          </div>
+
+          <div class="pt-2 flex justify-between items-center gap-3">
+            <button type="button" data-step-back="2" class="py-3.5 px-5 rounded-2xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition-colors cursor-pointer">
+              → חזרה לשלב 1
+            </button>
+            <button type="button" data-step-next="2" class="btn-lift py-3.5 px-6 rounded-2xl bg-[#222120] hover:bg-[#174A96] border-b-4 border-[#BDBAB2] text-white font-black text-xs sm:text-sm shadow-md transition-all cursor-pointer">
+              המשך לשלב 3: מיומנויות ואישור ←
+            </button>
+          </div>
+        </div>
+
+        <!-- ================= STEP 3: מיומנויות, שפות, אישור ומעבר להפקה ================= -->
+        <div data-step-panel="3" class="hidden flex-col gap-6">
+          <div class="border-b border-slate-200 pb-3">
+            <h3 data-step-heading tabindex="-1" class="font-black text-[#222120] text-lg outline-none mb-1">
+              שלב 3: מיומנויות, שפות, אישור והפקה
+            </h3>
+            <p class="text-xs text-slate-500">
+              הוסיפו שפות, העלו קובץ קיים (אופציונלי או חובה לשדרוג), אשרו את התנאים והמשיכו להפקה.
+            </p>
+          </div>
+
+          <!-- Languages -->
+          <div class="space-y-4 bg-slate-50/70 p-4 sm:p-5 rounded-2xl border border-slate-200">
+            <h4 class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-[#222120]"></span>
+              שפות
+            </h4>
+            <div class="grid sm:grid-cols-2 gap-3">
+              {
+                languages.map((lang) => (
+                  <div class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 bg-white">
+                    <label class="flex items-center gap-2 flex-1 min-h-[44px] cursor-pointer font-bold text-xs text-slate-800">
+                      <input type="checkbox" name={lang.flag} class="h-4 w-4 text-[#222120] rounded" />
+                      {lang.label}
+                    </label>
+                    <select name={lang.level} class="rounded-lg border border-slate-200 px-2 py-1 text-xs bg-slate-50">
+                      <option value="">רמה</option>
+                      {langLevels.map((lv) => <option value={lv}>{lv}</option>)}
+                    </select>
+                  </div>
+                ))
+              }
+            </div>
+            <FormField id="cvp-lang-other" name="languagesOther" label="שפה נוספת (אופציונלי)" placeholder="למשל: צרפתית: רמה טובה" />
+          </div>
+
+          <!-- Military Service -->
+          <div class="space-y-3 bg-slate-50/70 p-4 sm:p-5 rounded-2xl border border-slate-200">
+            <h4 class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-[#BDBAB2]"></span>
+              שירות צבאי / לאומי
+            </h4>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {
+                militaryOptions.map((opt) => (
+                  <label class="flex items-center gap-2 p-2 min-h-[44px] rounded-xl border border-slate-200 bg-white cursor-pointer hover:border-[#222120] text-xs">
+                    <input type="radio" name="militaryService" value={opt} class="h-3.5 w-3.5 text-[#222120]" />
+                    <span class="font-medium text-slate-800">{opt}</span>
+                  </label>
+                ))
+              }
+            </div>
+            <FormField id="cvp-mil-detail" name="militaryDetail" label="חיל / תפקיד (לא חובה)" placeholder="למשל: חיל הלוגיסטיקה, קצינת אספקה. בלי פרופיל צבאי" />
+          </div>
+
+          <!-- Extra Notes & Highlights -->
+          <div class="space-y-4 bg-slate-50/70 p-4 sm:p-5 rounded-2xl border border-slate-200">
+            <h4 class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-[#BDBAB2]"></span>
+              מה הכי חשוב להבליט בקורות החיים?
+            </h4>
+            <div>
+              <label for="cvp-standout" class="block text-xs font-bold text-gray-700 mb-1">הדגשים מיוחדים לתפקיד הבא</label>
+              <textarea id="cvp-standout" name="standoutQualities" rows="2" maxlength="2000" placeholder="נקודות חוזקה עיקריות, ענפים מועדפים, הישגי שיא שתרצו שיופיעו בראש המסמך" class={`${fieldClass} resize-y`}></textarea>
+            </div>
+            <div>
+              <label for="cvp-achievements" class="block text-xs font-bold text-gray-700 mb-1">הישגים נוספים (אופציונלי)</label>
+              <textarea id="cvp-achievements" name="underratedAchievements" rows="2" placeholder="פרטים שלא מופיעים בקובץ הנוכחי" class={`${fieldClass} resize-y`}></textarea>
+            </div>
+            <div>
+              <label for="cvp-free-text" class="block text-xs font-bold text-gray-700 mb-1">הערות נוספות לצוות</label>
+              <textarea id="cvp-free-text" name="freeText" rows="2" placeholder="כל דבר נוסף שחשוב שנדע" class={`${fieldClass} resize-y`}></textarea>
+            </div>
+            <div>
+              <label class="flex items-center gap-2.5 min-h-[44px] text-sm font-bold text-gray-800 cursor-pointer">
+                <input type="checkbox" id="cvp-cover-on" name="coverLetterRequested" value="1" class="rounded border-gray-300 text-[#222120] focus:ring-[#BDBAB2]" />
+                <span>מכתב מקדים (אופציונלי)</span>
+              </label>
+              <textarea id="cvp-cover-notes" name="coverLetterNotes" rows="3" maxlength="1500" hidden placeholder="למי המכתב מיועד, ומה חשוב לכם שיופיע בו" class={`${fieldClass} resize-y mt-1`}></textarea>
+            </div>
+          </div>
+
+          <!-- MANDATORY CONSENT CHECKBOX -->
+          <div class="p-4 rounded-2xl bg-amber-50/90 border border-amber-200 text-right space-y-2">
+            <label class="flex items-center gap-2.5 min-h-[44px] text-xs text-amber-950 font-bold cursor-pointer">
+              <input type="checkbox" id="cvp-consent" name="consent" required class="mt-0.5 rounded border-amber-300 text-[#222120] focus:ring-[#BDBAB2]" />
+              <span>
+                קראתי ואני מסכים/ה ל<a href="/terms/" target="_blank" rel="noopener noreferrer" class="underline hover:text-[#222120]">תנאי השימוש</a>
+                {" "}ול<a href="/privacy/" target="_blank" rel="noopener noreferrer" class="underline hover:text-[#222120]">מדיניות הפרטיות</a>,
+                ומאשר/ת את העלאת קורות החיים והמידע שסיפקתי לצורך שדרוג מקצועי.
+              </span>
+            </label>
+          </div>
+
+          <input type="hidden" name="consentVersion" value={LEGAL.termsVersion} />
+          <!-- Kept in sync by CvTemplatePicker / cv-style-btn; re-read from the checked picker radio on submit. -->
+          <input type="hidden" name="cv_template" id="cv-template-input" value={defaultTrack === "executive" ? "executive" : "classic"} />
+          <input type="hidden" name="cv_accent" id="cv-accent-input" value="cobalt" />
+          <input type="hidden" name="cv_lang" id="cv-lang-input" value="he" />
+
+          <p id="cvp-form-status" role="status" aria-live="polite" class="hidden text-xs font-medium rounded-xl px-4 py-3"></p>
+
+          <!-- Post-submission Value Box (WhatsApp Pitch + Share) -->
+          <div id="cvp-success-bonuses" class="hidden flex-col gap-4 p-5 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-right">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300">
+                <span>✓</span> החומרים נקלטו בהצלחה
+              </span>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <p class="font-bold text-xs sm:text-sm text-[#222120] m-0 flex items-center gap-1.5">
+                  <span>💬</span> בונוס: תקציר מנהלים לשליחה מהירה בוואטסאפ
+                </p>
+                <button type="button" id="copy-pitch-btn" class="text-xs font-bold px-3 py-1 rounded-lg bg-[#222120] text-white hover:bg-slate-800 transition cursor-pointer flex items-center gap-1">
+                  <span>📋</span> <span id="copy-pitch-text">העתק לוואטסאפ</span>
+                </button>
+              </div>
+              <p id="pitch-content" class="text-xs text-slate-700 leading-relaxed m-0 bg-slate-50 p-2.5 rounded-lg border border-slate-200 font-mono">
+                היי, מצורף קורות החיים המעודכנים שלי למכירות שטח B2B — עם פירוט טריטוריה, עמידה ביעדי מחזור ופיתוח עסקי. אשמח לתאם שיחת היכרות קצרה.
+              </p>
+            </div>
+
+            <div id="cvp-share-block" class="bg-white p-4 rounded-xl border border-[#E5E4E0] space-y-2" hidden>
+              <p class="font-bold text-xs sm:text-sm text-[#222120] m-0">{STAGE3_COPY.shareTitle}</p>
+              <pre id="cvp-share-text" class="whitespace-pre-line text-xs text-[#222120] leading-relaxed m-0 bg-[#FCFCFA] p-2.5 rounded-lg border border-[#E5E4E0] font-sans"></pre>
+              <div class="flex flex-wrap gap-2">
+                <a id="cvp-share-wa" href="#" target="_blank" rel="noopener noreferrer" class="min-h-[44px] inline-flex items-center px-4 rounded-xl bg-[#1F5FBF] hover:bg-[#174A96] text-white hover:text-white font-bold text-xs sm:text-sm no-underline transition-colors">{STAGE3_COPY.shareWhatsapp}</a>
+                <a id="cvp-share-mail" href="#" class="min-h-[44px] inline-flex items-center px-4 rounded-xl border border-[#1A52A6] text-[#1A52A6] bg-white font-bold text-xs sm:text-sm no-underline">{STAGE3_COPY.shareEmail}</a>
+              </div>
+            </div>
+          </div>
+
+          <CvFullPreview featured={defaultTrack === "executive" ? ["executive", "boardroom", "summit", "ledger", "atlas"] : ["classic", "field", "clean"]} />
+          <div data-step3-actions class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+            <button type="button" data-step-back="3" class="py-3.5 px-5 rounded-2xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition-colors cursor-pointer">
+              → חזרה לשלב 2
+            </button>
+            <button id="cvp-submit" type="submit" data-idle-label="הפקת קורות חיים משודרגים" data-loading-label="שולח ומנתח..." class="btn-lift flex-1 py-4 px-6 bg-[#222120] hover:bg-[#33312E] border-b-4 border-[#1A52A6] text-white font-black text-xs sm:text-base rounded-2xl shadow-md transition-all disabled:opacity-50 cursor-pointer">
+              הפקת קורות חיים משודרגים
+            </button>
+            <button
+              type="button"
+              data-open-doc-preview="cv_polish"
+              class="min-h-[52px] px-5 py-3 rounded-2xl border-2 border-[#1A52A6] text-[#1A52A6] bg-[#F5F4F1] hover:bg-[#F3E2DA] font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
+            >
+              <span>👁️</span>
+              <span>תצוגה מקדימה של המסמך / معاينة المستند</span>
+            </button>
+          </div>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- LEFT COLUMN: STICKY LIVE A4 PREVIEW (50% on Desktop) -->
+    <div id="cv-col-preview" class="hidden md:flex flex-col gap-6 w-full md:col-span-6 lg:col-span-6 md:sticky md:top-20">
+      <!-- Both Desktop and Mobile: A4 preview comes first; ATS score sits below in the secondary area. -->
+      <div class="order-last"><CvAtsPanel /></div>
+      <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <!-- Preview Top Header -->
+        <div class="flex items-center justify-between pb-3.5 mb-3 border-b border-slate-200">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="text-xs sm:text-sm font-black text-[#222120]">תצוגה מקדימה חיה (A4)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="cv-pv-scale-badge" class="text-[10px] sm:text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">קנה מידה: 100%</span>
+            <span class="text-[10px] sm:text-[11px] font-bold text-amber-900 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">0ms סנכרון</span>
+          </div>
+        </div>
+
+        <!-- Accessible Template & Accent Bar directly beside A4 Preview -->
+        <div id="cv-design-bar" class="mb-3 p-2.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span data-cv-design-note class="text-[11px] font-extrabold text-[#222120]">תבנית וגוון (תצוגה ו־PDF מקבלים תבנית+גוון; Word מקבל את הגוון בעימוד חד־טורי נוח לעריכה):</span>
+            <div class="flex items-center gap-1.5" role="radiogroup" aria-label="גוון צבע">
+              {[
+                { id: "cobalt", label: "כחול מקצועי", hex: "#1A52A6" },
+                { id: "emerald", label: "ירוק־טורקיז", hex: "#0F766E" },
+                { id: "burgundy", label: "בורדו סמכותי", hex: "#881337" },
+                { id: "slate", label: "אפור־פחם", hex: "#334155" },
+                { id: "amber", label: "ברונזה חם", hex: "#92400E" },
+              ].map((ac, i) => (
+                <button
+                  type="button"
+                  role="radio"
+                  data-cv-accent={ac.id}
+                  data-cv-accent-hex={ac.hex}
+                  aria-label={ac.label}
+                  title={ac.label}
+                  aria-checked={i === 0 ? "true" : "false"}
+                  style={`background:${ac.hex};`}
+                  class:list={[
+                    "w-7 h-7 rounded-full border-2 cursor-pointer transition-transform",
+                    i === 0 ? "border-slate-900 scale-110 ring-2 ring-offset-1 ring-slate-400" : "border-white shadow-xs hover:scale-105",
+                  ]}
+                ></button>
+              ))}
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5" role="radiogroup" aria-label="תבנית קורות חיים">
+            {[
+              { id: "classic", label: "קלאסי" },
+              { id: "clean", label: "נקי" },
+              { id: "field", label: "מכירות שטח" },
+              { id: "asphalt", label: "אספלט" },
+              { id: "executive", label: "בכירים" },
+              { id: "compact", label: "קומפקטי" },
+            ].map((tpl) => {
+              const active = tpl.id === (defaultTrack === "executive" ? "executive" : "classic");
+              return (
+                <button
+                  type="button"
+                  role="radio"
+                  data-cv-style-btn={tpl.id}
+                  aria-checked={active ? "true" : "false"}
+                  class:list={[
+                    "min-h-[34px] px-2.5 py-1 rounded-xl border text-[11px] font-bold cursor-pointer transition",
+                    active ? "border-[#222120] bg-[#222120] text-white" : "border-slate-300 bg-white text-slate-800 hover:border-[#1A52A6]",
+                  ]}
+                >{tpl.label}</button>
+              );
+            })}
+          </div>
+        </div>
+
+        <!-- 5 Executive Templates Hot-Swap Switcher (shown in Executive track) -->
+        <div id="cv-exec-template-bar" class:list={["mb-3 p-2.5 rounded-2xl bg-[#FCFCFA] border border-[#DEDCD6]", defaultTrack !== "executive" && "hidden"]}>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-extrabold text-[#222120]">תבניות בכירים נתמכות (Hot-Swapping):</span>
+            <span class="text-[10px] font-semibold text-[#5E5C57]">שמירת נתונים מלאה</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5" role="radiogroup" aria-label="תבנית בכירים">
+            {
+              execTemplates.map((t, idx) => (
+                <button
+                  type="button"
+                  role="radio"
+                  data-cv-exec-tmpl={t.id}
+                  style="min-height:44px"
+                  aria-checked={idx === 0 ? "true" : "false"}
+                  class:list={[
+                    "px-2 py-1.5 rounded-xl border text-right transition cursor-pointer",
+                    idx === 0 ? "border-[#222120] bg-[#222120] text-white shadow-xs" : "border-[#DEDCD6] bg-white text-[#222120] hover:border-[#1A52A6]",
+                  ]}
+                >
+                  <strong class="block text-[10px] font-black leading-tight truncate">{t.name}</strong>
+                  <span class="block text-[9px] opacity-80 leading-tight truncate">{t.sub}</span>
+                </button>
+              ))
+            }
+          </div>
+        </div>
+
+        <!-- Page Overflow Warning (A4 1123px Boundary Check) -->
+        <div id="cv-pv-overflow-warning" role="alert" class="hidden mb-3 p-2.5 rounded-xl bg-amber-50 border border-amber-400 text-amber-950 text-[11px] font-bold leading-snug">
+          ⚠️ התראת חריגת עמוד (A4): אורך התוכן חורג מגבולות עמוד בודד (1123px) גם לאחר הקטנת גופן מדורגת (88%). מומלץ לקצר תיאורי תפקידים או הישגים.
+        </div>
+
+        <button type="button" class="cfp-open mb-3" data-cfp-open data-validate-skip><span aria-hidden="true">🔍</span> תצוגה מלאה בתבנית שבחרתם</button>
+
+        <!-- Scrollable Viewport for the A4 Sheet -->
+        <div class="bg-slate-100/90 rounded-2xl p-3 sm:p-4 border border-slate-200 overflow-y-auto max-h-[780px] shadow-inner">
+          <!-- The A4 Paper Document -->
+          <div class="cv-a4-preview aspect-[1/1.414] bg-white rounded shadow-xl border border-slate-200/90 p-5 sm:p-7 md:p-8 text-slate-800 text-[11px] sm:text-xs leading-relaxed relative flex flex-col justify-between select-text mx-auto w-full" data-exec-theme="executive" style="font-family: 'Heebo', 'Rubik', Arial, sans-serif; direction: rtl; unicode-bidi: isolate; font-size: calc(11px * var(--cv-fit-scale, 1));">
+            <!-- Faint Watermark -->
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-none select-none opacity-[0.03] rotate-[-25deg]">
+              <span class="text-4xl sm:text-5xl font-black text-slate-900 uppercase tracking-widest">על האספלט · ATS</span>
+            </div>
+
+            <!-- CV Document Content -->
+            <div class="space-y-4">
+              <!-- Top Steel-Blue Accent Stripe -->
+              <div class="cv-accent-stripe h-1.5 bg-gradient-to-r from-[#222120] via-[#2563EB] to-[#222120] rounded-full mb-2"></div>
+
+              <!-- Candidate Header -->
+              <div class="border-b border-slate-200 pb-3 text-right">
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <h3 id="cv-pv-name" class="text-xl sm:text-2xl font-black text-[#222120] tracking-tight">אלון כרמלי</h3>
+                    <p id="cv-pv-role" class="text-xs sm:text-sm font-bold text-[#55304A] mt-0.5">סוכן מכירות שטח B2B / מנהל תיקי לקוחות</p>
+                  </div>
+                  <div class="text-left shrink-0">
+                    <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 block">פורמט מותאם ATS</span>
+                    <span class="cv-ats-badge text-[10px] font-extrabold text-[#222120] bg-slate-100 px-2 py-0.5 rounded border border-slate-200 inline-block mt-0.5">על האספלט PRO</span>
+                  </div>
+                </div>
+
+                <!-- Contact Pills -->
+                <div class="flex flex-wrap items-center gap-2 mt-2.5 text-[10px] sm:text-[11px] text-slate-600">
+                  <span class="inline-flex items-center gap-1 font-medium bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
+                    <span>📞</span> <span id="cv-pv-phone">050-0000000</span>
+                  </span>
+                  <span class="inline-flex items-center gap-1 font-medium bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
+                    <span>✉️</span> <span id="cv-pv-email">your@email.com</span>
+                  </span>
+                  <span class="inline-flex items-center gap-1 font-medium bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
+                    <span>📍</span> <span id="cv-pv-location">מרכז / ארצי</span>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Profile / Summary -->
+              <div>
+                <h4 class="text-xs font-black text-[#222120] uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-[#BDBAB2]"></span>
+                  תמצית מקצועית ופרופיל אישי
+                </h4>
+                <div id="cv-pv-summary" class="text-[10px] sm:text-[11px] text-slate-700 leading-relaxed bg-slate-50/80 p-2.5 rounded-lg border border-slate-200/70 font-medium">
+                  איש מכירות שטח B2B ממוקד תוצאות, בעל יכולת מוכחת בפיתוח שווקים, עמידה ביעדי מכירות, ניהול תיקי לקוחות ומשא ומתן מסחרי.
+                </div>
+              </div>
+
+              <!-- Key Achievements Strip (Executive) / Commercial KPIs (Field Agent) -->
+              <div id="cv-pv-kpi-box">
+                <h4 class="text-xs font-black text-[#222120] uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-[#222120]"></span>
+                  <span id="cv-pv-kpi-title">מדדי שטח והישגים מסחריים (KPIs)</span>
+                </h4>
+                <!-- Executive Key Achievements Container (3-4 horizontal cards, >=2 metrics required, 0-1 collapses to zero whitespace) -->
+                <div id="cv-pv-key-achievements" class="key-achievements-container hidden" aria-label="רצועת הישגים מדידים"></div>
+                <!-- Field Agent KPIs Grid -->
+                <div id="cv-pv-field-kpis" class="cv-kpi-container grid grid-cols-3 gap-2 text-center">
+                  <div class="bg-slate-50 p-2 rounded-lg border border-slate-200">
+                    <span class="block text-[9px] text-slate-500 font-bold">תיק לקוחות פעיל</span>
+                    <strong id="cv-pv-portfolio" class="block text-[11px] sm:text-xs font-black text-[#222120] mt-0.5">[תיק לקוחות]</strong>
+                  </div>
+                  <div class="bg-slate-50 p-2 rounded-lg border border-slate-200">
+                    <span class="block text-[9px] text-slate-500 font-bold">פתיחת נקודות חדשות</span>
+                    <strong id="cv-pv-new-accounts" class="block text-[11px] sm:text-xs font-black text-[#222120] mt-0.5">[נקודות בחודש]</strong>
+                  </div>
+                  <div class="bg-slate-50 p-2 rounded-lg border border-slate-200">
+                    <span class="block text-[9px] text-slate-500 font-bold">עמידה ביעדים</span>
+                    <strong id="cv-pv-target" class="block text-[11px] sm:text-xs font-black text-emerald-700 mt-0.5">[עמידה ביעד]</strong>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Work Experience -->
+              <div>
+                <h4 class="text-xs font-black text-[#222120] uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-[#BDBAB2]"></span>
+                  ניסיון תעסוקתי
+                </h4>
+                <div id="cv-pv-work-list" class="space-y-2 bg-slate-50/40 p-2.5 rounded-lg border border-slate-200/70">
+                  <div class="p-2 text-slate-400 text-center text-[10px]">פרטי מקומות העבודה שתמלאו יופיעו כאן בזמן אמת</div>
+                </div>
+              </div>
+
+              <!-- Education & Certifications -->
+              <div>
+                <h4 class="text-xs font-black text-[#222120] uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-[#222120]"></span>
+                  השכלה והכשרות
+                </h4>
+                <div id="cv-pv-education" class="text-[10px] sm:text-[11px] text-slate-700 bg-slate-50/80 p-2 rounded-lg border border-slate-200/70 font-medium">
+                  השכלה תיכונית / לימודי תעודה והכשרות מקצועיות
+                </div>
+              </div>
+
+              <!-- Languages & Skills -->
+              <div>
+                <h4 class="text-xs font-black text-[#222120] uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-[#BDBAB2]"></span>
+                  שפות ומיומנויות
+                </h4>
+                <div id="cv-pv-languages" class="flex flex-wrap gap-1.5">
+                  <span class="inline-block bg-slate-100 text-slate-800 text-[10px] font-semibold px-2 py-0.5 rounded border border-slate-200">עברית (שפת אם)</span>
+                  <span class="inline-block bg-slate-100 text-slate-800 text-[10px] font-semibold px-2 py-0.5 rounded border border-slate-200">אנגלית (עסקית)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Footer Stamp -->
+            <div class="pt-3 mt-3 border-t border-slate-200 text-center text-[9px] text-slate-400 flex items-center justify-between">
+              <span>מסמך קורות חיים מעומד · על האספלט B2B</span>
+              <span class="text-[#BDBAB2] font-bold">נבדק מול מערכות סינון ATS</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile sticky ATS bar (thumb zone) -->
+  <div id="cvp-sticky-ats" data-float-stack-item hidden class="md:hidden fixed inset-x-0 bottom-[var(--mobile-bar-h,0px)] z-40 transition-[bottom] duration-300 border-t border-[#E5E4E0] bg-[#FCFCFA] px-4 pt-2 shadow-[0_-4px_12px_rgba(34, 33, 32,0.08)]" style="padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px))">
+    <div class="flex items-center justify-between gap-3">
+      <p class="m-0 flex items-baseline gap-1.5 text-[#222120]">
+        <span class="text-[11px] font-bold text-[#5E5C57]">{STAGE3_COPY.stickyScoreLabel}</span>
+        <strong id="cvp-sticky-score" class="text-2xl font-black leading-none">0</strong>
+      </p>
+      <button type="button" id="cvp-sticky-toggle" data-validate-skip class="min-h-[44px] px-5 rounded-xl bg-[#1F5FBF] hover:bg-[#174A96] text-white hover:text-white font-black text-sm cursor-pointer transition-colors">{STAGE3_COPY.stickyToPreview}</button>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  /* Achievements typed one per line show as separate bullets in the live preview */
+  .cv-pv-bullets { list-style: disc; margin: 0.2rem 0 0; padding-inline-start: 1.1rem; }
+  .cv-pv-bullets li { margin: 0.1rem 0; }
+  #cv-pv-key-achievements.key-achievements-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: stretch;
+    gap: 10px;
+    margin-top: 8px;
+    margin-bottom: 10px;
+    width: 100%;
+  }
+  #cv-pv-key-achievements.key-achievements-container.hidden {
+    display: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  #cv-pv-key-achievements .achievement-card {
+    flex: 1 1 0px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 8px 6px;
+    background-color: var(--card-bg, #faf6f6);
+    border: 1px solid var(--amber-gold, #7d2338);
+    border-radius: 4px;
+    text-align: center;
+    gap: 2px;
+  }
+  #cv-pv-key-achievements .achievement-card .metric-value {
+    font-size: 13.5pt;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--metric-value-color, var(--amber-gold, #7d2338));
+    font-variant-numeric: tabular-nums;
+    unicode-bidi: isolate;
+  }
+  #cv-pv-key-achievements .achievement-card .metric-label {
+    font-size: 8.5pt;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--metric-label-color, #62585b);
+  }
+  /* 5 Executive Template Theme Variations in Live Preview */
+  .cv-a4-preview[data-exec-theme="executive"] #cv-pv-key-achievements {
+    --card-bg: #faf6f6;
+    --amber-gold: #7d2338;
+    --metric-value-color: #7d2338;
+    --metric-label-color: #62585b;
+  }
+  .cv-a4-preview[data-exec-theme="boardroom"] #cv-pv-key-achievements .achievement-card {
+    background-color: #222120;
+    border: 2px solid #1A52A6;
+    --metric-value-color: #1A52A6;
+    --metric-label-color: #F2F1EE;
+  }
+  .cv-a4-preview[data-exec-theme="summit"] #cv-pv-key-achievements {
+    background-color: #222120;
+    padding: 6px;
+    border-radius: 4px;
+  }
+  .cv-a4-preview[data-exec-theme="summit"] #cv-pv-key-achievements .achievement-card {
+    background-color: #222120;
+    border: 1px solid #1A52A6;
+    --metric-value-color: #1A52A6;
+    --metric-label-color: #F2F1EE;
+  }
+  .cv-a4-preview[data-exec-theme="ledger"] #cv-pv-key-achievements .achievement-card {
+    background-color: transparent;
+    border-top: 1px solid #1A52A6;
+    border-bottom: 1px solid #1A52A6;
+    border-inline: 0;
+    border-radius: 0;
+    --metric-value-color: #222120;
+    --metric-label-color: #596476;
+  }
+  .cv-a4-preview[data-exec-theme="atlas"] #cv-pv-key-achievements {
+    justify-content: center;
+    text-align: center;
+  }
+  .cv-a4-preview[data-exec-theme="atlas"] #cv-pv-key-achievements .achievement-card {
+    background-color: #faf8f1;
+    border: 1px solid #1A52A6;
+    --metric-value-color: #222120;
+    --metric-label-color: #58637a;
+  }
+  @media screen and (max-width: 600px) {
+    #cv-pv-key-achievements.key-achievements-container:not(.hidden) {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+  }
+  @media print {
+    #cv-pv-key-achievements.key-achievements-container:not(.hidden) {
+      display: flex !important;
+      flex-direction: row !important;
+      gap: 12px !important;
+    }
+  }
+</style>
+
+<script>
+  document.getElementById("cvp-cover-on")?.addEventListener("change", (e) => {
+    const box = document.getElementById("cvp-cover-notes");
+    if (box) box.hidden = !(e.target as HTMLInputElement).checked;
+  });
+  import { extractResumeText } from "../lib/resume-extract-client";
+  import { showStatus, bindValidityToggle } from "../lib/form-ux";
+  import { setupDropzone } from "../lib/dropzone";
+  import { setupStepWizard } from "../lib/step-wizard";
+  import { SLA_RECEIVED_OK } from "../lib/sla";
+  import { domainForTrack } from "../lib/cv-ats-score";
+  import { parseCvContactFields } from "../lib/cv-parse-fields";
+  import { extractCvIntakeFields } from "../lib/cv-intake-extract";
+  import { buildCvShareText } from "../lib/cv-share-text";
+  import { buildMailtoUrl, buildWhatsAppUrl } from "../lib/doc-extras";
+  import { computeA4FitScale, formatMetricValueBidi } from "../lib/cv-templates";
+  import { bulletListHtml, escHtml } from "../lib/cv-form-to-model";
+
+  const MAX_BYTES = 5 * 1024 * 1024;
+  const ACCEPTED_TYPES = [
+    "application/pdf",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  ];
+
+  const form = document.getElementById("cv-polish-form") as HTMLFormElement | null;
+  const submitBtn = document.getElementById("cvp-submit") as HTMLButtonElement | null;
+  const statusEl = document.getElementById("cvp-form-status");
+  const fileInput = document.getElementById("cvp-file") as HTMLInputElement | null;
+  const dropzone = document.getElementById("cvp-dropzone");
+  const fileNameEl = document.getElementById("cvp-file-name");
+  const fileErrorEl = document.getElementById("cvp-file-error");
+  const successFeedbackEl = document.getElementById("cvp-success-feedback");
+  const workList = document.getElementById("cvp-work-list");
+  const workTemplate = document.getElementById("cvp-work-template") as HTMLTemplateElement | null;
+  const addWorkBtn = document.getElementById("cvp-add-work");
+
+  function selectedTrack(): "field_agent" | "executive" | "general" {
+    const checked = form?.querySelector<HTMLInputElement>('input[name="track"]:checked');
+    return checked?.value === "executive" ? "executive" : checked?.value === "general" ? "general" : "field_agent";
+  }
+
+  function syncTrackUi() {
+    if (!form) return;
+    const track = selectedTrack();
+    form.querySelectorAll<HTMLElement>("[data-track-card]").forEach((card) => {
+      const on = card.dataset.trackCard === track;
+      card.classList.toggle("border-[#222120]", on);
+      card.classList.toggle("ring-2", on);
+      card.classList.toggle("ring-[#222120]/20", on);
+      card.classList.toggle("bg-white", on);
+      card.classList.toggle("border-slate-200", !on);
+    });
+    form.querySelectorAll<HTMLElement>("[data-track-panel]").forEach((panel) => {
+      const on = panel.dataset.trackPanel === track;
+      panel.classList.toggle("hidden", !on);
+      panel.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input, select, textarea").forEach((field) => {
+        field.disabled = !on;
+      });
+    });
+    document.querySelectorAll<HTMLElement>("[data-cv-pay-for]").forEach((box) => {
+      box.classList.toggle("hidden", box.dataset.cvPayFor !== (track === "executive" ? "executive" : "field_agent"));
+    });
+    document.getElementById("cv-exec-template-bar")?.classList.toggle("hidden", track !== "executive");
+
+    updateCvPreview();
+  }
+
+  function addWorkRow() {
+    if (!workList || !workTemplate) return;
+    const node = workTemplate.content.cloneNode(true) as DocumentFragment;
+    const row = node.querySelector<HTMLElement>("[data-work-row]");
+    row?.querySelector("[data-remove-work]")?.addEventListener("click", () => {
+      if ((workList.querySelectorAll("[data-work-row]").length ?? 0) <= 1) return;
+      row.remove();
+      updateCvPreview();
+    });
+    workList.appendChild(node);
+    updateCvPreview();
+  }
+
+  function checkA4Boundary() {
+    const previewEl = document.querySelector<HTMLElement>(".cv-a4-preview");
+    const overflowBanner = document.getElementById("cv-pv-overflow-warning");
+    const scaleBadge = document.getElementById("cv-pv-scale-badge");
+    if (!previewEl) return;
+    // Reset to 1 briefly to measure natural unscaled height
+    previewEl.style.setProperty("--cv-fit-scale", "1");
+    const fit = computeA4FitScale(previewEl.scrollHeight, 1123);
+    previewEl.style.setProperty("--cv-fit-scale", String(fit.scale));
+    previewEl.dataset.fitScale = String(fit.scalePct);
+    if (scaleBadge) scaleBadge.textContent = `קנה מידה: ${fit.scalePct}%`;
+    if (overflowBanner) overflowBanner.classList.toggle("hidden", !fit.overflowWarning);
+  }
+
+  // 0ms Reactive Live A4 Preview
+  function updateCvPreview() {
+    if (!form) return;
+    const nameVal = (form.querySelector<HTMLInputElement>('input[name="name"]')?.value || '').trim();
+    const roleVal = (form.querySelector<HTMLInputElement>('input[name="desiredRole"]')?.value || '').trim();
+    const phoneVal = (form.querySelector<HTMLInputElement>('input[name="phone"]')?.value || '').trim();
+    const emailVal = (form.querySelector<HTMLInputElement>('input[name="email"]')?.value || '').trim();
+    const cityVal = (form.querySelector<HTMLInputElement>('input[name="cvCity"]')?.value || '').trim();
+    const areaVal = (form.querySelector<HTMLSelectElement>('select[name="workArea"]')?.value || '').trim();
+    const track = selectedTrack();
+    const execGrade = (form.querySelector<HTMLSelectElement>('[data-track-panel="executive"] select[name="experience"]')?.value || '').trim();
+
+    const pvName = document.getElementById("cv-pv-name");
+    const defaultHebrewName = track === "executive" ? "יובל אדלר" : "אלון כרמלי";
+    if (pvName) pvName.textContent = nameVal || defaultHebrewName;
+    document.dispatchEvent(new CustomEvent("cv-name-change", { detail: { name: nameVal } })); // empty name: the picker sends the sample name back
+
+    const pvRole = document.getElementById("cv-pv-role");
+    if (pvRole) pvRole.textContent = roleVal || (track === "executive" ? (execGrade || "מנהל בכיר / סמנכ״ל") : track === "general" ? "התפקיד שאליו אתם מגישים" : "סוכן מכירות שטח B2B / מנהל תיקי לקוחות");
+
+    const pvPhone = document.getElementById("cv-pv-phone");
+    if (pvPhone) pvPhone.textContent = phoneVal || "050-0000000";
+
+    const pvEmail = document.getElementById("cv-pv-email");
+    if (pvEmail) pvEmail.textContent = emailVal || "your@email.com";
+
+    const pvLocation = document.getElementById("cv-pv-location");
+    if (pvLocation) pvLocation.textContent = [cityVal, areaVal].filter(Boolean).join(" · ") || "מרכז / ארצי";
+
+    const standoutVal = (form.querySelector<HTMLTextAreaElement>('textarea[name="standoutQualities"]')?.value || '').trim();
+    const pvSummary = document.getElementById("cv-pv-summary");
+    if (pvSummary) {
+      if (standoutVal) {
+        pvSummary.textContent = standoutVal;
+      } else {
+        pvSummary.textContent = track === "executive"
+          ? "מנהל בכיר בעל ניסיון עשיר בהובלת צוותים, ניהול תקציב ואחריות לתוצאות עסקיות, עם יכולת להוביל שינוי וצמיחה."
+          : track === "general"
+          ? "בעל/ת ניסיון מקצועי ורקורד של עבודה אמינה ותוצאות. הטקסט הזה יוחלף בתמצית שתיכתב עבורכם מהפרטים שמילאתם."
+          : "איש מכירות שטח B2B ממוקד תוצאות, בעל יכולת מוכחת בפיתוח שווקים, עמידה ביעדי מכירות, ניהול תיקי לקוחות ומשא ומתן מסחרי.";
+      }
+    }
+
+    // Work History
+    const pvWorkList = document.getElementById("cv-pv-work-list");
+    if (pvWorkList && workList) {
+      const rows = workList.querySelectorAll<HTMLElement>("[data-work-row]");
+      const items: string[] = [];
+      rows.forEach((r) => {
+        const wp = r.querySelector<HTMLInputElement>('input[name="whWorkplace"]')?.value?.trim() || '';
+        const rt = r.querySelector<HTMLInputElement>('input[name="whRoleTitle"]')?.value?.trim() || '';
+        const comp = r.querySelector<HTMLInputElement>('input[name="whCompany"]')?.value?.trim() || '';
+        const fy = r.querySelector<HTMLInputElement>('input[name="whFromYear"]')?.value?.trim() || '';
+        const ty = r.querySelector<HTMLInputElement>('input[name="whToYear"]')?.value?.trim() || '';
+        const ind = r.querySelector<HTMLInputElement>('input[name="whIndustry"]')?.value?.trim() || '';
+        const desc = r.querySelector<HTMLTextAreaElement>('textarea[name="whRoleDescription"]')?.value?.trim() || '';
+        const ach = r.querySelector<HTMLTextAreaElement>('textarea[name="whAchievements"]')?.value?.trim() || '';
+
+        if (!wp && !rt) return;
+        const dateRange = (fy || ty) ? `${fy || '...'} – ${ty || 'היום'}` : '';
+
+        items.push(`
+          <div class="border-b border-slate-200/60 pb-2 mb-2 last:border-b-0 last:pb-0 last:mb-0">
+            <div class="flex items-center justify-between flex-wrap gap-1">
+              <span class="font-bold text-[#222120] text-xs">${escHtml(rt) || 'סוכן שטח'} | <span class="text-slate-700 font-semibold">${escHtml(wp)}${comp ? ` (${escHtml(comp)})` : ''}</span></span>
+              ${dateRange ? `<span class="text-[9px] text-slate-500 font-mono bg-slate-100 px-1.5 py-0.5 rounded">${escHtml(dateRange)}</span>` : ''}
+            </div>
+            ${ind ? `<div class="text-[9px] text-[#BDBAB2] font-bold mt-0.5">ענף: ${escHtml(ind)}</div>` : ''}
+            ${desc ? `<p class="text-[10px] text-slate-600 mt-1 leading-snug">${escHtml(desc)}</p>` : ''}
+            ${ach ? `<div class="mt-1 text-[10px] text-emerald-800 bg-emerald-50 p-1 rounded border border-emerald-100 font-medium">🎯 <strong>הישגים:</strong>${bulletListHtml(ach, "cv-pv-bullets")}</div>` : ''}
+          </div>
+        `);
+      });
+
+      if (items.length > 0) {
+        pvWorkList.innerHTML = items.join('');
+      } else {
+        pvWorkList.innerHTML = `<div class="p-2 text-slate-400 text-center text-[10px]">פרטי מקומות העבודה שתמלאו יופיעו כאן בזמן אמת</div>`;
+      }
+    }
+
+    // KPIs & Executive Key Achievements Strip
+    const kpiBox = document.getElementById("cv-pv-kpi-box");
+    const kpiTitle = document.getElementById("cv-pv-kpi-title");
+    const execKeyContainer = document.getElementById("cv-pv-key-achievements");
+    const fieldKpisContainer = document.getElementById("cv-pv-field-kpis");
+    const execStatusBadge = document.getElementById("cvp-exec-metrics-status");
+    const pvPortfolio = document.getElementById("cv-pv-portfolio");
+    const pvNewAccounts = document.getElementById("cv-pv-new-accounts");
+    const pvTarget = document.getElementById("cv-pv-target");
+
+    if (track === "general") {
+      kpiBox?.classList.add("hidden");
+    } else if (track === "executive") {
+      const rev = form.querySelector<HTMLInputElement>('[data-track-panel="executive"] input[name="annualRevenueManaged"]')?.value?.trim() || "";
+      const team = form.querySelector<HTMLInputElement>('[data-track-panel="executive"] input[name="teamSizeManaged"]')?.value?.trim() || "";
+      const tgt = form.querySelector<HTMLInputElement>('[data-track-panel="executive"] input[name="targetAchievementPct"]')?.value?.trim() || "";
+      const trade = form.querySelector<HTMLInputElement>('[data-track-panel="executive"] input[name="tradeAgreementsExp"]')?.value?.trim() || "";
+
+      const filledMetrics: Array<{ id: string; value: string; label: string }> = [];
+      if (rev) filledMetrics.push({ id: "pnl", value: rev, label: "מחזור שנתי מנוהל" });
+      if (team) filledMetrics.push({ id: "team", value: team, label: "צוות מנוהל" });
+      if (tgt) filledMetrics.push({ id: "targets", value: tgt, label: "עמידה ביעדי מכירות" });
+      if (trade) filledMetrics.push({ id: "agreements", value: trade, label: "ניהול הסכמי סחר" });
+
+      if (execStatusBadge) {
+        if (filledMetrics.length >= 2) {
+          execStatusBadge.textContent = `✓ רצועת הישגים פעילה (${filledMetrics.length}/4 מדדים)`;
+          execStatusBadge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-900 border border-emerald-300";
+        } else {
+          execStatusBadge.textContent = `הוזנו ${filledMetrics.length}/4 מדדים (נדרשים לפחות 2 להצגת הרצועה)`;
+          execStatusBadge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200";
+        }
+      }
+
+      fieldKpisContainer?.classList.add("hidden");
+      // Strict Conditional Rendering (>= 2 metrics) & Zero Whitespace DOM Collapse (< 2 metrics) + Zero Hallucination
+      if (filledMetrics.length >= 2 && kpiBox && execKeyContainer) {
+        kpiBox.classList.remove("hidden");
+        kpiBox.style.removeProperty("display");
+        kpiBox.style.removeProperty("margin");
+        kpiBox.style.removeProperty("padding");
+        if (kpiTitle) kpiTitle.textContent = "רצועת הישגים מדידים (Key Achievements)";
+        execKeyContainer.classList.remove("hidden");
+        execKeyContainer.innerHTML = filledMetrics
+          .map((m) => {
+            const bidi = formatMetricValueBidi(m.value);
+            const safeLabel = m.label.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+            return `<div class="achievement-card" data-metric-id="${m.id}"><strong class="metric-value" dir="${bidi.dir}">${bidi.html}</strong><span class="metric-label">${safeLabel}</span></div>`;
+          })
+          .join("");
+      } else if (kpiBox && execKeyContainer) {
+        execKeyContainer.innerHTML = "";
+        execKeyContainer.classList.add("hidden");
+        kpiBox.classList.add("hidden");
+        kpiBox.style.display = "none";
+        kpiBox.style.margin = "0";
+        kpiBox.style.padding = "0";
+      }
+    } else {
+      // Field Agent Track
+      if (kpiBox) {
+        kpiBox.classList.remove("hidden");
+        kpiBox.style.removeProperty("display");
+        kpiBox.style.removeProperty("margin");
+        kpiBox.style.removeProperty("padding");
+      }
+      execKeyContainer?.classList.add("hidden");
+      fieldKpisContainer?.classList.remove("hidden");
+      if (kpiTitle) kpiTitle.textContent = "מדדי שטח והישגים מסחריים (KPIs)";
+      const port = form.querySelector<HTMLInputElement>('[data-track-panel="field_agent"] input[name="portfolioSize"]')?.value?.trim() || '120 לקוחות';
+      const newAcc = form.querySelector<HTMLInputElement>('[data-track-panel="field_agent"] input[name="newAccountsMonthly"]')?.value?.trim() || '6–8 נקודות';
+      const tgt = form.querySelector<HTMLInputElement>('[data-track-panel="field_agent"] input[name="targetAchievementPct"]')?.value?.trim() || '115% יעד';
+      if (pvPortfolio) pvPortfolio.textContent = port;
+      if (pvNewAccounts) pvNewAccounts.textContent = newAcc;
+      if (pvTarget) pvTarget.textContent = tgt;
+    }
+
+    // Education
+    const eduDegree = form.querySelector<HTMLSelectElement>('select[name="educationDegree"]')?.value || '';
+    const eduInst = form.querySelector<HTMLInputElement>('input[name="educationInstitution"]')?.value?.trim() || '';
+    const eduYears = form.querySelector<HTMLInputElement>('input[name="educationYears"]')?.value?.trim() || '';
+    const pvEdu = document.getElementById("cv-pv-education");
+    if (pvEdu) {
+      if (eduDegree || eduInst) {
+        pvEdu.textContent = `${eduDegree ? eduDegree + ' – ' : ''}${eduInst || 'מוסד אקדמי'} ${eduYears ? '(' + eduYears + ')' : ''}`;
+      } else {
+        pvEdu.textContent = "השכלה תיכונית / לימודי תעודה והכשרות מקצועיות";
+      }
+    }
+
+    // Languages
+    const langs: string[] = [];
+    if (form.querySelector<HTMLInputElement>('input[name="langHebrew"]')?.checked) {
+      const lv = form.querySelector<HTMLSelectElement>('select[name="langHebrewLevel"]')?.value || "שפת אם";
+      langs.push(`עברית (${lv})`);
+    }
+    if (form.querySelector<HTMLInputElement>('input[name="langEnglish"]')?.checked) {
+      const lv = form.querySelector<HTMLSelectElement>('select[name="langEnglishLevel"]')?.value || "רמה טובה";
+      langs.push(`אנגלית (${lv})`);
+    }
+    if (form.querySelector<HTMLInputElement>('input[name="langArabic"]')?.checked) {
+      const lv = form.querySelector<HTMLSelectElement>('select[name="langArabicLevel"]')?.value || "בסיסי";
+      langs.push(`ערבית (${lv})`);
+    }
+    if (form.querySelector<HTMLInputElement>('input[name="langRussian"]')?.checked) {
+      const lv = form.querySelector<HTMLSelectElement>('select[name="langRussianLevel"]')?.value || "בסיסי";
+      langs.push(`רוסית (${lv})`);
+    }
+    const otherLang = form.querySelector<HTMLInputElement>('input[name="languagesOther"]')?.value?.trim();
+    if (otherLang) langs.push(otherLang);
+
+    const pvLanguages = document.getElementById("cv-pv-languages");
+    if (pvLanguages) {
+      if (langs.length > 0) {
+        pvLanguages.innerHTML = langs.map(l => `<span class="inline-block bg-slate-100 text-slate-800 text-[10px] font-semibold px-2 py-0.5 rounded border border-slate-200">${escHtml(l)}</span>`).join(" ");
+      } else {
+        pvLanguages.innerHTML = `<span class="inline-block bg-slate-100 text-slate-800 text-[10px] font-semibold px-2 py-0.5 rounded border border-slate-200">עברית (שפת אם)</span> <span class="inline-block bg-slate-100 text-slate-800 text-[10px] font-semibold px-2 py-0.5 rounded border border-slate-200">אנגלית (עסקית)</span>`;
+      }
+    }
+
+    checkA4Boundary();
+  }
+
+  // Stepper Visuals Synchronization (1 -> 2 -> 3)
+  function updateCvStepperUi(currentStep: number) {
+    const progressBar = document.getElementById("cv-wizard-progress-bar");
+    if (progressBar) {
+      const pct = ((currentStep - 1) / 2) * 100;
+      progressBar.style.width = `${pct}%`;
+    }
+
+    const mobileNum = document.getElementById("cv-mobile-step-num");
+    if (mobileNum) mobileNum.textContent = String(currentStep);
+
+    for (let i = 1; i <= 3; i++) {
+      const badge = document.getElementById(`cv-step-badge-${i}`);
+      const text = document.getElementById(`cv-step-text-${i}`);
+      if (!badge || !text) continue;
+
+      if (i === currentStep) {
+        badge.className = "w-10 h-10 rounded-full flex items-center justify-center font-black text-sm transition-all duration-200 bg-[#1F5FBF] text-white ring-4 ring-[#1F5FBF]/20 shadow-md";
+        badge.textContent = String(i);
+        text.className = "text-xs sm:text-sm font-black text-[#222120]";
+      } else if (i < currentStep) {
+        badge.className = "w-10 h-10 rounded-full flex items-center justify-center font-black text-sm transition-all duration-200 bg-emerald-600 text-white shadow-sm";
+        badge.textContent = "✓";
+        text.className = "text-xs sm:text-sm font-bold text-emerald-800";
+      } else {
+        badge.className = "w-10 h-10 rounded-full flex items-center justify-center font-black text-sm transition-all duration-200 bg-slate-100 text-slate-400 border border-slate-300";
+        badge.textContent = String(i);
+        text.className = "text-xs sm:text-sm font-semibold text-slate-400";
+      }
+    }
+  }
+
+  if (form && submitBtn && statusEl && fileInput && dropzone && fileNameEl && fileErrorEl) {
+    const idleLabel = submitBtn.dataset.idleLabel ?? "שליחה";
+    const loadingLabel = submitBtn.dataset.loadingLabel ?? "שולח...";
+
+    addWorkRow();
+    addWorkBtn?.addEventListener("click", () => addWorkRow());
+
+    const isExecutive =
+      form.dataset.defaultTrack === "executive" ||
+      window.location.pathname.includes("executive-resume") ||
+      ["executive", "seniors"].includes(new URLSearchParams(window.location.search).get("track") || "");
+
+    if (isExecutive) {
+      const execRadio = form.querySelector<HTMLInputElement>('input[name="track"][value="executive"]');
+      const fieldRadio = form.querySelector<HTMLInputElement>('input[name="track"][value="field_agent"]');
+      if (execRadio) execRadio.checked = true;
+      if (fieldRadio) fieldRadio.checked = false;
+      // The executive track also picks the executive design, unless the visitor came with ?template=.
+      if (!new URLSearchParams(window.location.search).get("template")) {
+        const w = window as unknown as { selectCvTemplate?: (id: string) => void };
+        const radio = document.querySelector<HTMLInputElement>('input[name="cv_selected_template"][value="executive"]');
+        if (radio) radio.checked = true;
+        if (w.selectCvTemplate) w.selectCvTemplate("executive");
+      }
+    }
+
+    form.querySelectorAll('input[name="track"]').forEach((radio) => {
+      radio.addEventListener("change", syncTrackUi);
+    });
+    syncTrackUi();
+
+    // Template Style Selector (switching design without erasing user input)
+    const styleButtons = document.querySelectorAll<HTMLButtonElement>(".cv-style-btn");
+    const execTmplButtons = document.querySelectorAll<HTMLButtonElement>("[data-cv-exec-tmpl]");
+    const previewEl = document.querySelector<HTMLElement>(".cv-a4-preview");
+    const cvTemplateInput = form.querySelector<HTMLInputElement>('input[name="cv_template"]');
+    const cvAccentInput = form.querySelector<HTMLInputElement>('input[name="cv_accent"]');
+
+    const applyAccentToPreview = (hex: string, accentId?: string) => {
+      if (previewEl) previewEl.style.setProperty("--cv-accent", hex);
+      const accentStripe = previewEl?.querySelector<HTMLElement>(".cv-accent-stripe");
+      if (accentStripe) accentStripe.style.background = hex;
+      if (cvAccentInput && accentId) cvAccentInput.value = accentId;
+      document.querySelectorAll<HTMLButtonElement>("[data-cv-accent]").forEach((btn) => {
+        const active = btn.dataset.cvAccent === accentId;
+        btn.setAttribute("aria-checked", active ? "true" : "false");
+        btn.classList.toggle("border-slate-900", active);
+        btn.classList.toggle("scale-110", active);
+        btn.classList.toggle("ring-2", active);
+        btn.classList.toggle("ring-offset-1", active);
+        btn.classList.toggle("ring-slate-400", active);
+        btn.classList.toggle("border-white", !active);
+      });
+      if (accentId) {
+        document.dispatchEvent(new CustomEvent("cv-accent-change", { detail: { accent: accentId, hex } }));
+      }
+    };
+
+    document.querySelectorAll<HTMLButtonElement>("[data-cv-accent]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.cvAccent || "cobalt";
+        const hex = btn.dataset.cvAccentHex || "#1A52A6";
+        applyAccentToPreview(hex, id);
+      });
+    });
+
+    document.querySelectorAll<HTMLButtonElement>("[data-cv-style-btn]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tmpl = btn.dataset.cvStyleBtn;
+        if (!tmpl) return;
+        if (cvTemplateInput) cvTemplateInput.value = tmpl;
+        document.querySelectorAll<HTMLButtonElement>("[data-cv-style-btn]").forEach((b) => {
+          const active = b.dataset.cvStyleBtn === tmpl;
+          b.setAttribute("aria-checked", active ? "true" : "false");
+          b.classList.toggle("border-[#222120]", active);
+          b.classList.toggle("bg-[#222120]", active);
+          b.classList.toggle("text-white", active);
+          b.classList.toggle("border-slate-300", !active);
+          b.classList.toggle("bg-white", !active);
+          b.classList.toggle("text-slate-800", !active);
+        });
+        document.dispatchEvent(new CustomEvent("cv-template-change", { detail: { template: tmpl } }));
+        if (previewEl) {
+          previewEl.dataset.template = tmpl;
+          previewEl.style.fontFamily = (tmpl === "classic" || tmpl === "asphalt" || tmpl === "field")
+            ? "'Frank Ruhl Libre', 'David', 'Times New Roman', serif"
+            : "'Heebo', 'Rubik', Arial, sans-serif";
+        }
+      });
+    });
+
+    if (previewEl && "ResizeObserver" in window) {
+      new ResizeObserver(() => checkA4Boundary()).observe(previewEl);
+    }
+
+    function applyCvPreviewStyle(style: string) {
+      if (!previewEl) return;
+      previewEl.setAttribute("data-cv-style", style);
+      const accentStripe = previewEl.querySelector<HTMLElement>(".cv-accent-stripe");
+      const kpiContainer = previewEl.querySelector<HTMLElement>(".cv-kpi-container");
+      const atsBadge = previewEl.querySelector<HTMLElement>(".cv-ats-badge");
+
+      if (style === "b2b") {
+        if (accentStripe) accentStripe.className = "cv-accent-stripe h-1.5 bg-[#BDBAB2] rounded-full mb-2 shadow-xs";
+        if (kpiContainer) kpiContainer.className = "cv-kpi-container grid grid-cols-3 gap-2 text-center p-2 rounded-xl bg-amber-50/60 border border-[#BDBAB2]/50";
+        if (atsBadge) atsBadge.textContent = "B2B GROWTH · ATS";
+      } else if (style === "executive") {
+        if (accentStripe) accentStripe.className = "cv-accent-stripe h-2 bg-[#222120] rounded-full mb-2";
+        if (kpiContainer) kpiContainer.className = "cv-kpi-container grid grid-cols-3 gap-2 text-center p-2 rounded-xl bg-slate-100 border border-slate-300";
+        if (atsBadge) atsBadge.textContent = "EXECUTIVE SUITE";
+      } else if (style === "tech") {
+        if (accentStripe) accentStripe.className = "cv-accent-stripe h-1.5 bg-gradient-to-r from-sky-600 via-indigo-600 to-[#222120] rounded-full mb-2";
+        if (kpiContainer) kpiContainer.className = "cv-kpi-container grid grid-cols-3 gap-2 text-center p-2 rounded-xl bg-sky-50/50 border border-sky-200";
+        if (atsBadge) atsBadge.textContent = "TECH & ADVANCED";
+      } else {
+        // Classic
+        if (accentStripe) accentStripe.className = "cv-accent-stripe h-1.5 bg-gradient-to-r from-[#222120] via-[#BDBAB2] to-[#222120] rounded-full mb-2";
+        if (kpiContainer) kpiContainer.className = "cv-kpi-container grid grid-cols-3 gap-2 text-center";
+        if (atsBadge) atsBadge.textContent = "על האספלט PRO";
+      }
+    }
+
+    const STYLE_TEMPLATE: Record<string, string> = { classic: "classic", b2b: "field", executive: "executive", tech: "clean" };
+    const EXEC_THEMES = new Set(["executive", "boardroom", "summit", "ledger", "atlas"]);
+    const ACTIVE_STYLE_CLASS = "cv-style-btn p-3 rounded-xl border-2 transition-all flex flex-col justify-between text-right cursor-pointer border-[#222120] bg-blue-50/50 shadow-sm";
+    const IDLE_STYLE_CLASS = "cv-style-btn p-3 rounded-xl border-2 transition-all flex flex-col justify-between text-right cursor-pointer border-slate-200 bg-white hover:border-slate-300";
+
+    function chosenTemplate(): string {
+      return document.querySelector<HTMLInputElement>('input[name="cv_selected_template"]:checked')?.value || cvTemplateInput?.value || "classic";
+    }
+
+    function paintStyleButtons(templateId: string) {
+      const style = Object.keys(STYLE_TEMPLATE).find((k) => STYLE_TEMPLATE[k] === templateId) ?? null;
+      styleButtons.forEach((b) => {
+        const isCurrent = b.dataset.style === style;
+        b.setAttribute("aria-checked", isCurrent ? "true" : "false");
+        b.tabIndex = isCurrent || (!style && b === styleButtons[0]) ? 0 : -1;
+        b.className = isCurrent ? ACTIVE_STYLE_CLASS : IDLE_STYLE_CLASS;
+        const ind = b.querySelector(".cv-style-indicator");
+        const strong = b.querySelector("strong");
+        if (ind) ind.className = "cv-style-indicator w-2.5 h-2.5 rounded-full " + (isCurrent ? "bg-[#BDBAB2]" : "bg-slate-300");
+        if (strong) strong.className = "block text-xs font-black " + (isCurrent ? "text-[#222120]" : "text-slate-900");
+      });
+
+      // Hot-swap executive template bar & preview theme attribute
+      if (EXEC_THEMES.has(templateId) && previewEl) {
+        previewEl.setAttribute("data-exec-theme", templateId);
+      }
+      execTmplButtons.forEach((btn) => {
+        const active = btn.dataset.cvExecTmpl === templateId;
+        btn.setAttribute("aria-checked", active ? "true" : "false");
+        btn.className = active
+          ? "px-2 py-1.5 rounded-xl border text-right transition cursor-pointer border-[#222120] bg-[#222120] text-white shadow-xs"
+          : "px-2 py-1.5 rounded-xl border text-right transition cursor-pointer border-[#DEDCD6] bg-white text-[#222120] hover:border-[#1A52A6]";
+      });
+
+      const MOCK_STYLE_FOR: Record<string, string> = {
+        junior: "classic",
+        hybrid: "executive",
+        boardroom: "executive",
+        summit: "executive",
+        ledger: "executive",
+        atlas: "executive",
+      };
+      const mockStyle = style ?? MOCK_STYLE_FOR[templateId];
+      if (mockStyle) applyCvPreviewStyle(mockStyle);
+    }
+
+    styleButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const templateId = STYLE_TEMPLATE[btn.dataset.style || "classic"] || "classic";
+        const radio = document.querySelector<HTMLInputElement>(`input[name="cv_selected_template"][value="${templateId}"]`);
+        if (radio) radio.checked = true;
+        const w = window as unknown as { selectCvTemplate?: (id: string) => void };
+        if (w.selectCvTemplate) w.selectCvTemplate(templateId);
+        else if (cvTemplateInput) cvTemplateInput.value = templateId;
+        paintStyleButtons(templateId);
+      });
+    });
+
+    execTmplButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const templateId = btn.dataset.cvExecTmpl || "executive";
+        if (cvTemplateInput) cvTemplateInput.value = templateId;
+        const radio = document.querySelector<HTMLInputElement>(`input[name="cv_selected_template"][value="${templateId}"]`);
+        if (radio) radio.checked = true;
+        const w = window as unknown as { selectCvTemplate?: (id: string) => void };
+        if (w.selectCvTemplate) w.selectCvTemplate(templateId);
+        document.dispatchEvent(new CustomEvent("cv-template-change", { detail: { id: templateId } }));
+        paintStyleButtons(templateId);
+      });
+    });
+
+    // The gallery announces every change (manual pick, ?template=, the executive track, a saved choice).
+    document.addEventListener("cv-template-change", (e) => paintStyleButtons((e as CustomEvent<{ id: string }>).detail.id));
+    paintStyleButtons(chosenTemplate());
+    document.addEventListener("DOMContentLoaded", () => paintStyleButtons(chosenTemplate()));
+
+    // State preservation for user inputs (draft auto-save & auto-restore)
+    const CV_DRAFT_KEY = "al_haasfalt_cv_form_draft";
+    function saveCvDraft() {
+      try {
+        const data = {};
+        form.querySelectorAll("input:not([type='file']):not([type='hidden']), textarea, select").forEach((el) => {
+          if (!el.name) return;
+          if (el.type === "radio" || el.type === "checkbox") {
+            if (el.checked) data[el.name] = el.value;
+          } else if (el.value) {
+            data[el.name] = el.value;
+          }
+        });
+        sessionStorage.setItem(CV_DRAFT_KEY, JSON.stringify(data));
+      } catch (_) {}
+    }
+
+    function restoreCvDraft() {
+      try {
+        const raw = sessionStorage.getItem(CV_DRAFT_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        Object.keys(data).forEach((name) => {
+          const val = data[name];
+          const radios = form.querySelectorAll(`input[name="${name}"][type="radio"]`);
+          if (radios.length > 0) {
+            radios.forEach((r) => {
+              if (r.value === val) {
+                r.checked = true;
+                r.dispatchEvent(new Event("change", { bubbles: true }));
+              }
+            });
+            return;
+          }
+          const field = form.querySelector(`[name="${name}"]`);
+          if (field && !field.value && val) {
+            field.value = val;
+            field.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+        });
+      } catch (_) {}
+    }
+
+    restoreCvDraft();
+
+    // Event listeners for 0ms reactive sync & draft persistence
+    form.addEventListener("input", () => {
+      updateCvPreview();
+      saveCvDraft();
+    });
+    form.addEventListener("change", () => {
+      updateCvPreview();
+      saveCvDraft();
+    });
+
+    const updateDisabledState = bindValidityToggle(form, submitBtn);
+
+    const fileHandle = setupDropzone(
+      { fileInput, dropzone, fileNameEl, fileErrorEl, successFeedbackEl: successFeedbackEl ?? undefined },
+      { maxBytes: MAX_BYTES, acceptedTypes: ACCEPTED_TYPES, onChange: updateDisabledState },
+    );
+
+    let activeStepNum = 1;
+
+    const wizardHandle = setupStepWizard(form, {
+      onBeforeAdvance: (step) => {
+        if (step === 2) {
+          const firstWorkplace = form.querySelector<HTMLInputElement>('input[name="whWorkplace"]:not([disabled])');
+          if (!firstWorkplace?.value.trim()) {
+            firstWorkplace?.reportValidity();
+            firstWorkplace?.focus();
+            return false;
+          }
+        }
+        return true;
+      },
+      onStepChange: (step) => {
+        activeStepNum = step;
+        updateCvStepperUi(activeStepNum);
+        updateCvPreview();
+      },
+      stepPrefix: "cv-step",
+    });
+
+    document.querySelectorAll(".cv-step-indicator").forEach((ind) => {
+      ind.addEventListener("click", () => {
+        const targetStep = Number((ind as HTMLElement).dataset.step);
+        if (targetStep < activeStepNum) {
+          wizardHandle.showStep(targetStep);
+        }
+      });
+    });
+
+    // Mobile tabs switcher
+    const tabBtnForm = document.getElementById("cv-tab-btn-form");
+    const tabBtnPreview = document.getElementById("cv-tab-btn-preview");
+    const colForm = document.getElementById("cv-col-form");
+    const colPreview = document.getElementById("cv-col-preview");
+
+    tabBtnForm?.addEventListener("click", () => {
+      colForm?.classList.remove("hidden");
+      colPreview?.classList.add("hidden");
+      colPreview?.classList.remove("flex");
+      tabBtnForm.className = "flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-black transition flex items-center justify-center gap-1.5 bg-[#1F5FBF] text-white shadow-sm";
+      tabBtnPreview?.setAttribute("class", "flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-black transition flex items-center justify-center gap-1.5 text-slate-700 hover:text-slate-900");
+    });
+
+    tabBtnPreview?.addEventListener("click", () => {
+      colForm?.classList.add("hidden");
+      colPreview?.classList.remove("hidden");
+      colPreview?.classList.add("flex");
+      window.dispatchEvent(new CustomEvent("preview:open", { detail: { tool: "cv-polish" } }));
+      colPreview?.classList.remove("md:block");
+      tabBtnPreview.className = "flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-black transition flex items-center justify-center gap-1.5 bg-[#1F5FBF] text-white shadow-sm";
+      tabBtnForm?.setAttribute("class", "flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-black transition flex items-center justify-center gap-1.5 text-slate-700 hover:text-slate-900");
+      updateCvPreview();
+    });
+
+    // Re-reveal submit actions & clear stale request id when the customer edits after a preview
+    const resetStep3OnEdit = () => {
+      document.querySelector("[data-step3-actions]")?.classList.remove("hidden");
+      try {
+        sessionStorage.removeItem("cv-polish-service-request-id");
+        sessionStorage.removeItem("cv-executive-service-request-id");
+      } catch {}
+    };
+    form.addEventListener("input", resetStep3OnEdit);
+    form.addEventListener("change", resetStep3OnEdit);
+
+    // Form Submit
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+
+      const file = fileInput.files?.[0];
+      if (!file) {
+        fileHandle.showFileError("יש להעלות קובץ קורות חיים כדי להמשיך.");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      ((b: any) => {
+        const t0 = Date.now();
+        const base = "מנתח את קורות החיים";
+        b.textContent = base + "...";
+        const iv = setInterval(() => {
+          if (!b.disabled) {
+            clearInterval(iv);
+            return;
+          }
+          const sec = Math.round((Date.now() - t0) / 1000);
+          b.textContent = base + "... " + sec + " שנ׳ (עד כדקה — לא לסגור את הדף)";
+        }, 1000);
+      })(submitBtn);
+      statusEl.classList.add("hidden");
+
+      try {
+        const formData = new FormData(form);
+        const pickedTemplate = document.querySelector<HTMLInputElement>('input[name="cv_selected_template"]:checked');
+        if (pickedTemplate?.value) formData.set("cv_template", pickedTemplate.value);
+        // Layout options from the full preview: the PDF is rendered with the same density / font size.
+        const previewFit = (window as unknown as { cvPreviewFit?: () => { density?: string; fontSize?: string } | undefined }).cvPreviewFit?.();
+        if (previewFit?.density) formData.set("cv_fit_density", previewFit.density);
+        if (previewFit?.fontSize) formData.set("cv_fit_fontsize", previewFit.fontSize);
+        const track = selectedTrack();
+        if (track === "executive") {
+          const checks = [...form.querySelectorAll<HTMLInputElement>('input[name="execSegments"]:checked:not([disabled])')].map((i) => i.value);
+          formData.set("salesDomain", (checks.join(", ") || "כללי / אחר").slice(0, 100));
+        }
+
+        try {
+          const { text } = await extractResumeText(file);
+          if (text) formData.set("extractedText", text);
+        } catch {
+          // no-op
+        }
+
+        const response = await fetch("/api/submit-cv-polish", {
+          method: "POST",
+          body: formData,
+        });
+        const body = await response.json().catch(() => null);
+
+        if (response.ok) {
+          showStatus(statusEl, `${SLA_RECEIVED_OK} ממשיכים אוטומטית לשלב הבא.`, "success");
+          document.querySelector("[data-step3-actions]")?.classList.add("hidden");
+          const bonusesEl = document.getElementById("cvp-success-bonuses");
+          if (bonusesEl) {
+            bonusesEl.classList.remove("hidden");
+            bonusesEl.classList.add("flex");
+          }
+          sessionStorage.setItem(`resume-submitted:${location.pathname}`, "1");
+          try { sessionStorage.removeItem("al_haasfalt_cv_form_draft"); } catch (_) {}
+          if (body?.requestId) {
+            const payKey = track === "executive" ? "cv-executive-service-request-id" : "cv-polish-service-request-id";
+            sessionStorage.setItem(payKey, body.requestId);
+          }
+          document.dispatchEvent(new CustomEvent("resume-form:submitted"));
+          setTimeout(() => {
+            document.getElementById("cv-polish-payment-step")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 1200);
+        } else {
+          showStatus(statusEl, body?.error ?? "משהו השתבש בשליחה. אפשר לנסות שוב, או לפנות בטופס יצירת קשר באתר.", "error");
+        }
+      } catch {
+        showStatus(statusEl, "משהו השתבש בשליחה. אפשר לנסות שוב, או לפנות בטופס יצירת קשר באתר.", "error");
+      } finally {
+        submitBtn.textContent = idleLabel;
+        updateDisabledState();
+      }
+    });
+
+    const copyPitchBtn = document.getElementById("copy-pitch-btn");
+    const pitchTextEl = document.getElementById("pitch-content");
+    const copyPitchText = document.getElementById("copy-pitch-text");
+    copyPitchBtn?.addEventListener("click", () => {
+      const textToCopy = pitchTextEl?.textContent?.trim() || "";
+      if (textToCopy && navigator.clipboard) {
+        navigator.clipboard.writeText(textToCopy).then(() => {
+          if (copyPitchText) copyPitchText.textContent = "✓ הועתק!";
+          setTimeout(() => {
+            if (copyPitchText) copyPitchText.textContent = "העתק לוואטסאפ";
+          }, 2500);
+        }).catch(() => {});
+      }
+    });
+
+    updateCvStepperUi(1);
+    updateCvPreview();
+  }
+
+  // Document language selector: updates cv_lang + preview direction; he/en/ar/bi are all produced end-to-end.
+  window.addEventListener("doc-lang-change", (e) => {
+    const lang = String((e as CustomEvent).detail?.lang || "he");
+    const cvLangInput = document.getElementById("cv-lang-input") as HTMLInputElement | null;
+    if (cvLangInput) cvLangInput.value = lang;
+    const pvPaper = document.querySelector<HTMLElement>(".cv-a4-preview");
+    if (pvPaper) pvPaper.style.direction = lang === "en" ? "ltr" : "rtl";
+    const note = document.getElementById("cvp-lang-note");
+    const link = document.getElementById("cvp-lang-link") as HTMLAnchorElement | null;
+    if (!note || !link) return;
+    note.classList.toggle("hidden", lang === "he" || lang === "en" || lang === "ar" || lang === "bi");
+    link.href = "/services/cv-custom/?lang=" + encodeURIComponent(lang);
+  });
+
+  // ===== X3 stage 3: ATS score feed, sticky bar, Drop & Parse, achievement upgrade, share text =====
+  // Additive: nothing above is changed. All new strings come from STAGE3_COPY / STAGE3_COPY_AR via #cvp-stage3-copy.
+  (function stage3() {
+    const formEl = document.getElementById("cv-polish-form") as HTMLFormElement | null;
+    if (!formEl) return;
+    const copyEl = document.getElementById("cvp-stage3-copy");
+    let COPY_HE: Record<string, string> = {};
+    let COPY_AR: Record<string, string> = {};
+    try {
+      COPY_HE = JSON.parse(copyEl?.dataset.copy || "{}");
+      COPY_AR = JSON.parse(copyEl?.dataset.copyAr || "{}");
+    } catch {
+      COPY_HE = {};
+      COPY_AR = {};
+    }
+    const getCopy = () => (document.documentElement.lang === "ar" ? { ...COPY_HE, ...COPY_AR } : COPY_HE);
+    let COPY: Record<string, string> = getCopy();
+    const syncUiCopy = () => {
+      COPY = getCopy();
+      const addWorkLbl = formEl.querySelector<HTMLElement>("[data-cv-add-work-label]");
+      if (addWorkLbl && COPY.addWorkBtn) addWorkLbl.textContent = COPY.addWorkBtn;
+      const designNote = document.querySelector<HTMLElement>("[data-cv-design-note]");
+      if (designNote && COPY.designNote) designNote.textContent = COPY.designNote;
+      const stickyToggle = document.getElementById("cvp-sticky-toggle");
+      if (stickyToggle && COPY.stickyToPreview) stickyToggle.textContent = COPY.stickyToPreview;
+    };
+    window.addEventListener("cv-ui-lang-change", syncUiCopy);
+    document.addEventListener("click", (ev) => {
+      if ((ev.target as HTMLElement | null)?.closest?.(".cvui-btn")) {
+        setTimeout(syncUiCopy, 0);
+      }
+    });
+    syncUiCopy();
+    type Field = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+    const valOf = (sel: string) => (formEl.querySelector<Field>(sel)?.value || "").trim();
+    const track = () => formEl.querySelector<HTMLInputElement>('input[name="track"]:checked')?.value || "field_agent";
+    let extractedText = "";
+
+    function achievementList(): string[] {
+      return [...formEl!.querySelectorAll<HTMLTextAreaElement>('textarea[name="whAchievements"]')].map((t) => t.value.trim()).filter(Boolean);
+    }
+
+    function buildAtsText(): string {
+      const parts: string[] = [valOf('input[name="name"]'), valOf('input[name="phone"]'), valOf('input[name="email"]'), valOf('input[name="cvCity"]'), valOf('input[name="desiredRole"]')];
+      const workLines: string[] = [];
+      formEl!.querySelectorAll<HTMLElement>("[data-work-row]").forEach((r) => {
+        const g = (n: string) => (r.querySelector<Field>(`[name="${n}"]`)?.value || "").trim();
+        const years = g("whFromYear") || g("whToYear") ? `${g("whFromYear")} - ${g("whToYear")}` : "";
+        const line = [g("whRoleTitle"), g("whWorkplace"), g("whCompany"), years, g("whIndustry"), g("whRoleDescription"), g("whAchievements")].filter(Boolean).join("\n");
+        if (line) workLines.push(line);
+      });
+      // Section headings of the A4 preview, added only for sections that have content (the final CV carries them).
+      if (workLines.length) parts.push("ניסיון תעסוקתי", ...workLines);
+      const edu = [valOf('select[name="educationDegree"]'), valOf('input[name="educationInstitution"]'), valOf('input[name="educationYears"]')].filter(Boolean).join(" ");
+      if (edu) parts.push("השכלה והכשרות", edu);
+      const standout = valOf('textarea[name="standoutQualities"]');
+      const extra = valOf('textarea[name="underratedAchievements"]');
+      if (standout || extra) parts.push("שפות ומיומנויות", standout, extra);
+      if (extractedText) parts.push(extractedText);
+      return parts.filter(Boolean).join("\n");
+    }
+
+    function pushAtsUpdate() {
+      const domain = domainForTrack(track(), valOf('[name="salesDomain"]:not([disabled])'));
+      window.dispatchEvent(
+        new CustomEvent("cv-ats:update", { detail: { text: buildAtsText(), domain, achievementsText: achievementList().join("\n") } }),
+      );
+    }
+    formEl.addEventListener("input", pushAtsUpdate);
+    formEl.addEventListener("change", pushAtsUpdate);
+    const workListEl = document.getElementById("cvp-work-list");
+    if (workListEl) new MutationObserver(pushAtsUpdate).observe(workListEl, { childList: true });
+    setTimeout(pushAtsUpdate, 0);
+
+    // ---- Mobile sticky ATS bar ----
+    const bar = document.getElementById("cvp-sticky-ats");
+    const barScore = document.getElementById("cvp-sticky-score");
+    const barToggle = document.getElementById("cvp-sticky-toggle");
+    const colFormEl = document.getElementById("cv-col-form");
+    const bonusesBox = document.getElementById("cvp-success-bonuses");
+    let regionVisible = true;
+    const successVisible = () => Boolean(bonusesBox && !bonusesBox.classList.contains("hidden"));
+    const inPreview = () => Boolean(colFormEl?.classList.contains("hidden"));
+    function refreshBar() {
+      if (bar) bar.hidden = !regionVisible || successVisible();
+      if (barToggle) barToggle.textContent = inPreview() ? COPY.stickyToForm : COPY.stickyToPreview;
+    }
+    window.addEventListener("cv-ats:score", (e) => {
+      if (barScore) barScore.textContent = String((e as CustomEvent<{ score: number }>).detail?.score ?? 0);
+    });
+    barToggle?.addEventListener("click", () => {
+      document.getElementById(inPreview() ? "cv-tab-btn-form" : "cv-tab-btn-preview")?.click();
+      setTimeout(refreshBar, 0);
+    });
+    if (colFormEl) new MutationObserver(refreshBar).observe(colFormEl, { attributes: true, attributeFilter: ["class"] });
+    const region = colFormEl?.parentElement;
+    if (region && "IntersectionObserver" in window) {
+      new IntersectionObserver((entries) => {
+        regionVisible = entries.some((en) => en.isIntersecting);
+        refreshBar();
+      }).observe(region);
+    }
+    refreshBar();
+    // The site's mobile bar slides away while a field has focus; the ATS bar then drops to the bottom too.
+    const isTextField = (t: EventTarget | null) =>
+      t instanceof HTMLTextAreaElement ||
+      (t instanceof HTMLInputElement && !["button", "submit", "reset", "checkbox", "radio", "file", "image", "range", "color", "hidden"].includes(t.type));
+    let dropTimer: ReturnType<typeof setTimeout> | undefined;
+    document.addEventListener("focusin", (e) => {
+      if (!bar || !isTextField(e.target)) return;
+      clearTimeout(dropTimer);
+      bar.style.bottom = "0px";
+    });
+    document.addEventListener("focusout", (e) => {
+      if (!bar || !isTextField(e.target)) return;
+      dropTimer = setTimeout(() => bar.style.removeProperty("bottom"), 150);
+    });
+
+    // ---- Share block, filled when the success box appears ----
+    function fillShare() {
+      const block = document.getElementById("cvp-share-block");
+      const pre = document.getElementById("cvp-share-text");
+      const wa = document.getElementById("cvp-share-wa") as HTMLAnchorElement | null;
+      const mail = document.getElementById("cvp-share-mail") as HTMLAnchorElement | null;
+      if (!block || !pre) return;
+      const name = valOf('input[name="name"]');
+      const role = valOf('input[name="desiredRole"]');
+      const text = buildCvShareText({ name, desiredRole: role, topAchievement: achievementList()[0] || "", email: valOf('input[name="email"]'), phone: valOf('input[name="phone"]') });
+      pre.textContent = text;
+      if (wa) wa.href = buildWhatsAppUrl(text);
+      if (mail) mail.href = buildMailtoUrl(role || name, text);
+      block.hidden = !text;
+    }
+    if (bonusesBox) {
+      new MutationObserver(() => {
+        refreshBar();
+        if (successVisible()) fillShare();
+      }).observe(bonusesBox, { attributes: true, attributeFilter: ["class"] });
+    }
+
+    // ---- Drop & Parse: fill empty name / phone / email from the uploaded file ----
+    const fileEl = document.getElementById("cvp-file") as HTMLInputElement | null;
+    const parseStatus = document.getElementById("cvp-parse-status");
+    // Track manual user edits so file extraction never overwrites edited values
+    formEl.addEventListener("input", (ev) => {
+      const t = ev.target as HTMLElement | null;
+      if (t && (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement)) {
+        t.dataset.userEdited = "1";
+      }
+    });
+
+    let parseToken = 0;
+    let lastParsedKey = "";
+    const runParse = async () => {
+      const file = fileEl?.files?.[0];
+      if (!file) {
+        if (lastParsedKey) {
+          lastParsedKey = "";
+          parseToken++;
+          extractedText = "";
+          pushAtsUpdate();
+        }
+        return;
+      }
+      // Once per file: a real drop sets the files without a change event, a pick fires change.
+      const key = `${file.name}|${file.size}|${file.lastModified}`;
+      if (key === lastParsedKey) return;
+      lastParsedKey = key;
+      const token = ++parseToken;
+      if (file.size > MAX_BYTES) return;
+      let text = "";
+      let extractFailed = false;
+      try {
+        text = (await extractResumeText(file)).text || "";
+      } catch {
+        extractFailed = true;
+      }
+      if (token !== parseToken) return;
+      extractedText = text;
+      const parsed = extractCvIntakeFields(text);
+      if (extractFailed || !parsed.readable) {
+        if (parseStatus) {
+          parseStatus.textContent = COPY.parseScanned || "לא ניתן לחלץ טקסט קריא מהקובץ (ייתכן שמדובר ב־PDF סרוק/תמונה). ניתן למלא את הפרטים ידנית למטה או להמשיך לעיבוד מלא הכולל OCR בתשלום (מופעל רק לאחר אישור התשלום).";
+          parseStatus.style.color = "#92400E";
+          parseStatus.classList.remove("hidden");
+        }
+        pushAtsUpdate();
+        return;
+      }
+
+      const filled: string[] = [];
+      const fill = (sel: string, value: string | undefined, label: string) => {
+        const input = formEl.querySelector<HTMLInputElement>(sel);
+        if (!input || !value || input.value.trim() || input.dataset.userEdited === "1") return;
+        input.value = value;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        filled.push(label);
+      };
+      fill('input[name="name"]', parsed.name, COPY.parseFieldName);
+      fill('input[name="phone"]', parsed.phone, COPY.parseFieldPhone);
+      fill('input[name="email"]', parsed.email, COPY.parseFieldEmail);
+
+      // Fill ONLY completely untouched/empty workplace rows; never mix extracted dates/achievements into a user-edited row
+      let skippedOverLimit = 0;
+      if (parsed.work.length > 0) {
+        const addBtn = document.getElementById("cvp-add-work") as HTMLButtonElement | null;
+        const workList = document.getElementById("cvp-work-list");
+        const isCleanEmptyRow = (row: HTMLElement) =>
+          ![...row.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea")].some(
+            (el) => el.dataset.userEdited === "1" || el.value.trim().length > 0,
+          );
+        const MAX_UI_WORK_ROWS = 12;
+        const targetWork = parsed.work.slice(0, MAX_UI_WORK_ROWS);
+        skippedOverLimit = Math.max(0, parsed.work.length - MAX_UI_WORK_ROWS);
+
+        let filledWorkCount = 0;
+        for (const w of targetWork) {
+          let targetRow = [...(workList?.querySelectorAll<HTMLElement>("[data-work-row]") ?? [])].find(isCleanEmptyRow) ?? null;
+          if (!targetRow && addBtn && (workList?.querySelectorAll("[data-work-row]").length ?? 0) < MAX_UI_WORK_ROWS) {
+            addBtn.click();
+            const allRows = [...(workList?.querySelectorAll<HTMLElement>("[data-work-row]") ?? [])];
+            const last = allRows[allRows.length - 1] ?? null;
+            if (last && isCleanEmptyRow(last)) targetRow = last;
+          }
+          if (!targetRow) break;
+          const setVal = (name: string, val: string) => {
+            const el = targetRow!.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[name="${name}"]`);
+            if (!el || !val) return false;
+            el.value = val;
+            el.dispatchEvent(new Event("input", { bubbles: true }));
+            return true;
+          };
+          const a = setVal("whWorkplace", w.workplace);
+          const b = setVal("whRoleTitle", w.roleTitle);
+          const c = setVal("whFromYear", w.fromYear);
+          const d = setVal("whToYear", w.toYear);
+          const e = setVal("whRoleDescription", w.roleDescription);
+          const f = setVal("whAchievements", w.achievements);
+          if (a || b || c || d || e || f) filledWorkCount++;
+        }
+        if (filledWorkCount > 0) filled.push(`${filledWorkCount} מקומות עבודה`);
+      }
+
+      if (parsed.education) {
+        const degSel = formEl.querySelector<HTMLSelectElement>('select[name="educationDegree"]');
+        if (degSel && parsed.education.degree && !degSel.value && degSel.dataset.userEdited !== "1") {
+          const degVal = parsed.education.degree.trim();
+          const opts = Array.from(degSel.options);
+          const match = opts.find((o) => o.value && (o.value === degVal || degVal.includes(o.value) || o.value.includes(degVal)));
+          if (match) {
+            degSel.value = match.value;
+          } else {
+            const customOpt = document.createElement("option");
+            customOpt.value = degVal;
+            customOpt.textContent = degVal;
+            degSel.appendChild(customOpt);
+            degSel.value = degVal;
+          }
+          degSel.dispatchEvent(new Event("change", { bubbles: true }));
+          degSel.dispatchEvent(new Event("input", { bubbles: true }));
+          filled.push("תואר");
+        }
+        fill('input[name="educationInstitution"]', parsed.education.institution, "מוסד לימודים");
+        fill('input[name="educationYears"]', parsed.education.years, "שנות השכלה");
+      }
+
+      if (parsed.languages.length > 0) {
+        const he = parsed.languages.find((l) => /עברית|hebrew/i.test(l.language));
+        const en = parsed.languages.find((l) => /אנגלית|english/i.test(l.language));
+        if (he) {
+          const cb = formEl.querySelector<HTMLInputElement>('input[name="langHebrew"]');
+          const lv = formEl.querySelector<HTMLSelectElement>('select[name="langHebrewLevel"]');
+          if (cb && !cb.checked && cb.dataset.userEdited !== "1") cb.checked = true;
+          if (lv && he.fluency && lv.dataset.userEdited !== "1") {
+            lv.value = /אם|native/i.test(he.fluency) ? "שפת אם" : /שוטפ/i.test(he.fluency) ? "שוטפת" : "טובה";
+          }
+          filled.push("עברית");
+        }
+        if (en) {
+          const cb = formEl.querySelector<HTMLInputElement>('input[name="langEnglish"]');
+          const lv = formEl.querySelector<HTMLSelectElement>('select[name="langEnglishLevel"]');
+          if (cb && !cb.checked && cb.dataset.userEdited !== "1") cb.checked = true;
+          if (lv && en.fluency && lv.dataset.userEdited !== "1") {
+            lv.value = /אם|native/i.test(en.fluency) ? "שפת אם" : /שוטפ/i.test(en.fluency) ? "שוטפת" : "טובה";
+          }
+          filled.push("אנגלית");
+        }
+      }
+
+      if (parseStatus) {
+        const foundPart = parsed.foundSummary.length ? `${COPY.parseFoundPrefix || "חולץ מהקובץ:"} ${parsed.foundSummary.join(", ")}.` : COPY.parseNothing;
+        const missingPart = parsed.missingSummary.length ? ` לא זוהה ודורש השלמה ידנית: ${parsed.missingSummary.join(", ")}.` : " כל שדות הליבה זוהו — נא לבדוק ולאשר שהפרטים מדויקים.";
+        const extraLimitNote = skippedOverLimit > 0 ? ` (${skippedOverLimit} משרות נוספות בקובץ מעל מגבלת ${12} שורות הטופס יישמרו בטקסט המקור להפקה).` : "";
+        parseStatus.innerHTML = "";
+        const msgEl = document.createElement("p");
+        msgEl.className = "m-0 text-xs leading-relaxed font-semibold text-slate-800";
+        msgEl.textContent = `${foundPart}${missingPart}${extraLimitNote}`;
+        const confirmBtn = document.createElement("button");
+        confirmBtn.type = "button";
+        confirmBtn.className = "mt-2 inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer";
+        confirmBtn.textContent = "✓ בדקתי ואישרתי את הפרטים שנקלטו";
+        confirmBtn.addEventListener("click", () => {
+          confirmBtn.textContent = "✓ הפרטים אושרו להמשך";
+          confirmBtn.disabled = true;
+          confirmBtn.classList.add("opacity-75");
+        });
+        parseStatus.appendChild(msgEl);
+        parseStatus.appendChild(confirmBtn);
+        parseStatus.style.color = "#1E293B";
+        parseStatus.classList.remove("hidden");
+      }
+      pushAtsUpdate();
+    };
+    fileEl?.addEventListener("change", runParse);
+    // dropzone.ts fills the input on a real drop without firing change; its own drop listener runs first.
+    dropzone?.addEventListener("drop", () => setTimeout(runParse, 0));
+
+    // ---- Writing assistance for achievements & role description (alongside original: Apply / Edit / Reject) ----
+    formEl.addEventListener("click", async (e) => {
+      const target = e.target as HTMLElement | null;
+      const achBtn = target?.closest<HTMLButtonElement>("[data-ach-upgrade]");
+      const descBtn = target?.closest<HTMLButtonElement>("[data-desc-upgrade]");
+      const btn = achBtn || descBtn;
+      if (!btn) return;
+      const isDesc = Boolean(descBtn);
+      const row = btn.closest<HTMLElement>("[data-work-row]");
+      const ta = row?.querySelector<HTMLTextAreaElement>(isDesc ? 'textarea[name="whRoleDescription"]' : 'textarea[name="whAchievements"]');
+      const out = row?.querySelector<HTMLElement>(isDesc ? "[data-desc-result]" : "[data-ach-result]");
+      if (!ta || !out) return;
+      const say = (msg: string, color = "#5E5C57") => {
+        out.textContent = "";
+        const p = document.createElement("p");
+        p.className = "m-0 font-bold";
+        p.style.color = color;
+        p.textContent = msg;
+        out.appendChild(p);
+      };
+      const originalText = ta.value.trim();
+      if (originalText.length < 10) return say(COPY.upgradeShortHint);
+      btn.disabled = true;
+      say(COPY.upgradeLoading);
+
+      const buildLocalSuggestion = (src: string, descMode: boolean): string => {
+        const clean = src.replace(/^[-•*▪▫►]+\s*/, "").replace(/\s+/g, " ").trim();
+        if (descMode) {
+          return clean.endsWith(".") ? `אחריות שוטפת על ${clean}` : `ניהול ותפעול שוטף: ${clean}.`;
+        }
+        return clean.endsWith(".") ? `הובלה וביצוע בפועל: ${clean}` : `הובלה וביצוע בפועל: ${clean}.`;
+      };
+
+      const uiCode = (document.documentElement.lang || "he").slice(0, 2);
+      const UI_T = uiCode === "ar"
+        ? {
+            orig: "النص الأصلي:",
+            sug: "اقتراح محسّن (قابل للتعديل):",
+            apply: "تطبيق",
+            reject: "رفض (إبقاء الأصل)",
+            metric: "ينقص مقياس رقمي (مثل عدد العملاء أو % تحقيق الهدف) — يفضل إضافته قبل التطبيق دون اختلاق.",
+            localNote: "اقتراح محلي دون مزود حي — مبني فقط على كلامك.",
+          }
+        : uiCode === "en"
+          ? {
+              orig: "Your original:",
+              sug: "Suggested phrasing (editable):",
+              apply: "Apply",
+              reject: "Reject (keep original)",
+              metric: "Missing a numeric metric (e.g. clients, region, or % target) — consider adding before applying.",
+              localNote: "Local suggestion without live provider — based strictly on your input.",
+            }
+          : {
+              orig: "המקור שלך:",
+              sug: "הצעה משופרת (ניתנת לעריכה):",
+              apply: "החל",
+              reject: "דחה (השאר מקור)",
+              metric: "חסר מדד מספרי (כגון כמות לקוחות, אזור או % עמידה ביעד) — מומלץ להוסיף לפני ההחלה בלי להמציא.",
+              localNote: "הצעה מקומית ללא ספק חי — מבוססת רק על דבריך.",
+            };
+
+      let suggestion = "";
+      let sourceLabel = COPY.sampleMark;
+      try {
+        const res = await fetch("/api/cv/achievement-variants", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: originalText.slice(0, 600), role: valOf('input[name="desiredRole"]'), kind: isDesc ? "description" : "achievement" }),
+        });
+        const body = (await res.json().catch(() => null)) as { variants?: unknown; source?: string } | null;
+        const variants = Array.isArray(body?.variants) ? (body!.variants as unknown[]).filter((v): v is string => typeof v === "string") : [];
+        if (res.ok && variants.length) {
+          suggestion = variants[0];
+          sourceLabel = body?.source === "llm" ? COPY.llmMark : COPY.sampleMark;
+        } else {
+          suggestion = buildLocalSuggestion(originalText, isDesc);
+          sourceLabel = UI_T.localNote;
+        }
+      } catch {
+        suggestion = buildLocalSuggestion(originalText, isDesc);
+        sourceLabel = UI_T.localNote;
+      } finally {
+        btn.disabled = false;
+      }
+
+      const missingMetricHint = !/\d/.test(originalText) ? UI_T.metric : "";
+
+      out.textContent = "";
+      const card = document.createElement("div");
+      card.className = `rounded-xl border border-[#D3D1CB] bg-white p-3 space-y-2 ${uiCode === "en" ? "text-left" : "text-right"}`;
+      card.innerHTML = `
+        <div class="text-[11px] font-bold text-slate-500">${UI_T.orig}</div>
+        <div class="text-xs text-slate-700 bg-slate-50 p-2 rounded-lg border border-slate-200" data-orig-box></div>
+        <div class="text-[11px] font-bold text-[#1A52A6]">${UI_T.sug}</div>
+        <textarea data-suggest-edit rows="2" class="w-full rounded-lg border border-slate-300 p-2 text-xs text-slate-900"></textarea>
+        ${missingMetricHint ? `<p class="m-0 text-[11px] font-bold text-amber-800">${missingMetricHint}</p>` : ""}
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-suggest-apply class="min-h-[36px] px-3 py-1 rounded-lg bg-[#1A52A6] text-white text-xs font-bold cursor-pointer">${UI_T.apply}</button>
+          <button type="button" data-suggest-reject class="min-h-[36px] px-3 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-bold cursor-pointer">${UI_T.reject}</button>
+        </div>
+        <p class="m-0 text-[10px] text-[#5E5C57]" data-source-note></p>
+      `;
+      const origBox = card.querySelector<HTMLElement>("[data-orig-box]")!;
+      origBox.textContent = originalText;
+      const editTa = card.querySelector<HTMLTextAreaElement>("[data-suggest-edit]")!;
+      editTa.value = suggestion;
+      card.querySelector<HTMLElement>("[data-source-note]")!.textContent = sourceLabel;
+
+      card.querySelector("[data-suggest-apply]")?.addEventListener("click", () => {
+        ta.value = editTa.value.trim() || originalText;
+        ta.dataset.userEdited = "1";
+        ta.dispatchEvent(new Event("input", { bubbles: true }));
+        out.textContent = "";
+      });
+      card.querySelector("[data-suggest-reject]")?.addEventListener("click", () => {
+        out.textContent = "";
+      });
+      out.appendChild(card);
+    });
+
+    // Photo toggle and upload handling
+    const cvpPhotoInput = document.getElementById("cvp-photo-input") as HTMLInputElement | null;
+    const cvpPhotoPreview = document.getElementById("cvp-photo-preview-img") as HTMLImageElement | null;
+    const cvpPhotoStatus = document.getElementById("cvp-photo-status");
+
+    cvpPhotoInput?.addEventListener("change", () => {
+      const file = cvpPhotoInput.files?.[0];
+      if (!file) return;
+      if (file.size > 5 * 1024 * 1024) {
+        if (cvpPhotoStatus) cvpPhotoStatus.textContent = "הקובץ גדול מדי (עד 5MB).";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        if (cvpPhotoPreview && typeof e.target?.result === "string") {
+          cvpPhotoPreview.src = e.target.result;
+          cvpPhotoPreview.classList.remove("hidden");
+          if (cvpPhotoStatus) cvpPhotoStatus.textContent = "התמונה נקלטה בהצלחה!";
+          document.dispatchEvent(new CustomEvent("cv-photo-uploaded", { detail: { src: e.target.result } }));
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    const syncPhotoVisibility = (mode: string) => {
+      const section = document.getElementById("cvp-photo-upload-section");
+      if (section) {
+        if (mode === "upload") section.classList.remove("hidden");
+        else section.classList.add("hidden");
+      }
+    };
+
+    document.addEventListener("cv-photo-toggle", (ev: any) => {
+      syncPhotoVisibility(ev.detail?.photo || "none");
+    });
+
+    try {
+      const initialMode = sessionStorage.getItem("al_haasfalt_cv_photo_choice") || "none";
+      syncPhotoVisibility(initialMode);
+    } catch {}
+  })();
+</script>

@@ -1,0 +1,371 @@
+---
+import { DEPARTMENTS } from '../lib/departments.js';
+import { legalInfoFor } from '../lib/legalDatabase.ts';
+import LegalHeaderNotice from './LegalHeaderNotice.astro';
+
+interface Props {
+  department?: string;
+  class?: string;
+}
+
+const { department = 'parking', class: className = '' } = Astro.props;
+const dept = DEPARTMENTS[department] || DEPARTMENTS.parking;
+const legal = legalInfoFor(department);
+
+const CITIES = [
+  'תל אביב-יפו', 'ירושלים', 'חיפה', 'ראשון לציון', 'פתח תקווה',
+  'אשדוד', 'נתניה', 'באר שבע', 'חולון', 'בני ברק', 'רמת גן',
+  'בת ים', 'הרצליה', 'כפר סבא', 'רעננה', 'מודיעין', 'רחובות',
+  'אשקלון', 'גבעתיים', 'הוד השרון', 'לוד', 'רמלה', 'נצרת',
+  'טבריה', 'עכו', 'נהריה', 'אילת', 'קריית אתא', 'עפולה', 'כרמיאל'
+];
+---
+
+<div class:list={["appeal-form-container bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm", className]} dir="rtl">
+  <LegalHeaderNotice />
+  <div class="border-b border-slate-100 pb-5 mb-6">
+    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200 mb-2">
+      <span>⚖️</span>
+      <span>טופס ערעור מקוון — מחלקת {dept.name}</span>
+    </span>
+    <h3 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+      הגשת בקשה לביטול דוח / השגה
+    </h3>
+    <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+      המערכת מנסחת מכתב משפטי מנומק לפי {legal.primaryLaw}, מאתרת את ערוצי ההגשה הרשמיים ומנפיקה מספר סימוכין ומסמך מוכן להעתקה ולהגשה בפורטל העירייה.
+    </p>
+  </div>
+
+  <form id="municipal-appeal-form" class="space-y-6">
+    <input type="hidden" name="department" value={department} />
+
+    <!-- Details Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1.5">רשות מקומית / עירייה *</label>
+        <select name="city" id="city_select" required class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-blue-600">
+          <option value="">בחרו עירייה / רשות</option>
+          {CITIES.map((c) => <option value={c}>{c}</option>)}
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1.5">מספר דוח / הודעת תשלום קנס *</label>
+        <input type="text" name="doh_number" required placeholder="למשל: 012345678" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1.5">תאריך רישום הדוח *</label>
+        <input type="date" id="doh_date_input" name="doh_date" required class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600" />
+        <div id="deadline-indicator" class="mt-2 text-xs font-medium text-slate-600 hidden">
+          <span>מועד אחרון להגשה: </span>
+          <strong id="deadline-date" class="text-blue-700"></strong>
+          <span id="days-remaining" class="mr-1"></span>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1.5">שם מלא של הפונה *</label>
+        <input type="text" name="full_name" required minlength="2" placeholder="שם פרטי ומשפחה" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1.5">מספר תעודת זהות *</label>
+        <input type="text" name="user_id" required minlength="8" maxlength="9" placeholder="9 ספרות" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1.5">מספר טלפון נייד ליצירת קשר *</label>
+        <input type="tel" name="user_phone" required placeholder="050-0000000" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1.5">כתובת מלאה למשלוח דואר רשמי *</label>
+        <input type="text" name="address" required placeholder="רחוב, מספר בית, עיר, מיקוד" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1.5">כתובת דוא"ל לקבלת העתק</label>
+        <input type="email" name="user_email" placeholder="yourname@example.com" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600" />
+      </div>
+    </div>
+
+    <!-- Grounds helper buttons -->
+    {legal.standardGrounds && legal.standardGrounds.length > 0 && (
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-2">עילות נפוצות (לחצו להוספה לנימוקים):</label>
+        <div class="flex flex-wrap gap-2">
+          {legal.standardGrounds.map((g) => (
+            <button
+              type="button"
+              class="ground-pill text-xs px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:border-blue-400 hover:text-blue-700 transition cursor-pointer"
+              data-text={g}
+            >
+              + {g}
+            </button>
+          ))}
+        </div>
+      </div>
+    )}
+
+    <!-- Reasons -->
+    <div>
+      <label class="block text-xs font-bold text-slate-700 mb-1.5">פירוט נימוקי הערעור ונסיבות המקרה *</label>
+      <textarea
+        id="appeal-reasons"
+        name="reasons"
+        required
+        rows="4"
+        placeholder="פרטו בדיוק מה קרה, מדוע הדוח ניתן שלא כדין או מדוע יש מקום לבטלו..."
+        class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600 leading-relaxed"
+      ></textarea>
+    </div>
+
+    <button
+      type="submit"
+      id="submit-appeal-btn"
+      class="w-full py-4 px-6 rounded-2xl bg-[#1F5FBF] hover:bg-[#174A96] text-white font-black text-base shadow-sm transition hover:shadow cursor-pointer flex items-center justify-center gap-2"
+    >
+      <span>🚀</span>
+      <span>הפקת מסמך ערעור והנחיות הגשה</span>
+    </button>
+
+    <!-- Quiet Contextual Recommendation -->
+    <div class="mt-3.5 p-3 rounded-xl border border-slate-200/80 bg-slate-50/70 text-right flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-slate-600">
+      <div class="flex items-center gap-2">
+        <span class="text-slate-400" aria-hidden="true">💡</span>
+        <span>לניהול סיכונים משפטי מלא, מומלץ לשלב את כלי מחולל מסמכים דיגיטלי ומעטפת מגן נהג שטח</span>
+      </div>
+      <a href="/services/driver-shield/" class="text-xs font-bold text-secondary-blue hover:underline shrink-0">
+        למידע נוסף ←
+      </a>
+    </div>
+
+    <!-- Trust Micro-Copy -->
+    <div class="mt-2.5 flex items-center justify-center gap-2 text-[11px] font-medium text-slate-500">
+      <span aria-hidden="true">🔒</span>
+      <span>הזנה וחישוב דיסקרטיים לחלוטין · מותאם לדיני השלטון המקומי ולמשק הישראלי</span>
+    </div>
+  </form>
+
+  <!-- Result Modal / Card -->
+  <div id="appeal-result-card" class="hidden mt-8 rounded-2xl border-2 border-emerald-500 bg-emerald-50/50 p-6">
+    <div class="flex items-start gap-3.5 mb-4">
+      <span class="text-3xl">✅</span>
+      <div>
+        <h4 class="text-lg font-black text-emerald-950">הערעור נוסח בהצלחה ונרשם במערכת!</h4>
+        <p class="text-xs text-emerald-800 mt-0.5">
+          מספר סימוכין למעקב: <strong id="res-session-id" class="font-mono text-sm bg-white px-2 py-0.5 rounded-lg border border-emerald-300"></strong>
+        </p>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 p-4 mb-4 text-xs text-slate-700 space-y-2">
+      <p id="res-email-row"><strong>כתובת מחלקת הפיקוח/הגבייה:</strong> <span id="res-target-email" class="font-mono text-blue-700 font-bold"></span></p>
+      <p><strong>נושא ההודעה:</strong> <span id="res-subject" class="font-medium"></span></p>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="flex flex-wrap items-center gap-3 mb-4">
+      <a
+        id="res-portal-btn"
+        href="javascript:void(0)"
+        target="_blank"
+        rel="noopener noreferrer"
+        role="button"
+        class="hidden inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs sm:text-sm shadow-xs transition"
+      >
+        <span>🌐</span>
+        <span id="res-portal-text">מעבר להגשה בפורטל הרשמי של העירייה</span>
+      </a>
+
+      <button
+        type="button"
+        id="copy-letter-btn"
+        class="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-white border border-slate-300 hover:border-slate-400 text-slate-800 font-bold text-xs sm:text-sm transition cursor-pointer"
+      >
+        <span>📋</span>
+        <span>העתקת נוסח המכתב המלא</span>
+      </button>
+
+      <a
+        id="res-mailto-btn"
+        href="javascript:void(0)"
+        role="button"
+        class="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm transition"
+      >
+        <span>✉️</span>
+        <span>פתח בתוכנת הדואר (Gmail/Outlook)</span>
+      </a>
+
+      <a
+        id="tracker-link"
+        href="/appeal/tracker/"
+        class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-slate-600 hover:text-blue-700 transition"
+      >
+        <span>🔍</span>
+        <span>לדף מעקב פניות</span>
+      </a>
+    </div>
+
+    <!-- Documents checklist -->
+    <div id="res-checklist-box" class="p-4 rounded-xl bg-blue-50/80 border border-blue-200 mb-4 text-xs">
+      <h5 class="font-bold text-blue-950 mb-1.5 flex items-center gap-1.5">
+        <span>📎</span>
+        <span>מסמכים שיש לצרף בפורטל העירוני או במייל:</span>
+      </h5>
+      <ul id="res-checklist-items" class="space-y-1 text-blue-900 list-disc pr-4">
+        <li>צילום דוח החניה / הודעת הקנס (חזית וגב)</li>
+        <li>צילום תעודת זהות ורישיון נהיגה</li>
+        <li>מסמכים וראיות תומכות (אישורי תשלום, צילומים מהמקום וכד')</li>
+      </ul>
+    </div>
+
+    <!-- Letter preview -->
+    <details class="mt-4 text-xs text-slate-600">
+      <summary class="font-bold cursor-pointer text-slate-800 hover:underline">תצוגה מקדימה של נוסח המכתב המלא</summary>
+      <pre id="res-body-preview" class="mt-3 p-4 rounded-xl bg-white border border-slate-200 whitespace-pre-wrap font-sans leading-relaxed text-right"></pre>
+    </details>
+
+    <div class="mt-4 text-[11px] text-slate-500 text-right leading-relaxed border-t border-slate-100 pt-3">
+      <strong>הבהרה משפטית:</strong> המערכת מפיקה מכתב עזר מנומק. על הנהג להגיש את המכתב ישירות בפורטל העירייה או בכתובת המייל הרשמית של הרשות.
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  const dateInput = document.getElementById('doh_date_input');
+  const deadlineIndicator = document.getElementById('deadline-indicator');
+  const deadlineDateEl = document.getElementById('deadline-date');
+  const daysRemainingEl = document.getElementById('days-remaining');
+
+  if (dateInput) {
+    dateInput.addEventListener('change', () => {
+      const val = dateInput.value;
+      if (!val) {
+        deadlineIndicator.classList.add('hidden');
+        return;
+      }
+      const ticketDate = new Date(val);
+      if (isNaN(ticketDate.getTime())) return;
+
+      const deadline = new Date(ticketDate);
+      deadline.setDate(deadline.getDate() + 30);
+
+      const today = new Date();
+      const diffMs = deadline.getTime() - today.getTime();
+      const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+
+      deadlineDateEl.textContent = deadline.toLocaleDateString('he-IL');
+      if (diffDays > 0) {
+        daysRemainingEl.textContent = `(נותרו ${diffDays} ימים)`;
+        daysRemainingEl.className = 'text-emerald-700 font-bold';
+      } else {
+        daysRemainingEl.textContent = `(עברו ${Math.abs(diffDays)} ימים מהמועד המומלץ - ייתכן צורך בבקשה להארכת מועד)`;
+        daysRemainingEl.className = 'text-red-600 font-bold';
+      }
+      deadlineIndicator.classList.remove('hidden');
+    });
+  }
+
+  document.querySelectorAll('.ground-pill').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const text = btn.getAttribute('data-text');
+      const textarea = document.getElementById('appeal-reasons');
+      if (textarea && text) {
+        textarea.value = textarea.value ? `${textarea.value}\n- ${text}` : `- ${text}`;
+        textarea.focus();
+      }
+    });
+  });
+
+  const appealForm = document.getElementById('municipal-appeal-form');
+  const submitBtn = document.getElementById('submit-appeal-btn');
+  const resultCard = document.getElementById('appeal-result-card');
+
+  if (appealForm) {
+    appealForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!appealForm.reportValidity()) return;
+
+      const formData = new FormData(appealForm);
+      const payload = Object.fromEntries(formData.entries());
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'מייצר פנייה ומאתר ערוץ הגשה...';
+
+      try {
+        const res = await fetch('/api/send-appeal', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (res.ok && data.success) {
+          document.getElementById('res-session-id').textContent = data.sessionId;
+          document.getElementById('res-target-email').textContent = data.targetEmail || 'אין לנו כתובת מייל מאומתת לרשות הזו. הגישו בפורטל הרשמי של הרשות, או בדואר רשום לכתובת שמופיעה על הדוח.';
+          document.getElementById('res-subject').textContent = data.subject;
+          document.getElementById('res-body-preview').textContent = data.body;
+          const mailtoBtn = document.getElementById('res-mailto-btn');
+          if (data.mailtoUrl) { mailtoBtn.href = data.mailtoUrl; mailtoBtn.classList.remove('hidden'); }
+          else { mailtoBtn.classList.add('hidden'); }
+          document.getElementById('tracker-link').href = `/appeal/tracker?sessionId=${encodeURIComponent(data.sessionId)}`;
+
+          const portalBtn = document.getElementById('res-portal-btn');
+          const portalText = document.getElementById('res-portal-text');
+          if (data.portalUrl) {
+            portalBtn.href = data.portalUrl;
+            portalText.textContent = `מעבר להגשה בפורטל הרשמי של עיריית ${payload.city} 🌐`;
+            portalBtn.classList.remove('hidden');
+          } else {
+            portalBtn.classList.add('hidden');
+          }
+
+          // Checklist items
+          if (data.checklist && Array.isArray(data.checklist)) {
+            const listEl = document.getElementById('res-checklist-items');
+            if (listEl) {
+              listEl.innerHTML = data.checklist.map(item => `<li>${item}</li>`).join('');
+            }
+          }
+
+          // Save to localStorage for tracker
+          try {
+            const stored = JSON.parse(localStorage.getItem('magen_nahag_appeals') || '[]');
+            stored.unshift({
+              sessionId: data.sessionId,
+              city: payload.city,
+              department: payload.department,
+              dohNumber: payload.doh_number,
+              fullName: payload.full_name,
+              date: new Date().toLocaleDateString('he-IL'),
+              status: 'draft_ready',
+              portalUrl: data.portalUrl || null
+            });
+            localStorage.setItem('magen_nahag_appeals', JSON.stringify(stored.slice(0, 50)));
+          } catch (_) {}
+
+          const copyBtn = document.getElementById('copy-letter-btn');
+          if (copyBtn) {
+            copyBtn.onclick = () => {
+              navigator.clipboard.writeText(data.body);
+              copyBtn.textContent = 'הועתק ללוח! ✓';
+              setTimeout(() => { copyBtn.textContent = '📋 העתקת נוסח המכתב המלא'; }, 2500);
+            };
+          }
+
+          resultCard.classList.remove('hidden');
+          resultCard.scrollIntoView({ behavior: 'smooth' });
+        } else {
+          alert(data.error || 'שגיאה בעיבוד הפנייה');
+        }
+      } catch (err) {
+        alert('תקלה בשליחת הטופס. נסו שוב מאוחר יותר.');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<span>🚀</span><span>הפקת מסמך ערעור והנחיות הגשה</span>';
+      }
+    });
+  }
+</script>

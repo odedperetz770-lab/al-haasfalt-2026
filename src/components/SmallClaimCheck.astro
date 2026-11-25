@@ -1,0 +1,132 @@
+---
+/**
+ * Free check at the top of the small-claims pages. mode="claim": is this a small claim, what is the fee.
+ * mode="defense": the last day for a statement of defense. Runs in the browser; nothing is sent or saved.
+ */
+import { SMALL_CLAIM_RULES } from "../lib/small-claim-rules";
+
+interface Props {
+  mode: "claim" | "defense";
+  startHref: string;
+}
+const { mode, startHref } = Astro.props;
+const R = SMALL_CLAIM_RULES;
+---
+
+<section id={mode === "claim" ? "scc-claim" : "scc-defense"} data-no-price-swap class="scc" data-scc={mode} data-start={startHref} data-ceiling={R.ceilingIls} aria-label={mode === "claim" ? "בדיקה חינם: האם זו תביעה קטנה" : "בדיקה חינם: עד מתי להגיש הגנה"}>
+  {mode === "claim" ? (
+    <>
+      <p class="scc-step">לפני שמתחילים · בדיקה 1 מתוך 2</p>
+      <h2 class="scc-title">האם זו תביעה קטנה, וכמה אגרה?</h2>
+      <p class="scc-sub">ענו על 4 שאלות. אחר כך בודקים כמה חזקות הראיות, ורק אז כותבים. לא נשלח ולא נשמר דבר.</p>
+      <div class="scc-grid">
+        <label>סכום התביעה (₪)<input type="number" inputmode="numeric" min="0" step="1" data-f="amount" placeholder="למשל 8000" /></label>
+        <label>מי תובע?
+          <select data-f="plaintiff"><option value="person">אני, כאדם פרטי או עצמאי</option><option value="company">חברה או תאגיד</option></select>
+        </label>
+        <label>מה אתם מבקשים?
+          <select data-f="money"><option value="yes">שישלמו לי סכום כסף</option><option value="no">שיעשו משהו (למסור, לתקן, להפסיק)</option></select>
+        </label>
+        <label>כמה תביעות קטנות הגשתם השנה?
+          <select data-f="count"><option value="0">אף אחת</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5 או יותר</option></select>
+        </label>
+      </div>
+    </>
+  ) : (
+    <>
+      <h2 class="scc-title">בדיקה חינם: עד מתי להגיש כתב הגנה?</h2>
+      <p class="scc-sub">מה שקובע הוא היום שבו קיבלתם את כתב התביעה והזימון לדיון (הם נשלחים יחד). הזינו אותו ותראו את התאריך האחרון. לא נשלח ולא נשמר דבר.</p>
+      <div class="scc-grid">
+        <label class="scc-wide">באיזה תאריך קיבלתם את כתב התביעה והזימון לדיון?<input type="date" data-f="received" /></label>
+      </div>
+    </>
+  )}
+  <div class="scc-out" data-out aria-live="polite"></div>
+</section>
+
+<style>
+  .scc { position: relative; border: 1px solid rgba(185, 164, 142,0.55); background: #222120 radial-gradient(70% 120% at 100% 0%, rgba(185, 164, 142,0.2), transparent 60%), radial-gradient(60% 110% at 0% 100%, rgba(74,141,183,0.26), transparent 62%), linear-gradient(160deg, #222120, #222120 60%, #222120); background-color: #222120 !important; color: #fff; border-radius: 1.25rem; padding: 1.1rem 1.1rem 1.2rem; margin: 0 0 1rem; box-shadow: 0 20px 50px -28px rgba(34, 33, 32,0.8), inset 0 0 0 1px rgba(255,255,255,0.05); }
+  .scc-step { margin: 0 0 0.2rem !important; font-size: 0.75rem; font-weight: 800; color: #A89886; letter-spacing: 0.04em; }
+  .scc-title { margin: 0 !important; font-size: 1.15rem; font-weight: 900; color: #BDBAB2; }
+  .scc-sub { margin: 0.25rem 0 0.8rem !important; font-size: 0.85rem; color: #D3D1CB; }
+  .scc-grid { display: grid; gap: 0.7rem; grid-template-columns: 1fr; }
+  @media (min-width: 640px) { .scc-grid { grid-template-columns: repeat(2, 1fr); } .scc-wide { grid-column: 1 / -1; } }
+  .scc label { display: grid; gap: 0.3rem; font-weight: 700; font-size: 0.9rem; }
+  .scc input, .scc select { min-height: 46px; border-radius: 0.7rem; border: 1px solid #A89886; background: #fff; color: #222120; padding: 0 0.7rem; font-size: 16px; }
+  .scc-out { margin-top: 0.9rem; display: grid; gap: 0.45rem; }
+  .scc-note { border-radius: 0.7rem; padding: 0.55rem 0.75rem; font-size: 0.9rem; font-weight: 600; background: #fff; color: #222120; border-inline-start: 5px solid #A89886; }
+  .scc-note.ok { border-inline-start-color: #16a34a; }
+  .scc-note.warn { border-inline-start-color: #BDBAB2; }
+  .scc-note.stop { border-inline-start-color: #dc2626; }
+  .scc-big { font-weight: 900; font-size: 1.05rem; color: #BDBAB2; }
+  .scc-go { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 0.8rem; background: #BDBAB2 !important; background-color: #BDBAB2 !important; color: #222120 !important; font-weight: 900; padding: 0 1.2rem; text-decoration: none; }
+  .scc-src { font-size: 0.75rem; color: #A89886; }
+  .scc-src a { color: #BDBAB2; }
+</style>
+
+<script>
+  import { assessClaim, defenseDeadline, SMALL_CLAIM_RULES, type ClaimInput } from "../lib/small-claim-rules";
+
+  document.querySelectorAll<HTMLElement>("[data-scc]").forEach((root) => {
+    const out = root.querySelector<HTMLElement>("[data-out]")!;
+    const get = (k: string) => root.querySelector<HTMLInputElement | HTMLSelectElement>(`[data-f="${k}"]`)?.value ?? "";
+    const el = (cls: string, text: string) => {
+      const d = document.createElement("div");
+      d.className = cls;
+      d.textContent = text;
+      return d;
+    };
+    const go = (label: string) => {
+      const a = document.createElement("a");
+      a.className = "scc-go";
+      a.href = root.dataset.scc === "claim" ? "#claim-strength" : (root.dataset.start ?? "#");
+      a.textContent = label;
+      return a;
+    };
+    const source = () => {
+      const p = document.createElement("p");
+      p.className = "scc-src";
+      p.append("הנתונים לפי מדריכים ל-2026. לפני הגשה אשרו מול ");
+      const a = document.createElement("a");
+      a.href = SMALL_CLAIM_RULES.officialUrl;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = "אתר הנהלת בתי המשפט";
+      p.append(a, ".");
+      return p;
+    };
+    const run = () => {
+      const nodes: HTMLElement[] = [];
+      if (root.dataset.scc === "claim") {
+        const input: ClaimInput = {
+          amountIls: Number(get("amount")),
+          plaintiff: get("plaintiff") === "company" ? "company" : "person",
+          claimsThisYear: Number(get("count")),
+          moneyOnly: get("money") !== "no",
+        };
+        const r = assessClaim(input);
+        if (r.fee > 0) nodes.push(el("scc-big", `אגרה משוערת: ${r.fee.toLocaleString("he-IL")} ₪ (${SMALL_CLAIM_RULES.feePercent}%, מינימום ${SMALL_CLAIM_RULES.feeMinIls} ₪)`));
+        r.notes.forEach((n) => nodes.push(el(`scc-note ${n.tone}`, n.text)));
+        if (r.canProceed) nodes.push(go("המשך: בדיקת הראיות ←"));
+      } else {
+        const v = get("received");
+        const today = new Date();
+        const todayIso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+        const d = v ? defenseDeadline(v, todayIso) : null;
+        if (d) {
+          const [y, m, day] = d.deadlineIso.split("-");
+          nodes.push(el("scc-big", `התאריך האחרון: ${day}.${m}.${y}`));
+          if (d.daysLeft > 7) nodes.push(el("scc-note ok", `נשארו ${d.daysLeft} ימים. אפשר להתחיל ולא לחכות לרגע האחרון.`));
+          else if (d.daysLeft >= 0) nodes.push(el("scc-note warn", d.daysLeft === 0 ? "היום היום האחרון. הגישו עכשיו." : `נשארו ${d.daysLeft} ימים בלבד. כדאי להגיש בהקדם.`));
+          else nodes.push(el("scc-note stop", `המועד עבר לפני ${-d.daysLeft} ימים. פנו מיד לבית המשפט או לעורך דין: ייתכן שאפשר לבקש הארכה.`));
+          nodes.push(go("להתחיל לכתוב את כתב ההגנה ←"));
+        }
+      }
+      if (nodes.length) nodes.push(source());
+      out.replaceChildren(...nodes);
+    };
+    root.addEventListener("input", run);
+    root.addEventListener("change", run);
+    run();
+  });
+</script>

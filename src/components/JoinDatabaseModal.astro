@@ -1,0 +1,193 @@
+---
+import { priceLabel } from "../config/prices";
+import FieldHint from "./FieldHint.astro";
+import PrivacyAgree from "./PrivacyAgree.astro";
+
+const categories = [
+  { id: "ceramics_sanitary", label: "1. קרמיקה וסניטריה" },
+  { id: "work_tools", label: "2. כלי עבודה וציוד טכני" },
+  { id: "claddings", label: "3. חיפויי שיש וקירות" },
+  { id: "cnc_machining", label: "4. CNC ועיבוד שבבי" },
+  { id: "fuels_oils", label: "5. דלקים ושמנים תעשייתיים" },
+  { id: "spare_parts_automotive", label: "6. חלקי חילוף לרכב מסחרי" },
+  { id: "spare_parts_tractors", label: "7. חלקי חילוף לטרקטורים וצמ\"ה" },
+  { id: "spare_parts_motorcycles", label: "8. חלקי חילוף לאופנועים" },
+  { id: "spare_parts_cranes", label: "9. חלקי חילוף לעגורנים ומנופים" },
+  { id: "storage_products", label: "10. מוצרי אחסון ומידוף תעשייתי" },
+  { id: "medical_equipment", label: "11. ציוד רפואי ומיכשור" },
+  { id: "dental_implants", label: "12. שתלים דנטליים וציוד מרפאות" },
+  { id: "dentists", label: "13. מרפאות שיניים ורשתות" },
+  { id: "industrial_cleaning", label: "14. חומרי ניקוי תעשייתיים ודבקים" },
+  { id: "industrial_machines", label: "15. מכונות תעשייה וקווי ייצור" },
+  { id: "iron_metals", label: "16. ברזל, מתכות ופרופילים" },
+];
+
+const regions = [
+  { id: "north", label: "אזור צפון והעמקים" },
+  { id: "center", label: "אזור מרכז והשרון" },
+  { id: "south", label: "אזור דרום ונגב" },
+  { id: "jerusalem", label: "אזור ירושלים והסביבה" },
+];
+---
+
+<div id="join-db-modal" role="dialog" aria-modal="true" aria-labelledby="join-db-modal-title" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-2xl w-full border-2 border-[#1F5FBF] shadow-2xl space-y-6 text-right max-h-[90vh] overflow-y-auto" dir="rtl">
+    <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+      <div>
+        <span class="text-xs font-mono font-bold text-[#1F5FBF] uppercase tracking-wider block">רישום עסק — ללא תשלום</span>
+        <h3 id="join-db-modal-title" class="text-2xl font-black text-[#222120]">הוספת העסק שלך למאגר</h3>
+        <p class="text-xs text-slate-500 mt-1">בעלי עסקים נרשמים בחינם. סוכנים שרוצים טלפון, כתובת ווויז רוכשים גישה בנפרד ({priceLabel("database_access")} לקטגוריה, כולל מע״מ, באזור אחד, ל־30 יום).</p>
+      </div>
+      <button id="close-join-db-btn" type="button" aria-label="סגור חלון" class="text-3xl font-black text-slate-400 hover:text-black cursor-pointer rounded-lg p-1">&times;</button>
+    </div>
+
+    <form id="join-db-form" class="space-y-4 text-xs font-bold text-slate-700">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="join-biz-name" class="block mb-1 text-[#222120]">שם העסק / החברה *</label>
+          <input type="text" id="join-biz-name" name="bizName" required minlength="2" maxlength="150" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-medium text-xs" />
+        </div>
+        <div>
+          <label for="join-contact-name" class="block mb-1 text-[#222120]">שם איש קשר *</label>
+          <input type="text" id="join-contact-name" name="contactName" required minlength="2" maxlength="100" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-medium text-xs" />
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="join-phone" class="block mb-1 text-[#222120]">טלפון משרד *</label>
+          <input type="tel" id="join-phone" name="phone" required minlength="9" maxlength="15" pattern="0[0-9\\-]{8,14}" placeholder="0XXXXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-medium text-xs" />
+        </div>
+        <div>
+          <label for="join-mobile" class="block mb-1 text-[#222120]">טלפון נייד ליצירת קשר</label>
+          <input type="tel" id="join-mobile" name="mobile" maxlength="15" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-medium text-xs" />
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="join-city" class="block mb-1 text-[#222120]">עיר *</label>
+          <input type="text" id="join-city" name="city" required minlength="2" maxlength="100" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-medium text-xs" />
+        </div>
+        <div>
+          <label for="join-email" class="block mb-1 text-[#222120]">אימייל *</label>
+          <input type="email" id="join-email" name="email" required maxlength="150" placeholder="name@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-medium text-xs" />
+        </div>
+      </div>
+      <div>
+        <label for="join-address" class="block mb-1 text-[#222120]">כתובת</label>
+        <input type="text" id="join-address" name="address" maxlength="200" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-medium text-xs" />
+      </div>
+      <div>
+        <label class="block font-black text-sm text-[#222120] mb-2">קטגוריות *</label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-36 overflow-y-auto p-2 bg-slate-50 rounded-2xl border">
+          {categories.map((c) => (
+            <label class="flex items-center gap-2 cursor-pointer p-1.5">
+              <input type="checkbox" name="join-cat" value={c.id} class="w-4 h-4 rounded" />
+              <span class="font-bold text-[11px]">{c.label}</span>
+            </label>
+          ))}
+        </div>
+        <FieldHint kind="choose" text="חובה לסמן לפחות קטגוריה אחת מהרשימה (16 ענפים במאגר)." />
+      </div>
+      <div>
+        <label class="block font-black text-sm text-[#222120] mb-2">אזורי פעילות *</label>
+        <div class="grid grid-cols-2 gap-2 p-2 bg-slate-50 rounded-2xl border">
+          {regions.map((r) => (
+            <label class="flex items-center gap-2 cursor-pointer p-1.5">
+              <input type="checkbox" name="join-reg" value={r.id} class="w-4 h-4 rounded" />
+              <span class="font-bold text-[11px]">{r.label}</span>
+            </label>
+          ))}
+        </div>
+        <FieldHint kind="choose" text="חובה לסמן לפחות אזור פעילות אחד." />
+      </div>
+      <PrivacyAgree id="join-db-privacy" />
+      <button type="submit" id="join-submit-btn" class="w-full py-3.5 bg-[#1F5FBF] hover:bg-blue-800 text-white font-black text-sm rounded-2xl">
+        שליחת רישום בחינם
+      </button>
+      <p id="join-status-msg" class="hidden text-xs font-bold rounded-xl p-3 text-center"></p>
+    </form>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const modal = document.getElementById("join-db-modal");
+    const openBtn = document.getElementById("open-join-db-btn");
+    const closeBtn = document.getElementById("close-join-db-btn");
+    const form = document.getElementById("join-db-form") as HTMLFormElement | null;
+    const statusMsg = document.getElementById("join-status-msg");
+    const submitBtn = document.getElementById("join-submit-btn") as HTMLButtonElement | null;
+
+    function showStatus(success: boolean, text: string) {
+      if (!statusMsg) return;
+      statusMsg.className = success
+        ? "text-xs font-bold rounded-xl p-3 text-center bg-emerald-50 text-emerald-800 border border-emerald-200"
+        : "text-xs font-bold rounded-xl p-3 text-center bg-red-50 text-red-800 border border-red-200";
+      statusMsg.textContent = text;
+      statusMsg.classList.remove("hidden");
+    }
+
+    const closeModal = () => modal?.classList.add("hidden");
+    openBtn?.addEventListener("click", () => modal?.classList.remove("hidden"));
+    closeBtn?.addEventListener("click", closeModal);
+    modal?.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeModal();
+    });
+
+    form?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+
+      const data = new FormData(form);
+      const payload = {
+        bizName: String(data.get("bizName") || "").trim(),
+        contactName: String(data.get("contactName") || "").trim(),
+        phone: String(data.get("phone") || "").trim(),
+        mobile: String(data.get("mobile") || "").trim(),
+        city: String(data.get("city") || "").trim(),
+        email: String(data.get("email") || "").trim(),
+        address: String(data.get("address") || "").trim(),
+        categories: data.getAll("join-cat") as string[],
+        regions: data.getAll("join-reg") as string[],
+        listingKind: "free_business",
+      };
+      if (!payload.categories.length) {
+        showStatus(false, "נא לסמן לפחות קטגוריה אחת מהרשימה.");
+        return;
+      }
+      if (!payload.regions.length) {
+        showStatus(false, "נא לסמן לפחות אזור פעילות אחד.");
+        return;
+      }
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "שולח...";
+      }
+      try {
+        const res = await fetch("/api/database/join", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const json = await res.json();
+        if (res.ok && json.success) {
+          showStatus(true, "העסק נרשם בחינם. צוות על האספלט יבדוק את הרשומה לפני פרסום מלא.");
+          form.reset();
+          setTimeout(closeModal, 2200);
+        } else {
+          showStatus(false, json.message || "הרישום נכשל. נסו שוב או התקשרו.");
+        }
+      } catch {
+        showStatus(false, "תקלת רשת. נסו שוב.");
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "שליחת רישום בחינם";
+        }
+      }
+    });
+  });
+</script>

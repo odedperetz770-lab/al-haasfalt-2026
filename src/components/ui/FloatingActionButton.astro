@@ -1,0 +1,35 @@
+---
+// Shared shape for a circular floating action button - used by
+// AccessibilityWidget.astro's toggle (the floating WhatsApp button was removed). Deliberately
+// scoped to presentation only (size/shape/shadow/transition): it does NOT
+// own fixed positioning, because the two callers need it applied
+// differently. WhatsAppButton is a single standalone element and can carry
+// `fixed bottom-* right-*` directly. AccessibilityWidget's toggle sits
+// inside an already-`fixed` wrapper div that its panel is positioned
+// relative to (`absolute bottom-16 left-0 ...`) - moving that positioning
+// onto this inner element would break the panel's anchor. So position and
+// color stay with each caller; this component only ever contributes the
+// circular button shape, keeping the two behaviors (external link vs.
+// panel toggle) fully separate, as intended.
+interface Props {
+  as?: "a" | "button";
+  href?: string;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { as = "button", href, class: className = "", ...rest } = Astro.props as Props;
+const shape = "flex items-center justify-center w-14 h-14 rounded-full shadow-lg transition-colors";
+---
+
+{
+  as === "a" ? (
+    <a href={href} class:list={[shape, className]} {...rest}>
+      <slot />
+    </a>
+  ) : (
+    <button type="button" class:list={[shape, className]} {...rest}>
+      <slot />
+    </button>
+  )
+}

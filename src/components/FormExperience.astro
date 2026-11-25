@@ -1,0 +1,351 @@
+---
+/**
+ * Shared form pattern for EVERY customer form on the site (loaded once from BaseLayout, next to
+ * FieldValidation, which owns ID / phone / email checks). It only enhances what a form already
+ * has; it never rewrites copy a page wrote on purpose.
+ *
+ *  1. Required fields: a red "*" on the label (unless the label already has one) and a one-line
+ *     "שדות עם * הם חובה" note at the top of any form that has required fields.
+ *  2. Friendly, specific Hebrew errors under the field ("חסר: שם מלא") instead of the browser bubble,
+ *     and on a failed submit the first problem is scrolled to and focused, with a short summary.
+ *  3. Mobile keyboards: sets autocomplete / inputmode / enterkeyhint from the field name when the
+ *     page did not, and (CSS) 16px text + 44px targets so iOS does not zoom and thumbs can hit them.
+ *  4. Helper text: any element with [data-hint-for="<field id>"] or a <small class="fx-help"> after
+ *     a field is wired to it with aria-describedby (so screen readers read the hint).
+ *
+ * Opt a form out with data-fx="off". Opt a field out of the error styling with data-fx-skip.
+ * Docs: docs/FORMS_PATTERN.md
+ */
+---
+
+<style is:global>
+  .fx-req::after { content: " *"; color: #b91c1c; font-weight: 800; }
+  .fx-note { margin: 0 0 0.75rem; font-size: 0.78rem; color: #706E68; line-height: 1.5; }
+  .fx-note b { color: #b91c1c; }
+  .fx-err { color: #b91c1c; font-size: 0.82rem; font-weight: 700; margin-top: 0.3rem; line-height: 1.45; }
+  .fx-bad { border-color: #dc2626 !important; box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.15) !important; }
+  .fx-summary { margin: 0 0 0.75rem; padding: 0.6rem 0.8rem; border-radius: 0.75rem; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 0.85rem; font-weight: 700; }
+  button[data-incomplete], input[type="submit"][data-incomplete] { opacity: 0.65; }
+  .fx-help { margin-top: 0.3rem; font-size: 0.78rem; color: #706E68; line-height: 1.5; display: block; }
+  @media (max-width: 767px) {
+    form:not([data-fx="off"]) input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]):not([data-fx-skip]),
+    form:not([data-fx="off"]) select:not([data-fx-skip]),
+    form:not([data-fx="off"]) textarea:not([data-fx-skip]) { font-size: 16px; }
+    form:not([data-fx="off"]) input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]):not([data-fx-skip]),
+    form:not([data-fx="off"]) select:not([data-fx-skip]) { min-height: 44px; }
+  }
+</style>
+
+<script>
+  const FORM_SKIP = "form[data-fx='off']";
+  const fieldSel = "input, select, textarea";
+
+  /**
+   * Language hook: a page that translates its UI (the CV page) sets <html data-ui-lang="en|ar"> and fires "ui-lang-change".
+   * Every other page has no such attribute, so the messages stay Hebrew.
+   */
+  const uiLang = (): "he" | "en" | "ar" => {
+    const l = document.documentElement.dataset.uiLang;
+    return l === "en" || l === "ar" ? l : "he";
+  };
+  const tx = (he: string, en: string, ar: string): string => {
+    const l = uiLang();
+    return l === "en" ? en : l === "ar" ? ar : he;
+  };
+
+  type Field = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+  const isField = (el: unknown): el is Field =>
+    el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement;
+
+  function labelText(el: Field): string {
+    const lbl = el.labels && el.labels[0] ? el.labels[0].textContent : el.getAttribute("aria-label") || el.getAttribute("placeholder") || "";
+    return (lbl || "")
+      .replace(/[*:]/g, "")
+      .replace(/^\s*\d+[.)]\s*/, "")
+      .replace(/^(בחר|בחרו|הזן|הזינו|מלא|מלאו)\s+/, "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 40);
+  }
+
+  function messageFor(el: Field): string {
+    const v = el.validity;
+    const name = labelText(el);
+    const what = name ? `: ${name}` : "";
+    if (v.valueMissing) {
+      if (el instanceof HTMLInputElement && el.type === "checkbox") return name ? tx(`כדי להמשיך צריך לאשר: ${name}`, `To continue you need to confirm: ${name}`, `للمتابعة يجب أن توافق: ${name}`) : tx("כדי להמשיך צריך לסמן את התיבה", "To continue, tick the box", "للمتابعة يجب تحديد الخانة");
+      if (el instanceof HTMLInputElement && el.type === "radio") return tx("צריך לבחור אחת מהאפשרויות", "Choose one of the options", "يجب اختيار أحد الخيارات");
+      if (el instanceof HTMLInputElement && el.type === "file") return tx("צריך לצרף קובץ", "Attach a file", "يجب إرفاق ملف");
+      if (el instanceof HTMLSelectElement) return tx(`צריך לבחור${what}`, `Choose${what}`, `يجب الاختيار${what}`);
+      return tx(`חסר${what}`, `Missing${what}`, `ناقص${what}`);
+    }
+    if (v.typeMismatch) return el instanceof HTMLInputElement && el.type === "email" ? tx("כתובת המייל נראית לא שלמה (למשל name@gmail.com)", "The email address looks incomplete (for example name@gmail.com)", "عنوان البريد الإلكتروني يبدو غير مكتمل (مثل name@gmail.com)") : tx("הערך לא בפורמט תקין", "The value is not in a valid format", "القيمة ليست بصيغة صحيحة");
+    if (v.patternMismatch) return el.getAttribute("title") || tx(`הפורמט לא תקין${what}`, `Invalid format${what}`, `الصيغة غير صحيحة${what}`);
+    if (v.tooShort) return tx(`קצר מדי${what}`, `Too short${what}`, `قصير جدًا${what}`);
+    if (v.tooLong) return tx(`ארוך מדי${what}`, `Too long${what}`, `طويل جدًا${what}`);
+    if (v.rangeUnderflow) return tx(`הערך נמוך מדי${what}`, `The value is too low${what}`, `القيمة منخفضة جدًا${what}`);
+    if (v.rangeOverflow) return tx(`הערך גבוה מדי${what}`, `The value is too high${what}`, `القيمة مرتفعة جدًا${what}`);
+    if (v.customError) return el.validationMessage;
+    return tx(`יש לבדוק את השדה${what}`, `Check the field${what}`, `يرجى التحقق من الحقل${what}`);
+  }
+
+  function holder(el: Field): HTMLElement {
+    return (el.closest("[data-fx-field]") as HTMLElement | null) ?? el.parentElement ?? el;
+  }
+
+  function errNode(el: Field): HTMLElement {
+    const host = holder(el);
+    let node = host.querySelector<HTMLElement>(":scope > .fx-err");
+    if (!node) {
+      node = document.createElement("p");
+      node.className = "fx-err";
+      node.setAttribute("role", "alert");
+      node.id = `fx-err-${el.id || el.name || Math.random().toString(36).slice(2, 8)}`;
+      // Radio groups: after the last option's container; otherwise right under the field.
+      host.appendChild(node);
+    }
+    return node;
+  }
+
+  function clearErr(el: Field) {
+    el.classList.remove("fx-bad");
+    el.removeAttribute("aria-invalid");
+    const host = holder(el);
+    const node = host.querySelector<HTMLElement>(":scope > .fx-err");
+    if (node) {
+      if (el.getAttribute("aria-describedby") === node.id) el.removeAttribute("aria-describedby");
+      node.remove();
+    }
+  }
+
+  function showErr(el: Field) {
+    // FieldValidation (ID / phone / email) already shows its own, more specific message.
+    if (el.classList.contains("fv-invalid")) return;
+    const node = errNode(el);
+    node.textContent = messageFor(el);
+    el.classList.add("fx-bad");
+    el.setAttribute("aria-invalid", "true");
+    el.setAttribute("aria-describedby", node.id);
+  }
+
+  function enhanceField(el: Field) {
+    if (!(el instanceof HTMLElement) || el.dataset.fxDone) return;
+    el.dataset.fxDone = "1";
+    // A <label> sitting right before its field without for="": link them, so tapping the label
+    // focuses the field and the required asterisk below can find it (UX audit 23.10.2026).
+    if ((!el.labels || !el.labels.length) && !(el instanceof HTMLInputElement && (el.type === "checkbox" || el.type === "radio"))) {
+      let prev = el.previousElementSibling;
+      while (prev && !(prev instanceof HTMLLabelElement) && !prev.matches(fieldSel) && prev.tagName !== "DIV") prev = prev.previousElementSibling;
+      if (prev instanceof HTMLLabelElement && !prev.htmlFor && !prev.querySelector(fieldSel)) {
+        if (!el.id) el.id = `fx-f-${Math.random().toString(36).slice(2, 9)}`;
+        prev.htmlFor = el.id;
+      }
+    }
+    const label = el.labels && el.labels[0];
+    if (el.required && label && !/\*/.test(label.textContent || "") && !label.classList.contains("fx-req") && !(el instanceof HTMLInputElement && (el.type === "checkbox" || el.type === "radio"))) {
+      label.classList.add("fx-req");
+    }
+    if (el instanceof HTMLInputElement) {
+      const n = `${el.name} ${el.id}`.toLowerCase();
+      const t = el.type;
+      if (!el.hasAttribute("autocomplete") && !["password", "file", "checkbox", "radio", "hidden"].includes(t)) {
+        if (t === "email" || /e-?mail/.test(n)) el.setAttribute("autocomplete", "email");
+        else if (t === "tel" || /phone|mobile|tel\b/.test(n)) el.setAttribute("autocomplete", "tel");
+        else if (/full-?name|fullname|contact-?name|customer-?name|name$/.test(n) && !/company|business|file|employer|sender/.test(n)) el.setAttribute("autocomplete", "name");
+      }
+      if (!el.hasAttribute("inputmode") && (t === "tel" || /phone|mobile/.test(n))) el.setAttribute("inputmode", "tel");
+      if (!el.hasAttribute("inputmode") && t === "email") el.setAttribute("inputmode", "email");
+      if (!el.hasAttribute("inputmode") && /(amount|sum|salary|price)/.test(n) && (t === "text" || t === "number")) el.setAttribute("inputmode", "decimal");
+      if (!el.hasAttribute("enterkeyhint") && ["text", "email", "tel", "search", "url"].includes(t)) {
+        const form = el.form;
+        const inputs = form ? Array.from(form.querySelectorAll<HTMLInputElement>("input:not([type=hidden]):not([type=checkbox]):not([type=radio])")) : [];
+        el.setAttribute("enterkeyhint", inputs[inputs.length - 1] === el && !form?.querySelector("textarea") ? "done" : "next");
+      }
+    }
+    const hint = el.id ? document.querySelector<HTMLElement>(`[data-hint-for="${CSS.escape(el.id)}"]`) : null;
+    if (hint) {
+      if (!hint.id) hint.id = `fx-help-${el.id}`;
+      hint.classList.add("fx-help");
+      const prev = el.getAttribute("aria-describedby");
+      if (!prev || !prev.includes(hint.id)) el.setAttribute("aria-describedby", [prev, hint.id].filter(Boolean).join(" "));
+    }
+  }
+
+  function enhanceForm(form: HTMLFormElement) {
+    if (form.matches(FORM_SKIP) || form.dataset.fxForm) return;
+    form.dataset.fxForm = "1";
+    const fields = Array.from(form.querySelectorAll<Field>(fieldSel)).filter((f) => !(f instanceof HTMLInputElement && f.type === "hidden"));
+    fields.forEach(enhanceField);
+    const required = fields.filter((f) => f.required);
+    // One-line key at the top, only where it helps (several fields, at least one required).
+    if (required.length >= 1 && fields.length >= 3 && !form.querySelector(".fx-note")) {
+      const note = document.createElement("p");
+      note.className = "fx-note";
+      note.innerHTML = tx("השדות המסומנים ב-<b>*</b> הם שדות חובה. כל השאר אפשר להשאיר ריקים.", "Fields marked <b>*</b> are required. All the others can be left empty.", "الحقول المعلَّمة بـ <b>*</b> إلزامية. يمكن ترك الباقي فارغًا.");
+      form.insertBefore(note, form.firstChild);
+    }
+  }
+
+  function enhanceAll(root: ParentNode = document) {
+    if (root instanceof HTMLFormElement) enhanceForm(root);
+    root.querySelectorAll<HTMLFormElement>("form").forEach(enhanceForm);
+    // Forms built later (steps, modals) add fields: enhance those too.
+    root.querySelectorAll<Field>("form:not([data-fx='off']) :is(input, select, textarea)").forEach(enhanceField);
+  }
+
+  // Track forms for which the user explicitly initiated a submit (button click, enter key, requestSubmit).
+  const submittedForms = new WeakSet<HTMLFormElement>();
+
+  document.addEventListener(
+    "click",
+    (e) => {
+      const btn = (e.target as Element)?.closest?.('button[type="submit"], input[type="submit"], form button:not([type])');
+      const form = (btn as HTMLButtonElement | HTMLInputElement)?.form || btn?.closest?.("form");
+      if (form) {
+        submittedForms.add(form);
+        form.dataset.fxSubmitted = "1";
+      }
+    },
+    true,
+  );
+
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.key === "Enter" && isField(e.target) && e.target.form) {
+        submittedForms.add(e.target.form);
+        e.target.form.dataset.fxSubmitted = "1";
+      }
+    },
+    true,
+  );
+
+  if (typeof HTMLFormElement !== "undefined" && HTMLFormElement.prototype && HTMLFormElement.prototype.requestSubmit) {
+    const origRequestSubmit = HTMLFormElement.prototype.requestSubmit;
+    HTMLFormElement.prototype.requestSubmit = function (...args) {
+      submittedForms.add(this);
+      this.dataset.fxSubmitted = "1";
+      return origRequestSubmit.apply(this, args);
+    };
+  }
+
+  // Replace the browser bubble with our message ONLY when user submitted the form.
+  let pending: Field[] | null = null;
+  document.addEventListener(
+    "invalid",
+    (e) => {
+      const el = e.target;
+      if (!isField(el) || el.closest(FORM_SKIP) || el.hasAttribute("data-fx-skip")) return;
+      e.preventDefault();
+
+      const form = el.form;
+      // Do not show errors, scroll, or focus on initial page load or background checkValidity()
+      if (!form || (!submittedForms.has(form) && !form.dataset.fxSubmitted)) {
+        return;
+      }
+      // If user is currently focused on a field typing, do not steal focus
+      if (document.activeElement && isField(document.activeElement) && document.activeElement !== el) {
+        return;
+      }
+
+      showErr(el);
+      if (!pending) {
+        pending = [el];
+        queueMicrotask(() => {
+          // Clear submission flag once the submit errors are rendered
+          if (form) {
+            submittedForms.delete(form);
+            delete form.dataset.fxSubmitted;
+          }
+          // First problem the person can actually see (wizard steps hide the others).
+          const all = pending ?? [];
+          pending = null;
+          const target = all.find((f) => f.getClientRects().length > 0) ?? all[0];
+          if (!target) return;
+          if (form) {
+            const count = Array.from(form.querySelectorAll<HTMLElement>(".fx-bad")).filter((f) => f.getClientRects().length > 0).length || 1;
+            let sum = form.querySelector<HTMLElement>(".fx-summary");
+            if (!sum) {
+              sum = document.createElement("p");
+              sum.className = "fx-summary";
+              sum.setAttribute("role", "alert");
+              form.insertBefore(sum, form.firstChild);
+            }
+            sum.textContent = count > 1
+              ? tx(`חסרים או לא תקינים ${count} שדות. סימנו אותם באדום.`, `${count} fields are missing or invalid. We marked them in red.`, `هناك ${count} حقول ناقصة أو غير صحيحة. علّمناها بالأحمر.`)
+              : tx("חסר שדה אחד. סימנו אותו באדום.", "One field is missing. We marked it in red.", "ينقص حقل واحد. علّمناه بالأحمر.");
+          }
+          // Only move focus on explicit submit if user isn't already typing in another valid field
+          if (!document.activeElement || !isField(document.activeElement) || document.activeElement === target) {
+            target.scrollIntoView({ behavior: "smooth", block: "center" });
+            if (typeof target.focus === "function") target.focus({ preventScroll: true });
+          }
+        });
+      } else {
+        pending.push(el);
+      }
+    },
+    true,
+  );
+
+  // Dirty tracking: a field becomes dirty once the user interacts with it.
+  // Validation and error messages are NEVER triggered during typing (only on blur or submit).
+  const onFieldInput = (e: Event) => {
+    const el = e.target;
+    if (!isField(el) || el.closest(FORM_SKIP) || el.hasAttribute("data-fx-skip")) return;
+    el.dataset.fxDirty = "1";
+    // User is actively typing: disarm any past submit flag
+    const form = el.form;
+    if (form) {
+      submittedForms.delete(form);
+      delete form.dataset.fxSubmitted;
+    }
+    // Only clear an existing error if the field has become valid. Never add/show errors while typing.
+    if (el.classList.contains("fx-bad") && el.validity.valid) {
+      clearErr(el);
+      if (form && !form.querySelector(".fx-bad")) form.querySelector(".fx-summary")?.remove();
+    }
+  };
+  document.addEventListener("input", onFieldInput, true);
+  document.addEventListener("change", onFieldInput, true);
+
+  // Blur after dirty: when leaving an interacted field that is invalid, highlight it (without moving page scroll)
+  document.addEventListener(
+    "blur",
+    (e) => {
+      const el = e.target;
+      if (!isField(el) || el.closest(FORM_SKIP) || el.hasAttribute("data-fx-skip")) return;
+      if (el.dataset.fxDirty === "1") {
+        if (!el.validity.valid) {
+          showErr(el);
+        } else if (el.classList.contains("fx-bad")) {
+          clearErr(el);
+          const form = el.form;
+          if (form && !form.querySelector(".fx-bad")) form.querySelector(".fx-summary")?.remove();
+        }
+      }
+    },
+    true,
+  );
+
+  document.addEventListener(
+    "reset",
+    (e) => {
+      const form = e.target;
+      if (!(form instanceof HTMLFormElement)) return;
+      submittedForms.delete(form);
+      delete form.dataset.fxSubmitted;
+      form.querySelector(".fx-summary")?.remove();
+      form.querySelectorAll<Field>(fieldSel).forEach((f) => {
+        delete f.dataset.fxDirty;
+        clearErr(f);
+      });
+    },
+    true,
+  );
+
+  enhanceAll();
+  new MutationObserver((muts) => {
+    for (const m of muts) m.addedNodes.forEach((n) => n instanceof Element && enhanceAll(n));
+  }).observe(document.body, { childList: true, subtree: true });
+</script>

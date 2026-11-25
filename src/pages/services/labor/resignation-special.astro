@@ -1,0 +1,690 @@
+---
+import AnswerFirst from "../../../components/AnswerFirst.astro";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import SchemaOrg from "../../../components/SchemaOrg.astro";
+import LegalHeaderNotice from "../../../components/LegalHeaderNotice.astro";
+import LegalDisclaimer from "../../../components/LegalDisclaimer.astro";
+import FormAutosave from "../../../components/FormAutosave.astro";
+import ServicePaymentBox from "../../../components/ServicePaymentBox.astro";
+import LaborDocDelivery from "../../../components/LaborDocDelivery.astro";
+import SelfHelpAck from "../../../components/SelfHelpAck.astro";
+import LiveDocumentPreview from "../../../components/LiveDocumentPreview.astro";
+import { PRICES, priceLabel } from "../../../config/prices";
+import ServiceStartShell from "../../../components/ServiceStartShell.astro";
+import "../../../styles/pilot-theme.css";
+import { verifiedFactText, verifiedFactValue } from "../../../lib/legal-facts";
+
+// Section numbers and the 9-month figure come from legal-facts.json; an unverified fact is not shown.
+const childMonths = verifiedFactValue<number>("severance-childcare-months");
+const showS6 = verifiedFactText("severance-health-s6") !== null;
+const showS7 = childMonths !== null;
+const showS8 = verifiedFactText("severance-relocation-s8") !== null;
+const sectionNums = [
+  showS6 ? "6" : "",
+  showS7 ? "7" : "",
+  showS8 ? "8" : "",
+].filter(Boolean);
+// Page-level label only when all three are verified; otherwise one section would be credited with all three causes (review 13.11).
+const sectionsLabel =
+  sectionNums.length === 3 ? `סעיפים ${sectionNums.join(", ")}` : "";
+const sectionsParen = sectionsLabel ? ` (${sectionsLabel})` : "";
+const s6Par = showS6 ? " (סעיף 6)" : "";
+const s7Par = showS7 ? " (סעיף 7)" : "";
+const s8Par = showS8 ? " (סעיף 8)" : "";
+const childUntil =
+  childMonths !== null ? ` עד ${childMonths} חודשים מיום הלידה` : "";
+const childParts = [
+  showS7 ? "סעיף 7" : "",
+  childMonths !== null ? `עד ${childMonths} חודשים מלידה` : "",
+].filter(Boolean);
+const childPar = childParts.length ? ` (${childParts.join(" - ")})` : "";
+
+const title =
+  "התפטרות מיוחדת בדין מפוטר – בריאות, לידה והעתקת מגורים | על האספלט";
+const description = `התפטרות כדין פיטורים המזכה במלוא פיצויי פיטורים לפי ${sectionsLabel ? `${sectionsLabel} לחוק` : "חוק"} פיצויי פיטורים: לרגל מצב בריאותי לקוי, לשם טיפול בילד${childMonths !== null ? ` עד ${childMonths} חודשים מלידה` : ""}, או העתקת מקום מגורים.`;
+---
+
+<BaseLayout title={title} description={description}>
+  <SchemaOrg
+    slot="head"
+    type="Service"
+    title={`התפטרות בעילה סטטוטורית מיוחדת${sectionsParen}`}
+    description={description}
+    url="https://al-haasfalt.com/services/labor/resignation-special"
+  />
+
+  <div
+    class="min-h-screen bg-slate-50 py-5 sm:py-10 text-slate-900"
+    dir="rtl"
+    data-pilot-family="legal"
+  >
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Breadcrumbs -->
+      <div class="flex items-center gap-2 text-xs text-slate-500 mb-4 flex-wrap">
+        <a
+          href="/services/"
+          class="inline-flex items-center min-h-11 hover:text-blue-700 transition-colors"
+        >
+          כל השירותים
+        </a>
+        <span>/</span>
+        <a
+          href="/services/labor/"
+          class="inline-flex items-center min-h-11 hover:text-blue-700 transition-colors"
+        >
+          דיני עבודה
+        </a>
+        <span>/</span>
+        <span class="text-blue-800 font-bold">
+          התפטרות בעילה סטטוטורית מיוחדת
+        </span>
+      </div>
+
+      {/* TODO: תוכן ממתין לאישור עודד: מסך הפתיחה, שורת המחיר וכותרות האקורדיון (שלב 4, 12.11) */}
+      <ServiceStartShell
+        title="התפטרות בעילה סטטוטורית מיוחדת"
+        pilotTheme="legal"
+        gets={[
+          `מצב רפואי של העובד או בן משפחה${s6Par}`,
+          `טיפול בילד${childUntil}${s7Par}`,
+          `העתקת מקום מגורים${s8Par}`,
+        ]}
+        price={`${priceLabel("labor_resignation_special")}`}
+        note="כלי עזר טכנולוגי לשירות עצמי (Self-Help), לא ייעוץ משפטי."
+        flowTitle="התפטרות בעילה סטטוטורית מיוחדת"
+        storageKey="labor-resignation-special-started"
+      >
+        <aside
+          slot="intro-preview"
+          class="rounded-2xl border border-blue-200 bg-white p-5 shadow-sm text-right space-y-3 h-full flex flex-col justify-between"
+        >
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center rounded-md bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-[11px] font-bold text-blue-800">
+                המחשה לדוגמה — לא חוות דעת משפטית
+              </span>
+              <span class="text-[11px] font-semibold text-slate-500">
+                מבנה המסמך
+              </span>
+            </div>
+            <h2 class="text-sm font-black text-slate-900 mb-2">
+              הודעת התפטרות לדוגמה (בריאות / לידה / מגורים)
+            </h2>
+            <div class="space-y-2 text-xs">
+              <div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+                <p class="font-bold text-slate-900">1. תיאור העילה העובדתית</p>
+                <p class="text-slate-600 mt-0.5">
+                  התאמת הניסוח לעילה שבחרתם וציון המסמכים התומכים (כגון אישור
+                  רפואי או תאריך לידה).
+                </p>
+              </div>
+              <div class="rounded-xl border border-blue-200 bg-blue-50/70 p-2.5">
+                <p class="font-bold text-blue-950">
+                  2. בקשת גמר חשבון ושחרור קופות
+                </p>
+                <p class="text-blue-900 mt-0.5">
+                  צירוף דרישת טופס 161, פדיון חופשה ואישור תקופת העסקה.
+                </p>
+              </div>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-600 border-t border-slate-100 pt-2.5 leading-relaxed">
+            הדרכה לפי שלב: 1) בוחרים את העילה · 2) ממלאים פרטים ותאריכים · 3)
+            בודקים תצוגה מקדימה ומפיקים. ללא הבטחת זכאות.
+          </p>
+        </aside>
+
+        <!-- Form Container -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 mb-8">
+          <form id="resignation-special-form" class="space-y-6">
+            <!-- Cause selector -->
+            <div>
+              <label class="block text-sm font-bold text-slate-900 mb-2">
+                בחר את עילת ההתפטרות הסטטוטורית:
+              </label>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <label
+                  class="border-2 rounded-2xl p-4 cursor-pointer flex flex-col justify-between"
+                  id="cause-label-medical"
+                >
+                  <div class="flex items-center gap-2 mb-1">
+                    <input
+                      type="radio"
+                      name="causeType"
+                      value="medical"
+                      checked
+                      class="text-amber-600 focus:ring-amber-500"
+                    />
+                    <span class="font-bold text-slate-900 text-sm">
+                      מצב רפואי{s6Par}
+                    </span>
+                  </div>
+                  <span class="text-xs text-slate-500 pr-5">
+                    בעיה רפואית של העובד/ת או בן משפחה המונעת המשך עבודה
+                  </span>
+                </label>
+
+                <label
+                  class="border-2 rounded-2xl p-4 cursor-pointer flex flex-col justify-between"
+                  id="cause-label-childcare"
+                >
+                  <div class="flex items-center gap-2 mb-1">
+                    <input
+                      type="radio"
+                      name="causeType"
+                      value="childcare"
+                      class="text-amber-600 focus:ring-amber-500"
+                    />
+                    <span class="font-bold text-slate-900 text-sm">
+                      טיפול בילד{s7Par}
+                    </span>
+                  </div>
+                  <span class="text-xs text-slate-500 pr-5">
+                    התפטרות{childUntil} לשם טיפול בילד
+                  </span>
+                </label>
+
+                <label
+                  class="border-2 rounded-2xl p-4 cursor-pointer flex flex-col justify-between"
+                  id="cause-label-relocation"
+                >
+                  <div class="flex items-center gap-2 mb-1">
+                    <input
+                      type="radio"
+                      name="causeType"
+                      value="relocation"
+                      class="text-amber-600 focus:ring-amber-500"
+                    />
+                    <span class="font-bold text-slate-900 text-sm">
+                      העתקת מגורים{s8Par}
+                    </span>
+                  </div>
+                  <span class="text-xs text-slate-500 pr-5">
+                    מעבר ליישוב פיתוח, מושב/קיבוץ, או עקב נישואין
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Basic details -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label
+                  for="sp-emp-name"
+                  class="block text-xs sm:text-sm font-bold text-slate-700 mb-1"
+                >
+                  שם העובד/ת *
+                </label>
+                <input
+                  type="text"
+                  id="sp-emp-name"
+                  name="employeeName"
+                  required
+                  placeholder="ישראל ישראלי"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+              <div>
+                <label
+                  for="sp-emp-id"
+                  class="block text-xs sm:text-sm font-bold text-slate-700 mb-1"
+                >
+                  מספר תעודת זהות
+                </label>
+                <input
+                  type="text"
+                  id="sp-emp-id"
+                  name="employeeId"
+                  placeholder="9 ספרות"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label
+                  for="sp-employer"
+                  class="block text-xs sm:text-sm font-bold text-slate-700 mb-1"
+                >
+                  שם המעסיק / החברה *
+                </label>
+                <input
+                  type="text"
+                  id="sp-employer"
+                  name="employerName"
+                  required
+                  placeholder="שם החברה"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+              <div>
+                <label
+                  for="sp-role"
+                  class="block text-xs sm:text-sm font-bold text-slate-700 mb-1"
+                >
+                  תפקידך *
+                </label>
+                <input
+                  type="text"
+                  id="sp-role"
+                  name="roleTitle"
+                  required
+                  placeholder="תפקיד"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label
+                  for="sp-delivery"
+                  class="block text-xs sm:text-sm font-bold text-slate-700 mb-1"
+                >
+                  תאריך מסירת המכתב *
+                </label>
+                <input
+                  type="date"
+                  id="sp-delivery"
+                  name="deliveryDate"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+              <div>
+                <label
+                  for="sp-effective"
+                  class="block text-xs sm:text-sm font-bold text-slate-700 mb-1"
+                >
+                  יום עבודה אחרון *
+                </label>
+                <input
+                  type="date"
+                  id="sp-effective"
+                  name="effectiveDate"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+            </div>
+
+            <!-- Cause Specific Panels -->
+            <!-- 1. Medical -->
+            <div
+              id="panel-medical"
+              class="bg-amber-50/70 p-4 sm:p-6 rounded-2xl border border-amber-200 space-y-4"
+            >
+              <h3 class="font-bold text-sm text-amber-950">
+                פרטי העילה הרפואית{s6Par}:
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label
+                    for="patient-relation"
+                    class="block text-xs font-bold text-slate-700 mb-1"
+                  >
+                    המצב הרפואי של מי?
+                  </label>
+                  <select
+                    id="patient-relation"
+                    name="patientRelation"
+                    class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm"
+                  >
+                    <option value="employee">של העובד/ת עצמו/ה</option>
+                    <option value="family">בן משפחה מדרגה ראשונה</option>
+                  </select>
+                </div>
+                <div>
+                  <label
+                    for="cert-date"
+                    class="block text-xs font-bold text-slate-700 mb-1"
+                  >
+                    תאריך האישור הרפואי
+                  </label>
+                  <input
+                    type="date"
+                    id="cert-date"
+                    name="certDate"
+                    class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm"
+                  />
+                </div>
+                <div>
+                  <label
+                    for="physician-name"
+                    class="block text-xs font-bold text-slate-700 mb-1"
+                  >
+                    שם הרופא / המוסד הרפואי
+                  </label>
+                  <input
+                    type="text"
+                    id="physician-name"
+                    name="physicianName"
+                    placeholder="ד״ר לוי / קופ״ח"
+                    class="min-h-11 w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Childcare -->
+            <div
+              id="panel-childcare"
+              class="bg-amber-50/70 p-4 sm:p-6 rounded-2xl border border-amber-200 space-y-4 hidden"
+            >
+              <h3 class="font-bold text-sm text-amber-950">
+                פרטי הטיפול בילד{childPar}:
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label
+                    for="birth-date"
+                    class="block text-xs font-bold text-slate-700 mb-1"
+                  >
+                    תאריך הלידה של הילד/ה *
+                  </label>
+                  <input
+                    type="date"
+                    id="birth-date"
+                    name="birthDate"
+                    class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm"
+                  />
+                </div>
+                <div>
+                  <label
+                    for="child-name"
+                    class="block text-xs font-bold text-slate-700 mb-1"
+                  >
+                    שם הילד/ה (לא חובה)
+                  </label>
+                  <input
+                    type="text"
+                    id="child-name"
+                    name="childName"
+                    placeholder="שם הילד"
+                    class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Relocation -->
+            <div
+              id="panel-relocation"
+              class="bg-amber-50/70 p-4 sm:p-6 rounded-2xl border border-amber-200 space-y-4 hidden"
+            >
+              <h3 class="font-bold text-sm text-amber-950">
+                פרטי העתקת מקום המגורים{s8Par}:
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label
+                    for="reloc-reason"
+                    class="block text-xs font-bold text-slate-700 mb-1"
+                  >
+                    עילת המעבר לפי התקנות
+                  </label>
+                  <select
+                    id="reloc-reason"
+                    name="relocReason"
+                    class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm"
+                  >
+                    <option value="development_zone">
+                      מעבר ליישוב פיתוח / חקלאי מוכר
+                    </option>
+                    <option value="marriage">
+                      לרגל נישואין למרחק מעל 40 ק״מ
+                    </option>
+                    <option value="spouse_job">
+                      העתקת מגורים בעקבות עבודת בן/בת זוג
+                    </option>
+                  </select>
+                </div>
+                <div>
+                  <label
+                    for="new-city"
+                    class="block text-xs font-bold text-slate-700 mb-1"
+                  >
+                    שם היישוב החדש
+                  </label>
+                  <input
+                    type="text"
+                    id="new-city"
+                    name="newCity"
+                    placeholder="למשל: מצפה רמון / עין יהב"
+                    class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm"
+                  />
+                </div>
+                <div>
+                  <label
+                    for="reloc-date"
+                    class="block text-xs font-bold text-slate-700 mb-1"
+                  >
+                    תאריך המעבר המתוכנן
+                  </label>
+                  <input
+                    type="date"
+                    id="reloc-date"
+                    name="relocDate"
+                    class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-200">
+              <button
+                type="button"
+                id="btn-update-special-preview"
+                class="w-full py-3.5 px-6 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-black text-sm sm:text-base shadow-sm transition-all"
+              >
+                🔄 עדכון תצוגה מקדימה
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Consent & Payment -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 mb-8">
+          <h2 class="text-lg font-black text-slate-900 mb-4">
+            אישור וקבלת המסמך
+          </h2>
+          <SelfHelpAck />
+
+          <div class="mt-6">
+            <ServicePaymentBox
+              serviceId="labor_resignation_special"
+              price={priceLabel("labor_resignation_special")}
+              priceNote={`הפקת מכתב התפטרות בעילה מיוחדת בפורמט Word ו-PDF (משלוח למייל עד 2 ימי עסקים) — ${priceLabel("labor_resignation_special")}`}
+              amount={String(PRICES.labor_resignation_special)}
+              itemName={`התפטרות בעילה מיוחדת${sectionsParen}`}
+              ctaLabel="המשך לתשלום והורדת המכתב"
+              trackingId="labor_resignation_special_paypal"
+              disclaimer={[
+                "המכתב נערך על בסיס העילה שנבחרה והפרטים שהוזנו על ידך בלבד.",
+                "השירות הינו כלי עזר טכנולוגי לשירות עצמי (Self-Help) ואינו מהווה ייעוץ משפטי או ערובה לתוצאה.",
+              ]}
+            />
+            <LaborDocDelivery
+              serviceId="labor_resignation_special"
+              fileName="resignation_special"
+            />
+          </div>
+        </div>
+
+        <FormAutosave
+          target="#resignation-special-form"
+          storageKey="al_labor_special"
+        />
+
+        <Fragment slot="extras">
+          <details class="svc-acc">
+            <summary>לפני שמתחילים</summary>
+            <div class="svc-acc-body">
+              <LegalHeaderNotice customText="כלי עזר טכנולוגי לשימוש עצמי (Self-Help): השירות מאפשר להפיק מכתב רשמי על בסיס העילה שבחרת והעובדות שהזנת. אינו מהווה ייעוץ משפטי." />
+              <LegalDisclaimer />
+            </div>
+          </details>
+          <details class="svc-acc">
+            <summary>שאלות נפוצות</summary>
+            <div class="svc-acc-body">
+              <AnswerFirst />
+            </div>
+          </details>
+          <details class="svc-acc">
+            <summary>איך זה עובד</summary>
+            <div class="svc-acc-body">
+              <p class="text-sm text-slate-700 leading-relaxed">{`חוק פיצויי פיטורים מכיר במספר עילות מוצדקות בהן עובד שמתפטר זכאי למלוא פיצויי הפיטורים כאילו פוטר: מצב רפואי לקוי של העובד או בן משפחה${s6Par}, טיפול בילד${childUntil}${s7Par}, או העתקת מקום מגורים ליישוב פיתוח/חקלאי או לרגל נישואין${s8Par}.`}</p>
+              <p class="text-xs font-bold text-amber-900">{`${sectionsLabel ? `${sectionsLabel} לחוק` : "חוק"} פיצויי פיטורים, תשכ"ג-1963`}</p>
+            </div>
+          </details>
+        </Fragment>
+      </ServiceStartShell>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { buildSpecialStatutoryResignation } from "../../../lib/labor-engine";
+
+  function setupSpecialPage() {
+    const localIsoDate = (d = new Date()) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const todayIso = localIsoDate();
+    const delInput = document.getElementById("sp-delivery") as HTMLInputElement;
+    if (delInput && !delInput.value) delInput.value = todayIso;
+    const effInput = document.getElementById(
+      "sp-effective",
+    ) as HTMLInputElement;
+    if (effInput && !effInput.value) {
+      const d = new Date();
+      d.setMonth(d.getMonth() + 1);
+      effInput.value = localIsoDate(d);
+    }
+
+    function refresh() {
+      const cause = ((
+        document.querySelector(
+          'input[name="causeType"]:checked',
+        ) as HTMLInputElement
+      )?.value || "medical") as "medical" | "childcare" | "relocation";
+
+      document
+        .getElementById("panel-medical")
+        ?.classList.toggle("hidden", cause !== "medical");
+      document
+        .getElementById("panel-childcare")
+        ?.classList.toggle("hidden", cause !== "childcare");
+      document
+        .getElementById("panel-relocation")
+        ?.classList.toggle("hidden", cause !== "relocation");
+
+      const empName =
+        (document.getElementById("sp-emp-name") as HTMLInputElement)?.value ||
+        "[שם העובד/ת]";
+      const empId =
+        (document.getElementById("sp-emp-id") as HTMLInputElement)?.value || "";
+      const employer =
+        (document.getElementById("sp-employer") as HTMLInputElement)?.value ||
+        "[שם המעסיק]";
+      const role =
+        (document.getElementById("sp-role") as HTMLInputElement)?.value ||
+        "[תפקיד]";
+      const delivery =
+        (document.getElementById("sp-delivery") as HTMLInputElement)?.value ||
+        todayIso;
+      const effective =
+        (document.getElementById("sp-effective") as HTMLInputElement)?.value ||
+        todayIso;
+
+      const patientRelation = ((
+        document.getElementById("patient-relation") as HTMLSelectElement
+      )?.value || "employee") as "employee" | "family";
+      const certDate =
+        (document.getElementById("cert-date") as HTMLInputElement)?.value ||
+        "[תאריך אישור]";
+      const physician =
+        (document.getElementById("physician-name") as HTMLInputElement)
+          ?.value || "";
+
+      const birthDate =
+        (document.getElementById("birth-date") as HTMLInputElement)?.value ||
+        "[תאריך לידה]";
+      const childName =
+        (document.getElementById("child-name") as HTMLInputElement)?.value ||
+        "";
+
+      const newCity =
+        (document.getElementById("new-city") as HTMLInputElement)?.value ||
+        "[יישוב חדש]";
+      const relocReason = ((
+        document.getElementById("reloc-reason") as HTMLSelectElement
+      )?.value || "development_zone") as
+        "development_zone" | "marriage" | "spouse_job";
+      const relocDate =
+        (document.getElementById("reloc-date") as HTMLInputElement)?.value ||
+        "[תאריך מעבר]";
+
+      const doc = buildSpecialStatutoryResignation({
+        causeType: cause,
+        employeeName: empName,
+        employeeId: empId,
+        employerName: employer,
+        roleTitle: role,
+        deliveryDate: delivery,
+        effectiveDate: effective,
+        medicalDetails: {
+          patientRelation,
+          certificateDate: certDate,
+          physicianName: physician,
+        },
+        childcareDetails: { birthDate, childName },
+        relocationDetails: {
+          newCity,
+          relocationReason: relocReason,
+          relocationDate: relocDate,
+        },
+      });
+
+      const titleEl = document.getElementById("preview-doc-title");
+      if (titleEl) titleEl.textContent = doc.title;
+
+      const liveTarget = document.getElementById("special-live-content");
+      if (liveTarget) {
+        liveTarget.innerHTML = `
+          ${doc.sections
+            .map(
+              (s) => `
+            <div class="space-y-1 mb-4">
+              ${s.heading ? `<h4 class="font-bold text-slate-800 text-sm border-r-2 border-amber-600 pr-2">${s.heading}</h4>` : ""}
+              ${s.content.map((p) => `<p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${p}</p>`).join("")}
+            </div>
+          `,
+            )
+            .join("")}
+        `;
+      }
+    }
+
+    document
+      .querySelectorAll('input[name="causeType"]')
+      .forEach((r) => r.addEventListener("change", refresh));
+    document
+      .querySelectorAll(
+        "#resignation-special-form input, #resignation-special-form select",
+      )
+      .forEach((el) => {
+        el.addEventListener("input", refresh);
+        el.addEventListener("change", refresh);
+      });
+    document
+      .getElementById("btn-update-special-preview")
+      ?.addEventListener("click", refresh);
+
+    refresh();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", setupSpecialPage);
+  } else {
+    setupSpecialPage();
+  }
+</script>

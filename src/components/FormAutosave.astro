@@ -1,0 +1,310 @@
+---
+/**
+ * Saves a service intake's text fields to this browser (localStorage) as the
+ * client types and restores them on return, so a half-filled form is never
+ * lost. Files, passwords and ID/card numbers are never stored; saved drafts
+ * expire after 14 days.
+ *
+ * "Continue later on another device": the client can also send the draft to
+ * the server (kept 14 days) and get an emailed link (?draft=<token>) that
+ * restores it on any device.
+ */
+interface Props {
+  /** CSS selector of the form / section whose fields are saved. */
+  target: string;
+  /** Storage key; defaults to the page path. */
+  storageKey?: string;
+  /**
+   * Restore after the page's own scripts ran (the CV page: its change handlers must exist), and do not save until a
+   * trusted user edit. Every other page keeps the immediate restore and the old event order.
+   */
+  deferRestore?: boolean;
+}
+const { target, storageKey, deferRestore = false } = Astro.props;
+---
+
+<div
+  data-autosave-note
+  data-target={target}
+  data-key={storageKey ?? ""}
+  data-defer-restore={deferRestore ? "true" : undefined}
+  data-validate-skip
+  class="mb-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-emerald-800"
+>
+  <p class="flex items-center gap-2 text-sm font-bold" role="status" aria-live="polite">
+    <svg aria-hidden="true" viewBox="0 0 20 20" class="h-4 w-4 flex-none" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10.5l4 4 8-9" /></svg>
+    <span data-autosave-text>הפרטים נשמרים אוטומטית בדפדפן עד 14 יום (ללא קבצים מטעמי אבטחה) – ניתן לחזור ולהמשיך בכל עת</span>
+  </p>
+  <details data-later class="as-later">
+    <summary>📧 להמשיך אחר כך, גם ממכשיר אחר</summary>
+    <div class="as-later-body">
+      <label class="as-later-label">
+        <span>נשלח לכם קישור למייל. הקישור מחזיר את כל מה שמילאתם (בלי קבצים), ותקף 14 יום.</span>
+        <input type="email" inputmode="email" autocomplete="email" dir="ltr" data-later-email data-autosave-skip placeholder="name@gmail.com" class="as-later-input" />
+      </label>
+      <button type="button" data-later-send class="as-later-btn">שלחו לי קישור</button>
+      <p data-later-msg role="status" aria-live="polite" class="as-later-msg"></p>
+    </div>
+  </details>
+  <div data-autosave-restored hidden class="as-restored">
+    <span data-autosave-restored-text role="status" aria-live="polite">שוחזרה טיוטה קודמת</span>
+    <button type="button" data-autosave-clear data-autosave-restored-clear class="as-restored-btn">ניקוי</button>
+  </div>
+  <div class="mt-2.5 flex items-center justify-end border-t border-emerald-200/60 pt-2">
+    <button data-autosave-clear
+      type="button"
+      class="min-h-[44px] text-xs text-red-600 hover:underline flex items-center gap-1 cursor-pointer"
+    >
+      <span aria-hidden="true">🗑️</span>
+      <span>נקה טופס ומחק נתונים שמורים מהדפדפן</span>
+    </button>
+  </div>
+</div>
+
+<style is:global>
+  .as-later { margin-top: 0.4rem; }
+  .as-later summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 800; font-size: 0.95rem; color: #065f46; text-decoration: underline; }
+  .as-later-body { display: grid; gap: 0.6rem; padding: 0.4rem 0 0.6rem; }
+  .as-later-label { display: grid; gap: 0.4rem; font-size: 0.95rem; font-weight: 600; color: #134e4a; }
+  .as-later-input { width: 100%; min-height: 48px; font-size: 18px; border: 2px solid #A89886; border-radius: 0.75rem; padding: 0.5rem 0.8rem; background: #fff; color: #222120; }
+  .as-later-btn { min-height: 48px; border-radius: 0.75rem; background: #065f46; color: #fff; font-weight: 800; font-size: 1rem; cursor: pointer; }
+  .as-later-btn:disabled { opacity: 0.6; cursor: wait; }
+  .as-later-msg { font-size: 0.95rem; font-weight: 700; color: #b91c1c; }
+  .as-later-msg.ok { color: #065f46; }
+  .as-restored { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: 0.5rem; padding: 0.35rem 0.75rem; border: 1px solid #a7f3d0; border-radius: 0.75rem; background: #fff; color: #065f46; font-size: 0.9rem; font-weight: 800; }
+  .as-restored[hidden] { display: none; }
+  .as-restored-btn { min-height: 44px; min-width: 44px; padding: 0 1rem; border-radius: 0.75rem; border: 1.5px solid #065f46; background: #fff; color: #065f46; font-weight: 800; font-size: 0.9rem; cursor: pointer; }
+  .as-restored-btn:focus-visible { outline: 3px solid #065f46; outline-offset: 2px; }
+</style>
+
+<script>
+  const TTL = 14 * 24 * 60 * 60 * 1000;
+  const SKIP = /pass|card|cvv|taxid|tax_id|idnumber|id_number|teudat|coupon/i;
+  type Field = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+  type Values = Record<string, string | boolean>;
+
+  /** Language hook: a page that translates its UI (the CV page) sets <html data-ui-lang="en|ar">; other pages stay Hebrew. */
+  const tx = (he: string, en: string, ar: string): string => {
+    const l = document.documentElement.dataset.uiLang;
+    return l === "en" ? en : l === "ar" ? ar : he;
+  };
+
+  function fieldKey(el: Field, i: number) {
+    return el.id || el.name || `f${i}`;
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-autosave-note]").forEach((note) => {
+    const root = document.querySelector(note.dataset.target || "");
+    if (!root) {
+      note.hidden = true;
+      return;
+    }
+    const deferred = note.dataset.deferRestore === "true";
+    const storageKey = note.dataset.key || "";
+    const key = `asphalt:autosave:${storageKey || location.pathname}`;
+    const fields = () =>
+      Array.from(root.querySelectorAll<Field>("input, textarea, select")).filter((el) => {
+        const type = (el as HTMLInputElement).type;
+        if (["file", "password", "hidden", "submit", "button"].includes(type)) return false;
+        if (el.hasAttribute("data-autosave-skip")) return false;
+        return !SKIP.test(`${el.id} ${el.name} ${el.getAttribute("autocomplete") ?? ""}`);
+      });
+
+    const collect = (): Values => {
+      const v: Values = {};
+      fields().forEach((el, i) => {
+        const input = el as HTMLInputElement;
+        if (input.type === "radio") {
+          if (input.checked) v[fieldKey(el, i)] = input.value;
+        } else if (input.type === "checkbox") v[fieldKey(el, i)] = input.checked;
+        else if (el.value) v[fieldKey(el, i)] = el.value;
+      });
+      return v;
+    };
+
+    /**
+     * Fills fields from saved values; a draft from the email link may overwrite.
+     * Returns how many fields actually changed, so the "draft restored" note shows only when something was restored.
+     * Every changed field fires "change" so the page re-applies its UI (language, mode, photo, template).
+     * On deferred pages a radio that became unchecked fires nothing: its handler would otherwise run for every option and the last one would win.
+     */
+    const apply = (values: Values, overwrite: boolean): number => {
+      let changed = 0;
+      fields().forEach((el, i) => {
+        const v = values[fieldKey(el, i)];
+        if (v === undefined) return;
+        const input = el as HTMLInputElement;
+        if (input.type === "checkbox" || input.type === "radio") {
+          const before = input.checked;
+          input.checked = input.type === "radio" ? v === input.value : !!v;
+          if (input.checked !== before) changed++;
+          // A checkbox that did not change fires nothing (a page handler such as the CV text builder would run for no reason).
+          if (input.type === "checkbox" && input.checked === before) return;
+          // Deferred pages: an unchecked radio fires nothing, or the last option's handler would win.
+          if (deferred && input.type === "radio" && !input.checked) return;
+        } else if (overwrite || !el.value) {
+          if (el.value !== String(v)) changed++;
+          el.value = String(v);
+        } else return;
+        el.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      return changed;
+    };
+
+    const restoredBox = note.querySelector<HTMLElement>("[data-autosave-restored]");
+    const restoredText = note.querySelector<HTMLElement>("[data-autosave-restored-text]");
+    const showRestored = (n: number) => {
+      if (!restoredBox) return;
+      if (n <= 0) {
+        restoredBox.hidden = true;
+        return;
+      }
+      // The live region gets its text at the moment the box appears, so screen readers announce it.
+      if (restoredText) restoredText.textContent = "";
+      restoredBox.hidden = false;
+      window.setTimeout(() => {
+        if (restoredText) restoredText.textContent = tx("שוחזרה טיוטה קודמת", "A previous draft was restored", "تمت استعادة مسودة سابقة");
+      }, 60);
+    };
+
+    // Save (debounced). After "clear" nothing is saved until the visitor types again.
+    let timer = 0;
+    // A deferred page (the CV page) saves nothing until the visitor's own edit: arriving with ?lang= or ?mode= is not a draft.
+    let suppress = deferred;
+    let restoring = false;
+    const save = () => {
+      if (suppress || restoring) return;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        try {
+          localStorage.setItem(key, JSON.stringify({ t: Date.now(), v: collect() }));
+        } catch {}
+      }, 400);
+    };
+    const onUserEdit = (e: Event) => {
+      if (e.isTrusted) suppress = false;
+      save();
+    };
+    root.addEventListener("input", onUserEdit);
+    root.addEventListener("change", onUserEdit);
+    // A card/label that selects its radio in its own click handler (the CV design picker) fires no "change": count the trusted click as the edit.
+    root.addEventListener("click", (e) => {
+      if (!e.isTrusted) return;
+      const label = (e.target as Element | null)?.closest?.("label");
+      if (label?.querySelector("input[type=radio], input[type=checkbox]")) onUserEdit(e);
+    });
+
+    /** Restores into the form. A page can add what is created later (e.g. extra job cards) before the fields are filled. */
+    const restoreValues = (values: Values, overwrite: boolean): number => {
+      root.dispatchEvent(new CustomEvent("autosave:before-restore", { bubbles: true, detail: { values, key } }));
+      const changed = apply(values, overwrite);
+      root.dispatchEvent(new CustomEvent("autosave:restored", { bubbles: true, detail: { changed } }));
+      return changed;
+    };
+
+    // Restore from this browser. Waits for the page's own scripts (they load in order) so their
+    // change handlers exist when the saved choices are re-applied.
+    const restoreLocal = () => {
+      restoring = true;
+      try {
+        const raw = localStorage.getItem(key);
+        const saved = raw ? JSON.parse(raw) : null;
+        if (saved && Date.now() - saved.t < TTL) showRestored(restoreValues(saved.v, false));
+        else if (raw) localStorage.removeItem(key);
+      } catch {}
+      restoring = false;
+    };
+    if (!deferred) restoreLocal();
+    else if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => window.setTimeout(restoreLocal, 0));
+    else window.setTimeout(restoreLocal, 0);
+
+    /** Removes only this form's draft (not the whole site's storage), then reloads so wizards, added rows and validation start clean. */
+    const clearDraft = () => {
+      suppress = true;
+      window.clearTimeout(timer);
+      try {
+        localStorage.removeItem(key);
+        localStorage.removeItem("asphalt:autosave:cv-unified");
+        localStorage.removeItem("asphalt:autosave:/services/cv/");
+        sessionStorage.removeItem("al_haasfalt_cv_form_draft");
+        sessionStorage.removeItem("al_haasfalt_cv_photo_choice");
+        sessionStorage.removeItem("cv-polish-service-request-id");
+        sessionStorage.removeItem("cv-executive-service-request-id");
+        sessionStorage.removeItem("cv-custom-service-request-id");
+        sessionStorage.removeItem(`resume-submitted:${location.pathname}`);
+        if (root instanceof HTMLFormElement) root.reset();
+        else root.querySelectorAll("form").forEach((f) => f.reset());
+      } catch {}
+      location.reload();
+    };
+    note.querySelectorAll("[data-autosave-clear]").forEach((b) => b.addEventListener("click", clearDraft));
+
+    const text = note.querySelector<HTMLElement>("[data-autosave-text]");
+
+    // Restore from an emailed "continue later" link
+    const token = new URLSearchParams(location.search).get("draft");
+    if (token && /^[a-f0-9]{32}$/.test(token)) {
+      fetch(`/api/drafts/${token}`, { headers: { Accept: "application/json" } })
+        .then((r) => r.json().catch(() => ({})))
+        .then((d: { ok?: boolean; key?: string; values?: Values; error?: string }) => {
+          if (!d.ok || !d.values || (d.key ?? "") !== storageKey) {
+            if (text && d.error) text.textContent = `${d.error} ${tx("אפשר למלא מחדש, הפרטים יישמרו מעכשיו.", "You can fill it in again, your details will be saved from now on.", "يمكنك التعبئة من جديد، وستُحفظ التفاصيل من الآن.")}`;
+            return;
+          }
+          suppress = false;
+          showRestored(restoreValues(d.values, true));
+          save();
+          if (text) text.textContent = tx("המשכתם מהטיוטה ששמרתם. בדקו שהכול נכון, וצרפו שוב קבצים אם צריך.", "You are continuing from the draft you saved. Check that everything is right, and attach files again if needed.", "تتابع من المسودة التي حفظتها. تحقق من أن كل شيء صحيح، وأرفق الملفات من جديد إذا لزم.");
+          const url = new URL(location.href);
+          url.searchParams.delete("draft");
+          history.replaceState(null, "", url.toString());
+        })
+        .catch(() => {});
+    }
+
+    // Send the draft to the email
+    const emailInput = note.querySelector<HTMLInputElement>("[data-later-email]");
+    const sendBtn = note.querySelector<HTMLButtonElement>("[data-later-send]");
+    const msg = note.querySelector<HTMLElement>("[data-later-msg]");
+    const later = note.querySelector<HTMLDetailsElement>("[data-later]");
+    if (!emailInput || !sendBtn || !msg || !later) return;
+    const say = (t: string, ok = false) => {
+      msg.textContent = t;
+      msg.classList.toggle("ok", ok);
+    };
+    later.addEventListener("toggle", () => {
+      if (!later.open || emailInput.value) return;
+      const known = Array.from(root.querySelectorAll<HTMLInputElement>("input[type=email]")).find((el) => el !== emailInput && el.value);
+      if (known) emailInput.value = known.value;
+    });
+    sendBtn.addEventListener("click", async () => {
+      const email = emailInput.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        say(tx("כתבו כתובת מייל מלאה, למשל name@gmail.com", "Enter a full email address, for example name@gmail.com", "اكتب عنوان بريد إلكتروني كاملًا، مثل name@gmail.com"));
+        emailInput.focus();
+        return;
+      }
+      const values = collect();
+      if (!Object.keys(values).length) {
+        say(tx("עוד אין מה לשמור. מלאו לפחות שדה אחד ונסו שוב.", "There is nothing to save yet. Fill in at least one field and try again.", "لا يوجد ما يُحفظ بعد. املأ حقلًا واحدًا على الأقل وحاول مرة أخرى."));
+        return;
+      }
+      sendBtn.disabled = true;
+      say(tx("שולחים…", "Sending…", "جارٍ الإرسال…"), true);
+      try {
+        const res = await fetch("/api/drafts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ email, path: location.pathname, key: storageKey, values }),
+        });
+        const d = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+        if (d.ok) say(tx(`שלחנו קישור ל-${email}. בדקו גם בתיקיית הספאם.`, `We sent a link to ${email}. Check your spam folder too.`, `أرسلنا رابطًا إلى ${email}. تحقق أيضًا من مجلد الرسائل غير المرغوبة.`), true);
+        else say(d.error || tx("לא הצלחנו לשמור. נסו שוב.", "We could not save. Try again.", "لم نتمكن من الحفظ. حاول مرة أخرى."));
+      } catch {
+        say(tx("אין חיבור כרגע. בדקו את האינטרנט ונסו שוב.", "No connection right now. Check your internet and try again.", "لا يوجد اتصال الآن. تحقق من الإنترنت وحاول مرة أخرى."));
+      } finally {
+        sendBtn.disabled = false;
+      }
+    });
+  });
+</script>

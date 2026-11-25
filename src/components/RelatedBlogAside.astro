@@ -1,0 +1,40 @@
+---
+import { displayImage } from "../lib/webp";
+import { getAllPosts, getExcerpt, getCoverImage, getPostSlug, pickCoveredRelatedPost } from "../lib/posts";
+
+interface Props {
+  labels: string[];
+  class?: string;
+}
+
+const { labels, class: className } = Astro.props;
+const article = pickCoveredRelatedPost(await getAllPosts(), labels, { preferHuman: true });
+const cover = article ? getCoverImage(article) : null;
+---
+
+{
+  article && cover && (
+    <a
+      href={`/blog/${getPostSlug(article)}/`}
+      class:list={[
+        "group flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs hover:border-blue-400 hover:shadow-sm transition-all",
+        className,
+      ]}
+    >
+      <img
+        src={displayImage(cover)}
+        alt={article.data.title}
+        class="h-24 w-24 shrink-0 rounded-xl object-cover"
+        loading="lazy"
+        decoding="async"
+        width="96"
+        height="96"
+      />
+      <div class="min-w-0 text-right">
+        <p class="text-xs font-bold text-[#1F5FBF] uppercase tracking-wide">מהבלוג · חשוב לדעת</p>
+        <h3 class="mt-1 font-bold text-text-dark leading-snug group-hover:text-secondary-blue transition-colors">{article.data.title}</h3>
+        <p class="mt-2 text-sm text-text-dark/60 line-clamp-2">{getExcerpt(article.body ?? "", 110, article.data.title)}</p>
+      </div>
+    </a>
+  )
+}

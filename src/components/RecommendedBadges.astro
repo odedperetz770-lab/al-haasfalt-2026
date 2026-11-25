@@ -1,0 +1,46 @@
+---
+/**
+ * Site-wide "מומלץ להמשך התהליך" marker. Reads the canonical service ids this browser
+ * has visited/completed (localStorage only, no personal data) and reveals the quiet
+ * [data-recommended-badge] inside any [data-service-key] element whose service is a
+ * natural next step. Used by the homepage cards and the services menu.
+ */
+import { COMPLETED_SERVICES_STORAGE_KEY, recommendationGraph } from "../data/serviceRecommendations";
+const graph = recommendationGraph();
+const storageKey = COMPLETED_SERVICES_STORAGE_KEY;
+---
+
+<script is:inline define:vars={{ graph, storageKey }}>
+  (function () {
+    function read() {
+      try {
+        var a = JSON.parse(localStorage.getItem(storageKey) || "[]");
+        return Array.isArray(a) ? a : [];
+      } catch (e) {
+        return [];
+      }
+    }
+    function apply() {
+      var done = read();
+      var targets = {};
+      done.forEach(function (id) {
+        (graph[id] || []).forEach(function (t) {
+          if (done.indexOf(t) === -1) targets[t] = true;
+        });
+      });
+      document.querySelectorAll("[data-service-key]").forEach(function (el) {
+        var on = !!targets[el.getAttribute("data-service-key")];
+        el.querySelectorAll("[data-recommended-badge]").forEach(function (b) {
+          if (on) b.removeAttribute("hidden");
+          else b.setAttribute("hidden", "");
+        });
+      });
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", apply);
+    else apply();
+    window.addEventListener("storage", apply);
+    window.addEventListener("payment:success", function () { setTimeout(apply, 0); });
+    document.addEventListener("astro:page-load", apply);
+  })();
+</script>
+

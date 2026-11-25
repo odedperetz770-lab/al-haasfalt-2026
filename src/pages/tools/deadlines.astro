@@ -1,0 +1,101 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { DEADLINE_RULES } from "../../lib/deadline-calc";
+import "../../styles/pilot-theme.css";
+---
+
+<BaseLayout
+  title="מחשבון מועדים — עד מתי אפשר להגיש?"
+  description="מחשבון חינמי: דוח תנועה (ביטול, בקשה להישפט), כתב הגנה בתביעה קטנה וביטול קנייה מרחוק. מקלידים מתי קיבלתם — ומקבלים את התאריך האחרון, עם הסעיף בחוק."
+>
+  <main class="min-h-screen bg-slate-50 py-6 sm:py-10 text-slate-900" dir="rtl" data-pilot-family="tools">
+    <div class="mx-auto max-w-3xl px-4 sm:px-6">
+      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 mb-2">מחשבון מועדים — עד מתי אפשר להגיש?</h1>
+      <p class="text-slate-700 mb-5">בוחרים מה רוצים להגיש, מקלידים מתי קיבלתם את המסמך, ומקבלים את התאריך האחרון — עם הסעיף בחוק. חינם, בלי הרשמה.</p>
+
+      <section class="bg-white p-5 sm:p-8 rounded-3xl border border-indigo-200 shadow-sm space-y-4">
+        <div>
+          <label for="dl-rule" class="block font-bold mb-1">מה רוצים להגיש?</label>
+          <select id="dl-rule" class="w-full min-h-[48px] rounded-xl border border-slate-300 bg-white p-3 text-base">
+            {DEADLINE_RULES.map((r) => <option value={r.id}>{r.label}</option>)}
+          </select>
+        </div>
+        <div>
+          <label for="dl-start" class="block font-bold mb-1" id="dl-from-label">מתי?</label>
+          <input id="dl-start" type="date" class="w-full min-h-[48px] rounded-xl border border-slate-300 p-3 text-base" />
+        </div>
+        <button id="dl-run" type="button" class="w-full min-h-[52px] rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white hover:text-white font-black text-lg transition-all cursor-pointer">לחשב</button>
+      </section>
+
+      <section id="dl-result" class="mt-6 bg-white p-5 sm:p-8 rounded-3xl border-2 border-indigo-600 shadow-sm" hidden aria-live="polite">
+        <p class="text-slate-600 font-bold mb-1">כדאי להגיש לכל המאוחר עד</p>
+        <p id="dl-date" class="text-2xl font-black text-slate-900"></p>
+        <p id="dl-left" class="font-bold mt-1"></p>
+        <p id="dl-shabbat" class="mt-2 text-amber-800 font-bold" hidden></p>
+        <p id="dl-note" class="mt-3 text-slate-700" hidden></p>
+        <p class="mt-3 text-sm text-slate-600">מקור: <a id="dl-source" class="font-bold text-[#1F5FBF] underline" target="_blank" rel="noopener"></a></p>
+        <p id="dl-service-wrap" class="mt-4" hidden><a id="dl-service" class="inline-flex min-h-[48px] items-center rounded-xl bg-[#1F5FBF] px-4 font-black text-white no-underline"></a></p>
+      </section>
+
+      <div class="mt-6 rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-700 space-y-2">
+        <p><strong>איך חישבנו:</strong> יום הקבלה נספר כיום הראשון. זה החישוב המחמיר, כדי שלא תאחרו. אם היום האחרון יוצא בשבת — מציגים את יום שישי שלפניו.</p>
+        <p><strong>חגים לא נכללים בחישוב.</strong> אם התאריך קרוב לחג — הגישו לפניו. המועד הקובע הינו המועד הרשמי במזכירות בית המשפט / הרשות בלבד.</p>
+        <div class="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 font-medium leading-relaxed">
+          <strong>תביעות קטנות (תקרה מעודכנת 39,900 ₪ נכון ל-1.1.2026 לפי <a href="https://www.gov.il/he/service/filing_a_small_claim" target="_blank" rel="noopener noreferrer" class="underline hover:text-amber-900">הרשות השופטת</a>):</strong> מיועד ליחידים בלבד (עד 5 תביעות בשנה באותו בימ״ש). תאגידים/חברות בע״מ אינם רשאים להגיש תביעה קטנה. המערכת בודקת כשירות טכנית ומועדים בלבד, ללא ייעוץ משפטי.
+        </div>
+        <p>מידע כללי, לא ייעוץ משפטי. <a href="/submission-guides/" class="font-bold text-[#1F5FBF] underline">איך ולאן מגישים</a></p>
+      </div>
+    </div>
+  </main>
+</BaseLayout>
+
+<script>
+  import { DEADLINE_RULES, computeDeadline, hebrewDate } from "../../lib/deadline-calc";
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const rule = $<HTMLSelectElement>("dl-rule");
+  const start = $<HTMLInputElement>("dl-start");
+  const today = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
+  const current = () => DEADLINE_RULES.find((r) => r.id === rule.value)!;
+  const syncLabel = () => { $("dl-from-label").textContent = `מתי? (${current().from})`; };
+  start.max = today();
+  syncLabel();
+  rule.addEventListener("change", () => { syncLabel(); if (start.value) run(); });
+
+  function run() {
+    const r = current();
+    if (!start.value) {
+      // An empty date used to do nothing at all, which looked broken.
+      start.setCustomValidity("בחרו תאריך, ואז לחצו «לחשב».");
+      start.reportValidity();
+      start.focus();
+      return;
+    }
+    start.setCustomValidity("");
+    const res = computeDeadline(start.value, r.days, today());
+    if (!res) return;
+    $("dl-date").textContent = hebrewDate(res.fileBy);
+    const left = $("dl-left");
+    left.textContent = res.daysLeft > 1 ? `נשארו ${res.daysLeft} ימים.` : res.daysLeft === 1 ? "נשאר יום אחד — כדאי להגיש היום." : res.daysLeft === 0 ? "היום הוא היום האחרון." : "המועד עבר.";
+    left.className = `font-bold mt-1 ${res.daysLeft < 0 ? "text-red-700" : res.daysLeft <= 5 ? "text-amber-800" : "text-emerald-700"}`;
+    const sh = $("dl-shabbat");
+    sh.hidden = !res.fellOnShabbat;
+    sh.textContent = res.fellOnShabbat ? `היום האחרון (${hebrewDate(res.last)}) יוצא בשבת, ולכן מוצג יום שישי.` : "";
+    const note = $("dl-note");
+    const passedNote = res.daysLeft < 0 && r.id.startsWith("ticket") ? " אם לא הגשתם בזמן בגלל סיבה שלא הייתה תלויה בכם, סעיף 229(ה) מאפשר לתובע לדון גם בבקשה מאוחרת." : "";
+    note.textContent = `${r.days} ימים ${r.from}.${r.note ? " " + r.note : ""}${passedNote}`;
+    note.hidden = false;
+    const src = $<HTMLAnchorElement>("dl-source");
+    src.textContent = r.source;
+    src.href = r.sourceHref;
+    const svc = $<HTMLAnchorElement>("dl-service");
+    $("dl-service-wrap").hidden = !r.service;
+    if (r.service) { svc.textContent = r.service.label + " ←"; svc.href = r.service.href; }
+    $("dl-result").hidden = false;
+  }
+  $("dl-run").addEventListener("click", run);
+  start.addEventListener("input", () => start.setCustomValidity(""));
+</script>

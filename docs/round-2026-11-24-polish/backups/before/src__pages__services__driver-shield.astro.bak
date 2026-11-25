@@ -1,0 +1,919 @@
+---
+import AnswerFirst from '../../components/AnswerFirst.astro';
+import { PRICES, priceLabel } from "../../config/prices";
+import ServiceFaqShort from "../../components/ServiceFaqShort.astro";
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DocSamplePreview from '../../components/DocSamplePreview.astro';
+import DocumentLanguageSelector from '../../components/DocumentLanguageSelector.astro';
+import RelatedArticles from '../../components/RelatedArticles.astro';
+import SchemaOrg from '../../components/SchemaOrg.astro';
+import SourcesTelemetryBar from '../../components/SourcesTelemetryBar.astro';
+import FieldHint from '../../components/FieldHint.astro';
+import ChoiceHelp from '../../components/ChoiceHelp.astro';
+import HowToUpload from '../../components/HowToUpload.astro';
+import LegalDisclaimer from '../../components/LegalDisclaimer.astro';
+import PaymentGate from '../../components/PaymentGate.astro';
+import ServicePaymentBox from '../../components/ServicePaymentBox.astro';
+import CustomerAccountGate from '../../components/CustomerAccountGate.astro';
+import ProcessSteps from '../../components/ProcessSteps.astro';
+import PrivacyAgree from '../../components/PrivacyAgree.astro';
+import ArabicServiceCta from '../../components/ArabicServiceCta.astro';
+import RelatedBlogHeroSplit from '../../components/RelatedBlogHeroSplit.astro';
+import ServiceStatusLed from '../../components/ServiceStatusLed.astro';
+import { IL_PHONE_PATTERN, IL_PHONE_TITLE } from '../../lib/field-dictionary';
+import { SLA_DELIVERY_LINE_AI } from '../../lib/sla';
+import { DRIVER_AUTHORITY_OPTIONS } from '../../lib/driver-shield-authorities';
+import { TRACK_LABELS, OFFENSE_OPTIONS, REQUEST_TYPE_OPTIONS, POLICE_NOTICE_OPTIONS, POLICE_POINTS_OPTIONS, SECTION_CHANGE_OPTION, DRIVER_TRANSFER_OPTION, DRIVER_TRANSFER_MAX } from '../../lib/driver-shield-track';
+import { DRIVER_SHIELD_STAGE5_LIVE, DRIVER_TRANSFER_LIVE } from '../../lib/driver-shield-pending';
+import { verifiedFactValue } from '../../lib/legal-facts';
+import { DRIVER_TRANSFER_COPY } from '../../content/disclaimers';
+import DriverShieldRoutes from "../../components/DriverShieldRoutes.astro";
+import DriverShieldPointsRadar from "../../components/DriverShieldPointsRadar.astro";
+import DriverShieldGrounds from "../../components/DriverShieldGrounds.astro";
+import SelfHelpAck from "../../components/SelfHelpAck.astro";
+import LegalHeaderNotice from "../../components/LegalHeaderNotice.astro";
+import SearchableChoice from '../../components/SearchableChoice.astro';
+import FilingGuide from '../../components/FilingGuide.astro';
+import NextStepBanner from '../../components/NextStepBanner.astro';
+import InteractiveSubmissionGuide from '../../components/InteractiveSubmissionGuide.astro';
+import ReportTypeSection from '../../components/ReportTypeSection.astro';
+import NextSteps from '../../components/NextSteps.astro';
+import ServiceProcessVisualizer from "../../components/ServiceProcessVisualizer.astro";
+import FormAutosave from "../../components/FormAutosave.astro";
+import ServicePurposeBox from "../../components/ServicePurposeBox.astro";
+import DriverShieldEssentials from "../../components/DriverShieldEssentials.astro";
+import EscalationCta from "../../components/EscalationCta.astro";
+import DriverShieldWarningCheck from "../../components/DriverShieldWarningCheck.astro";
+import ServiceStartShell from "../../components/ServiceStartShell.astro";
+import ServiceLivePreviewPane from "../../components/ServiceLivePreviewPane.astro";
+import "../../styles/pilot-theme.css";
+
+// X3 stage 5. Everything new and visible below is gated by this flag.
+const stage5 = DRIVER_SHIELD_STAGE5_LIVE;
+// X4 stage 8: the "move the report to another driver" route; hidden while the flag is false.
+const transferLive = DRIVER_TRANSFER_LIVE;
+// Deadlines come from the verified legal facts; unverified: no number is shown.
+const cancelDays = verifiedFactValue<number>('traffic-cancel-request-days');
+const trialDays = verifiedFactValue<number>('traffic-trial-request-days');
+const cancelDaysText = cancelDays ? ` — תוך ${cancelDays} יום` : '';
+const cancelDaysFromTicketText = cancelDays ? `${cancelDaysText} מיום קבלת הדוח` : '';
+const trialDaysText = trialDays ? ` — תוך ${trialDays} יום` : '';
+// Strings of the OCR status line.
+const OCR_COPY = {
+  reading: "קוראים את הצילום…",
+  filled: "מילאנו מהצילום את מה שהיה ריק. בדקו שהכול נכון.",
+  sample: "זו דוגמה בלבד (מצב בדיקה), לא הפרטים מהצילום שלכם.",
+};
+---
+
+<BaseLayout
+  title="ערעור וביטול דוח תנועה או חניה ובקשה להישפט – מגן נהג"
+  description="ערעור על דוח משטרה (מפנ״א) או דוח חניה של עירייה או מועצה. בדיקת עילות ביטול, ניתוח מועדים והכנת מכתב מנומק להגשה עצמית לפי סעיף 229."
+>
+  <SchemaOrg
+    slot="head"
+    type="Service"
+    title="מגן נהג לסוכני שטח"
+    description="שירות מגן נהג לסוכני שטח: סריקה, פענוח OCR וטיוטת בקשה להקלה או ערעור על דוח תנועה או חניה. לא ייעוץ משפטי."
+    url="https://al-haasfalt.com/services/driver-shield"
+  />
+
+  <div class="min-h-screen bg-slate-50 pt-5 pb-24 sm:py-10 text-slate-900" dir="rtl" data-pilot-family="legal">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* TODO: תוכן ממתין לאישור עודד: מסך הפתיחה, שורת המחיר וכותרות האקורדיון (שלב 4, 12.11) */}
+      <ServiceStartShell
+        title="מגן נהג — דוח תנועה או חניה"
+        pilotTheme="legal"
+        gets={[
+          "מעלים צילום דוח, והפרטים נקלטים אוטומטית",
+          "טיוטת מכתב ערעור / בקשת ביטול מנומקת",
+          "הנחיה לפורטל הרשמי: מפנ״א או הרשות המקומית",
+        ]}
+        price={`${priceLabel("driver_shield")}`}
+        note="ללא ייעוץ משפטי וללא הבטחה לביטול."
+        flowTitle="מגן נהג"
+        storageKey="driver-shield-started"
+      >
+        <ArabicServiceCta slot="intro-extra" href="/ar/services/driver-shield/" />
+        <aside slot="intro-preview" class="rounded-2xl border border-blue-200 bg-white p-5 shadow-sm text-right space-y-3 h-full flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center rounded-md bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-[11px] font-bold text-blue-800">
+                המחשה לדוגמה — ללא הבטחת ביטול
+              </span>
+              <span class="text-[11px] font-semibold text-slate-500">מבנה הפנייה</span>
+            </div>
+            <h2 class="text-sm font-black text-slate-900 mb-2">טיוטת בקשה לדוגמה: ביטול או הסבה של דוח</h2>
+            <div class="space-y-2 text-xs">
+              <div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+                <p class="font-bold text-slate-900">1. קליטת פרטי הדוח והמועדים</p>
+                <p class="text-slate-600 mt-0.5">זיהוי מספר דוח, סעיף עבירה, נקודות וחלון הזמנים להגשת בקשה.</p>
+              </div>
+              <div class="rounded-xl border border-blue-200 bg-blue-50/70 p-2.5">
+                <p class="font-bold text-blue-950">2. ניסוח מסודר + הפניה לפורטל הרשמי</p>
+                <p class="text-blue-900 mt-0.5">מכתב מנומק לפי הנסיבות שמילאתם והדרכה להגשה עצמית במפנ״א או בעירייה.</p>
+              </div>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-600 border-t border-slate-100 pt-2.5 leading-relaxed">
+            הדרכה לפי שלב: 1) מצלמים או מזינים דוח · 2) בוחרים מסלול ונסיבות · 3) מפיקים טיוטה ומגישים לבד.
+          </p>
+        </aside>
+
+      <!-- Step 0: the driver picks the track first. Police and municipal tickets are two separate flows. -->
+      <div class="mb-6 scroll-mt-28" id="appeal-track-cards">
+        <h2 class="text-lg sm:text-xl font-black text-[#222120] mb-3">איזה דוח קיבלתם? בוחרים קודם, ואז ממלאים</h2>
+        <div class="grid md:grid-cols-2 gap-4" role="group" aria-label="סוג הדוח">
+          <button type="button" data-gated-cta data-track="police" aria-pressed="false" class="track-card text-right p-5 rounded-2xl border-2 border-slate-200 bg-white cursor-pointer hover:-translate-y-0.5 transition shadow-sm min-h-[96px]">
+            <span class="flex items-center justify-between gap-2">
+              <span class="font-black text-[#222120] text-base">🚔 {TRACK_LABELS.police}</span>
+              <span class="track-check hidden shrink-0 rounded-full bg-[#1F5FBF] px-2.5 py-0.5 text-xs font-black text-white">✓ נבחר</span>
+            </span>
+            <span class="block text-xs text-slate-600 mt-2">משטרת ישראל: מהירות, מצלמות, רמזור, טלפון, נת״צ. נקודות, בקשה לביטול או בקשה להישפט מול מפנ״א ובית המשפט לתעבורה.</span>
+          </button>
+          <button type="button" data-gated-cta data-track="municipal" aria-pressed="false" class="track-card text-right p-5 rounded-2xl border-2 border-slate-200 bg-white cursor-pointer hover:-translate-y-0.5 transition shadow-sm min-h-[96px]">
+            <span class="flex items-center justify-between gap-2">
+              <span class="font-black text-[#222120] text-base">🏛️ {TRACK_LABELS.municipal}</span>
+              <span class="track-check hidden shrink-0 rounded-full bg-[#1F5FBF] px-2.5 py-0.5 text-xs font-black text-white">✓ נבחר</span>
+            </span>
+            <span class="block text-xs text-slate-600 mt-2">עירייה / מועצה: חניה, אדום-לבן, פריקה וטעינה, חוקי עזר. בלי נקודות. ההשגה מוגשת לרשות שהוציאה את הדוח.</span>
+          </button>
+        </div>
+      </div>
+      <ChoiceHelp>
+        דוח משטרה ודוח עירוני הם שני מסלולים שונים: גורם אחר, מועדים אחרים ופורטל הגשה אחר. אחרי הבחירה רואים רק את השדות וההנחיות של המסלול שבחרתם. אפשר להחליף מסלול בכל שלב.
+      </ChoiceHelp>
+      <DriverShieldRoutes />
+      <DriverShieldWarningCheck />
+
+      <CustomerAccountGate nextPath="/services/driver-shield/" class="scroll-mt-28">
+      <p id="muni-sync" class="hidden text-xs text-slate-500 mb-4" data-track-only="municipal">מתבצע סנכרון מול data.gov.il לרשויות מקומיות…</p>
+
+      <div id="track-pick-first" class="mb-6 rounded-2xl border-2 border-dashed border-[#BDBAB2] bg-white p-5 text-center">
+        <p class="font-black text-[#222120]">קודם בוחרים סוג דוח</p>
+        <p class="text-sm text-slate-600 mt-1">הטופס נפתח אחרי שבוחרים: דוח משטרה או דוח עירוני.</p>
+        <a href="#appeal-track-cards" class="mt-3 inline-flex min-h-12 items-center justify-center rounded-xl bg-[#1F5FBF] hover:bg-[#174A96] text-white hover:text-white px-5 py-3 text-sm font-black transition-all cursor-pointer no-underline">לבחירת סוג הדוח ↑</a>
+      </div>
+
+      <div id="upload-section" class="hidden bg-white p-5 sm:p-8 rounded-3xl border border-gray-200 shadow-md space-y-6 scroll-mt-28">
+        <div class="flex items-start justify-between gap-3 flex-wrap">
+          <h2 class="text-xl sm:text-2xl font-bold text-[#222120]">
+            <span data-track-only="police">טופס דוח משטרה (תעבורה)</span>
+            <span data-track-only="municipal" class="hidden">טופס דוח עירוני (חניה / רשות מקומית)</span>
+          </h2>
+          <a href="#appeal-track-cards" id="track-switch" class="inline-flex min-h-11 items-center rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-[#222120]">החלפת סוג דוח</a>
+        </div>
+
+        <FormAutosave target="#driver-shield-form" />
+
+        <!-- Prominent Statutory Deadlines Warning -->
+        <div class="rounded-2xl border-2 border-amber-400 bg-amber-50/90 p-4 sm:p-5 text-right shadow-xs">
+          <div class="flex items-start gap-3">
+            <span class="text-2xl shrink-0 mt-0.5">⚠️</span>
+            <div>
+              <strong class="block text-sm sm:text-base font-black text-amber-950 mb-1">
+                אזהרת מרוץ התיישנות ומועדים סטטוטוריים
+              </strong>
+              <p class="text-xs sm:text-sm text-amber-900 leading-relaxed font-semibold">
+                שימו לב: הגשת בקשה לביטול דוח (תוך 30 יום) אינה עוצרת אוטומטית את מועד התשלום או את המועד לבקשה להישפט (90 יום), והנפקת המכתב באתר אינה משגרת אותו לרשות – השליחה בדואר רשום/מקוון באחריותכם בלבד.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <ServiceLivePreviewPane
+          serviceId="driver_shield"
+          formSelector="#driver-shield-form"
+          titleHe="תצוגת טיוטת הבקשה"
+          badgeHe="טיוטת מבנה לפני ניתוח"
+          noteHe="מתעדכנת בזמן אמת מהפרטים שמילאתם. ניסוח הבקשה המלא יופק לאחר ניתוח קובץ הדוח."
+        >
+        <form id="driver-shield-form" class="space-y-6" data-wizard data-stage5={stage5 ? "1" : undefined}>
+          <LegalHeaderNotice />
+          <DocumentLanguageSelector />
+          <input type="hidden" name="appealTrack" id="appealTrack" value="" />
+          <input type="hidden" name="warningRequestSummary" value="" />
+          <div data-wizard-step="הפרטים שלכם" data-step-icon="👤" class="space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label class="block text-sm font-bold text-gray-700 mb-2">שם מלא</label>
+              <input type="text" name="name" required minlength="2" maxlength="100" placeholder="שם פרטי ומשפחה" class="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#BDBAB2]" />
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-gray-700 mb-2">מספר טלפון נייד</label>
+              <input type="tel" name="phone" required minlength="9" maxlength="15" pattern={IL_PHONE_PATTERN} title={IL_PHONE_TITLE} placeholder="0XXXXXXXXX" class="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#BDBAB2]" />
+              <FieldHint kind="write" text={IL_PHONE_TITLE} />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-bold text-gray-700 mb-2">אימייל למשלוח הדוח</label>
+            <input type="email" name="email" required maxlength="150" placeholder="name@example.com" class="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#BDBAB2]" />
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label class="block text-sm font-bold text-gray-700 mb-2">מספר רישוי רכב (7-8 ספרות) *</label>
+              <input type="text" name="vehiclePlate" required inputmode="numeric" pattern="[0-9]{7,8}" title="מספר רישוי תקין 7-8 ספרות" placeholder="12345678" class="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#BDBAB2]" />
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-gray-700 mb-2">שם מעסיק / חברת ליסינג (אם הרכב לא שלכם)</label>
+              <input type="text" name="employerName" data-company-lookup minlength="2" maxlength="100" placeholder="שם החברה המעסיקה או בעלת הרכב" class="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#BDBAB2]" />
+            </div>
+          </div>
+
+          </div>
+          <div data-wizard-step="הדוח והראיות" data-step-icon="📄" class="space-y-4">
+            <p class="text-sm font-bold text-gray-700">העלאת הדו״ח והראיות — בלחיצה מהטלפון (מצלמה או גלריה)</p>
+            <div class="rounded-2xl border-2 border-[#222120] bg-white p-4">
+              <label for="ticketFile" class="block text-sm font-black text-[#222120] mb-1">1. קובץ הדו״ח *</label>
+              <p class="text-xs text-slate-500 mb-2">
+                <span data-track-only="police">חובה. PDF, PNG או JPG — צילום הדוח (ברירת קנס או הזמנה לדין) כפי שהתקבל.</span>
+                <span data-track-only="municipal" class="hidden">חובה. PDF, PNG או JPG — צילום הדוח של העירייה או המועצה כפי שהתקבל.</span>
+              </p>
+              <input type="file" id="ticketFile" name="ticketFile" accept=".pdf,.png,.jpg,.jpeg" required class="block w-full min-h-12 text-sm cursor-pointer" />
+              {stage5 && (
+                <p id="ocr-preview-status" role="status" aria-live="polite" class="hidden mt-2 rounded-xl bg-[#F2F1EE] px-3 py-2 text-xs font-bold text-[#222120]"
+                  data-reading={OCR_COPY.reading} data-filled={OCR_COPY.filled} data-sample={OCR_COPY.sample}></p>
+              )}
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-white p-4">
+              <label for="evidencePhotos" class="block text-sm font-black text-[#222120] mb-1">2. תמונות וראיות מהשטח</label>
+              <p class="text-xs text-slate-500 mb-2">
+                <span data-track-only="police">תמרור מוסתר, סימון כביש לקוי, צילום המקום שבו נרשמה העבירה.</span>
+                <span data-track-only="municipal" class="hidden">תמרור מוסתר, סימון כביש לקוי, צילום מסך מפנגו / סלופארק.</span>
+              </p>
+              <input type="file" id="evidencePhotos" data-evidence="photos" accept=".png,.jpg,.jpeg,.webp,.heic" multiple class="block w-full min-h-12 text-sm cursor-pointer" />
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-white p-4">
+              <label for="evidenceDocs" class="block text-sm font-black text-[#222120] mb-1">3. מסמכים ואישורים תומכים</label>
+              <p class="text-xs text-slate-500 mb-2">
+                <span data-track-only="police">אישור מוסך / גרר, מסמכים תומכים רלוונטיים.</span>
+                <span data-track-only="municipal" class="hidden">תעודת משלוח או פריקה, הזמנת לקוח, אישור תשלום חניה, היתר / תו חניה.</span>
+              </p>
+              <input type="file" id="evidenceDocs" data-evidence="documents" accept=".pdf,.png,.jpg,.jpeg,.docx" multiple class="block w-full min-h-12 text-sm cursor-pointer" />
+            </div>
+            <p id="evidence-size-note" class="text-xs text-slate-500">עד 6 קבצים נוספים, 20MB בסך הכל.</p>
+          </div>
+
+          <div data-wizard-step="העבירה" data-step-icon="🚗" class="space-y-6">
+          <!-- Police track only: offense, document kind, points, request type. -->
+          <fieldset data-track-fieldset="police" class="space-y-6 border-0 p-0 m-0 min-w-0" disabled>
+            <p class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-[#222120]">הגורם המטפל: משטרת ישראל — מרכז פניות נהגים (מפנ״א)</p>
+            <div>
+              <label for="ticketTypeHintPolice" class="block text-sm font-bold text-gray-700 mb-2">סוג העבירה (כפי שרשום בדוח)</label>
+              <select name="ticketTypeHint" id="ticketTypeHintPolice" data-offense-select data-visual-choice class="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm bg-white">
+                <option data-icon="🔍" value="">לא בטוח — יחולץ מהדוח</option>
+                {OFFENSE_OPTIONS.police.map((o) => <option data-icon={o.icon} value={o.value}>{o.label}</option>)}
+                <option data-icon="✏️" value="other">עבירה אחרת (הקלדה עצמאית)</option>
+              </select>
+              <input type="text" name="ticketTypeOther" maxlength="120" data-offense-other placeholder="כתבו את סוג העבירה כפי שרשום בדוח" class="hidden mt-2 w-full min-h-12 px-4 py-3 rounded-xl border border-gray-300 text-sm" />
+            </div>
+            <div>
+              <label for="policeNoticeKind" class="block text-sm font-bold text-gray-700 mb-2">איזה מסמך קיבלתם?</label>
+              <select name="policeNoticeKind" id="policeNoticeKind" data-visual-choice class="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm bg-white">
+                <option data-icon="🤷" value="">לא בטוח</option>
+                {POLICE_NOTICE_OPTIONS.map((o) => <option data-icon={o.icon} value={o.value}>{o.label}</option>)}
+              </select>
+              <p id="police-summons-note" class="hidden mt-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-950">הזמנה לדין — אין אפשרות לשלם: מגיעים לבית המשפט לתעבורה בתאריך שבדוח.</p>
+            </div>
+            <div>
+              <label for="requestTypePolice" class="block text-sm font-bold text-gray-700 mb-2">מה מבקשים?</label>
+              <select name="requestType" id="requestTypePolice" data-visual-choice class="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm bg-white">
+                <option data-icon="🤷" value="">לא בטוח — נבחר לפי הדוח</option>
+                {REQUEST_TYPE_OPTIONS.police.map((o) => <option data-icon={o.icon} value={o.value}>{o.label}</option>)}
+                {stage5 && <option data-icon={SECTION_CHANGE_OPTION.icon} value={SECTION_CHANGE_OPTION.value}>{SECTION_CHANGE_OPTION.label}</option>}
+                {transferLive && <option data-icon={DRIVER_TRANSFER_OPTION.icon} value={DRIVER_TRANSFER_OPTION.value}>{DRIVER_TRANSFER_OPTION.label}</option>}
+              </select>
+              {transferLive && (
+                <div id="driver-transfer-fields" class="hidden mt-3 space-y-3">
+                  <div>
+                    <label for="actualDriverName" class="block text-sm font-bold text-gray-700 mb-1">{DRIVER_TRANSFER_COPY.driverName}</label>
+                    <input type="text" id="actualDriverName" name="actualDriverName" maxlength={DRIVER_TRANSFER_MAX.name} autocomplete="off" class="w-full px-4 py-3 rounded-xl border border-gray-300 text-base bg-white" />
+                  </div>
+                  <div>
+                    <label for="actualDriverId" class="block text-sm font-bold text-gray-700 mb-1">{DRIVER_TRANSFER_COPY.driverId}</label>
+                    <input type="text" id="actualDriverId" name="actualDriverId" inputmode="numeric" maxlength={DRIVER_TRANSFER_MAX.id} autocomplete="off" class="w-full px-4 py-3 rounded-xl border border-gray-300 text-base bg-white" />
+                  </div>
+                  <div>
+                    <label for="actualDriverAddress" class="block text-sm font-bold text-gray-700 mb-1">{DRIVER_TRANSFER_COPY.driverAddress}</label>
+                    <input type="text" id="actualDriverAddress" name="actualDriverAddress" maxlength={DRIVER_TRANSFER_MAX.address} autocomplete="off" class="w-full px-4 py-3 rounded-xl border border-gray-300 text-base bg-white" />
+                  </div>
+                </div>
+              )}
+              <FieldHint kind="write" text={`לפי סעיף 229: בקשה לביטול${cancelDaysFromTicketText}; בקשה להישפט${trialDaysText}. המועדים המחייבים מופיעים על גבי הדוח.`} />
+            </div>
+            <div>
+              <label for="demeritPointsHint" class="block text-sm font-bold text-gray-700 mb-2">נקודות בדוח</label>
+              <select name="demeritPointsHint" id="demeritPointsHint" data-visual-choice="chips" class="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm bg-white">
+                <option value="">לא ידוע</option>
+                {POLICE_POINTS_OPTIONS.map((p) => <option value={p}>{p}</option>)}
+              </select>
+            </div>
+            <DriverShieldPointsRadar />
+          </fieldset>
+
+          <!-- Municipal track only: authority, offense, request type, parking specifics. -->
+          <fieldset data-track-fieldset="municipal" class="hidden space-y-6 border-0 p-0 m-0 min-w-0" disabled>
+            <div>
+              <label class="block text-sm font-bold text-gray-700 mb-2">הרשות שכתובה על הדוח * (חיפוש בכל {DRIVER_AUTHORITY_OPTIONS.length - 3} הרשויות)</label>
+              <SearchableChoice
+                name="authorityHint"
+                required
+                allowCustom
+                items={DRIVER_AUTHORITY_OPTIONS.filter((row) => row.track === "municipal").map((row) => ({ value: row.value, label: row.label }))}
+                placeholder="חיפוש: תל אביב, מועצה אזורית גזר, רש״ת…"
+              />
+            </div>
+            <div>
+              <label for="ticketTypeHintMunicipal" class="block text-sm font-bold text-gray-700 mb-2">סוג העבירה (כפי שרשום בדוח)</label>
+              <select name="ticketTypeHint" id="ticketTypeHintMunicipal" data-offense-select data-visual-choice class="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm bg-white">
+                <option data-icon="🔍" value="">לא בטוח — יחולץ מהדוח</option>
+                {OFFENSE_OPTIONS.municipal.map((o) => <option data-icon={o.icon} value={o.value}>{o.label}</option>)}
+                <option data-icon="✏️" value="other">עבירה אחרת (הקלדה עצמאית)</option>
+              </select>
+              <input type="text" name="ticketTypeOther" maxlength="120" data-offense-other placeholder="כתבו את סוג העבירה כפי שרשום בדוח" class="hidden mt-2 w-full min-h-12 px-4 py-3 rounded-xl border border-gray-300 text-sm" />
+            </div>
+            <div>
+              <label for="requestTypeMunicipal" class="block text-sm font-bold text-gray-700 mb-2">מה מבקשים?</label>
+              <select name="requestType" id="requestTypeMunicipal" data-visual-choice class="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm bg-white">
+                <option data-icon="🤷" value="">לא בטוח — נבחר לפי הדוח</option>
+                {REQUEST_TYPE_OPTIONS.municipal.map((o) => <option data-icon={o.icon} value={o.value}>{o.label}</option>)}
+                {stage5 && <option data-icon={SECTION_CHANGE_OPTION.icon} value={SECTION_CHANGE_OPTION.value}>{SECTION_CHANGE_OPTION.label}</option>}
+              </select>
+              <FieldHint kind="write" text={`דוח עירוני: ההשגה מוגשת לרשות המנפיקה, לא למפנ״א. לפי סעיף 229: בקשה לביטול${cancelDaysText}; בקשה להישפט${trialDaysText}. המועדים המחייבים מופיעים על גבי הדוח.`} />
+            </div>
+            <div>
+              <label for="incidentContext" class="block text-sm font-bold text-gray-700 mb-2">הקשר שטח</label>
+              <select name="incidentContext" id="incidentContext" data-visual-choice class="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm bg-white">
+                <option value="" data-icon="🤷">לא רלוונטי</option>
+                <option value="b2b_unloading" data-icon="📦">פריקת דוגמאות/סחורה אצל לקוח B2B</option>
+                <option value="in_vehicle" data-icon="🚗">הסוכן שהה ברכב בעת הרישום</option>
+                <option value="customer_visit" data-icon="🤝">ביקור לקוח עסקי</option>
+                <option value="other" data-icon="✏️">אחר — יפורט בהערות</option>
+              </select>
+            </div>
+            <div class="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4" data-wizard-summary-skip>
+              <p class="text-sm font-bold text-gray-700">מה מתאים למקרה שלכם? (אפשר לסמן כמה)</p>
+              <label class="flex items-start gap-3 text-sm cursor-pointer min-h-11">
+                <input type="checkbox" name="paidViaApp" class="mt-1 h-5 w-5 shrink-0" />
+                <span>שילמתי על החניה באפליקציה או במדחן</span>
+              </label>
+              <label class="flex items-start gap-3 text-sm cursor-pointer min-h-11">
+                <input type="checkbox" name="validPermit" class="mt-1 h-5 w-5 shrink-0" />
+                <span>היה לי היתר / תו חניה בתוקף</span>
+              </label>
+              <label class="flex items-start gap-3 text-sm cursor-pointer min-h-11">
+                <input type="checkbox" name="commercialDeliveryProof" class="mt-1 h-5 w-5 shrink-0" />
+                <span>הייתי בפריקה/טעינה מסחרית אצל לקוח (יש תעודת משלוח / הזמנה / צילום)</span>
+              </label>
+              <p class="text-xs text-slate-500">את האסמכתאות (אישור תשלום, היתר, תעודת משלוח) מעלים בכרטיס 3 בשלב הקודם.</p>
+            </div>
+          </fieldset>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label class="block text-sm font-bold text-gray-700 mb-2">סכום הקנס הנקוב בדוח (₪) *</label>
+              <input type="number" name="fineAmountHint" required min="1" step="1" inputmode="numeric" placeholder="למשל 250, 500, 1000" class="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-gray-700 mb-2">מספר דוח (אם ידוע)</label>
+              <input type="text" name="ticketNumberHint" class="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-gray-700 mb-2">תאריך ושעת האירוע *</label>
+            <input type="text" name="ticketDateTimeHint" required placeholder="למשל: 12.3.2026 08:40" class="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm" />
+          </div>
+          <DriverShieldGrounds />
+          </div>
+          <div data-wizard-step="סיכום ושליחה" data-step-icon="✅" class="space-y-6">
+          <div class="flex items-start gap-2 text-sm p-4 rounded-xl border border-slate-200">
+            <span>📄</span>
+            <span data-track-only="police">לאחר שהמסמך מוכן תקבלו הנחיה מפורטת איך להגיש למפנ״א (gov.il), עם קישור ישיר לפורטל הרשמי. ההגשה בפועל היא באחריותכם.</span>
+            <span data-track-only="municipal" class="hidden">לאחר שהמסמך מוכן תקבלו הנחיה מפורטת איך להגיש לרשות המקומית שהוציאה את הדוח, עם קישור לפורטל שלה. ההגשה בפועל היא באחריותכם.</span>
+          </div>
+          <fieldset data-track-fieldset="police" id="driver-warning-fieldset" class="hidden border-0 p-0 m-0 min-w-0" disabled>
+            <label for="driverLicenseYears" class="block text-sm font-bold text-gray-700 mb-2">ותק רישיון (שנים)</label>
+            <input type="text" name="driverLicenseYears" id="driverLicenseYears" placeholder="למשל: 12 שנים, ללא פסילות ב-5 השנים האחרונות" class="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm" />
+          </fieldset>
+
+          <div>
+            <label class="block text-sm font-bold text-gray-700 mb-2">הערות נוספות / נסיבות המקרה (רשות):</label>
+            <textarea name="notes" rows="3" placeholder="מה קרה בזמן קבלת הדוח (לא חובה)" class="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#BDBAB2]"></textarea>
+            <FieldHint kind="write" text="לא חובה. תיאור קצר של הנסיבות — לא ייעוץ משפטי ולא הבטחה לביטול." />
+          </div>
+
+          <div>
+            <h3 class="text-sm font-black text-[#222120] mb-2">בדקו שהכול נכון לפני ההפקה</h3>
+            <div data-wizard-summary></div>
+          </div>
+          <SelfHelpAck id="driver-self-help-ack" />
+          <PrivacyAgree id="driver-privacy" />
+          <p id="driver-status" role="status" aria-live="polite" class="hidden text-sm font-medium px-4 py-3 rounded-xl"></p>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <button id="driver-submit-btn" type="submit" class="btn-lift w-full sm:flex-1 py-4 bg-accent-gold hover:brightness-110 text-[#222120] font-black text-base rounded-2xl shadow-md cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+              הפקת מכתב ערעור וביטול דוח (PDF)
+            </button>
+            <button
+              type="button"
+              data-open-doc-preview="driver_shield"
+              class="w-full sm:w-auto min-h-[52px] px-5 py-3 rounded-2xl border-2 border-[#222120] text-[#222120] bg-blue-50/70 hover:bg-blue-100 font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
+            >
+              <span>👁️</span>
+              <span>תצוגה מקדימה של המסמך</span>
+            </button>
+          </div>
+          </div>
+        </form>
+        </ServiceLivePreviewPane>
+      </div>
+
+      <div class="mt-8">
+        <PaymentGate gateId="driver-shield" formAnchor="#driver-shield-form" submittedNote="הדוח נקלט. הטיוטה תעבור ניתוח במערכות AI מתקדמות ותישלח למייל אחרי התשלום.">
+          <div class="mb-4 rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-sm text-emerald-950 flex items-start gap-3">
+            <span class="text-xl">✅</span>
+            <div>
+              <p class="font-bold">פנייתך נקלטה במערכת בהצלחה!</p>
+              <p class="text-xs text-emerald-800 mt-1 leading-relaxed">
+                לאחר השלמת התשלום המאובטח, הדוח יעבור ניתוח אוטומטי במערכות AI, וטיוטת המכתב תישלח ישירות למייל שלך יחד עם מדריך ההגשה המלא.
+              </p>
+            </div>
+          </div>
+          <ServicePaymentBox
+            price={priceLabel("driver_shield")}
+            priceNote="פענוח הדוח וטיוטת מכתב לאחר עיבוד וניתוח במערכות AI מתקדמות"
+            amount={String(PRICES.driver_shield)}
+            itemName="מגן נהג - פענוח דוח וטיוטת מכתב"
+            ctaLabel="המשך לתשלום"
+            trackingId="driver_shield_paypal"
+            serviceId="driver_shield"
+            activatesServiceRequestFromSessionKey="driver-shield-service-request-id"
+            disclaimer={["הטיוטה נשלחת למייל לאחר עיבוד וניתוח במערכות AI מתקדמות — עד 2 ימי עסקים (לרוב מהיר יותר), בלי שבתות וחגים.", "ההגשה במשטרה או בעירייה היא עליכם. למטה כתוב לאן, לפי סוג הדוח."]}
+          />
+        </PaymentGate>
+        <div id="guide-police" data-guide-police="driver-police" data-track-only="police" class="mt-8 hidden">
+          <InteractiveSubmissionGuide initialChannel="police" onlyChannel />
+        </div>
+        <div id="guide-municipal" data-guide-municipal="driver-municipal" data-track-only="municipal" class="mt-8 hidden">
+          <InteractiveSubmissionGuide initialChannel="municipal" onlyChannel />
+        </div>
+        <div class="mt-8 hidden" data-track-only-any>
+          <ReportTypeSection />
+        </div>
+        <NextSteps
+          primaryLabel="חזרה לבחירת סוג הדוח"
+          primaryHref="#appeal-track-cards"
+          note="אחרי קבלת המכתב והנימוקים — מגישים את הבקשה בעצמכם בפורטל הרשמי (מפנ״א למשטרה או פורטל העירייה לדוח חניה). השירות אינו מייצג או מגיש במקומכם."
+        />
+      </div>
+      </CustomerAccountGate>
+
+        <Fragment slot="extras">
+        <details class="svc-acc">
+          <summary>לפני שמתחילים</summary>
+          <div class="svc-acc-body">
+      <DriverShieldEssentials />
+      <LegalDisclaimer class="mb-6" />
+      <!-- Disclaimer אי-הסגת גבול מקצוע עריכת הדין -->
+      <div class="mt-10 p-5 rounded-2xl bg-amber-50 border border-amber-200/90 text-right text-slate-800 shadow-xs" role="note">
+        <div class="flex items-start gap-3">
+          <span class="text-xl shrink-0" aria-hidden="true">⚖️</span>
+          <div>
+            <h4 class="font-bold text-sm text-amber-950 mb-1">הבהרה משפטית חשובה (דיסקליימר):</h4>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
+              השירות, האתר והמסמכים המופקים אינם מהווים ייעוץ משפטי, אינם ניתנים על ידי עורך דין ואינם תחליף לייעוץ משפטי פרטני. השימוש במסמכים הינו באחריות המשתמש בלבד.
+            </p>
+          </div>
+        </div>
+      </div>
+          </div>
+        </details>
+        <details class="svc-acc">
+          <summary>שאלות נפוצות</summary>
+          <div class="svc-acc-body">
+      <AnswerFirst />
+      <ServiceFaqShort />
+          </div>
+        </details>
+        <details class="svc-acc">
+          <summary>איך זה עובד</summary>
+          <div class="svc-acc-body">
+      <ServicePurposeBox
+        purpose="קיבלתם דוח תנועה או חניה? מנתחים אותו ומנסחים בקשה מנומקת לגורם שהוציא אותו — משטרה (מפנ״א) או הרשות המקומית."
+        youGet="מכתב ערעור / בקשת ביטול מנומק ומוכן להגשה, ניתוח פגמים אפשריים בדוח, כתובת ההגשה המדויקת (מפנ״א או מחלקת החניה של הרשות) ותזכורת למועדים לפי סעיף 229 — 30 יום לבקשת ביטול, 90 יום לבקשה להישפט. נשלח למייל: מענה מהיר – עד 2 ימי עסקים (לרוב מהיר יותר)."
+        notThis="זה לא ייצוג משפטי ואין הבטחה לביטול הדוח. אתם שולחים את הבקשה בעצמכם."
+        price={priceLabel("driver_shield")}
+        serviceId="driver_shield"
+        prepare={["צילום של הדוח (מהטלפון זה מספיק)", "תמונות מהמקום, אם יש (שלט, סימון, רכב)", "מסמכים תומכים, אם יש (אישורים, קבלות)"]}
+        startHref="#driver-shield-form"
+      />
+      <div class="mb-6 max-w-2xl">
+        <ServiceProcessVisualizer
+          jumpHref="#driver-shield-form"
+          steps={[
+            { title: "מעלים דוח ובוחרים מסלול", text: "צילום או קובץ של דוח המשטרה או העירייה — פרטי הדוח נקלטים אוטומטית." },
+            { title: "פענוח ובדיקת עילות ביטול", text: "בדיקת תקינות הדוח, מועדי הגשה לפי סעיף 229, עילות ביטול או המרה לאזהרה לפי תקנות התעבורה וחוקי העזר." },
+            { title: "מכתב מוכן להגשה", text: `טיוטת בקשה מנומקת עם הנחיות הגשה למפנ״א או לרשות המקומית. ${SLA_DELIVERY_LINE_AI}` },
+          ]}
+        />
+      </div>
+          </div>
+        </details>
+        <details class="svc-acc">
+          <summary>דוגמה למכתב</summary>
+          <div class="svc-acc-body">
+      <DocSamplePreview id="driver-shield" label="מכתב הבקשה לביטול הדוח" />
+          </div>
+        </details>
+        <details class="svc-acc">
+          <summary>כלים ומקורות</summary>
+          <div class="svc-acc-body">
+      <div class="mt-8 space-y-3">
+        <ServiceStatusLed
+        service="driver-shield"
+        connectedText="מאגרי תעבורה, שיטת הניקוד ו-257 רשויות: מחוברים ומאומתים בלייב"
+        fallbackText="מאגרי תעבורה פועלים במצב גיבוי מקומי"
+      />
+        <SourcesTelemetryBar
+        service="driver-shield"
+        title="מקורות לדף מגן נהג"
+        connectedText="אתרי תעבורה ציבוריים עונים. אין מנוי למאגר פסקי דין."
+        fallbackText="מאגרי תעבורה פועלים במצב גיבוי מקומי"
+      />
+      </div>
+          </div>
+        </details>
+        <details class="svc-acc">
+          <summary>עוד שירותים ומאמרים</summary>
+          <div class="svc-acc-body">
+        <div class="mt-4 p-4 rounded-2xl bg-white border border-slate-200 text-sm flex items-center justify-between gap-3 flex-wrap">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">✈️</span>
+            <span class="font-bold text-slate-800">הטיסה התעכבה מעל 8 שעות או בוטלה?</span>
+            <span class="text-xs text-slate-500 hidden sm:inline">פיצוי כספי קבוע של עד 3,670 ₪ לנוסע ללא הוכחת נזק לפי חוק טיבי.</span>
+          </div>
+          <a href="/services/flight-compensation/" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold text-xs border border-amber-200/80 transition-colors">
+            למחשבון פיצוי טיסה &larr;
+          </a>
+        </div>
+      <RelatedBlogHeroSplit pageHref="/services/driver-shield" labels={["סוכני שטח", "נהיגה", "רכב"]}>
+        <NextStepBanner service="driver_shield" class="mt-4" />
+        <RelatedArticles labels={["סוכני שטח", "מכירות שטח", "וידויים של אנשי מכירות"]} />
+      </RelatedBlogHeroSplit>
+          </div>
+        </details>
+        </Fragment>
+      </ServiceStartShell>
+
+    </div>
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  const form = document.getElementById('driver-shield-form');
+  const statusEl = document.getElementById('driver-status');
+  const submitBtn = document.getElementById('driver-submit-btn');
+
+  function showStatus(text, kind) {
+    statusEl.classList.remove('hidden', 'bg-red-50', 'text-red-700', 'bg-green-50', 'text-green-700');
+    statusEl.classList.add(kind === 'error' ? 'bg-red-50' : 'bg-green-50', kind === 'error' ? 'text-red-700' : 'text-green-700');
+    statusEl.textContent = text;
+  }
+
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve((reader.result || '').toString().split(',')[1] || '');
+      reader.onerror = () => reject(new Error('קריאת הקובץ נכשלה.'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  if (form) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const track = document.getElementById('appealTrack').value;
+      if (track !== 'police' && track !== 'municipal') {
+        showStatus('קודם בוחרים סוג דוח: משטרה או עירוני.', 'error');
+        document.getElementById('appeal-track-cards')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      if (!form.reportValidity()) return;
+      const data = new FormData(form);
+      // Fields of the other track sit in a disabled fieldset, so FormData already leaves them out.
+      if (track === 'municipal' && !String(data.get('authorityHint') || '').trim()) {
+        showStatus('בחרו את הרשות שכתובה על הדוח.', 'error');
+        return;
+      }
+      const fileInput = document.getElementById('ticketFile');
+      const originalFile = fileInput && fileInput.files && fileInput.files[0];
+
+      if (!originalFile) return;
+
+      // Evidence cards 2-4: up to 8 files, 20MB total, video 15MB each.
+      const extra = [];
+      let extraBytes = 0;
+      for (const input of form.querySelectorAll('input[data-evidence]')) {
+        for (const f of Array.from(input.files || [])) {
+          if (input.getAttribute('data-evidence') === 'video' && f.size > 15 * 1024 * 1024) {
+            showStatus('קובץ הווידאו גדול מ-15MB. העלו קטע קצר יותר או הדביקו קישור בשדה הקישור.', 'error');
+            return;
+          }
+          extra.push({ category: input.getAttribute('data-evidence'), file: f });
+          extraBytes += f.size;
+        }
+      }
+      if (extra.length > 8 || extraBytes > 20 * 1024 * 1024) {
+        showStatus('יותר מדי קבצים נוספים (עד 8, עד 20MB בסך הכל). השאירו את החשובים ביותר.', 'error');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      // Live progress so a ~1 minute AI step never looks stuck.
+      ((b) => { const t0 = Date.now(); const base = 'סורק ומפענח את הדוח'; b.textContent = base + '...';
+        const iv = setInterval(() => { if (!b.disabled || b.dataset.done) { clearInterval(iv); return; } const sec = Math.round((Date.now() - t0) / 1000); b.textContent = base + '... ' + sec + ' שנ׳ (עד כדקה — לא לסגור את הדף)'; }, 1000); })(submitBtn);
+
+      try {
+        // Images are shrunk in the browser first (long side about 1600 px, JPEG); on any failure the original is sent. PDFs are untouched.
+        const file = window.dsPrepareTicketFile ? await window.dsPrepareTicketFile(originalFile) : originalFile;
+        const fileBase64 = await fileToBase64(file);
+        const extraFiles = [];
+        for (const item of extra) {
+          extraFiles.push({ category: item.category, fileName: item.file.name, fileType: item.file.type, fileBase64: await fileToBase64(item.file) });
+        }
+        const response = await fetch('/api/submit-driver-shield', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: data.get('name'),
+            documentLanguage: data.get('documentLanguage') || 'he',
+            phone: data.get('phone'),
+            email: data.get('email'),
+            notes: [data.get('notes'), data.get('warningRequestSummary')].filter(Boolean).join(String.fromCharCode(10, 10)),
+            appealTrack: track,
+            ticketTypeHint: data.get('ticketTypeHint') || '',
+            ticketTypeOther: data.get('ticketTypeHint') === 'other' ? data.get('ticketTypeOther') : '',
+            requestType: data.get('requestType') || '',
+            actualDriverName: data.get('actualDriverName') || '',
+            actualDriverId: data.get('actualDriverId') || '',
+            actualDriverAddress: data.get('actualDriverAddress') || '',
+            authorityHint: track === 'police' ? 'משטרת ישראל' : data.get('authorityHint'),
+            extraFiles: extraFiles,
+            fineAmountHint: data.get('fineAmountHint'),
+            vehiclePlate: data.get('vehiclePlate'),
+            employerName: data.get('employerName'),
+            ticketNumberHint: data.get('ticketNumberHint'),
+            ticketDateTimeHint: data.get('ticketDateTimeHint'),
+            // Police track only
+            demeritPointsHint: track === 'police' ? data.get('demeritPointsHint') : '',
+            policeNoticeKind: track === 'police' ? data.get('policeNoticeKind') || '' : '',
+            driverLicenseYears: track === 'police' ? data.get('driverLicenseYears') : '',
+            // Municipal track only
+            incidentContext: track === 'municipal' ? data.get('incidentContext') : '',
+            commercialDeliveryProof: track === 'municipal' && data.get('commercialDeliveryProof') === 'on',
+            paidViaApp: track === 'municipal' && data.get('paidViaApp') === 'on',
+            validPermit: track === 'municipal' && data.get('validPermit') === 'on',
+            fileName: file.name,
+            fileType: file.type,
+            fileBase64: fileBase64,
+            selfHelpAck: data.get('selfHelpAck') === '1',
+          }),
+        });
+
+        const body = await response.json().catch(() => null);
+        if (response.ok) {
+          showStatus('הדו"ח נקלט. אחרי התשלום, הטיוטה תעבור ניתוח במערכות AI מתקדמות ותישלח למייל. זה אינו ייעוץ משפטי.', 'success');
+          if (body && body.requestId) sessionStorage.setItem('driver-shield-service-request-id', body.requestId);
+          sessionStorage.setItem(`resume-submitted:${location.pathname}`, '1');
+          document.dispatchEvent(new CustomEvent('resume-form:submitted'));
+          form.reset();
+          setTrack(track, false);
+        } else {
+          showStatus((body && body.error) || 'תקלה בפענוח הדו"ח. אפשר לנסות שוב.', 'error');
+        }
+      } catch (err) {
+        showStatus('תקלה בשליחת הדו"ח. אפשר לנסות שוב או לפנות אלינו בטופס יצירת קשר.', 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'המשך לתשלום';
+      }
+    });
+  }
+
+  // "Other" offense: each track has its own select + free-text box.
+  document.querySelectorAll('[data-offense-select]').forEach((sel) => {
+    sel.addEventListener('change', () => {
+      const other = sel.parentElement && sel.parentElement.querySelector('[data-offense-other]');
+      const isOther = sel.value === 'other';
+      other?.classList.toggle('hidden', !isOther);
+      if (other) other.required = isOther;
+    });
+  });
+
+  document.getElementById('policeNoticeKind')?.addEventListener('change', (e) => {
+    document.getElementById('police-summons-note')?.classList.toggle('hidden', e.target.value !== 'summons');
+  });
+
+  // X4 stage 8: the actual driver's details show (and are required) only on the transfer route.
+  function syncWarningFieldset() {
+    const track = (document.getElementById('appealTrack') as HTMLInputElement | null)?.value;
+    const req = (document.getElementById('requestTypePolice') as HTMLSelectElement | null)?.value;
+    const wf = document.getElementById('driver-warning-fieldset') as HTMLFieldSetElement | null;
+    if (!wf) return;
+    const show = track === 'police' && req === 'warning';
+    wf.disabled = !show;
+    wf.classList.toggle('hidden', !show);
+    wf.toggleAttribute('data-wizard-summary-skip', !show);
+  }
+  document.getElementById('requestTypePolice')?.addEventListener('change', (e) => {
+    const on = e.target.value === 'driver_transfer';
+    document.getElementById('driver-transfer-fields')?.classList.toggle('hidden', !on);
+    ['actualDriverName', 'actualDriverId', 'actualDriverAddress'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.required = on;
+    });
+    syncWarningFieldset();
+  });
+
+  // Police and municipal are two separate tracks. The other track's fields sit
+  // in a disabled fieldset: hidden, skipped by validation, left out of FormData
+  // and out of the wizard summary.
+  const TRACK_KEY = 'driver-shield-track';
+  function setTrack(track, skipPush = false) {
+    if (track !== 'police' && track !== 'municipal') return;
+    const prev = document.getElementById('appealTrack')?.value;
+    document.getElementById('appealTrack').value = track;
+    try { sessionStorage.setItem(TRACK_KEY, track); } catch {}
+    document.querySelectorAll('.track-card').forEach((c) => {
+      const on = c.getAttribute('data-track') === track;
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+      c.classList.toggle('border-[#1A52A6]', on);
+      c.classList.toggle('ring-2', on);
+      c.classList.toggle('ring-[#1A52A6]/30', on);
+      c.classList.toggle('bg-sky-50/50', on);
+      c.classList.toggle('border-slate-200', !on);
+      c.querySelector('.track-check')?.classList.toggle('hidden', !on);
+    });
+    document.querySelectorAll('[data-track-fieldset]').forEach((fs) => {
+      const on = fs.getAttribute('data-track-fieldset') === track;
+      fs.disabled = !on;
+      fs.classList.toggle('hidden', !on);
+      fs.toggleAttribute('data-wizard-summary-skip', !on);
+    });
+    syncWarningFieldset();
+    document.querySelectorAll('[data-track-only]').forEach((el) => {
+      el.classList.toggle('hidden', el.getAttribute('data-track-only') !== track);
+    });
+    document.querySelectorAll('[data-track-only-any]').forEach((el) => el.classList.remove('hidden'));
+    document.getElementById('report-info-police')?.classList.toggle('hidden', track !== 'police');
+    document.getElementById('report-info-municipal')?.classList.toggle('hidden', track !== 'municipal');
+    document.getElementById('track-pick-first')?.classList.add('hidden');
+    document.getElementById('upload-section')?.classList.remove('hidden');
+    // Screen remains stably in place without auto-scrolling so user can comfortably select next action
+
+    if (!skipPush && track !== prev && window.location.hash !== `#track-${track}`) {
+      try {
+        history.pushState({ driverTrack: track }, '', window.location.pathname + window.location.search + `#track-${track}`);
+      } catch (_) {}
+    }
+  }
+
+  document.querySelectorAll('.track-card').forEach((btn) => {
+    btn.addEventListener('click', () => setTrack(btn.getAttribute('data-track')));
+  });
+
+  window.addEventListener('popstate', (e) => {
+    let tr = e.state && e.state.driverTrack;
+    if (!tr) {
+      const m = window.location.hash.match(/^#track-(police|municipal)$/i);
+      if (m) tr = m[1];
+    }
+    if (tr && (tr === 'police' || tr === 'municipal')) {
+      setTrack(tr, true);
+    }
+  });
+
+  // Coming back to the page (or ?track=police|municipal from a link) reopens the same track.
+  (() => {
+    let saved = new URLSearchParams(location.search).get('track');
+    if (saved !== 'police' && saved !== 'municipal') {
+      try { saved = sessionStorage.getItem(TRACK_KEY); } catch { saved = null; }
+    }
+    if (saved === 'police' || saved === 'municipal') setTrack(saved);
+  })();
+
+  fetch('/api/system/municipalities')
+    .then((r) => r.json())
+    .then((data) => {
+      const el = document.getElementById('muni-sync');
+      if (!el) return;
+      if (data && data.ok) {
+        el.textContent = 'סנכרון data.gov.il פעיל — נמצאו ' + (data.count || 0) + ' רשומות רשויות מקומיות בקטלוג הפתוח (מפנ״א: gov.il ערעור דוח תנועה).';
+        el.classList.remove('text-slate-500');
+        el.classList.add('text-emerald-700');
+      } else {
+        el.textContent = 'לא ניתן לאמת כרגע את קטלוג הרשויות ב-data.gov.il. ערוצי הערעור הרשמיים עדיין מוצגים.';
+      }
+    })
+    .catch(() => {
+      const el = document.getElementById('muni-sync');
+      if (el) el.textContent = 'לא ניתן לאמת סטטוס קטלוג הרשויות כרגע.';
+    });
+</script>
+
+<script>
+  // X3 stage 5: client-side compression of the ticket image (live) and, behind the flag, the OCR preview that pre-fills empty fields.
+  import { compressImageFile } from '../../lib/clientCompressor.js';
+
+  const w = window as unknown as { dsPrepareTicketFile?: (f: File) => Promise<File> };
+  const form = document.getElementById('driver-shield-form') as HTMLFormElement | null;
+  const input = document.getElementById('ticketFile') as HTMLInputElement | null;
+  const statusEl = document.getElementById('ocr-preview-status');
+  const previewLive = form?.dataset.stage5 === '1';
+  const PREVIEW_MAX_B64 = 450 * 1024;
+
+  let cache: { src: File | null; out: File | null } = { src: null, out: null };
+  async function prepare(file: File): Promise<File> {
+    if (cache.src === file && cache.out) return cache.out;
+    let out = file;
+    try {
+      if (file.type && file.type.startsWith('image/')) {
+        const r = await compressImageFile(file, { maxWidth: 1600, maxHeight: 1600, quality: 0.8, skipIfSmallerThanKb: 300 });
+        if (r && r.file && r.wasCompressed && r.file.size < file.size) out = r.file;
+      }
+    } catch {
+      out = file;
+    }
+    cache = { src: file, out };
+    return out;
+  }
+  w.dsPrepareTicketFile = prepare;
+
+  function toBase64(file: File): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || '').split(',')[1] || '');
+      reader.onerror = () => reject(new Error('read'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function say(key: 'reading' | 'filled' | 'sample' | null) {
+    if (!statusEl) return;
+    if (!key) { statusEl.classList.add('hidden'); statusEl.textContent = ''; return; }
+    statusEl.textContent = statusEl.getAttribute('data-' + key) || '';
+    statusEl.classList.remove('hidden');
+  }
+
+  function fillIfEmpty(name: string, value: string): boolean {
+    const el = form?.querySelector<HTMLInputElement>('input[name="' + name + '"]');
+    if (!el || el.value.trim() !== '' || !value) return false;
+    el.value = value;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+    return true;
+  }
+
+  let runId = 0;
+  async function preview(original: File) {
+    const id = ++runId;
+    if (!original.type || !original.type.startsWith('image/')) { say(null); return; }
+    say('reading');
+    try {
+      let file = await prepare(original);
+      let data = await toBase64(file);
+      if (data.length > PREVIEW_MAX_B64) {
+        // A smaller copy only for the preview; the submitted file is not changed.
+        const small = await compressImageFile(original, { maxWidth: 1200, maxHeight: 1200, quality: 0.6, skipIfSmallerThanKb: 0 });
+        file = small && small.file ? small.file : file;
+        data = await toBase64(file);
+      }
+      if (data.length > PREVIEW_MAX_B64) { say(null); return; }
+      const res = await fetch('/api/driver-shield/ocr-preview', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mimeType: file.type || 'image/jpeg', data }),
+      });
+      const body = await res.json().catch(() => null);
+      if (id !== runId) return;
+      if (!res.ok || !body || !body.ok) { say(null); return; }
+      let filled = false;
+      if (body.ticketNumber) filled = fillIfEmpty('ticketNumberHint', String(body.ticketNumber)) || filled;
+      if (body.amount) filled = fillIfEmpty('fineAmountHint', String(body.amount)) || filled;
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(body.date || '');
+      if (m) filled = fillIfEmpty('ticketDateTimeHint', m[3] + '.' + m[2] + '.' + m[1]) || filled;
+      say(body.sample ? 'sample' : filled ? 'filled' : null);
+    } catch {
+      if (id === runId) say(null);
+    }
+  }
+
+  input?.addEventListener('change', () => {
+    const f = input.files && input.files[0];
+    if (!f) { say(null); return; }
+    void prepare(f);
+    if (previewLive) void preview(f);
+  });
+</script>

@@ -1,0 +1,239 @@
+---
+import { PRICES, priceLabel } from "../../config/prices";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import LegalDisclaimer from "../../components/LegalDisclaimer.astro";
+import PrivacyAgree from "../../components/PrivacyAgree.astro";
+import PaymentGate from "../../components/PaymentGate.astro";
+import ServicePaymentBox from "../../components/ServicePaymentBox.astro";
+import DocUpsells from "../../components/DocUpsells.astro";
+import { IL_PHONE_PATTERN, IL_PHONE_TITLE } from "../../lib/field-dictionary";
+import { AGREEMENT_DOC_CSS, DOC_SERVICE_TYPE } from "../../lib/documents-agreements";
+import { PROOFREAD_CSS, PROOFREAD_MAX_CHARS, PROOFREAD_TONES } from "../../lib/documents-proofread";
+import { DOCS_SECTION_LABEL, DOCS_STRIP } from "../../lib/documents-hub";
+
+const label = "הגהה וליטוש ניסוחים";
+const sessionKey = "doc-proofread-service-request-id";
+---
+
+<BaseLayout
+  title={`${label} (${priceLabel("doc_proofread")}) | ${DOCS_SECTION_LABEL} | על האספלט`}
+  description={`מדביקים טקסט או מעלים קובץ, בוחרים טון, ומקבלים טקסט מתוקן עם פירוט של כל תיקון. ${priceLabel("doc_proofread")}, קובצי Word + PDF למייל.`}
+>
+  <Fragment set:html={`<style>${AGREEMENT_DOC_CSS}${PROOFREAD_CSS}</style>`} />
+  <main data-pilot-family="documents" class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 text-[#222120]" dir="rtl">
+    <p class="text-sm mb-3"><a href="/documents/#proofreading" class="font-bold text-[#1F5FBF]">← {DOCS_SECTION_LABEL}</a></p>
+    <h1 class="text-3xl sm:text-4xl font-black tracking-tight mb-2">{label} ({priceLabel("doc_proofread")})</h1>
+    <p class="text-slate-700 mb-4 max-w-3xl">מדביקים טקסט או מעלים קובץ, בוחרים טון, ומקבלים טקסט מתוקן עם פירוט של כל תיקון.</p>
+    <p class="ag-strip">
+      {DOCS_STRIP.map((s, i) => (
+        <>
+          {i > 0 && <span class="ag-strip-sep" aria-hidden="true">|</span>}
+          <span><span aria-hidden="true">{s.icon}</span> {s.text}</span>
+        </>
+      ))}
+    </p>
+    <LegalDisclaimer class="mb-6" />
+
+    <div class="grid gap-6 lg:grid-cols-2 items-start">
+      <form id="doc-form" class="ag-card space-y-4" autocomplete="off" novalidate>
+        <h2 class="ag-h2">הטקסט להגהה</h2>
+        <div>
+          <label for="pr-text" class="block text-sm font-bold text-slate-800 mb-1">הדביקו כאן את הטקסט</label>
+          <textarea id="pr-text" name="text" rows="9" maxlength={PROOFREAD_MAX_CHARS} class="ag-input" placeholder="מכתב, מייל, פוסט, קורות חיים, הצעת מחיר…"></textarea>
+          <p class="text-xs text-slate-500 mt-1"><span id="pr-count">0</span> / {PROOFREAD_MAX_CHARS.toLocaleString("he-IL")} תווים</p>
+        </div>
+        <div>
+          <label for="pr-file" class="block text-sm font-bold text-slate-800 mb-1">או העלו קובץ (Word, PDF או צילום, עד 5MB)</label>
+          <input id="pr-file" name="file" type="file" accept=".docx,.pdf,.jpg,.jpeg,.png,.webp,.txt" class="ag-input bg-white" />
+          <p class="text-xs text-slate-500 mt-1">PDF וצילום נקראים אוטומטית. כשמעלים קובץ, הטקסט מהקובץ הוא שעובר הגהה.</p>
+        </div>
+        <fieldset>
+          <legend class="block text-sm font-bold text-slate-800 mb-2">באיזה טון?</legend>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {PROOFREAD_TONES.map((t, i) => (
+              <label class="pr-tone">
+                <input type="radio" name="tone" value={t.value} checked={i === 0} />
+                <span>{t.label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <h2 class="ag-h2 pt-2">לאן לשלוח את התוצאה</h2>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label for="ag-contactName" class="block text-sm font-bold text-slate-800 mb-1">שם מלא <span class="text-[#8A2E22]">*</span></label>
+            <input id="ag-contactName" data-contact name="contactName" type="text" maxlength="100" required class="ag-input" />
+          </div>
+          <div>
+            <label for="ag-contactPhone" class="block text-sm font-bold text-slate-800 mb-1">טלפון <span class="text-[#8A2E22]">*</span></label>
+            <input id="ag-contactPhone" data-contact name="contactPhone" type="tel" maxlength="15" pattern={IL_PHONE_PATTERN} title={IL_PHONE_TITLE} required placeholder="0501234567" inputmode="tel" class="ag-input" />
+          </div>
+        </div>
+        <div>
+          <label for="ag-contactEmail" class="block text-sm font-bold text-slate-800 mb-1">מייל לקבלת התוצאה <span class="text-[#8A2E22]">*</span></label>
+          <input id="ag-contactEmail" data-contact name="contactEmail" type="email" maxlength="150" required placeholder="your@email.com" class="ag-input" />
+        </div>
+        <PrivacyAgree id="ag-privacy" />
+
+        <p id="ag-status" role="status" aria-live="polite" class="hidden text-sm font-bold px-4 py-3 rounded-xl"></p>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button id="ag-submit" type="submit" data-wizard-submit class="flex-1 min-h-[52px] rounded-xl bg-[#1F5FBF] hover:bg-[#174A96] text-white font-black transition-colors cursor-pointer">
+            בדיקת הטקסט והמשך לתשלום
+          </button>
+          <button type="button" data-open-doc-preview="doc-agreement-proofread" data-validate-skip class="min-h-[52px] px-5 rounded-xl border-2 border-[#1F5FBF] text-[#1F5FBF] bg-white hover:bg-[#F5F4F1] font-bold cursor-pointer">
+            👁️ דוגמה חלקית
+          </button>
+        </div>
+        <p class="text-xs text-slate-500">הבדיקה רצה מיד: לפני התשלום רואים כמה תיקונים נמצאו ואת הראשונים שבהם. הטקסט המלא נשלח אחרי התשלום.</p>
+      </form>
+
+      <div class="lg:sticky lg:top-24">
+        <p class="text-sm font-black mb-2">תצוגה מקדימה</p>
+        <article id="ag-preview" class="ag-card ag-sheet" aria-live="polite" aria-label="תצוגה מקדימה"></article>
+      </div>
+    </div>
+
+    <div class="mt-8">
+      <PaymentGate gateId="doc-proofread" formAnchor="#doc-form" submittedNote="הטקסט נבדק. הטקסט המתוקן המלא יישלח למייל אחרי התשלום.">
+        <ServicePaymentBox
+          price={priceLabel("doc_proofread")}
+          priceNote={`${label} — קובצי Word + PDF למייל`}
+          amount={String(PRICES.doc_proofread)}
+          itemName={`${DOCS_SECTION_LABEL} - ${label}`}
+          ctaLabel="המשך לתשלום"
+          trackingId="doc_proofread_paypal"
+          serviceId={DOC_SERVICE_TYPE}
+          livePriceId="doc_proofread"
+          activatesServiceRequestFromSessionKey={sessionKey}
+          disclaimer={[
+            "ההגהה נעשית במערכת AI, לפי הטון שבחרתם. היא לא מוסיפה עובדות ולא מוחקת עובדות.",
+            "כל תיקון מסומן ומוסבר, כך שאפשר לראות בדיוק מה השתנה.",
+          ]}
+        />
+      </PaymentGate>
+      <DocUpsells kind="proofread" />
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .ag-card { background: #fff; border: 1px solid #E5E4E0; border-radius: 1rem; box-shadow: 0 1px 3px rgba(34, 33, 32, .08); padding: 1.25rem; }
+  .ag-sheet { padding: 1.5rem; min-height: 18rem; }
+  .ag-h2 { font-size: 1.05rem; font-weight: 900; color: #222120; margin: 0; }
+  .ag-input { width: 100%; border-radius: .75rem; border: 1px solid #D3D1CB; padding: .6rem .75rem; font-size: 1rem; color: #222120; }
+  .ag-input:focus { outline: 2px solid #1A52A6; outline-offset: 1px; border-color: #1A52A6; }
+  .ag-strip { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .9rem; margin: 0 0 1.25rem; padding: .7rem 1rem; border-radius: 1rem; background: #F2F1EE; border: 1px solid #E5E4E0; font-size: .9rem; font-weight: 800; }
+  .ag-strip-sep { color: #BDBAB2; }
+  .pr-tone { display: flex; align-items: center; gap: .45rem; min-height: 44px; padding: .4rem .7rem; border: 1px solid #D3D1CB; border-radius: .75rem; font-weight: 700; cursor: pointer; background: #fff; }
+  .pr-tone:has(input:checked) { border-color: #1A52A6; background: #F5F4F1; color: #1F5FBF; }
+  .pr-tone input { accent-color: #1F5FBF; }
+  @media (max-width: 639px) { .ag-strip-sep { display: none; } }
+</style>
+
+<script>
+  const form = document.getElementById("doc-form") as HTMLFormElement | null;
+  const preview = document.getElementById("ag-preview");
+  const statusEl = document.getElementById("ag-status");
+  const submitBtn = document.getElementById("ag-submit") as HTMLButtonElement | null;
+  const textEl = document.getElementById("pr-text") as HTMLTextAreaElement | null;
+  const fileEl = document.getElementById("pr-file") as HTMLInputElement | null;
+  const countEl = document.getElementById("pr-count");
+  const sessionKey = "doc-proofread-service-request-id";
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+  let checkedHtml = "";
+
+  /** Real partial sample shown when clicking "דוגמה חלקית" before pasting text. */
+  const sampleSheet = (): string => `<div class="ag-doc">
+    <h1>דוגמה חלקית — הגהה וליטוש ניסוחים</h1>
+    <p class="pr-legend"><span class="pr-legend-del">אדום</span> נמחק, <span class="pr-legend-ins">ירוק</span> נוסף או תוקן</p>
+    <div class="pr-diff" style="line-height:1.8;margin:.75rem 0;padding:.85rem;border:1px solid #E5E4E0;border-radius:.75rem;background:#FCFCFA;">
+      שלום רב<del> ,</del><ins>,</ins> אני רוצה להודות לך <del>ממש </del><ins>מאוד </ins>על העזרה <del>בגלל שזה</del><ins>מאחר שנושא זה</ins> היה חשוב לי מאוד. נשמח להמשיך לעבוד איתך גם בשנה הבאה. <del>להיתראות</del><ins>להתראות</ins>.
+    </div>
+    <ul style="margin:.75rem 0;padding-right:1.25rem;font-size:.85rem;line-height:1.6;">
+      <li><strong>פיסוק:</strong> הוסר רווח מיותר לפני הפסיק.</li>
+      <li><strong>משלב וניסוח:</strong> "ממש" הוחלף ב"מאוד"; "בגלל שזה" הוחלף ב"מאחר שנושא זה".</li>
+      <li><strong>איות:</strong> תוקנה שגיאת הכתיב "להיתראות" ← "להתראות".</li>
+    </ul>
+    <p class="ag-foot">זו דוגמה חלקית להמחשה בלבד. לאחר הדבקת הטקסט שלכם ולחיצה על "בדיקת הטקסט" יופיעו כאן התיקונים על הטקסט שלכם.</p>
+  </div>`;
+
+  /** Before the check: the text as typed. After it: the counts and the first fixes. */
+  const sheet = (): string => {
+    if (checkedHtml) return checkedHtml;
+    const text = textEl?.value.trim() ?? "";
+    const file = fileEl?.files?.[0];
+    if (file) return `<div class="ag-doc"><h1>הגהה וליטוש ניסוחים</h1><p>הקובץ <strong>${esc(file.name)}</strong> ייקרא וייבדק כשתלחצו "בדיקת הטקסט".</p></div>`;
+    if (!text) return `<div class="ag-doc"><h1>הגהה וליטוש ניסוחים</h1><p class="ag-foot">הטקסט שתדביקו יופיע כאן. אחרי הבדיקה יופיעו כאן מספר התיקונים והתיקונים הראשונים.</p></div>`;
+    // TODO: תוכן ממתין לאישור עודד: שורת ההסבר מתחת לטקסט שהוקלד, לפני הבדיקה
+    return `<div class="ag-doc"><h1>הגהה וליטוש ניסוחים</h1><p>${esc(text).replace(/\n/g, "<br>")}</p><p class="ag-foot">אחרי "בדיקת הטקסט" יסומנו כאן התיקונים עצמם: מה נמחק ומה נוסף.</p></div>`;
+  };
+  (window as unknown as { docAgreementPreviewHtml?: () => string }).docAgreementPreviewHtml = () => {
+    if (checkedHtml) return checkedHtml;
+    const text = textEl?.value.trim() ?? "";
+    const file = fileEl?.files?.[0];
+    if (!text && !file) return sampleSheet();
+    return sheet();
+  };
+  const draw = () => {
+    if (countEl && textEl) countEl.textContent = String(textEl.value.length);
+    if (preview) preview.innerHTML = sheet();
+  };
+  draw();
+  const clearPreviousSubmission = () => {
+    checkedHtml = "";
+    draw();
+    statusEl?.classList.add("hidden");
+    try {
+      sessionStorage.removeItem(sessionKey);
+      sessionStorage.removeItem(`resume-submitted:${location.pathname}`);
+    } catch {}
+  };
+  form?.addEventListener("input", clearPreviousSubmission);
+  form?.addEventListener("change", clearPreviousSubmission);
+
+  const show = (text: string, kindOf: "error" | "ok") => {
+    if (!statusEl) return;
+    statusEl.textContent = text;
+    statusEl.classList.remove("hidden");
+    statusEl.style.background = kindOf === "error" ? "#F5F4F1" : "#EEF1E4";
+    statusEl.style.color = kindOf === "error" ? "#8A2E22" : "#4A5730";
+  };
+
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const hasFile = Boolean(fileEl?.files?.length);
+    if (!hasFile && (textEl?.value.trim().length ?? 0) < 20) {
+      show("יש להדביק טקסט (לפחות משפט אחד) או להעלות קובץ.", "error");
+      textEl?.focus();
+      return;
+    }
+    for (const el of Array.from(form.querySelectorAll<HTMLInputElement>("[data-contact]"))) {
+      if (!el.checkValidity()) { show(el.title || el.validationMessage, "error"); el.reportValidity(); return; }
+    }
+    const privacy = document.getElementById("ag-privacy") as HTMLInputElement | null;
+    if (privacy && !privacy.checked) { show("יש לאשר את מדיניות הפרטיות.", "error"); privacy.focus(); return; }
+
+    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "בודק את הטקסט…"; }
+    try {
+      const res = await fetch("/api/documents/proofread", { method: "POST", body: new FormData(form) });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.ok) {
+        // TODO: תוכן ממתין לאישור עודד: מקרא הצבעים בתצוגה המקדימה (הנוסח מבוסס על "מה השתנה (אדום נמחק, ירוק תוקן)" בקובץ המלא)
+        const legend = data.diffSampleHtml ? '<p class="pr-legend"><span class="pr-legend-del">אדום</span> נמחק, <span class="pr-legend-ins">ירוק</span> נוסף או תוקן</p>' : "";
+        checkedHtml = `<div class="ag-doc"><h1>הגהה וליטוש ניסוחים</h1>${data.barHtml}${legend}${data.diffSampleHtml || ""}${data.sampleHtml || "<p>לא נמצאו תיקונים.</p>"}${data.totalFixes > 3 ? `<p class="ag-foot">ועוד ${data.totalFixes - 3} תיקונים. הטקסט המתוקן המלא, עם כל התיקונים, נשלח אחרי התשלום.</p>` : ""}${data.truncated ? '<p class="ag-foot">הטקסט היה ארוך מהמותר ונבדק עד המגבלה.</p>' : ""}</div>`;
+        draw();
+        sessionStorage.setItem(sessionKey, data.requestId);
+        sessionStorage.setItem(`resume-submitted:${location.pathname}`, "1");
+        show(`הטקסט נבדק${data.orderNo ? ` (הזמנה ${data.orderNo})` : ""}. ממשיכים לתשלום למטה.`, "ok");
+        document.dispatchEvent(new CustomEvent("resume-form:submitted"));
+      } else {
+        show(data?.error || "משהו השתבש. אפשר לנסות שוב.", "error");
+      }
+    } catch {
+      show("שגיאת רשת. נסו שוב.", "error");
+    } finally {
+      if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "בדיקת הטקסט והמשך לתשלום"; }
+    }
+  });
+</script>

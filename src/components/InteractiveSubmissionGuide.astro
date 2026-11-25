@@ -1,0 +1,319 @@
+---
+/**
+ * InteractiveSubmissionGuide.astro
+ * מדריך הגשה אינטראקטיבי ומפורט צעד-אחר-צעד:
+ * בדיקה, חתימה, צירוף נספחים, בחירת ערוץ הגשה ושמירת אסמכתא.
+ */
+interface Props {
+  initialChannel?: "police" | "municipal" | "small_claim";
+  /** Show only initialChannel's panel, without the channel tabs (Driver Shield's separate police / municipal tracks). */
+  onlyChannel?: boolean;
+  class?: string;
+}
+
+const { initialChannel = "police", onlyChannel = false, class: className = "" } = Astro.props;
+const showPanel = (channel: string) => !onlyChannel || channel === initialChannel;
+---
+
+<section
+  class:list={[
+    "interactive-submission-guide rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm text-right transition-all",
+    className
+  ]}
+  dir="rtl"
+  data-guide-police="driver-police"
+  data-guide-municipal="driver-municipal"
+>
+  <!-- Guide Header -->
+  <div class="border-b border-slate-100 pb-5 mb-6">
+    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200/70 text-amber-900 text-xs font-bold mb-2">
+      <span>📋</span>
+      <span>מדריך הגשה צעד-אחר-צעד (המדריך המלא לסיום הטיפול)</span>
+    </div>
+    <h3 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+      איך מגישים את המסמך והדוח לרשויות?
+    </h3>
+    <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+      פעלו בדיוק לפי 4 השלבים שלהלן כדי לוודא שפנייתכם תיקלט, תיבדק ותידון בהתאם לחוק.
+    </p>
+  </div>
+
+  <div class="space-y-6">
+    <!-- Step 1 -->
+    <div class="step-card rounded-2xl border border-slate-150 bg-slate-50/60 p-5 transition-all hover:bg-slate-50">
+      <div class="flex items-start gap-3.5">
+        <span class="step-number flex items-center justify-center w-8 h-8 rounded-xl bg-blue-600 text-white font-black text-sm shrink-0 shadow-sm">
+          1
+        </span>
+        <div class="flex-1 min-w-0">
+          <h4 class="text-base font-bold text-slate-900 mb-1">
+            שלב 1: בדיקת הקובץ והדפסה / חתימה
+          </h4>
+          <ul class="list-disc list-inside text-sm text-slate-600 space-y-1.5 leading-relaxed pr-1">
+            <li>פתחו את הקובץ שהוכן עבורכם וקראו אותו בעיון רב.</li>
+            <li>ודאו שכל הפרטים האישיים, מספר הדוח/התיק, התאריכים ומיקום האירוע מדויקים לחלוטין.</li>
+            <li>
+              <strong>חתימה:</strong> חתמו במקום המיועד בתחתית המסמך (חתימה ידנית לאחר הדפסה, או חתימה דיגיטלית מאושרת).
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="step-card rounded-2xl border border-slate-150 bg-slate-50/60 p-5 transition-all hover:bg-slate-50">
+      <div class="flex items-start gap-3.5">
+        <span class="step-number flex items-center justify-center w-8 h-8 rounded-xl bg-blue-600 text-white font-black text-sm shrink-0 shadow-sm">
+          2
+        </span>
+        <div class="flex-1 min-w-0">
+          <h4 class="text-base font-bold text-slate-900 mb-1">
+            שלב 2: הכנת נספחים וראיות מהשטח (חובה!)
+          </h4>
+          <p class="text-sm text-slate-600 mb-2">לפני ששולחים את הבקשה, הכינו את כל הקבצים הנדרשים כנספחים מסודרים:</p>
+          <ul class="list-disc list-inside text-sm text-slate-600 space-y-1.5 leading-relaxed pr-1">
+            <li><strong>צילום ברור וקריא של הדוח המקורי</strong> (כולל ספח התשלום והפרטים הטכניים).</li>
+            <li><strong>ראיות מהשטח:</strong> תצלומי תמרורים (מיקום, הסתרה, עמימות), מצב הכביש, צילום הרכב בזמן האירוע.</li>
+            <li><strong>אם מדובר בפריקה/טעינה:</strong> תעודת משלוח חתומה, הזמנת לקוח או חשבונית המוכיחה שהייתם בפריקה עסקית.</li>
+            <li><strong>מסמכים נוספים:</strong> איכוני GPS, קבלות חניה, או תיעוד התכתבויות רלוונטיות.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: Interactive Channels -->
+    <div class="step-card rounded-2xl border-2 border-blue-100 bg-white p-5 shadow-xs">
+      <div class="flex items-start gap-3.5">
+        <span class="step-number flex items-center justify-center w-8 h-8 rounded-xl bg-emerald-600 text-white font-black text-sm shrink-0 shadow-sm">
+          3
+        </span>
+        <div class="flex-1 min-w-0">
+          <h4 class="text-base font-bold text-slate-900 mb-1">
+            {onlyChannel ? "שלב 3: הגשה בערוץ של הדוח שלכם" : "שלב 3: הגשה בערוץ המתאים (בחרו את הגורם שהנפיק את הדוח)"}
+          </h4>
+          {!onlyChannel && (
+          <p class="text-sm text-slate-600 mb-4">
+            לחצו על הערוץ המתאים לפנייתכם כדי לצפות בהנחיות המדויקות ובקישור הפעיל להגשה:
+          </p>
+          )}
+
+          <!-- Interactive Channel Switcher Tabs -->
+          {!onlyChannel && (
+          <div class="channel-tabs flex flex-wrap gap-2 mb-4" role="tablist">
+            <button
+              type="button"
+              class:list={[
+                "channel-tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm border transition-all cursor-pointer",
+                initialChannel === "police"
+                  ? "active bg-blue-600 text-white border-blue-600 shadow-sm"
+                  : "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200"
+              ]}
+              data-target-channel="police"
+              role="tab"
+              aria-selected={initialChannel === "police" ? "true" : "false"}
+            >
+              <span>👮</span>
+              <span>דוחות משטרת ישראל (מפנ"א)</span>
+            </button>
+
+            <button
+              type="button"
+              class:list={[
+                "channel-tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm border transition-all cursor-pointer",
+                initialChannel === "municipal"
+                  ? "active bg-blue-600 text-white border-blue-600 shadow-sm"
+                  : "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200"
+              ]}
+              data-target-channel="municipal"
+              role="tab"
+              aria-selected={initialChannel === "municipal" ? "true" : "false"}
+            >
+              <span>🏛️</span>
+              <span>דוחות חניה / פיקוח עירייה</span>
+            </button>
+
+            <button
+              type="button"
+              class:list={[
+                "channel-tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm border transition-all cursor-pointer",
+                initialChannel === "small_claim"
+                  ? "active bg-blue-600 text-white border-blue-600 shadow-sm"
+                  : "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200"
+              ]}
+              data-target-channel="small_claim"
+              role="tab"
+              aria-selected={initialChannel === "small_claim" ? "true" : "false"}
+            >
+              <span>⚖️</span>
+              <span>תביעות קטנות (בתי משפט)</span>
+            </button>
+          </div>
+          )}
+
+          <!-- Channel Content: Police (מפנ"א) -->
+          {showPanel("police") && (
+          <div
+            id="channel-content-police"
+            class:list={["channel-content-panel p-4 sm:p-5 rounded-2xl border border-blue-200 bg-blue-50/40 space-y-3", { hidden: initialChannel !== "police" }]}
+          >
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="font-bold text-sm text-blue-950 flex items-center gap-2">
+                <span>🚔</span>
+                <span>ערוץ רשמי: מרכז פניות נהגים של משטרת ישראל (מפנ״א)</span>
+              </span>
+              <span class="text-xs bg-blue-100 text-blue-800 font-semibold px-2.5 py-0.5 rounded-full border border-blue-200">
+                טופס מקוון ארצי
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              ההגשה מתבצעת באופן מקוון באתר הרשמי של מרכז פניות נהגים במשטרה. בטופס יש לבחור באפשרות <strong>'בקשה לביטול דוח'</strong> או <strong>'בקשה להישפט'</strong>, להזין את פרטי הדוח ולצרף את קובץ המכתב החתום יחד עם הראיות.
+            </p>
+            <div class="pt-2">
+              <a
+                href="https://www.gov.il/he/service/drivers_inquiries_forms"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-5 py-3 rounded-xl shadow-md hover:shadow-lg transition-all text-sm no-underline active:scale-[0.98]"
+              >
+                <span>להשגה ב-gov.il (מפנ״א)</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+
+          )}
+
+          <!-- Channel Content: Municipal -->
+          {showPanel("municipal") && (
+          <div
+            id="channel-content-municipal"
+            class:list={["channel-content-panel p-4 sm:p-5 rounded-2xl border border-amber-200 bg-amber-50/40 space-y-3", { hidden: initialChannel !== "municipal" }]}
+          >
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="font-bold text-sm text-amber-950 flex items-center gap-2">
+                <span>🏛️</span>
+                <span>ערוץ רשמי: פורטל העירייה או הרשות המקומית המנפיקה</span>
+              </span>
+              <span class="text-xs bg-amber-100 text-amber-900 font-semibold px-2.5 py-0.5 rounded-full border border-amber-200">
+                לפי חוק עזר מקומי
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <strong>שימו לב:</strong> דוחות חניה ופיקוח עירוניים אינם מוגשים במשטרה ולא במפנ״א! יש להיכנס ישירות לאתר העירייה או המועצה ששמה מופיע על גבי הדוח, להיכנס לאזור <strong>'ערעור על דוח חניה / השגות'</strong> ולהעלות את המסמך החתום.
+            </p>
+            <div class="pt-2 flex flex-wrap gap-3 items-center">
+              <a
+                href="https://www.gov.il/he/departments/units/center_local_authorities/govil-landing-page"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center gap-2 bg-[#1F5FBF] hover:bg-[#174A96] text-white font-black px-5 py-3 rounded-xl shadow-md hover:shadow-lg transition-all text-sm no-underline active:scale-[0.98]"
+              >
+                <span>איתור פורטל הרשות המקומית ב-gov.il</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+              <span class="text-xs text-slate-500">או חפשו בגוגל: «ערעור דוח חניה [שם העירייה]»</span>
+            </div>
+          </div>
+
+          )}
+
+          <!-- Channel Content: Small Claims -->
+          {showPanel("small_claim") && (
+          <div
+            id="channel-content-small_claim"
+            class:list={["channel-content-panel p-4 sm:p-5 rounded-2xl border border-emerald-200 bg-emerald-50/40 space-y-3", { hidden: initialChannel !== "small_claim" }]}
+          >
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="font-bold text-sm text-emerald-950 flex items-center gap-2">
+                <span>⚖️</span>
+                <span>ערוץ רשמי: הרשות השופטת ומערכת 'נט המשפט'</span>
+              </span>
+              <span class="text-xs bg-emerald-100 text-emerald-900 font-semibold px-2.5 py-0.5 rounded-full border border-emerald-200">
+                הזדהות לאומית
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              במידה והסוגיה מוגשת כתביעה קטנה כנגד צד שלישי (למשל נזקי פח, גרירה בלתי חוקית או מחלוקת כספית), ההגשה נעשית באופן מקוון במערכת 'נט המשפט' בהזדהות לאומית. אגרה בסיסית של 1% מסכום התביעה (מינימום 50 ₪) משולמת ישירות באתר בתי המשפט.
+            </p>
+            <div class="pt-2">
+              <a
+                href="https://www.gov.il/he/service/filing_a_small_claim"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-5 py-3 rounded-xl shadow-md hover:shadow-lg transition-all text-sm no-underline active:scale-[0.98]"
+              >
+                <span>מדריך והגשת תביעה קטנה ב-gov.il</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+          )}
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="step-card rounded-2xl border border-slate-150 bg-slate-50/60 p-5 transition-all hover:bg-slate-50">
+      <div class="flex items-start gap-3.5">
+        <span class="step-number flex items-center justify-center w-8 h-8 rounded-xl bg-slate-800 text-white font-black text-sm shrink-0 shadow-sm">
+          4
+        </span>
+        <div class="flex-1 min-w-0">
+          <h4 class="text-base font-bold text-slate-900 mb-1">
+            שלב 4: שמירת מספר מעקב ואסמכתא
+          </h4>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            מיד עם סיום השליחה באתר הרשות או המשטרה, <strong>צלמו מסך או שמרו את קובץ אישור הקליטה</strong> המכיל את מספר הפנייה ותאריך השידור. אסמכתא זו מהווה הוכחה משפטית חיונית לכך שההשגה הוגשה במועד הקבוע בחוק (בדרך כלל תוך 30 עד 90 ימים).
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Disclaimer Footer -->
+  <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3 flex-wrap text-xs text-slate-500">
+    <span>💡 שירות "על האספלט" מספק ניתוח במערכות AI מתקדמות וניסוח טקטי. ההגשה בפועל בפורטלים הרשמיים היא באחריות הפונה.</span>
+    <span class="font-bold text-slate-700">בהצלחה בהגשה!</span>
+  </div>
+</section>
+
+<script>
+  // Tab switcher logic
+  document.querySelectorAll<HTMLElement>(".interactive-submission-guide").forEach((guideEl) => {
+    const tabs = guideEl.querySelectorAll<HTMLButtonElement>(".channel-tab-btn");
+    const panels = guideEl.querySelectorAll<HTMLElement>(".channel-content-panel");
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const channel = tab.getAttribute("data-target-channel");
+        if (!channel) return;
+
+        tabs.forEach((t) => {
+          const isActive = t === tab;
+          t.classList.toggle("active", isActive);
+          t.classList.toggle("bg-blue-600", isActive);
+          t.classList.toggle("text-white", isActive);
+          t.classList.toggle("border-blue-600", isActive);
+          t.classList.toggle("shadow-sm", isActive);
+          t.classList.toggle("bg-slate-100", !isActive);
+          t.classList.toggle("text-slate-700", !isActive);
+          t.classList.toggle("border-slate-200", !isActive);
+          t.setAttribute("aria-selected", String(isActive));
+        });
+
+        panels.forEach((p) => {
+          const isTarget = p.id === `channel-content-${channel}`;
+          p.classList.toggle("hidden", !isTarget);
+        });
+      });
+    });
+  });
+
+  // Sync with outer track selector if present (e.g. from driver-shield track buttons)
+  window.addEventListener("track-selected", (e: any) => {
+    const track = e.detail?.track;
+    const targetChannel = track === "municipal" ? "municipal" : "police";
+    const btn = document.querySelector<HTMLButtonElement>(`.channel-tab-btn[data-target-channel="${targetChannel}"]`);
+    btn?.click();
+  });
+</script>

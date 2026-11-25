@@ -1,0 +1,109 @@
+---
+/**
+ * Legal disclaimer (סעיף 20 לחוק לשכת עורכי הדין) on service pages.
+ *
+ * It used to be a full-screen popup on entry, which blocked the page before a
+ * customer saw the service. Now (approved by Oded, 1.10.2026) the full text sits
+ * in a collapsible box right above each payment box, with a "read and
+ * understood" checkbox; payment opens only after it is ticked. Consent is
+ * stored under the same key as before, so returning customers see it ticked.
+ * Brand standard: "העוזר הטכנולוגי החכם למסמכים ומידע משפטי"
+ */
+---
+
+<style is:global>
+  .lt-consent { margin: 0 0 1rem; border: 2px solid #C2A897; background: #fffbeb; border-radius: 1rem; padding: 0.9rem 1rem; }
+  .lt-consent summary { cursor: pointer; font-weight: 800; color: #78350f; font-size: 1rem; min-height: 44px; display: flex; align-items: center; gap: 0.4rem; }
+  .lt-consent-text { margin-top: 0.5rem; font-size: 0.95rem; line-height: 1.7; color: #4A4844; }
+  .lt-consent-text p { margin: 0 0 0.5rem; }
+  .lt-consent-check { display: flex; align-items: flex-start; gap: 0.7rem; margin-top: 0.6rem; min-height: 48px; cursor: pointer; font-weight: 700; color: #222120; font-size: 1rem; line-height: 1.5; }
+  .lt-consent-check input { width: 1.5rem; height: 1.5rem; flex: none; margin-top: 0.1rem; accent-color: #1F5FBF; }
+  .lt-consent-hint { margin-top: 0.4rem; font-size: 0.9rem; font-weight: 700; color: #4A2119; }
+  [data-payment-widget].lt-locked { opacity: 0.45; pointer-events: none; user-select: none; }
+</style>
+
+<template id="lt-consent-template">
+  <div class="lt-consent" dir="rtl" data-lt-consent>
+    <details>
+      <summary>⚖️ חשוב לדעת לפני התשלום (סעיף 20 לחוק לשכת עורכי הדין)</summary>
+      <div class="lt-consent-text">
+        <p><strong>העוזר הטכנולוגי החכם למסמכים ומידע משפטי</strong> הוא כלי טכנולוגי לשירות עצמי. אתה כותב את התוכן במילים שלך, והמערכת (אוטומציה ובינה מלאכותית) מסדרת אותו, בלי להוסיף טענות משלה.</p>
+        <p>אנחנו לא עורכי דין. לפי סעיף 20 לחוק לשכת עורכי הדין, התשכ״א-1961, ייצוג, ייעוץ וחיווי דעת משפטיים שמורים לעורכי דין. לכן השירות אינו ייעוץ משפטי, אינו חוות דעת ואינו ייצוג.</p>
+        <p>המערכת לא מחוברת לבתי המשפט או לרשויות (כמו נט המשפט) ולא מגישה דבר בשמך. אתה בודק את המסמך, מחליט ומגיש בעצמך, והאחריות לנכונות העובדות עליך.</p>
+      </div>
+    </details>
+    <label class="lt-consent-check">
+      <input type="checkbox" data-lt-check />
+      <span>אני מאשר/ת כי קראתי ואני מסכים/ה ל<a href="/terms" target="_blank" class="underline hover:text-amber-900">תקנון ותנאי השימוש</a>, ומבין/ה כי השירות הינו כלי עזר טכנולוגי לשימוש עצמי (Self-Help) ולא ייעוץ משפטי.</span>
+    </label>
+    <p class="lt-consent-hint" data-lt-hint>כדי להמשיך לתשלום, יש לסמן את תיבת האישור.</p>
+  </div>
+</template>
+
+<script>
+  const CONSENT_KEY = "al-haasfalt-legal-tech-consent-v3";
+
+  function hasConsent(): boolean {
+    try {
+      return Boolean(localStorage.getItem(CONSENT_KEY));
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Products that are not a legal document and carry their own purchase terms in the payment box,
+   * so the Section 20 box is not added above them. database_access: its own acknowledgement
+   * (category + territory, 30 days, view and search only, no export, terms and cancellations) is
+   * required and recorded by the server (worker.ts, SelfHelpAck → audit_logs). Classified by the
+   * product in the box, not by the page path (20.11.2026).
+   */
+  const OWN_CONSENT_SERVICES = new Set(["database_access"]);
+
+  function needsLegalConsent(widget: HTMLElement): boolean {
+    const serviceId = widget.closest<HTMLElement>("[data-service-id]")?.dataset.serviceId ?? "";
+    return !OWN_CONSENT_SERVICES.has(serviceId);
+  }
+
+  function attachConsent() {
+    const path = window.location.pathname;
+    if (!(path.startsWith("/services") || path.startsWith("/goready") || path.startsWith("/ar/goready") || path.startsWith("/documents") || path.startsWith("/legal-tech") || path.startsWith("/appeal"))) return;
+    const tpl = document.getElementById("lt-consent-template") as HTMLTemplateElement | null;
+    if (!tpl) return;
+    document.querySelectorAll<HTMLElement>("[data-payment-widget]").forEach((widget) => {
+      if (widget.dataset.ltConsent) return;
+      if (!needsLegalConsent(widget)) return;
+      widget.dataset.ltConsent = "1";
+      const block = tpl.content.firstElementChild!.cloneNode(true) as HTMLElement;
+      const check = block.querySelector<HTMLInputElement>("[data-lt-check]")!;
+      const hint = block.querySelector<HTMLElement>("[data-lt-hint]")!;
+      const apply = (ok: boolean) => {
+        check.checked = ok;
+        hint.hidden = ok;
+        widget.classList.toggle("lt-locked", !ok);
+        widget.setAttribute("aria-disabled", ok ? "false" : "true");
+        widget.querySelectorAll<HTMLButtonElement | HTMLInputElement>("button, input[type='submit'], [data-fallback-cta]").forEach((btn) => {
+          btn.disabled = !ok;
+        });
+      };
+      check.addEventListener("change", () => {
+        if (check.checked) {
+          try {
+            localStorage.setItem(CONSENT_KEY, new Date().toISOString());
+          } catch {}
+        }
+        apply(check.checked);
+        // Keep every payment box on the page in sync.
+        document.querySelectorAll<HTMLInputElement>("[data-lt-check]").forEach((other) => {
+          if (other !== check) other.dispatchEvent(new CustomEvent("lt-sync", { detail: check.checked }));
+        });
+      });
+      check.addEventListener("lt-sync", (e) => apply(Boolean((e as CustomEvent).detail)));
+      widget.insertAdjacentElement("beforebegin", block);
+      apply(hasConsent());
+    });
+  }
+
+  attachConsent();
+  document.addEventListener("astro:page-load", attachConsent);
+</script>

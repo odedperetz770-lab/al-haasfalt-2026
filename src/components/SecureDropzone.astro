@@ -1,0 +1,129 @@
+---
+// רכיב העלאה עצמאי ומאובטח עם כיווץ לקוח אוטומטי
+interface Props {
+  class?: string;
+  idPrefix?: string;
+}
+
+const { class: className = '', idPrefix = '' } = Astro.props;
+---
+<div class:list={["w-full", className]}>
+  <div 
+    id={`${idPrefix}dropzoneArea`} 
+    class="border-2 border-dashed border-slate-300 rounded-2xl p-6 md:p-8 text-center transition-all duration-200 hover:border-amber-400 hover:bg-amber-50/20 cursor-pointer bg-white"
+  >
+    <input type="file" data-file-preview="off" id={`${idPrefix}dropzoneInput`} class="hidden" multiple accept=".pdf,.jpg,.jpeg,.png,.heic" />
+    <div class="text-4xl mb-2">📸</div>
+    <p class="font-bold text-slate-900 text-sm md:text-base mb-1">
+      גרור לכאן צילומים / מסמכים או לחץ לבחירה
+    </p>
+    <p class="text-xs text-slate-500">
+      תמיכה ב-PDF ובתמונות (מערכת כיווץ אוטומטית מקצרת את זמן ההעלאה)
+    </p>
+  </div>
+
+  <!-- מחוון מצב דחיסה / טעינה -->
+  <div id={`${idPrefix}compressingStatus`} class="hidden mt-3 p-3 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-900 font-semibold text-center animate-pulse">
+    ⚡ מעבד ומכווץ תמונות לטעינה מהירה...
+  </div>
+
+  <!-- רשימת הקבצים המעובדים -->
+  <div id={`${idPrefix}processedFilesList`} class="mt-4 space-y-2"></div>
+</div>
+
+<script>
+  import { compressImageFile } from '../lib/clientCompressor.js';
+
+  // ניהול רשימת קבצים גלובלית בחלון עבור שאר העמוד
+  if (!window.goreadySelectedFiles) {
+    window.goreadySelectedFiles = [];
+  }
+
+  const dropzoneArea = document.getElementById('dropzoneArea') || document.querySelector('[id$="dropzoneArea"]');
+  const dropzoneInput = document.getElementById('dropzoneInput') || document.querySelector('[id$="dropzoneInput"]');
+  const processedFilesList = document.getElementById('processedFilesList') || document.querySelector('[id$="processedFilesList"]');
+  const compressingStatus = document.getElementById('compressingStatus') || document.querySelector('[id$="compressingStatus"]');
+
+  if (dropzoneArea && dropzoneInput) {
+    dropzoneArea.addEventListener('click', () => dropzoneInput.click());
+
+    dropzoneArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzoneArea.classList.add('border-amber-400', 'bg-amber-50/40');
+    });
+
+    dropzoneArea.addEventListener('dragleave', () => {
+      dropzoneArea.classList.remove('border-amber-400', 'bg-amber-50/40');
+    });
+
+    dropzoneArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzoneArea.classList.remove('border-amber-400', 'bg-amber-50/40');
+      if (e.dataTransfer && e.dataTransfer.files.length) handleIncomingFiles(e.dataTransfer.files);
+    });
+
+    dropzoneInput.addEventListener('change', (e) => {
+      if (e.target && e.target.files && e.target.files.length) handleIncomingFiles(e.target.files);
+    });
+  }
+
+  async function handleIncomingFiles(fileList) {
+    if (compressingStatus) compressingStatus.classList.remove('hidden');
+
+    for (let f of Array.from(fileList)) {
+      // הרצת כיווץ מקומי
+      const res = await compressImageFile(f);
+      window.goreadySelectedFiles.push(res);
+    }
+
+    if (compressingStatus) compressingStatus.classList.add('hidden');
+    renderList();
+
+    // הפצת אירוע מותאם אישית לעמוד הראשי
+    window.dispatchEvent(new CustomEvent('goready:files-updated', {
+      detail: { files: window.goreadySelectedFiles }
+    }));
+  }
+
+  function renderList() {
+    if (!processedFilesList) return;
+    processedFilesList.innerHTML = '';
+    window.goreadySelectedFiles.forEach((item, index) => {
+      const origMb = (item.originalSize / (1024 * 1024)).toFixed(2);
+      const compMb = (item.compressedSize / (1024 * 1024)).toFixed(2);
+
+      const div = document.createElement('div');
+      div.className = 'flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs';
+      
+      div.innerHTML = `
+        <div class="flex items-center gap-2 overflow-hidden">
+          <span class="text-base">${item.file.type && item.file.type.includes('pdf') ? '📄' : '🖼️'}</span>
+          <div class="truncate text-right">
+            <p class="font-bold text-slate-900 truncate">${item.file.name}</p>
+            <p class="text-slate-500">
+              ${item.wasCompressed 
+                ? `<span class="line-through text-slate-400">${origMb} MB</span> ➔ <span class="font-bold text-emerald-600">${compMb} MB</span> (כווץ בהצלחה)` 
+                : `${compMb} MB`}
+            </p>
+          </div>
+        </div>
+        <button type="button" class="text-red-500 font-bold hover:underline px-2 py-1" data-del="${index}">
+          הסר
+        </button>
+      `;
+
+      const delBtn = div.querySelector('[data-del]');
+      if (delBtn) {
+        delBtn.addEventListener('click', () => {
+          window.goreadySelectedFiles.splice(index, 1);
+          renderList();
+          window.dispatchEvent(new CustomEvent('goready:files-updated', {
+            detail: { files: window.goreadySelectedFiles }
+          }));
+        });
+      }
+
+      processedFilesList.appendChild(div);
+    });
+  }
+</script>

@@ -1,0 +1,169 @@
+---
+import { SITE_URL, SOCIAL } from "../consts";
+
+interface Props {
+  title?: string;
+  url?: string;
+  class?: string;
+  compact?: boolean;
+  /** Recommendation sent before the link (service pages pass their own). */
+  message?: string;
+}
+
+const { title, url, class: className = "", compact = false, message } = Astro.props;
+
+const pageTitle = title || "על האספלט";
+const pageUrl = url
+  ? (url.startsWith("http") ? url : new URL(url, SITE_URL).toString())
+  : new URL(Astro.url.pathname, SITE_URL).toString();
+
+// WhatsApp builds the preview card (image, title) from the page og tags; the text is the recommendation.
+const whatsappText = `${message || pageTitle}\n${pageUrl}`;
+const whatsappHref = `https://api.whatsapp.com/send?text=${encodeURIComponent(whatsappText)}`;
+const facebookShareHref = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`;
+const facebookPageHref = "https://www.facebook.com/profile.php?id=61568478185680";
+---
+
+{compact ? (
+  <div class={`inline-flex items-center gap-2 ${className}`} aria-label="שיתוף ברשתות חברתיות">
+    <a
+      href={whatsappHref}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="שתפו עם חברים בוואטסאפ"
+      class="share-btn share-btn--wa inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-lg text-white text-xs font-bold shadow-xs no-underline"
+    >
+      <svg class="w-3.5 h-3.5 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
+      </svg>
+      <span>וואטסאפ</span>
+    </a>
+    <a
+      href={facebookShareHref}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="שתפו בפייסבוק"
+      class="share-btn share-btn--fb inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-lg text-white text-xs font-bold shadow-xs no-underline"
+    >
+      <svg class="w-3.5 h-3.5 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+      </svg>
+      <span>פייסבוק</span>
+    </a>
+    <button
+      type="button"
+      data-copy-link={pageUrl}
+      aria-label="העתקת קישור לדף"
+      class="share-btn share-btn--copy inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-lg text-white text-xs font-bold shadow-xs cursor-pointer border-0"
+    >
+      <svg class="w-3.5 h-3.5 fill-none stroke-current shrink-0" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      <span data-copy-label>העתקת קישור</span>
+    </button>
+  </div>
+) : (
+  <div class={`share-bar flex flex-wrap items-center justify-between gap-3 p-4 bg-slate-50 border border-slate-200/80 rounded-2xl ${className}`} aria-label="שיתוף והצטרפות">
+    <div class="flex items-center gap-2.5 text-slate-700 font-bold text-xs sm:text-sm">
+      <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 text-sm">
+        📢
+      </span>
+      <span>מכירים מישהו שזה יעזור לו? שתפו · <a href={facebookPageHref} target="_blank" rel="noopener noreferrer" class="inline-flex items-center min-h-[44px] underline font-semibold text-slate-600">עקבו בפייסבוק</a></span>
+    </div>
+
+    <div class="flex items-center gap-2.5 flex-wrap">
+      <!-- WhatsApp Share Button -->
+      <a
+        href={whatsappHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="שתפו עם חברים בוואטסאפ"
+        class="share-btn share-btn--wa inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl text-white text-xs sm:text-sm font-bold shadow-xs no-underline"
+      >
+        <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
+        </svg>
+        <span>וואטסאפ</span>
+      </a>
+
+      <!-- Facebook Page Button -->
+      <a
+        href={facebookShareHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="שתפו בפייסבוק"
+        class="share-btn share-btn--fb inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl text-white text-xs sm:text-sm font-bold shadow-xs no-underline"
+      >
+        <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+        </svg>
+        <span>שתפו בפייסבוק</span>
+      </a>
+      <!-- Copy link -->
+      <button
+        type="button"
+        data-copy-link={pageUrl}
+        aria-label="העתקת קישור לדף"
+        class="share-btn share-btn--copy inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl text-white text-xs sm:text-sm font-bold shadow-xs cursor-pointer border-0"
+      >
+        <svg class="w-4 h-4 fill-none stroke-current shrink-0" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <span data-copy-label>העתקת קישור</span>
+      </button>
+    </div>
+  </div>
+)}
+
+<style is:global>
+  .share-btn {
+    color: #FFFFFF !important;
+    transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease !important;
+  }
+  .share-btn--wa { background-color: #128C7E !important; }
+  .share-btn--wa:hover { background-color: #0F7569 !important; transform: translateY(-1.5px); box-shadow: 0 6px 14px -4px rgba(18, 140, 126, 0.45); }
+  .share-btn--wa:focus-visible { outline: 3px solid #128C7E !important; outline-offset: 2px; }
+
+  .share-btn--fb { background-color: #1877F2 !important; }
+  .share-btn--fb:hover { background-color: #1466D2 !important; transform: translateY(-1.5px); box-shadow: 0 6px 14px -4px rgba(24, 119, 242, 0.45); }
+  .share-btn--fb:focus-visible { outline: 3px solid #1877F2 !important; outline-offset: 2px; }
+
+  .share-btn--copy { background-color: #1F5FBF !important; }
+  .share-btn--copy:hover { background-color: #1A52A6 !important; transform: translateY(-1.5px); box-shadow: 0 6px 14px -4px rgba(31, 95, 191, 0.45); }
+  .share-btn--copy:focus-visible { outline: 3px solid #1F5FBF !important; outline-offset: 2px; }
+
+  .share-btn:active { transform: translateY(0) scale(0.98); }
+  @media (prefers-reduced-motion: reduce) {
+    .share-btn { transition: none !important; transform: none !important; }
+  }
+</style>
+
+<script>
+  const w = window as unknown as { __copyLinkBound?: boolean };
+  if (!w.__copyLinkBound) {
+    w.__copyLinkBound = true;
+    document.addEventListener("click", async (e) => {
+      const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>("[data-copy-link]");
+      if (!btn) return;
+      const url = btn.dataset.copyLink || location.href;
+      const label = btn.querySelector<HTMLElement>("[data-copy-label]");
+      let ok = false;
+      try {
+        await navigator.clipboard.writeText(url);
+        ok = true;
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = url;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { ok = document.execCommand("copy"); } catch { ok = false; }
+        ta.remove();
+      }
+      if (label) {
+        const before = label.dataset.orig || label.textContent || "";
+        label.dataset.orig = before;
+        label.textContent = ok ? "הקישור הועתק ✓" : "לא הצליח, סמנו והעתיקו ידנית";
+        setTimeout(() => { label.textContent = before; }, 2200);
+      }
+    });
+  }
+</script>

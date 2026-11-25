@@ -1,0 +1,10 @@
+import fs from "node:fs"; import path from "node:path"; import http from "node:http"; import { createRequire } from "node:module";
+const require = createRequire("C:/Users/USER/al-haasfalt/package.json"); const { chromium } = require("playwright-core");
+const DIST = process.argv[2];
+const server = http.createServer((req, res) => { let fp = path.join(DIST, decodeURIComponent(req.url.split("?")[0])); if (fs.existsSync(fp) && fs.statSync(fp).isDirectory()) fp = path.join(fp, "index.html"); if (!fs.existsSync(fp)) { res.writeHead(404); res.end(); return; } res.writeHead(200, { "content-type": fp.endsWith(".html") ? "text/html; charset=utf-8" : fp.endsWith(".css") ? "text/css" : fp.endsWith(".js") ? "text/javascript" : "application/octet-stream" }); fs.createReadStream(fp).pipe(res); });
+await new Promise((r) => server.listen(0, "127.0.0.1", r));
+const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
+await p.goto(`http://127.0.0.1:${server.address().port}/services/`, { waitUntil: "networkidle" });
+const res = await p.evaluate(() => ["/services/before-you-sign/", "/documents/", "/services/right-timing/", "/services/cv/", "/database/"].map((h) => [h, [...document.querySelectorAll('main a[href="' + h + '"]')].map((a) => { const f = a.closest(".hub-fam"); const sec = a.closest("section[id]"); return (f ? f.id : "-") + "/" + (sec ? sec.id : "-") + ": " + a.textContent.replace(/\s+/g, " ").trim().slice(0, 35) + " [" + getComputedStyle(a).borderInlineStartColor + "]"; })]));
+console.log(JSON.stringify(res, null, 1));
+await b.close(); server.close();

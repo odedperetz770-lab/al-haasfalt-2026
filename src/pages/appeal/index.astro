@@ -1,0 +1,275 @@
+---
+import AnswerFirst from '../../components/AnswerFirst.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { DEPARTMENTS } from '../../lib/departments.js';
+import { LEGAL_DATABASE } from '../../lib/legalDatabase.ts';
+
+const departmentsList = Object.values(DEPARTMENTS).filter((d, i, arr) => arr.findIndex(x => x.id === d.id) === i);
+
+const DEPT_ICONS = {
+  parking: '🅿️',
+  pikuah: '🚨',
+  supervision: '🚨',
+  sanitation: '🧹',
+  business_licensing: '🏢',
+  veterinary: '🐾',
+  building_inspection: '🏗️',
+  arnona: '📜'
+};
+---
+
+<BaseLayout
+  title="מערכת ערעורים על דוחות רשויות מקומיות | מגן נהג - על האספלט"
+  description="הגשת ערעור ובקשה לביטול דוח חניה, פיקוח, ארנונה או תברואה מול כל הרשויות המקומיות והעיריות בישראל. הפקת מכתב משפטי וקישור שליחה ישיר."
+>
+  <div class="min-h-screen bg-slate-50 py-12 text-[#222120]" dir="rtl">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- Hero Header -->
+      <div class="bg-white text-slate-900 p-8 md:p-10 rounded-3xl mb-8 shadow-sm text-right relative overflow-hidden border border-slate-200">
+        <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-900 border border-blue-200">
+            <span>🏛️</span>
+            <span>פורטל רשויות מקומיות — מגן נהג</span>
+          </span>
+          <a href="/appeal/tracker/" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-full border border-slate-200 transition">
+            <span>🔍</span>
+            <span>מעקב אחר סטטוס פנייה קיימת</span>
+          </a>
+        </div>
+        <h1 class="text-3xl md:text-5xl font-black mb-3 text-slate-900 tracking-tight">
+          לובי הגשת ערעורים על דוחות עירוניים
+        </h1>
+        <p class="text-slate-600 text-base md:text-lg leading-relaxed max-w-3xl font-normal">
+          בחרו מחלקה ונושא, ונקבל פנייה מנומקת המבוססת אך ורק על מאגר המקורות המוסמך של על האספלט וסדרי הדין ברשויות המקומיות בישראל. שירות חכם, דיסקרטי ומדויק להפחתה או לביטול דוחות.
+        </p>
+      </div>
+
+      <AnswerFirst />
+
+      <!-- Department Cards Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-10">
+        {departmentsList.map((dept) => {
+          const legal = LEGAL_DATABASE[dept.id] || LEGAL_DATABASE.parking;
+          const icon = DEPT_ICONS[dept.id] || '📄';
+          const days = legal.appealDeadlineDays || 30;
+
+          return (
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between hover:border-blue-400 group">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <span class="text-3xl p-2.5 rounded-2xl bg-slate-50 border border-slate-100">
+                    {icon}
+                  </span>
+                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100">
+                    מועד מומלץ: {days} יום
+                  </span>
+                </div>
+                <h2 class="text-xl font-black text-slate-900 mb-2 group-hover:text-blue-700 transition">
+                  {dept.name}
+                </h2>
+                <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                  {dept.description}
+                </p>
+
+                {dept.commonOffenses && (
+                  <div class="mb-4">
+                    <span class="text-[11px] font-bold text-slate-500 block mb-1.5">עילות נפוצות:</span>
+                    <ul class="text-xs text-slate-600 space-y-1 pr-3 list-disc">
+                      {dept.commonOffenses.slice(0, 3).map((o) => <li>{o}</li>)}
+                    </ul>
+                  </div>
+                )}
+              </div>
+
+              <div class="pt-4 border-t border-slate-100">
+                <a
+                  href={`/appeal/${dept.id}/`}
+                  class="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-slate-900 hover:bg-blue-800 text-white text-xs font-bold transition shadow-2xs"
+                >
+                  <span>הגשת ערעור במחלקה זו</span>
+                  <span>←</span>
+                </a>
+              </div>
+            </div>
+          );
+        })}
+
+        <!-- כרטיסיית "אחר / נושא אחר (כתיבה חופשית)" -->
+        <div class="bg-blue-50/30 rounded-3xl border-2 border-dashed border-blue-300 p-6 shadow-xs hover:shadow-md transition flex flex-col justify-between hover:border-blue-500 group">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-3xl p-2.5 rounded-2xl bg-white border border-blue-200">
+                ✍️
+              </span>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200">
+                פנייה חופשית
+              </span>
+            </div>
+            <h2 class="text-xl font-black text-slate-900 mb-2 group-hover:text-blue-700 transition">
+              אחר / נושא אחר (כתיבה חופשית)
+            </h2>
+            <p class="text-xs text-slate-600 leading-relaxed mb-4">
+              קיבלתם דוח ממחלקה אחרת, דרישת תשלום מיוחדת או צורך מוניציפלי שאינו מופיע ברשימה? כתבו לנו ונבדוק עבורכם.
+            </p>
+          </div>
+
+          <div class="pt-4 border-t border-blue-100">
+            <button
+              type="button"
+              id="appeal-other-toggle"
+              class="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#1F5FBF] hover:bg-[#174A96] text-white text-xs font-bold transition shadow-2xs cursor-pointer"
+            >
+              <span>סיוע בהכוונה אוטומטית (AI) ←</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Free text box for Appeal Other -->
+      <div id="appeal-other-box" class="hidden mb-10 p-6 rounded-3xl border-2 border-dashed border-blue-300 bg-white text-right space-y-4 shadow-sm">
+        <div class="flex items-center justify-between">
+          <h3 class="font-black text-slate-900 text-base flex items-center gap-2 m-0">
+            <span>✍️</span>
+            <span>פנייה חופשית — ערעור / דוח מוניציפלי אחר</span>
+          </h3>
+          <button type="button" id="appeal-other-close" class="text-xs font-bold text-slate-500 hover:text-slate-800 bg-transparent border-0 cursor-pointer">✕ סגירה</button>
+        </div>
+        <p class="text-xs text-slate-600 m-0 leading-relaxed">
+          פרטו בקצרה את פרטי הדוח, הרשות המקומית ומהות הפנייה, ומנוע ה-AI יאתר את מסלול הטיפול או השירות המתאים ביותר:
+        </p>
+        <div>
+          <label for="appeal-other-text" class="block text-xs font-bold text-slate-700 mb-1">פירוט המקרה (כתיבה חופשית):</label>
+          <textarea
+            id="appeal-other-text"
+            rows="3"
+            maxlength="1000"
+            class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none bg-white text-slate-900 leading-relaxed"
+            placeholder="כתבו כאן את פרטי הדוח, סוג העבירה והרשות המקומית..."
+          ></textarea>
+        </div>
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            id="appeal-other-submit"
+            class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#1F5FBF] hover:bg-[#174A96] text-white font-black text-sm cursor-pointer transition-all shadow-sm"
+          >
+            <span>איתור מסלול טיפול או שירות ב-AI ←</span>
+          </button>
+        </div>
+        <p id="appeal-other-err" class="hidden text-xs text-red-600 font-bold m-0" role="alert"></p>
+
+        <!-- Loading indicator -->
+        <div id="appeal-other-loading" class="hidden p-4 rounded-xl bg-slate-50 border border-blue-200 flex items-center gap-3 text-xs text-slate-700 font-medium">
+          <div class="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+          <span>המערכת מנתחת את הפנייה ומאתרת את השירות המדויק...</span>
+        </div>
+
+        <!-- AI Result Box -->
+        <div id="appeal-other-result" class="hidden p-5 rounded-2xl bg-slate-50 border border-blue-300 shadow-sm space-y-3.5">
+          <div class="flex items-center justify-between">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-100 text-[#1F5FBF] text-[11px] font-black">
+              <span>✨</span> מענה והכוונה אוטומטית (AI)
+            </span>
+          </div>
+          <p id="appeal-other-explanation" class="text-xs sm:text-sm text-slate-800 leading-relaxed m-0 font-medium"></p>
+          <div class="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <a id="appeal-other-action" href="javascript:void(0)" role="button" class="inline-flex items-center justify-center gap-2 py-2.5 px-5 rounded-xl bg-[#1F5FBF] hover:bg-[#174A96] text-white font-bold text-xs sm:text-sm shadow-sm transition">
+              <span id="appeal-other-action-text">מעבר לשירות המומלץ ←</span>
+            </a>
+          </div>
+          <!-- Fallback: technical support safety net -->
+          <div class="pt-3 border-t border-slate-200/60 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+            <span>נתקלת בתקלה טכנית או צורך בהחזר כספי?</span>
+            <a id="appeal-other-fallback" href="/contact/?category=support" class="text-blue-700 hover:text-blue-900 font-bold underline">
+              פנייה לתמיכה הטכנית ←
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Legal Disclaimer -->
+      <div class="rounded-2xl bg-slate-100 border border-slate-200/80 p-5 text-xs text-slate-600 leading-relaxed text-right">
+        <strong class="text-slate-800 font-bold block mb-1">הבהרה משפטית:</strong>
+        השירות מסייע בניסוח מכתב פנייה לרשות המקומית ואיתור ערוץ ההגשה הרשמי. אין לראות במסמכים המופקים ייעוץ משפטי, חוות דעת של עורך דין או הבטחה לביטול הדוח. ההגשה בפועל באחריות הפונה בלבד.
+      </div>
+
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const toggleBtn = document.getElementById("appeal-other-toggle");
+  const box = document.getElementById("appeal-other-box");
+  const closeBtn = document.getElementById("appeal-other-close");
+  const submitBtn = document.getElementById("appeal-other-submit");
+  const textEl = document.getElementById("appeal-other-text") as HTMLTextAreaElement | null;
+  const errEl = document.getElementById("appeal-other-err");
+  const loadingEl = document.getElementById("appeal-other-loading");
+  const resultEl = document.getElementById("appeal-other-result");
+  const explanationEl = document.getElementById("appeal-other-explanation");
+  const actionEl = document.getElementById("appeal-other-action") as HTMLAnchorElement | null;
+  const actionTextEl = document.getElementById("appeal-other-action-text");
+  const fallbackEl = document.getElementById("appeal-other-fallback") as HTMLAnchorElement | null;
+
+  toggleBtn?.addEventListener("click", () => {
+    box?.classList.remove("hidden");
+    box?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    textEl?.focus();
+  });
+
+  closeBtn?.addEventListener("click", () => {
+    box?.classList.add("hidden");
+    if (errEl) errEl.classList.add("hidden");
+    if (resultEl) resultEl.classList.add("hidden");
+    if (loadingEl) loadingEl.classList.add("hidden");
+  });
+
+  submitBtn?.addEventListener("click", async () => {
+    const val = textEl?.value.trim() ?? "";
+    if (val.length < 4) {
+      if (errEl) {
+        errEl.textContent = "אנא כתבו משפט קצר המתאר את הדוח או הפנייה שלכם.";
+        errEl.classList.remove("hidden");
+      }
+      return;
+    }
+    if (errEl) errEl.classList.add("hidden");
+    if (resultEl) resultEl.classList.add("hidden");
+    loadingEl?.classList.remove("hidden");
+    if (submitBtn) (submitBtn as HTMLButtonElement).disabled = true;
+
+    try {
+      const res = await fetch("/api/concierge/route", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: val, audience: "legal", source_page: location.pathname }),
+      });
+      const data = await res.json().catch(() => null);
+      loadingEl?.classList.add("hidden");
+      if (submitBtn) (submitBtn as HTMLButtonElement).disabled = false;
+
+      const route = data?.target_service_route || "/services/driver-shield/";
+      const title = data?.target_service_name || "לשירות מגן נהג";
+      const explanation = data?.why_he || data?.empathetic_sentence_he || "ניתחנו את פרטי המקרה ומצאנו את השירות המתאים עבורך:";
+
+      if (explanationEl) explanationEl.textContent = explanation;
+      if (actionEl) actionEl.href = route;
+      if (actionTextEl) actionTextEl.textContent = `מעבר ל${title} ←`;
+      if (fallbackEl) {
+        fallbackEl.href = `/contact/?category=support&subject=${encodeURIComponent("פנייה לתמיכה טכנית מתוך עמוד ערעורים")}&message=${encodeURIComponent(val)}`;
+      }
+      resultEl?.classList.remove("hidden");
+    } catch {
+      loadingEl?.classList.add("hidden");
+      if (submitBtn) (submitBtn as HTMLButtonElement).disabled = false;
+      if (explanationEl) explanationEl.textContent = "אירעה שגיאה זמנית בחיבור למנוע ה-AI. באפשרותך לגשת לשירותי מגן נהג או לפנות לתמיכה הטכנית:";
+      if (actionEl) actionEl.href = "/services/driver-shield/";
+      if (actionTextEl) actionTextEl.textContent = "לשירות מגן נהג ←";
+      if (fallbackEl) {
+        fallbackEl.href = `/contact/?category=support&subject=${encodeURIComponent("פנייה לתמיכה טכנית מתוך עמוד ערעורים")}&message=${encodeURIComponent(val)}`;
+      }
+      resultEl?.classList.remove("hidden");
+    }
+  });
+</script>

@@ -1,0 +1,17 @@
+import type { SearchAnalyticsRequest, SearchAnalyticsResult, SearchAuditEvent, SearchConsoleProvider, SitemapRecord, UrlInspectionRequest, UrlInspectionResult } from "./models";
+export type SearchTransport = (request:{ method:"GET"|"POST"|"PUT"|"DELETE"; url:string; body?:unknown })=>Promise<{ok:boolean;status:number;json?:unknown}>;
+export type GoogleSearchProviderOptions={ transport:SearchTransport; writesEnabled?:boolean; audit?:(event:SearchAuditEvent)=>void; now?:()=>string };
+const enc=encodeURIComponent;
+export function createGoogleSearchConsoleProvider(options:GoogleSearchProviderOptions):SearchConsoleProvider {
+ const writes=options.writesEnabled===true, now=options.now??(()=>new Date().toISOString());
+ const call=async(method:"GET"|"POST"|"PUT"|"DELETE",url:string,body?:unknown)=>{const response=await options.transport({method,url,body});if(!response.ok)throw new Error(`search-console-${response.status}`);return response.json as any;};
+ const write=async(operation:string,property:string,sitemapUrl:string,method:"PUT"|"DELETE")=>{if(!writes){options.audit?.({operation,at:now(),property,outcome:"blocked",detail:"writes-disabled"});throw new Error("search-console-writes-disabled");}await call(method,`https://www.googleapis.com/webmasters/v3/sites/${enc(property)}/sitemaps/${enc(sitemapUrl)}`);options.audit?.({operation,at:now(),property,outcome:"success"});};
+ return {
+  async listProperties(){const data=await call("GET","https://www.googleapis.com/webmasters/v3/sites");return (data?.siteEntry??[]).map((x:any)=>({siteUrl:x.siteUrl,permissionLevel:x.permissionLevel,propertyType:x.siteUrl.startsWith("sc-domain:")?"domain":"url-prefix"}));},
+  async getSearchAnalytics(request:SearchAnalyticsRequest):Promise<SearchAnalyticsResult>{const body={startDate:request.startDate,endDate:request.endDate,dimensions:request.dimensions,dimensionFilterGroups:request.filters?.length?[{groupType:"and",filters:request.filters}]:undefined,rowLimit:request.rowLimit??1000,startRow:request.startRow??0,type:request.searchType??"web"};const data=await call("POST",`https://www.googleapis.com/webmasters/v3/sites/${enc(request.property)}/searchAnalytics/query`,body);const rows=data?.rows??[];return{performed:true,rows,dataAvailable:rows.length>0,aggregation:data?.responseAggregationType,rawReference:data};},
+  async inspectUrl(request:UrlInspectionRequest):Promise<UrlInspectionResult>{const data=await call("POST","https://searchconsole.googleapis.com/v1/urlInspection/index:inspect",{inspectionUrl:request.url,siteUrl:request.property,languageCode:request.languageCode??"en-US"});const r=data?.inspectionResult??{},i=r.indexStatusResult??{};return{performed:true,indexingVerdict:i.verdict,coverageState:i.coverageState,robotsState:i.robotsTxtState,crawlState:i.pageFetchState,lastCrawl:i.lastCrawlTime,userCanonical:i.userCanonical,googleCanonical:i.googleCanonical,referringSitemaps:i.referringUrls??i.sitemap??[],richResults:r.richResultsResult,rawReference:data};},
+  async listSitemaps(property:string){const data=await call("GET",`https://www.googleapis.com/webmasters/v3/sites/${enc(property)}/sitemaps`);return (data?.sitemap??[]) as SitemapRecord[];},
+  async getSitemap(property:string,sitemapUrl:string){return await call("GET",`https://www.googleapis.com/webmasters/v3/sites/${enc(property)}/sitemaps/${enc(sitemapUrl)}`) as SitemapRecord;},
+  submitSitemap:(p,s)=>write("submit-sitemap",p,s,"PUT"), deleteSitemap:(p,s)=>write("delete-sitemap",p,s,"DELETE")
+ };
+}

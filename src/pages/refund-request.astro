@@ -1,0 +1,479 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Hero from "../components/Hero.astro";
+import { SITE_NAME } from "../consts";
+---
+
+<BaseLayout
+  title={`בקשת החזר כספי — מדיניות 'על האספלט': החזר כספי מהיר וללא ויכוח | ${SITE_NAME}`}
+  description="טופס הגשת בקשת החזר כספי באתר על האספלט בהתאם למדיניות 'החזר כספי מהיר וללא ויכוח'. טיפול ישיר וזיכוי מהיר לאמצעי התשלום המקורי."
+>
+  <Hero
+    eyebrow="הוגנות ושירות לקוחות"
+    title="בקשת החזר כספי"
+    subtitle="מדיניות 'על האספלט': החזר כספי מהיר וללא ויכוח"
+    textureClass="road-lines-texture"
+    size="compact"
+  />
+
+  <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14" dir="rtl">
+    <!-- Leading Trust Banner -->
+    <div class="mb-8 p-6 sm:p-7 rounded-3xl bg-linear-to-br from-blue-50/90 to-amber-50/70 border-2 border-blue-200/90 shadow-xs space-y-3 text-right">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-blue-700 text-white text-base font-black">✓</span>
+        <h2 class="text-xl sm:text-2xl font-black text-slate-950">
+          בקשת החזר כספי – מדיניות 'על האספלט': החזר כספי מהיר וללא ויכוח
+        </h2>
+      </div>
+      <p class="text-sm sm:text-base leading-relaxed text-slate-700">
+        אנו ב<strong>על האספלט</strong> עומדים מאחורי כל שירות, דוח ומסמך שאנו מפיקים. אם רכשתם שירות ואינכם שבעי רצון, או שלא קיבלתם את מבוקשכם – מלאו את הטופס הקצר. הבקשה נקלטת ישירות במערכת הניהול לביצוע זיכוי מהיר לאמצעי התשלום המקורי שממנו שילמתם, בהגינות וללא ויכוח.
+      </p>
+      <div class="pt-2 flex flex-wrap items-center gap-3 text-xs font-bold text-slate-600 border-t border-blue-100">
+        <span class="inline-flex items-center gap-1.5 text-blue-900">
+          <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+          זיכוי ישיר לאמצעי התשלום המקורי
+        </span>
+        <span class="text-slate-300">|</span>
+        <span class="inline-flex items-center gap-1.5 text-blue-900">
+          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+          קליטה ישירה במערכת הסליקה
+        </span>
+        <span class="text-slate-300">|</span>
+        <span class="inline-flex items-center gap-1.5 text-blue-900">
+          <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+          ללא אותיות קטנות
+        </span>
+      </div>
+    </div>
+
+    <!-- Form Container -->
+    <div class="bg-white p-6 sm:p-10 rounded-3xl border border-slate-200 shadow-sm relative overflow-hidden" id="form-container">
+      
+      <!-- Success Message Container (Hidden by default) -->
+      <div id="refund-success" class="hidden text-center py-8 sm:py-12 space-y-5">
+        <div class="w-16 h-16 sm:w-20 sm:h-20 bg-emerald-100 border-2 border-emerald-500 text-emerald-800 rounded-full flex items-center justify-center mx-auto text-3xl sm:text-4xl shadow-sm">
+          ✓
+        </div>
+        <div class="space-y-2">
+          <h3 class="text-2xl sm:text-3xl font-black text-slate-900">בקשת ההחזר נקלטה בהצלחה</h3>
+          <p class="text-sm sm:text-base text-slate-600 max-w-lg mx-auto leading-relaxed">
+            פרטי הבקשה הועברו ישירות למנהל המערכת לביצוע הזיכוי בסליקה (כרטיס אשראי / PayPal) בהתאם למדיניות "החזר מהיר וללא ויכוח".
+          </p>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 max-w-md mx-auto text-xs text-slate-700 space-y-1">
+          <p><strong>מספר סימוכין לפנייה:</strong> <span id="success-request-id" class="font-mono font-bold text-blue-900"></span></p>
+          <p>הודעת אישור נשלחה לכתובת הדוא״ל שהזנתם. אסמכתת הזיכוי תישלח עם ביצועו בסליקה.</p>
+        </div>
+        <div class="pt-4">
+          <a
+            href="/"
+            class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-2xl bg-[#1F5FBF] hover:bg-[#174A96] text-white font-black text-sm shadow-md transition-all no-underline"
+          >
+            חזרה לדף הבית
+          </a>
+        </div>
+      </div>
+
+      <!-- Main Form -->
+      <form id="refund-request-form" class="space-y-6 text-right" novalidate>
+        
+        <!-- Error Banner -->
+        <div id="form-error-banner" class="hidden p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-semibold">
+        </div>
+
+        <div class="border-b border-slate-100 pb-2">
+          <h3 class="text-lg font-black text-slate-900">1. פרטי הלקוח וההזמנה</h3>
+          <p class="text-xs text-slate-500">נא להזין את הפרטים כפי ששימשו בעת ביצוע התשלום</p>
+        </div>
+
+        <!-- 1. Customer Full Name -->
+        <div>
+          <label for="orderNo" class="block font-bold text-xs sm:text-sm text-slate-800 mb-1.5">
+            מספר הזמנה (אם יש, למשל AS-123456)
+          </label>
+          <input type="text" id="orderNo" name="orderNo" maxlength="12" inputmode="text" autocomplete="off"
+            class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" placeholder="AS-" />
+        </div>
+
+        <div>
+          <label for="fullName" class="block font-bold text-xs sm:text-sm text-slate-800 mb-1.5">
+            שם מלא של הלקוח *
+          </label>
+          <input
+            type="text"
+            id="fullName"
+            name="fullName"
+            required
+            minlength="2"
+            maxlength="100"
+            placeholder="ישראל ישראלי"
+            class="w-full rounded-xl border border-slate-300 px-4 py-3 bg-white text-slate-900 text-sm font-medium focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none transition"
+          />
+          <p id="error-fullName" class="hidden text-xs text-rose-600 font-medium mt-1"></p>
+        </div>
+
+        <!-- 2. Email & Phone -->
+        <div class="grid sm:grid-cols-2 gap-4 sm:gap-6">
+          <div>
+            <label for="email" class="block font-bold text-xs sm:text-sm text-slate-800 mb-1.5">
+              דואר אלקטרוני (ששימש בהזמנה) *
+            </label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              required
+              maxlength="150"
+              placeholder="name@example.com"
+              dir="ltr"
+              class="w-full text-right rounded-xl border border-slate-300 px-4 py-3 bg-white text-slate-900 text-sm font-medium focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none transition"
+            />
+            <p id="error-email" class="hidden text-xs text-rose-600 font-medium mt-1"></p>
+          </div>
+
+          <div>
+            <label for="phone" class="block font-bold text-xs sm:text-sm text-slate-800 mb-1.5">
+              מספר טלפון (ששימש בהזמנה) *
+            </label>
+            <input
+              type="tel"
+              id="phone"
+              name="phone"
+              required
+              minlength="9"
+              maxlength="20"
+              placeholder="050-0000000"
+              dir="ltr"
+              class="w-full text-right rounded-xl border border-slate-300 px-4 py-3 bg-white text-slate-900 text-sm font-medium focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none transition"
+            />
+            <p id="error-phone" class="hidden text-xs text-rose-600 font-medium mt-1"></p>
+          </div>
+        </div>
+
+        <div class="border-b border-slate-100 pb-2 pt-2">
+          <h3 class="text-lg font-black text-slate-900">2. פרטי השירות והסכום</h3>
+          <p class="text-xs text-slate-500">מידע אודות השירות שעבורו מבוקש ההחזר</p>
+        </div>
+
+        <!-- 3. Service Name (Dropdown) -->
+        <div>
+          <label for="serviceName" class="block font-bold text-xs sm:text-sm text-slate-800 mb-1.5">
+            שם השירות שנרכש *
+          </label>
+          <select
+            id="serviceName"
+            name="serviceName"
+            required
+            class="w-full rounded-xl border border-slate-300 px-4 py-3 bg-white text-slate-900 text-sm font-semibold focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none transition"
+          >
+            <option value="" disabled selected>בחרו את השירות מתוך הרשימה...</option>
+            <option value="הזמן הנכון — אבחון עיתוי מהלכי שטח וקריירה">הזמן הנכון — אבחון עיתוי מהלכי שטח וקריירה</option>
+            <option value="מגן נהג שטח — פענוח וערעור דוחות תנועה">מגן נהג שטח — פענוח וערעור דוחות תנועה</option>
+            <option value="מגיעים מוכנים — הכנה לדיון משפטי וסדר ראייתי">מגיעים מוכנים — הכנה לדיון משפטי וסדר ראייתי</option>
+            <option value="שפצור ודיוק קורות חיים (ATS)">שפצור ודיוק קורות חיים (ATS)</option>
+            <option value="מאגר לקוחות ועסקים B2B">מאגר לקוחות ועסקים B2B</option>
+            <option value="בדיקת חוזה עבודה לפני חתימה">בדיקת חוזה עבודה לפני חתימה</option>
+            <option value="הכנה מעשית לראיון שטח וסימולציה">הכנה מעשית לראיון שטח וסימולציה</option>
+            <option value="תביעה קטנה / כתב הגנה">תביעה קטנה / כתב הגנה</option>
+            <option value="אחר / נושא אחר (כתיבה חופשית)">אחר / נושא אחר (כתיבה חופשית)</option>
+          </select>
+          <p id="error-serviceName" class="hidden text-xs text-rose-600 font-medium mt-1"></p>
+        </div>
+
+        <!-- 4. Amount Paid (₪) -->
+        <div>
+          <label for="amountPaid" class="block font-bold text-xs sm:text-sm text-slate-800 mb-1.5">
+            סכום ששולם בפועל (₪) *
+          </label>
+          <div class="relative max-w-xs">
+            <input
+              type="number"
+              id="amountPaid"
+              name="amountPaid"
+              required
+              min="1"
+              max="50000"
+              step="any"
+              placeholder="למשל: 65, 199, 290"
+              class="w-full rounded-xl border border-slate-300 px-4 py-3 bg-white text-slate-900 text-sm font-bold focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none transition pl-10"
+            />
+            <span class="absolute left-3 top-3.5 text-sm font-bold text-slate-500">₪</span>
+          </div>
+          <p id="error-amountPaid" class="hidden text-xs text-rose-600 font-medium mt-1"></p>
+        </div>
+
+        <div class="border-b border-slate-100 pb-2 pt-2">
+          <h3 class="text-lg font-black text-slate-900">3. נסיבות הבקשה והיקף ההחזר</h3>
+          <p class="text-xs text-slate-500">בחרו את היקף ההחזר והסטטוס – ללא ויכוח</p>
+        </div>
+
+        <!-- 5. Deliverable Status (Select) -->
+        <div>
+          <label for="deliverableStatus" class="block font-bold text-xs sm:text-sm text-slate-800 mb-1.5">
+            מצב קבלת התוצר *
+          </label>
+          <select
+            id="deliverableStatus"
+            name="deliverableStatus"
+            required
+            class="w-full rounded-xl border border-slate-300 px-4 py-3 bg-white text-slate-900 text-sm font-semibold focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none transition"
+          >
+            <option value="" disabled selected>בחרו את מצב קבלת התוצר...</option>
+            <option value="לא קיבלתי את התוצר כלל">לא קיבלתי את התוצר כלל</option>
+            <option value="קיבלתי תוצר חלקי">קיבלתי תוצר חלקי</option>
+            <option value="קיבלתי את התוצר אך אינני שבע רצון">קיבלתי את התוצר אך אינני שבע רצון</option>
+          </select>
+          <p id="error-deliverableStatus" class="hidden text-xs text-rose-600 font-medium mt-1"></p>
+        </div>
+
+        <!-- 7. Refund Scope (Radio Buttons) -->
+        <div>
+          <label class="block font-bold text-xs sm:text-sm text-slate-800 mb-2">
+            היקף ההחזר המבוקש *
+          </label>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <label class="flex items-center gap-2.5 p-3.5 rounded-xl border border-blue-300 bg-blue-50/60 hover:bg-blue-50 cursor-pointer transition select-none text-slate-900 font-bold text-sm">
+              <input
+                type="radio"
+                name="refundScope"
+                value="100%"
+                checked
+                class="w-4 h-4 text-blue-700 focus:ring-blue-500"
+              />
+              <span>100% (מלא)</span>
+            </label>
+
+            <label class="flex items-center gap-2.5 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition select-none text-slate-800 font-bold text-sm">
+              <input
+                type="radio"
+                name="refundScope"
+                value="75%"
+                class="w-4 h-4 text-blue-700 focus:ring-blue-500"
+              />
+              <span>75%</span>
+            </label>
+
+            <label class="flex items-center gap-2.5 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition select-none text-slate-800 font-bold text-sm">
+              <input
+                type="radio"
+                name="refundScope"
+                value="50%"
+                class="w-4 h-4 text-blue-700 focus:ring-blue-500"
+              />
+              <span>50%</span>
+            </label>
+
+            <label class="flex items-center gap-2.5 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition select-none text-slate-800 font-bold text-sm">
+              <input
+                type="radio"
+                name="refundScope"
+                value="25%"
+                class="w-4 h-4 text-blue-700 focus:ring-blue-500"
+              />
+              <span>25%</span>
+            </label>
+          </div>
+          <p id="error-refundScope" class="hidden text-xs text-rose-600 font-medium mt-1"></p>
+        </div>
+
+        <!-- 6. Reason for Refund (Textarea) -->
+        <div>
+          <label for="reason" class="block font-bold text-xs sm:text-sm text-slate-800 mb-1.5">
+            סיבת הבקשה להחזר *
+          </label>
+          <textarea
+            id="reason"
+            name="reason"
+            rows="4"
+            required
+            minlength="5"
+            maxlength="2000"
+            placeholder="פרטו בקצרה את הסיבה לבקשת ההחזר כדי שנוכל לטפל במהירות וללמוד להמשך..."
+            class="w-full rounded-xl border border-slate-300 p-4 bg-white text-slate-900 text-sm font-medium focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none transition"
+          ></textarea>
+          <p id="error-reason" class="hidden text-xs text-rose-600 font-medium mt-1"></p>
+        </div>
+
+        <!-- Notice -->
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600 leading-relaxed">
+          ⚡ <strong>שימו לב:</strong> הזיכוי מבוצע ישירות לאמצעי התשלום המקורי (כרטיס אשראי או חשבון PayPal) בהתאם לתנאי הסליקה וחוק הגנת הצרכן. לאחר קליטת הבקשה תישלח אליכם הודעת דוא״ל לאישור.
+        </div>
+
+        <!-- Submit Button -->
+        <div class="pt-2">
+          <button
+            type="submit"
+            id="submit-btn"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-10 py-4 rounded-2xl bg-[#1F5FBF] hover:bg-[#174A96] text-white font-black text-base shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <span id="submit-btn-text">להגשת בקשת החזר כספי ←</span>
+            <span id="submit-btn-spinner" class="hidden animate-spin">⏳</span>
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const form = document.getElementById("refund-request-form") as HTMLFormElement | null;
+  const submitBtn = document.getElementById("submit-btn") as HTMLButtonElement | null;
+  const submitBtnText = document.getElementById("submit-btn-text");
+  const submitBtnSpinner = document.getElementById("submit-btn-spinner");
+  const errorBanner = document.getElementById("form-error-banner");
+  const successContainer = document.getElementById("refund-success");
+  const successRequestId = document.getElementById("success-request-id");
+
+  function setFieldError(fieldId: string, message: string) {
+    const errorEl = document.getElementById(`error-${fieldId}`);
+    if (errorEl) {
+      errorEl.textContent = message;
+      errorEl.classList.remove("hidden");
+    }
+  }
+
+  function clearAllErrors() {
+    document.querySelectorAll("[id^='error-']").forEach((el) => {
+      el.textContent = "";
+      el.classList.add("hidden");
+    });
+    if (errorBanner) {
+      errorBanner.textContent = "";
+      errorBanner.classList.add("hidden");
+    }
+  }
+
+  function isIsraeliPhone(phone: string): boolean {
+    const clean = phone.replace(/[-\s]/g, "");
+    return /^05\d{8}$/.test(clean) || /^0[23489]\d{7}$/.test(clean);
+  }
+
+  if (form) {
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearAllErrors();
+
+      const fullName = (document.getElementById("fullName") as HTMLInputElement)?.value.trim();
+      const email = (document.getElementById("email") as HTMLInputElement)?.value.trim();
+      const phone = (document.getElementById("phone") as HTMLInputElement)?.value.trim();
+      const serviceName = (document.getElementById("serviceName") as HTMLSelectElement)?.value;
+      const amountPaid = (document.getElementById("amountPaid") as HTMLInputElement)?.value.trim();
+      const deliverableStatus = (document.getElementById("deliverableStatus") as HTMLSelectElement)?.value;
+      const reason = (document.getElementById("reason") as HTMLTextAreaElement)?.value.trim();
+      const refundScopeEl = form.querySelector("input[name='refundScope']:checked") as HTMLInputElement | null;
+      const refundScope = refundScopeEl ? refundScopeEl.value : "100%";
+
+      let hasError = false;
+
+      if (!fullName || fullName.length < 2) {
+        setFieldError("fullName", "נא להזין שם מלא תקין.");
+        hasError = true;
+      }
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setFieldError("email", "נא להזין כתובת אימייל תקינה.");
+        hasError = true;
+      }
+
+      if (!phone || !isIsraeliPhone(phone)) {
+        setFieldError("phone", "נא להזין מספר טלפון ישראלי תקין (9-10 ספרות).");
+        hasError = true;
+      }
+
+      if (!serviceName) {
+        setFieldError("serviceName", "נא לבחור את שם השירות שנרכש.");
+        hasError = true;
+      }
+
+      const parsedAmount = parseFloat(amountPaid);
+      if (isNaN(parsedAmount) || parsedAmount <= 0) {
+        setFieldError("amountPaid", "נא להזין סכום תקין בש״ח.");
+        hasError = true;
+      }
+
+      if (!deliverableStatus) {
+        setFieldError("deliverableStatus", "נא לבחור את מצב קבלת התוצר.");
+        hasError = true;
+      }
+
+      if (!reason || reason.length < 5) {
+        setFieldError("reason", "נא לפרט בקצרה את סיבת הבקשה להחזר (לפחות 5 תווים).");
+        hasError = true;
+      }
+
+      if (hasError) {
+        if (errorBanner) {
+          errorBanner.textContent = "חלק מהשדות אינם מלאים או אינם תקינים. נא לבדוק את השדות המסומנים.";
+          errorBanner.classList.remove("hidden");
+        }
+        return;
+      }
+
+      // Disable button & show spinner
+      if (submitBtn) {
+        submitBtn.disabled = true;
+      }
+      if (submitBtnText) submitBtnText.textContent = "מעבד בקשה...";
+      if (submitBtnSpinner) submitBtnSpinner.classList.remove("hidden");
+
+      try {
+        const response = await fetch("/api/submit-refund-request", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            orderNo: (document.getElementById("orderNo") as HTMLInputElement | null)?.value?.trim() || "",
+            fullName,
+            email,
+            phone,
+            serviceName,
+            amountPaid: parsedAmount,
+            deliverableStatus,
+            reason,
+            refundScope,
+          }),
+        });
+
+        const result = await response.json().catch(() => null);
+
+        if (!response.ok || !result?.ok) {
+          const errMsg = result?.error || "אירעה שגיאה בקליטת הבקשה. נא לנסות שוב או לפנות בטופס יצירת קשר.";
+          if (errorBanner) {
+            errorBanner.textContent = errMsg;
+            errorBanner.classList.remove("hidden");
+          }
+          return;
+        }
+
+        // Show success
+        form.classList.add("hidden");
+        if (successContainer) {
+          successContainer.classList.remove("hidden");
+        }
+        if (successRequestId && result.requestId) {
+          successRequestId.textContent = result.requestId;
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch (err: any) {
+        if (errorBanner) {
+          errorBanner.textContent = "תקלת תקשורת. נא לוודא חיבור לרשת ולנסות שוב.";
+          errorBanner.classList.remove("hidden");
+        }
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+        }
+        if (submitBtnText) submitBtnText.textContent = "להגשת בקשת החזר כספי ←";
+        if (submitBtnSpinner) submitBtnSpinner.classList.add("hidden");
+      }
+    });
+  }
+
+  {
+    const order = new URLSearchParams(location.search).get("order") ?? "";
+    const field = document.getElementById("orderNo") as HTMLInputElement | null;
+    if (field && /^AS-\d{6}$/.test(order)) field.value = order;
+  }
+</script>

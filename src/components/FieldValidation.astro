@@ -1,0 +1,138 @@
+---
+/**
+ * Site-wide guard for ID / phone / email fields on every form. Checks on blur,
+ * shows a Hebrew hint under the field, and blocks submit or "continue"
+ * buttons while a filled-in field is invalid. Empty fields are left to each
+ * form's own "required" logic.
+ */
+---
+
+<style is:global>
+  .fv-invalid {
+    border-color: #dc2626 !important;
+    box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.15) !important;
+  }
+  .fv-error {
+    color: #b91c1c;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-top: 0.25rem;
+  }
+</style>
+
+<script>
+  import { fieldError, type FieldKind } from "../lib/field-validation";
+
+  // Personal ID and company/tax ID fields (same 9-digit check digit).
+  const ID_NAMES = new Set(["employeeIdNumber", "user_id", "employerTaxId", "employerRegNumber", "company_tax_id", "idNumber", "id_number"]);
+  const ID_IDS = new Set(["sc-p-id", "sc-d-id", "lt-customer-id", "bs-employee-id", "bs-employer-tax-id"]);
+  const BACK_WORDS = /חזרה|חזור|הקודם|ביטול|סגור|סגירה|back|cancel|close/i;
+
+  function kindOf(el: Element): FieldKind | null {
+    if (!(el instanceof HTMLInputElement)) return null;
+    if (el.dataset.validate === "off" || el.disabled || el.readOnly) return null;
+    const t = (el.type || "text").toLowerCase();
+    if (!["text", "email", "tel", "search", ""].includes(t)) return null;
+    const name = el.name || "";
+    const id = el.id || "";
+    if (el.dataset.validate === "id" || ID_NAMES.has(name) || ID_IDS.has(id)) return "id";
+    if (t === "email" || /e-?mail/i.test(name) || /e-?mail$/i.test(id)) return "email";
+    if (t === "tel" || /phone|mobile/i.test(name) || /(phone|mobile)$/i.test(id)) return "phone";
+    return null;
+  }
+
+  const visible = (el: HTMLElement) => el.getClientRects().length > 0;
+
+  function errorNode(el: HTMLInputElement): HTMLElement {
+    const next = el.nextElementSibling;
+    if (next instanceof HTMLElement && next.classList.contains("fv-error")) return next;
+    const p = document.createElement("p");
+    p.className = "fv-error";
+    p.setAttribute("role", "alert");
+    el.insertAdjacentElement("afterend", p);
+    return p;
+  }
+
+  /** Returns true when the field is fine (or empty). */
+  function check(el: HTMLInputElement, show: boolean): boolean {
+    const kind = kindOf(el);
+    if (!kind) return true;
+    const msg = fieldError(kind, el.value);
+    el.setCustomValidity(msg || "");
+    if (msg && show) {
+      el.classList.add("fv-invalid");
+      el.setAttribute("aria-invalid", "true");
+      errorNode(el).textContent = msg;
+    } else if (!msg) {
+      el.classList.remove("fv-invalid");
+      el.removeAttribute("aria-invalid");
+      const next = el.nextElementSibling;
+      if (next instanceof HTMLElement && next.classList.contains("fv-error")) next.remove();
+    }
+    return !msg;
+  }
+
+  function trackedIn(scope: ParentNode): HTMLInputElement[] {
+    return Array.from(scope.querySelectorAll("input")).filter(
+      (el): el is HTMLInputElement => kindOf(el) !== null && visible(el),
+    );
+  }
+
+  /** Validates every visible tracked field in scope; focuses the first bad one. */
+  function guard(scope: ParentNode): boolean {
+    let first: HTMLInputElement | null = null;
+    for (const el of trackedIn(scope)) {
+      if (!check(el, true) && !first) first = el;
+    }
+    if (first) {
+      first.focus();
+      first.scrollIntoView({ behavior: "smooth", block: "center" });
+      return false;
+    }
+    return true;
+  }
+
+  /** Nearest form, else nearest ancestor (up to 8 levels) holding a tracked field. */
+  function scopeFor(trigger: Element): ParentNode | null {
+    const form = trigger.closest("form");
+    if (form) return form;
+    let node: Element | null = trigger.parentElement;
+    for (let i = 0; node && i < 8; i++, node = node.parentElement) {
+      if (node.matches("body, main, header, nav, footer")) return null;
+      if (trackedIn(node).length) return node;
+    }
+    return null;
+  }
+
+  document.addEventListener("focusout", (e) => {
+    if (e.target instanceof HTMLInputElement) check(e.target, true);
+  }, true);
+
+  document.addEventListener("input", (e) => {
+    const el = e.target;
+    // On input, only clear error if valid. Never display or update errors while typing.
+    if (el instanceof HTMLInputElement && el.classList.contains("fv-invalid")) check(el, false);
+  }, true);
+
+  window.addEventListener("submit", (e) => {
+    const form = e.target;
+    if (form instanceof HTMLFormElement && !guard(form)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+
+  // JS wizards move on with plain buttons, not form submit.
+  window.addEventListener("click", (e) => {
+    const target = e.target instanceof Element ? e.target : null;
+    const trigger = target?.closest("button[type='submit'], input[type='submit'], [data-wizard-next], [data-step-next]");
+    if (!trigger || trigger.closest("[data-payment-widget], [data-validate-skip], header, nav, footer")) return;
+    const label = (trigger.textContent || (trigger as HTMLInputElement).value || trigger.getAttribute("aria-label") || "").trim();
+    if (!label || BACK_WORDS.test(label)) return;
+    const scope = scopeFor(trigger);
+    if (scope && !guard(scope)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+</script>

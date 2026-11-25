@@ -1,0 +1,186 @@
+---
+import AnswerFirst from '../../../components/AnswerFirst.astro';
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { CV_FILTER_LABELS, CV_TEMPLATE_CATALOG, cvPreviewUrl, type CvTemplateFilter } from "../../../data/cv-template-catalog";
+import { priceLabel } from "../../../config/prices";
+
+const filters = Object.entries(CV_FILTER_LABELS) as Array<[CvTemplateFilter, string]>;
+---
+
+<BaseLayout
+  title="תבניות קורות חיים לאנשי מכירות ושטח | על האספלט"
+  description="תבניות קורות חיים בעברית לאנשי מכירות, סוכני שטח ומנהלים: קלאסי, מודרני, בכירים ו-ATS. רואים כל עיצוב כמסמך אמיתי, בוחרים, ומקבלים PDF ו-Word."
+>
+  <main class="cvg max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-10" dir="rtl">
+    <header class="cvg-head">
+      <h1>תבניות קורות חיים לאנשי מכירות ושטח</h1>
+      <p>כל עיצוב מוצג כמסמך אמיתי עם פרטי דוגמה בדויים. בוחרים תבנית, ממלאים את הפרטים ומקבלים PDF מעוצב וקובץ Word פתוח לעריכה, {priceLabel("cv_custom")} כולל מע״מ.</p>
+    </header>
+    <AnswerFirst />
+
+    <div class="cvg-filters" role="group" aria-label="שפת התצוגה">
+      <span class="font-bold text-sm text-slate-700">תצוגה בשפה:</span>
+      <button type="button" class="cvg-chip cvg-lang" data-lang="he" aria-pressed="true">עברית</button>
+      <button type="button" class="cvg-chip cvg-lang" data-lang="en" aria-pressed="false">English</button>
+      <button type="button" class="cvg-chip cvg-lang" data-lang="ar" aria-pressed="false">العربية</button>
+    </div>
+
+    <!-- ACTIVE PHOTO TOGGLE (DEFAULT: ללא תמונה) -->
+    <div class="cvg-filters flex items-center gap-2 flex-wrap" role="group" aria-label="הגדרת תמונת פרופיל בתבניות">
+      <span class="font-bold text-sm text-slate-700">תמונת פרופיל:</span>
+      <button type="button" class="cvg-chip cvg-photo" data-photo="none" aria-pressed="true">✓ ללא תמונה (המקובל בישראל)</button>
+      <button type="button" class="cvg-chip cvg-photo" data-photo="upload" aria-pressed="false">📷 עם תמונה</button>
+    </div>
+
+    <div class="cvg-filters" role="group" aria-label="סינון תבניות">
+      <button type="button" class="cvg-chip" data-filter="all" aria-pressed="true">הכל ({CV_TEMPLATE_CATALOG.length})</button>
+      {filters.map(([id, label]) => (
+        <button type="button" class="cvg-chip" data-filter={id} aria-pressed="false">{label}</button>
+      ))}
+    </div>
+
+    <ul class="cvg-grid">
+      {CV_TEMPLATE_CATALOG.map((t) => (
+        <li class="cvg-card" data-filters={t.filters.join(" ")}>
+          <a class="cvg-thumb" data-pv={t.id} href={cvPreviewUrl(t.id)} target="_blank" rel="noopener" aria-label={`תצוגה מלאה של ${t.name} (נפתח בלשונית חדשה)`}>
+            <iframe data-pv={t.id} src={cvPreviewUrl(t.id)} loading="lazy" tabindex="-1" title="" aria-hidden="true"></iframe>
+          </a>
+          <div class="cvg-body">
+            <div class="cvg-row">
+              <h2>{t.name}</h2>
+              {t.badge && <span class={`cvg-badge ${t.badgeColor}`}>{t.badge}</span>}
+            </div>
+            {t.tagline && <p class="cvg-tagline">{t.tagline}</p>}
+            {t.description && <p class="cvg-desc">{t.description}</p>}
+            {t.bestFor && <p class="cvg-for"><strong>מתאים ל:</strong> {t.bestFor}</p>}
+            <div class="cvg-actions">
+              <a class="cvg-cta" href={`${t.serviceHref}?template=${t.id}#cv-template-picker`}>בחירה בתבנית ←</a>
+              <a class="cvg-more" data-pv={t.id} href={cvPreviewUrl(t.id)} target="_blank" rel="noopener">תצוגה מלאה<span class="sr-only"> (נפתח בלשונית חדשה)</span></a>
+            </div>
+          </div>
+        </li>
+      ))}
+    </ul>
+
+    <p class="cvg-note">לא מצאתם עיצוב מתאים? <a href="/templates/">תבניות הסכמים ומסמכים</a> · <a href="/services/cv-custom/">קורות חיים חדשים מאפס</a></p>
+  </main>
+</BaseLayout>
+
+<style>
+  .cvg-head h1 { font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 900; color: #222120; margin-bottom: 0.4rem !important; }
+  .cvg-head p { color: #64748B; max-width: 52rem; line-height: 1.6; }
+  .cvg-filters { display: flex; gap: 0.5rem; margin: 1.25rem 0; overflow-x: auto; padding-bottom: 12px; }
+  .cvg-chip { flex: none; min-height: 40px; padding: 0.4rem 1rem; border-radius: 999px; border: 1px solid #E0CDD8; background: #fff; color: #222120; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: border-color 200ms ease-out, background 200ms ease-out; }
+  .cvg-chip:hover { border-color: #93C5FD; }
+  .cvg-chip[aria-pressed="true"] { background: #1A52A6; border-color: #1A52A6; color: #fff; }
+  .cvg-chip:focus-visible, .cvg-cta:focus-visible, .cvg-more:focus-visible, .cvg-thumb:focus-visible { outline: 3px solid #1A52A6; outline-offset: 2px; }
+  .cvg-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr; gap: 1.25rem; }
+  @media (min-width: 640px) { .cvg-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .cvg-grid { grid-template-columns: repeat(4, 1fr); } }
+  .cvg-card { display: flex; flex-direction: column; background: #fff; border: 1px solid #E0CDD8; border-radius: 1.25rem; overflow: hidden; box-shadow: 0 8px 24px -18px rgba(24, 24, 27, 0.15); }
+  .cvg-card[hidden] { display: none; }
+  .cvg-thumb { position: relative; display: block; aspect-ratio: 210 / 297; overflow: hidden; background: #f8fafc; border-bottom: 1px solid #E0CDD8; }
+  .cvg-thumb iframe { position: absolute; top: 0; inset-inline-start: 0; width: 794px; height: 1123px; border: 0; pointer-events: none; transform-origin: top right; transform: scale(var(--cv-scale, 0.3)); background: #fff; }
+  .cvg-body { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.9rem 1rem 1rem; flex: 1; }
+  .cvg-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .cvg-row h2 { font-size: 1.05rem; font-weight: 900; color: #222120; margin: 0 !important; }
+  .cvg-badge { font-size: 0.7rem; font-weight: 800; padding: 0.1rem 0.55rem; border-radius: 999px; border-width: 1px; white-space: nowrap; }
+  .cvg-tagline { font-size: 0.85rem; font-weight: 700; color: #475569; margin: 0 !important; }
+  .cvg-desc, .cvg-for { font-size: 0.8rem; color: #64748B; line-height: 1.5; margin: 0 !important; }
+  .cvg-actions { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: auto; padding-top: 0.6rem; }
+  .cvg-cta { display: inline-flex; align-items: center; min-height: 44px; padding: 0.5rem 1rem; border-radius: 0.8rem; background: #1A52A6; color: #fff; font-weight: 900; font-size: 0.9rem; white-space: nowrap; text-decoration: none; transition: transform 200ms ease-out, box-shadow 200ms ease-out; }
+  .cvg-cta:hover { transform: scale(1.03); background: #1F5FBF; box-shadow: 0 6px 16px -8px rgba(26,82,166, 0.5); }
+  .cvg-cta:active { transform: scale(0.98); }
+  .cvg-more { white-space: nowrap; font-size: 0.8rem; font-weight: 700; color: #1A52A6; text-decoration: underline; text-underline-offset: 2px; min-height: 44px; display: inline-flex; align-items: center; }
+  .cvg-more:hover { color: #1F5FBF; }
+  .cvg-note { margin-top: 1.5rem !important; text-align: center; color: #64748B; font-size: 0.9rem; }
+  .cvg-note a { color: #1A52A6; font-weight: 700; text-decoration: underline; }
+  @media (prefers-reduced-motion: reduce) { .cvg-cta, .cvg-chip { transition: none; } .cvg-cta:hover { transform: none; } }
+</style>
+
+<script>
+  const thumbs = document.querySelectorAll<HTMLElement>(".cvg-thumb");
+  const fit = () => thumbs.forEach((box) => box.style.setProperty("--cv-scale", String(box.clientWidth / 794)));
+  if ("ResizeObserver" in window) {
+    const ro = new ResizeObserver(fit);
+    thumbs.forEach((box) => ro.observe(box));
+  }
+  fit();
+
+  let currentGalleryLang = "he";
+  let currentGalleryPhoto = "none";
+  try {
+    const saved = sessionStorage.getItem("al_haasfalt_cv_photo_choice");
+    if (saved === "upload") currentGalleryPhoto = "upload";
+  } catch {}
+
+  const langBase = (l: string) => (l === "en" ? "/cv-preview/en/" : l === "ar" ? "/cv-preview/ar/" : "/cv-preview/");
+  const langChips = document.querySelectorAll<HTMLButtonElement>(".cvg-lang");
+  const photoChips = document.querySelectorAll<HTMLButtonElement>(".cvg-photo");
+
+  function refreshGalleryUrls() {
+    document.querySelectorAll<HTMLElement>("[data-pv]").forEach((el) => {
+      const id = el.dataset.pv;
+      if (!id) return;
+      const pQuery = currentGalleryPhoto === "upload" ? "?photo=upload" : "?photo=none";
+      const url = `${langBase(currentGalleryLang)}${id}.html${pQuery}`;
+      if (el instanceof HTMLIFrameElement) el.src = url;
+      else if (el instanceof HTMLAnchorElement) el.href = url;
+    });
+  }
+
+  function applyGalleryPhotoMode(mode: string) {
+    currentGalleryPhoto = mode;
+    const isNone = mode === "none";
+    photoChips.forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.photo === mode)));
+    document.querySelectorAll<HTMLIFrameElement>(".cvg-thumb iframe").forEach((iframe) => {
+      try {
+        iframe.contentWindow?.postMessage({ type: "cv-set-photo", photo: mode }, "*");
+        if (iframe.contentDocument?.documentElement) {
+          iframe.contentDocument.documentElement.classList.toggle("no-photo", isNone);
+        }
+      } catch {}
+    });
+    try { sessionStorage.setItem("al_haasfalt_cv_photo_choice", mode); } catch {}
+  }
+
+  langChips.forEach((c) =>
+    c.addEventListener("click", () => {
+      currentGalleryLang = c.dataset.lang ?? "he";
+      langChips.forEach((x) => x.setAttribute("aria-pressed", String(x === c)));
+      refreshGalleryUrls();
+    }),
+  );
+
+  photoChips.forEach((c) =>
+    c.addEventListener("click", () => {
+      applyGalleryPhotoMode(c.dataset.photo ?? "none");
+    }),
+  );
+
+  document.querySelectorAll<HTMLIFrameElement>(".cvg-thumb iframe").forEach((iframe) => {
+    iframe.addEventListener("load", () => {
+      try {
+        iframe.contentWindow?.postMessage({ type: "cv-set-photo", photo: currentGalleryPhoto }, "*");
+        if (iframe.contentDocument?.documentElement) {
+          iframe.contentDocument.documentElement.classList.toggle("no-photo", currentGalleryPhoto === "none");
+        }
+      } catch {}
+    });
+  });
+
+  applyGalleryPhotoMode(currentGalleryPhoto);
+
+  const chips = document.querySelectorAll<HTMLButtonElement>(".cvg-chip[data-filter]");
+  const cards = document.querySelectorAll<HTMLElement>(".cvg-card");
+  chips.forEach((chip) =>
+    chip.addEventListener("click", () => {
+      const f = chip.dataset.filter ?? "all";
+      chips.forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
+      cards.forEach((card) => {
+        card.hidden = f !== "all" && !(card.dataset.filters ?? "").split(" ").includes(f);
+      });
+      fit();
+    }),
+  );
+</script>

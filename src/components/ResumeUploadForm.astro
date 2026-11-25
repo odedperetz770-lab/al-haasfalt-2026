@@ -1,0 +1,280 @@
+---
+import { RESUME_TARGET_DOMAINS, RESUME_UPLOAD } from "../consts";
+import FormField from "./ui/FormField.astro";
+import FieldHint from "./FieldHint.astro";
+import ChoiceHelp from "./ChoiceHelp.astro";
+import HowToUpload from "./HowToUpload.astro";
+import PrivacyAgree from "./PrivacyAgree.astro";
+
+const maxMb = Math.round(RESUME_UPLOAD.maxFileBytes / (1024 * 1024));
+
+const steps = [
+  { n: 1, label: "פרטים אישיים" },
+  { n: 2, label: "קורות חיים וחומר נוסף" },
+  { n: 3, label: "שליחה" },
+];
+---
+
+<form id="resume-form" class="flex flex-col gap-6 bg-white border-t-2 border-secondary-blue p-6 sm:p-8 shadow-sm">
+  <ol class="flex items-center justify-between gap-2" aria-label="שלבי התהליך">
+    {
+      steps.map((step, i) => (
+        <li class="flex items-center gap-2 flex-1 last:flex-none">
+          <div class="flex items-center gap-2 shrink-0">
+            <span
+              data-step-indicator={step.n}
+              aria-current={step.n === 1 ? "step" : "false"}
+              class="marker-tag w-7 h-7 shrink-0 flex items-center justify-center text-xs transition-colors bg-primary-dark text-secondary-blue"
+            >
+              {step.n}
+            </span>
+            <span class="text-xs sm:text-sm font-semibold text-text-dark hidden sm:inline">{step.label}</span>
+          </div>
+          {i < steps.length - 1 && <span class="h-px flex-1 bg-primary-dark/15" aria-hidden="true" />}
+        </li>
+      ))
+    }
+  </ol>
+
+  <!-- Step 1: personal details + target domain -->
+  <div data-step-panel="1" class="flex flex-col gap-5">
+    <h3 data-step-heading tabindex="-1" class="font-bold text-text-dark text-lg outline-none">פרטים אישיים ופרטי השירות</h3>
+
+    <FormField id="resume-name" name="name" label="שם מלא" required minlength="2" maxlength="100" autocomplete="name" />
+
+    <div class="grid sm:grid-cols-2 gap-5">
+      <FormField id="resume-phone" name="phone" label="טלפון" type="tel" required minlength="9" maxlength="15" pattern="0[0-9\-]{8,14}" autocomplete="tel" />
+      <FormField id="resume-email" name="email" label="אימייל" type="email" maxlength="150" autocomplete="email" />
+    </div>
+
+    <div>
+      <label for="resume-domain" class="block font-semibold text-text-dark mb-1.5">תחום יעד</label>
+      <select
+        id="resume-domain" name="targetDomain" required
+        class="w-full rounded-lg border border-primary-dark/20 px-4 py-2.5 focus:border-secondary-blue focus:ring-2 focus:ring-secondary-blue/30 outline-none transition bg-white"
+      >
+        <option value="" disabled selected>בחרו תחום</option>
+        {RESUME_TARGET_DOMAINS.map((d) => <option value={d.value}>{d.label}</option>)}
+      </select>
+      <ChoiceHelp>
+        התחום שאליו מכוונים את קורות החיים — לא חייב להיות המעסיק הנוכחי. אם עובדים בכמה קווים, בחרו את העיקרי.
+      </ChoiceHelp>
+    </div>
+
+    <button type="button" data-step-next="1" class="btn-lift inline-flex items-center justify-center bg-primary-dark hover:bg-black px-8 py-3 font-bold text-white hover:text-white transition-colors self-start cursor-pointer">
+      המשך להעלאת קורות חיים
+    </button>
+  </div>
+
+  <!-- Step 2: CV upload + additional material -->
+  <div data-step-panel="2" class="hidden flex-col gap-5">
+    <h3 data-step-heading tabindex="-1" class="font-bold text-text-dark text-lg outline-none">קורות חיים וחומר נוסף</h3>
+
+    <div>
+      <label for="resume-file" class="block font-semibold text-text-dark mb-1.5">קורות חיים (PDF או Word)</label>
+      <div
+        id="resume-dropzone"
+        class="file-dropzone"
+      >
+        <input
+          type="file"
+          id="resume-file"
+          name="resumeFile"
+          required
+          accept={RESUME_UPLOAD.acceptedExtensions.join(",")}
+          class="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+          aria-describedby="resume-file-hint"
+        />
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-9 h-9 text-primary-dark/40"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+        <p id="resume-file-label" class="font-medium text-text-dark">גרור לכאן קובץ או לחץ להעלאה</p>
+        <p id="resume-file-hint" class="text-sm text-text-dark/50">PDF או Word (DOCX) · עד {maxMb}MB</p>
+        <p id="resume-file-name" class="hidden text-sm font-semibold text-secondary-blue"></p>
+      </div>
+      <FieldHint kind="upload" text={`חובה. PDF או Word (DOCX), עד ${maxMb}MB.`} example="למשל: cv-shetach.pdf" />
+      <HowToUpload />
+      <p id="resume-file-error" class="hidden mt-2 text-sm font-medium text-red-700"></p>
+    </div>
+
+    <div class="rounded-lg border border-secondary-blue/30 bg-secondary-blue/[0.04] p-4 sm:p-5 flex flex-col gap-4">
+      <div>
+        <p class="font-semibold text-text-dark">חומר נוסף - קצת עליך, מעבר לקורות החיים</p>
+        <p class="text-sm text-text-dark/60 mt-1">
+          זה עוזר לי להתכונן אליך אישית לפני השיחה. אין צורך בניסוח מקצועי - תכתבו במילים שלכם.
+        </p>
+      </div>
+
+      <div>
+        <label for="resume-standout" class="block font-semibold text-text-dark mb-1.5">
+          מה הכי חשוב לך שנבחין בך בראיון? מה מייחד אותך?
+        </label>
+        <textarea id="resume-standout" name="standoutQualities" rows="3" class="w-full rounded-lg border border-primary-dark/20 px-4 py-2.5 focus:border-secondary-blue focus:ring-2 focus:ring-secondary-blue/30 outline-none transition resize-y"></textarea>
+      </div>
+
+      <div>
+        <label for="resume-achievements" class="block font-semibold text-text-dark mb-1.5">
+          יש הישגים שאתה מרגיש שלא באים לידי ביטוי מספיק בקורות החיים?
+        </label>
+        <textarea id="resume-achievements" name="underratedAchievements" rows="3" class="w-full rounded-lg border border-primary-dark/20 px-4 py-2.5 focus:border-secondary-blue focus:ring-2 focus:ring-secondary-blue/30 outline-none transition resize-y"></textarea>
+      </div>
+
+      <div>
+        <label for="resume-free-text" class="block font-semibold text-text-dark mb-1.5">
+          מה עוד תרצה שנדע עליך לפני הראיון?
+        </label>
+        <textarea id="resume-free-text" name="freeText" rows="3" class="w-full rounded-lg border border-primary-dark/20 px-4 py-2.5 focus:border-secondary-blue focus:ring-2 focus:ring-secondary-blue/30 outline-none transition resize-y"></textarea>
+      </div>
+    </div>
+
+    <div class="flex gap-3">
+      <button type="button" data-step-back="2" class="inline-flex items-center justify-center border border-primary-dark/20 px-6 py-3 font-semibold text-text-dark hover:bg-primary-dark/5 transition">
+        חזרה
+      </button>
+      <button type="button" data-step-next="2" class="btn-lift inline-flex items-center justify-center rounded-lg bg-primary-dark hover:bg-black px-8 py-3 font-bold text-white hover:text-white transition-colors shadow-md cursor-pointer">
+        המשך לשליחה
+      </button>
+    </div>
+  </div>
+
+  <!-- Step 3: submit + confirmation -->
+  <div data-step-panel="3" class="hidden flex-col gap-5">
+    <h3 data-step-heading tabindex="-1" class="font-bold text-text-dark text-lg outline-none">שליחה</h3>
+
+    <p class="text-text-dark/70">
+      זהו - נשאר רק לשלוח. אחרי השליחה תקבלו אישור שהחומרים התקבלו, ותוכלו להמשיך לשלב הבא.
+    </p>
+
+    <p
+      id="resume-form-status"
+      role="status"
+      aria-live="polite"
+      class="hidden text-sm font-medium rounded-lg px-4 py-3"
+    ></p>
+
+    <p class="text-xs text-text-dark/50 leading-relaxed">
+      קורות החיים שלכם מועברים בהצפנה ומשמשים אך ורק לצורך מענה על פנייתכם. לפרטים ראו את <a href="/privacy/" class="underline hover:text-secondary-blue">מדיניות הסודיות</a> שלנו.
+    </p>
+
+    <PrivacyAgree id="resume-privacy" />
+    <div data-step3-actions class="flex gap-3">
+      <button type="button" data-step-back="3" class="inline-flex items-center justify-center border border-primary-dark/20 px-6 py-3 font-semibold text-text-dark hover:bg-primary-dark/5 transition">
+        חזרה
+      </button>
+      <button
+        id="resume-submit"
+        type="submit"
+        data-idle-label="המשך לתשלום"
+        data-loading-label="שולח..."
+        class="btn-lift btn-glow inline-flex items-center justify-center bg-accent-gold px-8 py-3.5 font-bold text-text-dark hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:brightness-100 disabled:hover:scale-100"
+      >
+        המשך לתשלום
+      </button>
+    </div>
+  </div>
+</form>
+
+<script>
+  import { extractResumeText } from "../lib/resume-extract-client";
+  import { showStatus, bindValidityToggle } from "../lib/form-ux";
+  import { setupDropzone } from "../lib/dropzone";
+  import { setupStepWizard } from "../lib/step-wizard";
+  import { SLA_RECEIVED_OK } from "../lib/sla";
+
+  const MAX_BYTES = 5 * 1024 * 1024;
+  const ACCEPTED_TYPES = [
+    "application/pdf",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  ];
+
+  const form = document.getElementById("resume-form") as HTMLFormElement | null;
+  const submitBtn = document.getElementById("resume-submit") as HTMLButtonElement | null;
+  const statusEl = document.getElementById("resume-form-status");
+  const fileInput = document.getElementById("resume-file") as HTMLInputElement | null;
+  const dropzone = document.getElementById("resume-dropzone");
+  const fileNameEl = document.getElementById("resume-file-name");
+  const fileErrorEl = document.getElementById("resume-file-error");
+
+  if (form && submitBtn && statusEl && fileInput && dropzone && fileNameEl && fileErrorEl) {
+    const idleLabel = submitBtn.dataset.idleLabel ?? "שליחה";
+    const loadingLabel = submitBtn.dataset.loadingLabel ?? "שולח...";
+
+    const updateDisabledState = bindValidityToggle(form, submitBtn);
+
+    const fileHandle = setupDropzone(
+      { fileInput, dropzone, fileNameEl, fileErrorEl },
+      { maxBytes: MAX_BYTES, acceptedTypes: ACCEPTED_TYPES, onChange: updateDisabledState },
+    );
+
+    setupStepWizard(form, {
+      onBeforeAdvance: (step) => {
+        if (step === 2) {
+          if (!fileInput.files?.[0]) {
+            fileHandle.showFileError("יש להעלות קובץ קורות חיים כדי להמשיך.");
+            return false;
+          }
+          if (!fileErrorEl.classList.contains("hidden")) return false;
+        }
+        return true;
+      },
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      const file = fileInput.files?.[0];
+      if (!file) return;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = loadingLabel;
+      statusEl.classList.add("hidden");
+
+      try {
+        const { text: extractedText } = await extractResumeText(file);
+
+        const fileBase64 = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve((reader.result as string).split(",")[1] ?? "");
+          reader.onerror = () => reject(new Error("קריאת הקובץ נכשלה."));
+          reader.readAsDataURL(file);
+        });
+
+        const formData = new FormData(form);
+        const response = await fetch("/api/submit-resume", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: formData.get("name"),
+            phone: formData.get("phone"),
+            email: formData.get("email"),
+            targetDomain: formData.get("targetDomain"),
+            standoutQualities: formData.get("standoutQualities"),
+            underratedAchievements: formData.get("underratedAchievements"),
+            freeText: formData.get("freeText"),
+            extractedText,
+            fileName: file.name,
+            fileType: file.type,
+            fileBase64,
+          }),
+        });
+
+        const body = await response.json().catch(() => null);
+
+        if (response.ok) {
+          showStatus(statusEl, `${SLA_RECEIVED_OK} ממשיכים אוטומטית לשלב הבא.`, "success");
+          document.querySelector("[data-step3-actions]")?.classList.add("hidden");
+          sessionStorage.setItem(`resume-submitted:${location.pathname}`, "1");
+          document.dispatchEvent(new CustomEvent("resume-form:submitted"));
+          setTimeout(() => {
+            document.getElementById("interview-prep-payment-step")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 1200);
+        } else {
+          showStatus(statusEl, body?.error ?? "משהו השתבש בשליחה. אפשר לנסות שוב, או לפנות בטופס יצירת קשר באתר.", "error");
+        }
+      } catch {
+        showStatus(statusEl, "משהו השתבש בשליחה. אפשר לנסות שוב, או לפנות בטופס יצירת קשר באתר.", "error");
+      } finally {
+        submitBtn.textContent = idleLabel;
+        updateDisabledState();
+      }
+    });
+  }
+</script>

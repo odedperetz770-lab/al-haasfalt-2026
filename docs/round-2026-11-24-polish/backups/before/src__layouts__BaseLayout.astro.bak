@@ -1,0 +1,691 @@
+---
+import { existsSync } from "node:fs";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import AccessibilityWidget from "../components/AccessibilityWidget.astro";
+import SchemaOrg from "../components/SchemaOrg.astro";
+import LivePrices from "../components/LivePrices.astro";
+import CookieBanner from "../components/CookieBanner.astro";
+import SiteChromeAr from "../components/SiteChromeAr.astro";
+import { consentBootstrap } from "../lib/analytics";
+import LegalTechDisclaimerModal from "../components/LegalTechDisclaimerModal.astro";
+import LegalConciergeWidget from "../components/LegalConciergeWidget.astro";
+import ServicesPortalModal from "../components/ServicesPortalModal.astro";
+import DocumentPreviewModal from "../components/DocumentPreviewModal.astro";
+import FieldValidation from "../components/FieldValidation.astro";
+import FormExperience from "../components/FormExperience.astro";
+import AccessibleDateFields from "../components/AccessibleDateFields.astro";
+import FileUploadPreview from "../components/FileUploadPreview.astro";
+import FormWizard from "../components/FormWizard.astro";
+import CompanyLookup from "../components/CompanyLookup.astro";
+import GatedClick from "../components/GatedClick.astro";
+import MobileBottomBar from "../components/MobileBottomBar.astro";
+import ServiceFaqBar from "../components/ServiceFaqBar.astro";
+import ShareBar from "../components/ShareBar.astro";
+import { shareCardFor } from "../data/share-cards";
+import { faqForPath } from "../data/service-faq";
+import { SITE_NAME, SITE_URL, SITE_DESCRIPTION, CONTACT, ANALYTICS, SEARCH_CONSOLE, SOCIAL, NAV_LINKS } from "../consts";
+import "../styles/global.css";
+import "../styles/pilot-theme.css";
+import NextStepBanner from "../components/NextStepBanner.astro";
+import ServiceFeedback from "../components/ServiceFeedback.astro";
+import ServiceFamilyBanner from "../components/ServiceFamilyBanner.astro";
+import RecommendedBadges from "../components/RecommendedBadges.astro";
+import { autoBannerServiceForPath, normalizeServiceKey } from "../data/serviceRecommendations";
+import PageByline from "../components/PageByline.astro";
+import { pageUpdatedFor } from "../data/page-updated";
+import PwaHead from "../components/PwaHead.astro";
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  noIndex?: boolean;
+  ogType?: "website" | "article";
+  publishedTime?: string;
+  canonicalPath?: string;
+  includeLocalBusiness?: boolean;
+  /** When true, <title> is used as given (no “| על האספלט” suffix). */
+  titleExact?: boolean;
+  keywords?: string;
+  ogTitle?: string;
+  ogDescription?: string;
+  /** Contextual next-step banner at the bottom of service/tool pages: a service id/path to override, or false to hide. */
+  nextStep?: string | false;
+}
+
+const {
+  title,
+  description = SITE_DESCRIPTION,
+  image = "/og/default.jpg",
+  noIndex = false,
+  ogType = "website",
+  publishedTime,
+  canonicalPath,
+  includeLocalBusiness = true,
+  titleExact = false,
+  keywords,
+  ogTitle,
+  ogDescription,
+  nextStep,
+} = Astro.props;
+const nextStepService = nextStep === false ? null : nextStep ? normalizeServiceKey(nextStep) : autoBannerServiceForPath(Astro.url.pathname);
+
+const clampMeta = (text: string, max: number): string => {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max - 1);
+  const lastSpace = cut.lastIndexOf(" ");
+  const base = lastSpace > Math.floor(max * 0.55) ? cut.slice(0, lastSpace) : cut;
+  return base.replace(/[\s\-–—:,|]+$/, "").trim();
+};
+
+// The brand suffix is skipped when the title already names the site, or when it would push
+// the title past 60 characters (Google prints the site name next to the result anyway).
+const withBrand = `${title} | ${SITE_NAME}`;
+const rawPageTitle = titleExact || title.includes(SITE_NAME) || withBrand.length > 60 ? title : withBrand;
+const pageTitle = titleExact ? rawPageTitle : clampMeta(rawPageTitle, 60);
+const metaDescription = clampMeta(description, 155);
+const shareTitle = ogTitle ?? pageTitle;
+const shareDescription = ogDescription ?? metaDescription;
+const rawCanonical = canonicalPath ?? Astro.url.pathname;
+const normalizedCanonical =
+  !rawCanonical || rawCanonical === "/"
+    ? "/"
+    : /\.[a-zA-Z0-9]+$/.test(rawCanonical)
+      ? (rawCanonical.startsWith("/") ? rawCanonical : `/${rawCanonical}`)
+      : `${(rawCanonical.startsWith("/") ? rawCanonical : `/${rawCanonical}`).replace(/\/+$/, "")}/`;
+const canonicalURL = new URL(normalizedCanonical, SITE_URL).toString();
+// Author line + last-updated date (src/data/page-updated.ts); unlisted pages show nothing.
+const pageUpdated = noIndex ? undefined : pageUpdatedFor(Astro.url.pathname);
+// Service pages share with their own card (image + wording) unless a page passed its own image.
+const shareCard = shareCardFor(Astro.url.pathname);
+const ogImage = Astro.props.image === undefined && shareCard ? `/og/${shareCard.slug}.jpg` : image;
+// Facebook/WhatsApp want a ~1200x630 JPG, not a multi-MB original or an SVG: use the sized twin
+// (public/og/img/<name>.jpg, made by scripts/make-og-images.mjs) when one exists for this photo.
+const ogTwin = (() => {
+  if (ogImage.startsWith("/og/")) return null;
+  const base = ogImage.split("/").pop()?.replace(/\.[a-zA-Z0-9]+$/, "");
+  return base && existsSync(`${process.cwd()}/public/og/img/${base}.jpg`) ? `/og/img/${base}.jpg` : null;
+})();
+const svgTwin = ogImage.endsWith(".svg") && existsSync(`${process.cwd()}/public${ogImage.slice(0, -4)}.jpg`) ? `${ogImage.slice(0, -4)}.jpg` : null;
+const ogImageShare = ogTwin ?? svgTwin ?? ogImage;
+const ogSized = ogImageShare.startsWith("/og/");
+// Bump when the /og/ cards are redrawn: Facebook caches an image by its URL.
+const OG_CARDS_VERSION = "2026-11-19";
+const ogImageURL = new URL(ogSized ? `${ogImageShare}?v=${OG_CARDS_VERSION}` : ogImageShare, SITE_URL).toString();
+
+// Breadcrumbs for every page that lives in the main menu, derived from
+// NAV_LINKS so the trail and the menu can never disagree. Pages outside the
+// menu keep rendering their own <Breadcrumbs> where they need one.
+const crumbPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const serviceFaq = faqForPath(Astro.url.pathname);
+const crumbHrefPath = (href: string) => href.split("#")[0].replace(/\/+$/, "") || "/";
+const crumbGroupHref: Record<string, string> = {
+  "סוכני שטח": "/services/#field-people",
+  "שירותי סוכנים": "/services/#field-people",
+  "מעסיקים": "/services/#employers",
+  "שירותים למעסיקים": "/services/#employers",
+  "המחלקה המשפטית": "/services/",
+  "חוזים, זכויות ותביעות": "/services/",
+  "כלים והסדרת הסכמים מסחריים": "/services/",
+  "מאגר נתונים מסחרי": "/database/",
+  "💼 שירותי סוכנים": "/services/#field-people",
+  "💼 סוכני שטח": "/services/#field-people",
+  "🏢 שירותים למעסיקים": "/services/#employers",
+  "🏢 מעסיקים": "/services/#employers",
+  "⚖️ המחלקה המשפטית": "/services/",
+  "⚖️ כלים והסדרת הסכמים מסחריים": "/services/",
+  "📊 מאגר נתונים מסחרי": "/database/",
+  "📚 ידע ומאמרים": "/blog/",
+};
+let navCrumbs: { label: string; href: string }[] | null = null;
+// CVs are for every profession, not only field agents: their own trail instead of the menu group.
+const CV_CRUMBS: Record<string, { label: string; href: string }[]> = {
+  "/services/cv": [{ label: "קורות חיים", href: "/services/cv/" }],
+  "/services/cv-custom": [{ label: "קורות חיים", href: "/services/cv/" }, { label: "בניית קורות חיים מאפס", href: "/services/cv-custom/" }],
+  "/services/executive-resume": [{ label: "קורות חיים", href: "/services/cv/" }, { label: "קורות חיים לבכירים", href: "/services/executive-resume/" }],
+};
+// Pages outside the menu groups that still need a way back (UX audit 23.10.2026).
+const EXTRA_CRUMBS: Record<string, { label: string; href: string }[]> = {
+  "/services/statement-of-defense": [{ label: "תביעה קטנה: הגשה והגנה", href: "/services/small-claim-filing/" }, { label: "כתב הגנה בתביעה קטנה", href: "/services/statement-of-defense/" }],
+  "/services/employer-claim": [{ label: "השירותים", href: "/services/" }, { label: "בירור זכויות ופנייה למעסיק", href: "/services/employer-claim/" }],
+  "/tools/deadlines": [{ label: "השירותים", href: "/services/" }, { label: "מחשבון מועדים", href: "/tools/deadlines/" }],
+  "/contact": [{ label: "צור קשר", href: "/contact/" }],
+  "/ask": [{ label: "יש לי שאלה", href: "/ask/" }],
+};
+if (CV_CRUMBS[crumbPath]) navCrumbs = CV_CRUMBS[crumbPath];
+else if (EXTRA_CRUMBS[crumbPath]) navCrumbs = EXTRA_CRUMBS[crumbPath];
+for (const group of navCrumbs ? [] : NAV_LINKS) {
+  const child = group.children?.find((c) => crumbHrefPath(c.href) === crumbPath);
+  if (child && crumbPath !== "/") {
+    navCrumbs = [
+      { label: group.label, href: crumbGroupHref[group.label] ?? group.href },
+      { label: child.label, href: child.href },
+    ];
+    break;
+  }
+}
+
+const isArabicPage = /^\/ar(\/|$)/.test(Astro.url.pathname);
+const isServicePage = /^\/(ar\/)?(services|goready|appeal|trainings|tools|database|templates|documents|match|small-claims|legal-ai|b2b|submission-guides)(\/|$)/.test(Astro.url.pathname);
+const isServicesHubRoot = /^\/(ar\/)?services\/?$/.test(Astro.url.pathname);
+const showFamilyBanner = isServicePage && !isServicesHubRoot;
+const showFeedbackCard = isServicePage || /^\/(?:ar\/)?(?:ask|database|account)?\/?$/.test(Astro.url.pathname);
+
+// Bilingual Hebrew <-> Arabic pairs for hreflang links
+const BILINGUAL_HE_PATHS = new Set([
+  "/goready/",
+  "/privacy/",
+  "/services/before-you-sign/",
+  "/services/contract-construction/",
+  "/services/driver-shield/",
+  "/services/employer-claim/",
+  "/services/small-claim-filing/",
+  "/services/statement-of-defense/",
+]);
+const heCounterpart = isArabicPage ? normalizedCanonical.replace(/^\/ar/, "") || "/" : normalizedCanonical;
+const hasBilingualPair = BILINGUAL_HE_PATHS.has(heCounterpart);
+const hreflangHeUrl = hasBilingualPair ? new URL(heCounterpart, SITE_URL).toString() : null;
+const hreflangArUrl = hasBilingualPair ? new URL(`/ar${heCounterpart}`, SITE_URL).toString() : null;
+
+// Real BreadcrumbList JSON-LD for every non-home page (no invented data)
+const breadcrumbLd = normalizedCanonical !== "/" && !noIndex ? {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: isArabicPage ? "الرئيسية" : "דף הבית", item: `${SITE_URL}/` },
+    ...(navCrumbs
+      ? navCrumbs.map((c, idx) => ({
+          "@type": "ListItem",
+          position: idx + 2,
+          name: c.label,
+          item: new URL(c.href, SITE_URL).toString(),
+        }))
+      : [{ "@type": "ListItem", position: 2, name: pageTitle, item: canonicalURL }]),
+  ],
+} : null;
+---
+
+<!doctype html>
+<html lang={isArabicPage ? "ar" : "he"} dir="rtl" class="overflow-x-clip max-w-[100vw] w-full bg-slate-50">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#F8FAFC" />
+    <meta name="color-scheme" content="only light" />
+    <style is:inline>
+      :root, html, body {
+        background-color: #F8FAFC;
+        color-scheme: only light;
+      }
+      ::view-transition,
+      ::view-transition-group(root),
+      ::view-transition-image-pair(root),
+      ::view-transition-old(root),
+      ::view-transition-new(root) {
+        background-color: #F8FAFC;
+      }
+    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="msvalidate.01" content="C703F1B87B05671DB7D85CA961518388" />
+    <meta name="geo.region" content="IL" />
+    <meta name="geo.placename" content="Israel" />
+    {SEARCH_CONSOLE.googleSiteVerification && (
+      <meta name="google-site-verification" content={SEARCH_CONSOLE.googleSiteVerification} />
+    )}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <PwaHead />
+    <link rel="canonical" href={`https://al-haasfalt.com${normalizedCanonical}`} />
+    {hreflangHeUrl && hreflangArUrl && (
+      <>
+        <link rel="alternate" hreflang="he" href={hreflangHeUrl} />
+        <link rel="alternate" hreflang="ar" href={hreflangArUrl} />
+        <link rel="alternate" hreflang="x-default" href={hreflangHeUrl} />
+      </>
+    )}
+    <script is:inline>
+      if (typeof location !== 'undefined' && (location.hostname === 'www.al-haasfalt.com' || (location.protocol === 'http:' && location.hostname === 'al-haasfalt.com'))) {
+        location.replace('https://al-haasfalt.com' + location.pathname + location.search + location.hash);
+      }
+    </script>
+    <script is:inline>
+      if (typeof window !== 'undefined' && !window.location.hash) {
+        if ('scrollRestoration' in history) {
+          try { history.scrollRestoration = 'manual'; } catch (_) {}
+        }
+        window.scrollTo(0, 0);
+      }
+    </script>
+    {noIndex && <meta name="robots" content="noindex, nofollow" />}
+
+    <title>{pageTitle}</title>
+    <meta name="description" content={metaDescription} />
+    {keywords && <meta name="keywords" content={keywords} />}
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={shareTitle} />
+    <meta property="og:description" content={shareDescription} />
+    <meta property="og:image" content={ogImageURL} />
+    <meta property="og:image:type" content={ogImageShare.endsWith(".png") ? "image/png" : ogImageShare.endsWith(".webp") ? "image/webp" : "image/jpeg"} />
+    {ogSized && <meta property="og:image:width" content="1200" />}
+    {ogSized && <meta property="og:image:height" content="630" />}
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:locale" content="he_IL" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    {ogType === "article" && publishedTime && (
+      <meta property="article:published_time" content={publishedTime} />
+    )}
+    {ogType === "article" && <meta property="article:author" content="עודד פרץ" />}
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={shareTitle} />
+    <meta name="twitter:description" content={shareDescription} />
+    <meta name="twitter:image" content={ogImageURL} />
+
+    <!-- Heebo is self-hosted (public/fonts/heebo, OFL). Hebrew subset first: it is what the first screen paints. -->
+    <link rel="preload" href="/fonts/heebo/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin />
+
+    <SchemaOrg type="Organization" title={SITE_NAME} description={SITE_DESCRIPTION} url={SITE_URL} />
+    <SchemaOrg type="WebSite" title={SITE_NAME} description={SITE_DESCRIPTION} url={SITE_URL} />
+    {includeLocalBusiness && (
+      <SchemaOrg type="LocalBusiness" title={SITE_NAME} description={SITE_DESCRIPTION} url={SITE_URL} />
+    )}
+    {breadcrumbLd && (
+      <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />
+    )}
+
+    {/* Analytics stay off until an ID is set in src/consts.ts. Consent Mode defaults to denied (lib/analytics.ts). */}
+    {(ANALYTICS.gtmContainerId || ANALYTICS.gaMeasurementId) && (
+      <script is:inline set:html={consentBootstrap(ANALYTICS.gtmContainerId ? "" : ANALYTICS.gaMeasurementId)} />
+    )}
+    {
+      ANALYTICS.gtmContainerId && (
+        <script
+          is:inline
+          set:html={`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${ANALYTICS.gtmContainerId}');`}
+        />
+      )
+    }
+
+    <noscript>
+      <style>
+        .reveal, .scroll-fade-item { opacity: 1 !important; transform: none !important; }
+      </style>
+    </noscript>
+
+    <slot name="head" />
+  </head>
+  <body class="min-h-screen flex flex-col bg-slate-50 overflow-x-clip max-w-[100vw] w-full relative">
+    {
+      ANALYTICS.gtmContainerId && (
+        <noscript>
+          <iframe
+            src={`https://www.googletagmanager.com/ns.html?id=${ANALYTICS.gtmContainerId}`}
+            height="0"
+            width="0"
+            style="display:none;visibility:hidden"
+            title="Google Tag Manager"
+          />
+        </noscript>
+      )
+    }
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:right-2 focus:z-[100] focus:bg-accent-gold focus:text-text-dark focus:px-4 focus:py-2 focus:rounded-lg focus:font-semibold"
+    >
+      דלג לתוכן הראשי
+    </a>
+    <Header />
+    <main id="main-content" class="flex-1 w-full max-w-[100vw] overflow-x-clip pb-6 md:pb-0">
+      {navCrumbs && (
+        <div class="site-crumbs-strip">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5">
+            <Breadcrumbs items={navCrumbs} />
+          </div>
+        </div>
+      )}
+      {showFamilyBanner && (
+        <ServiceFamilyBanner pathname={Astro.url.pathname} isArabic={isArabicPage} />
+      )}
+      <slot />
+      {pageUpdated && <PageByline updated={pageUpdated} title={pageTitle} description={description} url={canonicalURL} />}
+      {nextStepService && (
+        <section class="max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-6 pb-2" aria-label="הצעד הבא">
+          <NextStepBanner service={nextStepService} markCompletedOnMount />
+        </section>
+      )}
+      {showFeedbackCard && (
+        <ServiceFeedback serviceName={pageTitle} servicePath={normalizedCanonical} isArabic={isArabicPage} />
+      )}
+      {isServicePage && (
+        <section class="compact-block max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-6" aria-label="שיתוף והצטרפות">
+          <ShareBar title={pageTitle} message={shareCard?.message} />
+        </section>
+      )}
+    </main>
+    {serviceFaq && <ServiceFaqBar items={serviceFaq} />}
+    <Footer />
+    <RecommendedBadges />
+    <MobileBottomBar />
+    <CookieBanner />
+    {isArabicPage && <SiteChromeAr />}
+    <LegalTechDisclaimerModal />
+    {/* The assistant answers in Hebrew only: not shown on Arabic pages (no mixed languages). */}
+    {!isArabicPage && !/^\/404\/?$/.test(Astro.url.pathname) && <LegalConciergeWidget />}
+    <ServicesPortalModal />
+    <DocumentPreviewModal />
+    <FieldValidation />
+    <FormExperience />
+    <AccessibleDateFields />
+    <FileUploadPreview />
+    <FormWizard />
+    <CompanyLookup />
+    <GatedClick />
+    <LivePrices />
+    <AccessibilityWidget />
+        <button type="button" id="back-to-top" class="back-to-top" aria-label="חזרה לראש העמוד">
+      ↑
+    </button>
+
+    <script>
+      // Phones: stack bottom bar / cookie banner / floating buttons without overlap.
+      import { installMobileFloatStack } from "../lib/mobile-float-stack";
+      installMobileFloatStack();
+      document.addEventListener("astro:page-load", () => installMobileFloatStack());
+    </script>
+
+    <script>
+      // GA4 events (no-op until an ID is set and gtag.js loads).
+      import { installAnalytics } from "../lib/analytics";
+      installAnalytics();
+      document.addEventListener("astro:page-load", () => installAnalytics());
+    </script>
+
+    <script>
+      function initPageInteractions() {
+        // Shared scroll-reveal for .reveal and below-the-fold cards/banners (Hebrew pages)
+        const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const revealTargets = Array.from(document.querySelectorAll<HTMLElement>(".reveal"));
+        const autoSelectors = ".svc-list-card, .portal-grid-card, .doc-card, .blog-card, .next-step-banner, .home-subtle-banner, .home-tool-pill";
+        const autoTargets = document.documentElement.lang === "he"
+          ? Array.from(document.querySelectorAll<HTMLElement>(autoSelectors)).filter((el) => {
+              if (el.classList.contains("reveal") || el.closest("#hero-section")) return false;
+              const rect = el.getBoundingClientRect();
+              return rect.top >= window.innerHeight * 0.95;
+            })
+          : [];
+
+        if (!prefersReducedMotion) {
+          autoTargets.forEach((el) => el.classList.add("scroll-fade-item"));
+        }
+
+        const allRevealTargets = [...revealTargets, ...autoTargets];
+        if (allRevealTargets.length > 0) {
+          if (prefersReducedMotion) {
+            allRevealTargets.forEach((el) => el.classList.add("is-visible"));
+          } else {
+            const observer = new IntersectionObserver(
+              (entries, obs) => {
+                entries.forEach((entry, i) => {
+                  if (!entry.isIntersecting) return;
+                  const el = entry.target as HTMLElement;
+                  el.style.transitionDelay = `${(i % 4) * 60}ms`;
+                  el.classList.add("is-visible");
+                  obs.unobserve(el);
+                });
+              },
+              // threshold 0, not a ratio: a section taller than ~6x the
+              // viewport (home services grid is ~3500px) can never reach a
+              // 0.15 ratio on short screens and would stay at opacity 0.
+              { threshold: 0, rootMargin: "60px 0px 60px 0px" },
+            );
+            allRevealTargets.forEach((el) => observer.observe(el));
+          }
+        }
+
+        // Count-up animation for stat numbers
+        const countTargets = Array.from(document.querySelectorAll<HTMLElement>("[data-countup]"));
+        if (countTargets.length > 0) {
+          const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          const animateCount = (el: HTMLElement) => {
+            const raw = el.dataset.countup ?? el.textContent ?? "";
+            const match = raw.match(/^(\D*)(\d+)(\D*)$/);
+            if (!match || prefersReducedMotion) return;
+            const [, prefix, numStr, suffix] = match;
+            const target = parseInt(numStr, 10);
+            const duration = 1200;
+            const start = performance.now();
+            const tick = (now: number) => {
+              const progress = Math.min((now - start) / duration, 1);
+              const eased = 1 - Math.pow(1 - progress, 3);
+              el.textContent = `${prefix}${Math.round(target * eased)}${suffix}`;
+              if (progress < 1) requestAnimationFrame(tick);
+              else el.textContent = raw;
+            };
+            requestAnimationFrame(tick);
+          };
+
+          if (prefersReducedMotion) {
+            // leave static text as rendered
+          } else {
+            const countObserver = new IntersectionObserver(
+              (entries, obs) => {
+                entries.forEach((entry) => {
+                  if (!entry.isIntersecting) return;
+                  animateCount(entry.target as HTMLElement);
+                  obs.unobserve(entry.target);
+                });
+              },
+              { threshold: 0.4 },
+            );
+            countTargets.forEach((el) => countObserver.observe(el));
+          }
+        }
+      }
+
+      // Initialize on first page load & re-init on Astro View Transitions
+      initPageInteractions();
+      document.addEventListener("astro:page-load", initPageInteractions);
+
+      function initBackToTop() {
+        const btn = document.getElementById("back-to-top");
+        if (!btn) return;
+        const hero = document.querySelector("h1")?.closest("section") ?? document.querySelector("h1");
+        const mark = hero instanceof HTMLElement ? hero.offsetHeight : 280;
+        const sync = () => {
+          btn.classList.toggle("is-visible", window.scrollY > mark);
+        };
+        window.addEventListener("scroll", sync, { passive: true });
+        btn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+        sync();
+      }
+      initBackToTop();
+      document.addEventListener("astro:page-load", initBackToTop);
+
+      // Fast Navigation Link Prefetching (Hover, Touchstart, Focus)
+      (function() {
+        const prefetched = new Set();
+        function prefetchUrl(url) {
+          if (!url || prefetched.has(url)) return;
+          try {
+            const u = new URL(url, window.location.origin);
+            if (u.origin !== window.location.origin) return;
+            if (u.pathname === window.location.pathname) return;
+            prefetched.add(u.pathname);
+            const link = document.createElement("link");
+            link.rel = "prefetch";
+            link.href = u.pathname;
+            link.as = "document";
+            document.head.appendChild(link);
+          } catch (_) {}
+        }
+        function onPointerIntent(e) {
+          const a = e.target && e.target.closest ? e.target.closest("a[href^='/'], [data-astro-prefetch]") : null;
+          if (a && a.href) prefetchUrl(a.href);
+        }
+        document.addEventListener("mouseover", onPointerIntent, { passive: true });
+        document.addEventListener("touchstart", onPointerIntent, { passive: true });
+        document.addEventListener("focusin", onPointerIntent, { passive: true });
+      })();
+    </script>
+
+    <script>
+      import { captureAttribution, recordMarketingEvent, flushMarketingEvents, hasTrackingConsent, clearMarketingStorage } from "../lib/marketing-attribution";
+
+      // Internal tracking only after cookie consent. No consent: nothing is written or sent.
+      function initMarketing() {
+        if (!hasTrackingConsent()) {
+          clearMarketingStorage();
+          return;
+        }
+        captureAttribution();
+        recordMarketingEvent("PAGE_VIEW");
+        if (/^\/services\/[a-z0-9-]+/.test(location.pathname)) {
+          recordMarketingEvent("SERVICE_VIEW");
+        }
+        flushMarketingEvents();
+      }
+
+      initMarketing();
+      document.addEventListener("astro:page-load", initMarketing);
+      // Consent given later in the same page view: start tracking now.
+      document.addEventListener("ah:consent-granted", initMarketing);
+
+      const startedForms = new WeakSet<HTMLFormElement>();
+      document.addEventListener(
+        "input",
+        (event) => {
+          const form = (event.target as HTMLElement | null)?.closest("form");
+          if (!form || startedForms.has(form)) return;
+          startedForms.add(form);
+          recordMarketingEvent("FORM_STARTED");
+        },
+        { passive: true },
+      );
+
+      // Drop-off measurement: the wizard reports each step, the payment box a payment.
+      document.addEventListener("ah:flow", (event) => {
+        const d = (event as CustomEvent<{ type?: string; step?: number }>).detail || {};
+        if (d.type === "FORM_STEP" && Number.isInteger(d.step)) recordMarketingEvent("FORM_STEP", `#step-${d.step}`);
+        else if (d.type === "PAID") {
+          recordMarketingEvent("PAID");
+          flushMarketingEvents();
+        }
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") flushMarketingEvents();
+      });
+      window.addEventListener("pagehide", () => flushMarketingEvents());
+    </script>
+      <script is:inline>
+      // Business counts written as text (menus, cards, badges) follow the live database: data-db-count="full" | "short".
+      (function () {
+        var els = document.querySelectorAll("[data-db-count]");
+        if (!els.length) return;
+        fetch("/api/database-stats", { cache: "no-store" })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            var n = Number(d && d.total);
+            if (!d || !d.ok || !isFinite(n) || n <= 0) return;
+            var full = n.toLocaleString("he-IL");
+            var short = (Math.floor(n / 100) / 10).toFixed(1).replace(/\.0$/, "") + "k";
+            els.forEach(function (el) { el.textContent = el.getAttribute("data-db-count") === "short" ? short : full; });
+          })
+          .catch(function () {});
+      })();
+    </script>
+    <script is:inline>
+      // Enhance every horizontal selection rail across all pages & languages with large side scroll buttons + edge fade cues.
+      (function () {
+        var SELECTOR = ".cv-tmpl-row, .cfp-cards, .cvpath, .scpath, .cvg-filters, .lg-filters, .hc-quick, .home-blog-row, [data-hscroll-rail]";
+        var CHEV_LEFT = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+        var CHEV_RIGHT = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>';
+        var lang = document.documentElement.getAttribute("lang") || "he";
+        var lblLeft = lang === "en" ? "Scroll left" : lang === "ar" ? "التمرير لليسار" : "גלילה שמאלה";
+        var lblRight = lang === "en" ? "Scroll right" : lang === "ar" ? "التمرير لليمين" : "גלילה ימינה";
+
+        function attachRail(rail) {
+          if (!rail || rail.dataset.hscrollWired === "1") return;
+          var parent = rail.parentNode;
+          if (!parent) return;
+          rail.dataset.hscrollWired = "1";
+
+          var wrap = document.createElement("div");
+          wrap.className = "ah-hscroll-wrap";
+          parent.insertBefore(wrap, rail);
+          wrap.appendChild(rail);
+
+          var fadeLeft = document.createElement("span");
+          fadeLeft.className = "ah-hscroll-fade ah-hscroll-fade--left";
+          fadeLeft.setAttribute("aria-hidden", "true");
+          var fadeRight = document.createElement("span");
+          fadeRight.className = "ah-hscroll-fade ah-hscroll-fade--right";
+          fadeRight.setAttribute("aria-hidden", "true");
+
+          var btnLeft = document.createElement("button");
+          btnLeft.type = "button";
+          btnLeft.className = "ah-hscroll-btn ah-hscroll-btn--left";
+          btnLeft.setAttribute("aria-label", lblLeft);
+          btnLeft.innerHTML = CHEV_LEFT;
+
+          var btnRight = document.createElement("button");
+          btnRight.type = "button";
+          btnRight.className = "ah-hscroll-btn ah-hscroll-btn--right";
+          btnRight.setAttribute("aria-label", lblRight);
+          btnRight.innerHTML = CHEV_RIGHT;
+
+          wrap.appendChild(fadeLeft);
+          wrap.appendChild(fadeRight);
+          wrap.appendChild(btnLeft);
+          wrap.appendChild(btnRight);
+
+          function update() {
+            if (rail.scrollWidth <= rail.clientWidth + 4 || rail.clientWidth === 0) {
+              wrap.classList.remove("can-left", "can-right");
+              return;
+            }
+            var rRect = rail.getBoundingClientRect();
+            var children = rail.children;
+            var minLeft = Infinity;
+            var maxRight = -Infinity;
+            for (var i = 0; i < children.length; i++) {
+              var cRect = children[i].getBoundingClientRect();
+              if (cRect.width === 0) continue;
+              if (cRect.left < minLeft) minLeft = cRect.left;
+              if (cRect.right > maxRight) maxRight = cRect.right;
+            }
+            wrap.classList.toggle("can-left", minLeft < rRect.left - 4);
+            wrap.classList.toggle("can-right", maxRight > rRect.right + 4);
+          }
+
+          function scrollStep(dir) {
+            var step = Math.max(200, Math.round(rail.clientWidth * 0.72));
+            var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            rail.scrollBy({ left: dir * step, behavior: reduce ? "auto" : "smooth" });
+          }
+
+          btnLeft.addEventListener("click", function () { scrollStep(-1); });
+          btnRight.addEventListener("click", function () { scrollStep(1); });
+          rail.addEventListener("scroll", update, { passive: true });
+          window.addEventListener("resize", update, { passive: true });
+          if (typeof ResizeObserver !== "undefined") {
+            new ResizeObserver(update).observe(rail);
+          }
+          requestAnimationFrame(update);
+        }
+
+        function scan() {
+          document.querySelectorAll(SELECTOR).forEach(attachRail);
+        }
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", scan);
+        } else {
+          scan();
+        }
+        document.addEventListener("astro:page-load", scan);
+      })();
+    </script>
+</body>
+</html>

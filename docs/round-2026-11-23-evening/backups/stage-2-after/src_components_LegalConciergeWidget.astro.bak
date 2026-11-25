@@ -1,0 +1,843 @@
+---
+/**
+ * LegalConciergeWidget.astro
+ * Floating Interactive AI Legal Concierge Drawer (Self-Help)
+ * 100% Resilient Client-Side Fallback Engine
+ */
+import { assistantCatalog, FIXED_CONFIG } from "../lib/ai-agents/site-catalog";
+
+// The browser gets a small JSON copy of the catalog (not services.ts and its icons).
+const conciergeCatalogJson = JSON.stringify(assistantCatalog()).replace(
+  /</g,
+  String.fromCharCode(92) + "u003c",
+);
+const conciergeFixedJson = JSON.stringify(FIXED_CONFIG).replace(
+  /</g,
+  String.fromCharCode(92) + "u003c",
+);
+---
+
+<script
+  type="application/json"
+  id="concierge-catalog"
+  set:html={conciergeCatalogJson}
+></script>
+<script
+  type="application/json"
+  id="concierge-fixed"
+  set:html={conciergeFixedJson}
+></script>
+
+<!-- FLOATING TRIGGER BUTTON (one permanent 48px pill above the bottom bar on all pages, mobile and desktop) -->
+<div
+  id="legal-concierge-trigger-wrap"
+  data-float-btn="concierge"
+  class="fixed bottom-[calc(var(--mobile-float-bottom,60px)+12px)] left-3 md:bottom-[6.75rem] md:left-6 md:right-auto z-40 print:hidden transition-[bottom] duration-200 ease-out"
+  dir="rtl"
+>
+  <button
+    type="button"
+    id="legal-concierge-trigger"
+    class="concierge-pulse relative inline-flex items-center justify-center gap-2 bg-[#0E7C86] hover:bg-[#0B636B] text-white h-12 min-h-[48px] min-w-[140px] px-4 rounded-full shadow-xl border-2 border-white font-black text-sm whitespace-nowrap transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0E7C86] focus-visible:ring-offset-2 cursor-pointer"
+    aria-label="שאל את העוזר"
+    aria-expanded="false"
+    aria-controls="legal-concierge-panel"
+  >
+    <span class="text-sm leading-none" aria-hidden="true">
+      ✨
+    </span>
+    <span class="concierge-label">שאל את העוזר</span>
+  </button>
+</div>
+<style is:global>
+  @keyframes conciergePulse {
+    0%,
+    82%,
+    100% {
+      box-shadow:
+        0 10px 25px -5px rgba(14, 124, 134, 0.35),
+        0 0 0 0 rgba(14, 124, 134, 0);
+    }
+    90% {
+      box-shadow:
+        0 10px 25px -5px rgba(14, 124, 134, 0.45),
+        0 0 0 8px rgba(14, 124, 134, 0.22);
+    }
+  }
+  #legal-concierge-trigger.concierge-pulse {
+    animation: conciergePulse 5s ease-in-out infinite;
+  }
+  @media (max-width: 767px) {
+    #legal-concierge-trigger-wrap {
+      transition: bottom 0.18s ease;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #legal-concierge-trigger.concierge-pulse {
+      animation: none !important;
+    }
+  }
+</style>
+
+<!-- CONCIERGE DRAWER / MODAL -->
+<div
+  id="legal-concierge-panel"
+  class="fixed inset-0 z-[70] flex items-end sm:items-center justify-center sm:justify-start sm:p-6 bg-slate-900/40 backdrop-blur-xs transition-opacity duration-300 opacity-0 pointer-events-none print:hidden"
+  dir="rtl"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="concierge-dialog-title"
+  inert
+  aria-hidden="true"
+>
+  <div
+    class="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[85vh] sm:max-h-[600px] transition-transform duration-300 translate-y-full sm:translate-y-0 sm:scale-95"
+    id="concierge-panel-card"
+  >
+    <!-- HEADER -->
+    <div class="bg-[#222120] text-white p-4 sm:p-5 flex items-center justify-between gap-3 border-b border-blue-900">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-full bg-white/10 text-white flex items-center justify-center text-base">
+          🧭
+        </div>
+        <div>
+          <h3
+            id="concierge-dialog-title"
+            class="font-black text-sm sm:text-base leading-tight"
+          >
+            העוזר החכם של על האספלט
+          </h3>
+          <!-- TODO: תוכן ממתין לאישור עודד: כותרת משנה חדשה, "משפטי" הוחלף בשם התפריט הקיים -->
+          <p class="text-[11px] text-blue-200">
+            חוזים, זכויות ותביעות · סוכני שטח · מעסיקים
+          </p>
+        </div>
+      </div>
+      <button
+        type="button"
+        id="concierge-close-btn"
+        class="shrink-0 w-12 h-12 min-w-[48px] min-h-[48px] flex items-center justify-center text-white transition-colors cursor-pointer bg-transparent border-0 rounded-full focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2"
+        aria-label="סגור חלונית הכוונה"
+      >
+        <span class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs font-bold">
+          ✕
+        </span>
+      </button>
+    </div>
+
+    <!-- BODY -->
+    <div class="p-4 sm:p-5 flex-1 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-800">
+      <!-- BOT GREETING -->
+      <div class="flex items-start gap-2.5">
+        <div class="w-7 h-7 rounded-full bg-blue-100 text-blue-900 flex items-center justify-center text-xs font-black shrink-0">
+          🤖
+        </div>
+        <div class="bg-slate-100 rounded-2xl rounded-tr-xs p-3 text-slate-800 leading-relaxed max-w-[85%] border border-slate-200/60">
+          שלום! במה מדובר? בחרו, או פשוט כתבו במילים שלכם.
+        </div>
+      </div>
+
+      <!-- WHO ARE YOU -->
+      <a
+        href="/ask/"
+        class="flex items-center justify-between gap-2 rounded-2xl bg-blue-700 hover:bg-blue-800 text-white px-4 py-3 font-black text-sm transition-colors"
+      >
+        <span>❓ יש לי שאלה — תשובה מתוך החוק והפסיקה</span>
+        <span aria-hidden="true">←</span>
+      </a>
+      <div
+        id="concierge-audience"
+        class="space-y-1.5 pt-1"
+        role="group"
+        aria-label="במה מדובר"
+      >
+        <h4 class="concierge-heading text-xs font-black text-[#1A52A6]">
+          במה מדובר?
+        </h4>
+        <div class="grid grid-cols-3 gap-2">
+          <button
+            type="button"
+            class="concierge-aud min-h-[44px] rounded-2xl border border-slate-200 bg-white hover:border-blue-400 hover:bg-blue-50 p-2.5 text-center cursor-pointer transition-all"
+            data-aud="legal"
+          >
+            <span class="block text-xl">⚖️</span>
+            <span class="block text-[11px] font-bold mt-1">
+              חוזים, זכויות ותביעות
+            </span>
+          </button>
+          <button
+            type="button"
+            class="concierge-aud min-h-[44px] rounded-2xl border border-slate-200 bg-white hover:border-blue-400 hover:bg-blue-50 p-2.5 text-center cursor-pointer transition-all"
+            data-aud="agent"
+          >
+            <span class="block text-xl">🎯</span>
+            <span class="block text-[11px] font-bold mt-1">אני סוכן/ת שטח</span>
+          </button>
+          <button
+            type="button"
+            class="concierge-aud min-h-[44px] rounded-2xl border border-slate-200 bg-white hover:border-blue-400 hover:bg-blue-50 p-2.5 text-center cursor-pointer transition-all"
+            data-aud="employer"
+          >
+            <span class="block text-xl">💼</span>
+            <span class="block text-[11px] font-bold mt-1">אני מעסיק</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- QUICK TOPIC CHIPS (per audience) -->
+      <div id="concierge-quick-chips" class="space-y-1.5 pt-1 hidden">
+        <h4 class="concierge-heading text-xs font-black text-[#1A52A6]">
+          בחירה מהירה:
+        </h4>
+        <div class="flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            class="concierge-chip min-h-[44px] inline-flex items-center justify-center text-[11px] px-3 py-2 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-800 border border-slate-200 hover:border-blue-300 transition-all cursor-pointer"
+            data-aud="legal"
+            data-query="קיבלתי דוח תנועה או חניה"
+          >
+            🚗 דוח תנועה/חניה
+          </button>
+          <!-- TODO: תוכן ממתין לאישור עודד: צ'יפ חדש (התווית קיימת באתר: "מסמכים וחוזים") -->
+          <button
+            type="button"
+            class="concierge-chip min-h-[44px] inline-flex items-center justify-center text-[11px] px-3 py-2 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-800 border border-slate-200 hover:border-blue-300 transition-all cursor-pointer"
+            data-aud="legal"
+            data-query="צריך מסמך או חוזה"
+          >
+            📂 מסמכים וחוזים
+          </button>
+          <button
+            type="button"
+            class="concierge-chip min-h-[44px] inline-flex items-center justify-center text-[11px] px-3 py-2 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-800 border border-slate-200 hover:border-blue-300 transition-all cursor-pointer"
+            data-aud="legal"
+            data-query="חייבים לי כסף ואני רוצה לתבוע תביעה קטנה"
+          >
+            ⚖️ לתבוע
+          </button>
+          <button
+            type="button"
+            class="concierge-chip min-h-[44px] inline-flex items-center justify-center text-[11px] px-3 py-2 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-800 border border-slate-200 hover:border-blue-300 transition-all cursor-pointer"
+            data-aud="legal"
+            data-query="תבעו אותי בתביעה קטנה"
+          >
+            🛡️ תבעו אותי (אני נתבע)
+          </button>
+          <button
+            type="button"
+            class="concierge-chip min-h-[44px] inline-flex items-center justify-center text-[11px] px-3 py-2 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-800 border border-slate-200 hover:border-blue-300 transition-all cursor-pointer"
+            data-aud="legal"
+            data-query="המעסיק לא שילם לי שכר או עמלות"
+          >
+            💸 שכר ועמלות
+          </button>
+          <button
+            type="button"
+            class="concierge-chip min-h-[44px] inline-flex items-center justify-center text-[11px] px-3 py-2 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-800 border border-slate-200 hover:border-blue-300 transition-all cursor-pointer"
+            data-aud="legal"
+            data-query="קיבלתי חוזה ואני רוצה לבדוק לפני שחותמים"
+          >
+            📝 חוזה לפני חתימה
+          </button>
+          <button
+            type="button"
+            class="concierge-chip min-h-[44px] inline-flex items-center justify-center text-[11px] px-3 py-2 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-800 border border-slate-200 hover:border-blue-300 transition-all cursor-pointer"
+            data-aud="legal"
+            data-query="יש לי עיקול וחובות"
+          >
+            🏛️ עיקולים וחובות
+          </button>
+          <button
+            type="button"
+            class="concierge-chip min-h-[44px] inline-flex items-center justify-center text-[11px] px-3 py-2 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-800 border border-slate-200 hover:border-blue-300 transition-all cursor-pointer"
+            data-aud="agent"
+            data-query="אני צריך לשפר קורות חיים"
+          >
+            📄 שדרוג קורות חיים
+          </button>
+          <button
+            type="button"
+            class="concierge-chip min-h-[44px] inline-flex items-center justify-center text-[11px] px-3 py-2 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-800 border border-slate-200 hover:border-blue-300 transition-all cursor-pointer"
+            data-aud="agent"
+            data-query="אני מנהל מכירות וצריך קורות חיים לבכירים"
+          >
+            👔 קורות חיים לבכירים
+          </button>
+          <button
+            type="button"
+            class="concierge-chip min-h-[44px] inline-flex items-center justify-center text-[11px] px-3 py-2 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-800 border border-slate-200 hover:border-blue-300 transition-all cursor-pointer"
+            data-aud="agent"
+            data-query="אני מחפש עבודה חדשה כסוכן"
+          >
+            🎯 מחפש עבודה
+          </button>
+          <button
+            type="button"
+            class="concierge-chip min-h-[44px] inline-flex items-center justify-center text-[11px] px-3 py-2 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-800 border border-slate-200 hover:border-blue-300 transition-all cursor-pointer"
+            data-aud="agent"
+            data-query="מתי כדאי לי לעבור עבודה"
+          >
+            ⏳ מתי לזוז
+          </button>
+          <button
+            type="button"
+            class="concierge-chip min-h-[44px] inline-flex items-center justify-center text-[11px] px-3 py-2 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-800 border border-slate-200 hover:border-blue-300 transition-all cursor-pointer"
+            data-aud="agent"
+            data-query="כמה נשאר לי נטו מחבילת השכר"
+          >
+            🧮 כמה נשאר נטו
+          </button>
+          <button
+            type="button"
+            class="concierge-chip min-h-[44px] inline-flex items-center justify-center text-[11px] px-3 py-2 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-800 border border-slate-200 hover:border-blue-300 transition-all cursor-pointer"
+            data-aud="agent"
+            data-query="אני צריך לקוחות חדשים בטריטוריה"
+          >
+            🗂️ לקוחות חדשים
+          </button>
+          <button
+            type="button"
+            class="concierge-chip min-h-[44px] inline-flex items-center justify-center text-[11px] px-3 py-2 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-800 border border-slate-200 hover:border-blue-300 transition-all cursor-pointer"
+            data-aud="employer"
+            data-query="אני מחפש סוכן שטח"
+          >
+            🤝 מחפש סוכן
+          </button>
+          <button
+            type="button"
+            class="concierge-chip min-h-[44px] inline-flex items-center justify-center text-[11px] px-3 py-2 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-800 border border-slate-200 hover:border-blue-300 transition-all cursor-pointer"
+            data-aud="employer"
+            data-query="צריך חוזה לסוכן החדש"
+          >
+            📜 חוזה לסוכן
+          </button>
+          <button
+            type="button"
+            class="concierge-chip min-h-[44px] inline-flex items-center justify-center text-[11px] px-3 py-2 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-800 border border-slate-200 hover:border-blue-300 transition-all cursor-pointer"
+            data-aud="employer"
+            data-query="צריך הרצאה לצוות המכירות"
+          >
+            🎤 הרצאה לצוות
+          </button>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE RESULT CONTAINER (Injected on submit) -->
+      <div id="concierge-result-zone" class="hidden space-y-3">
+        <div class="flex items-start gap-2.5">
+          <div class="w-7 h-7 rounded-full bg-blue-100 text-blue-900 flex items-center justify-center text-xs font-black shrink-0">
+            🤖
+          </div>
+          <div class="bg-blue-50 rounded-2xl rounded-tr-xs p-3.5 text-slate-900 leading-relaxed border border-blue-200 max-w-[85%] space-y-3">
+            <div id="concierge-clarify" class="hidden" aria-live="polite"></div>
+            <h4
+              id="concierge-result-title"
+              class="concierge-heading font-black text-sm sm:text-base text-[#1A52A6]"
+            ></h4>
+            <p
+              id="concierge-result-text"
+              class="font-medium text-xs sm:text-sm text-slate-800"
+            ></p>
+            <div id="concierge-result-cta-wrap" class="pt-1">
+              <button
+                type="button"
+                id="concierge-cta-btn"
+                class="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-[#222120] hover:bg-[#174A96] text-white font-bold text-center text-xs shadow-md transition-all duration-200 cursor-pointer active:scale-98 flex items-center justify-center gap-1.5"
+              >
+                <span id="concierge-cta-label">מעבר לשירות המתאים ←</span>
+              </button>
+              <!-- More next steps (related tool + contact form), from src/lib/next-steps.ts -->
+              <ul
+                id="concierge-more-steps"
+                class="mt-2 space-y-1.5 list-none p-0 m-0"
+                aria-label="עוד צעדים אפשריים"
+              ></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LOADING SPINNER -->
+      <div
+        id="concierge-loading"
+        class="hidden flex items-center gap-2 text-blue-700 text-xs py-2 pr-9 font-medium"
+      >
+        <span class="inline-block w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></span>
+        <span>חושב על השירות הכי מתאים לכם...</span>
+      </div>
+    </div>
+
+    <!-- INPUT FOOTER -->
+    <div class="p-3 sm:p-4 bg-slate-50 border-t border-slate-200 space-y-2">
+      <form id="concierge-form" class="flex gap-2">
+        <label for="concierge-user-input" class="sr-only">
+          כתבו במילים שלכם
+        </label>
+        <input
+          type="text"
+          id="concierge-user-input"
+          class="flex-1 min-h-[44px] rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm bg-white text-slate-900 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none"
+          placeholder="כתבו במילים שלכם (למשל: קיבלתי דוח חניה)"
+        />
+        <button
+          type="submit"
+          id="concierge-send-btn"
+          class="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#222120] hover:bg-[#174A96] text-white font-bold text-xs shadow-sm transition-colors shrink-0 cursor-pointer"
+        >
+          כוון אותי ⚡
+        </button>
+      </form>
+
+      <!-- TODO: תוכן ממתין לאישור עודד: הודעת פרטיות ליד טקסט חופשי (21.11.2026) -->
+      <p
+        id="concierge-privacy"
+        class="text-[11px] leading-snug text-slate-600 px-1 m-0"
+      >
+        מה שתכתבו נשלח לשרת שלנו ונשמר אצלנו, ולצורך המענה עשוי לעבור לשירות
+        בינה מלאכותית חיצוני. אל תכתבו שם מלא, מספר זהות, פרטי קשר או פרטים
+        רגישים שלא נחוצים לשאלה. פרטים:{" "}
+        <a href="/privacy/" class="font-bold underline">
+          מדיניות הפרטיות
+        </a>
+        .
+      </p>
+      <div class="flex items-center justify-between text-[10px] text-slate-500 px-1">
+        <span>כלי עזר טכנולוגי (Self-Help) · ללא ייעוץ משפטי</span>
+        <button
+          type="button"
+          id="concierge-reset-btn"
+          class="hover:underline text-blue-700 hidden cursor-pointer font-bold min-h-[44px] px-2 [&:not(.hidden)]:inline-flex items-center"
+        >
+          שאלה נוספת ↺
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import {
+    triage,
+    CLARIFY_QUESTION,
+    type Audience,
+    type CatalogEntry,
+    type FixedConfig,
+  } from "../lib/ai-agents/catalog-match";
+  import {
+    renderClarify,
+    type ClarifyOption,
+  } from "../lib/concierge-clarify-dom";
+  import { nextSteps, isPausedRoute } from "../lib/next-steps";
+
+  const DEFAULT_ROUTE_BY_AUDIENCE: Record<Audience, string> = {
+    legal: "/services/legal-tech/",
+    agent: "/services/",
+    employer: "/services/#employers",
+  };
+
+  interface LocalMatch {
+    route: string;
+    title: string;
+    explanation: string;
+    clarify?: { question: string; options: ClarifyOption[] };
+  }
+
+  let selectedAudience: Audience | null = null;
+
+  // Same catalog as the server (serialised into the page), so the answer is identical when offline.
+  let catalog: CatalogEntry[] = [];
+  try {
+    catalog = JSON.parse(
+      document.getElementById("concierge-catalog")?.textContent || "[]",
+    );
+  } catch (_) {}
+  // Price and verified legal rule for the fixed answers, from the same source as the server.
+  let fixedConfig: FixedConfig | undefined;
+  try {
+    fixedConfig =
+      JSON.parse(
+        document.getElementById("concierge-fixed")?.textContent || "null",
+      ) || undefined;
+  } catch (_) {}
+
+  function matchLocal(query: string): LocalMatch {
+    const t = triage(query, selectedAudience, catalog, fixedConfig);
+    if (t.kind === "match")
+      return {
+        route: t.entry.url,
+        title: t.entry.name,
+        explanation: t.entry.why,
+      };
+    if (t.kind === "clarify") {
+      return {
+        route: DEFAULT_ROUTE_BY_AUDIENCE[selectedAudience ?? "legal"],
+        title: "כל השירותים",
+        explanation: CLARIFY_QUESTION,
+        clarify: {
+          question: CLARIFY_QUESTION,
+          options: t.options.map((e) => ({
+            category: e.category,
+            name: e.name,
+            url: e.url,
+            why: e.why,
+          })),
+        },
+      };
+    }
+    const aud = selectedAudience ?? "legal";
+    return {
+      route: DEFAULT_ROUTE_BY_AUDIENCE[aud],
+      title: "כל השירותים",
+      explanation:
+        "לא זיהינו נושא מדויק — כאן תמצאו את כל השירותים לפי הנושא. אפשר גם לכתוב שוב במילים אחרות.",
+    };
+  }
+
+  const triggerBtn = document.getElementById("legal-concierge-trigger");
+  const panel = document.getElementById("legal-concierge-panel");
+  const card = document.getElementById("concierge-panel-card");
+  const closeBtn = document.getElementById("concierge-close-btn");
+  const form = document.getElementById(
+    "concierge-form",
+  ) as HTMLFormElement | null;
+  const userInput = document.getElementById(
+    "concierge-user-input",
+  ) as HTMLInputElement | null;
+  const loading = document.getElementById("concierge-loading");
+  const resultZone = document.getElementById("concierge-result-zone");
+  const resultText = document.getElementById("concierge-result-text");
+  const ctaBtn = document.getElementById("concierge-cta-btn");
+  const ctaLabel = document.getElementById("concierge-cta-label");
+  const resetBtn = document.getElementById("concierge-reset-btn");
+  const chips = document.querySelectorAll(".concierge-chip");
+
+  const triggerWrap = document.getElementById("legal-concierge-trigger-wrap");
+  // 21.11.2026: the standalone X is gone. A "concierge_dismissed" left by it must not keep anyone from the assistant.
+  try {
+    sessionStorage.removeItem("concierge_dismissed");
+  } catch (_) {}
+  if (triggerWrap) triggerWrap.style.display = "";
+
+  let currentTargetRoute = "/services/legal-tech/";
+
+  function openConcierge() {
+    if (!panel || !card) return;
+    panel.classList.remove("opacity-0", "pointer-events-none");
+    panel.removeAttribute("inert");
+    panel.removeAttribute("aria-hidden");
+    card.classList.remove("translate-y-full", "sm:scale-95");
+    card.classList.add("translate-y-0", "sm:scale-100");
+    triggerBtn?.setAttribute("aria-expanded", "true");
+    setTimeout(() => userInput?.focus(), 150);
+  }
+
+  function closeConcierge() {
+    if (!panel || !card) return;
+    if (
+      document.activeElement instanceof HTMLElement &&
+      panel.contains(document.activeElement)
+    ) {
+      document.activeElement.blur();
+    }
+    panel.classList.add("opacity-0", "pointer-events-none");
+    // Closed: out of the tab order and screen readers, not only invisible.
+    panel.setAttribute("inert", "");
+    panel.setAttribute("aria-hidden", "true");
+    card.classList.add("translate-y-full", "sm:scale-95");
+    card.classList.remove("translate-y-0", "sm:scale-100");
+    triggerBtn?.setAttribute("aria-expanded", "false");
+  }
+
+  triggerBtn?.addEventListener("click", openConcierge);
+  // Close by the user (button, backdrop, Escape): back to the launcher, which stays available.
+  function closeToLauncher() {
+    closeConcierge();
+    triggerBtn?.focus();
+  }
+  closeBtn?.addEventListener("click", closeToLauncher);
+
+  // Expose globally so any button/link can trigger the assistant directly
+  if (typeof window !== "undefined") {
+    (window as any).openLegalConcierge = openConcierge;
+    (window as any).closeLegalConcierge = closeConcierge;
+  }
+
+  // Close on backdrop click
+  panel?.addEventListener("click", (e) => {
+    if (e.target === panel) closeToLauncher();
+  });
+
+  // Close on Escape key
+  document.addEventListener("keydown", (e) => {
+    if (
+      e.key === "Escape" &&
+      triggerBtn?.getAttribute("aria-expanded") === "true"
+    ) {
+      closeToLauncher();
+    }
+  });
+
+  // Core processing function: fetch with 2.5s timeout + resilient fallback
+  async function processUserQuery(query: string) {
+    if (!query) return;
+
+    loading?.classList.remove("hidden");
+    resultZone?.classList.add("hidden");
+
+    let match: LocalMatch | null = null;
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 8000);
+
+    try {
+      const res = await fetch("/api/concierge/route", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: query,
+          audience: selectedAudience ?? undefined,
+          source_page: location.pathname,
+        }),
+        signal: controller.signal,
+      });
+      clearTimeout(timeoutId);
+
+      if (res.ok) {
+        const data = await res.json();
+        if (
+          data &&
+          (data.target_service_route ||
+            data.target_route ||
+            data.target_route_url)
+        ) {
+          match = {
+            route:
+              data.target_service_route ||
+              data.target_route ||
+              data.target_route_url,
+            title:
+              data.target_service_name ||
+              data.service_title_he ||
+              "השירות המתאים",
+            explanation:
+              data.why_he ||
+              data.empathetic_sentence_he ||
+              data.empathetic_response ||
+              data.triage_summary_he ||
+              data.explanation ||
+              "מצאנו עבורך את הכלי הטכנולוגי המתאים ביותר:",
+          };
+          if (
+            data.clarify &&
+            Array.isArray(data.clarify.options) &&
+            data.clarify.options.length >= 2
+          ) {
+            match.clarify = {
+              question: String(data.clarify.question || CLARIFY_QUESTION),
+              options: data.clarify.options,
+            };
+          }
+        }
+      }
+    } catch {
+      // Resilient: network error, timeout or parse fail - local matcher takes over immediately
+      clearTimeout(timeoutId);
+    }
+
+    // Always fallback to deterministic local matcher if API did not return valid result
+    if (!match) {
+      match = matchLocal(query);
+    }
+
+    loading?.classList.add("hidden");
+
+    const clarifyBox = document.getElementById("concierge-clarify");
+    const titleEl = document.getElementById("concierge-result-title");
+    const ctaWrap = document.getElementById("concierge-result-cta-wrap");
+    const options =
+      match.clarify?.options.filter(
+        (o) => typeof o?.url === "string" && !isPausedRoute(o.url),
+      ) ?? [];
+    if (match.clarify && options.length >= 2 && clarifyBox) {
+      // One question only: every option is a direct link.
+      renderClarify(clarifyBox, match.clarify.question, options);
+      clarifyBox.classList.remove("hidden");
+      titleEl?.classList.add("hidden");
+      resultText?.classList.add("hidden");
+      ctaWrap?.classList.add("hidden");
+      resultZone?.classList.remove("hidden");
+      resetBtn?.classList.remove("hidden");
+      return;
+    }
+    clarifyBox?.classList.add("hidden");
+    titleEl?.classList.remove("hidden");
+    resultText?.classList.remove("hidden");
+    ctaWrap?.classList.remove("hidden");
+
+    // Paused services (screening, circles, consulting, interview prep) are not offered until launch.
+    if (isPausedRoute(match.route)) {
+      match = {
+        route: "/services/",
+        title: "כל השירותים",
+        explanation:
+          "השירות הזה עדיין לא פתוח. כאן תמצאו את כל השירותים הפעילים, או כתבו לנו ישירות:",
+      };
+    }
+
+    currentTargetRoute = match.route;
+    const more = document.getElementById("concierge-more-steps");
+    if (more) {
+      more.replaceChildren();
+      for (const st of nextSteps([
+        { label: match.title, href: match.route },
+      ]).slice(1)) {
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = st.href;
+        a.className =
+          "flex items-center justify-between min-h-[44px] px-3 rounded-xl border border-slate-300 bg-white text-[#222120] font-bold text-xs hover:border-[#BDBAB2]";
+        a.textContent = st.label;
+        const arrow = document.createElement("span");
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.textContent = "←";
+        a.appendChild(arrow);
+        li.appendChild(a);
+        more.appendChild(li);
+      }
+    }
+    const resultHeading = document.getElementById("concierge-result-title");
+    if (resultHeading) resultHeading.textContent = match.title;
+    if (resultText) resultText.textContent = match.explanation;
+    if (ctaLabel) ctaLabel.textContent = `מעבר ל${match.title} ←`;
+
+    resultZone?.classList.remove("hidden");
+    resetBtn?.classList.remove("hidden");
+  }
+
+  // Handle Form Submit
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const query = userInput?.value.trim() || "";
+    if (!query) return;
+    await processUserQuery(query);
+  });
+
+  // Who are you? -> show that audience's quick topics.
+  const chipsZone = document.getElementById("concierge-quick-chips");
+  document
+    .querySelectorAll<HTMLButtonElement>(".concierge-aud")
+    .forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedAudience = (btn.dataset.aud as Audience) || null;
+        document
+          .querySelectorAll<HTMLButtonElement>(".concierge-aud")
+          .forEach((b) => {
+            const on = b === btn;
+            b.classList.toggle("border-blue-600", on);
+            b.classList.toggle("bg-blue-50", on);
+            b.setAttribute("aria-pressed", String(on));
+          });
+        chips.forEach(
+          (c) =>
+            ((c as HTMLElement).hidden =
+              (c as HTMLElement).dataset.aud !== selectedAudience),
+        );
+        chipsZone?.classList.remove("hidden");
+        userInput?.focus();
+      });
+    });
+
+  // Handle Quick Topic Chips
+  chips.forEach((chip) => {
+    chip.addEventListener("click", async () => {
+      const q = chip.getAttribute("data-query") || "";
+      if (userInput) userInput.value = q;
+      await processUserQuery(q);
+    });
+  });
+
+  // Handle CTA Click -> Smooth navigation with window.location.href
+  ctaBtn?.addEventListener("click", () => {
+    if (currentTargetRoute) {
+      window.location.href = currentTargetRoute;
+    }
+  });
+
+  // Reset
+  resetBtn?.addEventListener("click", () => {
+    resultZone?.classList.add("hidden");
+    resetBtn?.classList.add("hidden");
+    if (userInput) {
+      userInput.value = "";
+      userInput.focus();
+    }
+  });
+
+  // Mobile collision & keyboard avoidance: keep the concierge VISIBLE while never covering
+  // continue/payment/submit buttons or an open virtual keyboard on 360/390 viewports.
+  (function initMobileOverlapGuard() {
+    const wrap = document.getElementById("legal-concierge-trigger-wrap");
+    if (!wrap) return;
+    const ACTION_SEL =
+      'main button[type="submit"], main button[data-step-next], main button.fw-next, main button.sc-next-btn, main [data-wizard-submit], main [data-svc-start], main [data-sc-entry-start], main [data-cv-entry-start], main .service-payment-card button, main #ask-to-3, main #ask-other-submit, main form button[type="button"].btn-lift, main a.btn-lift';
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      if (window.innerWidth >= 768) {
+        wrap.removeAttribute("data-avoid-overlap");
+        wrap.style.removeProperty("bottom");
+        return;
+      }
+      // Reset to default position before measuring to prevent oscillation
+      wrap.style.removeProperty("bottom");
+      const vv = window.visualViewport;
+      const vh = vv ? vv.height : window.innerHeight;
+      const keyboardOffset = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0;
+      const wr = wrap.getBoundingClientRect();
+      if (!wr.width || !wr.height) return;
+      const pad = 8;
+      const left = wr.left - pad;
+      const right = wr.right + pad;
+      const top = wr.top - pad;
+      const bottom = wr.bottom + pad;
+      const btns = document.querySelectorAll<HTMLElement>(ACTION_SEL);
+      let collidingRect: DOMRect | null = null;
+      for (const b of btns) {
+        if (b.closest("#legal-concierge-trigger-wrap, #legal-concierge-panel")) continue;
+        if (b.offsetParent === null) continue;
+        const br = b.getBoundingClientRect();
+        if (br.width < 40 || br.height < 28) continue;
+        if (!(right < br.left || left > br.right || bottom < br.top || top > br.bottom)) {
+          collidingRect = br;
+          break;
+        }
+      }
+      if (collidingRect || keyboardOffset > 80) {
+        const baseBottom = keyboardOffset > 80 ? keyboardOffset + 12 : 0;
+        const liftAboveBtn = collidingRect ? Math.ceil(vh - collidingRect.top + 12) + keyboardOffset : baseBottom;
+        const maxBottom = Math.max(88, vh - 96);
+        const safeBottom = Math.min(maxBottom, Math.max(baseBottom, liftAboveBtn));
+        wrap.style.setProperty("bottom", `${safeBottom}px`, "important");
+        wrap.setAttribute("data-avoid-overlap", "1");
+      } else {
+        wrap.removeAttribute("data-avoid-overlap");
+      }
+    };
+    const schedule = () => {
+      if (!raf) raf = window.requestAnimationFrame(check);
+    };
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", schedule);
+      window.visualViewport.addEventListener("scroll", schedule);
+    }
+    document.addEventListener("focusin", () => setTimeout(schedule, 80), true);
+    document.addEventListener("focusout", () => setTimeout(schedule, 120), true);
+    document.addEventListener("click", () => setTimeout(schedule, 60), true);
+    const mainEl = document.querySelector("main");
+    if (mainEl) {
+      new MutationObserver(schedule).observe(mainEl, { subtree: true, attributes: true, attributeFilter: ["class", "hidden"], childList: true });
+    }
+    check();
+  })();
+</script>

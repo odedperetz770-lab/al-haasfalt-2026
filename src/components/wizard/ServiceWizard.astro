@@ -1,0 +1,819 @@
+---
+import type { WizardServiceId } from '../../lib/wizard/types';
+import { WIZARD_SERVICES } from '../../lib/wizard/services-config';
+import { ATS_KEYWORDS } from '../../lib/ats-keywords';
+import { priceLabel } from '../../config/prices';
+
+interface Props {
+  serviceId: WizardServiceId;
+  defaultTrack?: 'field_agent' | 'executive';
+}
+
+const { serviceId, defaultTrack = 'field_agent' } = Astro.props;
+const config = WIZARD_SERVICES[serviceId];
+
+if (!config) {
+  throw new Error(`Wizard service config not found for: ${serviceId}`);
+}
+
+const fieldKeywords = ATS_KEYWORDS['field-sales'] || [];
+const execKeywords = ATS_KEYWORDS['executive-sales'] || [];
+---
+
+<div id="service-wizard-root" class="service-wizard-container w-full" data-service-id={serviceId} data-default-track={defaultTrack} data-price-field={priceLabel("cv_polish")} data-price-executive={priceLabel("cv_executive")}>
+  <!-- Top Progress Stepper -->
+  <div class="bg-[#222120] text-white p-4 sm:p-6 rounded-2xl mb-6 shadow-md border border-[#BDBAB2]/30">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div>
+        <span class="inline-block bg-[#BDBAB2]/20 text-[#BDBAB2] text-xs px-2.5 py-0.5 rounded-full font-bold border border-[#BDBAB2]/40 mb-1">
+          אשף מסמכים חכם
+        </span>
+        <h2 class="text-xl sm:text-2xl font-black text-white">{config.title}</h2>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-xs text-slate-300">שמירה אוטומטית:</span>
+        <span id="wizard-autosave-status" class="inline-flex items-center gap-1 text-xs text-emerald-400 font-medium">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          נשמר בטיוטה
+        </span>
+      </div>
+    </div>
+
+    <!-- Stepper Indicator -->
+    <div class="relative">
+      <div data-hscroll-rail class="overflow-x-auto pb-3">
+        <ol class="flex items-center justify-between min-w-[320px] gap-2" id="wizard-stepper-list">
+          {config.steps.map((step) => (
+            <li class="flex items-center gap-2 flex-1 last:flex-none">
+              <button
+                type="button"
+                data-step-target={step.stepNumber}
+                class="wizard-step-btn flex items-center gap-2 text-right transition cursor-pointer group focus:outline-none"
+                aria-label={`שלב ${step.stepNumber}: ${step.shortLabel}`}
+              >
+                <span
+                  data-step-circle={step.stepNumber}
+                  class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all border shrink-0 bg-slate-800 border-slate-700 text-slate-400 group-hover:border-[#BDBAB2]"
+                >
+                  {step.stepNumber}
+                </span>
+                <span data-step-text={step.stepNumber} class="text-xs sm:text-sm font-medium text-slate-300 group-hover:text-white hidden md:inline">
+                  {step.shortLabel}
+                </span>
+              </button>
+              {step.stepNumber < config.steps.length && (
+                <div class="h-0.5 flex-1 bg-slate-700 transition-colors mx-1" data-step-line={step.stepNumber} />
+              )}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Tab Switcher (Edit vs Preview) -->
+  <div class="lg:hidden flex items-center bg-slate-200 p-1 rounded-xl mb-6 border border-slate-300">
+    <button
+      type="button"
+      id="wiz-tab-edit"
+      class="flex-1 py-2.5 text-center text-sm font-bold rounded-lg transition bg-[#222120] text-white shadow-sm min-h-[44px]"
+    >
+      📝 עריכת פרטים
+    </button>
+    <button
+      type="button"
+      id="wiz-tab-preview"
+      class="flex-1 py-2.5 text-center text-sm font-bold rounded-lg transition text-slate-700 hover:text-slate-900 min-h-[44px]"
+    >
+      👁️ תצוגה מקדימה חיה
+      <span id="preview-badge-updated" class="hidden mr-1 w-2 h-2 rounded-full bg-amber-500 inline-block"></span>
+    </button>
+  </div>
+
+  <!-- Split Screen Layout (Desktop: Right Form 55%, Left Preview 45% sticky) -->
+  <div class="grid lg:grid-cols-12 gap-8 items-start">
+    
+    <!-- RIGHT COLUMN: FORM & STEPS (55%) -->
+    <div id="wizard-form-column" class="lg:col-span-7 bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm transition-all">
+      
+      <!-- STEP 1: Entry & Start Mode -->
+      <div data-wizard-step="1" class="wizard-step-panel">
+        <div class="mb-6 border-b border-slate-100 pb-4">
+          <span class="text-xs font-bold text-[#BDBAB2] uppercase tracking-wider">שלב 1 מתוך 5</span>
+          <h3 class="text-2xl font-bold text-[#222120] mt-1">פרטים אישיים ומסלול התחלתי</h3>
+          <p class="text-sm text-slate-600 mt-1">בחרו כיצד להתחיל ואיזה מסלול קורות חיים מתאים עבורכם.</p>
+        </div>
+
+        <!-- 3 Start Options -->
+        <div class="mb-6">
+          <label class="block text-sm font-bold text-[#222120] mb-2">כיצד תרצו להתחיל?</label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="wizard-start-modes">
+            <button
+              type="button"
+              data-start-mode="scratch"
+              class="wizard-start-btn p-3.5 rounded-xl border-2 border-[#BDBAB2] bg-amber-50/50 text-right transition cursor-pointer hover:shadow-sm flex flex-col justify-between min-h-[44px]"
+            >
+              <div class="font-bold text-sm text-[#222120]">✨ מתחילים מאפס</div>
+              <div class="text-xs text-slate-500 mt-1">מילוי שלב-אחר-שלב</div>
+            </button>
+            <button
+              type="button"
+              data-start-mode="upload"
+              class="wizard-start-btn p-3.5 rounded-xl border-2 border-slate-200 bg-white text-right transition cursor-pointer hover:border-[#222120] min-h-[44px]"
+            >
+              <div class="font-bold text-sm text-[#222120]">📄 העלאת קובץ</div>
+              <div class="text-xs text-slate-500 mt-1">PDF או Word קיים</div>
+            </button>
+            <button
+              type="button"
+              data-start-mode="paste"
+              class="wizard-start-btn p-3.5 rounded-xl border-2 border-slate-200 bg-white text-right transition cursor-pointer hover:border-[#222120] min-h-[44px]"
+            >
+              <div class="font-bold text-sm text-[#222120]">📋 הדבקת טקסט</div>
+              <div class="text-xs text-slate-500 mt-1">הדבקת תוכן קיים</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Optional File Upload Box (shows if upload mode clicked) -->
+        <div id="wizard-upload-box" class="hidden mb-6 p-4 rounded-2xl bg-slate-50 border border-dashed border-slate-300 text-center">
+          <p class="text-sm font-medium text-slate-700 mb-2">גררו לכאן את קובץ קורות החיים (עד 10MB)</p>
+          <input type="file" id="wiz-file-input" accept=".pdf,.doc,.docx" class="hidden" />
+          <label for="wiz-file-input" class="inline-block px-4 py-2 bg-[#222120] text-white text-xs font-bold rounded-lg cursor-pointer hover:bg-[#174A96] transition min-h-[44px] leading-8">
+            בחר קובץ מהמכשיר
+          </label>
+          <div id="wiz-file-status" class="text-xs text-slate-500 mt-2"></div>
+        </div>
+
+        <!-- Optional Paste Box (shows if paste mode clicked) -->
+        <div id="wizard-paste-box" class="hidden mb-6">
+          <label for="wiz-paste-input" class="block text-sm font-bold text-[#222120] mb-1">הדביקו כאן את תוכן קורות החיים:</label>
+          <textarea id="wiz-paste-input" rows="4" class="w-full p-3 rounded-xl border border-slate-300 focus:border-[#BDBAB2] outline-none text-sm" placeholder="הדביקו כאן ניסיון, השכלה, פרטים..."></textarea>
+        </div>
+
+        <!-- Form fields for Step 1 -->
+        <div class="space-y-4">
+          <div>
+            <label for="wiz-field-track" class="block text-sm font-bold text-[#222120] mb-1">מסלול מקצועי <span class="text-red-500">*</span></label>
+            <select id="wiz-field-track" class="w-full p-3 rounded-xl border border-slate-300 focus:border-[#BDBAB2] focus:ring-2 focus:ring-[#BDBAB2]/20 outline-none text-sm bg-white font-medium min-h-[44px]">
+              <option value="field_agent">🚗 סוכן ומנהל שטח ({priceLabel("cv_polish")} כולל מע״מ)</option>
+              <option value="executive">🏢 מנהל מכירות / סמנכ״ל ({priceLabel("cv_executive")} כולל מע״מ)</option>
+            </select>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label for="wiz-field-name" class="block text-sm font-bold text-[#222120] mb-1">שם מלא <span class="text-red-500">*</span></label>
+              <input type="text" id="wiz-field-name" required placeholder="לדוגמה: ישראל ישראלי" class="w-full p-3 rounded-xl border border-slate-300 focus:border-[#BDBAB2] outline-none text-sm min-h-[44px]" />
+            </div>
+            <div>
+              <label for="wiz-field-phone" class="block text-sm font-bold text-[#222120] mb-1">טלפון נייד <span class="text-red-500">*</span></label>
+              <input type="tel" id="wiz-field-phone" required placeholder="050-0000000" class="w-full p-3 rounded-xl border border-slate-300 focus:border-[#BDBAB2] outline-none text-sm min-h-[44px]" />
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label for="wiz-field-email" class="block text-sm font-bold text-[#222120] mb-1">אימייל לקבלת הקבצים <span class="text-red-500">*</span></label>
+              <input type="email" id="wiz-field-email" required placeholder="name@example.com" class="w-full p-3 rounded-xl border border-slate-300 focus:border-[#BDBAB2] outline-none text-sm min-h-[44px]" />
+            </div>
+            <div>
+              <label for="wiz-field-city" class="block text-sm font-bold text-[#222120] mb-1">עיר / אזור מגורים <span class="text-red-500">*</span></label>
+              <input type="text" id="wiz-field-city" required placeholder="לדוגמה: כפר סבא / שרון" class="w-full p-3 rounded-xl border border-slate-300 focus:border-[#BDBAB2] outline-none text-sm min-h-[44px]" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2: Experience & Domains -->
+      <div data-wizard-step="2" class="wizard-step-panel hidden">
+        <div class="mb-6 border-b border-slate-100 pb-4">
+          <span class="text-xs font-bold text-[#BDBAB2] uppercase tracking-wider">שלב 2 מתוך 5</span>
+          <h3 class="text-2xl font-bold text-[#222120] mt-1">ניסיון מקצועי והישגים בשטח</h3>
+          <p class="text-sm text-slate-600 mt-1">התמקדו בתוצאות מספריות, טריטוריות ועמידה ביעדים.</p>
+        </div>
+
+        <div class="space-y-4">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label for="wiz-field-domain" class="block text-sm font-bold text-[#222120] mb-1">ענף מכירות עיקרי <span class="text-red-500">*</span></label>
+              <select id="wiz-field-domain" class="w-full p-3 rounded-xl border border-slate-300 focus:border-[#BDBAB2] outline-none text-sm bg-white min-h-[44px]">
+                <option value="כלי עבודה וציוד טכני">כלי עבודה וציוד טכני</option>
+                <option value="קרמיקה וסניטריה">קרמיקה וסניטריה</option>
+                <option value="חיפויי שיש וקירות">חיפויי שיש וקירות</option>
+                <option value="חומרי בניין ותשתיות">חומרי בניין ותשתיות</option>
+                <option value="CNC ועיבוד שבבי">CNC ועיבוד שבבי</option>
+                <option value="דלקים ושמנים תעשייתיים">דלקים ושמנים תעשייתיים</option>
+                <option value="חלקי חילוף לרכב מסחרי וצמ״ה">חלקי חילוף לרכב מסחרי וצמ״ה</option>
+                <option value="מוצרי אחסון ומידוף תעשייתי">מוצרי אחסון ומידוף תעשייתי</option>
+                <option value="ציוד רפואי ומיכשור דנטלי">ציוד רפואי ומיכשור דנטלי</option>
+                <option value="חומרי ניקוי תעשייתיים ודבקים">חומרי ניקוי תעשייתיים ודבקים</option>
+                <option value="מזון, קמעונאות ומשקאות">מזון, קמעונאות ומשקאות</option>
+                <option value="כללי / ענף אחר">כללי / ענף אחר</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="wiz-field-area" class="block text-sm font-bold text-[#222120] mb-1">אזור פעילות / טריטוריה <span class="text-red-500">*</span></label>
+              <select id="wiz-field-area" class="w-full p-3 rounded-xl border border-slate-300 focus:border-[#BDBAB2] outline-none text-sm bg-white min-h-[44px]">
+                <option value="צפון">צפון</option>
+                <option value="שרון">שרון</option>
+                <option value="מרכז">מרכז</option>
+                <option value="שרון והמרכז">שרון והמרכז</option>
+                <option value="ירושלים והסביבה">ירושלים והסביבה</option>
+                <option value="דרום">דרום</option>
+                <option value="ארצי">ארצי</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="wiz-field-role" class="block text-sm font-bold text-[#222120] mb-1">תפקיד אחרון / נוכחי (תואר, חברה ותקופה) <span class="text-red-500">*</span></label>
+            <input type="text" id="wiz-field-role" placeholder="לדוגמה: סוכן שטח בכיר בחברת אספקה טכנית (2021–היום)" class="w-full p-3 rounded-xl border border-slate-300 focus:border-[#BDBAB2] outline-none text-sm min-h-[44px]" />
+          </div>
+
+          <div>
+            <label for="wiz-field-achievements" class="block text-sm font-bold text-[#222120] mb-1">הישגים מרכזיים, לקוחות שנפתחו ומחזורים <span class="text-red-500">*</span></label>
+            <textarea id="wiz-field-achievements" rows="4" placeholder="לדוגמה: פתיחת 35 לקוחות B2B חדשים בשנה, עמידה ביעד של 120%, ניהול קו חלוקה וגבייה בטריטוריה הצפונית." class="w-full p-3 rounded-xl border border-slate-300 focus:border-[#BDBAB2] outline-none text-sm"></textarea>
+            <p class="text-xs text-slate-500 mt-1">טיפ: מגייסים ומערכות סינון סורקים קודם כל תוצאות מוחשיות, עמידה ביעדים ואחוזי גידול.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3: ATS & Skills Matcher -->
+      <div data-wizard-step="3" class="wizard-step-panel hidden">
+        <div class="mb-6 border-b border-slate-100 pb-4">
+          <span class="text-xs font-bold text-[#BDBAB2] uppercase tracking-wider">שלב 3 מתוך 5</span>
+          <h3 class="text-2xl font-bold text-[#222120] mt-1">מילות מפתח והתאמת ATS (אלגוריתמי)</h3>
+          <p class="text-sm text-slate-600 mt-1">סריקה מבוססת חוקים לבדיקת מילות מפתח מבוקשות בשוק השטח.</p>
+        </div>
+
+        <!-- ATS Score Gauge -->
+        <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 mb-6">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-sm font-bold text-[#222120]">ציון התאמת מילות מפתח (ATS):</span>
+            <span id="wizard-ats-score" class="text-lg font-black text-[#BDBAB2]">75%</span>
+          </div>
+          <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+            <div id="wizard-ats-progress" class="bg-[#BDBAB2] h-full transition-all duration-300" style="width: 75%;"></div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">
+            * בדיקת התאמה מבוססת מילון מונחים מקצועי בשטח (Rule-based Keyword Matching).
+          </p>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <label for="wiz-field-skills" class="block text-sm font-bold text-[#222120] mb-1">מיומנויות וכלים (הפרד בפסיק)</label>
+            <input type="text" id="wiz-field-skills" value="פתיחת לקוחות חדשים, משא ומתן, ניהול קו חלוקה, CRM, הסכמי סחר, B2B" class="w-full p-3 rounded-xl border border-slate-300 focus:border-[#BDBAB2] outline-none text-sm min-h-[44px]" />
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label for="wiz-field-languages" class="block text-sm font-bold text-[#222120] mb-1">שפות</label>
+              <input type="text" id="wiz-field-languages" value="עברית (שפת אם), אנגלית (טובה)" class="w-full p-3 rounded-xl border border-slate-300 focus:border-[#BDBAB2] outline-none text-sm min-h-[44px]" />
+            </div>
+            <div>
+              <label for="wiz-field-license" class="block text-sm font-bold text-[#222120] mb-1">רישיון נהיגה</label>
+              <select id="wiz-field-license" class="w-full p-3 rounded-xl border border-slate-300 focus:border-[#BDBAB2] outline-none text-sm bg-white min-h-[44px]">
+                <option value="רישיון נהיגה ב׳ בתוקף">רישיון נהיגה ב׳ בתוקף</option>
+                <option value="רישיון ג׳ (משא קל)">רישיון ג׳ (משא קל)</option>
+                <option value="רישיון אופנוע / אחר">רישיון אופנוע / אחר</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 4: Template Customization -->
+      <div data-wizard-step="4" class="wizard-step-panel hidden">
+        <div class="mb-6 border-b border-slate-100 pb-4">
+          <span class="text-xs font-bold text-[#BDBAB2] uppercase tracking-wider">שלב 4 מתוך 5</span>
+          <h3 class="text-2xl font-bold text-[#222120] mt-1">בחירת תבנית עיצוב למסמך</h3>
+          <p class="text-sm text-slate-600 mt-1">החלפת סגנון בלחיצה אחת — כל הנתונים נשמרים אוטומטית.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6" id="wizard-template-selector">
+          {config.templates.map((tpl, idx) => (
+            <button
+              type="button"
+              data-template-id={tpl.id}
+              class={`wizard-tpl-card p-4 rounded-2xl border-2 text-right transition cursor-pointer flex flex-col justify-between min-h-[44px] ${
+                idx === 0 ? 'border-[#BDBAB2] bg-amber-50/40 shadow-sm' : 'border-slate-200 bg-white hover:border-slate-400'
+              }`}
+            >
+              <div>
+                {tpl.badge && (
+                  <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 mb-2 border border-slate-200">
+                    {tpl.badge}
+                  </span>
+                )}
+                <div class="font-bold text-sm text-[#222120]">{tpl.name}</div>
+                <p class="text-xs text-slate-500 mt-1">{tpl.description}</p>
+              </div>
+              <div class="mt-3 flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-full border border-slate-300" style={`background-color: ${tpl.accentColor}`}></span>
+                <span class="text-[11px] font-medium text-slate-600">סגנון נבחר</span>
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <!-- STEP 5: Final Review & Secure Payment -->
+      <div data-wizard-step="5" class="wizard-step-panel hidden">
+        <div class="mb-6 border-b border-slate-100 pb-4">
+          <span class="text-xs font-bold text-[#BDBAB2] uppercase tracking-wider">שלב 5 מתוך 5</span>
+          <h3 class="text-2xl font-bold text-[#222120] mt-1">סיכום, אישור והזמנה מאובטחת</h3>
+          <p class="text-sm text-slate-600 mt-1">בדקתם את התוצר בתצוגה המקדימה? המשיכו לקבלת החבילה המלאה (PDF מעוצב + Word + גרסת ATS).</p>
+        </div>
+
+        <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 mb-6 space-y-3">
+          <div class="flex justify-between items-center text-sm border-b border-slate-200 pb-2">
+            <span class="text-slate-600">שירות:</span>
+            <span class="font-bold text-[#222120]" id="summary-service-name">שדרוג קורות חיים לסוכן שטח</span>
+          </div>
+          <div class="flex justify-between items-center text-sm border-b border-slate-200 pb-2">
+            <span class="text-slate-600">שם ופרטי משלוח:</span>
+            <span class="font-bold text-[#222120]" id="summary-client-name">-</span>
+          </div>
+          <div class="flex justify-between items-center text-sm border-b border-slate-200 pb-2">
+            <span class="text-slate-600">מה בחבילה:</span>
+            <span class="font-medium text-slate-700 text-xs">PDF מעוצב + Word לעריכה + קובץ ATS מותאם</span>
+          </div>
+          <div class="flex justify-between items-center text-base pt-1">
+            <span class="font-bold text-[#222120]">סה״כ לתשלום (כולל מע״מ):</span>
+            <span class="font-black text-xl text-[#222120]" id="summary-price-display">{priceLabel("cv_polish")}</span>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200/80 text-xs text-amber-900 leading-relaxed mb-6">
+          🔒 <strong>רכישה מאובטחת:</strong> התשלום מעובד דרך PayPal / כרטיס אשראי בתקן SSL מחמיר. הקבצים המעובדים ובדיקות האיכות יישלחו ישירות לכתובת המייל שהזנתם.
+        </div>
+      </div>
+
+      <!-- Action Buttons (Back / Next) -->
+      <div class="flex items-center justify-between gap-4 mt-8 pt-6 border-t border-slate-100">
+        <button
+          type="button"
+          id="wiz-btn-prev"
+          class="hidden px-5 py-3 rounded-xl border border-slate-300 text-slate-700 font-bold text-sm hover:bg-slate-50 transition cursor-pointer min-h-[44px]"
+        >
+          ← שלב קודם
+        </button>
+        <div class="flex-1"></div>
+        <button
+          type="button"
+          id="wiz-btn-next"
+          class="px-6 py-3 rounded-xl bg-[#BDBAB2] hover:bg-[#b8952b] text-[#222120] font-black text-sm sm:text-base shadow-sm hover:shadow transition cursor-pointer min-h-[44px] flex items-center justify-center gap-2"
+        >
+          <span id="wiz-btn-next-label">המשך לניסיון מקצועי</span>
+          <span aria-hidden="true">←</span>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- LEFT COLUMN: LIVE REAL-TIME DOCUMENT PREVIEW (45% sticky) -->
+    <div id="wizard-preview-column" class="lg:col-span-5 hidden lg:block sticky top-24 transition-all">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-lg overflow-hidden flex flex-col">
+        <!-- Preview Header Bar -->
+        <div class="bg-[#222120] text-white px-5 py-3.5 flex items-center justify-between border-b border-slate-800">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span class="text-xs font-bold tracking-wide">תצוגה מקדימה חיה</span>
+          </div>
+          <span id="preview-active-tpl-badge" class="text-[11px] bg-[#BDBAB2]/20 text-[#BDBAB2] border border-[#BDBAB2]/30 px-2 py-0.5 rounded-full font-medium">
+            תבנית: פרו זהב
+          </span>
+        </div>
+
+        <!-- Live Document Render Canvas (A4 Aspect Ratio Simulator) -->
+        <div id="wizard-live-doc" class="p-6 sm:p-8 bg-slate-50 min-h-[500px] text-right font-sans border-b border-slate-200 transition-colors" dir="rtl">
+          
+          <!-- Live Resume Header -->
+          <div id="doc-tpl-header" class="border-b-2 border-[#BDBAB2] pb-4 mb-4">
+            <h1 id="doc-name" class="text-2xl font-black text-[#222120]">ישראל ישראלי</h1>
+            <p id="doc-title" class="text-sm font-bold text-[#BDBAB2] mt-0.5">סוכן מכירות שטח B2B</p>
+            <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600 mt-2">
+              <span id="doc-phone">📞 050-0000000</span>
+              <span>·</span>
+              <span id="doc-email">✉️ name@example.com</span>
+              <span>·</span>
+              <span id="doc-city">📍 כפר סבא והשרון</span>
+            </div>
+          </div>
+
+          <!-- Summary / Target Statement -->
+          <div class="mb-4">
+            <h2 class="text-xs font-bold text-[#222120] uppercase tracking-wider mb-1 flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#BDBAB2]"></span>
+              תמצית מקצועית והתמחות
+            </h2>
+            <p id="doc-summary" class="text-xs text-slate-700 leading-relaxed">
+              איש מכירות שטח מנוסה בענף <span id="doc-domain-highlight" class="font-bold text-[#222120]">כלי עבודה וציוד טכני</span>, בעל יכולת מוכחת בפתיחת לקוחות B2B חדשים, ניהול קווי חלוקה ועמידה ביעדים באזור <span id="doc-area-highlight" class="font-bold text-[#222120]">צפון</span>.
+            </p>
+          </div>
+
+          <!-- Work Experience -->
+          <div class="mb-4">
+            <h2 class="text-xs font-bold text-[#222120] uppercase tracking-wider mb-1 flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#BDBAB2]"></span>
+              ניסיון תעסוקתי והישגים
+            </h2>
+            <div class="bg-white p-3 rounded-xl border border-slate-200/80 shadow-2xs">
+              <div id="doc-exp-role" class="text-xs font-bold text-[#222120]">סוכן שטח בכיר בחברת אספקה טכנית (2021–היום)</div>
+              <div class="text-[11px] text-slate-500 mb-1.5">טריטוריה ולקוחות עסקיים</div>
+              <p id="doc-exp-achievements" class="text-xs text-slate-700 leading-relaxed">
+                • פתיחת 35 לקוחות B2B חדשים בשנה, עמידה ביעד של 120%, ניהול קו חלוקה וגבייה.
+              </p>
+            </div>
+          </div>
+
+          <!-- Skills & Languages -->
+          <div>
+            <h2 class="text-xs font-bold text-[#222120] uppercase tracking-wider mb-1 flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#BDBAB2]"></span>
+              מיומנויות, שפות ורישיון
+            </h2>
+            <div class="flex flex-wrap gap-1.5 mb-2" id="doc-skills-tags">
+              <span class="text-[10px] px-2 py-0.5 rounded bg-slate-200 text-slate-800">פתיחת לקוחות</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-slate-200 text-slate-800">משא ומתן</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-slate-200 text-slate-800">B2B</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-slate-200 text-slate-800">CRM</span>
+            </div>
+            <div class="text-[11px] text-slate-600 flex flex-wrap gap-3">
+              <span id="doc-lang-display">🌐 עברית (שפת אם), אנגלית (טובה)</span>
+              <span id="doc-license-display">🚗 רישיון נהיגה ב׳</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Preview Footer Note -->
+        <div class="p-3 bg-slate-100 text-center text-[11px] text-slate-500">
+          📄 תצוגה מקדימה אינטראקטיבית מסונכרנת בזמן אמת
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script is:inline>
+  (function initServiceWizard() {
+    const root = document.getElementById('service-wizard-root');
+    if (!root) return;
+
+    // Prices come from config/prices.ts through data attributes on the root.
+    const wizPrice = (t) => (t === 'executive' ? root.dataset.priceExecutive : root.dataset.priceField) || '';
+
+    let currentStep = 1;
+    const totalSteps = 5;
+    let selectedTemplate = 'gold-pro';
+    let selectedStartMode = 'scratch';
+
+    const fieldKeywords = [
+      "סוכן שטח", "נציג מכירות", "מכירות שטח", "יעדי מכירות", "עמידה ביעדים",
+      "פיתוח לקוחות", "שימור לקוחות", "סגירת עסקאות", "ניהול תיק לקוחות",
+      "טריטוריה", "משא ומתן", "רישיון נהיגה", "CRM", "פתיחת לקוחות חדשים", "מכירות B2B"
+    ];
+
+    // DOM Elements
+    const stepPanels = root.querySelectorAll('.wizard-step-panel');
+    const stepButtons = root.querySelectorAll('.wizard-step-btn');
+    const btnNext = document.getElementById('wiz-btn-next');
+    const btnPrev = document.getElementById('wiz-btn-prev');
+    const btnNextLabel = document.getElementById('wiz-btn-next-label');
+    const tabEdit = document.getElementById('wiz-tab-edit');
+    const tabPreview = document.getElementById('wiz-tab-preview');
+    const formCol = document.getElementById('wizard-form-column');
+    const previewCol = document.getElementById('wizard-preview-column');
+    const autosaveStatus = document.getElementById('wizard-autosave-status');
+
+    // Input fields
+    const inTrack = document.getElementById('wiz-field-track');
+    const inName = document.getElementById('wiz-field-name');
+    const inPhone = document.getElementById('wiz-field-phone');
+    const inEmail = document.getElementById('wiz-field-email');
+    const inCity = document.getElementById('wiz-field-city');
+    const inDomain = document.getElementById('wiz-field-domain');
+    const inArea = document.getElementById('wiz-field-area');
+    const inRole = document.getElementById('wiz-field-role');
+    const inAchievements = document.getElementById('wiz-field-achievements');
+    const inSkills = document.getElementById('wiz-field-skills');
+    const inLanguages = document.getElementById('wiz-field-languages');
+    const inLicense = document.getElementById('wiz-field-license');
+
+    // Preview elements
+    const docName = document.getElementById('doc-name');
+    const docTitle = document.getElementById('doc-title');
+    const docPhone = document.getElementById('doc-phone');
+    const docEmail = document.getElementById('doc-email');
+    const docCity = document.getElementById('doc-city');
+    const docDomainHighlight = document.getElementById('doc-domain-highlight');
+    const docAreaHighlight = document.getElementById('doc-area-highlight');
+    const docExpRole = document.getElementById('doc-exp-role');
+    const docExpAchievements = document.getElementById('doc-exp-achievements');
+    const docSkillsTags = document.getElementById('doc-skills-tags');
+    const docLangDisplay = document.getElementById('doc-lang-display');
+    const docLicenseDisplay = document.getElementById('doc-license-display');
+    const docTplHeader = document.getElementById('doc-tpl-header');
+    const activeTplBadge = document.getElementById('preview-active-tpl-badge');
+
+    // Summary elements
+    const summaryClientName = document.getElementById('summary-client-name');
+    const summaryPriceDisplay = document.getElementById('summary-price-display');
+    const summaryServiceName = document.getElementById('summary-service-name');
+
+    // Start Mode Switcher
+    const startModeButtons = root.querySelectorAll('[data-start-mode]');
+    const uploadBox = document.getElementById('wizard-upload-box');
+    const pasteBox = document.getElementById('wizard-paste-box');
+    const fileInput = document.getElementById('wiz-file-input');
+    const fileStatus = document.getElementById('wiz-file-status');
+
+    startModeButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-start-mode');
+        selectedStartMode = mode;
+        startModeButtons.forEach((b) => {
+          b.classList.remove('border-[#BDBAB2]', 'bg-amber-50/50');
+          b.classList.add('border-slate-200', 'bg-white');
+        });
+        btn.classList.add('border-[#BDBAB2]', 'bg-amber-50/50');
+        btn.classList.remove('border-slate-200', 'bg-white');
+
+        if (mode === 'upload') {
+          uploadBox?.classList.remove('hidden');
+          pasteBox?.classList.add('hidden');
+        } else if (mode === 'paste') {
+          pasteBox?.classList.remove('hidden');
+          uploadBox?.classList.add('hidden');
+        } else {
+          uploadBox?.classList.add('hidden');
+          pasteBox?.classList.add('hidden');
+        }
+      });
+    });
+
+    fileInput?.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (file && fileStatus) {
+        fileStatus.textContent = `קובץ נטען: ${file.name} (${Math.round(file.size / 1024)}KB)`;
+        if (!inName?.value) {
+          const guessed = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ');
+          if (inName) inName.value = guessed;
+          updateLivePreview();
+        }
+      }
+    });
+
+    // Mobile tabs
+    tabEdit?.addEventListener('click', () => {
+      formCol?.classList.remove('hidden');
+      previewCol?.classList.add('hidden');
+      tabEdit.classList.add('bg-[#222120]', 'text-white');
+      tabEdit.classList.remove('text-slate-700');
+      tabPreview?.classList.remove('bg-[#222120]', 'text-white');
+      tabPreview?.classList.add('text-slate-700');
+    });
+
+    tabPreview?.addEventListener('click', () => {
+      formCol?.classList.add('hidden');
+      previewCol?.classList.remove('hidden');
+      window.dispatchEvent(new CustomEvent("preview:open", { detail: {} }));
+      tabPreview.classList.add('bg-[#222120]', 'text-white');
+      tabPreview.classList.remove('text-slate-700');
+      tabEdit?.classList.remove('bg-[#222120]', 'text-white');
+      tabEdit?.classList.add('text-slate-700');
+    });
+
+    // Real-time Live Preview Update
+    function updateLivePreview() {
+      const name = inName?.value?.trim() || 'ישראל ישראלי';
+      const track = inTrack?.value || 'field_agent';
+      const phone = inPhone?.value?.trim() || '050-0000000';
+      const email = inEmail?.value?.trim() || 'name@example.com';
+      const city = inCity?.value?.trim() || 'כפר סבא והשרון';
+      const domain = inDomain?.value || 'כלי עבודה וציוד טכני';
+      const area = inArea?.value || 'צפון';
+      const role = inRole?.value?.trim() || (track === 'executive' ? 'מנהל מכירות ארצי (2020–היום)' : 'סוכן שטח בכיר בחברת אספקה טכנית (2021–היום)');
+      const achievements = inAchievements?.value?.trim() || '• פתיחת 35 לקוחות B2B חדשים בשנה, עמידה ביעד של 120%, ניהול קו חלוקה וגבייה.';
+      const skills = inSkills?.value?.trim() || 'פתיחת לקוחות, משא ומתן, B2B, CRM';
+      const languages = inLanguages?.value?.trim() || 'עברית (שפת אם), אנגלית (טובה)';
+      const license = inLicense?.value || 'רישיון נהיגה ב׳ בתוקף';
+
+      if (docName) docName.textContent = name;
+      if (docTitle) docTitle.textContent = track === 'executive' ? 'מנהל מכירות וסחר בכיר' : 'סוכן מכירות שטח B2B';
+      if (docPhone) docPhone.textContent = `📞 ${phone}`;
+      if (docEmail) docEmail.textContent = `✉️ ${email}`;
+      if (docCity) docCity.textContent = `📍 ${city}`;
+      if (docDomainHighlight) docDomainHighlight.textContent = domain;
+      if (docAreaHighlight) docAreaHighlight.textContent = area;
+      if (docExpRole) docExpRole.textContent = role;
+      if (docExpAchievements) docExpAchievements.textContent = achievements;
+      if (docLangDisplay) docLangDisplay.textContent = `🌐 ${languages}`;
+      if (docLicenseDisplay) docLicenseDisplay.textContent = `🚗 ${license}`;
+
+      if (summaryClientName) summaryClientName.textContent = `${name} (${phone} · ${email})`;
+      if (summaryServiceName) summaryServiceName.textContent = track === 'executive' ? 'שדרוג קורות חיים לבכירים ומנהלים' : 'שדרוג קורות חיים לסוכן שטח';
+      if (summaryPriceDisplay) summaryPriceDisplay.textContent = wizPrice(track);
+
+      // Render tags
+      if (docSkillsTags) {
+        const list = skills.split(/[,،]+/).map((s) => s.trim()).filter(Boolean);
+        docSkillsTags.innerHTML = list.map((s) => `<span class="text-[10px] px-2 py-0.5 rounded bg-slate-200 text-slate-800">${s}</span>`).join('');
+      }
+
+      // Live ATS Score Calculator
+      calculateAtsScore(`${role} ${achievements} ${skills}`);
+
+      // Auto-save to localStorage
+      try {
+        const draft = {
+          track, name, phone, email, city, domain, area, role, achievements, skills, languages, license,
+          template: selectedTemplate,
+          step: currentStep,
+          updatedAt: Date.now()
+        };
+        localStorage.setItem('service_wizard_draft_cv-polish', JSON.stringify(draft));
+        if (autosaveStatus) {
+          autosaveStatus.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span> נשמר';
+        }
+      } catch (e) {}
+    }
+
+    function calculateAtsScore(fullText) {
+      let matches = 0;
+      fieldKeywords.forEach((kw) => {
+        if (fullText.includes(kw)) matches++;
+      });
+      const score = Math.min(95, Math.max(45, Math.round((matches / 6) * 100)));
+      const scoreEl = document.getElementById('wizard-ats-score');
+      const progressEl = document.getElementById('wizard-ats-progress');
+      if (scoreEl) scoreEl.textContent = `${score}%`;
+      if (progressEl) progressEl.style.width = `${score}%`;
+    }
+
+    // Template switcher
+    const templateCards = root.querySelectorAll('.wizard-tpl-card');
+    templateCards.forEach((card) => {
+      card.addEventListener('click', () => {
+        const tplId = card.getAttribute('data-template-id');
+        selectedTemplate = tplId;
+        templateCards.forEach((c) => {
+          c.classList.remove('border-[#BDBAB2]', 'bg-amber-50/40', 'shadow-sm');
+          c.classList.add('border-slate-200', 'bg-white');
+        });
+        card.classList.add('border-[#BDBAB2]', 'bg-amber-50/40', 'shadow-sm');
+        card.classList.remove('border-slate-200', 'bg-white');
+
+        if (tplId === 'executive-navy') {
+          if (docTplHeader) docTplHeader.className = 'border-b-2 border-[#222120] pb-4 mb-4';
+          if (docTitle) docTitle.className = 'text-sm font-bold text-[#222120] mt-0.5';
+          if (activeTplBadge) activeTplBadge.textContent = 'תבנית: אקזקיוטיב נייבי';
+        } else if (tplId === 'ats-clean') {
+          if (docTplHeader) docTplHeader.className = 'border-b border-slate-400 pb-4 mb-4';
+          if (docTitle) docTitle.className = 'text-sm font-bold text-slate-700 mt-0.5';
+          if (activeTplBadge) activeTplBadge.textContent = 'תבנית: קלאסי ATS';
+        } else {
+          if (docTplHeader) docTplHeader.className = 'border-b-2 border-[#BDBAB2] pb-4 mb-4';
+          if (docTitle) docTitle.className = 'text-sm font-bold text-[#BDBAB2] mt-0.5';
+          if (activeTplBadge) activeTplBadge.textContent = 'תבנית: פרו זהב';
+        }
+      });
+    });
+
+    // Step Navigation
+    function goToStep(step, skipPush = false) {
+      if (step < 1 || step > totalSteps) return;
+      const prev = currentStep;
+      currentStep = step;
+
+      // Update panels visibility
+      stepPanels.forEach((panel) => {
+        const pNum = Number(panel.getAttribute('data-wizard-step'));
+        if (pNum === currentStep) {
+          panel.classList.remove('hidden');
+        } else {
+          panel.classList.add('hidden');
+        }
+      });
+
+      // Update stepper header
+      stepButtons.forEach((btn) => {
+        const sNum = Number(btn.getAttribute('data-step-target'));
+        const circle = btn.querySelector('[data-step-circle]');
+        if (sNum === currentStep) {
+          circle?.classList.add('bg-[#BDBAB2]', 'border-[#BDBAB2]', 'text-[#222120]');
+          circle?.classList.remove('bg-slate-800', 'border-slate-700', 'text-slate-400');
+        } else if (sNum < currentStep) {
+          circle?.classList.add('bg-emerald-600', 'border-emerald-600', 'text-white');
+          circle?.classList.remove('bg-slate-800', 'border-slate-700', 'text-slate-400', 'bg-[#BDBAB2]', 'border-[#BDBAB2]', 'text-[#222120]');
+        } else {
+          circle?.classList.add('bg-slate-800', 'border-slate-700', 'text-slate-400');
+          circle?.classList.remove('bg-[#BDBAB2]', 'border-[#BDBAB2]', 'text-[#222120]', 'bg-emerald-600', 'border-emerald-600', 'text-white');
+        }
+      });
+
+      // Update navigation buttons
+      if (currentStep === 1) {
+        btnPrev?.classList.add('hidden');
+        if (btnNextLabel) btnNextLabel.textContent = 'המשך לניסיון מקצועי';
+      } else if (currentStep === 2) {
+        btnPrev?.classList.remove('hidden');
+        if (btnNextLabel) btnNextLabel.textContent = 'המשך למילות מפתח ו-ATS';
+      } else if (currentStep === 3) {
+        btnPrev?.classList.remove('hidden');
+        if (btnNextLabel) btnNextLabel.textContent = 'המשך לבחירת תבנית';
+      } else if (currentStep === 4) {
+        btnPrev?.classList.remove('hidden');
+        if (btnNextLabel) btnNextLabel.textContent = 'המשך לסיכום ותשלום';
+      } else if (currentStep === 5) {
+        btnPrev?.classList.remove('hidden');
+        const price = wizPrice(inTrack?.value);
+        if (btnNextLabel) btnNextLabel.textContent = `מעבר לתשלום מאובטח (${price})`;
+      }
+
+      // Scroll smoothly to wizard top
+      root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      if (!skipPush && (step !== prev || window.location.hash !== `#wizard-step-${step}`)) {
+        try {
+          history.pushState({ serviceWizardStep: step }, '', window.location.pathname + window.location.search + `#wizard-step-${step}`);
+        } catch (_) {}
+      }
+    }
+
+    window.addEventListener('popstate', (e) => {
+      let target = -1;
+      if (e.state && typeof e.state.serviceWizardStep === 'number') {
+        target = e.state.serviceWizardStep;
+      } else {
+        const m = window.location.hash.match(/^#wizard-step-(\d+)$/i);
+        if (m) target = parseInt(m[1], 10);
+      }
+      if (target >= 1 && target <= totalSteps && target !== currentStep) {
+        goToStep(target, true);
+      }
+    });
+
+    // Step Button Click
+    stepButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = Number(btn.getAttribute('data-step-target'));
+        if (target) goToStep(target);
+      });
+    });
+
+    btnNext?.addEventListener('click', () => {
+      if (currentStep < totalSteps) {
+        goToStep(currentStep + 1);
+      } else {
+        // Step 5 Submit & Handoff to Payment
+        const track = inTrack?.value || 'field_agent';
+        const payGate = document.getElementById('cv-polish-payment-step');
+        if (payGate) {
+          payGate.scrollIntoView({ behavior: 'smooth' });
+          const payButtons = payGate.querySelector('button, [data-paypal-button]');
+          if (payButtons) (payButtons).focus();
+        }
+      }
+    });
+
+    btnPrev?.addEventListener('click', () => {
+      if (currentStep > 1) goToStep(currentStep - 1);
+    });
+
+    // Attach listeners for live preview
+    [inTrack, inName, inPhone, inEmail, inCity, inDomain, inArea, inRole, inAchievements, inSkills, inLanguages, inLicense].forEach((el) => {
+      el?.addEventListener('input', updateLivePreview);
+      el?.addEventListener('change', updateLivePreview);
+    });
+
+    // Restore draft if present
+    try {
+      const saved = localStorage.getItem('service_wizard_draft_cv-polish');
+      if (saved) {
+        const data = JSON.parse(saved);
+        if (inTrack && data.track) inTrack.value = data.track;
+        if (inName && data.name) inName.value = data.name;
+        if (inPhone && data.phone) inPhone.value = data.phone;
+        if (inEmail && data.email) inEmail.value = data.email;
+        if (inCity && data.city) inCity.value = data.city;
+        if (inDomain && data.domain) inDomain.value = data.domain;
+        if (inArea && data.area) inArea.value = data.area;
+        if (inRole && data.role) inRole.value = data.role;
+        if (inAchievements && data.achievements) inAchievements.value = data.achievements;
+        if (inSkills && data.skills) inSkills.value = data.skills;
+        if (inLanguages && data.languages) inLanguages.value = data.languages;
+        if (inLicense && data.license) inLicense.value = data.license;
+        updateLivePreview();
+      }
+    } catch (e) {}
+
+    goToStep(1);
+    updateLivePreview();
+  })();
+</script>

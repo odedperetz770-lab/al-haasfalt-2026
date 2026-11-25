@@ -1,0 +1,15 @@
+export type ContentIntent="commercial-support"|"knowledge-only"|"pillar-support"|"manual-review";
+export type LinkTargetType="article"|"service"|"tool"|"pillar";
+export type LinkEvidence={source:string;excerpt?:string;signal:string};
+export type LinkRecommendation={targetType:LinkTargetType;target:string;confidence:number;reason:string;evidence:LinkEvidence[];manualReview:boolean};
+export type ArticleNode={slug:string;title:string;intent:ContentIntent;recommendations:LinkRecommendation[];maxRecommendedLinks:number};
+export function validateArticleNode(node:ArticleNode):string[]{const issues:string[]=[];if(node.maxRecommendedLinks<0||node.maxRecommendedLinks>8)issues.push("link-limit");if(node.recommendations.length>node.maxRecommendedLinks)issues.push("link-spam-risk");for(const link of node.recommendations){if(link.confidence<0||link.confidence>1)issues.push("invalid-confidence");if(link.confidence<.72&&!link.manualReview)issues.push("low-confidence-without-review");if(node.intent==="knowledge-only"&&link.targetType==="service"&&!link.manualReview)issues.push("knowledge-sales-pressure");}return issues;}
+export const SERVICE_RELATIONSHIP_POLICY={"cv-polish":"one or more strong CV/career candidates only","interview-prep":"interview candidates with direct evidence","candidate-assessment":"recruitment and evaluation articles","organizational-consulting":"management articles","agent-circles":"field-pressure and circle articles after review","onboarding":"the single strong onboarding candidate","lectures":"content-gap-no-mapping"} as const;
+export type PillarRecommendation={path:string;clusters:string[];decision:"indexable-pillar"|"split-first"|"hold";risk:string;relevantServices:string[];relevantTools:string[]};
+export const PILLAR_HIERARCHY:PillarRecommendation[]=[
+ {path:"/academy/field-sales/",clusters:["fundamentals","territory-management","customer-relationships","collections","targets","objections","service"],decision:"split-first",risk:"99-item broad bucket would dilute intent",relevantServices:["agent-circles","organizational-consulting"],relevantTools:[]},
+ {path:"/academy/field-sales-management/",clusters:["sales-management","targets","onboarding"],decision:"indexable-pillar",risk:"overlap with general field sales",relevantServices:["organizational-consulting","onboarding"],relevantTools:["onboarding-checklist"]},
+ {path:"/academy/recruiting-field-sales/",clusters:["recruiting","candidate-assessment","onboarding"],decision:"indexable-pillar",risk:"recruiting/onboarding overlap",relevantServices:["candidate-assessment","onboarding"],relevantTools:["interview-questions","onboarding-checklist"]},
+ {path:"/academy/field-sales-career/",clusters:["career","interviews","cv"],decision:"indexable-pillar",risk:"transactional service pages must retain distinct intent",relevantServices:["cv-polish","interview-prep"],relevantTools:["interview-questions"]},
+ {path:"/tools/",clusters:["interview","onboarding"],decision:"indexable-pillar",risk:"thin until discovery copy and relationships exist",relevantServices:["interview-prep","onboarding"],relevantTools:["interview-questions","onboarding-checklist"]}
+];

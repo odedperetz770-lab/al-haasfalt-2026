@@ -1,0 +1,360 @@
+---
+import { PRICES, priceLabel } from "../../config/prices";
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SchemaOrg from '../../components/SchemaOrg.astro';
+import { MATCH_CATEGORIES } from '../../lib/field-dictionary';
+import { DATABASE_TERRITORIES } from '../../lib/database-access';
+import databaseCounts from '../../data/database_counts.json';
+import '../../styles/pilot-theme.css';
+
+export function getStaticPaths() {
+  return MATCH_CATEGORIES.map(([id, label]) => ({ params: { category: id }, props: { label } }));
+}
+
+const { category } = Astro.params;
+const { label } = Astro.props;
+const territoryColors = Object.fromEntries(DATABASE_TERRITORIES.map((t) => [t.id, { label: t.label, color: t.color }]));
+const lockedSlots = [1, 2, 3, 4, 5, 6];
+// Build snapshot date, used until the live listing answers with the real data date.
+const snapshotUpdatedAt = databaseCounts.last_updated;
+---
+
+<BaseLayout
+  titleExact
+  title={`מאגר ${label} לפי טריטוריה | על האספלט`}
+  description={`נקודות מכירה בקטגוריית ${label} במאגר ה-B2B הארצי: שם ועיר בחינם. הרשימה המלאה, טלפון וניווט Waze לאחר רכישת הקטגוריה בטריטוריה.`}
+  keywords="מאגר נקודות מכירה, מאגר B2B, קווי מכירה, סוכני שטח, על האספלט"
+  ogTitle={`מאגר ${label} — על האספלט`}
+  ogDescription={`קטגוריית ${label} במאגר הנתונים המסחרי הארצי B2B, מפולחת לפי טריטוריה.`}
+>
+  <SchemaOrg
+    slot="head"
+    type="Dataset"
+    title={`מאגר ${label} לפי טריטוריה | על האספלט`}
+    description={`נקודות מכירה בקטגוריית ${label} במאגר ה-B2B הארצי`}
+    url={`https://al-haasfalt.com/database/${category}/`}
+  />
+
+  <main class="min-h-screen overflow-x-hidden bg-slate-50 py-5 sm:py-8 text-slate-900" dir="rtl" data-pilot-family="database">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <p class="mb-3 text-xs font-medium text-slate-600 flex items-center gap-1.5">
+        <a href="/database/" class="inline-flex min-h-11 items-center font-bold text-[#0F766E] underline underline-offset-4 hover:text-[#115E59] transition-colors">חזרה לקטגוריות</a>
+        <span aria-hidden="true">/</span>
+        <span class="font-bold text-[#111827]">{label}</span>
+      </p>
+
+      <header class="mb-6 border-b border-slate-300/80 pb-5 text-right">
+        <h1 class="text-2xl sm:text-3xl font-black text-[#111827] mb-1.5">{label}</h1>
+        <p id="db-last-updated" class="mb-2.5 text-xs font-medium text-slate-600">עדכון אחרון: טוען…</p>
+        <p class="mb-1.5 max-w-2xl text-sm font-bold text-[#0F766E]">בלי תשלום — שם ועיר. אחרי רכישה של הקטגוריה הזו בטריטוריה — חיפוש, טלפון, כתובת וניווט ל־30 יום, כולל עסקים שיתווספו.</p>
+        <p class="max-w-2xl text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
+          צפייה וחיוג מתוך האתר בלבד: אין ייצוא לאקסל או CSV, ואין העתקה. בתום 30 יום הגישה ננעלת אוטומטית.
+        </p>
+      </header>
+
+      <div class="mb-4 flex flex-wrap gap-2">
+        <button type="button" data-region="" class="region-btn inline-flex items-center min-h-11 cursor-pointer rounded-lg border border-[#0F766E] bg-[#0F766E] px-3.5 py-1.5 text-xs font-bold text-white transition-colors">כל האזורים</button>
+        {DATABASE_TERRITORIES.map((territory) => (
+          <button type="button" data-region={territory.id} style={`--territory:${territory.color}`} class="region-btn inline-flex items-center min-h-11 cursor-pointer rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#111827] transition-colors hover:border-[#0F766E] hover:bg-[#0F766E]/5"><span class="me-1.5 inline-block h-2 w-2 rounded-full align-middle" style="background:var(--territory)" aria-hidden="true"></span>{territory.label}</button>
+        ))}
+      </div>
+
+      <label class="mb-4 block max-w-xl">
+        <span class="sr-only">חיפוש ברשימה</span>
+        <input id="db-cat-search" type="search" placeholder="חיפוש לפי שם עסק או עיר…" class="min-h-11 w-full rounded-xl border-2 border-[#0F766E]/45 bg-white px-4 py-2.5 text-sm font-medium text-[#111827] placeholder:text-slate-500 focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 transition-all" />
+      </label>
+
+      <p id="db-cat-status" class="mb-3 text-xs font-semibold text-slate-600">עד 6 עסקים להדגמה · יתר הרשימה בגישת סוכן</p>
+      <div id="db-cat-list" class="db-view-only">
+        <div id="db-cat-preview" class="border border-slate-300/90 rounded-xl bg-white divide-y divide-slate-200 overflow-hidden mb-6">
+          <article class="min-h-16 p-4"></article>
+          <article class="min-h-16 p-4"></article>
+          <article class="min-h-16 p-4"></article>
+        </div>
+        <div id="db-cat-locked" class="mt-4">
+          <article class="rounded-xl border border-slate-300 bg-white p-6 text-center">
+            <p class="mb-1 font-bold text-[#111827]">הרשימה המלאה (סוכנים ומעסיקים)</p>
+            <p class="mb-4 text-xs text-slate-600">טלפון, כתובת ווויז — {priceLabel("database_access")} לקטגוריה באשראי, גישה ל־30 יום.</p>
+            <a href="/database/#agent-unlock" data-gated-cta data-after-action="unlock" class="inline-flex min-h-11 items-center cursor-pointer rounded-xl bg-[#0F766E] hover:bg-[#115E59] px-6 py-2.5 font-bold text-white text-sm transition-colors no-underline">רכישת גישה לטריטוריה באשראי · {priceLabel("database_access")} לקטגוריה</a>
+          </article>
+        </div>
+      </div>
+    </div>
+  </main>
+</BaseLayout>
+
+<style is:global>
+  /* In-app view only: no selecting, copying or dragging listing text out. */
+  .db-view-only,
+  .db-view-only * {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .territory-chip {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 0 0.45rem;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+    background: var(--territory);
+  }
+  @media print {
+    .db-view-only {
+      display: none !important;
+    }
+  }
+</style>
+
+<script define:vars={{ category, territoryColors, snapshotUpdatedAt }}>
+  const statusEl = document.getElementById("db-cat-status");
+  const previewEl = document.getElementById("db-cat-preview");
+  const lockedEl = document.getElementById("db-cat-locked");
+  const lastEl = document.getElementById("db-last-updated");
+  let region = "";
+  const params = new URLSearchParams(location.search);
+  if (params.get("region")) region = params.get("region");
+
+  function heDate(iso) {
+    if (!iso) return "—";
+    // SQLite gives UTC as "YYYY-MM-DD HH:MM:SS" with no zone: read it as UTC, show it in Israel time.
+    let s = String(iso).replace(" ", "T");
+    if (s.includes("T") && !/(Z|[+-]\d\d:?\d\d)$/.test(s)) s += "Z";
+    const d = new Date(s);
+    if (Number.isNaN(d.getTime())) return "—";
+    return d.toLocaleDateString("he-IL", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Jerusalem" });
+  }
+
+  function esc(s) {
+    return String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  }
+
+  let lastRows = [];
+  const searchEl = document.getElementById("db-cat-search");
+  const listEl = document.getElementById("db-cat-list");
+  ["copy", "cut", "contextmenu", "dragstart", "selectstart"].forEach((type) => {
+    listEl?.addEventListener(type, (e) => e.preventDefault());
+  });
+  document.addEventListener("keydown", (e) => {
+    const key = (e.key || "").toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && (key === "c" || key === "s" || key === "p" || key === "a")) e.preventDefault();
+  });
+
+  function territoryChip(regionId) {
+    const t = territoryColors[regionId];
+    if (!t) return "";
+    return `<span class="territory-chip" style="--territory:${t.color}">${esc(t.label)}</span>`;
+  }
+
+  function cardHtml(b, idx) {
+    const name = esc(b.business_name || b.businessName || b.name || "");
+    const place = [esc(b.city), territoryChip(b.region)].filter(Boolean).join(" · ");
+    const isUnlocked = Boolean(b.unlocked);
+    const isTeaser = Boolean(b.isTeaser) || (!isUnlocked && idx < 3 && Boolean(b.phone));
+
+    const waze = b.wazeUrl
+      ? `<a class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 px-2.5 py-1 text-xs font-semibold no-underline shadow-2xs transition-colors shrink-0" href="${esc(b.wazeUrl)}" target="_blank" rel="noopener" title="ניווט Waze"><span>🚗</span><span>Waze</span></a>`
+      : `<span class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-semibold text-slate-400 shrink-0"><span>🚗</span><span>Waze</span></span>`;
+
+    const address = b.address
+      ? `<p class="text-xs text-slate-600 mb-1 leading-normal flex items-start gap-1 line-clamp-1" title="${esc(b.address)}"><span class="text-slate-400 shrink-0">כתובת:</span><span class="font-medium text-slate-800">${esc(b.address)}</span></p>`
+      : (isUnlocked || isTeaser
+          ? ""
+          : `<p class="text-xs text-slate-400 mb-1 leading-normal flex items-start gap-1 line-clamp-1"><span class="text-slate-400 shrink-0">כתובת:</span><span>רחוב ופרטים נעולים</span></p>`);
+
+    if (isUnlocked || isTeaser) {
+      // TODO: תוכן ממתין לאישור עודד - the "אתר" / "שעות:" / "עודכן:" labels (Avnei Sela template fields)
+      const site = /^https?:\/\//i.test(b.website || "")
+        ? `<a class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 px-2.5 py-1 text-xs font-semibold no-underline shadow-2xs transition-colors shrink-0" href="${esc(b.website)}" target="_blank" rel="noopener nofollow" title="${esc(b.website)}"><span>🌐</span><span>אתר</span></a>`
+        : "";
+      const hours = b.openingHours
+        ? `<p class="text-xs text-slate-600 mb-1 leading-normal flex items-start gap-1 line-clamp-1" title="${esc(b.openingHours)}"><span class="text-slate-400 shrink-0">שעות:</span><span class="font-medium text-slate-800" dir="ltr">${esc(b.openingHours)}</span></p>`
+        : "";
+      const updated = b.updatedAt ? `<p class="text-[11px] text-slate-400 mb-0">עודכן: ${heDate(b.updatedAt)}</p>` : "";
+      const shareText = [b.business_name || b.name, b.address || b.city, b.phone].filter(Boolean).join(" · ");
+      const share = b.wazeUrl
+        ? `<button type="button" data-share-location data-share-title="${name}" data-share-text="${esc(shareText)}" data-share-url="${esc(b.wazeUrl)}" class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 px-2.5 py-1 text-xs font-semibold shadow-2xs transition-colors shrink-0 cursor-pointer" title="שיתוף מיקום"><span>📍</span><span>שיתוף</span></button>`
+        : "";
+      const phone = b.phone
+        ? `<a class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1 text-xs transition-all shadow-2xs no-underline shrink-0" href="tel:${esc(b.phone)}"><span>📞</span><span>חיוג (${esc(b.phone)})</span></a>`
+        : `<span class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg bg-slate-100 text-slate-600 font-semibold px-2 py-1 text-xs shrink-0"><span>📞</span><span>טלפון מאומת</span></span>`;
+
+      const badgeHtml = isUnlocked
+        ? `<span class="inline-flex items-center gap-0.5 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-bold text-emerald-800 shrink-0"><span>✓</span><span>פתוח</span></span>`
+        : `<span class="inline-flex items-center gap-0.5 rounded-full bg-teal-50 border border-teal-200 px-2 py-0.5 text-[11px] font-bold text-[#0F766E] shrink-0"><span>הדגמה חיה</span></span>`;
+
+      return `<article class="biz-card flex flex-col md:flex-row md:items-center md:justify-between gap-3 bg-white hover:bg-[#F7F6F2]/60 p-4 sm:px-5 sm:py-4 transition-colors text-right">
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <h3 class="font-bold text-[#111827] text-sm sm:text-base leading-snug" title="${name}">
+              ${name}
+            </h3>
+            ${badgeHtml}
+          </div>
+          <p class="text-xs text-slate-600 font-medium mb-1 flex flex-wrap items-center gap-1.5">${place}</p>
+          ${address}
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-0.5">${hours}${updated}</div>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-slate-100">
+          ${phone}
+          ${share}${site}${waze}
+        </div>
+      </article>`;
+    }
+
+    // Locked Row (Strict Paywall)
+    return `<article class="biz-card flex flex-col md:flex-row md:items-center md:justify-between gap-3 bg-white p-4 sm:px-5 sm:py-4 text-right">
+      <div class="min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-2 mb-1">
+          <h3 class="font-bold text-[#111827] text-sm sm:text-base leading-snug" title="${name || 'עסק מסחרי מאומת'}">
+            ${name || 'עסק מסחרי מאומת'}
+          </h3>
+          <span class="inline-flex items-center gap-0.5 rounded-full bg-slate-100 border border-slate-200 px-2 py-0.5 text-[11px] font-bold text-slate-700 shrink-0">
+            <span>🔒</span>
+            <span>נעול</span>
+          </span>
+        </div>
+        <p class="text-xs text-slate-600 font-medium mb-1 flex flex-wrap items-center gap-1.5">${place}</p>
+        ${address}
+      </div>
+      <div class="shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-slate-100">
+        <a
+          href="/database/#agent-unlock"
+          data-gated-cta
+          data-after-action="unlock"
+          class="inline-flex min-h-11 w-full md:w-auto items-center justify-center gap-1.5 rounded-lg bg-[#F7F6F2] hover:bg-[#0F766E] hover:text-white text-[#0F766E] border border-[#0F766E]/35 font-bold px-3.5 py-2 text-xs transition-colors no-underline text-center"
+          title="לצפייה בטלפון ישיר - רכשו את הקטגוריה בטריטוריה"
+        >
+          <span>🔒</span>
+          <span>לצפייה בטלפון ישיר — רכשו את הקטגוריה בטריטוריה</span>
+        </a>
+      </div>
+    </article>`;
+  }
+
+  async function load() {
+    if (statusEl) statusEl.textContent = "טוען רשימת נקודות מכירה…";
+    try {
+      const q = new URLSearchParams({ category });
+      if (region) q.set("region", region);
+      const res = await fetch("/api/database/listings?" + q.toString());
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        if (statusEl) statusEl.textContent = "לא הצלחנו לטעון את הרשימה כרגע. אפשר לרענן או לחזור לקטגוריות.";
+        return;
+      }
+      if (lastEl) lastEl.textContent = "עדכון אחרון: " + heDate(data.lastUpdatedAt || snapshotUpdatedAt);
+      const rows = data.businesses || [];
+      const total = Number(data.total) || 0;
+      const unlocked = rows.filter((b) => b.unlocked).length;
+      const locked = Number(data.lockedRemaining) || Math.max(0, total - rows.length);
+      if (statusEl) {
+        statusEl.textContent = unlocked
+          ? `גישה פתוחה לאזור שנרכש: ${unlocked} רשומות חיות (טלפון, כתובת, וויז) · עדכון אחרון ${heDate(data.lastUpdatedAt || snapshotUpdatedAt)}`
+          : total
+            ? `עד 6 עסקים מוצגים להדגמה · יתר העסקים באזור נעולים בגישת סוכן`
+            : "אין רשומות לתצוגה באזור הזה.";
+      }
+      lastRows = rows;
+      renderRows();
+      if (lockedEl) lockedEl.classList.add("hidden");
+    } catch {
+      if (statusEl) statusEl.textContent = "לא הצלחנו לטעון את הרשימה כרגע.";
+    }
+  }
+
+  function renderRows() {
+    if (!previewEl) return;
+    const q = (searchEl?.value || "").trim();
+    const rows = q
+      ? lastRows.filter((b) => `${b.business_name || b.name || ""} ${b.city || ""} ${b.address || ""}`.includes(q))
+      : lastRows;
+
+    const isPurchased = lastRows.some((b) => b.unlocked);
+    const displayRows = isPurchased ? rows : rows.slice(0, 6);
+
+    if (!displayRows.length) {
+      previewEl.innerHTML = `<p class="col-span-full text-sm text-slate-500 py-6 text-center">${q ? "אין תוצאות לחיפוש." : "אין נקודות מכירה לתצוגה באזור שנבחר."}</p>`;
+      return;
+    }
+
+    let html = displayRows.map((b, idx) => cardHtml(b, idx)).join("");
+
+    if (!isPurchased) {
+      html += `
+        <div class="bg-[#F7F6F2] p-6 sm:p-8 text-center">
+          <h3 class="text-base sm:text-lg font-black text-[#111827] mb-1.5">
+            🔒 נעולים עוד עסקים מאומתים בטריטוריה זו
+          </h3>
+          <p class="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto mb-4 leading-relaxed font-normal">
+            לצפייה ברשימה המלאה, מספרי טלפון ישירים וניווט Waze — רכשו את הקטגוריה בטריטוריה ({priceLabel("database_access")} לקטגוריה ל־30 יום)
+          </p>
+          <a
+            href="/database/#agent-unlock"
+            data-gated-cta
+            data-after-action="unlock"
+            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white font-bold px-5 py-2.5 text-xs sm:text-sm transition-colors no-underline cursor-pointer"
+          >
+            <span>🔓</span>
+            <span>רכישת גישה לקטגוריה בטריטוריה · {priceLabel("database_access")} לקטגוריה</span>
+          </a>
+        </div>
+      `;
+    }
+
+    previewEl.innerHTML = html;
+  }
+  searchEl?.addEventListener("input", renderRows);
+
+  const REGION_ACTIVE = ["bg-[#0F766E]", "text-white", "font-bold", "border-[#0F766E]"];
+  const REGION_IDLE = ["bg-white", "border-slate-300", "text-[#111827]", "font-semibold"];
+
+  function paintRegionButton(activeBtn) {
+    document.querySelectorAll(".region-btn").forEach((el) => {
+      el.classList.remove(...REGION_ACTIVE, ...REGION_IDLE);
+      el.classList.add("border", ...REGION_IDLE);
+    });
+    activeBtn.classList.remove(...REGION_IDLE);
+    activeBtn.classList.add(...REGION_ACTIVE);
+  }
+
+  document.querySelectorAll(".region-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      region = btn.getAttribute("data-region") || "";
+      paintRegionButton(btn);
+      load();
+    });
+    if (region && btn.getAttribute("data-region") === region) paintRegionButton(btn);
+  });
+  load();
+</script>
+
+<script is:inline>
+  // "שיתוף" on a business card: native share sheet on phones (WhatsApp, SMS...),
+  // otherwise copies name + address + Waze link to the clipboard.
+  document.addEventListener("click", function (e) {
+    var btn = e.target instanceof Element ? e.target.closest("[data-share-location]") : null;
+    if (!btn) return;
+    var title = btn.getAttribute("data-share-title") || "";
+    var text = btn.getAttribute("data-share-text") || "";
+    var url = btn.getAttribute("data-share-url") || "";
+    var label = btn.querySelector("span:last-child");
+    function done(msg) {
+      if (!label) return;
+      var old = label.textContent;
+      label.textContent = msg;
+      setTimeout(function () { label.textContent = old; }, 1800);
+    }
+    if (navigator.share) {
+      navigator.share({ title: title, text: text, url: url }).catch(function () {});
+      return;
+    }
+    var all = text + "\n" + url;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(all).then(function () { done("הועתק ✓"); }, function () { window.prompt("העתיקו:", all); });
+    } else {
+      window.prompt("העתיקו:", all);
+    }
+  });
+</script>

@@ -1,0 +1,92 @@
+---
+import HiddenKnowledgeDisclosure from "./HiddenKnowledgeDisclosure.astro";
+
+interface Props {
+  service: string;
+  /** Official connected line shown if JS is off. */
+  connectedText: string;
+  /** Official fallback line if the live ping fails. */
+  fallbackText: string;
+  embedded?: boolean;
+}
+
+const { service, connectedText, fallbackText, embedded = false } = Astro.props;
+const rootId = `service-led-${service}`;
+const revealId = `led-reveal-${service}`;
+---
+
+<HiddenKnowledgeDisclosure panelId={revealId} bare={embedded}>
+<div
+  id={rootId}
+  class="service-status-led mb-6 flex items-center gap-3 rounded-2xl border border-amber-500/50 bg-amber-500/20 animate-pulse px-4 py-3 text-right"
+  data-service={service}
+  data-fallback={fallbackText}
+  dir="rtl"
+>
+  <span class="relative flex h-3 w-3 shrink-0" data-led-dot>
+    <span class="animate-pulse absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" data-led-ping></span>
+    <span class="relative inline-flex h-3 w-3 rounded-full bg-amber-400"></span>
+  </span>
+  <p class="text-sm font-semibold text-amber-800" data-led-text>בודקים סנכרון מול המקורות…</p>
+</div>
+</HiddenKnowledgeDisclosure>
+
+<script define:vars={{ service, rootId, connectedText, fallbackText }}>
+  (async () => {
+    const root = document.getElementById(rootId);
+    if (!root) return;
+    const textEl = root.querySelector("[data-led-text]");
+    const ping = root.querySelector("[data-led-ping]");
+    const inner = root.querySelector("[data-led-dot] span:last-child");
+
+    const paint = (state, text) => {
+      if (textEl && text) textEl.textContent = text;
+      root.classList.remove(
+        "border-emerald-500/50", "bg-emerald-500/20",
+        "border-amber-500/50", "bg-amber-500/20", "animate-pulse",
+        "border-rose-500/50", "bg-rose-500/20",
+      );
+      textEl?.classList.remove("text-emerald-800", "text-amber-800", "text-rose-800");
+      ping?.classList.remove("hidden", "animate-ping", "animate-pulse", "bg-amber-400", "bg-emerald-400");
+      inner?.classList.remove("bg-emerald-400", "bg-amber-400", "bg-rose-500");
+
+      if (state === "red") {
+        root.classList.add("border-rose-500/50", "bg-rose-500/20");
+        textEl?.classList.add("text-rose-800");
+        ping?.classList.add("hidden");
+        inner?.classList.add("bg-rose-500");
+      } else if (state === "yellow") {
+        root.classList.add("border-amber-500/50", "bg-amber-500/20", "animate-pulse");
+        textEl?.classList.add("text-amber-800");
+        ping?.classList.add("animate-pulse", "bg-amber-400");
+        inner?.classList.add("bg-amber-400");
+      } else {
+        root.classList.add("border-emerald-500/50", "bg-emerald-500/20");
+        textEl?.classList.add("text-emerald-800");
+        ping?.classList.add("animate-ping", "bg-emerald-400");
+        inner?.classList.add("bg-emerald-400");
+      }
+    };
+
+    try {
+      const res = await fetch(`/api/system/sources-status?service=${encodeURIComponent(service)}`);
+      if (!res.ok) {
+        paint("red", fallbackText || connectedText);
+        return;
+      }
+      const data = await res.json();
+      // Oded's note (2026-09-17): this LED was the only visible connection
+      // indicator on the page, so a service wired to 16 real sources looked
+      // like it had one. The count goes in the always-visible line; the full
+      // per-source list stays one click away rather than back in a HUD.
+      const used = Array.isArray(data.sources_used) ? data.sources_used : [];
+      const answering = used.filter((s) => s && (s.status === "SITE_UP" || s.status === "IN_SYSTEM")).length;
+      const countSuffix = used.length
+        ? ` · ${used.length} מקורות מחוברים, ${answering} עונים כרגע`
+        : "";
+      paint(data.led_state || "yellow", (data.led_text || connectedText) + countSuffix);
+    } catch {
+      paint("red", fallbackText || connectedText);
+    }
+  })();
+</script>

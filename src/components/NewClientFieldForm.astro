@@ -1,0 +1,347 @@
+---
+/**
+ * מחולל פתיחת לקוח והסכם שטח.
+ * כל חברה מגדירה את עצמה (שם, ח.פ, כתובת, עיר, לוגו) - נשמר במכשיר. הסוכן ממלא את פרטי הלקוח,
+ * נוסח ההסכם וההתחייבות לשיפוי לפי "הסכם ראשי בעלים" (src/data/field-orgs.ts).
+ * המזמין, כל ערב בנפרד והסוכן כעד חותמים על המסך. הלוגיקה ב-src/scripts/new-client-form.ts.
+ * פרטי הלקוח לא נשמרים במכשיר ולא נשלחים לשרת.
+ */
+import { FIELD_ORGS, DEFAULT_AGREEMENT_TERMS, DEFAULT_INDEMNITY_TEXT } from '../data/field-orgs';
+
+const orgsJson = JSON.stringify(FIELD_ORGS);
+const termsJson = JSON.stringify(DEFAULT_AGREEMENT_TERMS);
+const indemnityJson = JSON.stringify(DEFAULT_INDEMNITY_TEXT);
+const days = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳'];
+const paymentTerms = ['שוטף + 120', 'שוטף + 90', 'שוטף + 60', 'שוטף + 30', 'מזומן / העברה בנקאית'];
+const orderOptions = ['כן - חובה הזמנה לכל אספקה', 'לא מחייב הזמנה'];
+const invoiceOptions = ['חשבונית לכל תעודת משלוח', 'מסירה ידנית', 'חשבונית בכל אספקה', 'חשבונית מרכזית תקופתית'];
+---
+
+<div class="ncf" dir="rtl" data-orgs={orgsJson} data-terms={termsJson} data-indemnity={indemnityJson}>
+  <!-- פרטי החברה והסוכן: כל חברה מגדירה את עצמה, כולל לוגו. נשמר רק במכשיר. -->
+  <section class="ncf-card ncf-login" data-screen="login">
+    <h2 class="ncf-h2">פרטי החברה והסוכן</h2>
+    <p class="ncf-muted">ממלאים פעם אחת. הפרטים והלוגו נשמרים רק במכשיר הזה ומופיעים בראש ההסכם.</p>
+    <div class="ncf-grid ncf-grid-2">
+      <label class="ncf-field"><span>שם הסוכן <b>*</b></span><input class="ncf-input" name="agentName" autocomplete="name" placeholder="יופיע בהסכם כעד לחתימה" /></label>
+      <label class="ncf-field"><span>שם החברה (הספק) <b>*</b></span><input class="ncf-input" name="guestCompany" autocomplete="organization" /></label>
+      <label class="ncf-field"><span>ח.פ / ע.מ של החברה</span><input class="ncf-input" name="guestCompanyId" inputmode="numeric" /></label>
+      <label class="ncf-field"><span>כתובת החברה (רחוב ומספר)</span><input class="ncf-input" name="guestAddress" /></label>
+      <label class="ncf-field"><span>עיר מושב החברה <b>*</b> (קובעת את הסמכות השיפוטית)</span><input class="ncf-input" name="guestCity" placeholder="לדוגמה מודיעין" /></label>
+      <label class="ncf-field"><span>וואטסאפ משרד / הנה״ח</span><input class="ncf-input" name="guestOfficeWa" type="tel" inputmode="tel" placeholder="050-0000000" /></label>
+    </div>
+    <div class="ncf-field">
+      <span>לוגו החברה</span>
+      <div class="ncf-logo-row">
+        <label class="ncf-btn ncf-btn-ghost ncf-photo-btn">
+          <input type="file" accept="image/*" name="guestLogo" class="ncf-visually-hidden" />
+          <span data-logo-label>העלאת לוגו</span>
+        </label>
+        <img class="ncf-logo" data-logo-preview alt="תצוגת הלוגו" hidden />
+        <button type="button" class="ncf-link ncf-danger" data-action="remove-logo" hidden>הסרה</button>
+      </div>
+    </div>
+    <p class="ncf-error" data-error="login" role="alert" hidden></p>
+    <button type="button" class="ncf-btn ncf-btn-primary ncf-btn-block" data-action="guest-start">המשך לטופס</button>
+
+    <div class="ncf-guest" data-org-login hidden={Object.keys(FIELD_ORGS).length === 0}>
+      <p class="ncf-muted">יש לכם קוד ארגון מהמעסיק? פרטי החברה ייטענו ממנו.</p>
+      <label class="ncf-field"><span>קוד ארגון</span><input class="ncf-input" name="orgCode" autocomplete="off" /></label>
+      <button type="button" class="ncf-btn ncf-btn-ghost ncf-btn-block" data-action="login">כניסה עם קוד</button>
+    </div>
+  </section>
+
+  <!-- הטופס -->
+  <section class="ncf-card" data-screen="form" hidden>
+    <header class="ncf-head">
+      <img class="ncf-logo" data-org-logo alt="" hidden />
+      <div class="ncf-head-text">
+        <p class="ncf-org" data-org-name></p>
+        <p class="ncf-muted">עד בפגישה: <strong data-agent-name></strong> · סמכות שיפוטית: <strong data-jurisdiction></strong></p>
+      </div>
+      <button type="button" class="ncf-link" data-action="logout">עריכת פרטי החברה</button>
+    </header>
+
+    <form class="ncf-form" novalidate>
+      <fieldset class="ncf-section">
+        <legend><span class="ncf-num">1</span>פרטי הלקוח</legend>
+        <div class="ncf-grid ncf-grid-2">
+          <label class="ncf-field"><span>שם הלקוח / החברה <b>*</b></span><input class="ncf-input" name="clientName" required /></label>
+          <label class="ncf-field"><span>ח.פ / עוסק מורשה / ת.ז <b>*</b></span><input class="ncf-input" name="clientId" inputmode="numeric" required /></label>
+          <label class="ncf-field"><span>כתובת ראשית (משרד / חיוב)</span><input class="ncf-input" name="mainAddress" autocomplete="street-address" /></label>
+          <label class="ncf-field"><span>כתובת מחסן לפריקה (אם שונה)</span><input class="ncf-input" name="warehouseAddress" /></label>
+          <label class="ncf-field"><span>מקום החתימה</span><input class="ncf-input" name="signPlace" placeholder="עיר" /></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="ncf-section">
+        <legend><span class="ncf-num">2</span>אנשי קשר ופריקה</legend>
+        <div class="ncf-grid ncf-grid-2">
+          <label class="ncf-field"><span>איש קשר ראשי <b>*</b></span><input class="ncf-input" name="contactName" required /></label>
+          <label class="ncf-field"><span>טלפון נייד / ישיר <b>*</b></span><input class="ncf-input" name="contactPhone" type="tel" inputmode="tel" required placeholder="050-0000000" /></label>
+          <label class="ncf-field"><span>דוא״ל ראשי</span><input class="ncf-input" name="email" type="email" inputmode="email" /></label>
+          <label class="ncf-field"><span>דוא״ל הנהלת חשבונות (לחשבוניות)</span><input class="ncf-input" name="accountingEmail" type="email" inputmode="email" /></label>
+        </div>
+        <div class="ncf-field">
+          <span>ימי פריקה באתר הלקוח</span>
+          <div class="ncf-chips">
+            {days.map((d) => (
+              <label class="ncf-chip"><input type="checkbox" name="unloadDays" value={d} /><span>{d}</span></label>
+            ))}
+          </div>
+        </div>
+        <label class="ncf-field"><span>שעות פריקה</span><input class="ncf-input" name="unloadHours" placeholder="לדוגמה 07:00-15:00, שישי עד 12:00" /></label>
+      </fieldset>
+
+      <fieldset class="ncf-section">
+        <legend><span class="ncf-num">3</span>תנאי אשראי והתנהלות</legend>
+        <div class="ncf-field" data-group="paymentTerms">
+          <span>תנאי תשלום <b>*</b></span>
+          <div class="ncf-chips">
+            {paymentTerms.map((t) => (
+              <label class="ncf-chip"><input type="radio" name="paymentTerms" value={t} required /><span>{t}</span></label>
+            ))}
+          </div>
+        </div>
+        <div class="ncf-field" data-group="orderRequired">
+          <span>הזמנה רשמית <b>*</b></span>
+          <div class="ncf-chips">
+            {orderOptions.map((t) => (
+              <label class="ncf-chip"><input type="radio" name="orderRequired" value={t} required /><span>{t}</span></label>
+            ))}
+          </div>
+        </div>
+        <div class="ncf-field" data-group="invoiceMethod">
+          <span>שליחת חשבוניות ומסמכים <b>*</b></span>
+          <div class="ncf-chips">
+            {invoiceOptions.map((t) => (
+              <label class="ncf-chip"><input type="radio" name="invoiceMethod" value={t} required /><span>{t}</span></label>
+            ))}
+          </div>
+        </div>
+        <label class="ncf-field"><span>מסגרת אשראי מבוקשת (רשות)</span><input class="ncf-input" name="creditLimit" inputmode="numeric" placeholder="₪" /></label>
+      </fieldset>
+
+      <fieldset class="ncf-section">
+        <legend><span class="ncf-num">4</span>בעלים וערבים (התחייבות לשיפוי)</legend>
+        <ul class="ncf-indemnity" data-indemnity-list></ul>
+        <div class="ncf-owners" data-owners></div>
+        <button type="button" class="ncf-btn ncf-btn-ghost" data-action="add-owner">+ הוסף בעלים / ערב נוסף</button>
+      </fieldset>
+
+      <fieldset class="ncf-section">
+        <legend><span class="ncf-num">5</span>ההסכם והחתימות</legend>
+        <details class="ncf-terms" open>
+          <summary>תנאי ההסכם (8 סעיפים)</summary>
+          <ol data-terms-list></ol>
+        </details>
+
+        <div class="ncf-sig">
+          <div class="ncf-sig-head">
+            <span>חתימת המזמין (מורשה חתימה)</span>
+            <button type="button" class="ncf-link" data-clear="client">ניקוי</button>
+          </div>
+          <canvas class="ncf-canvas" data-sig="client" aria-label="משטח חתימה של הלקוח"></canvas>
+        </div>
+
+        <div class="ncf-sig">
+          <div class="ncf-sig-head">
+            <span>חתימת סוכן השטח (עד)</span>
+            <button type="button" class="ncf-link" data-clear="agent">ניקוי</button>
+          </div>
+          <p class="ncf-muted">אני הח״מ מאשר כי זיהיתי את החותמים והמסמך נחתם בפניי בפגישה בשטח.</p>
+          <canvas class="ncf-canvas" data-sig="agent" aria-label="משטח חתימה של הסוכן"></canvas>
+        </div>
+      </fieldset>
+
+      <p class="ncf-error ncf-error-box" data-error="form" role="alert" hidden></p>
+
+      <div class="ncf-actions">
+        <button type="button" class="ncf-btn ncf-btn-primary" data-action="preview">תצוגה מקדימה</button>
+        <button type="button" class="ncf-btn ncf-btn-ghost" data-action="print">הדפסה / PDF</button>
+        <button type="button" class="ncf-btn ncf-btn-wa" data-action="whatsapp">שליחה לוואטסאפ</button>
+      </div>
+    </form>
+  </section>
+
+  <dialog class="ncf-dialog" aria-label="תצוגה מקדימה של הטופס">
+    <div class="ncf-dialog-bar">
+      <strong>תצוגה מקדימה</strong>
+      <div class="ncf-dialog-actions">
+        <button type="button" class="ncf-btn ncf-btn-ghost" data-action="print">הדפסה</button>
+        <button type="button" class="ncf-btn ncf-btn-primary" data-action="close-preview">סגירה</button>
+      </div>
+    </div>
+    <div class="ncf-dialog-body" data-preview></div>
+  </dialog>
+
+  <template data-owner-template>
+    <div class="ncf-owner">
+      <div class="ncf-owner-head">
+        <strong data-owner-title></strong>
+        <button type="button" class="ncf-link ncf-danger" data-action="remove-owner">הסרה</button>
+      </div>
+      <div class="ncf-grid ncf-grid-2">
+        <label class="ncf-field"><span>שם מלא <b>*</b></span><input class="ncf-input" data-owner="name" /></label>
+        <label class="ncf-field"><span>תעודת זהות <b>*</b></span><input class="ncf-input" data-owner="id" inputmode="numeric" maxlength="9" /></label>
+      </div>
+      <label class="ncf-field"><span>כתובת מגורים מלאה <b>*</b></span><input class="ncf-input" data-owner="address" /></label>
+      <div class="ncf-field">
+        <span>צילום תעודת זהות</span>
+        <label class="ncf-btn ncf-btn-ghost ncf-photo-btn">
+          <input type="file" accept="image/*" capture="environment" data-owner="photo" class="ncf-visually-hidden" />
+          <span data-photo-label>צילום במצלמה / בחירת קובץ</span>
+        </label>
+        <img class="ncf-photo-thumb" data-owner="thumb" alt="צילום תעודת זהות" hidden />
+      </div>
+      <div class="ncf-sig">
+        <div class="ncf-sig-head">
+          <span>חתימת הערב על ההתחייבות לשיפוי</span>
+          <button type="button" class="ncf-link" data-action="clear-owner-sig">ניקוי</button>
+        </div>
+        <canvas class="ncf-canvas ncf-canvas-sm" data-owner="sig" aria-label="משטח חתימה של הערב"></canvas>
+      </div>
+    </div>
+  </template>
+</div>
+
+<script>
+  import { initNewClientForms } from '../scripts/new-client-form';
+  initNewClientForms();
+  document.addEventListener('astro:page-load', initNewClientForms);
+</script>
+
+<style is:global>
+  .ncf-registry { grid-column: 1 / -1; margin: -4px 0 4px; padding: 8px 10px; border-radius: 10px; background: rgba(185, 164, 142, 0.12); border: 1px solid rgba(185, 164, 142, 0.5); color: #F2F1EE; font-size: 0.85rem; line-height: 1.5; }
+  .ncf-registry[data-warn="1"] { background: rgba(244, 63, 94, 0.12); border-color: #fb7185; }
+  .ncf {
+    --ncf-bg: #222120;
+    --ncf-surface: #222120;
+    --ncf-line: rgba(255, 255, 255, 0.14);
+    --ncf-line-strong: rgba(255, 255, 255, 0.3);
+    --ncf-text: #ffffff;
+    --ncf-muted: #d6dee6;
+    --ncf-accent: #BDBAB2;
+    --ncf-danger: #fca5a5;
+    color: var(--ncf-text);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .ncf [hidden] { display: none !important; }
+  .ncf-card { background: var(--ncf-surface); border: 1px solid var(--ncf-line); border-radius: 14px; padding: 16px; }
+  @media (min-width: 640px) { .ncf-card { padding: 24px; } }
+  .ncf-login { max-width: 520px; margin: 0 auto; display: grid; gap: 12px; }
+  .ncf-h2 { font-size: 1.25rem; font-weight: 800; color: var(--ncf-accent); margin: 0; }
+  .ncf-muted { color: var(--ncf-muted); font-size: 0.85rem; margin: 0; }
+  .ncf-grid { display: grid; gap: 12px; }
+  @media (min-width: 640px) { .ncf-grid-2 { grid-template-columns: 1fr 1fr; } }
+  .ncf-field { display: grid; gap: 6px; font-size: 0.875rem; font-weight: 600; }
+  .ncf-field b { color: var(--ncf-accent); font-weight: 700; }
+  .ncf-input {
+    width: 100%; background: #ffffff; color: #222120; border: 1px solid #D3D1CB;
+    border-radius: 10px; padding: 10px 12px; font: inherit; font-weight: 500; min-height: 44px;
+  }
+  .ncf-input::placeholder { color: #706E68; }
+  .ncf-input:focus { outline: 2px solid var(--ncf-accent); outline-offset: 1px; border-color: var(--ncf-accent); }
+  .ncf-input[aria-invalid='true'] { border-color: #dc2626; box-shadow: 0 0 0 1px #dc2626; }
+  .ncf-file { padding: 8px; }
+  .ncf-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 10px 16px;
+    border-radius: 10px; font-weight: 700; font-size: 0.9rem; cursor: pointer; border: 1px solid transparent;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+  }
+  .ncf-btn:active { transform: scale(0.98); }
+  .ncf-btn-primary { background: var(--ncf-accent); color: #222120; }
+  .ncf-btn-primary:hover { background: #e2c35a; }
+  .ncf-btn-ghost { background: transparent; color: var(--ncf-text); border-color: var(--ncf-line-strong); }
+  .ncf-btn-ghost:hover { border-color: var(--ncf-accent); color: var(--ncf-accent); }
+  .ncf-btn-wa { background: #15803d; color: #fff; }
+  .ncf-btn-wa:hover { background: #166534; }
+  .ncf-btn-block { width: 100%; }
+  .ncf-btn:focus-visible, .ncf-link:focus-visible { outline: 2px solid var(--ncf-accent); outline-offset: 2px; }
+  .ncf-link { background: none; border: 0; color: var(--ncf-accent); font-size: 0.85rem; font-weight: 600; cursor: pointer; padding: 6px 2px; text-decoration: underline; text-underline-offset: 3px; }
+  .ncf-danger { color: var(--ncf-danger); }
+  .ncf-logo-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .ncf-guest { display: grid; gap: 12px; border-top: 1px solid var(--ncf-line); padding-top: 12px; }
+  .ncf-error { color: var(--ncf-danger); font-size: 0.85rem; font-weight: 600; margin: 0; }
+  .ncf-error-box { border: 1px solid rgba(248, 113, 113, 0.4); background: rgba(248, 113, 113, 0.08); border-radius: 10px; padding: 10px 12px; }
+
+  .ncf-head { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--ncf-line); padding-bottom: 12px; margin-bottom: 16px; }
+  .ncf-head-text { flex: 1; min-width: 0; }
+  .ncf-logo { height: 44px; width: auto; max-width: 120px; object-fit: contain; background: #fff; border-radius: 8px; padding: 4px; }
+  .ncf-org { font-weight: 800; color: var(--ncf-accent); margin: 0; font-size: 1.05rem; }
+
+  .ncf-form { display: grid; gap: 16px; }
+  .ncf-section { border: 1px solid var(--ncf-line); border-radius: 12px; padding: 14px; display: grid; gap: 12px; margin: 0; min-width: 0; }
+  .ncf-section legend { display: flex; align-items: center; gap: 8px; font-weight: 800; padding: 0 6px; }
+  .ncf-num { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ncf-accent); color: #222120; font-size: 0.75rem; }
+
+  .ncf-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ncf-chip { position: relative; }
+  .ncf-chip input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .ncf-chip span { display: inline-block; padding: 8px 12px; border: 1px solid var(--ncf-line-strong); border-radius: 999px; font-weight: 600; font-size: 0.85rem; min-height: 40px; line-height: 22px; }
+  .ncf-chip input:checked + span { background: var(--ncf-accent); color: #222120; border-color: var(--ncf-accent); }
+  .ncf-chip input:focus-visible + span { outline: 2px solid var(--ncf-accent); outline-offset: 2px; }
+  .ncf-field[data-invalid] .ncf-chip span { border-color: var(--ncf-danger); }
+
+  .ncf-owners { display: grid; gap: 12px; }
+  .ncf-owner { border: 1px solid var(--ncf-line-strong); border-radius: 10px; padding: 12px; display: grid; gap: 10px; background: var(--ncf-bg); }
+  .ncf-owner-head { display: flex; justify-content: space-between; align-items: center; color: var(--ncf-accent); }
+  .ncf-photo-btn { width: fit-content; }
+  .ncf-photo-thumb { max-height: 120px; width: auto; border-radius: 8px; border: 1px solid var(--ncf-line-strong); }
+  .ncf-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .ncf-terms { background: var(--ncf-bg); border: 1px solid var(--ncf-line-strong); border-radius: 8px; padding: 10px 12px; font-size: 0.82rem; }
+  .ncf-terms summary { cursor: pointer; font-weight: 700; color: var(--ncf-accent); }
+  .ncf-terms ol { margin: 8px 0 0; padding-inline-start: 1.3em; display: grid; gap: 6px; max-height: 260px; overflow: auto; color: var(--ncf-text); }
+  .ncf-indemnity { margin: 0; padding: 10px 12px; padding-inline-start: 1.6em; background: var(--ncf-bg); border-inline-start: 3px solid var(--ncf-accent); border-radius: 6px; font-size: 0.82rem; display: grid; gap: 4px; }
+  .ncf-canvas-sm { height: 120px; }
+  .ncf-sig { display: grid; gap: 6px; }
+  .ncf-sig-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.875rem; }
+  .ncf-canvas { width: 100%; height: 150px; background: #fff; border-radius: 10px; touch-action: none; display: block; cursor: crosshair; }
+
+  .ncf-actions { display: grid; gap: 10px; }
+  @media (min-width: 640px) { .ncf-actions { grid-template-columns: repeat(3, 1fr); } }
+
+  .ncf-dialog { width: min(820px, calc(100vw - 16px)); max-height: calc(100vh - 16px); padding: 0; border: 0; border-radius: 14px; background: var(--ncf-surface); color: var(--ncf-text); }
+  .ncf-dialog::backdrop { background: rgba(3, 7, 18, 0.8); }
+  .ncf-dialog-bar { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; background: var(--ncf-surface); border-bottom: 1px solid var(--ncf-line); z-index: 1; }
+  .ncf-dialog-actions { display: flex; gap: 8px; }
+  .ncf-dialog-body { padding: 12px; }
+
+  /* מסמך מודפס / תצוגה מקדימה: נייר לבן נקי */
+  .ncf-doc { background: #fff; color: #111; padding: 24px; border-radius: 8px; font-size: 13px; line-height: 1.55; direction: rtl; }
+  .ncf-doc h1 { font-size: 18px; margin: 0; }
+  .ncf-doc h2 { font-size: 14px; margin: 18px 0 6px; padding-bottom: 4px; border-bottom: 1px solid #d1d5db; }
+  .ncf-doc-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 2px solid #111; padding-bottom: 10px; }
+  .ncf-doc-top img { max-height: 56px; max-width: 160px; object-fit: contain; }
+  .ncf-doc dl { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; margin: 0; }
+  .ncf-doc dl div { display: flex; gap: 6px; }
+  .ncf-doc dt { color: #4b5563; white-space: nowrap; }
+  .ncf-doc dd { margin: 0; font-weight: 600; }
+  .ncf-doc-owner { border: 1px solid #d1d5db; border-radius: 6px; padding: 8px; margin-top: 8px; break-inside: avoid; }
+  .ncf-doc-owner img { max-height: 160px; max-width: 260px; margin-top: 6px; border: 1px solid #d1d5db; }
+  .ncf-doc ol, .ncf-doc ul { margin: 6px 0; padding-inline-start: 1.4em; display: grid; gap: 4px; }
+  .ncf-doc-owner-sig { margin-top: 8px; max-width: 240px; }
+  .ncf-doc-page2 { break-before: page; }
+  @media screen { .ncf-doc-page2 { margin-top: 24px; padding-top: 16px; border-top: 2px dashed #9ca3af; } }
+  .ncf-doc-sigs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-top: 16px; break-inside: avoid; }
+  .ncf-doc-sig { border-top: 1px solid #111; padding-top: 4px; min-height: 90px; display: flex; flex-direction: column; justify-content: flex-end; }
+  .ncf-doc-sig img { max-height: 70px; max-width: 100%; object-fit: contain; }
+  .ncf-doc-sig small { color: #4b5563; }
+  .ncf-doc-foot { margin-top: 16px; color: #6b7280; font-size: 11px; }
+  @media (max-width: 560px) {
+    .ncf-doc { padding: 14px; }
+    .ncf-doc dl, .ncf-doc-sigs { grid-template-columns: 1fr; }
+  }
+
+  #ncf-print-root { display: none; }
+  @media print {
+    html.ncf-printing body > *:not(#ncf-print-root) { display: none !important; }
+    html.ncf-printing #ncf-print-root { display: block; }
+    html.ncf-printing .ncf-doc { padding: 0; border-radius: 0; }
+    html.ncf-printing .ncf-doc dl { grid-template-columns: 1fr 1fr; }
+    html.ncf-printing .ncf-doc-sigs { grid-template-columns: 1fr 1fr 1fr; }
+    @page { size: A4; margin: 14mm; }
+  }
+</style>

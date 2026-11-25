@@ -1,0 +1,127 @@
+---
+/**
+ * Interface language for the CV service pages (the page and form, not the document).
+ * The document's own language stays with DocumentLanguageSelector; the gallery's
+ * "תצוגה בשפה" chips stay with CvTemplatePicker. Arabic text comes from
+ * src/data/cv-ui-ar.json; switching back restores every original Hebrew string.
+ */
+import cvDict from "../data/cv-ui-ar.json";
+import { withEmojiFreeKeys } from "../lib/ar-dict";
+import chromeDict from "../data/site-chrome-ar.json";
+// The whole screen switches: page and form, plus the menu, bottom bar and footer.
+const dict = withEmojiFreeKeys({ ...chromeDict, ...cvDict });
+---
+
+<div class="cvui" role="group" aria-label="שפת הממשק · لغة الواجهة" data-ui-keep>
+  <span class="cvui-label">שפת הממשק · لغة الواجهة:</span>
+  <button type="button" class="cvui-btn" data-ui-lang="he" aria-pressed="true">עברית</button>
+  <button type="button" class="cvui-btn" data-ui-lang="ar" aria-pressed="false">العربية</button>
+  <span class="cvui-note">משנה את שפת הדף והטופס. את שפת המסמך בוחרים בטופס. · يغيّر لغة الصفحة والنموذج فقط.</span>
+</div>
+<script type="application/json" id="cv-ui-ar-dict" set:html={JSON.stringify(dict)}></script>
+
+<style>
+  .cvui { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0 0.75rem; font-size: 0.85rem; }
+  .cvui-label { font-weight: 800; color: #222120; }
+  .cvui-btn { min-height: 44px; padding: 0 0.9rem; border-radius: 999px; border: 1.5px solid #D3D1CB; background: #fff; color: #475569; font-weight: 700; cursor: pointer; }
+  .cvui-btn[aria-pressed="true"] { background: #222120; border-color: #222120; color: #fff; }
+  .cvui-btn:focus-visible { outline: 3px solid #1A52A6; outline-offset: 2px; }
+  .cvui-note { flex-basis: 100%; font-size: 0.75rem; color: #6B5B4D; }
+</style>
+
+<script is:inline>
+  (function () {
+    var KEY = "alhaasfalt_ui_lang";
+    var dictEl = document.getElementById("cv-ui-ar-dict");
+    var root = document.body;
+    if (!dictEl || !root) return;
+    var AR = {};
+    try { AR = JSON.parse(dictEl.textContent || "{}"); } catch (e) { return; }
+    var ATTRS = ["placeholder", "aria-label", "title"];
+    var done = []; // { node, attr?, he, ar }
+    var current = "he";
+    var observer = null;
+
+    function skip(el) {
+      if (!el) return true;
+      if (el.closest("script,style,textarea,[data-ui-keep],[contenteditable]")) return true;
+      // An option without value="" submits its text: keep the Hebrew the server expects.
+      var opt = el.closest("option");
+      if (opt && !opt.hasAttribute("value")) return true;
+      return false;
+    }
+    function tr(s) {
+      var t = s.trim();
+      if (!t || !Object.prototype.hasOwnProperty.call(AR, t)) return null;
+      return s.replace(t, AR[t]);
+    }
+    function textNode(t) {
+      if (skip(t.parentElement)) return;
+      var out = tr(t.nodeValue || "");
+      if (out !== null && out !== t.nodeValue) { done.push({ node: t, he: t.nodeValue, ar: out }); t.nodeValue = out; }
+    }
+    function attrsOnly(el) {
+      if (skip(el)) return;
+      ATTRS.forEach(function (a) {
+        var v = el.getAttribute(a);
+        if (v == null) return;
+        var o = tr(v);
+        if (o !== null && o !== v) { done.push({ node: el, attr: a, he: v, ar: o }); el.setAttribute(a, o); }
+      });
+    }
+    function translateTree(node) {
+      if (node.nodeType === 3) return textNode(node);
+      if (node.nodeType !== 1) return;
+      attrsOnly(node);
+      var w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+      var list = [];
+      for (var n = w.nextNode(); n; n = w.nextNode()) list.push(n);
+      list.forEach(function (x) { if (x.nodeType === 3) textNode(x); else attrsOnly(x); });
+    }
+
+    function restore() {
+      for (var i = done.length - 1; i >= 0; i--) {
+        var d = done[i];
+        if (d.attr) { if (d.node.getAttribute(d.attr) === d.ar) d.node.setAttribute(d.attr, d.he); }
+        else if (d.node.nodeValue === d.ar) d.node.nodeValue = d.he;
+      }
+      done = [];
+    }
+    function paint(lang) {
+      document.querySelectorAll(".cvui-btn").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-ui-lang") === lang)); });
+    }
+    function apply(lang) {
+      if (lang === current) { paint(lang); return; }
+      if (observer) { observer.disconnect(); observer = null; }
+      if (lang === "ar") {
+        translateTree(root);
+        document.documentElement.setAttribute("lang", "ar");
+        // Text the page writes later (status lines, chosen template name) follows the choice.
+        observer = new MutationObserver(function (muts) {
+          observer.disconnect();
+          muts.forEach(function (m) {
+            if (m.type === "characterData") translateTree(m.target);
+            else m.addedNodes.forEach(function (n) { translateTree(n); });
+          });
+          observer.observe(root, { childList: true, characterData: true, subtree: true });
+        });
+        observer.observe(root, { childList: true, characterData: true, subtree: true });
+      } else {
+        restore();
+        document.documentElement.setAttribute("lang", "he");
+      }
+      current = lang;
+      paint(lang);
+      try { localStorage.setItem(KEY, lang); } catch (e) {}
+    }
+    document.querySelectorAll(".cvui-btn").forEach(function (b) {
+      b.addEventListener("click", function () { apply(b.getAttribute("data-ui-lang") === "ar" ? "ar" : "he"); });
+    });
+    var saved = null;
+    try { saved = localStorage.getItem(KEY); } catch (e) {}
+    if (saved === "ar") {
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { apply("ar"); });
+      else apply("ar");
+    }
+  })();
+</script>

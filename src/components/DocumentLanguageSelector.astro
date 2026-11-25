@@ -1,0 +1,128 @@
+---
+/**
+ * DocumentLanguageSelector.astro
+ * Compact, accessible language selector for document and legal forms.
+ * Allows choosing the target document language: Hebrew, Arabic, Bilingual and, for CV pages, English.
+ * On every change a "doc-lang-change" event is dispatched on window (detail.lang), so a page can
+ * drive its real language field from it (the custom-CV page does).
+ */
+interface Props {
+  defaultLang?: "he" | "en" | "ar" | "bi";
+  /** Adds an English button (CV pages). */
+  withEnglish?: boolean;
+  /** Label of the bilingual button; "עברית + English" on CV pages. */
+  biLabel?: string;
+  class?: string;
+}
+
+const { defaultLang = "he", withEnglish = false, biLabel = "דו-לשוני", class: className = "" } = Astro.props;
+
+const options = [
+  { value: "he", label: "עברית" },
+  ...(withEnglish ? [{ value: "en", label: "English" }] : []),
+  { value: "ar", label: "العربية" },
+  { value: "bi", label: biLabel },
+];
+const on = "doc-lang-toggle-btn min-h-[44px] px-3.5 py-1.5 rounded-full font-black text-xs transition-all flex items-center gap-1.5 cursor-pointer bg-[#1F5FBF] text-white shadow-xs";
+const off = "doc-lang-toggle-btn min-h-[44px] px-3.5 py-1.5 rounded-full font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer text-slate-600 hover:text-slate-900";
+---
+
+<div data-doc-ui-off={withEnglish ? "1" : undefined} class:list={["doc-lang-selector flex flex-wrap items-center justify-between gap-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200/90 text-xs text-slate-700 mb-4", className]}>
+  <div class="flex items-center gap-2 font-bold text-slate-800">
+    <span class="text-base" aria-hidden="true">🌐</span>
+    <!-- One language at a time, the page's own (html[lang]); Oded 14.11: no tri-lingual heading. -->
+    <span class="dls-t dls-he" lang="he">שפת המסמך:</span>
+    <span class="dls-t dls-ar" lang="ar">لغة المستند:</span>
+    <span class="dls-t dls-en" lang="en">Document language:</span>
+  </div>
+  <p class="doc-lang-note w-full m-0 text-[11px] font-medium text-slate-600">
+    <span class="dls-t dls-he" lang="he">הבחירה קובעת את שפת המסמך שתקבלו, לא את שפת האתר.</span>
+    <span class="dls-t dls-ar" lang="ar">يحدد هذا الاختيار لغة المستند، لا لغة الموقع.</span>
+    <span class="dls-t dls-en" lang="en">This sets the language of your document, not of the site.</span>
+  </p>
+
+  <div class="inline-flex flex-wrap p-1 bg-white rounded-full border border-slate-200 shadow-2xs" role="radiogroup" aria-label="בחירת שפת הפקת המסמך">
+    {options.map((o) => (
+      <button
+        type="button"
+        data-doc-lang-btn={o.value}
+        class={defaultLang === o.value ? on : off}
+        aria-checked={defaultLang === o.value ? "true" : "false"}
+        role="radio"
+        onclick={`window.setDocumentLanguage && window.setDocumentLanguage('${o.value}', this)`}
+      >
+        <span>{o.label}</span>
+      </button>
+    ))}
+  </div>
+  <input type="hidden" name="documentLanguage" value={defaultLang} class="doc-lang-hidden-input" />
+</div>
+
+<style is:global>
+  .doc-lang-selector .dls-t { display: none; }
+  html:not([lang="ar"]):not([lang="en"]) .doc-lang-selector .dls-he,
+  html[lang="ar"] .doc-lang-selector .dls-ar,
+  html[lang="en"] .doc-lang-selector .dls-en { display: inline; }
+</style>
+
+<script is:inline>
+  if (!window.setDocumentLanguage) {
+    var ON = "doc-lang-toggle-btn min-h-[44px] px-3.5 py-1.5 rounded-full font-black text-xs transition-all flex items-center gap-1.5 cursor-pointer bg-[#1F5FBF] text-white shadow-xs";
+    var OFF = "doc-lang-toggle-btn min-h-[44px] px-3.5 py-1.5 rounded-full font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer text-slate-600 hover:text-slate-900";
+
+    /** Paint every selector on the page (button + hidden form value) for one language. Never calls the preview. */
+    function paintSelectors(lang) {
+      document.querySelectorAll(".doc-lang-selector").forEach(function (box) {
+        if (!box.querySelector('[data-doc-lang-btn="' + lang + '"]')) return; // that language is not offered here
+        var hidden = box.querySelector(".doc-lang-hidden-input");
+        if (hidden) hidden.value = lang;
+        box.querySelectorAll(".doc-lang-toggle-btn").forEach(function (b) {
+          var match = b.getAttribute("data-doc-lang-btn") === lang;
+          b.setAttribute("aria-checked", match ? "true" : "false");
+          b.className = match ? ON : OFF;
+        });
+      });
+    }
+
+    /**
+     * The page's document language. opts.fromPreview: the preview modal asked, so do not call it back
+     * (renderDocPreviewLanguage -> setDocumentLanguage -> syncPreviewModalLanguage -> ... used to loop
+     * until "Maximum call stack size exceeded", and the preview stayed in the old language).
+     */
+    window.setDocumentLanguage = function (lang, btn, opts) {
+      window.currentDocLanguage = lang;
+      paintSelectors(lang);
+      // This page and tab only: a new visit always starts in Hebrew (Oded 14.11); a refresh keeps the choice.
+      try { sessionStorage.setItem("alhaasfalt_doc_lang:" + location.pathname, lang); } catch (e) {}
+      if (!(opts && opts.fromPreview) && typeof window.syncPreviewModalLanguage === "function") {
+        window.syncPreviewModalLanguage(lang);
+      }
+      try { window.dispatchEvent(new CustomEvent("doc-lang-change", { detail: { lang: lang } })); } catch (e) {}
+    };
+
+    /** The value that is actually sent with the order (the hidden field), for the preview to read. */
+    window.getDocumentLanguage = function () {
+      var hidden = document.querySelector(".doc-lang-selector .doc-lang-hidden-input");
+      return (hidden && hidden.value) || window.currentDocLanguage || "he";
+    };
+
+    // After a refresh: the saved choice wins, so button, form value and preview agree.
+    var restore = function () {
+      var saved = null;
+      try { saved = sessionStorage.getItem("alhaasfalt_doc_lang:" + location.pathname); localStorage.removeItem("alhaasfalt_doc_lang"); } catch (e) {}
+      if (saved && document.querySelector('.doc-lang-selector [data-doc-lang-btn="' + saved + '"]')) {
+        window.setDocumentLanguage(saved, null, { fromPreview: true });
+      } else {
+        window.currentDocLanguage = window.getDocumentLanguage();
+      }
+    };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", restore);
+    else restore();
+  }
+</script>
+
+<script>
+  // Form labels follow the chosen document language (not on CV pages; see doc-ui.ts).
+  import { initDocUi } from "../i18n/doc-ui.ts";
+  initDocUi();
+</script>

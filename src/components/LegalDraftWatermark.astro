@@ -1,0 +1,32 @@
+---
+/**
+ * LegalDraftWatermark.astro
+ * Persistent Watermark & Statutory Disclaimer displayed above and below legal documents & AI outputs.
+ */
+interface Props {
+  position?: "top" | "bottom" | "standalone";
+  caseId?: string;
+}
+
+const { position = "standalone", caseId } = Astro.props;
+---
+
+<div
+  class:list={[
+    "border-2 border-dashed border-amber-300 bg-amber-50/90 text-amber-950 p-3 sm:p-4 rounded-xl text-center select-none",
+    position === "top" ? "mb-6" : position === "bottom" ? "mt-8" : "my-4",
+  ]}
+  dir="rtl"
+  role="note"
+  aria-label="הבהרת טיוטה אוטומטית"
+>
+  <div class="flex items-center justify-center gap-2 font-black text-xs sm:text-sm tracking-wide text-amber-900">
+    <span class="text-base">⚠️</span>
+    <span>טיוטה אוטומטית להמחשה בלבד – אינו מהווה ייעוץ משפטי מחייב.</span>
+  </div>
+  <p class="mt-1 text-[11px] sm:text-xs text-amber-800/90 leading-relaxed max-w-2xl mx-auto">
+    מסמך זה הופק באמצעות "העוזר הטכנולוגי החכם למסמכים ומידע משפטי" בשירות עצמי (Self-Help) על פי נתוני המשתמש בלבד.
+    בהתאם לסעיף 20 לחוק לשכת עורכי הדין, תשכ״א-1961, השירות אינו מהווה ייעוץ משפטי או חוות דעת של עורך דין.
+    {caseId && <span class="font-mono block text-[10px] mt-0.5 text-amber-700/80">סימוכין תיק: #{caseId}</span>}
+  </p>
+</div>

@@ -1,0 +1,178 @@
+---
+// Floating accessibility toolbar: contrast, text size, readable font, stop animations.
+// Preferences persist in localStorage and are re-applied on every page load (see inline script).
+import FloatingActionButton from "./ui/FloatingActionButton.astro";
+---
+
+<!-- Desktop: floating button bottom-left. Phones: the floating button is hidden and the menu opens
+     from the "נגישות" item of the bottom navigation (MobileBottomBar.astro, always on screen, as the
+     accessibility regulations require); the panel opens just above the bar. -->
+<div id="a11y-floating-wrap" class="fixed max-md:bottom-[calc(var(--mobile-float-bottom,0px)+8px)] max-md:left-2 md:bottom-[calc(var(--mobile-float-bottom,0px)+20px)] md:left-5 z-40 transition-all duration-300 ease-in-out" data-a11y-root data-float-btn="a11y">
+  <FloatingActionButton
+    id="a11y-toggle"
+    aria-expanded="false"
+    aria-controls="a11y-panel"
+    aria-label="פתיחת תפריט נגישות"
+    class="max-md:hidden bg-white text-slate-800 border border-slate-300 shadow-md hover:bg-slate-50 hover:text-slate-900"
+  >
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-7 h-7" aria-hidden="true">
+      <circle cx="12" cy="4" r="2" />
+      <path d="M5 8l7 2 7-2" />
+      <path d="M12 10v4" />
+      <path d="M9 21l3-7 3 7" />
+      <path d="M8 12l-2 3" />
+      <path d="M16 12l2 3" />
+    </svg>
+  </FloatingActionButton>
+
+  <div
+    id="a11y-panel"
+    role="dialog"
+    aria-label="תפריט נגישות"
+    aria-modal="false"
+    hidden
+    class="absolute max-md:bottom-0 md:bottom-16 left-0 w-72 max-w-[calc(100vw-1.5rem)] rounded-md bg-primary-dark text-text-light shadow-md p-4 flex flex-col gap-2"
+  >
+    <h2 class="font-bold text-lg mb-1 border-b border-white/10 pb-2">נגישות</h2>
+
+    <button type="button" data-a11y-action="contrast" aria-pressed="false" class="a11y-btn">
+      ניגודיות גבוהה
+    </button>
+    <button type="button" data-a11y-action="large-text" aria-pressed="false" class="a11y-btn">
+      הגדלת טקסט
+    </button>
+    <button type="button" data-a11y-action="readable-font" aria-pressed="false" class="a11y-btn">
+      גופן קריא
+    </button>
+    <button type="button" data-a11y-action="no-motion" aria-pressed="false" class="a11y-btn">
+      עצירת אנימציות
+    </button>
+
+    <button type="button" id="a11y-reset" class="a11y-btn mt-2 border-t border-white/10 pt-3">
+      איפוס הגדרות נגישות
+    </button>
+
+    <a href="/accessibility/" class="text-sm text-accent-gold hover:underline mt-1">
+      הצהרת נגישות מלאה
+    </a>
+  </div>
+</div>
+
+<style>
+  .a11y-btn {
+    text-align: right;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    background-color: rgba(255, 255, 255, 0.06);
+    transition: background-color 0.15s;
+  }
+  .a11y-btn:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+  }
+  .a11y-btn[aria-pressed="true"] {
+    background-color: var(--color-accent-gold);
+    color: var(--color-text-dark);
+    font-weight: 600;
+  }
+</style>
+
+<script>
+  const STORAGE_KEY = "a11y-prefs";
+  const ACTIONS = ["contrast", "large-text", "readable-font", "no-motion"] as const;
+  type Action = (typeof ACTIONS)[number];
+
+  const CLASS_MAP: Record<Action, string> = {
+    contrast: "a11y-high-contrast",
+    "large-text": "a11y-large-text",
+    "readable-font": "a11y-readable-font",
+    "no-motion": "a11y-no-motion",
+  };
+
+  function loadPrefs(): Record<Action, boolean> {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { contrast: false, "large-text": false, "readable-font": false, "no-motion": false };
+      return JSON.parse(raw);
+    } catch {
+      return { contrast: false, "large-text": false, "readable-font": false, "no-motion": false };
+    }
+  }
+
+  function savePrefs(prefs: Record<Action, boolean>) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+  }
+
+  function applyPrefs(prefs: Record<Action, boolean>) {
+    for (const action of ACTIONS) {
+      document.documentElement.classList.toggle(CLASS_MAP[action], !!prefs[action]);
+      const btn = document.querySelector(`[data-a11y-action="${action}"]`);
+      btn?.setAttribute("aria-pressed", String(!!prefs[action]));
+    }
+    // Any mode on: the bottom-nav "נגישות" item shows a dot, so a saved mode is never a mystery.
+    document.documentElement.classList.toggle("a11y-any", ACTIONS.some((a) => !!prefs[a]));
+  }
+
+  function init() {
+    const toggle = document.getElementById("a11y-toggle");
+    const panel = document.getElementById("a11y-panel");
+    const resetBtn = document.getElementById("a11y-reset");
+    if (!toggle || !panel) return;
+
+    let prefs = loadPrefs();
+    applyPrefs(prefs);
+
+    const navToggles = Array.from(document.querySelectorAll<HTMLElement>("[data-a11y-toggle]"));
+    const toggles = [toggle, ...navToggles];
+    // Whichever toggle is on screen (bottom navigation on phones, floating button on desktop) gets focus back.
+    const visibleToggle = () => toggles.find((el) => el.offsetParent !== null) ?? toggle;
+
+    const closePanel = () => {
+      panel.hidden = true;
+      toggles.forEach((el) => el.setAttribute("aria-expanded", "false"));
+    };
+    const openPanel = () => {
+      panel.hidden = false;
+      toggles.forEach((el) => el.setAttribute("aria-expanded", "true"));
+    };
+
+    toggles.forEach((el) =>
+      el.addEventListener("click", () => {
+        if (panel.hidden) openPanel();
+        else closePanel();
+      }),
+    );
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !panel.hidden) {
+        closePanel();
+        visibleToggle().focus();
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      const root = document.querySelector("[data-a11y-root]");
+      const target = e.target as Node;
+      if (!panel.hidden && root && !root.contains(target) && !navToggles.some((el) => el.contains(target))) closePanel();
+    });
+
+    for (const action of ACTIONS) {
+      const btn = document.querySelector(`[data-a11y-action="${action}"]`);
+      btn?.addEventListener("click", () => {
+        prefs = { ...prefs, [action]: !prefs[action] };
+        savePrefs(prefs);
+        applyPrefs(prefs);
+      });
+    }
+
+    resetBtn?.addEventListener("click", () => {
+      prefs = { contrast: false, "large-text": false, "readable-font": false, "no-motion": false };
+      savePrefs(prefs);
+      applyPrefs(prefs);
+    });
+  }
+
+  init();
+
+  // Re-initialize after Astro client-side navigation (View Transitions)
+  document.addEventListener("astro:page-load", init);
+</script>

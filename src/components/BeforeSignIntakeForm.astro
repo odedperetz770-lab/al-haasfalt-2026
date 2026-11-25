@@ -1,0 +1,591 @@
+---
+import FormAutosave from "./FormAutosave.astro";
+import DocumentLanguageSelector from "./DocumentLanguageSelector.astro";
+// "לפני שחותמים" intake - a 4-step wizard reusing the existing
+// step-wizard.ts state machine (same as CvPolishForm/ResumeUploadForm).
+// The contract upload sits at the very top of step 1 so an agent can upload
+// it instead of typing its terms; step 4 is the read-only summary + consent.
+// Unlike those single-file forms, the upload here accepts multiple documents
+// (up to MAX_FILES_PER_REQUEST) each with its own document-type
+// classification, so it doesn't reuse dropzone.ts (single-file-oriented) -
+// see the inline script below for the multi-file handling instead.
+import FormField from "./ui/FormField.astro";
+import FieldHint from "./FieldHint.astro";
+import ChoiceHelp from "./ChoiceHelp.astro";
+import HowToUpload from "./HowToUpload.astro";
+import LegalDisclaimer from "./LegalDisclaimer.astro";
+import LegalHeaderNotice from "./LegalHeaderNotice.astro";
+import { MAX_FILE_BYTES, MAX_FILES_PER_REQUEST, ACCEPTED_FILE_TYPES, DOCUMENT_TYPE_OPTIONS, OFFER_STAGE_OPTIONS, EMPLOYMENT_TYPE_OPTIONS, DISCLAIMER_TEXT } from "../lib/before-sign-config";
+import { LEGAL } from "../consts";
+
+const maxMb = Math.round(MAX_FILE_BYTES / (1024 * 1024));
+const steps = [
+  { n: 1, label: "החוזה והמשרה" },
+  { n: 2, label: "התמורה" },
+  { n: 3, label: "מה מדאיג אותך" },
+  { n: 4, label: "אישור ושליחה" },
+];
+---
+
+<FormAutosave target="#before-sign-form" />
+<form id="before-sign-form" class="flex flex-col gap-6 bg-white border-t-2 border-secondary-blue p-4 sm:p-8 shadow-sm">
+  <LegalHeaderNotice />
+  <DocumentLanguageSelector />
+  <ol class="flex items-center justify-between gap-1.5 sm:gap-2" aria-label="שלבי התהליך">
+    {
+      steps.map((step, i) => (
+        <li class="flex items-center gap-1.5 sm:gap-2 flex-1 last:flex-none min-w-0">
+          <div class="flex items-center gap-2 shrink-0">
+            <span
+              data-step-indicator={step.n}
+              aria-current={step.n === 1 ? "step" : "false"}
+              class="marker-tag w-7 h-7 shrink-0 flex items-center justify-center text-xs transition-colors bg-primary-dark text-secondary-blue"
+            >
+              {step.n}
+            </span>
+            <span class="text-xs sm:text-sm font-semibold text-text-dark hidden sm:inline">{step.label}</span>
+          </div>
+          {i < steps.length - 1 && <span class="h-px flex-1 bg-primary-dark/15" aria-hidden="true" />}
+        </li>
+      ))
+    }
+  </ol>
+
+  <!-- Step 1: contact details + the role -->
+  <div data-step-panel="1" class="flex flex-col gap-5">
+    <!-- The contract comes first: upload it instead of typing its terms. -->
+    <section class="bs-upload" aria-labelledby="bs-upload-title">
+      <h3 id="bs-upload-title" data-step-heading tabindex="-1" class="bs-upload-title outline-none">העלו את החוזה</h3>
+      <p class="bs-upload-sub">הסכם העסקה, הצעת עבודה או נספח עמלות. PDF או Word (DOCX), עד {maxMb}MB לקובץ, עד {MAX_FILES_PER_REQUEST} קבצים. אין צורך להקליד את התנאים — הם נקראים מהקובץ.</p>
+      <div id="bs-dropzone" class="file-dropzone bs-dropzone">
+        <input
+          type="file"
+          id="bs-files"
+          data-file-preview="off"
+          aria-label="העלאת החוזה (PDF או Word)"
+          multiple
+          accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          class="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+          aria-describedby="bs-files-hint"
+        />
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="w-10 h-10"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg>
+        <p class="bs-drop-main">הקישו לבחירת קובץ</p>
+        <p id="bs-files-hint" class="bs-drop-hint">או גררו לכאן קובץ מהמחשב · PDF או Word (DOCX)</p>
+      </div>
+      <p id="bs-files-error" role="alert" class="hidden text-sm font-bold text-red-700"></p>
+      <ul id="bs-files-list" class="flex flex-col gap-3"></ul>
+      <p class="bs-drop-hint">לכל קובץ בוחרים סוג (הסכם / הצעה / עמלות / הטבות / רכב / אחר). זו תווית לקובץ בלבד — אם לא בטוחים, בחרו «אחר».</p>
+    </section>
+    <HowToUpload />
+
+    <h3 class="font-bold text-text-dark text-lg">הפרטים שלך והמשרה</h3>
+
+    <fieldset class="border border-primary-dark/20 rounded-xl p-4">
+      <legend class="font-semibold text-text-dark px-1">אני פונה כ-</legend>
+      <div class="flex flex-wrap gap-4 mt-2">
+        <label class="inline-flex items-center gap-2 text-sm font-semibold">
+          <input type="radio" name="userPersona" value="agent" required class="accent-accent-gold" />
+          סוכן / עובד
+        </label>
+        <label class="inline-flex items-center gap-2 text-sm font-semibold">
+          <input type="radio" name="userPersona" value="employer" class="accent-accent-gold" />
+          מעסיק / חברה
+        </label>
+      </div>
+      <ChoiceHelp>
+        סוכן/עובד — בודקים הצעה או חוזה שקיבלתם. מעסיק/חברה — בודקים טיוטה לפני חתימה מול עובד. השדות מתאימים את עצמם לבחירה.
+      </ChoiceHelp>
+    </fieldset>
+
+    <div class="grid sm:grid-cols-2 gap-5">
+      <FormField id="bs-name" name="contactName" label="שם מלא" required minlength="2" maxlength="100" autocomplete="name" />
+      <FormField id="bs-phone" name="contactPhone" label="טלפון" type="tel" required minlength="9" maxlength="15" pattern="0[0-9\-]{8,14}" autocomplete="tel" />
+    </div>
+    <FormField id="bs-email" name="contactEmail" label="אימייל" type="email" maxlength="150" autocomplete="email" />
+
+    <div class="grid sm:grid-cols-2 gap-5">
+      <FormField id="bs-employer" name="employerName" label="שם החברה שמציעה את החוזה" required minlength="2" maxlength="100" />
+      <FormField id="bs-role" name="roleTitle" label="שם התפקיד" required minlength="2" maxlength="100" placeholder="לדוגמה: סוכן מכירות שטח" />
+    </div>
+
+    <div class="grid sm:grid-cols-2 gap-5">
+      <FormField id="bs-industry" name="industry" label="ענף (לא חובה)" />
+      <FormField id="bs-region" name="workRegion" label="אזור עבודה (לא חובה)" />
+    </div>
+
+    <div class="grid sm:grid-cols-2 gap-5">
+      <div>
+        <label for="bs-stage" class="block font-semibold text-text-dark mb-1.5">שלב נוכחי</label>
+        <select id="bs-stage" name="offerStage" class="w-full border border-primary-dark/20 px-4 py-2.5 focus:border-secondary-blue focus:ring-2 focus:ring-secondary-blue/30 outline-none transition bg-white">
+          <option value="" selected>בחרו</option>
+          {OFFER_STAGE_OPTIONS.map((o) => <option value={o.value}>{o.label}</option>)}
+        </select>
+        <ChoiceHelp>
+          איפה אתם בתהליך עכשיו. אם כבר יש חוזה כתוב — «התקבל הסכם העסקה». שיחה בלי מסמך — «הצעה בעל פה».
+        </ChoiceHelp>
+      </div>
+      <div>
+        <label for="bs-employment-type" class="block font-semibold text-text-dark mb-1.5">סוג העסקה (לא חובה)</label>
+        <select id="bs-employment-type" name="employmentType" class="w-full border border-primary-dark/20 px-4 py-2.5 focus:border-secondary-blue focus:ring-2 focus:ring-secondary-blue/30 outline-none transition bg-white">
+          <option value="" selected>בחרו</option>
+          {EMPLOYMENT_TYPE_OPTIONS.map((o) => <option value={o.value}>{o.label}</option>)}
+        </select>
+        <ChoiceHelp>
+          שכיר = תלוש והפרשות. עצמאי/קבלן = חשבונית. אם המעסיק אמר «שכיר» אבל מבקש חשבונית — «לא בטוח».
+        </ChoiceHelp>
+      </div>
+    </div>
+
+    <div>
+      <label for="bs-deadline" class="block font-semibold text-text-dark mb-1.5">מועד אחרון להחלטה/חתימה (אם ידוע)</label>
+      <input type="date" id="bs-deadline" name="deadline" class="w-full border border-primary-dark/20 px-4 py-2.5 focus:border-secondary-blue focus:ring-2 focus:ring-secondary-blue/30 outline-none transition" />
+    </div>
+
+    <button type="button" data-step-next="1" class="btn-lift inline-flex items-center justify-center bg-primary-dark hover:bg-black px-8 py-3 font-bold text-white hover:text-white transition-colors self-start cursor-pointer">
+      המשך לפרטי השכר והתמורה
+    </button>
+  </div>
+
+  <!-- Step 2: compensation (all optional) -->
+  <div data-step-panel="2" class="hidden flex-col gap-5">
+    <h3 data-step-heading tabindex="-1" class="font-bold text-text-dark text-lg outline-none">התמורה המוצעת</h3>
+    <p class="text-sm text-text-dark/50">כל השדות כאן לא חובה - אבל ככל שתפרטו יותר, הבדיקה תהיה מדויקת יותר.</p>
+
+    <div class="grid sm:grid-cols-[2fr_1fr] gap-5">
+      <FormField id="bs-salary" name="salaryBase" label="שכר בסיס (ברוטו לחודש)" placeholder="לדוגמה: 10,000 ₪" />
+      <div>
+        <label for="bs-currency" class="block font-semibold text-text-dark mb-1.5">מטבע</label>
+        <select id="bs-currency" name="salaryCurrency" class="w-full border border-primary-dark/20 px-4 py-2.5 focus:border-secondary-blue focus:ring-2 focus:ring-secondary-blue/30 outline-none transition bg-white">
+          <option value="ILS" selected>₪ שקל</option>
+          <option value="USD">$ דולר</option>
+          <option value="EUR">€ יורו</option>
+        </select>
+      </div>
+    </div>
+
+    <FormField as="textarea" rows={3} id="bs-commission" name="commissionSummary" label="עמלות ובונוסים" placeholder="מבנה העמלות כפי שהוסבר לך - יעדים, ספים, מתי משולם" />
+
+    <div class="grid sm:grid-cols-2 gap-5">
+      <div>
+        <label for="bs-salary-model" class="block font-semibold text-text-dark mb-1.5">מבנה השכר</label>
+        <select id="bs-salary-model" name="salaryModel" class="w-full border border-primary-dark/20 px-4 py-2.5 focus:border-secondary-blue focus:ring-2 focus:ring-secondary-blue/30 outline-none transition bg-white">
+          <option value="">בחרו</option>
+          <option value="base_only">שכר בסיס בלבד</option>
+          <option value="base_commission">בסיס + עמלות</option>
+          <option value="invoice_commission">עמלות בלבד כנגד חשבונית</option>
+        </select>
+        <ChoiceHelp>
+          איך משלמים בפועל. חשבונית בלי תלוש = «עמלות בלבד כנגד חשבונית». אם לא כתוב במסמך — דלגו.
+        </ChoiceHelp>
+      </div>
+      <div>
+        <label for="bs-vehicle-clause" class="block font-semibold text-text-dark mb-1.5">סעיף הרכב</label>
+        <select id="bs-vehicle-clause" name="vehicleClause" class="w-full border border-primary-dark/20 px-4 py-2.5 focus:border-secondary-blue focus:ring-2 focus:ring-secondary-blue/30 outline-none transition bg-white">
+          <option value="">בחרו</option>
+          <option value="company_car_fuel">רכב צמוד + דלקן</option>
+          <option value="km_cap">הגבלת ק״מ חודשית</option>
+          <option value="usage_value">שווי שימוש</option>
+          <option value="high_deductible">השתתפות עצמית גבוהה בתאונות</option>
+          <option value="private_reimburse">רכב פרטי + החזר</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid sm:grid-cols-2 gap-5">
+      <div>
+        <label for="bs-non-compete" class="block font-semibold text-text-dark mb-1.5">תניית אי-תחרות</label>
+        <select id="bs-non-compete" name="nonCompete" class="w-full border border-primary-dark/20 px-4 py-2.5 focus:border-secondary-blue focus:ring-2 focus:ring-secondary-blue/30 outline-none transition bg-white">
+          <option value="">בחרו</option>
+          <option value="none">אין / לא ידוע</option>
+          <option value="6_months">איסור ל-6 חודשים</option>
+          <option value="12_months">איסור פנייה ללקוחות / מתחרה ל-12 חודשים</option>
+          <option value="24_months">איסור ל-24 חודשים</option>
+          <option value="other">יש סעיף — יפורט במסמך</option>
+        </select>
+      </div>
+      <div>
+        <label for="bs-clawback" class="block font-semibold text-text-dark mb-1.5">קיזוז עמלות / חוב אבוד</label>
+        <select id="bs-clawback" name="commissionClawback" class="w-full border border-primary-dark/20 px-4 py-2.5 focus:border-secondary-blue focus:ring-2 focus:ring-secondary-blue/30 outline-none transition bg-white">
+          <option value="">בחרו</option>
+          <option value="no">אין סעיף כזה</option>
+          <option value="yes">יש סעיף קיזוז מחוב לקוח</option>
+          <option value="unknown">לא בטוח — לבדוק במסמך</option>
+        </select>
+      </div>
+    </div>
+    <FormField id="bs-notice" name="noticePeriod" label="הודעה מוקדמת ותנאי סיום (אם ידוע)" placeholder="למשל: 30 יום, או לפי חוק" />
+    <div class="grid sm:grid-cols-2 gap-5">
+      <div>
+        <label for="bs-commission-defined" class="block font-semibold text-text-dark mb-1.5">תנאי העמלות כתובים בחוזה?</label>
+        <select id="bs-commission-defined" name="commissionTermsDefined" class="w-full border border-primary-dark/20 px-4 py-2.5 focus:border-secondary-blue focus:ring-2 focus:ring-secondary-blue/30 outline-none transition bg-white">
+          <option value="">בחרו</option>
+          <option value="written">כן — נספח עמלות כתוב</option>
+          <option value="verbal">רק בעל פה</option>
+          <option value="unknown">לא בטוח</option>
+        </select>
+      </div>
+      <div>
+        <label for="bs-solicitation" class="block font-semibold text-text-dark mb-1.5">איסור פנייה ללקוחות אחרי סיום</label>
+        <select id="bs-solicitation" name="clientSolicitationBan" class="w-full border border-primary-dark/20 px-4 py-2.5 focus:border-secondary-blue focus:ring-2 focus:ring-secondary-blue/30 outline-none transition bg-white">
+          <option value="">בחרו</option>
+          <option value="none">אין / לא ידוע</option>
+          <option value="yes">יש סעיף איסור פנייה ללקוחות</option>
+        </select>
+      </div>
+    </div>
+
+    <FormField as="textarea" rows={3} id="bs-vehicle" name="vehicleTerms" label="רכב — פירוט חופשי" placeholder="רכב חברה / החזר קילומטראז' / דלק - מה הוצע" />
+    <FormField as="textarea" rows={3} id="bs-benefits" name="benefitsSummary" label="הטבות ושעות עבודה" placeholder="ביטוח, פנסיה, ימי חופש, שעות עבודה או הסדר מיוחד שהוצע" />
+
+    <div class="flex gap-3">
+      <button type="button" data-step-back="2" class="inline-flex items-center justify-center border border-primary-dark/20 px-6 py-3 font-semibold text-text-dark hover:bg-primary-dark/5 transition">
+        חזרה
+      </button>
+      <button type="button" data-step-next="2" class="btn-lift inline-flex items-center justify-center bg-primary-dark hover:bg-black px-8 py-3 font-bold text-white hover:text-white transition-colors cursor-pointer">
+        המשך
+      </button>
+    </div>
+  </div>
+
+  <!-- Step 3: concerns -->
+  <div data-step-panel="3" class="hidden flex-col gap-5">
+    <h3 data-step-heading tabindex="-1" class="font-bold text-text-dark text-lg outline-none">מה מדאיג אותך?</h3>
+
+    <FormField
+      as="textarea" rows={4} id="bs-questions" name="candidateQuestions" label="מה לא ברור לך, ומה הכי חשוב לך להבין?"
+      placeholder="לדוגמה: לא ברור לי מתי בדיוק משולמת עמלה, ומה קורה אם לקוח לא משלם"
+    />
+    <FieldHint kind="write" text="לא חובה. שאלה אחת או שתיים על מה שכתוב (או חסר) במסמך — לא ייעוץ משפטי מהשדה." />
+    <FormField
+      as="textarea" rows={4} id="bs-verbal" name="additionalContext" label="מה הוסבר לך בעל פה ולא מופיע (לדעתך) בכתב?"
+      placeholder="הבטחות, הסברים או תנאים שנאמרו בשיחה אך לא רשומים בהצעה/בהסכם - וכל הקשר נוסף שיעזור לבדיקה"
+    />
+
+    <div class="flex gap-3">
+      <button type="button" data-step-back="3" class="inline-flex items-center justify-center border border-primary-dark/20 px-6 py-3 font-semibold text-text-dark hover:bg-primary-dark/5 transition">
+        חזרה
+      </button>
+      <button type="button" data-step-next="3" class="btn-lift inline-flex items-center justify-center bg-primary-dark hover:bg-black px-8 py-3 font-bold text-white hover:text-white transition-colors cursor-pointer">
+        המשך לאישור ושליחה
+      </button>
+    </div>
+  </div>
+
+  <!-- Step 4: summary + privacy note + disclaimer + consent + submit -->
+  <div data-step-panel="4" class="hidden flex-col gap-5">
+    <h3 data-step-heading tabindex="-1" class="font-bold text-text-dark text-lg outline-none">בדקו לפני שליחה</h3>
+
+    <div id="bs-summary" class="border border-primary-dark/15 divide-y divide-primary-dark/10 [&>div]:py-3 [&>div]:flex [&>div]:justify-between [&>div]:gap-4 [&>div]:px-4 text-sm"></div>
+
+    <div class="border-r-4 border-secondary-blue bg-secondary-blue/[0.06] p-4 space-y-3">
+      <p class="font-semibold text-text-dark text-sm">פרטיות ותמיכה בקבלת החלטה</p>
+      <p class="text-text-dark/70 text-sm leading-relaxed">
+        הפרטים והמסמכים שהעליתם נשמרים באופן פרטי ומשמשים אך ורק לצורך הכנת הדוח עבורכם.
+        {" "}{DISCLAIMER_TEXT}
+      </p>
+      <LegalDisclaimer compact />
+    </div>
+
+    <div class="flex items-start gap-2.5">
+      <input type="checkbox" id="bs-consent" required class="mt-1 h-4 w-4 shrink-0 border-primary-dark/30 text-secondary-blue focus:ring-2 focus:ring-secondary-blue/30" />
+      <label for="bs-consent" class="text-sm text-text-dark/80 leading-relaxed font-normal">
+        קראתי ואני מסכים/ה ל<a href="/terms/" target="_blank" rel="noopener noreferrer" class="underline hover:text-secondary-blue">תנאי השימוש</a>
+        {" "}ול<a href="/privacy/" target="_blank" rel="noopener noreferrer" class="underline hover:text-secondary-blue">מדיניות הפרטיות</a>,
+        ומבין/ה שמדובר בשירות תמיכה בקבלת החלטה ולא בייעוץ משפטי.
+      </label>
+    </div>
+    <input type="hidden" name="consentVersion" value={LEGAL.termsVersion} />
+
+    <p id="before-sign-status" role="status" aria-live="polite" class="hidden text-sm font-medium px-4 py-3"></p>
+
+    <div data-step4-actions class="flex flex-col sm:flex-row flex-wrap gap-3">
+      <button type="button" data-step-back="4" class="inline-flex items-center justify-center border border-primary-dark/20 px-6 py-3 font-semibold text-text-dark hover:bg-primary-dark/5 transition">
+        חזרה
+      </button>
+      <button
+        id="before-sign-submit"
+        type="submit"
+        data-idle-label="הפקת דוח בדיקת חוזה עבודה (PDF)"
+        data-loading-label="מעבד ומפיק דוח..."
+        class="btn-lift btn-glow inline-flex items-center justify-center bg-accent-gold px-8 py-3.5 font-bold text-text-dark hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:brightness-100 disabled:hover:scale-100"
+      >
+        הפקת דוח בדיקת חוזה עבודה (PDF)
+      </button>
+      <button
+        type="button"
+        data-open-doc-preview="before_you_sign"
+        class="w-full sm:w-auto min-h-[52px] px-5 py-3 rounded-xl border-2 border-[#1F5FBF] text-[#1F5FBF] bg-blue-50/70 hover:bg-blue-100 font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
+      >
+        <span>👁️</span>
+        <span>תצוגה מקדימה של המסמך / معاينة المستند</span>
+      </button>
+    </div>
+  </div>
+</form>
+
+<script>
+  // Labels follow who is filling in: an agent checks an offer they got, an employer checks a draft for a worker.
+  {
+    const form = document.querySelector("#before-sign-form") as HTMLFormElement | null;
+    const setLabel = (id: string, text: string) => {
+      const l = form?.querySelector<HTMLLabelElement>(`label[for="${id}"]`);
+      if (l) l.textContent = `${text} *`;
+    };
+    const apply = () => {
+      const v = (form?.querySelector('input[name="userPersona"]:checked') as HTMLInputElement | null)?.value;
+      if (v === "employer") {
+        setLabel("bs-name", "שם איש הקשר");
+        setLabel("bs-employer", "שם החברה שלכם");
+        setLabel("bs-role", "התפקיד שעליו החוזה");
+      } else {
+        setLabel("bs-name", "שם מלא");
+        setLabel("bs-employer", "שם החברה שמציעה את החוזה");
+        setLabel("bs-role", "שם התפקיד");
+      }
+    };
+    form?.querySelectorAll('input[name="userPersona"]').forEach((r) => r.addEventListener("change", apply));
+    apply();
+  }
+</script>
+<script>
+  import { extractResumeText } from "../lib/resume-extract-client";
+  import { showStatus, bindValidityToggle } from "../lib/form-ux";
+  import { setupStepWizard } from "../lib/step-wizard";
+  import { MAX_FILE_BYTES, MAX_FILES_PER_REQUEST, DOCUMENT_TYPE_OPTIONS, beforeSignFileType } from "../lib/before-sign-config";
+  import { SLA_RECEIVED_OK } from "../lib/sla";
+
+  const maxBytes = MAX_FILE_BYTES;
+  const maxFiles = MAX_FILES_PER_REQUEST;
+  const documentTypeOptions = DOCUMENT_TYPE_OPTIONS;
+
+  const form = document.getElementById("before-sign-form");
+  const submitBtn = document.getElementById("before-sign-submit");
+  const statusEl = document.getElementById("before-sign-status");
+  const fileInput = document.getElementById("bs-files");
+  const dropzone = document.getElementById("bs-dropzone");
+  const filesListEl = document.getElementById("bs-files-list");
+  const filesErrorEl = document.getElementById("bs-files-error");
+
+  /** @type {File[]} */
+  let selectedFiles = [];
+
+  function showFilesError(message) {
+    filesErrorEl.textContent = message;
+    filesErrorEl.classList.remove("hidden");
+  }
+  function clearFilesError() {
+    filesErrorEl.classList.add("hidden");
+  }
+
+  function escapeHtml(text) {
+    return String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  }
+
+  function renderFilesList() {
+    filesListEl.innerHTML = "";
+    selectedFiles.forEach((file, index) => {
+      const li = document.createElement("li");
+      li.className = "bs-file-row flex flex-wrap items-center gap-2 p-3";
+      const optionsHtml = documentTypeOptions.map((o) => `<option value="${o.value}">${o.label}</option>`).join("");
+      li.innerHTML = `
+        <span class="flex-1 min-w-0 text-sm font-bold text-text-dark truncate">📄 ${escapeHtml(file.name)}</span>
+        <select data-doc-type-index="${index}" class="!w-auto !mb-0 border border-primary-dark/20 px-2 py-1.5 text-sm bg-white">${optionsHtml}</select>
+        <button type="button" data-remove-index="${index}" class="text-red-700 text-sm font-bold px-2" aria-label="הסר קובץ">&times;</button>
+      `;
+      filesListEl.appendChild(li);
+    });
+    filesListEl.querySelectorAll("[data-remove-index]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedFiles.splice(Number(btn.dataset.removeIndex), 1);
+        renderFilesList();
+      });
+    });
+  }
+
+  function addFiles(fileList) {
+    clearFilesError();
+    for (const file of Array.from(fileList)) {
+      if (selectedFiles.length >= maxFiles) {
+        showFilesError(`ניתן להעלות עד ${maxFiles} קבצים.`);
+        break;
+      }
+      if (!beforeSignFileType(file.name, file.type)) {
+        showFilesError("פורמט לא נתמך. אפשר להעלות קבצי PDF או Word (DOCX) בלבד.");
+        continue;
+      }
+      if (file.size > maxBytes) {
+        showFilesError(`קובץ אחד או יותר גדול מדי. הגודל המקסימלי הוא ${Math.round(maxBytes / (1024 * 1024))}MB לקובץ.`);
+        continue;
+      }
+      selectedFiles.push(file);
+    }
+    renderFilesList();
+    dropzone?.classList.toggle("bs-has-files", selectedFiles.length > 0);
+  }
+
+  if (fileInput && dropzone) {
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files) addFiles(fileInput.files);
+      fileInput.value = "";
+    });
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("border-secondary-blue", "bg-secondary-blue/5");
+    });
+    dropzone.addEventListener("dragleave", () => {
+      dropzone.classList.remove("border-secondary-blue", "bg-secondary-blue/5");
+    });
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("border-secondary-blue", "bg-secondary-blue/5");
+      if (e.dataTransfer?.files) addFiles(e.dataTransfer.files);
+    });
+  }
+
+  const summaryEl = document.getElementById("bs-summary");
+
+  function summaryRow(label, value) {
+    return `<div><span class="text-text-dark/55">${label}</span><span class="font-semibold text-text-dark text-left">${value || "-"}</span></div>`;
+  }
+
+  /** Read-only recap shown on the confirmation step - built from the live form state, never hardcoded, so it can never drift from what will actually be submitted. */
+  function populateSummary() {
+    if (!summaryEl || !form) return;
+    const data = new FormData(form);
+    const rows = [
+      summaryRow("שם מלא", data.get("contactName")),
+      summaryRow("פונה כ-", data.get("userPersona") === "employer" ? "מעסיק / חברה" : data.get("userPersona") === "agent" ? "סוכן / עובד" : ""),
+      summaryRow("טלפון", data.get("contactPhone")),
+      summaryRow("חברה מעסיקה", data.get("employerName")),
+      summaryRow("תפקיד", data.get("roleTitle")),
+      summaryRow("שכר בסיס", data.get("salaryBase")),
+      summaryRow("מסמכים שצורפו", String(selectedFiles.length)),
+      summaryRow("מה מדאיג אותך", data.get("candidateQuestions") ? "פורט" : "לא מולא"),
+    ];
+    summaryEl.innerHTML = rows.join("");
+  }
+
+  if (form && submitBtn && statusEl) {
+    const idleLabel = submitBtn.dataset.idleLabel ?? "שליחה";
+    const loadingLabel = submitBtn.dataset.loadingLabel ?? "שולח...";
+    const updateDisabledState = bindValidityToggle(form, submitBtn);
+
+    setupStepWizard(form, {
+      onBeforeAdvance: (step) => {
+        if (step === 1 && selectedFiles.length === 0) {
+          showFilesError("יש להעלות את החוזה (לפחות קובץ אחד) כדי להמשיך.");
+          dropzone?.scrollIntoView({ behavior: "smooth", block: "center" });
+          return false;
+        }
+        if (step === 3) populateSummary();
+        return true;
+      },
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      if (selectedFiles.length === 0) {
+        showFilesError("יש להעלות לפחות מסמך אחד.");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = loadingLabel;
+      statusEl.classList.add("hidden");
+
+      try {
+        const formData = new FormData(form);
+        const fields = Object.fromEntries(formData.entries());
+
+        const documentTypeSelects = filesListEl.querySelectorAll("[data-doc-type-index]");
+        const documents = await Promise.all(
+          selectedFiles.map(async (file, index) => {
+            const select = documentTypeSelects[index];
+            const documentType = select ? select.value : "OTHER";
+            let extractedText = "";
+            try {
+              const { text } = await extractResumeText(file);
+              extractedText = text;
+            } catch {
+              // Scanned/unsupported-for-extraction file - the request still works without it.
+            }
+            const fileBase64 = await new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve((reader.result ?? "").toString().split(",")[1] ?? "");
+              reader.onerror = () => reject(new Error("קריאת הקובץ נכשלה."));
+              reader.readAsDataURL(file);
+            });
+            return { fileName: file.name, fileType: beforeSignFileType(file.name, file.type), fileSize: file.size, documentType, extractedText, fileBase64 };
+          }),
+        );
+
+        const response = await fetch("/api/submit-before-sign", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...fields, documents }),
+        });
+        const body = await response.json().catch(() => null);
+
+        if (response.ok) {
+          showStatus(statusEl, SLA_RECEIVED_OK, "success");
+          document.querySelector("[data-step4-actions]")?.classList.add("hidden");
+          sessionStorage.setItem(`resume-submitted:${location.pathname}`, "1");
+          if (body?.requestId) sessionStorage.setItem("before-sign-service-request-id", body.requestId);
+          document.dispatchEvent(new CustomEvent("resume-form:submitted"));
+        } else {
+          showStatus(statusEl, body?.error ?? "משהו השתבש בשליחה. אפשר לנסות שוב, או לפנות בטופס יצירת קשר באתר.", "error");
+        }
+      } catch {
+        showStatus(statusEl, "משהו השתבש בשליחה. אפשר לנסות שוב, או לפנות בטופס יצירת קשר באתר.", "error");
+      } finally {
+        submitBtn.textContent = idleLabel;
+        updateDisabledState();
+      }
+    });
+  }
+</script>
+
+<style>
+  .bs-upload {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    border: 2px solid #BDBAB2;
+    border-radius: 1rem;
+    background: #222120;
+    color: #FFFFFF;
+    padding: 1rem;
+  }
+  .bs-upload-title { font-size: 1.35rem; font-weight: 900; color: #BDBAB2; }
+  .bs-upload-sub { font-size: 0.92rem; line-height: 1.6; color: #FFFFFF; }
+  .bs-upload :global(.bs-dropzone) {
+    min-height: 11rem;
+    border: 2px dashed #BDBAB2;
+    background: #222120;
+    color: #FFFFFF;
+  }
+  .bs-upload :global(.bs-dropzone svg) { color: #BDBAB2; }
+  .bs-upload :global(.bs-dropzone.bs-has-files) { min-height: 7rem; }
+  .bs-upload :global(.bs-dropzone:focus-within) { outline: 3px solid #BDBAB2; outline-offset: 2px; }
+  .bs-drop-main {
+    display: inline-block;
+    border-radius: 0.75rem;
+    background: #BDBAB2;
+    color: #222120;
+    font-weight: 900;
+    font-size: 1.05rem;
+    padding: 0.6rem 1.4rem;
+  }
+  .bs-drop-hint { font-size: 0.85rem; color: #FFFFFF; }
+  .bs-upload :global(.bs-file-row) {
+    border: 1px solid #BDBAB2;
+    border-radius: 0.75rem;
+    background: #FFFFFF;
+    color: #222120;
+  }
+  .bs-upload :global(#bs-files-error) { background: #FFFFFF; border-radius: 0.5rem; padding: 0.5rem 0.75rem; }
+  .bs-upload :global(#bs-files-error.hidden) { display: none; }
+  @media (min-width: 640px) {
+    .bs-upload { padding: 1.5rem; }
+  }
+</style>

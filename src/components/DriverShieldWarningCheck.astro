@@ -1,0 +1,201 @@
+---
+/**
+ * בקשה להמרת דוח תנועה בהתראה: בדיקת התאמה לפני תשלום, ואם מתאים - פרטים משלימים,
+ * נסיבות לבחירה (שהמשתמש מאשר שהן נכונות) ורשימת צרופות. הכל נכתב על ידי המשתמש;
+ * הכלי לא בוחר טענות ולא שולח דבר בשמו. הסיכום נכנס לשדה hidden בטופס הדוח הרגיל
+ * ונשלח יחד עם ההערות (driver-shield.astro). מספר ת.ז לא נאסף כאן: הוא נכתב ביד על הטיוטה.
+ *
+ * TODO: לאמת מול police.gov.il / gov.il את כתובת ההגשה (מפנ"א) ואת הטופס המקוון הרשמי
+ * לפני שמציגים אותם. עד אז הדף מפנה לבדוק באתר הרשמי ואינו מציג כתובת.
+ */
+const exclusions = [
+  "מעבר ברמזור אדום",
+  "שימוש בטלפון נייד בזמן נהיגה",
+  "אי-עצירה בתמרור עצור",
+  "עקיפה או סטייה מנתיב",
+  "חניה בחניית נכים",
+  "עבירות מטען",
+  "אי-מתן זכות קדימה להולך רגל",
+  "נסיעה בשול הדרך",
+  "נסיעה על אי תנועה או שטח הפרדה",
+  "מהירות ברמת קנס של 1,500 ₪",
+  "תקינות הרכב",
+  "דוח שהושאר על רכב חונה",
+  "הנהג אינו אזרח ישראלי",
+];
+const circumstances = [
+  { id: "clean", label: "עבר נקי ושנות נהיגה רבות בלי עבירות" },
+  { id: "urgent", label: "נסיבה דחופה אמיתית בזמן העבירה" },
+  { id: "hardship", label: "קושי כלכלי" },
+];
+---
+
+<section id="warning-check" class="dsw mb-8 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-xs scroll-mt-28" dir="rtl" aria-labelledby="dsw-title">
+  <p class="text-xs font-bold text-amber-700 mb-1">לפני שמשלמים</p>
+  <h2 id="dsw-title" class="text-xl sm:text-2xl font-black text-[#222120] m-0">בקשה להמיר את הדוח בהתראה: בודקים אם זה מתאים לכם</h2>
+  <p class="text-sm text-slate-600 mt-2">ארבע שאלות של כן ולא. אם הבקשה לא מתאימה, לא תשלמו עליה ונראה מה עוד אפשר לעשות.</p>
+
+  <ol class="dsw-qs">
+    <li>
+      <span>יש לכם רישיון נהיגה 7 שנים לפחות?</span>
+      <div class="dsw-yn" role="radiogroup"><label><input type="radio" name="dsw-years" value="yes" /> כן</label><label><input type="radio" name="dsw-years" value="no" /> לא</label></div>
+    </li>
+    <li>
+      <span>הדוח הוא "ברירת משפט" (קנס שאפשר לשלם בלי להגיע לבית משפט)?</span>
+      <div class="dsw-yn" role="radiogroup"><label><input type="radio" name="dsw-fine" value="yes" /> כן</label><label><input type="radio" name="dsw-fine" value="no" /> לא</label></div>
+    </li>
+    <li>
+      <span>ב-5 השנים האחרונות לא קיבלתם התראה ולא הורשעתם בעבירת תנועה?</span>
+      <div class="dsw-yn" role="radiogroup"><label><input type="radio" name="dsw-record" value="yes" /> נכון</label><label><input type="radio" name="dsw-record" value="no" /> לא נכון</label></div>
+    </li>
+    <li>
+      <span>העבירה שלכם היא אחת מאלה?</span>
+      <ul class="dsw-ex">{exclusions.map((e) => <li>{e}</li>)}</ul>
+      <div class="dsw-yn" role="radiogroup"><label><input type="radio" name="dsw-excluded" value="no" /> לא, אף אחת</label><label><input type="radio" name="dsw-excluded" value="yes" /> כן, אחת מהן</label></div>
+    </li>
+  </ol>
+
+  <p class="dsw-msg" data-dsw-msg role="status" aria-live="polite"></p>
+
+  <!-- לא מתאים: מה עוד אפשר -->
+  <div class="dsw-box dsw-no" data-dsw-no hidden>
+    <h3>בקשה להמרה בהתראה לא מתאימה כאן, ולא תשלמו עליה</h3>
+    <p>מה עוד אפשר לבדוק:</p>
+    <ul>
+      <li><strong>בקשה לביטול הדוח:</strong> למשל אם עבר הזמן להמצאת הדוח (התיישנות) או שנפל פגם בהליך. את הבקשה הזו מכינים בטופס הרגיל למטה.</li>
+      <li><strong>בקשה להישפט:</strong> מביאים את העניין לבית משפט. חשוב לדעת: מי שמפסיד בבקשה להישפט עלול לשלם עד פי שניים מהקנס.</li>
+    </ul>
+    <a href="#driver-shield-form" class="dsw-cta">לטופס הרגיל ←</a>
+  </div>
+
+  <!-- מתאים: פרטים משלימים, נסיבות וצרופות -->
+  <div class="dsw-box dsw-yes" data-dsw-yes hidden>
+    <h3>נראה שאפשר לבקש המרה בהתראה</h3>
+    <div class="dsw-warn">
+      <p><strong>לפני שמחליטים:</strong> התראה "מנצלת" את הזכות להתראה נוספת ל-5 שנים. אם יש לכם סיבה טובה לביטול מלא של הדוח, כדאי לשקול לבקש ביטול במקום.</p>
+      <p>מי שבוחר בהמשך בבקשה להישפט ומפסיד עלול לשלם עד פי שניים מהקנס.</p>
+    </div>
+
+    <div class="dsw-grid">
+      <label>כתובת מגורים<input class="dsw-in" data-f="address" autocomplete="street-address" /></label>
+      <label>איך קיבלתם את הדוח
+        <select class="dsw-in" data-f="received"><option value="">בחירה</option><option>ביד משוטר</option><option>בדואר</option><option>מצלמה (בדואר)</option><option>הודבק על הרכב</option></select>
+      </label>
+      <label>סוג הרכב<input class="dsw-in" data-f="vehicleType" placeholder="פרטי, מסחרי..." /></label>
+      <label>שנת ייצור<input class="dsw-in" data-f="vehicleYear" inputmode="numeric" maxlength="4" /></label>
+    </div>
+    <label class="dsw-check"><input type="checkbox" data-f="wasDriving" /> אני מאשר/ת שאני נהגתי ברכב בזמן העבירה.</label>
+
+    <p class="dsw-sub">תיאור קצר של מה שקרה, במילים שלכם. אפשר לתאר את הנסיבות בלי לכתוב "ביצעתי את העבירה".</p>
+    <textarea class="dsw-in" data-f="story" rows="3" maxlength="800"></textarea>
+
+    <p class="dsw-sub">נסיבות שאתם רוצים לציין (סמנו רק מה שנכון):</p>
+    {circumstances.map((c) => (
+      <label class="dsw-check"><input type="checkbox" data-circ={c.id} data-label={c.label} /> {c.label}</label>
+    ))}
+    <label class="dsw-check dsw-confirm"><input type="checkbox" data-f="truthful" /> אני מאשר/ת שכל מה שסימנתי וכתבתי נכון.</label>
+
+    <div class="dsw-attach">
+      <p class="dsw-sub">מה כדאי לצרף:</p>
+      <ul>
+        <li>תדפיס מרשם תעבורה (מקבלים בחינם ממשטרת ישראל)</li>
+        <li>מסמך שמוכיח את הנסיבה שציינתם (אם ציינתם)</li>
+        <li>תלוש שכר, אם ציינתם קושי כלכלי</li>
+        <li>תצהיר (לא חובה), ורק אם כל מה שכתוב בו נכון</li>
+      </ul>
+      <p class="dsw-note">את כתובת ההגשה והטופס המקוון העדכניים בודקים באתר הרשמי של משטרת ישראל לפני ההגשה. את מספר תעודת הזהות ממלאים ביד על הטיוטה.</p>
+    </div>
+
+    <p class="dsw-msg" data-dsw-msg2 role="alert"></p>
+    <button type="button" class="dsw-cta" data-dsw-go>המשך לטופס עם הפרטים ←</button>
+  </div>
+</section>
+
+<script>
+  function setupWarningCheck() {
+    const root = document.querySelector<HTMLElement>('.dsw');
+    if (!root || root.dataset.bound) return;
+    root.dataset.bound = '1';
+    const val = (n: string) => root.querySelector<HTMLInputElement>(`input[name="${n}"]:checked`)?.value || '';
+    const no = root.querySelector<HTMLElement>('[data-dsw-no]')!;
+    const yes = root.querySelector<HTMLElement>('[data-dsw-yes]')!;
+    const msg = root.querySelector<HTMLElement>('[data-dsw-msg]')!;
+    const msg2 = root.querySelector<HTMLElement>('[data-dsw-msg2]')!;
+
+    function evaluate() {
+      const answers = [val('dsw-years'), val('dsw-fine'), val('dsw-record'), val('dsw-excluded')];
+      if (answers.some((a) => !a)) {
+        no.hidden = true;
+        yes.hidden = true;
+        msg.textContent = '';
+        return;
+      }
+      const eligible = answers[0] === 'yes' && answers[1] === 'yes' && answers[2] === 'yes' && answers[3] === 'no';
+      no.hidden = eligible;
+      yes.hidden = !eligible;
+      msg.textContent = '';
+    }
+    root.addEventListener('change', (e) => {
+      if ((e.target as HTMLInputElement).name?.startsWith('dsw-')) evaluate();
+    });
+
+    root.querySelector('[data-dsw-go]')!.addEventListener('click', () => {
+      const f = (k: string) => root.querySelector<HTMLInputElement>(`[data-f="${k}"]`)!;
+      if (!f('wasDriving').checked) { msg2.textContent = 'כדי לבקש המרה בהתראה צריך לאשר שאתם נהגתם ברכב.'; return; }
+      if (!f('truthful').checked) { msg2.textContent = 'צריך לאשר שכל מה שסימנתם וכתבתם נכון.'; return; }
+      msg2.textContent = '';
+      const circ = [...root.querySelectorAll<HTMLInputElement>('[data-circ]:checked')].map((c) => c.dataset.label);
+      const lines = [
+        '[בקשה להמרת הדוח בהתראה - המשתמש עבר את בדיקת ההתאמה]',
+        f('address').value.trim() && `כתובת: ${f('address').value.trim()}`,
+        f('received').value && `אופן קבלת הדוח: ${f('received').value}`,
+        (f('vehicleType').value.trim() || f('vehicleYear').value.trim()) && `רכב: ${[f('vehicleType').value.trim(), f('vehicleYear').value.trim()].filter(Boolean).join(', ')}`,
+        'המבקש/ת מאשר/ת שנהג/ה ברכב.',
+        f('story').value.trim() && `תיאור במילים של המבקש/ת: ${f('story').value.trim()}`,
+        circ.length ? `נסיבות שהמבקש/ת ציינ/ה ואישר/ה שהן נכונות: ${circ.join('; ')}` : '',
+        'מספר ת.ז ימולא ביד על הטיוטה.',
+      ].filter(Boolean);
+      const hidden = document.querySelector<HTMLInputElement>('#driver-shield-form input[name="warningRequestSummary"]');
+      if (hidden) hidden.value = lines.join('\n');
+      document.getElementById('driver-shield-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+  setupWarningCheck();
+  document.addEventListener('astro:page-load', setupWarningCheck);
+</script>
+
+<style is:global>
+  .dsw-qs { margin: 18px 0 0; padding-inline-start: 1.2em; display: grid; gap: 14px; font-size: 0.95rem; color: #222120; }
+  .dsw-qs > li > span { font-weight: 700; }
+  .dsw-yn { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .dsw-yn label { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 1px solid #D3D1CB; border-radius: 999px; cursor: pointer; font-weight: 600; min-height: 40px; }
+  .dsw-yn label:has(input:checked) { background: #222120; color: #fff; border-color: #222120; }
+  .dsw-yn input { accent-color: #BDBAB2; }
+  .dsw-ex { margin: 8px 0 0; padding-inline-start: 1.1em; columns: 2; column-gap: 20px; font-size: 0.85rem; color: #5E5C57; }
+  @media (max-width: 560px) { .dsw-ex { columns: 1; } }
+  .dsw-msg { margin: 10px 0 0; font-size: 0.85rem; font-weight: 600; color: #b91c1c; }
+  .dsw-msg:empty { display: none; }
+  .dsw-box { margin-top: 18px; border-radius: 16px; padding: 18px; }
+  .dsw-box h3 { margin: 0 0 8px; font-size: 1.1rem; font-weight: 800; }
+  .dsw-box ul { margin: 6px 0; padding-inline-start: 1.2em; display: grid; gap: 6px; font-size: 0.9rem; }
+  .dsw-no { background: #FCFCFA; border: 1px solid #E5E4E0; color: #222120; }
+  .dsw-yes { background: #222120; color: #fff; }
+  .dsw-yes h3 { color: #BDBAB2; }
+  .dsw-warn { background: rgba(185, 164, 142, 0.12); border-inline-start: 3px solid #BDBAB2; padding: 10px 12px; border-radius: 8px; font-size: 0.88rem; display: grid; gap: 6px; }
+  .dsw-warn p { margin: 0; }
+  .dsw-grid { display: grid; gap: 10px; margin-top: 14px; }
+  @media (min-width: 640px) { .dsw-grid { grid-template-columns: 1fr 1fr; } }
+  .dsw-grid label { display: grid; gap: 4px; font-size: 0.85rem; font-weight: 600; }
+  .dsw-in { width: 100%; background: #fff; color: #222120; border: 1px solid #D3D1CB; border-radius: 10px; padding: 9px 11px; font: inherit; min-height: 42px; }
+  .dsw-in:focus { outline: 2px solid #BDBAB2; outline-offset: 1px; }
+  .dsw-check { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; font-size: 0.9rem; }
+  .dsw-check input { margin-top: 3px; width: 18px; height: 18px; accent-color: #BDBAB2; }
+  .dsw-confirm { font-weight: 700; }
+  .dsw-sub { margin: 16px 0 6px; font-weight: 700; font-size: 0.9rem; }
+  .dsw-attach { margin-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.15); padding-top: 8px; }
+  .dsw-note { font-size: 0.8rem; opacity: 0.85; margin: 8px 0 0; }
+  .dsw-yes .dsw-msg { color: #fca5a5; }
+  .dsw-cta { display: inline-flex; align-items: center; justify-content: center; margin-top: 14px; min-height: 44px; padding: 10px 18px; border-radius: 12px; background: #BDBAB2; color: #222120; font-weight: 800; border: 0; cursor: pointer; text-decoration: none; }
+  .dsw-cta:hover { background: #e2c35a; }
+  .dsw-cta:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+</style>

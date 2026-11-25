@@ -1,0 +1,162 @@
+---
+import { SITE_NAME, SITE_URL, SOCIAL } from "../consts";
+
+export interface Props {
+  type?: "Organization" | "LocalBusiness" | "Service" | "Article" | "WebPage" | "WebSite" | "Dataset";
+  title?: string;
+  description?: string;
+  url?: string;
+  price?: number | string;
+  priceCurrency?: string;
+  image?: string;
+  keywords?: string[] | string;
+  serviceType?: string;
+}
+
+const {
+  type = "WebPage",
+  title = SITE_NAME,
+  description = "",
+  url = SITE_URL,
+  price,
+  priceCurrency = "ILS",
+  image,
+  keywords,
+  serviceType,
+} = Astro.props;
+
+let schemaData: Record<string, any> = {};
+
+if (type === "Service") {
+  schemaData = {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: title,
+    description: description,
+    url: url,
+    serviceType: serviceType || title,
+    provider: {
+      "@type": "Organization",
+      name: SITE_NAME,
+      url: SITE_URL,
+    },
+    areaServed: {
+      "@type": "Country",
+      name: "IL",
+    },
+    inLanguage: "he-IL",
+  };
+
+  if (price !== undefined) {
+    schemaData.offers = {
+      "@type": "Offer",
+      price: String(price),
+      priceCurrency: priceCurrency,
+      availability: "https://schema.org/InStock",
+    };
+  }
+} else if (type === "WebSite") {
+  schemaData = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: title || SITE_NAME,
+    url: url || SITE_URL,
+    description: description || "על האספלט - מערך מקצועי לסוכני שטח, מעסיקים ומכירות B2B בישראל",
+    inLanguage: "he-IL",
+    potentialAction: {
+      "@type": "SearchAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: `${SITE_URL}/database?q={search_term_string}`
+      },
+      "query-input": "required name=search_term_string"
+    }
+  };
+} else if (type === "Dataset") {
+  schemaData = {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: title || "מאגר נתונים מסחרי ארצי לפי טריטוריות וקטגוריות B2B",
+    description: description || "מאגר B2B מאומת לפי קטגוריות מסחריות ואזורי פעילות בישראל.",
+    url: url || `${SITE_URL}/database/`,
+    keywords: keywords || ["מאגר עסקים B2B", "דאטה בייס לפי טריטוריות", "נקודות מכירה", "סיטונאים בישראל"],
+    creator: {
+      "@type": "Organization",
+      name: SITE_NAME,
+      url: SITE_URL,
+    },
+    isAccessibleForFree: false,
+    distribution: {
+      "@type": "DataDownload",
+      encodingFormat: "text/html",
+      contentUrl: url || `${SITE_URL}/database/`,
+    },
+  };
+} else if (type === "Article") {
+  schemaData = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: title,
+    description: description,
+    url: url,
+    image: image || `${SITE_URL}/images/hero/road-departure.png`,
+    author: {
+      "@type": "Person",
+      name: "עודד פרץ",
+    },
+    publisher: {
+      "@type": "Organization",
+      name: SITE_NAME,
+      url: SITE_URL,
+    },
+    inLanguage: "he-IL",
+  };
+} else if (type === "LocalBusiness") {
+  schemaData = {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    name: title || SITE_NAME,
+    description: description,
+    url: url || SITE_URL,
+    founder: {
+      "@type": "Person",
+      name: "עודד פרץ",
+    },
+    areaServed: {
+      "@type": "Country",
+      name: "IL",
+    },
+    inLanguage: "he-IL",
+    availableLanguage: "he",
+  };
+} else if (type === "Organization") {
+  schemaData = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: title || SITE_NAME,
+    url: url || SITE_URL,
+    founder: {
+      "@type": "Person",
+      name: "עודד פרץ",
+    },
+    areaServed: {
+      "@type": "Country",
+      name: "IL",
+    },
+    inLanguage: "he-IL",
+    availableLanguage: "he",
+    sameAs: [SOCIAL.facebook, SOCIAL.linkedin].filter(Boolean),
+  };
+} else {
+  schemaData = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: title,
+    description: description,
+    url: url,
+    inLanguage: "he-IL",
+  };
+}
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(schemaData)} />

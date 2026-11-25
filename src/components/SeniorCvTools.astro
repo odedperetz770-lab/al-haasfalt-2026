@@ -1,0 +1,186 @@
+---
+import { priceLabel } from "../config/prices";
+/**
+ * Executive track helpers (spec B): what a senior sales CV must show, a paste-in
+ * check for empty phrases and missing numbers, an optional one-page opener and a
+ * cover letter draft. Everything runs on the visitor's device; nothing is sent or saved.
+ * The visitor writes every fact: the tools only arrange what they typed.
+ */
+const tips = [
+  ["היקף כספי", "מחזור, תקציב או P&L שהייתם אחראים עליו, במספר."],
+  ["צוות", "כמה אנשים ניהלתם, ישירות ובעקיפין, ואיזה תפקידים."],
+  ["שינוי במספרים", "גידול באחוזים מול תקופה, יעדים שעברתם, נתח שוק."],
+  ["ערוצים ולקוחות מפתח", "רשתות, מפיצים, מסחר מסורתי, ארגונים: מה בדיוק החזקתם."],
+  ["החלטה אחת שלכם", "מהלך שהובלתם (תמחור, מבנה צוות, כניסה לערוץ) ומה יצא ממנו."],
+];
+---
+
+<section id="senior-cv-tools" class="sct" dir="rtl" aria-labelledby="sct-title">
+  <p class="sct-eyebrow">מסלול בכירים · כלים חינמיים לפני ההזמנה</p>
+  <h2 id="sct-title" class="sct-title">מה קורות חיים של מנהל מכירות בכיר צריכים להראות</h2>
+  <ol class="sct-tips">
+    {tips.map(([t, d]) => <li><strong>{t}:</strong> {d}</li>)}
+  </ol>
+
+  <details class="sct-panel" open>
+    <summary>בדיקה מהירה: הדביקו את קורות החיים או את התקציר</summary>
+    <label class="sct-label" for="sct-text">הטקסט נבדק במכשיר שלכם בלבד</label>
+    <textarea id="sct-text" rows="6" class="sct-input" placeholder="למשל: 2019–2024 מנהל מכירות ארצי. צוות של 18 סוכנים, מחזור שנתי של 45 מיליון ₪, גידול של 12%..."></textarea>
+    <button type="button" class="sct-btn" data-sct-check>לבדיקה</button>
+    <div class="sct-result" data-sct-result role="status" aria-live="polite" hidden></div>
+  </details>
+
+  <details class="sct-panel">
+    <summary>עמוד פתיחה (לא חובה): דף אחד לפני קורות החיים</summary>
+    <p class="sct-note">דף מסודר בצבעי כחול לילה וזהב: מי אתם, שלושה מספרים מרכזיים ומה אתם מחפשים. מדפיסים או שומרים כ-PDF.</p>
+    <div class="sct-grid">
+      <label>שם מלא<input class="sct-input" data-op="name" autocomplete="name" /></label>
+      <label>תפקיד נוכחי או אחרון<input class="sct-input" data-op="title" placeholder="סמנכ״ל מכירות, חברת מזון" /></label>
+      <label>התפקיד שאתם מחפשים<input class="sct-input" data-op="target" placeholder="סמנכ״ל מכירות / מנהל מכירות ארצי" /></label>
+      <label>טלפון<input class="sct-input" data-op="phone" type="tel" autocomplete="tel" /></label>
+      <label>אימייל<input class="sct-input" data-op="email" type="email" autocomplete="email" /></label>
+      <label>מספר מרכזי 1<input class="sct-input" data-op="n1" placeholder="45 מיליון ₪ מחזור שנתי" /></label>
+      <label>מספר מרכזי 2<input class="sct-input" data-op="n2" placeholder="צוות של 18 סוכנים" /></label>
+      <label>מספר מרכזי 3<input class="sct-input" data-op="n3" placeholder="+12% בשנתיים" /></label>
+      <label class="sct-wide">שלוש שורות עליכם<textarea class="sct-input" data-op="pitch" rows="3"></textarea></label>
+    </div>
+    <button type="button" class="sct-btn" data-op-print>הצגה והדפסה</button>
+  </details>
+
+  <details class="sct-panel">
+    <summary>טיוטת מכתב מקדים</summary>
+    <p class="sct-note">ממלאים, מקבלים טיוטה מסודרת, ועוברים עליה לפני שליחה. המכתב נבנה רק ממה שכתבתם.</p>
+    <div class="sct-grid">
+      <label>שם מלא<input class="sct-input" data-cl="name" autocomplete="name" /></label>
+      <label>החברה<input class="sct-input" data-cl="company" /></label>
+      <label>התפקיד<input class="sct-input" data-cl="role" /></label>
+      <label>אל מי (לא חובה)<input class="sct-input" data-cl="to" placeholder="שם המגייס/ת" /></label>
+      <label class="sct-wide">במשפט: מה אתם עושים היום<input class="sct-input" data-cl="now" placeholder="מנהל מכירות ארצי בחברת מזון, אחראי על 18 סוכנים" /></label>
+      <label class="sct-wide">שתיים-שלוש תוצאות עם מספרים (שורה לכל אחת)<textarea class="sct-input" data-cl="wins" rows="3"></textarea></label>
+      <label class="sct-wide">למה דווקא החברה הזאת<textarea class="sct-input" data-cl="why" rows="2"></textarea></label>
+      <label>טלפון<input class="sct-input" data-cl="phone" type="tel" autocomplete="tel" /></label>
+      <label>אימייל<input class="sct-input" data-cl="email" type="email" autocomplete="email" /></label>
+    </div>
+    <button type="button" class="sct-btn" data-cl-build>יצירת טיוטה</button>
+    <div data-cl-out hidden>
+      <textarea class="sct-input sct-letter" rows="12" aria-label="טיוטת המכתב" data-cl-text></textarea>
+      <div class="sct-row">
+        <button type="button" class="sct-btn sct-btn--ghost" data-cl-copy>העתקה</button>
+        <a class="sct-upsell" href="#resume-upload">ועכשיו קורות החיים: מסלול בכירים ב-{priceLabel("cv_executive")} ←</a>
+      </div>
+      <p class="sct-status" data-cl-status role="status" aria-live="polite"></p>
+    </div>
+  </details>
+</section>
+
+<script>
+  import { checkSeniorCv } from "../lib/senior-cv-check";
+
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+
+  function setup() {
+    const root = document.getElementById("senior-cv-tools");
+    if (!root || root.dataset.bound) return;
+    root.dataset.bound = "1";
+
+    // Checker
+    const text = root.querySelector<HTMLTextAreaElement>("#sct-text")!;
+    const out = root.querySelector<HTMLElement>("[data-sct-result]")!;
+    root.querySelector("[data-sct-check]")!.addEventListener("click", () => {
+      const r = checkSeniorCv(text.value);
+      out.hidden = false;
+      if (!r.words) { out.innerHTML = "<p>הדביקו טקסט כדי לבדוק.</p>"; return; }
+      const missing = r.signals.filter((s) => !s.found);
+      out.innerHTML =
+        `<p class="sct-sum">${r.numbers} מספרים בטקסט · ${r.signals.length - missing.length} מתוך ${r.signals.length} נושאים מכוסים · ${r.buzzwords.length} ביטויים כלליים</p>` +
+        (r.buzzwords.length ? `<h3>ביטויים שכדאי להחליף</h3><ul>${r.buzzwords.map((b) => `<li><strong>"${esc(b.phrase)}"</strong>: ${esc(b.tip)}</li>`).join("")}</ul>` : "") +
+        (missing.length ? `<h3>מה חסר</h3><ul>${missing.map((s) => `<li><strong>${esc(s.label)}:</strong> ${esc(s.hint)}</li>`).join("")}</ul>` : `<p>כל הנושאים המרכזיים מופיעים. בדקו שכל מספר נכון ואפשר לגבות אותו.</p>`);
+    });
+
+    // One-page opener
+    const op = (k: string) => (root.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[data-op="${k}"]`)?.value ?? "").trim();
+    root.querySelector("[data-op-print]")!.addEventListener("click", () => {
+      const nums = [op("n1"), op("n2"), op("n3")].filter(Boolean);
+      const contact = [op("phone"), op("email")].filter(Boolean).map(esc).join(" · ");
+      const html = `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>${esc(op("name") || "עמוד פתיחה")}</title>
+<style>@page{size:A4;margin:0}*{box-sizing:border-box;margin:0}body{font-family:Heebo,Arial,sans-serif;color:#222120}
+.p{width:210mm;min-height:297mm;display:flex;flex-direction:column}
+.top{background:#222120;color:#fff;padding:32mm 22mm 18mm;border-bottom:2mm solid #BDBAB2}
+h1{font-size:34pt;font-weight:900;line-height:1.05}.t{color:#BDBAB2;font-size:15pt;font-weight:700;margin-top:4mm}
+.mid{padding:16mm 22mm;flex:1}.k{display:grid;grid-template-columns:repeat(${Math.max(nums.length, 1)},1fr);gap:6mm;margin-bottom:12mm}
+.k div{border:0.5mm solid #BDBAB2;border-radius:2mm;padding:6mm;font-size:13pt;font-weight:800;text-align:center;background:#faf7ee}
+.pitch{font-size:13pt;line-height:1.7;white-space:pre-line}.seek{margin-top:10mm;font-size:12pt;color:#222120}.seek b{color:#222120}
+.bot{padding:8mm 22mm 14mm;border-top:0.3mm solid #E5E4E0;font-size:11pt;color:#222120}</style></head><body><div class="p">
+<div class="top"><h1>${esc(op("name"))}</h1><p class="t">${esc(op("title"))}</p></div>
+<div class="mid">${nums.length ? `<div class="k">${nums.map((n) => `<div>${esc(n)}</div>`).join("")}</div>` : ""}
+<p class="pitch">${esc(op("pitch"))}</p>${op("target") ? `<p class="seek">מחפש/ת: <b>${esc(op("target"))}</b></p>` : ""}</div>
+<div class="bot">${contact}</div></div><script>onload=function(){print()}<\/script></body></html>`;
+      const w = window.open("", "_blank");
+      if (!w) return;
+      w.document.write(html);
+      w.document.close();
+      window.dispatchEvent(new CustomEvent("preview:open", { detail: { tool: "senior-opener" } }));
+    });
+
+    // Cover letter draft
+    const cl = (k: string) => (root.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[data-cl="${k}"]`)?.value ?? "").trim();
+    const clOut = root.querySelector<HTMLElement>("[data-cl-out]")!;
+    const clText = root.querySelector<HTMLTextAreaElement>("[data-cl-text]")!;
+    const clStatus = root.querySelector<HTMLElement>("[data-cl-status]")!;
+    root.querySelector("[data-cl-build]")!.addEventListener("click", () => {
+      const wins = cl("wins").split(/\n+/).map((w) => w.trim()).filter(Boolean);
+      const lines = [
+        `${cl("to") ? `לכבוד ${cl("to")}` : "לכבוד צוות הגיוס"}${cl("company") ? `, ${cl("company")}` : ""}`,
+        cl("role") ? `הנדון: מועמדות לתפקיד ${cl("role")}` : "",
+        "",
+        `שמי ${cl("name") || "[שם]"}.${cl("now") ? ` היום אני ${cl("now")}.` : ""}`,
+        wins.length ? "\nכמה תוצאות מהתפקידים האחרונים:" : "",
+        ...wins.map((w) => `• ${w}`),
+        cl("why") ? `\n${cl("why")}` : "",
+        "\nאשמח לשיחה קצרה כדי לבדוק התאמה.",
+        [cl("phone"), cl("email")].filter(Boolean).join(" · "),
+        "",
+        "בברכה,",
+        cl("name") || "[שם]",
+      ].filter((l, i, a) => !(l === "" && a[i - 1] === ""));
+      clText.value = lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+      clOut.hidden = false;
+      clStatus.textContent = "הטיוטה מוכנה. קראו אותה ותקנו לפני שליחה.";
+      window.dispatchEvent(new CustomEvent("preview:open", { detail: { tool: "cover-letter" } }));
+    });
+    root.querySelector("[data-cl-copy]")!.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(clText.value); clStatus.textContent = "הועתק."; }
+      catch { clText.select(); clStatus.textContent = "סמנו והעתיקו ידנית (Ctrl+C)."; }
+    });
+  }
+  setup();
+  document.addEventListener("astro:page-load", setup);
+</script>
+
+<style is:global>
+  .sct { background: #222120; color: #fff; border-radius: 24px; padding: 22px; margin: 0 0 32px; }
+  @media (min-width: 640px) { .sct { padding: 30px; } }
+  .sct-eyebrow { color: #BDBAB2; font-weight: 800; font-size: 0.8rem; margin: 0 0 4px; }
+  .sct-title { margin: 0 0 10px; font-size: 1.35rem; font-weight: 900; color: #fff; }
+  .sct-tips { margin: 0 0 14px; padding-inline-start: 1.2rem; display: grid; gap: 6px; color: #d6dee6; font-size: 0.93rem; line-height: 1.55; }
+  .sct-tips strong { color: #fff; }
+  .sct-panel { border: 1px solid rgba(255,255,255,0.15); border-radius: 14px; padding: 12px 14px; margin-top: 12px; background: rgba(255,255,255,0.03); }
+  .sct-panel summary { cursor: pointer; font-weight: 800; color: #BDBAB2; min-height: 32px; display: flex; align-items: center; }
+  .sct-label, .sct-note { display: block; margin: 8px 0 6px; color: #c2ccd6; font-size: 0.85rem; }
+  .sct-input { width: 100%; margin-top: 4px; padding: 10px 12px; border-radius: 10px; border: 1px solid #D3D1CB; background: #fff; color: #222120; font: inherit; font-size: 0.95rem; }
+  .sct-grid { display: grid; gap: 10px; grid-template-columns: 1fr; margin: 8px 0 12px; }
+  @media (min-width: 640px) { .sct-grid { grid-template-columns: 1fr 1fr; } .sct-wide { grid-column: 1 / -1; } }
+  .sct-grid label { font-size: 0.85rem; font-weight: 700; color: #E5E4E0; }
+  .sct-btn { margin-top: 10px; min-height: 44px; padding: 10px 18px; border-radius: 12px; background: #BDBAB2; color: #222120; font-weight: 800; border: 0; cursor: pointer; }
+  .sct-btn:hover { background: #e2c35a; }
+  .sct-btn:focus-visible, .sct-upsell:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .sct-btn--ghost { background: transparent; color: #BDBAB2; border: 1px solid #BDBAB2; }
+  .sct-result { margin-top: 12px; background: #fff; color: #222120; border-radius: 12px; padding: 12px 14px; font-size: 0.92rem; line-height: 1.6; }
+  .sct-result h3 { font-size: 0.95rem; font-weight: 900; margin: 10px 0 4px; }
+  .sct-result ul { padding-inline-start: 1.1rem; display: grid; gap: 4px; }
+  .sct-sum { font-weight: 800; color: #222120; }
+  .sct-letter { margin-top: 10px; line-height: 1.6; }
+  .sct-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .sct-upsell { margin-top: 10px; color: #BDBAB2; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
+  .sct-status { margin: 8px 0 0; color: #BDBAB2; font-weight: 700; font-size: 0.88rem; }
+</style>

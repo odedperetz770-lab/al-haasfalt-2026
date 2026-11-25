@@ -1,0 +1,109 @@
+---
+/**
+ * X3 stage 5: grounds and deadlines. The ground texts (LPR camera, 100 m, amendment 137, sign)
+ * and the day counts (30 and 90) come only from legal-facts, through verifiedFactText and
+ * verifiedFactValue. Unverified facts render nothing. The component renders nothing at all
+ * unless DRIVER_SHIELD_STAGE5_LIVE is true AND at least one fact is verified.
+ */
+import { DRIVER_SHIELD_STAGE5_LIVE } from "../lib/driver-shield-pending";
+import { LEGAL_FACTS, verifiedFactText, verifiedFactValue } from "../lib/legal-facts";
+import { GROUNDS_BY_OFFENSE, groundsForOffense } from "../lib/driver-shield-points";
+
+// All customer-facing strings of this component.
+const COPY = {
+  groundsTitle: "טענות שכדאי לבדוק מול הדוח",
+  deadlinesTitle: "מועדים לפי תאריך הדוח שהזנתם",
+  cancelBy: "בקשה לביטול עד",
+  trialBy: "בקשה להישפט עד",
+  binding: "המועד המחייב כתוב על גבי הדוח.",
+};
+
+const live = DRIVER_SHIELD_STAGE5_LIVE;
+const textOf = (id: string) => verifiedFactText(id, LEGAL_FACTS);
+const perOffense = live
+  ? Object.keys(GROUNDS_BY_OFFENSE)
+      .map((offense) => ({ offense, grounds: groundsForOffense(offense, textOf) }))
+      .filter((g) => g.grounds.length > 0)
+  : [];
+const cancelDays = live ? verifiedFactValue<number>("traffic-cancel-request-days", LEGAL_FACTS) : null;
+const trialDays = live ? verifiedFactValue<number>("traffic-trial-request-days", LEGAL_FACTS) : null;
+const showDeadlines = typeof cancelDays === "number" && typeof trialDays === "number";
+const render = live && (perOffense.length > 0 || showDeadlines);
+---
+
+{render && (
+  <section data-ds-grounds class="rounded-2xl border border-[#E4D7C3] bg-white p-4 space-y-4">
+    {perOffense.map((g) => (
+      <div data-ds-grounds-for={g.offense} class="hidden">
+        <p class="text-sm font-black text-[#222120] mb-2">{COPY.groundsTitle}</p>
+        <ul class="list-disc ps-5 space-y-1 text-sm text-[#222120]">
+          {g.grounds.map((x) => <li>{x.text}</li>)}
+        </ul>
+      </div>
+    ))}
+    {showDeadlines && (
+      <div data-ds-deadlines data-cancel-days={cancelDays} data-trial-days={trialDays} class="hidden">
+        <p class="text-sm font-black text-[#222120] mb-2">{COPY.deadlinesTitle}</p>
+        <ul class="space-y-1 text-sm text-[#222120]">
+          <li>{COPY.cancelBy}: <strong data-ds-cancel-by></strong></li>
+          <li>{COPY.trialBy}: <strong data-ds-trial-by></strong></li>
+        </ul>
+        <p class="mt-2 text-xs text-[#5E5C57]">{COPY.binding}</p>
+      </div>
+    )}
+  </section>
+)}
+
+<script>
+  // Mirror of addDaysIso / computeTicketDeadlines (src/lib/driver-shield-points.ts), UTC day maths.
+  const root = document.querySelector<HTMLElement>("[data-ds-grounds]");
+  if (root) {
+    const form = document.getElementById("driver-shield-form");
+    const dateInput = form?.querySelector<HTMLInputElement>('input[name="ticketDateTimeHint"]') ?? null;
+    const deadlines = root.querySelector<HTMLElement>("[data-ds-deadlines]");
+
+    function parseDate(text: string): Date | null {
+      const t = text.trim();
+      let y: number, m: number, d: number;
+      let hit = /^(\d{4})-(\d{2})-(\d{2})/.exec(t);
+      if (hit) {
+        [y, m, d] = [Number(hit[1]), Number(hit[2]), Number(hit[3])];
+      } else {
+        hit = /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})/.exec(t);
+        if (!hit) return null;
+        [d, m, y] = [Number(hit[1]), Number(hit[2]), Number(hit[3])];
+      }
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d ? dt : null;
+    }
+    function fmt(dt: Date, days: number): string {
+      const x = new Date(dt.getTime());
+      x.setUTCDate(x.getUTCDate() + days);
+      return `${String(x.getUTCDate()).padStart(2, "0")}.${String(x.getUTCMonth() + 1).padStart(2, "0")}.${x.getUTCFullYear()}`;
+    }
+
+    function update() {
+      const offense = form?.querySelector<HTMLSelectElement>('select[name="ticketTypeHint"]:not(:disabled)')?.value ?? "";
+      root!.querySelectorAll<HTMLElement>("[data-ds-grounds-for]").forEach((n) => {
+        n.classList.toggle("hidden", n.dataset.dsGroundsFor !== offense);
+      });
+      if (deadlines) {
+        const dt = dateInput ? parseDate(dateInput.value) : null;
+        if (dt) {
+          const set = (sel: string, days: number) => {
+            const out = deadlines.querySelector<HTMLElement>(sel);
+            if (out) out.textContent = fmt(dt, days);
+          };
+          set("[data-ds-cancel-by]", Number(deadlines.dataset.cancelDays));
+          set("[data-ds-trial-by]", Number(deadlines.dataset.trialDays));
+        }
+        deadlines.classList.toggle("hidden", !dt);
+      }
+      const anyShown = !!root!.querySelector("[data-ds-grounds-for]:not(.hidden)") || (!!deadlines && !deadlines.classList.contains("hidden"));
+      root!.classList.toggle("hidden", !anyShown);
+    }
+    form?.addEventListener("change", update);
+    form?.addEventListener("input", update);
+    update();
+  }
+</script>

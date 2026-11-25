@@ -1,0 +1,35 @@
+---
+import { MATCH_ENABLED } from "../lib/match-visibility";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import CustomerAccountGate from "../components/CustomerAccountGate.astro";
+
+const rawNext = Astro.url.searchParams.get("next") || "/account/";
+const nextPath =
+  rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext.slice(0, 200) : "/account/";
+---
+
+<BaseLayout
+  title="הרשמה וכניסה"
+  description="הרשמה ויצירת חשבון אישי בעל האספלט — גישה ישירה לשירותים ומעקב אחר הפניות שלך."
+>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12" dir="rtl">
+    <h1 class="text-2xl font-black text-primary-dark mb-3">הרשמה וכניסה</h1>
+    <p class="text-sm leading-relaxed text-slate-700 mb-6">
+      האימייל הוא שם המשתמש. אותו חשבון לכל השירותים באתר, כולל המאגר. אפשר בלי גוגל.
+    </p>
+    <CustomerAccountGate nextPath={nextPath} heading="כניסה או הרשמה">
+      <p class="text-sm text-primary-dark mb-4">מחוברים. אפשר להמשיך לשירות.</p>
+      <ul class="space-y-3 text-sm">
+        <li>
+          {MATCH_ENABLED && (<a href="/match/portal/" class="font-bold text-secondary-blue underline">המסמכים וההזמנות שלי</a>)}
+        </li>
+        <li>
+          <a href="/database/" class="font-bold text-secondary-blue underline">מאגר הנתונים</a>
+        </li>
+        <li>
+          <a href="/account/" class="font-bold text-secondary-blue underline">החשבון שלי</a>
+        </li>
+      </ul>
+    </CustomerAccountGate>
+  </section>
+</BaseLayout>

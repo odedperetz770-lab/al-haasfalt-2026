@@ -1,0 +1,81 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import LegalDisclaimer from "./LegalDisclaimer.astro";
+import CustomerAccountGate from "./CustomerAccountGate.astro";
+
+interface Props {
+  hebrewTitle: string;
+  hebrewHref: string;
+  nextPath: string;
+  subtitle?: string;
+  description?: string;
+  ctaHref?: string;
+  ctaLabel?: string;
+}
+
+const {
+  hebrewTitle,
+  hebrewHref,
+  nextPath,
+  subtitle = "خدمة إعداد وفحص المستندات والنماذج القانونية والتجارية باللغة العربية",
+  description = "نظام رقمي متكامل لصياغة ومراجعة العقود والمستندات القانونية والتجارية بدقة واحترافية.",
+  ctaHref,
+  ctaLabel,
+} = Astro.props;
+---
+
+<BaseLayout
+  title={`${hebrewTitle} | العربية`}
+  description="خدمة إعداد وفحص المستندات والنماذج القانونية والتجارية باللغة العربية المخصصة لرجال المبيعات الميدانية والشركات."
+  noIndex
+>
+  <main class="min-h-screen bg-gray-50 py-12 text-[#222120]" lang="ar" dir="rtl">
+    <div class="mx-auto max-w-4xl space-y-6 px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 pb-6">
+        <div class="space-y-2 text-right">
+          <h1 class="text-3xl font-extrabold tracking-tight text-primary-dark sm:text-4xl">
+            {hebrewTitle}
+          </h1>
+          <p class="text-base font-medium leading-relaxed text-gray-600">
+            {subtitle}
+          </p>
+          <p class="text-sm text-gray-500">
+            {description}
+          </p>
+        </div>
+        <a
+          href={hebrewHref}
+          class="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl border border-[#1F5FBF] bg-[#1F5FBF] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#174A96]"
+          title="العودة إلى العبرية"
+        >
+          الخدمة باللغة العبرية (עברית)
+        </a>
+      </div>
+
+      <LegalDisclaimer locale="ar" />
+
+      <CustomerAccountGate nextPath={nextPath}>
+        <div class="space-y-3 rounded-3xl border border-gray-200 bg-white p-8 shadow-sm">
+          <p class="text-lg font-bold text-[#1E293B]">
+            الخدمة الاحترافية باللغة العربية متاحة لخدمتكم
+          </p>
+          <p class="text-sm text-gray-600">
+            {ctaHref && ctaLabel
+              ? "يمكنكم فتح نموذج السيرة الذاتية بواجهة عربية كاملة مباشرة من الزر أدناه لرفع الملف أو تعبئة البيانات واستخراج النسخة النهائية."
+              : "يمكنكم البدء بتعبئة النموذج بالعبرية حاليًا مع إمكانية استخراج النسخة النهائية باللغة العربية، أو التواصل معنا مباشرة عبر واتساب للمساعدة الفورية في إعداد المستند."}
+          </p>
+          {ctaHref && ctaLabel && (
+            <div class="pt-2">
+              <a
+                href={ctaHref}
+                class="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[#1F5FBF] hover:bg-[#174A96] px-6 py-3 text-sm font-black text-white no-underline transition-colors"
+              >
+                {ctaLabel}
+              </a>
+            </div>
+          )}
+        </div>
+      </CustomerAccountGate>
+    </div>
+  </main>
+</BaseLayout>

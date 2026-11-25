@@ -1,0 +1,606 @@
+---
+import AnswerFirst from "../../../components/AnswerFirst.astro";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import SchemaOrg from "../../../components/SchemaOrg.astro";
+import LegalHeaderNotice from "../../../components/LegalHeaderNotice.astro";
+import LegalDisclaimer from "../../../components/LegalDisclaimer.astro";
+import FormAutosave from "../../../components/FormAutosave.astro";
+import ServicePaymentBox from "../../../components/ServicePaymentBox.astro";
+import LaborDocDelivery from "../../../components/LaborDocDelivery.astro";
+import SelfHelpAck from "../../../components/SelfHelpAck.astro";
+import LiveDocumentPreview from "../../../components/LiveDocumentPreview.astro";
+import { PRICES, priceLabel } from "../../../config/prices";
+import ServiceStartShell from "../../../components/ServiceStartShell.astro";
+import "../../../styles/pilot-theme.css";
+import { verifiedFactValue } from "../../../lib/legal-facts";
+
+// The 7-14 day range is shown only while the fact is verified (legal-facts.json).
+const warn = verifiedFactValue<{ min: number; max: number }>(
+  "resignation-11a-warning-days",
+);
+const warnHy = warn ? ` (${warn.min}-${warn.max} יום)` : "";
+const warnDash = warn ? ` (${warn.min}–${warn.max} יום)` : "";
+const warnLen = warn ? ` של ${warn.min}–${warn.max} יום` : "";
+
+const title = "התפטרות בדין מפוטר – סעיף 11(א) לחוק פיצויי פיטורים | על האספלט";
+const description = `הליך דו-שלבי מחייב להתפטרות עקב הרעת תנאים או הפרת זכויות עבודה: שלב 1 – מכתב התראה ותיקון הפרה${warnHy}. שלב 2 – הודעת סיום עבודה בדין מפוטר לזכאות מלאה לפיצויים ואבטלה.`;
+---
+
+<BaseLayout title={title} description={description}>
+  <SchemaOrg
+    slot="head"
+    type="Service"
+    title="התפטרות בדין מפוטר עקב הרעת תנאים (סעיף 11(א) לחוק פיצויי פיטורים)"
+    description={description}
+    url="https://al-haasfalt.com/services/labor/resignation-section-11a"
+  />
+
+  <div
+    class="min-h-screen bg-slate-50 py-5 sm:py-10 text-slate-900"
+    dir="rtl"
+    data-pilot-family="legal"
+  >
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Breadcrumbs -->
+      <div class="flex items-center gap-2 text-xs text-slate-500 mb-4 flex-wrap">
+        <a
+          href="/services/"
+          class="inline-flex items-center min-h-11 hover:text-blue-700 transition-colors"
+        >
+          כל השירותים
+        </a>
+        <span>/</span>
+        <a
+          href="/services/labor/"
+          class="inline-flex items-center min-h-11 hover:text-blue-700 transition-colors"
+        >
+          דיני עבודה
+        </a>
+        <span>/</span>
+        <span class="text-blue-800 font-bold">
+          התפטרות בדין מפוטר (סעיף 11(א))
+        </span>
+      </div>
+
+      {/* TODO: תוכן ממתין לאישור עודד: מסך הפתיחה, שורת המחיר וכותרות האקורדיון (שלב 4, 12.11) */}
+      <ServiceStartShell
+        title="התפטרות בדין מפוטר עקב הרעת תנאים"
+        pilotTheme="legal"
+        gets={[
+          `שלב 1: מכתב התראה ותיקון הפרה${warnDash}`,
+          "שלב 2: הודעת התפטרות בדין מפוטר",
+          "מימוש הזכאות לפיצויים ולדמי אבטלה",
+        ]}
+        price={`${priceLabel("labor_resignation_section_11a")}`}
+        note="כלי עזר טכנולוגי לשימוש עצמי (Self-Help), לא ייעוץ משפטי."
+        flowTitle="התפטרות בדין מפוטר (סעיף 11(א))"
+        storageKey="labor-resignation-11a-started"
+      >
+        <aside
+          slot="intro-preview"
+          class="rounded-2xl border border-blue-200 bg-white p-5 shadow-sm text-right space-y-3 h-full flex flex-col justify-between"
+        >
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center rounded-md bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-[11px] font-bold text-blue-800">
+                המחשה לדוגמה — לא חוות דעת משפטית
+              </span>
+              <span class="text-[11px] font-semibold text-slate-500">
+                תהליך דו-שלבי
+              </span>
+            </div>
+            <h2 class="text-sm font-black text-slate-900 mb-2">
+              מבנה המסמכים לדוגמה: סעיף 11(א)
+            </h2>
+            <div class="space-y-2 text-xs">
+              <div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+                <p class="font-bold text-slate-900">
+                  שלב 1: מכתב התראה לתיקון ההרעה
+                </p>
+                <p class="text-slate-600 mt-0.5">
+                  פירוט השינוי בתנאים ומתן הזדמנות למעסיק לתקן לפני סיום העסקה.
+                </p>
+              </div>
+              <div class="rounded-xl border border-blue-200 bg-blue-50/70 p-2.5">
+                <p class="font-bold text-blue-950">
+                  שלב 2: הודעת התפטרות בדין מפוטר
+                </p>
+                <p class="text-blue-900 mt-0.5">
+                  רק אם ההפרה לא תוקנה — הודעה מסודרת הכוללת דרישת גמר חשבון
+                  וטופס 161.
+                </p>
+              </div>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-600 border-t border-slate-100 pt-2.5 leading-relaxed">
+            הדרכה לפי שלב: 1) בוחרים שלב 1 או שלב 2 · 2) מתעדים עובדות ותאריכים
+            · 3) בודקים תצוגה מקדימה. ללא הבטחת זכאות.
+          </p>
+        </aside>
+
+        <!-- Flow Selector (Step 1 vs Step 2) -->
+        <div
+          class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 mb-8"
+          id="flow-container"
+        >
+          <h2 class="text-lg font-black text-slate-900 mb-4">
+            בחר את השלב בהליך:
+          </h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+            <label
+              class="border-2 rounded-2xl p-4 cursor-pointer transition-all flex flex-col justify-between"
+              id="label-step-1"
+            >
+              <div class="flex items-center gap-3 mb-2">
+                <input
+                  type="radio"
+                  name="resignationStep"
+                  value="warning"
+                  checked
+                  class="text-amber-600 focus:ring-amber-500"
+                />
+                <span class="font-black text-slate-900 text-sm sm:text-base">
+                  שלב 1: מכתב התראה ותיקון הפרה
+                </span>
+              </div>
+              <p class="text-xs text-slate-600 pr-6">
+                מתן ארכה{warnLen} למעסיק לתקן את הרעת התנאים (אי הפרשה לפנסיה,
+                הלנת שכר, הורדת שעות וכדומה).
+              </p>
+            </label>
+
+            <label
+              class="border-2 rounded-2xl p-4 cursor-pointer transition-all flex flex-col justify-between"
+              id="label-step-2"
+            >
+              <div class="flex items-center gap-3 mb-2">
+                <input
+                  type="radio"
+                  name="resignationStep"
+                  value="final"
+                  class="text-amber-600 focus:ring-amber-500"
+                />
+                <span class="font-black text-slate-900 text-sm sm:text-base">
+                  שלב 2: הודעת התפטרות בדין מפוטר
+                </span>
+              </div>
+              <p class="text-xs text-slate-600 pr-6">
+                הארכה חלפה והמעסיק לא תיקן. סיום יחסי עבודה בדרישה לפיצויי
+                פיטורים מלאים ואישור לדמי אבטלה.
+              </p>
+            </label>
+          </div>
+
+          <form id="section-11a-form" class="space-y-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label
+                  for="s11-emp-name"
+                  class="block text-xs sm:text-sm font-bold text-slate-700 mb-1"
+                >
+                  שם העובד/ת *
+                </label>
+                <input
+                  type="text"
+                  id="s11-emp-name"
+                  name="employeeName"
+                  required
+                  placeholder="ישראל ישראלי"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+              <div>
+                <label
+                  for="s11-emp-id"
+                  class="block text-xs sm:text-sm font-bold text-slate-700 mb-1"
+                >
+                  תעודת זהות
+                </label>
+                <input
+                  type="text"
+                  id="s11-emp-id"
+                  name="employeeId"
+                  placeholder="9 ספרות"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label
+                  for="s11-employer-name"
+                  class="block text-xs sm:text-sm font-bold text-slate-700 mb-1"
+                >
+                  שם המעסיק / החברה *
+                </label>
+                <input
+                  type="text"
+                  id="s11-employer-name"
+                  name="employerName"
+                  required
+                  placeholder="שם החברה"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+              <div>
+                <label
+                  for="s11-role"
+                  class="block text-xs sm:text-sm font-bold text-slate-700 mb-1"
+                >
+                  תפקידך בחברה *
+                </label>
+                <input
+                  type="text"
+                  id="s11-role"
+                  name="roleTitle"
+                  required
+                  placeholder="תפקיד"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+            </div>
+
+            <!-- Breaches Selection -->
+            <div class="bg-amber-50/60 p-4 sm:p-6 rounded-2xl border border-amber-200 space-y-3">
+              <h3 class="font-bold text-sm text-amber-950">
+                בחר את ההפרות והרעת התנאים שהתרחשו:
+              </h3>
+              <div class="grid grid-cols-1 gap-2 text-xs sm:text-sm text-slate-700">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    name="breach"
+                    value="אי הפרשה כדין לקרן פנסיה / ביטוח מנהלים וקופות גמל"
+                    checked
+                    class="rounded text-amber-600"
+                  />
+                  <span>אי ביצוע הפרשות פנסיוניות כדין לקופות הגמל</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    name="breach"
+                    value="אי תשלום גמול שעות נוספות כדין ואי רישום שעות עבודה מדויק"
+                    checked
+                    class="rounded text-amber-600"
+                  />
+                  <span>אי תשלום שעות נוספות / אי רישום נוכחות כחוק</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    name="breach"
+                    value="הפחתה חד-צדדית בשכר העבודה או שינוי מודל עמלות ללא הסכמה"
+                    class="rounded text-amber-600"
+                  />
+                  <span>הפחתת שכר חד-צדדית או פגיעה במודל עמלות</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    name="breach"
+                    value="שינוי מהותי לרעה בהיקף המשרה, שעות הפעילות או מיקום מקום העבודה"
+                    class="rounded text-amber-600"
+                  />
+                  <span>שינוי מהותי בשעות, היקף משרה או מיקום ללא הסכמה</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    name="breach"
+                    value="אי תשלום דמי הבראה ופדיון חופשה בהתאם לצווי ההרחבה והחוק"
+                    class="rounded text-amber-600"
+                  />
+                  <span>אי תשלום דמי הבראה וימי חופשה כדין</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Step Specific Controls -->
+            <div id="step-1-controls" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label
+                    for="cure-days"
+                    class="block text-xs font-bold text-slate-700 mb-1"
+                  >
+                    ארכה מבוקשת לתיקון (ימים)
+                  </label>
+                  <select
+                    id="cure-days"
+                    name="cureDays"
+                    class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm"
+                  >
+                    <option value="7">7 ימים (דחוף)</option>
+                    <option value="10" selected>
+                      10 ימים (סטנדרטי בפסיקה)
+                    </option>
+                    <option value="14">14 ימים (מלא)</option>
+                  </select>
+                </div>
+                <div>
+                  <label
+                    for="s11-date"
+                    class="block text-xs font-bold text-slate-700 mb-1"
+                  >
+                    תאריך המכתב
+                  </label>
+                  <input
+                    type="date"
+                    id="s11-date"
+                    name="currentDate"
+                    class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div id="step-2-controls" class="space-y-4 hidden">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label
+                    for="warning-date"
+                    class="block text-xs font-bold text-slate-700 mb-1"
+                  >
+                    תאריך מכתב ההתראה שנשלח בשלב 1 *
+                  </label>
+                  <input
+                    type="date"
+                    id="warning-date"
+                    name="warningDate"
+                    class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm"
+                  />
+                </div>
+                <div>
+                  <label
+                    for="s11-final-date"
+                    class="block text-xs font-bold text-slate-700 mb-1"
+                  >
+                    תאריך מכתב ההתפטרות הסופי *
+                  </label>
+                  <input
+                    type="date"
+                    id="s11-final-date"
+                    name="currentDateFinal"
+                    class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label
+                for="evidence-summary"
+                class="block text-xs sm:text-sm font-bold text-slate-700 mb-1"
+              >
+                פירוט עובדתי קצר נוסף (לא חובה)
+              </label>
+              <textarea
+                id="evidence-summary"
+                name="evidenceSummary"
+                rows="2"
+                placeholder="למשל: תלושי השכר מחודש מרץ ואילך אינם כוללים הפרשה לקרן הפנסיה חרף פניות חוזרות."
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm"
+              ></textarea>
+            </div>
+          </form>
+        </div>
+
+        <!-- Preview Section -->
+        <div class="mb-8">
+          <h2 class="text-lg font-black text-slate-900 mb-2">
+            תצוגה מקדימה של המכתב
+          </h2>
+          <LiveDocumentPreview
+            documentTitle="מכתב התראה לפני התפטרות בדין מפוטר (סעיף 11(א))"
+            documentSubtitle="התראה סטטוטורית המעניקה שהות סבירה לתיקון הפגמים"
+          >
+            <div id="s11-live-content" class="space-y-4">
+              <p class="text-slate-500 italic">
+                הזן את הפרטים כדי לחזות במכתב המלא.
+              </p>
+            </div>
+          </LiveDocumentPreview>
+        </div>
+
+        <!-- Consent & Payment -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 mb-8">
+          <h2 class="text-lg font-black text-slate-900 mb-4">
+            אישור והורדת המסמך
+          </h2>
+          <SelfHelpAck />
+
+          <div class="mt-6">
+            <ServicePaymentBox
+              serviceId="labor_resignation_section_11a"
+              price={priceLabel("labor_resignation_section_11a")}
+              priceNote={`הפקת מכתב התפטרות בדין מפוטר (סעיף 11(א)) בפורמט Word ו-PDF (משלוח למייל עד 2 ימי עסקים) — ${priceLabel("labor_resignation_section_11a")}`}
+              amount={String(PRICES.labor_resignation_section_11a)}
+              itemName="התפטרות בדין מפוטר – סעיף 11(א)"
+              ctaLabel="המשך לתשלום והורדת המכתב"
+              trackingId="labor_resignation_11a_paypal"
+              disclaimer={[
+                "המכתב מנוסח על בסיס נסיבות הרעת התנאים שהזנתם בלבד.",
+                "השירות הינו כלי עזר טכנולוגי לשירות עצמי (Self-Help) ואינו מהווה ייעוץ משפטי או הבטחה לזכאות לפיצויי פיטורים.",
+              ]}
+            />
+            <LaborDocDelivery
+              serviceId="labor_resignation_section_11a"
+              fileName="resignation_section_11a"
+            />
+          </div>
+        </div>
+
+        <FormAutosave target="#section-11a-form" storageKey="al_labor_s11a" />
+
+        <Fragment slot="extras">
+          <details class="svc-acc">
+            <summary>לפני שמתחילים</summary>
+            <div class="svc-acc-body">
+              <LegalHeaderNotice customText="כלי עזר טכנולוגי לשימוש עצמי (Self-Help): המערכת מסייעת בניסוח עובדתי בהתאם לפסיקת בתי הדין לעבודה. אין בתוצר משום ייעוץ משפטי או הבטחת זכאות בערכאות." />
+              <LegalDisclaimer />
+            </div>
+          </details>
+          <details class="svc-acc">
+            <summary>שאלות נפוצות</summary>
+            <div class="svc-acc-body">
+              <AnswerFirst />
+            </div>
+          </details>
+          <details class="svc-acc">
+            <summary>איך זה עובד</summary>
+            <div class="svc-acc-body">
+              <p class="text-sm text-slate-700 leading-relaxed">
+                על פי פסיקת בתי הדין לעבודה, עובד אינו יכול להתפטר בדין מפוטר
+                ביום בהיר אחד. חובה עליו להעמיד תחילה את המעסיק על הפגמים (שלב 1
+                – מכתב התראה ותיקון) ולתת שהות סבירה{warnDash}. רק אם המעסיק לא
+                תיקן, מוציאים הודעת התפטרות בדין מפוטר (שלב 2), שמטרתה לממש את
+                הזכאות לפיצויים ולדמי אבטלה.
+              </p>
+              <p class="text-xs font-bold text-amber-900">
+                סעיף 11(א) לחוק פיצויי פיטורים, תשכ"ג-1963 · תהליך דו-שלבי בהתאם
+                להלכות בית הדין הארצי לעבודה
+              </p>
+            </div>
+          </details>
+        </Fragment>
+      </ServiceStartShell>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { buildSection11aLetter } from "../../../lib/labor-engine";
+
+  function setupSection11aPage() {
+    const localIsoDate = (d = new Date()) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const todayIso = localIsoDate();
+    const dateInput = document.getElementById("s11-date") as HTMLInputElement;
+    if (dateInput && !dateInput.value) dateInput.value = todayIso;
+    const finalDateInput = document.getElementById(
+      "s11-final-date",
+    ) as HTMLInputElement;
+    if (finalDateInput && !finalDateInput.value)
+      finalDateInput.value = todayIso;
+
+    function refresh() {
+      const step = ((
+        document.querySelector(
+          'input[name="resignationStep"]:checked',
+        ) as HTMLInputElement
+      )?.value || "warning") as "warning" | "final";
+
+      const step1Controls = document.getElementById("step-1-controls");
+      const step2Controls = document.getElementById("step-2-controls");
+      if (step === "warning") {
+        step1Controls?.classList.remove("hidden");
+        step2Controls?.classList.add("hidden");
+      } else {
+        step1Controls?.classList.add("hidden");
+        step2Controls?.classList.remove("hidden");
+      }
+
+      const empName =
+        (document.getElementById("s11-emp-name") as HTMLInputElement)?.value ||
+        "[שם העובד/ת]";
+      const empId =
+        (document.getElementById("s11-emp-id") as HTMLInputElement)?.value ||
+        "";
+      const employer =
+        (document.getElementById("s11-employer-name") as HTMLInputElement)
+          ?.value || "[שם המעסיק]";
+      const role =
+        (document.getElementById("s11-role") as HTMLInputElement)?.value ||
+        "[תפקיד]";
+      const cureDays = parseInt(
+        (document.getElementById("cure-days") as HTMLSelectElement)?.value ||
+          "10",
+        10,
+      );
+      const currentDate =
+        (
+          document.getElementById(
+            step === "warning" ? "s11-date" : "s11-final-date",
+          ) as HTMLInputElement
+        )?.value || todayIso;
+      const warningDate =
+        (document.getElementById("warning-date") as HTMLInputElement)?.value ||
+        "[תאריך מכתב ההתראה]";
+      const evidence =
+        (document.getElementById("evidence-summary") as HTMLTextAreaElement)
+          ?.value || "";
+
+      const breaches: string[] = [];
+      document
+        .querySelectorAll('input[name="breach"]:checked')
+        .forEach((el) => {
+          breaches.push((el as HTMLInputElement).value);
+        });
+      if (breaches.length === 0)
+        breaches.push("הרעת תנאים מוחשית ואי קיום תנאי עבודה כחוק");
+
+      const doc = buildSection11aLetter({
+        step,
+        employeeName: empName,
+        employeeId: empId,
+        employerName: employer,
+        roleTitle: role,
+        breachesList: breaches,
+        cureDays,
+        currentDate,
+        warningDate,
+        evidenceSummary: evidence,
+      });
+
+      const titleEl = document.getElementById("preview-doc-title");
+      if (titleEl) titleEl.textContent = doc.title;
+
+      const liveTarget = document.getElementById("s11-live-content");
+      if (liveTarget) {
+        liveTarget.innerHTML = `
+          <div class="border-b pb-3 mb-4">
+            <h3 class="font-bold text-slate-900">${doc.subject}</h3>
+          </div>
+          ${doc.sections
+            .map(
+              (s) => `
+            <div class="space-y-1 mb-4">
+              ${s.heading ? `<h4 class="font-bold text-slate-800 text-sm border-r-2 border-amber-600 pr-2">${s.heading}</h4>` : ""}
+              ${s.content.map((p) => `<p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${p}</p>`).join("")}
+            </div>
+          `,
+            )
+            .join("")}
+        `;
+      }
+    }
+
+    document.querySelectorAll('input[name="resignationStep"]').forEach((r) => {
+      r.addEventListener("change", refresh);
+    });
+
+    document
+      .querySelectorAll(
+        "#section-11a-form input, #section-11a-form select, #section-11a-form textarea",
+      )
+      .forEach((el) => {
+        el.addEventListener("input", refresh);
+        el.addEventListener("change", refresh);
+      });
+
+    document
+      .getElementById("btn-update-s11-preview")
+      ?.addEventListener("click", refresh);
+
+    refresh();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", setupSection11aPage);
+  } else {
+    setupSection11aPage();
+  }
+</script>

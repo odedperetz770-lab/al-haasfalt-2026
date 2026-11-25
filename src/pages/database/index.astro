@@ -1,0 +1,1895 @@
+---
+import { PRICES, priceLabel } from "../../config/prices";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import JoinDatabaseModal from "../../components/JoinDatabaseModal.astro";
+import RelatedArticles from "../../components/RelatedArticles.astro";
+import SourcesTelemetryBar from "../../components/SourcesTelemetryBar.astro";
+import ServicePaymentBox from "../../components/ServicePaymentBox.astro";
+import territoryCounts from "../../data/territory_counts.json";
+import databaseCounts from "../../data/database_counts.json";
+import ServicePurposeBox from "../../components/ServicePurposeBox.astro";
+import CustomerAccountGate from "../../components/CustomerAccountGate.astro";
+import PilotServiceStrip from "../../components/PilotServiceStrip.astro";
+import "../../styles/pilot-theme.css";
+import {
+  DATABASE_ALL_CATEGORIES,
+  DATABASE_PURCHASE_MISSING_MESSAGE,
+  DATABASE_TERRITORIES,
+  SHARON_CITIES,
+  territoryRecordCount,
+  type TerritoryCounts,
+} from "../../lib/database-access";
+import {
+  TERRITORY_LABELS,
+  type BusinessData,
+} from "../../lib/database-builder";
+import { MATCH_CATEGORIES } from "../../lib/field-dictionary";
+import seedBusinessesData from "../../data/seed_businesses.json";
+import { publicDatabaseRows } from "../../lib/database-page-data";
+import NextStepBanner from "../../components/NextStepBanner.astro";
+
+const regionCategoryCounts: Record<string, number> = territoryCounts.counts;
+// Active records by category and sales territory: shown on each territory option before checkout.
+const saleCounts: TerritoryCounts = territoryCounts.sale_counts ?? {};
+const totalBusinessesCount =
+  databaseCounts.total || seedBusinessesData.length || 5648;
+const lastUpdatedDateFormatted = new Date(
+  databaseCounts.last_updated,
+).toLocaleDateString("he-IL", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+});
+const countsByCategory: Record<string, number> =
+  databaseCounts.categories || {};
+
+// מיון נתוני העסקים המאוחדים
+const allBusinesses = seedBusinessesData as BusinessData[];
+
+// אבטחה הרמטית (Paywall): אך ורק 3 רשומות ראשונות מציגות טלפון לתצוגה מקדימה.
+// כל שאר הרשומות מנוקות הרמטית ממספרי טלפון לפני העברה ללקוח ול-HTML!
+const sanitizedBusinesses = publicDatabaseRows(allBusinesses);
+const initialPreviewBusinesses = sanitizedBusinesses.slice(0, 3);
+const initialBlurredBusinesses = sanitizedBusinesses.slice(3, 9);
+
+// 16 הקטגוריות המסחריות
+const categoriesList = [
+  { id: "all", label: "כל הקטגוריות" },
+  ...MATCH_CATEGORIES.map(([id, label]) => ({ id, label })),
+];
+
+const territoriesList = [
+  { id: "all", label: "כל האזורים" },
+  { id: "north", label: "צפון וחיפה" },
+  { id: "center", label: "גוש דן, מרכז ושפלה" },
+  { id: "sharon", label: "השרון" },
+  { id: "south", label: "דרום והנגב" },
+  { id: "jerusalem", label: "ירושלים והסביבה" },
+];
+
+const commercial16Categories = [
+  {
+    id: "ceramics_sanitary",
+    name: "קרמיקה וכלים סניטריים",
+    icon: "🧱",
+    count: countsByCategory["ceramics_sanitary"] ?? 1389,
+    desc: "אולמות תצוגה לקרמיקה, מגרשי ריצוף, שיש, סניטריה וחיפויים",
+    route: "/database/ceramics_sanitary/",
+  },
+  {
+    id: "work_tools",
+    name: "אספקה טכנית וחומרי בניין",
+    icon: "🔧",
+    count: countsByCategory["work_tools"] ?? 1042,
+    desc: "טמבוריות, חנויות אספקה טכנית, כלי עבודה, צבע ואיטום",
+    route: "/database/work_tools/",
+  },
+  {
+    id: "cnc_machining",
+    name: "עיבוד שבבי CNC ותעשייה",
+    icon: "⚙️",
+    count: countsByCategory["cnc_machining"] ?? 880,
+    desc: "כרסום, חריטה, עיבוד שבבי מדויק, לייזר וזיווד אלקטרוני",
+    route: "/database/cnc_machining/",
+  },
+  {
+    id: "claddings",
+    name: "שיש, אבן וחיפוי מבנים",
+    icon: "🧱",
+    count: countsByCategory["claddings"] ?? 400,
+    desc: "מפעלי שיש, עיבוד אבן טבעית, חיפויי חוץ וזיווד תעשייתי",
+    route: "/database/claddings/",
+  },
+  {
+    id: "spare_parts_motorcycles",
+    name: "חלקי חילוף לאופנועים",
+    icon: "🏍️",
+    count: countsByCategory["spare_parts_motorcycles"] ?? 325,
+    desc: "מוסכים וספקי חלפים לדו-גלגלי, קטנועים ואביזרים",
+    route: "/database/spare_parts_motorcycles/",
+  },
+  {
+    id: "dentists",
+    name: "מרפאות שיניים, שתלים וציוד דנטלי",
+    icon: "🪥",
+    count:
+      (countsByCategory["dentists"] ?? 465) +
+      (countsByCategory["dental_implants"] ?? 74),
+    desc: "רשתות שיניים, מעבדות שיניים, יצרני ומשווקי שתלים וציוד דנטלי",
+    route: "/database/dentists/",
+  },
+  {
+    id: "spare_parts_automotive",
+    name: "חלקי חילוף לרכב ומוסכים",
+    icon: "🚗",
+    count: countsByCategory["spare_parts_automotive"] ?? 238,
+    desc: "ספקי חלפים לרכב מסחרי, מוסכים מורשים וחשמלאות רכב",
+    route: "/database/spare_parts_automotive/",
+  },
+  {
+    id: "iron_metals",
+    name: "ברזל, מתכות ומסגריות",
+    icon: "🏗️",
+    count: countsByCategory["iron_metals"] ?? 215,
+    desc: "מחסני ברזל, חיתוך וכיפוף פחים, קונסטרוקציה וגילוון",
+    route: "/database/iron_metals/",
+  },
+  {
+    id: "industrial_cleaning",
+    name: "חומרי ניקוי תעשייתיים ודבקים",
+    icon: "🧪",
+    count: countsByCategory["industrial_cleaning"] ?? 184,
+    desc: "כימיקלים, דבקים מוסדיים וחומרי ניקוי למפעלים",
+    route: "/database/industrial_cleaning/",
+  },
+
+  {
+    id: "fuels_oils",
+    name: "דלקים ושמנים תעשייתיים",
+    icon: "⛽",
+    count: countsByCategory["fuels_oils"] ?? 68,
+    desc: "ספקי דלקים, שמני סיכה, גריז ודלקנים לציוד כבד",
+    route: "/database/fuels_oils/",
+  },
+  {
+    id: "industrial_machines",
+    name: "מכונות תעשייה וקווי ייצור",
+    icon: "🏭",
+    count: countsByCategory["industrial_machines"] ?? 64,
+    desc: 'רובוטיקה, מיכון כבד, צמ"ה וציוד ייצור למפעלים',
+    route: "/database/industrial_machines/",
+  },
+  {
+    id: "medical_equipment",
+    name: "ציוד רפואי ומעבדות",
+    icon: "🩺",
+    count: countsByCategory["medical_equipment"] ?? 54,
+    desc: "אספקה לבתי חולים, מכשור רפואי וציוד דיאגנוסטי",
+    route: "/database/medical_equipment/",
+  },
+  {
+    id: "storage_products",
+    name: "מוצרי אחסון ומידוף תעשייתי",
+    icon: "📦",
+    count: countsByCategory["storage_products"] ?? 28,
+    desc: "מחסנים, פתרונות מידוף כבד, קופסאות ומשטחים",
+    route: "/database/storage_products/",
+  },
+];
+
+const CATEGORY_HEBREW_MAP: Record<string, string> = {
+  cnc_machining: "עיבוד שבבי ותעשייה (CNC)",
+  cnc_industry: "עיבוד שבבי ותעשייה (CNC)",
+  work_tools: "אספקה טכנית וכלי עבודה",
+  building_materials: "חומרי בניין ואיטום",
+  technical_supplies: "אספקה טכנית וצבע",
+  tools: "כלי עבודה ופרזול",
+  ceramics_sanitary: "קרמיקה וכלים סניטריים",
+  ceramics: "קרמיקה וחיפויים",
+  claddings: "חיפויי שיש ואבן",
+  sheet_metal: "זיווד אלקטרוני ולייזר",
+  iron_metals: "ברזל ומתכות",
+  spare_parts_automotive: "חלקי חילוף לרכב ומוסכים",
+  industrial_machines: "מכונות תעשייה וציוד",
+};
+
+const SUBCATEGORY_HEBREW_MAP: Record<string, string> = {
+  cnc_machining: "עיבוד שבבי CNC",
+  cnc_industry: "עיבוד שבבי וכרסום",
+  sheet_metal_enclosures: "זיווד ומארזים",
+  laser_cutting: "חיתוך בלייזר",
+  cutting_tools_molds: "מבלטים וכלים",
+  metal_casting: "יציקות מתכת",
+  plastics_injection: "הזרקת פלסטיק",
+  general_industry: "מפעלי תעשייה",
+  technical_supplies: "אספקה טכנית",
+  paint: "צבע וטמבור",
+  building_materials: "חומרי בניין",
+  waterproofing: "איטום ובידוד",
+  tools: "כלי עבודה",
+  hardware: "פרזול ומסגרות",
+  ceramics: "קרמיקה וחיפויים",
+  ceramics_sanitary: "קרמיקה וסניטריה",
+  sanitary: "כלים סניטריים",
+  claddings: "חיפויי שיש ואבן",
+  iron_metals: "ברזל ומתכות",
+  spare_parts_automotive: "חלקי חילוף לרכב",
+  industrial_machines: "מכונות תעשייה",
+};
+
+const datasetSchema = {
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  name: "מאגר נתונים מסחרי ארצי לפי טריטוריות וקטגוריות B2B",
+  description:
+    "מאגר עסקים B2B מאומת לפי קטגוריות מסחריות ואזורי פעילות בישראל (צפון, מרכז, דרום, ירושלים והסביבה).",
+  url: "https://al-haasfalt.com/database/",
+  keywords: [
+    "מאגר עסקים B2B",
+    "דאטה בייס לפי טריטוריות",
+    "עיבוד שבבי CNC",
+    "אספקה טכנית",
+    "זיווד אלקטרוני",
+    "חומרי בניין",
+    "כלי עבודה",
+  ],
+  creator: {
+    "@type": "Organization",
+    name: "על האספלט",
+    url: "https://al-haasfalt.com",
+  },
+};
+---
+
+<BaseLayout
+  titleExact
+  title="מאגר לקוחות B2B לסוכני שטח – לפי אזור וענף | על האספלט"
+  description={`מאגר B2B לסוכני שטח ולעסקים: לקוחות פוטנציאליים לפי טריטוריה וקטגוריה. ${priceLabel("database_access")} לקטגוריה, צפייה, חיפוש וחיוג מתוך האתר ל־30 יום.`}
+  keywords="מאגר נקודות מכירה, רשימת טמבוריות בישראל, חנויות אספקה טכנית, מגרשי חומרי בניין, מפעלי CNC, עיבוד שבבי, מאגר B2B, קווי מכירה, סוכני שטח, על האספלט"
+  ogTitle="מאגר הנתונים המסחרי הארצי B2B — על האספלט"
+  ogDescription="לקוחות פוטנציאליים לפי אזור וקטגוריה. רואים את הרשימה באתר."
+>
+  <script
+    type="application/ld+json"
+    slot="head"
+    set:html={JSON.stringify(datasetSchema)}
+  />
+  <div
+    class="min-h-screen bg-slate-50 py-4 sm:py-6 text-slate-900"
+    dir="rtl"
+    data-pilot-family="database"
+  >
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <!-- Compact Work-Index Header (Search & Territory Lead Immediately) -->
+      <header class="mb-4 border-b border-slate-200 pb-3.5 text-right">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h1 class="text-xl sm:text-3xl font-black text-slate-900 leading-tight">
+            מאגר נקודות מכירה ועסקים לפי טריטוריה
+          </h1>
+          <span
+            id="db-live-badge"
+            class="inline-flex items-center gap-2 text-xs font-bold text-slate-900"
+          >
+            <span
+              class="inline-block h-2 w-2 rounded-full bg-[#0F766E]"
+              aria-hidden="true"
+            ></span>
+            <span>
+              <span data-db-total data-db-count="full" id="db-stat-total">
+                {databaseCounts.total.toLocaleString("he-IL")}
+              </span>{" "}
+              רשומות פעילות
+            </span>
+            <span
+              id="db-stat-recent-badge"
+              class="hidden text-[#0F766E] font-bold border-r border-slate-300 pr-2"
+            >
+              (+<span id="db-stat-recent-count">0</span> ב-7 ימים אחרונים)
+            </span>
+          </span>
+        </div>
+        <p class="mt-1.5 max-w-3xl text-xs sm:text-sm leading-relaxed text-slate-700">
+          חיפוש וסינון לפי טריטוריה וענף ·{" "}
+          <span data-live-price="database_access">
+            {priceLabel("database_access")}
+          </span>{" "}
+          כולל מע״מ לקטגוריה בטריטוריה (30 יום) · עדכון:{" "}
+          <strong id="stat-last-sync">{lastUpdatedDateFormatted}</strong>
+          <span
+            id="stat-recent-week-container"
+            class="hidden text-[#0F766E] font-semibold"
+          >
+            ·{" "}
+            <strong>
+              +<span id="stat-recent-week-count">0</span> נוספו ב-7 הימים
+              האחרונים
+            </strong>
+          </span>
+          <span id="stat-recent" class="sr-only">
+            <span data-db-total data-db-count="full">
+              {databaseCounts.total.toLocaleString("he-IL")}
+            </span>{" "}
+            רשומות
+          </span>
+        </p>
+      </header>
+
+      <!-- Interactive B2B Explorer Section (Prominent Work Index Search & Filter) -->
+      <section class="mb-10 border border-slate-300/90 rounded-2xl bg-white p-4 sm:p-6">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-black text-[#111827]">
+              חיפוש וסינון מהיר במאגר
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+              סננו לפי טריטוריה, קטגוריה מסחרית, שם עסק או עיר.
+            </p>
+          </div>
+          <div class="inline-flex flex-wrap items-center gap-1.5 border border-slate-200 rounded-lg bg-[#F7F6F2] px-3 py-1.5 text-xs font-bold text-[#111827]">
+            <span>דוגמאות בתצוגה:</span>
+            <span
+              id="biz-preview-count-label"
+              class="font-black text-[#0F766E]"
+            >
+              3 דוגמאות
+            </span>
+            <span class="text-slate-400">|</span>
+            <span>רשומות במלאי לרכישה:</span>
+            <span id="biz-total-count" class="font-black text-[#0F766E]">
+              {databaseCounts.total.toLocaleString("he-IL")}
+            </span>
+          </div>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="mb-4 max-w-2xl">
+          <label for="biz-search-input" class="sr-only">
+            חיפוש עסק או עיר
+          </label>
+          <div class="relative">
+            <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-500">
+              🔍
+            </span>
+            <input
+              id="biz-search-input"
+              type="search"
+              placeholder="חיפוש לפי שם עסק, עיר או תחום (למשל: ישקר, עיבוד שבבי, טמרה, כרסום, ורגוס)..."
+              class="min-h-11 w-full rounded-xl border-2 border-[#0F766E]/45 bg-[#F7F6F2]/60 py-2.5 pr-10 pl-4 text-sm font-medium text-[#111827] placeholder:text-slate-500 focus:border-[#0F766E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 transition-all"
+            />
+          </div>
+        </div>
+
+        <!-- Territory Filter Buttons (Horizontal Continuous Row) -->
+        <div class="mb-4">
+          <p class="text-xs font-bold text-slate-600 mb-2">
+            סינון לפי טריטוריה:
+          </p>
+          <div class="flex flex-wrap gap-2 pb-1" id="territory-filters">
+            {territoriesList.map((t) => (
+              <button
+                type="button"
+                data-territory-filter={t.id}
+                class={`filter-btn-territory inline-flex items-center min-h-11 shrink-0 cursor-pointer rounded-lg border px-3.5 py-1.5 text-xs font-bold transition-colors ${
+                  t.id === "all"
+                    ? "border-[#0F766E] bg-[#0F766E] text-white font-black"
+                    : "border-slate-300 bg-white text-[#111827] hover:border-[#0F766E] hover:bg-[#0F766E]/5"
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <!-- Category Filter -->
+        <div class="mb-5 max-w-xl">
+          <label
+            for="biz-category-select"
+            class="block text-xs font-bold text-slate-600 mb-1.5"
+          >
+            סינון לפי ענף מסחרי:
+          </label>
+          <div class="relative">
+            <select
+              id="biz-category-select"
+              class="w-full min-h-11 appearance-none rounded-xl border border-slate-300 bg-white py-2.5 pr-4 pl-10 text-xs sm:text-sm font-bold text-[#111827] focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 cursor-pointer transition-all"
+            >
+              <option value="all">כל 16 הענפים המסחריים</option>
+              {MATCH_CATEGORIES.map(([id, label]) => (
+                <option value={id}>{label}</option>
+              ))}
+            </select>
+            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500 text-xs">
+              ▼
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 1: 3 Preview Open Cards (Teaser Preview) -->
+        <div id="biz-preview-section" class="mb-2">
+          <div class="mb-3 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+              <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span id="biz-preview-heading">
+                תצוגה מקדימה לדוגמה (מספרי טלפון ישירים נפתחים ברכישה; טלפון
+                פתוח מוצג בדוגמאות שהותרו)
+              </span>
+            </h3>
+            <span class="text-xs text-slate-500 font-medium">ללא תשלום</span>
+          </div>
+
+          <div
+            id="biz-preview-grid"
+            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"
+          >
+            {initialPreviewBusinesses.map((biz, idx) => {
+              const territoryName =
+                TERRITORY_LABELS[biz.territory] || biz.territory;
+              const catLabel =
+                CATEGORY_HEBREW_MAP[biz.category] ||
+                (/^[a-z0-9_]+$/i.test(biz.category || "")
+                  ? "עסק B2B"
+                  : biz.category);
+              const subcatLabel =
+                SUBCATEGORY_HEBREW_MAP[biz.subcategory] ||
+                (/^[a-z0-9_]+$/i.test(biz.subcategory || "")
+                  ? ""
+                  : biz.subcategory) ||
+                catLabel;
+              return (
+                <article
+                  class="biz-card flex flex-col justify-between rounded-xl border border-slate-200 hover:border-blue-300 bg-white p-2.5 sm:p-3 shadow-2xs hover:shadow-md transition-all text-right group overflow-hidden"
+                  data-category={biz.category}
+                  data-territory={biz.territory}
+                >
+                  <div>
+                    <div class="flex items-start justify-between gap-1 mb-1">
+                      <h4
+                        class="font-bold text-slate-900 text-xs sm:text-sm group-hover:text-blue-900 transition-colors line-clamp-1"
+                        title={biz.name}
+                      >
+                        {String(biz.name ?? "").replace(/~/g, '"')}
+                      </h4>
+                      <span class="inline-flex items-center gap-0.5 rounded-full bg-blue-50 border border-blue-200 px-1.5 py-0.2 text-[9px] font-bold text-blue-800 shrink-0">
+                        <span>הדגמה ({idx + 1}/3)</span>
+                      </span>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-1 mb-1.5 text-[10px] sm:text-[11px]">
+                      <span class="rounded bg-blue-50 border border-blue-200/80 px-1.5 py-0.2 font-bold text-blue-900">
+                        {subcatLabel}
+                      </span>
+                      <span class="rounded bg-slate-100 border border-slate-200 px-1.5 py-0.2 font-semibold text-slate-700">
+                        📍 {territoryName}
+                      </span>
+                      {biz.city ? (
+                        <span class="rounded bg-slate-100 border border-slate-200 px-1.5 py-0.2 font-semibold text-slate-700">
+                          🏙️ {biz.city}
+                        </span>
+                      ) : null}
+                    </div>
+
+                    {biz.address && (
+                      <p
+                        class="text-[11px] text-slate-600 mb-0.5 leading-normal flex items-start gap-1 line-clamp-1"
+                        title={biz.address}
+                      >
+                        <span class="text-slate-400 shrink-0">כתובת:</span>
+                        <span class="font-medium text-slate-800">
+                          {biz.address}
+                        </span>
+                      </p>
+                    )}
+
+                    {(biz.contactPerson || biz.contact_person) && (
+                      <p class="text-[11px] text-slate-500 mb-0.5 line-clamp-1">
+                        <span>איש קשר:</span>{" "}
+                        <strong class="text-slate-700">
+                          {biz.contactPerson || biz.contact_person}
+                        </strong>
+                      </p>
+                    )}
+                  </div>
+
+                  <div class="pt-2 mt-1.5 border-t border-slate-100 flex items-center justify-between gap-1.5">
+                    {biz.phone ? (
+                      <a
+                        href={`tel:${biz.phone.replace(/[^0-9+]/g, "")}`}
+                        class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2 py-1 text-[11px] transition-all shadow-2xs no-underline"
+                      >
+                        <span>📞</span>
+                        <span>חיוג ({biz.phone})</span>
+                      </a>
+                    ) : (
+                      <span class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg bg-slate-100 text-slate-600 font-semibold px-2 py-1 text-[11px]">
+                        <span>📞</span>
+                        <span>טלפון מאומת · נפתח ברכישה</span>
+                      </span>
+                    )}
+
+                    <div class="flex items-center gap-1 shrink-0">
+                      {biz.address && (
+                        <a
+                          href={`https://waze.com/ul?q=${encodeURIComponent(biz.address)}&navigate=yes`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-700 transition-colors no-underline"
+                          title="ניווט ב-Waze"
+                        >
+                          <span>🚗</span>
+                          <span>Waze</span>
+                        </a>
+                      )}
+                      {biz.website && (
+                        <a
+                          href={
+                            biz.website.startsWith("http")
+                              ? biz.website
+                              : `https://${biz.website}`
+                          }
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-700 transition-colors no-underline"
+                          title="אתר החברה"
+                        >
+                          <span>🌐</span>
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+
+        <!-- Section 2: Blurred Locked Businesses with Central Paywall Overlay -->
+        <div
+          id="biz-blurred-section"
+          class="relative mt-6 rounded-2xl border border-slate-200 bg-slate-50/50 p-2 sm:p-4 overflow-hidden"
+        >
+          <div class="mb-3 flex items-center justify-between text-xs text-slate-500 font-medium px-1">
+            <span>יתר הרשומות בטריטוריה (מ-4 והלאה) — נעולות בגישת סוכן</span>
+            <span class="text-blue-900 font-bold">
+              🔒 נדרשת רכישת גישה לטריטוריה
+            </span>
+          </div>
+
+          <!-- The Blurred Cards (Underneath) -->
+          <div
+            id="biz-blurred-grid"
+            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 select-none pointer-events-none"
+            style="filter: blur(6px); -webkit-filter: blur(6px); pointer-events: none; user-select: none; -webkit-user-select: none; opacity: 0.5;"
+          >
+            {initialBlurredBusinesses.map((biz) => {
+              const territoryName =
+                TERRITORY_LABELS[biz.territory] || biz.territory;
+              const catLabel =
+                CATEGORY_HEBREW_MAP[biz.category] ||
+                (/^[a-z0-9_]+$/i.test(biz.category || "")
+                  ? "עסק B2B"
+                  : biz.category);
+              return (
+                <article class="biz-card-blurred rounded-xl border border-slate-200 bg-white p-3 sm:p-3.5 shadow-2xs text-right overflow-hidden">
+                  <div>
+                    <div class="flex items-start justify-between gap-1.5 mb-1.5">
+                      <h4 class="font-bold text-slate-900 text-sm line-clamp-1">
+                        {String(biz.name || "עסק מסחרי מאומת").replace(
+                          /~/g,
+                          '"',
+                        )}
+                      </h4>
+                      <span class="inline-flex items-center gap-0.5 rounded-full bg-slate-100 border border-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-600 shrink-0">
+                        🔒 נעול
+                      </span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1 mb-2 text-[11px]">
+                      <span class="rounded bg-slate-100 border border-slate-200 px-1.5 py-0.5 font-bold text-slate-700">
+                        {catLabel}
+                      </span>
+                      <span class="rounded bg-slate-100 border border-slate-200 px-1.5 py-0.5 font-semibold text-slate-700">
+                        📍 {territoryName}
+                      </span>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-1 line-clamp-1 flex items-start gap-1">
+                      <span class="text-slate-400 shrink-0">כתובת:</span>
+                      <span class="font-medium text-slate-700">
+                        {biz.city || "עיר באזור שנבחר"} · רחוב ופרטים נעולים
+                      </span>
+                    </p>
+                    <p class="text-xs text-slate-400 mb-1 line-clamp-1">
+                      <span>איש קשר:</span>{" "}
+                      <strong class="text-slate-500">נעול בגישת סוכן</strong>
+                    </p>
+                  </div>
+                  <div class="pt-2.5 mt-2 border-t border-slate-100 flex items-center justify-between gap-1.5">
+                    <span class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg bg-slate-100 text-slate-500 font-bold px-2.5 py-1.5 text-xs">
+                      <span>📞</span>
+                      <span>050-XXXXXXX</span>
+                    </span>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          <!-- The Floating Purchase Paywall Overlay -->
+          <div class="absolute inset-0 z-10 flex items-center justify-center p-4 bg-[#111827]/15 backdrop-blur-[2px]">
+            <div class="max-w-md w-full rounded-xl border border-slate-300 bg-white p-6 shadow-lg text-center">
+              <h3 class="text-base sm:text-lg font-black text-[#111827] mb-1">
+                🔒 נעול לצפייה מלאה (סוכנים ומעסיקים)
+              </h3>
+              <p class="text-sm font-bold text-[#0F766E] mb-2">
+                לפתיחת קטגוריה אחת בטריטוריה זו —{" "}
+                <span data-live-price="database_access">
+                  {priceLabel("database_access")}
+                </span>{" "}
+                (גישה ל-30 יום)
+              </p>
+              <p class="text-xs text-slate-600 mb-4 leading-relaxed">
+                גישה לנקודות המכירה והמפעלים בקטגוריה שבחרתם, בטריטוריה שנבחרה:
+                מספרי טלפון ישירים, שמות אנשי קשר, כתובות מלאות וניווט Waze
+                ישיר.
+              </p>
+              <a
+                href="#agent-unlock"
+                class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#0F766E] hover:bg-[#115E59] py-2.5 px-5 text-sm font-black text-white transition-colors no-underline"
+              >
+                <span>
+                  לפתיחת הקטגוריה בטריטוריה באשראי ·{" "}
+                  <span data-live-price="database_access">
+                    {priceLabel("database_access")}
+                  </span>
+                </span>
+                <span aria-hidden="true">←</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div id="biz-empty-state" class="hidden text-center py-10">
+          <span class="text-3xl mb-2 inline-block">🔍</span>
+          <h3
+            id="biz-empty-title"
+            class="text-base font-bold text-[#111827] mb-1"
+          >
+            לא נמצאו דוגמאות מקומיות בסינון זה
+          </h3>
+          <p id="biz-empty-note" class="text-xs sm:text-sm text-slate-600">
+            נסו לבחור טריטוריה אחרת או לנקות את מונחי החיפוש.
+          </p>
+        </div>
+      </section>
+
+      <!-- Compact Commercial Categories Work Index -->
+      <section class="mb-10">
+        <div class="mb-4 flex flex-wrap items-baseline justify-between gap-3 border-b border-slate-300/80 pb-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-black text-[#111827]">
+              אינדקס קטגוריות מסחריות
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+              בחרו קטגוריה לצפייה בעסקים ולסינון לפי טריטוריה
+            </p>
+          </div>
+          <span class="text-xs font-bold text-[#0F766E]">
+            <span data-db-count="full">
+              {totalBusinessesCount.toLocaleString("he-IL")}
+            </span>{" "}
+            נקודות מכירה ומפעלים במאגר
+          </span>
+        </div>
+
+        <div class="db-cat-grid grid grid-cols-1 md:grid-cols-2 border border-slate-300/90 rounded-xl bg-white divide-y md:divide-y-0 md:gap-px md:bg-slate-200 overflow-hidden">
+          {commercial16Categories.map((cat) => (
+            <article class="db-cat flex flex-col justify-between bg-white p-4 hover:bg-[#F7F6F2]/70 transition-colors text-right">
+              <div>
+                <div class="flex items-baseline justify-between gap-2 mb-1">
+                  <h3
+                    class="font-black text-[#111827] text-sm sm:text-base leading-snug"
+                    title={cat.name}
+                  >
+                    {cat.name}
+                  </h3>
+                  <span class="text-xs font-bold text-[#0F766E] shrink-0">
+                    <span
+                      data-cat-keys={(cat.id === "dentists"
+                        ? ["dentists", "dental_implants"]
+                        : [cat.id]
+                      ).join(",")}
+                    >
+                      {cat.count.toLocaleString("he-IL")}
+                    </span>{" "}
+                    רשומות
+                  </span>
+                </div>
+                <p
+                  class="db-cat-desc text-xs text-slate-600 leading-relaxed mb-1.5 line-clamp-1"
+                  title={cat.desc}
+                >
+                  {cat.desc}
+                </p>
+                <p class="db-cat-date text-[11px] text-slate-500 mb-2">
+                  עדכון: {lastUpdatedDateFormatted}
+                </p>
+              </div>
+              <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                <a
+                  href={cat.route}
+                  class="db-cat-list inline-flex min-h-11 items-center gap-1 text-xs font-bold text-[#0F766E] hover:text-[#115E59] underline underline-offset-4 transition-colors"
+                >
+                  <span>לרשימת העסקים</span>
+                  <span aria-hidden="true">←</span>
+                </a>
+                <a
+                  href="#agent-unlock"
+                  data-buy-category={cat.id}
+                  class="inline-flex min-h-11 items-center justify-center gap-1 rounded-lg border border-slate-300 bg-[#F7F6F2] hover:border-[#0F766E] hover:bg-[#0F766E] hover:text-white text-[#111827] px-3 py-1.5 text-xs font-bold transition-colors no-underline"
+                >
+                  <span class="whitespace-nowrap">
+                    רכישת קטגוריה ·{" "}
+                    <span data-live-price="database_access">
+                      {priceLabel("database_access")}
+                    </span>
+                  </span>
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <!-- Secondary Purchase & Terms Summary (Below Search & Index) -->
+      <section class="mb-8 border-t border-slate-300/80 pt-6 space-y-5">
+        <ServicePurposeBox
+          purpose="פותחים טריטוריה, מקבלים סוכן חדש או נכנסים לענף חדש? מפה של העסקים והמפעלים מהענף שלכם, לפי אזור וקטגוריה, לתכנון סבבי שטח."
+          youGet="שם עסק, עיר, כתובת, טלפון, אתר אינטרנט וניווט Waze — לטריטוריה שנרכשה, ל־30 יום."
+          notThis="אין ייצוא לאקסל, אין CSV ואין העתקה — המאגר לצפייה מתוך האתר בלבד. לא לכל עסק שמור טלפון. אין הבטחה שכל עסק בישראל נמצא כאן."
+        />
+
+        <div class="border-r-2 border-[#0F766E] bg-white px-4 py-3 text-xs text-slate-700 leading-relaxed">
+          <strong class="text-[#111827] block mb-0.5">
+            הבהרה משפטית ומדיניות שימוש במאגר (B2B):
+          </strong>
+          הנתונים במאגר מיועדים ליצירת קשר עסקי פרטני (B2B) ולסבבי שטח ישירים
+          בלבד. המשתמש מתחייב ומאשר כי לא יעשה בנתונים שימוש לדיוור המוני
+          אוטומטי, הודעות פרסומת ב-SMS או צינתוקים בניגוד להוראות סעיף 30א לחוק
+          התקשורת (בזק ושידורים), תשמ״ב-1982 (חוק הספאם).
+        </div>
+
+        <p class="text-sm text-slate-700 flex items-center gap-2">
+          <span>
+            בעל חנות או נקודת מכירה?{" "}
+            <button
+              type="button"
+              id="open-join-db-btn"
+              data-gated-cta
+              data-after-action="join-map"
+              class="inline-flex items-center min-h-11 cursor-pointer font-bold text-[#0F766E] underline underline-offset-4 hover:text-[#115E59]"
+            >
+              צירוף העסק למפת הסוכנים — בחינם
+            </button>
+          </span>
+        </p>
+      </section>
+      <div class="my-6">
+        <SourcesTelemetryBar
+          service="database"
+          title="מקורות לדף מאגר העסקים"
+          connectedText="סנכרון שטח פעיל: מאגר D1 SQL ו-257 רשויות מחוברים בלייב"
+          fallbackText="מאגר עסקים פועל במצב גיבוי מקומי"
+        />
+      </div>
+      <div class="my-6">
+        <PilotServiceStrip activeFamily="database" />
+      </div>
+
+      <!-- Payment & Gated Ordering Section -->
+      <CustomerAccountGate nextPath="/database/">
+        <section
+          id="agent-unlock"
+          class="mb-8 mt-6 scroll-mt-24 rounded-2xl border border-slate-300/90 bg-white p-5 sm:p-6"
+        >
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-black text-slate-900">
+                פתיחת גישה לקטגוריה בטריטוריה ל-30 יום:{" "}
+                <span data-live-price="database_access">
+                  {priceLabel("database_access")}
+                </span>
+              </h2>
+              <p class="mt-1 text-xs sm:text-sm text-slate-600 max-w-xl leading-relaxed">
+                גישה לעסקים בקטגוריה שבחרתם, בטריטוריה שנבחרה (טלפונים, שמות
+                אנשי קשר וכתובות) ל-30 יום.
+              </p>
+            </div>
+            <div class="inline-flex items-baseline gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 shadow-xs">
+              <span class="text-2xl sm:text-3xl font-black text-blue-950">
+                <span data-live-price="database_access">
+                  {priceLabel("database_access")}
+                </span>
+              </span>
+              <span class="text-xs font-bold text-blue-800">כולל מע״מ</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+            <div>
+              <label
+                for="db-unlock-region"
+                class="mb-1 block text-xs font-bold text-slate-800"
+              >
+                בחירת טריטוריה לרכישה *
+              </label>
+              <select
+                id="db-unlock-region"
+                required
+                aria-describedby="db-unlock-missing"
+                class="min-h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-900 transition focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-200 shadow-xs"
+              >
+                <option value="">בחרו טריטוריה לרכישה</option>
+                {/* TODO: תוכן ממתין לאישור עודד - "· N רשומות" / "· אין רשומות בקטגוריה" on each territory option */}
+                {DATABASE_TERRITORIES.map((territory) => (
+                  <option
+                    value={territory.id}
+                    data-territory-label={territory.label}
+                  >
+                    {territory.label} ·{" "}
+                    {territoryRecordCount(
+                      saleCounts,
+                      DATABASE_ALL_CATEGORIES,
+                      territory.id,
+                    ).toLocaleString("he-IL")}{" "}
+                    רשומות
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label
+                for="db-unlock-category"
+                class="mb-1 block text-xs font-bold text-slate-800"
+              >
+                קטגוריה מסחרית *
+              </label>
+              <p class="text-[11px] text-slate-500 mb-1 leading-tight">
+                הגישה היא לקטגוריה שבחרתם, בטריטוריה שבחרתם.
+              </p>
+              <select
+                id="db-unlock-category"
+                required
+                aria-describedby="db-unlock-missing"
+                class="min-h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-900 transition focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-200 shadow-xs"
+              >
+                <option value="">בחרו קטגוריה</option>
+                {MATCH_CATEGORIES.map(([id, label]) => (
+                  <option value={id}>{label}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <!-- TODO: תוכן ממתין לאישור עודד - the records line and the zero-records message below -->
+          <p
+            id="db-unlock-records"
+            class="mb-3 text-xs font-bold text-slate-800"
+            aria-live="polite"
+            hidden
+          >
+            רשומות פעילות בבחירה: <span data-records-category>0</span>{" "}
+          </p>
+          <p
+            id="db-unlock-empty"
+            class="db-unlock-missing mb-3 hidden"
+            role="alert"
+          >
+            <span aria-hidden="true">⚠</span>
+            <span>
+              אין עדיין רשומות בקטגוריה הזו בטריטוריה שנבחרה. בחרו טריטוריה
+              אחרת.
+            </span>
+          </p>
+
+          <p
+            id="db-unlock-unverified"
+            class="db-unlock-missing mb-3 hidden"
+            role="alert"
+          >
+            <span aria-hidden="true">⚠</span>
+            <span>
+              כמות הרשומות בבחירה זו אינה זמינה לאימות כרגע, ולכן לא ניתן להשלים
+              רכישה.
+            </span>
+          </p>
+
+          <p
+            id="db-unlock-missing"
+            class="db-unlock-missing mb-3 hidden"
+            role="alert"
+          >
+            <span aria-hidden="true">⚠</span>
+            <span data-missing-text>{DATABASE_PURCHASE_MISSING_MESSAGE}</span>
+          </p>
+
+          <div
+            id="db-unlock-summary"
+            class="mb-4 rounded-xl border border-blue-200 bg-blue-50 p-3 text-xs text-blue-950"
+            aria-live="polite"
+          >
+            <p class="font-black">
+              הזמנת גישה למאגר B2B: <span data-summary-category>טרם נבחרה</span>{" "}
+              | טריטוריה: <span data-summary-territory>טרם נבחרה</span>
+            </p>
+            <p class="mt-1 text-xs text-blue-900/80">
+              התשלום ({priceLabel("database_access")}) פותח גישה ל-30 יום
+              לקטגוריה שבחרתם, בטריטוריה שנבחרה.
+            </p>
+          </div>
+
+          <ServicePaymentBox
+            price={priceLabel("database_access")}
+            priceNote="כולל מע״מ · תשלום מאובטח בכרטיס אשראי באתר, גישה לקטגוריה אחת בטריטוריה ל־30 יום"
+            amount={String(PRICES.database_access)}
+            itemName="מאגר עסקים B2B — קטגוריה אחת בטריטוריה ל־30 יום"
+            ctaLabel="מעבר לתשלום באשראי"
+            trackingId="database_agent_unlock"
+            serviceId="database_access"
+            disclaimer={[
+              "תשלום מאובטח בכרטיס אשראי באתר בלבד (סוכנים ומעסיקים כאחד — ללא תשלום דחוי בחשבונית).",
+              "בלי תשלום: 3 עסקים לדוגמה — שם ועיר.",
+              `תשלום של ${priceLabel("database_access")} כולל מע״מ פותח גישה לקטגוריה שבחרתם בטריטוריה שנבחרה למשך 30 יום (שם, כתובת, טלפון וניווט). אין ייצוא, אין הורדה ואין העתקה.`,
+            ]}
+          />
+        </section>
+      </CustomerAccountGate>
+
+      <RelatedArticles
+        labels={["מכירות שטח", "אסטרטגיות מכירה", "סוכני שטח"]}
+      />
+      <JoinDatabaseModal />
+    </div>
+  </div>
+
+  <!-- Embed All Unified Businesses for Fast Client Filtering (Phones locked except top 3 preview) -->
+  <!-- The full preview list loads from /database-data.json after the page shows (it made the page 3.4MB). -->
+  <script
+    type="application/json"
+    id="db-region-counts"
+    set:html={JSON.stringify(regionCategoryCounts)}
+  ></script>
+  <script
+    type="application/json"
+    id="db-sale-counts"
+    set:html={JSON.stringify(saleCounts)}
+  ></script>
+  <script
+    type="application/json"
+    id="db-sharon-cities"
+    set:html={JSON.stringify(SHARON_CITIES)}
+  ></script>
+
+  <script is:inline>
+    // 1. Live Stats and Real-Time Cloudflare D1 Telemetry
+    (async () => {
+      const totalEls = document.querySelectorAll("[data-db-total]");
+      const recentEl = document.getElementById("stat-recent");
+      const lastSyncEl = document.getElementById("stat-last-sync");
+      const recentBadge = document.getElementById("db-stat-recent-badge");
+      const recentCount = document.getElementById("db-stat-recent-count");
+      const weekContainer = document.getElementById(
+        "stat-recent-week-container",
+      );
+      const weekCount = document.getElementById("stat-recent-week-count");
+
+      try {
+        const res = await fetch("/api/database-stats", { cache: "no-store" });
+        const data = await res.json();
+        const total = Number(data && data.total);
+        if (res.ok && data && data.ok && Number.isFinite(total) && total > 0) {
+          const totalFormatted = total.toLocaleString("he-IL");
+          totalEls.forEach((el) => {
+            el.textContent = totalFormatted;
+          });
+          if (recentEl) recentEl.textContent = totalFormatted + " רשומות";
+
+          const recent = Number(data.recent ?? data.addedLast7Days ?? 0);
+          if (Number.isFinite(recent) && recent > 0) {
+            const recentFormatted = recent.toLocaleString("he-IL");
+            if (recentBadge && recentCount) {
+              recentCount.textContent = recentFormatted;
+              recentBadge.classList.remove("hidden");
+            }
+            if (weekContainer && weekCount) {
+              weekCount.textContent = recentFormatted;
+              weekContainer.classList.remove("hidden");
+            }
+          }
+
+          const lastAt =
+            data.lastUpdatedAt || data.timestamp || data.updated_at;
+          if (lastSyncEl && lastAt) {
+            // SQLite gives UTC as "YYYY-MM-DD HH:MM:SS" with no zone: read it as UTC, show it in Israel time.
+            var iso = String(lastAt).replace(" ", "T");
+            if (iso.indexOf("T") > 0 && !/(Z|[+-]\d\d:?\d\d)$/.test(iso))
+              iso += "Z";
+            var syncDate = new Date(iso);
+            if (!Number.isNaN(syncDate.getTime())) {
+              var syncText = syncDate.toLocaleDateString("he-IL", {
+                day: "2-digit",
+                month: "2-digit",
+                year: "numeric",
+                timeZone: "Asia/Jerusalem",
+              });
+              lastSyncEl.textContent = syncText;
+              // The category cards carried the build-time date: show the same live date everywhere.
+              document.querySelectorAll(".db-cat-date").forEach(function (el) {
+                el.textContent = "תאריך עדכון נתונים: " + syncText;
+              });
+            }
+          }
+        }
+      } catch (e) {
+        // Fallback already displayed gracefully
+      }
+    })();
+
+    // 2. Interactive B2B Filtering & Search Engine (Strict 3-Record Teaser + Blur Paywall)
+    (async function () {
+      let allData = [];
+      try {
+        const res = await fetch("/database-data.json");
+        allData = res.ok ? await res.json() : [];
+      } catch {
+        allData = [];
+      }
+
+      const sharonCitySet = new Set(
+        JSON.parse(
+          document.getElementById("db-sharon-cities")?.textContent || "[]",
+        ).map((c) => String(c).trim()),
+      );
+      function canonicalTerritory(biz) {
+        const raw = String(biz?.territory || biz?.region || "center").trim();
+        if (raw === "shfela") return "center";
+        if (
+          raw === "center" &&
+          sharonCitySet.has(String(biz?.city || "").trim())
+        )
+          return "sharon";
+        return raw;
+      }
+
+      const territoryLabels = {
+        north: "צפון וחיפה",
+        center: "גוש דן, מרכז ושפלה",
+        sharon: "השרון",
+        jerusalem: "ירושלים והסביבה",
+        south: "דרום והנגב",
+      };
+
+      const categoryLabels = {
+        ceramics_sanitary: "קרמיקה וכלים סניטריים",
+        ceramics: "קרמיקה וחיפויים",
+        sanitary: "כלים סניטריים",
+        work_tools: "אספקות טכניות, טמבוריות וחומרי בניין",
+        building_materials: "חומרי בניין ואיטום",
+        technical_supplies: "אספקה טכנית וצבע",
+        tools: "כלי עבודה ופרזול",
+        hardware: "פרזול ומסגרות",
+        paint: "צבע וטמבור",
+        waterproofing: "איטום ובידוד",
+        claddings: "חיפויי שיש ואבן",
+        sheet_metal: "זיווד אלקטרוני ולייזר",
+        sheet_metal_enclosures: "זיווד ומארזים",
+        laser_cutting: "חיתוך בלייזר",
+        cnc_machining: "עיבוד שבבי CNC",
+        cnc_industry: "עיבוד שבבי וכרסום",
+        fuels_oils: "דלקים ושמנים תעשייתיים",
+        spare_parts_automotive: "חלקי חילוף לרכב מסחרי",
+        spare_parts_tractors: 'חלקי חילוף לטרקטורים וצמ"ה',
+        spare_parts_motorcycles: "חלקי חילוף לאופנועים",
+        spare_parts_cranes: "חלקי חילוף לעגורנים ומנופים",
+        storage_products: "מוצרי אחסון ומידוף תעשייתי",
+        medical_equipment: "ציוד רפואי",
+        dental_implants: "שתלים דנטליים וציוד למרפאות",
+        industrial_cleaning: "חומרי ניקוי תעשייתיים ודבקים",
+        industrial_machines: "מכונות תעשייה וקווי ייצור",
+        general_industry: "מפעלי תעשייה",
+        iron_metals: "ברזל ומתכות",
+        metal_casting: "יציקות מתכת",
+        dentists: "מרפאות שיניים",
+      };
+
+      const subcategoryLabels = {
+        cnc_machining: "עיבוד שבבי CNC",
+        cnc_industry: "עיבוד שבבי וכרסום",
+        sheet_metal_enclosures: "זיווד ומארזים",
+        laser_cutting: "חיתוך בלייזר",
+        cutting_tools_molds: "מבלטים וכלים",
+        metal_casting: "יציקות מתכת",
+        plastics_injection: "הזרקת פלסטיק",
+        general_industry: "מפעלי תעשייה",
+        technical_supplies: "אספקה טכנית",
+        paint: "צבע וטמבור",
+        building_materials: "חומרי בניין",
+        waterproofing: "איטום ובידוד",
+        tools: "כלי עבודה",
+        hardware: "פרזול ומסגרות",
+        ceramics: "קרמיקה וחיפויים",
+        ceramics_sanitary: "קרמיקה וסניטריה",
+        sanitary: "כלים סניטריים",
+        claddings: "חיפויי שיש ואבן",
+        iron_metals: "ברזל ומתכות",
+        spare_parts_automotive: "חלקי חילוף לרכב",
+        industrial_machines: "מכונות תעשייה",
+        dentists: "מרפאות שיניים",
+        fuels_oils: "דלקים ושמנים תעשייתיים",
+      };
+
+      const categoryAliases = {
+        cnc_machining: ["cnc_machining", "cnc_industry"],
+        work_tools: [
+          "work_tools",
+          "building_materials",
+          "technical_supplies",
+          "tools",
+          "paint",
+          "hardware",
+          "waterproofing",
+        ],
+        ceramics_sanitary: ["ceramics_sanitary", "ceramics", "sanitary"],
+        claddings: [
+          "claddings",
+          "sheet_metal",
+          "sheet_metal_enclosures",
+          "laser_cutting",
+        ],
+        iron_metals: ["iron_metals", "metal_casting"],
+        spare_parts_automotive: ["spare_parts_automotive"],
+        spare_parts_tractors: ["spare_parts_tractors"],
+        spare_parts_motorcycles: ["spare_parts_motorcycles"],
+        spare_parts_cranes: ["spare_parts_cranes"],
+        storage_products: ["storage_products"],
+        medical_equipment: ["medical_equipment"],
+        dental_implants: ["dental_implants"],
+        industrial_cleaning: ["industrial_cleaning"],
+        industrial_machines: ["industrial_machines", "general_industry"],
+        dentists: ["dentists"],
+        fuels_oils: ["fuels_oils"],
+      };
+
+      let activeTerritory = "all";
+      let activeCategory = "all";
+      let searchQuery = "";
+
+      const previewGrid = document.getElementById("biz-preview-grid");
+      const blurredGrid = document.getElementById("biz-blurred-grid");
+      const previewSection = document.getElementById("biz-preview-section");
+      const blurredSection = document.getElementById("biz-blurred-section");
+      const totalCountEl = document.getElementById("biz-total-count");
+      const previewCountLabelEl = document.getElementById(
+        "biz-preview-count-label",
+      );
+      const emptyState = document.getElementById("biz-empty-state");
+      const searchInput = document.getElementById("biz-search-input");
+      const territoryBtns = document.querySelectorAll(".filter-btn-territory");
+      const categorySelect = document.getElementById("biz-category-select");
+
+      function escapeHtml(str) {
+        return (str || "").replace(/[&<>"']/g, function (m) {
+          return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;",
+          }[m];
+        });
+      }
+
+      function renderPreviewCard(biz, idx, totalShown) {
+        const canonT = canonicalTerritory(biz);
+        const territoryName = territoryLabels[canonT] || canonT;
+        const catLabel =
+          categoryLabels[biz.category] ||
+          (/^[a-z0-9_]+$/i.test(biz.category || "") ? "עסק B2B" : biz.category);
+        const subcatLabel =
+          subcategoryLabels[biz.subcategory] ||
+          (/^[a-z0-9_]+$/i.test(biz.subcategory || "")
+            ? ""
+            : biz.subcategory) ||
+          catLabel;
+        const phoneVal = biz.phone || "";
+        const phoneClean = phoneVal.replace(/[^0-9+]/g, "");
+
+        const phoneHtml = phoneVal
+          ? `<a href="tel:${phoneClean}" class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2 py-1 text-[11px] transition-all shadow-2xs no-underline"><span>📞</span><span>חיוג (${escapeHtml(phoneVal)})</span></a>`
+          : `<span class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg bg-slate-100 text-slate-600 font-semibold px-2 py-1 text-[11px]"><span>📞</span><span>טלפון מאומת · נפתח ברכישה</span></span>`;
+
+        const wazeHtml = biz.address
+          ? `<a href="https://waze.com/ul?q=${encodeURIComponent(biz.address)}&navigate=yes" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-700 transition-colors no-underline" title="ניווט ב-Waze"><span>🚗</span><span>Waze</span></a>`
+          : "";
+
+        const websiteHtml = biz.website
+          ? `<a href="${biz.website.startsWith("http") ? escapeHtml(biz.website) : "https://" + escapeHtml(biz.website)}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-700 transition-colors no-underline" title="אתר החברה"><span>🌐</span></a>`
+          : "";
+
+        const contactHtml =
+          biz.contactPerson || biz.contact_person
+            ? `<p class="text-[11px] text-slate-500 mb-0.5 line-clamp-1"><span>איש קשר:</span> <strong class="text-slate-700">${escapeHtml(biz.contactPerson || biz.contact_person)}</strong></p>`
+            : "";
+
+        const empBadge = biz.employees
+          ? `<span class="rounded bg-slate-50 border border-slate-200 px-1.5 py-0.2 font-medium text-slate-700">👥 ${escapeHtml(biz.employees)}</span>`
+          : "";
+
+        const yearBadge = biz.yearEstablished
+          ? `<span class="rounded bg-slate-50 border border-slate-200 px-1.5 py-0.2 font-medium text-slate-600">📅 ${escapeHtml(biz.yearEstablished)}</span>`
+          : "";
+
+        return `
+          <article class="biz-card flex flex-col justify-between rounded-xl border border-slate-200 hover:border-blue-300 bg-white p-2.5 sm:p-3 shadow-2xs hover:shadow-md transition-all text-right group overflow-hidden">
+            <div>
+              <div class="flex items-start justify-between gap-1 mb-1">
+                <h4 class="font-bold text-slate-900 text-xs sm:text-sm group-hover:text-blue-900 transition-colors line-clamp-1" title="${escapeHtml(biz.name)}">
+                  ${escapeHtml(String(biz.name ?? "").replace(/~/g, '"'))}
+                </h4>
+                <span class="inline-flex items-center gap-0.5 rounded-full bg-blue-50 border border-blue-200 px-1.5 py-0.2 text-[9px] font-bold text-blue-800 shrink-0">
+                  <span>הדגמה (${idx + 1}/${totalShown || 1})</span>
+                </span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1 mb-1.5 text-[10px] sm:text-[11px]">
+                <span class="rounded bg-blue-50 border border-blue-200/80 px-1.5 py-0.2 font-bold text-blue-900">
+                  ${escapeHtml(subcatLabel)}
+                </span>
+                <span class="rounded bg-slate-100 border border-slate-200 px-1.5 py-0.2 font-semibold text-slate-700">
+                  📍 ${escapeHtml(territoryName)}
+                </span>
+                ${biz.city ? `<span class="rounded bg-slate-100 border border-slate-200 px-1.5 py-0.2 font-semibold text-slate-700">🏙️ ${escapeHtml(biz.city)}</span>` : ""}
+                ${empBadge}
+                ${yearBadge}
+              </div>
+              ${biz.address ? `<p class="text-[11px] text-slate-600 mb-0.5 leading-normal flex items-start gap-1 line-clamp-1" title="${escapeHtml(biz.address)}"><span class="text-slate-400 shrink-0">כתובת:</span><span class="font-medium text-slate-800">${escapeHtml(biz.address)}</span></p>` : ""}
+              ${contactHtml}
+            </div>
+            <div class="pt-2 mt-1.5 border-t border-slate-100 flex items-center justify-between gap-1.5">
+              ${phoneHtml}
+              <div class="flex items-center gap-1 shrink-0">
+                ${websiteHtml}
+                ${wazeHtml}
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderBlurredCard(biz) {
+        const territoryName = territoryLabels[biz.territory] || biz.territory;
+        const catLabel = categoryLabels[biz.category] || biz.category;
+        return `
+          <article class="biz-card-blurred rounded-xl border border-slate-200 bg-white p-3 sm:p-3.5 shadow-2xs text-right overflow-hidden">
+            <div>
+              <div class="flex items-start justify-between gap-1.5 mb-1.5">
+                <h4 class="font-bold text-slate-900 text-sm line-clamp-1">${escapeHtml(String(biz.name || "עסק מסחרי מאומת").replace(/~/g, '"'))}</h4>
+                <span class="inline-flex items-center gap-0.5 rounded-full bg-slate-100 border border-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-600 shrink-0">🔒 נעול</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1 mb-2 text-[11px]">
+                <span class="rounded bg-slate-100 border border-slate-200 px-1.5 py-0.5 font-bold text-slate-700">${escapeHtml(catLabel)}</span>
+                <span class="rounded bg-slate-100 border border-slate-200 px-1.5 py-0.5 font-semibold text-slate-700">📍 ${escapeHtml(territoryName)}</span>
+              </div>
+              <p class="text-xs text-slate-500 mb-1 line-clamp-1 flex items-start gap-1">
+                <span class="text-slate-400 shrink-0">כתובת:</span>
+                <span class="font-medium text-slate-700">${escapeHtml(biz.city || "עיר באזור שנבחר")} · רחוב ופרטים נעולים</span>
+              </p>
+              <p class="text-xs text-slate-400 mb-1 line-clamp-1">
+                <span>איש קשר:</span> <strong class="text-slate-500">נעול בגישת סוכן</strong>
+              </p>
+            </div>
+            <div class="pt-2.5 mt-2 border-t border-slate-100 flex items-center justify-between gap-1.5">
+              <span class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg bg-slate-100 text-slate-500 font-bold px-2.5 py-1.5 text-xs">
+                <span>📞</span>
+                <span>050-XXXXXXX</span>
+              </span>
+            </div>
+          </article>
+        `;
+      }
+
+      // Active records for the current category and region, from the live database counts
+      // (loaded below; the build-time snapshot until they arrive).
+      const CANONICAL_REGIONS = [
+        "north",
+        "center",
+        "sharon",
+        "south",
+        "jerusalem",
+      ];
+      function inventoryCount() {
+        try {
+          const saleEl = document.getElementById("db-sale-counts");
+          if (!saleEl || !saleEl.textContent || !saleEl.textContent.trim())
+            return null;
+          const sale = JSON.parse(saleEl.textContent);
+          if (
+            !sale ||
+            typeof sale !== "object" ||
+            Object.keys(sale).length === 0
+          )
+            return null;
+          const regions =
+            activeTerritory === "all" ? CANONICAL_REGIONS : [activeTerritory];
+          if (activeCategory === "all") {
+            let sum = 0;
+            for (const catMap of Object.values(sale)) {
+              if (!catMap || typeof catMap !== "object") continue;
+              for (const r of regions) sum += Number(catMap[r] || 0);
+            }
+            return sum;
+          }
+          // Prefer exact canonical category count (matches purchase & server territoryRecordCount),
+          // falling back to alias sum only when the exact key is absent from sale_counts.
+          const keys = sale[activeCategory]
+            ? [activeCategory]
+            : categoryAliases[activeCategory] || [activeCategory];
+          let sum = 0;
+          let foundKey = false;
+          for (const k of keys) {
+            const catMap = sale[k];
+            if (!catMap || typeof catMap !== "object") continue;
+            foundKey = true;
+            for (const r of regions) sum += Number(catMap[r] || 0);
+          }
+          return foundKey ? sum : null;
+        } catch {
+          return null;
+        }
+      }
+
+      function syncPurchaseSelection() {
+        const regSel = document.getElementById("db-unlock-region");
+        const catSel = document.getElementById("db-unlock-category");
+        if (
+          regSel &&
+          activeTerritory &&
+          activeTerritory !== "all" &&
+          Array.from(regSel.options).some((o) => o.value === activeTerritory)
+        ) {
+          regSel.value = activeTerritory;
+          try {
+            sessionStorage.setItem("db-unlock-region", activeTerritory);
+          } catch {}
+          regSel.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        if (
+          catSel &&
+          activeCategory &&
+          activeCategory !== "all" &&
+          Array.from(catSel.options).some((o) => o.value === activeCategory)
+        ) {
+          catSel.value = activeCategory;
+          try {
+            sessionStorage.setItem("db-unlock-category", activeCategory);
+          } catch {}
+          catSel.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      }
+
+      function updateGrid() {
+        const query = searchQuery.trim().toLowerCase();
+        const baseFiltered = allData.filter(function (biz) {
+          if (
+            activeTerritory !== "all" &&
+            canonicalTerritory(biz) !== activeTerritory
+          )
+            return false;
+          if (activeCategory !== "all") {
+            const allowed = categoryAliases[activeCategory] || [activeCategory];
+            const matchesCat =
+              allowed.includes(biz.category) ||
+              allowed.includes(biz.subcategory);
+            if (!matchesCat) return false;
+          }
+          return true;
+        });
+        const filtered = query
+          ? baseFiltered.filter(function (biz) {
+              const catLabel = categoryLabels[biz.category] || "";
+              const subcatLabel = subcategoryLabels[biz.subcategory] || "";
+              const haystack = [
+                biz.name,
+                biz.address,
+                biz.city,
+                biz.contactPerson,
+                biz.contact_person,
+                biz.category,
+                biz.subcategory,
+                catLabel,
+                subcatLabel,
+                biz.website,
+                biz.notes,
+              ]
+                .filter(Boolean)
+                .join(" ")
+                .toLowerCase();
+              return haystack.includes(query);
+            })
+          : baseFiltered;
+
+        const previewRows = filtered.slice(0, 3);
+        const inventory = inventoryCount();
+        // Never use Math.max to mask a gap, and never let a text search (!query) mask an inventory mismatch.
+        const unverified =
+          inventory === null ||
+          baseFiltered.length > inventory ||
+          filtered.length > inventory;
+        window.__dbCountUnverified = unverified;
+        window.dispatchEvent(new CustomEvent("asphalt:db-inventory-checked"));
+
+        if (totalCountEl) {
+          totalCountEl.textContent = unverified
+            ? "אינה זמינה לאימות"
+            : Number(inventory).toLocaleString("he-IL");
+        }
+        if (previewCountLabelEl) {
+          previewCountLabelEl.textContent =
+            previewRows.length === 0
+              ? "0 דוגמאות מקומיות"
+              : previewRows.length === 1
+                ? "דוגמה 1"
+                : `${previewRows.length} דוגמאות`;
+        }
+
+        const emptyNoteEl = document.getElementById("biz-empty-note");
+        if (filtered.length === 0) {
+          if (previewSection) previewSection.classList.add("hidden");
+          if (blurredSection) blurredSection.classList.add("hidden");
+          if (emptyState) emptyState.classList.remove("hidden");
+          if (emptyNoteEl) {
+            emptyNoteEl.textContent =
+              !unverified && inventory > 0
+                ? `אין דוגמאות מקומיות פתוחות לסינון זה — במאגר קיימות ${Number(inventory).toLocaleString("he-IL")} רשומות פעילות הניתנות לרכישה למטה.`
+                : "נסו לבחור טריטוריה אחרת או לנקות את מונחי החיפוש.";
+          }
+          return;
+        }
+
+        if (emptyState) emptyState.classList.add("hidden");
+        if (previewSection) previewSection.classList.remove("hidden");
+
+        if (previewGrid) {
+          previewGrid.innerHTML = previewRows
+            .map(function (biz, idx) {
+              return renderPreviewCard(biz, idx, previewRows.length);
+            })
+            .join("");
+        }
+
+        // Render blurred cards for remaining businesses
+        if (filtered.length > 3) {
+          if (blurredSection) blurredSection.classList.remove("hidden");
+          const blurredRows = filtered.slice(3, 9);
+          if (blurredGrid) {
+            blurredGrid.innerHTML = blurredRows
+              .map(function (biz) {
+                return renderBlurredCard(biz);
+              })
+              .join("");
+          }
+        } else {
+          if (blurredSection) blurredSection.classList.add("hidden");
+        }
+      }
+
+      // Territory Filter Event
+      territoryBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeTerritory = btn.getAttribute("data-territory-filter") || "all";
+          territoryBtns.forEach(function (b) {
+            b.classList.remove(
+              "border-[#0F766E]",
+              "bg-[#0F766E]",
+              "text-white",
+              "font-black",
+            );
+            b.classList.add("border-slate-300", "bg-white", "text-[#111827]");
+          });
+          btn.classList.remove(
+            "border-slate-300",
+            "bg-white",
+            "text-[#111827]",
+          );
+          btn.classList.add(
+            "border-[#0F766E]",
+            "bg-[#0F766E]",
+            "text-white",
+            "font-black",
+          );
+          updateGrid();
+          syncPurchaseSelection();
+        });
+      });
+
+      // Category Filter Select Event
+      if (categorySelect) {
+        categorySelect.addEventListener("change", function (e) {
+          activeCategory = e.target.value || "all";
+          updateGrid();
+          syncPurchaseSelection();
+        });
+      }
+
+      // Search Event
+      if (searchInput) {
+        searchInput.addEventListener("input", function (e) {
+          searchQuery = e.target.value;
+          updateGrid();
+        });
+      }
+
+      // "out of N" uses the same live source as the database total shown elsewhere on the site.
+      fetch("/api/database-stats")
+        .then(function (r) {
+          return r.json();
+        })
+        .then(function (j) {
+          const el = document.getElementById("db-region-counts");
+          if (j && j.counts && el) el.textContent = JSON.stringify(j.counts);
+          const saleEl = document.getElementById("db-sale-counts");
+          if (j && j.sale_counts && saleEl) {
+            saleEl.textContent = JSON.stringify(j.sale_counts);
+            window.dispatchEvent(
+              new CustomEvent("asphalt:db-sale-counts-updated"),
+            );
+          }
+          if (j && j.counts) {
+            document
+              .querySelectorAll("[data-cat-keys]")
+              .forEach(function (badge) {
+                const keys = (badge.getAttribute("data-cat-keys") || "").split(
+                  ",",
+                );
+                const n = Object.entries(j.counts).reduce(function (sum, kv) {
+                  return keys.includes(kv[0].split("|")[0])
+                    ? sum + Number(kv[1] || 0)
+                    : sum;
+                }, 0);
+                if (n > 0) badge.textContent = n.toLocaleString("he-IL");
+              });
+          }
+          updateGrid();
+        })
+        .catch(function () {});
+      window.addEventListener("asphalt:db-sale-counts-updated", updateGrid);
+    })();
+
+    // 4. Region Unlock Selection
+    (function () {
+      const sel = document.getElementById("db-unlock-region");
+      if (!sel) return;
+      function apply(region) {
+        if (region && region !== "all") {
+          sessionStorage.setItem("db-unlock-region", region);
+          sel.value = region;
+        }
+      }
+      // ?region=north (home page territory cards) preselects the territory.
+      let fromUrl = "";
+      try {
+        fromUrl = new URLSearchParams(location.search).get("region") || "";
+      } catch {}
+      if (fromUrl && Array.from(sel.options).some((o) => o.value === fromUrl))
+        apply(fromUrl);
+      const stored = sessionStorage.getItem("db-unlock-region");
+      if (stored) apply(stored);
+      sel.addEventListener("change", function () {
+        apply(sel.value);
+      });
+      window.addEventListener("asphalt:db-region", function (ev) {
+        apply(ev.detail && ev.detail.region);
+        updateSummary();
+      });
+
+      // Category chosen on a card ("רכישת קטגוריה") or in the selector travels
+      // with the payment (sessionStorage -> ServicePaymentBox -> order record).
+      const catSel = document.getElementById("db-unlock-category");
+      const sumCat = document.querySelector("[data-summary-category]");
+      const sumTerr = document.querySelector("[data-summary-territory]");
+      function optionLabel(select, value) {
+        const opt =
+          select && Array.from(select.options).find((o) => o.value === value);
+        return opt ? opt.dataset.territoryLabel || opt.textContent.trim() : "";
+      }
+      function updateSummary() {
+        const cat = sessionStorage.getItem("db-unlock-category") || "";
+        const region =
+          sessionStorage.getItem("db-unlock-region") || sel.value || "";
+        if (sumCat)
+          sumCat.textContent = cat
+            ? optionLabel(catSel, cat) || cat
+            : "טרם נבחרה";
+        if (sumTerr)
+          sumTerr.textContent = region
+            ? optionLabel(sel, region) || region
+            : "טרם נבחרה";
+      }
+      function applyCategory(cat) {
+        if (cat) sessionStorage.setItem("db-unlock-category", cat);
+        else sessionStorage.removeItem("db-unlock-category");
+        if (catSel) catSel.value = cat || "";
+        updateSummary();
+      }
+      const storedCat = sessionStorage.getItem("db-unlock-category");
+      if (storedCat) applyCategory(storedCat);
+      catSel?.addEventListener("change", function () {
+        applyCategory(catSel.value);
+      });
+      sel.addEventListener("change", updateSummary);
+      document.querySelectorAll("[data-buy-category]").forEach(function (link) {
+        link.addEventListener("click", function () {
+          applyCategory(link.getAttribute("data-buy-category") || "");
+        });
+      });
+      updateSummary();
+    })();
+  </script>
+
+  <script>
+    import {
+      DATABASE_ALL_CATEGORIES,
+      databasePurchaseMissing,
+      territoryRecordCount,
+      type TerritoryCounts,
+    } from "../../lib/database-access";
+
+    // Checkout stays closed until a territory and a category are chosen
+    // (ServicePaymentBox fires "payment:preflight" before every payment path).
+    const regionSel = document.getElementById(
+      "db-unlock-region",
+    ) as HTMLSelectElement | null;
+    const categorySel = document.getElementById(
+      "db-unlock-category",
+    ) as HTMLSelectElement | null;
+    const missingMsg = document.getElementById("db-unlock-missing");
+
+    function currentMissing() {
+      return databasePurchaseMissing({
+        region: regionSel?.value,
+        category: categorySel?.value,
+      });
+    }
+
+    // Records per territory for the chosen category, shown on each option before checkout.
+    // Baked counts first, then the live ones (same source as the category list pages).
+    const recordsLine = document.getElementById("db-unlock-records");
+    const emptyMsg = document.getElementById("db-unlock-empty");
+    const unverifiedMsg = document.getElementById("db-unlock-unverified");
+    let saleCounts: TerritoryCounts = {};
+    const reloadSaleCountsFromDom = () => {
+      try {
+        const raw =
+          document.getElementById("db-sale-counts")?.textContent || "{}";
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") saleCounts = parsed;
+      } catch {
+        saleCounts = {};
+      }
+    };
+    reloadSaleCountsFromDom();
+    const fmt = (n: number) => n.toLocaleString("he-IL");
+
+    function selectedRecords(): number | null {
+      const region = regionSel?.value || "";
+      const category = categorySel?.value || "";
+      if (!region || !category) return null;
+      if (
+        (window as unknown as { __dbCountUnverified?: boolean })
+          .__dbCountUnverified
+      )
+        return null;
+      if (
+        !saleCounts ||
+        !Object.keys(saleCounts).length ||
+        !saleCounts[category]
+      )
+        return null;
+      return territoryRecordCount(saleCounts, category, region);
+    }
+
+    function renderTerritoryCounts() {
+      if (!regionSel) return;
+      const category = categorySel?.value || DATABASE_ALL_CATEGORIES;
+      for (const opt of Array.from(regionSel.options)) {
+        const label = opt.dataset.territoryLabel;
+        if (!label) continue;
+        const n = territoryRecordCount(saleCounts, category, opt.value);
+        opt.textContent =
+          n > 1
+            ? `${label} · ${fmt(n)} רשומות`
+            : n === 1
+              ? `${label} · רשומה אחת`
+              : `${label} · אין רשומות בקטגוריה`;
+        opt.disabled = n === 0;
+      }
+      const n = selectedRecords();
+      const unverified =
+        Boolean(
+          (window as unknown as { __dbCountUnverified?: boolean })
+            .__dbCountUnverified,
+        ) ||
+        (Boolean(regionSel?.value && categorySel?.value) && n === null);
+      if (recordsLine) {
+        recordsLine.hidden = unverified || n == null || n === 0;
+        const catEl = recordsLine.querySelector("[data-records-category]");
+        const terrEl = recordsLine.querySelector("[data-records-territory]");
+        if (catEl && n != null) catEl.textContent = fmt(n);
+        if (terrEl)
+          terrEl.textContent = fmt(
+            territoryRecordCount(
+              saleCounts,
+              DATABASE_ALL_CATEGORIES,
+              regionSel.value,
+            ),
+          );
+      }
+      emptyMsg?.classList.toggle("hidden", unverified || n !== 0);
+      unverifiedMsg?.classList.toggle("hidden", !unverified);
+      regionSel.toggleAttribute("aria-invalid", n === 0 || unverified);
+      regionSel.classList.toggle("db-unlock-invalid", n === 0 || unverified);
+    }
+
+    regionSel?.addEventListener("change", renderTerritoryCounts);
+    categorySel?.addEventListener("change", renderTerritoryCounts);
+    window.addEventListener(
+      "asphalt:db-inventory-checked",
+      renderTerritoryCounts,
+    );
+    window.addEventListener("asphalt:db-sale-counts-updated", () => {
+      reloadSaleCountsFromDom();
+      renderTerritoryCounts();
+    });
+    // The inline script restores the stored territory/category on load and from card clicks.
+    window.addEventListener("asphalt:db-region", () =>
+      queueMicrotask(renderTerritoryCounts),
+    );
+    document
+      .querySelectorAll("[data-buy-category]")
+      .forEach((link) =>
+        link.addEventListener("click", () =>
+          queueMicrotask(renderTerritoryCounts),
+        ),
+      );
+    renderTerritoryCounts();
+    fetch("/api/database/territory-counts")
+      .then((r) => r.json())
+      .then((j: { ok?: boolean; counts?: TerritoryCounts }) => {
+        if (!j?.ok || !j.counts) return;
+        saleCounts = j.counts;
+        const el = document.getElementById("db-sale-counts");
+        if (el) el.textContent = JSON.stringify(j.counts);
+        window.dispatchEvent(new CustomEvent("asphalt:db-sale-counts-updated"));
+        renderTerritoryCounts();
+      })
+      .catch(() => {});
+
+    function markFields(missing: string[]) {
+      const pairs: Array<[HTMLSelectElement | null, string]> = [
+        [regionSel, "region"],
+        [categorySel, "category"],
+      ];
+      for (const [sel, key] of pairs) {
+        if (!sel) continue;
+        const bad = missing.includes(key);
+        sel.toggleAttribute("aria-invalid", bad);
+        sel.classList.toggle("db-unlock-invalid", bad);
+      }
+    }
+
+    function refresh() {
+      if (!missingMsg || missingMsg.classList.contains("hidden")) return;
+      const missing = currentMissing();
+      markFields(missing);
+      if (!missing.length) missingMsg.classList.add("hidden");
+    }
+
+    regionSel?.addEventListener("change", refresh);
+    categorySel?.addEventListener("change", refresh);
+
+    window.addEventListener("payment:preflight", (ev) => {
+      const detail = (ev as CustomEvent<{ serviceId?: string }>).detail;
+      if (detail?.serviceId !== "database_access") return;
+      const missing = currentMissing();
+      if (!missing.length) {
+        const rec = selectedRecords();
+        // A territory with no records OR unverified count is not sold.
+        if (rec === 0 || rec === null) {
+          ev.preventDefault();
+          renderTerritoryCounts();
+          regionSel?.scrollIntoView({ behavior: "smooth", block: "center" });
+          regionSel?.focus({ preventScroll: true });
+        }
+        return;
+      }
+      ev.preventDefault();
+      markFields(missing);
+      missingMsg?.classList.remove("hidden");
+      const first = missing[0] === "region" ? regionSel : categorySel;
+      first?.scrollIntoView({ behavior: "smooth", block: "center" });
+      first?.focus({ preventScroll: true });
+    });
+
+    // Auto-hide floating concierge/whatsapp widgets when #agent-unlock is in viewport to prevent covering payment button
+    const unlockEl = document.getElementById("agent-unlock");
+    if (unlockEl && "IntersectionObserver" in window) {
+      const floatButtons = document.querySelectorAll("#whatsapp-floating-wrap");
+      const floatObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            floatButtons.forEach((btn) => {
+              if (entry.isIntersecting) {
+                btn.classList.add(
+                  "opacity-0",
+                  "pointer-events-none",
+                  "scale-75",
+                );
+              } else {
+                btn.classList.remove(
+                  "opacity-0",
+                  "pointer-events-none",
+                  "scale-75",
+                );
+              }
+            });
+          });
+        },
+        { threshold: 0.1 },
+      );
+      floatObserver.observe(unlockEl);
+    }
+  </script>
+</BaseLayout>
+
+<style>
+  .db-unlock-missing {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    border-radius: 0.75rem;
+    border: 2px solid #bdbab2;
+    background: #222120;
+    color: #ffffff;
+    padding: 0.7rem 0.9rem;
+    font-size: 0.95rem;
+    font-weight: 800;
+    line-height: 1.5;
+  }
+  .db-unlock-missing.hidden {
+    display: none;
+  }
+  .db-unlock-missing > span:first-child {
+    color: #bdbab2;
+  }
+  :global(select.db-unlock-invalid) {
+    border-color: #bdbab2 !important;
+    box-shadow: 0 0 0 3px rgba(185, 164, 142, 0.45);
+    background-color: #ffffff;
+  }
+  /* Phones: 16 categories as compact flat index rows with clear name, list link, and purchase link. */
+  @media (max-width: 639px) {
+    .db-cat {
+      padding: 0.75rem 0.9rem;
+    }
+    .db-cat h3 {
+      font-size: 0.95rem;
+    }
+    .db-cat-desc,
+    .db-cat-date {
+      display: none !important;
+    }
+    /* Behind the lock three blurred rows say enough. */
+    :global(#biz-blurred-grid > :nth-child(n + 4)) {
+      display: none;
+    }
+  }
+</style>

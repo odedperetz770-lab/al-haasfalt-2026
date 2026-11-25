@@ -1,0 +1,1149 @@
+---
+interface Props {
+  selectedTemplate?: CvTemplateCard["id"];
+  showHeading?: boolean;
+  /** The picker is the last step before payment (cv-custom): no "continue to your details" buttons, the form is above. */
+  final?: boolean;
+}
+
+import {
+  CV_TEMPLATE_CATALOG,
+  cvPreviewUrl,
+  type CvTemplateCard,
+} from "../data/cv-template-catalog";
+import catalogI18n from "../data/cv-catalog-i18n.json";
+
+const {
+  selectedTemplate = "classic",
+  showHeading = true,
+  final = false,
+} = Astro.props;
+
+const TEMPLATES = CV_TEMPLATE_CATALOG;
+---
+
+<div
+  id="cv-template-picker"
+  class="cv-template-picker-root scroll-mt-28 bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm text-right"
+  dir="rtl"
+  data-final={final ? "1" : undefined}
+>
+  {showHeading && (
+    <div class="mb-5 text-right">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="text-xl">🎨</span>
+        <h3 class="text-lg sm:text-xl font-black text-[#222120]" data-pi="h">
+          בחירת תבנית עיצוב לקורות החיים
+        </h3>
+      </div>
+      <p
+        class="text-xs sm:text-sm text-slate-600 leading-relaxed"
+        data-pi="intro"
+      >
+        כל התבניות שלנו מעומדות ברמת דיוק A4 מקצועית, כוללות התאמה אוטומטית
+        לעמוד יחיד ומיוצאות גם ל-PDF מעוצב וגם ל-Word פתוח לעריכה:
+      </p>
+    </div>
+  )}
+
+  <!-- CONTROL BAR: LANGUAGE DISPLAY & PHOTO TOGGLE (STEEL-BLUE / CHARCOAL THEME) -->
+  <div class="mb-5 flex flex-wrap items-center justify-between gap-4 p-3.5 bg-slate-50/90 rounded-2xl border border-slate-200">
+    <!-- Language Selector: [ עברית | English | العربية ] -->
+    <div
+      class="flex items-center gap-2 text-sm flex-wrap"
+      role="group"
+      aria-label="שפת התצוגה"
+      data-pi-aria="lang_aria"
+    >
+      <span
+        class="font-bold text-[#222120] text-xs sm:text-sm"
+        data-pi="lang_label"
+      >
+        תצוגה בשפה:
+      </span>
+      <div class="inline-flex rounded-xl bg-white p-1 border border-slate-200 shadow-2xs">
+        <button
+          type="button"
+          class="cvp-lang px-3 py-1 rounded-lg font-bold text-xs sm:text-sm transition-all cursor-pointer"
+          data-lang="he"
+          aria-pressed="true"
+        >
+          עברית
+        </button>
+        <button
+          type="button"
+          class="cvp-lang px-3 py-1 rounded-lg font-bold text-xs sm:text-sm transition-all cursor-pointer"
+          data-lang="en"
+          aria-pressed="false"
+        >
+          English
+        </button>
+        <button
+          type="button"
+          class="cvp-lang px-3 py-1 rounded-lg font-bold text-xs sm:text-sm transition-all cursor-pointer"
+          data-lang="ar"
+          aria-pressed="false"
+        >
+          العربية
+        </button>
+      </div>
+    </div>
+
+    <!-- Photo Toggle: [ ללא תמונה (המקובל בישראל) | עם תמונה ] -->
+    <div
+      class="flex items-center gap-2 text-sm flex-wrap"
+      role="radiogroup"
+      aria-label="תמונת פרופיל"
+      data-pi-aria="photo_aria"
+    >
+      <span
+        class="font-bold text-[#222120] text-xs sm:text-sm"
+        data-pi="photo_label"
+      >
+        תמונת פרופיל:
+      </span>
+      <div class="inline-flex rounded-xl bg-white p-1 border border-slate-200 shadow-2xs">
+        <button
+          type="button"
+          id="cvp-photo-toggle-none"
+          class="cvp-photo px-3.5 py-1 rounded-lg font-bold text-xs sm:text-sm transition-all cursor-pointer"
+          data-photo="none"
+          aria-checked="true"
+          role="radio"
+        >
+          <span data-pi="photo_none">✓ ללא תמונה (המקובל בישראל)</span>
+        </button>
+        <button
+          type="button"
+          id="cvp-photo-toggle-upload"
+          class="cvp-photo px-3.5 py-1 rounded-lg font-bold text-xs sm:text-sm transition-all cursor-pointer"
+          data-photo="upload"
+          aria-checked="false"
+          role="radio"
+        >
+          <span data-pi="photo_upload">📷 עם תמונה</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEMPLATE CARDS GRID -->
+  <div
+    class="cv-tmpl-row flex gap-3 overflow-x-auto snap-x snap-mandatory -mx-2 px-2 pb-2 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-4 sm:overflow-visible text-right"
+    role="radiogroup"
+    aria-label="תבניות קורות חיים"
+    data-pi-aria="tmpl_aria"
+  >
+    {TEMPLATES.map((tmpl) => (
+      <label
+        class="cv-tmpl-card relative shrink-0 w-[76%] snap-start sm:w-auto flex flex-col justify-between rounded-2xl border-2 p-4 cursor-pointer transition-all hover:shadow-md active:scale-[0.99] group select-none"
+        data-template-id={tmpl.id}
+        data-exec-only={tmpl.id === "executive" ? "1" : undefined}
+        hidden={tmpl.id === "executive" && selectedTemplate !== "executive" ? true : undefined}
+        style={`--active-border: ${tmpl.accentColor}`}
+      >
+        <input
+          type="radio"
+          name="cv_selected_template"
+          value={tmpl.id}
+          checked={tmpl.id === selectedTemplate}
+          class="sr-only cv-tmpl-input"
+          onchange="this.checked && window.selectCvTemplate && window.selectCvTemplate(this.value)"
+        />
+
+        <!-- CARD TOP: BADGE & CHECK -->
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            {tmpl.badge ? (
+              <span
+                data-pk="badge"
+                class={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${tmpl.badgeColor}`}
+              >
+                {tmpl.badge}
+              </span>
+            ) : (
+              <span></span>
+            )}
+            <span class="cv-check-indicator w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center text-xs font-bold text-transparent group-hover:border-slate-400">
+              ✓
+            </span>
+          </div>
+
+          <!-- REAL PREVIEW: the design rendered with sample CV (/cv-preview/{id}.html) -->
+          <div class="cv-thumb" aria-hidden="true">
+            <iframe
+              data-pv={tmpl.id}
+              src={`${cvPreviewUrl(tmpl.id)}?photo=none`}
+              loading="lazy"
+              tabindex="-1"
+              title=""
+            ></iframe>
+          </div>
+          <a
+            data-pv={tmpl.id}
+            href={`${cvPreviewUrl(tmpl.id)}?photo=none`}
+            target="_blank"
+            rel="noopener"
+            class="cv-thumb-open"
+            onclick="event.stopPropagation()"
+          >
+            <span data-pi="open">🔍 לצפייה בדוגמה מלאה</span>
+            <span class="sr-only" data-pi="open_sr" data-pi-name={tmpl.name}>
+              {" "}
+              של תבנית {tmpl.name} (נפתח בלשונית חדשה)
+            </span>
+          </a>
+
+          <!-- TITLE & TAGLINE -->
+          <h4
+            data-pk="name"
+            class="text-sm font-black text-[#222120] group-hover:text-[#1A52A6] transition-colors"
+          >
+            {tmpl.name}
+          </h4>
+          {tmpl.tagline && (
+            <div
+              data-pk="tagline"
+              class="text-[11px] font-bold text-slate-700 mb-1.5"
+            >
+              {tmpl.tagline}
+            </div>
+          )}
+          {tmpl.description && (
+            <p
+              data-pk="description"
+              class="text-[11px] text-slate-500 leading-relaxed mb-2.5"
+            >
+              {tmpl.description}
+            </p>
+          )}
+        </div>
+
+        <!-- FOOTER: BEST FOR -->
+        {tmpl.bestFor && (
+          <div class="cv-tmpl-for pt-2 border-t border-slate-100 text-[10px] text-slate-600">
+            <strong class="text-slate-800 block" data-pi="for">
+              מתאים ל:
+            </strong>
+            <span data-pk="bestFor">{tmpl.bestFor}</span>
+          </div>
+        )}
+
+        <!-- SELECTED INDICATOR & CTA BUTTON -->
+        <div class="cv-selected-badge mt-2.5 pt-2 border-t border-blue-200">
+          <button
+            type="button"
+            class="cv-continue-to-form-btn w-full min-h-[44px] py-1.5 px-3 rounded-xl bg-[#1F5FBF] hover:bg-[#174A96] active:bg-[#174A96] text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
+          >
+            <span data-pi="cta_card">נבחרה ✓ — המשך למילוי פרטים ↓</span>
+          </button>
+        </div>
+      </label>
+    ))}
+  </div>
+
+  <!-- ACTIVE SELECTION CONFIRMATION BAR -->
+  <div class="mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs text-slate-700 flex-wrap gap-2">
+    <div class="flex items-center gap-2">
+      <span class="text-base">✨</span>
+      <span>
+        <span data-pi="sel_prefix">התבנית שנבחרה:</span>{" "}
+        <strong id="cv-selected-tmpl-name" class="text-[#222120]">
+          Classic B2B (קלאסי שטח ומכירות)
+        </strong>
+      </span>
+    </div>
+    <div class="flex items-center gap-3">
+      <button
+        type="button"
+        class="cv-continue-to-form-btn inline-flex items-center justify-center gap-1 min-h-[44px] text-xs font-bold text-white bg-[#1F5FBF] hover:bg-[#174A96] px-3 py-1.5 rounded-lg shadow-2xs transition-all cursor-pointer"
+      >
+        <span data-pi="cta_bar">המשך למילוי פרטים ↓</span>
+      </button>
+      <a
+        href="/templates/cv/"
+        class="cvp-gallery-link inline-flex items-center min-h-[44px] text-[11px] font-bold text-[#1A52A6] hover:text-[#1F5FBF]"
+        data-pi="gallery"
+      >
+        לגלריית כל התבניות ←
+      </a>
+    </div>
+  </div>
+  <script
+    type="application/json"
+    id="cvp-i18n"
+    set:html={JSON.stringify(catalogI18n)}
+  ></script>
+</div>
+
+<style>
+  /* Active controls in burgundy-brown (#1A52A6) */
+  .cvp-lang,
+  .cvp-photo {
+    min-height: 44px;
+    padding: 0.35rem 0.85rem;
+    border-radius: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    transition: all 150ms ease-in-out;
+    background: transparent;
+    color: #475569;
+    border: 1px solid transparent;
+    cursor: pointer;
+  }
+  .cvp-lang:hover,
+  .cvp-photo:hover {
+    color: #0f172a;
+    background: #f5eef2;
+  }
+  .cvp-lang[aria-pressed="true"],
+  .cvp-photo[aria-checked="true"] {
+    background: #1a52a6 !important;
+    border-color: #1a52a6 !important;
+    color: #ffffff !important;
+    box-shadow: 0 1px 3px rgba(26, 82, 166, 0.25) !important;
+  }
+  .cvp-lang[aria-pressed="true"]:hover,
+  .cvp-photo[aria-checked="true"]:hover {
+    background: #1f5fbf !important;
+  }
+
+  /* A4 page (794 x 1123 CSS px) scaled to card width */
+  .cv-thumb {
+    direction: ltr;
+    position: relative;
+    width: 100%;
+    height: 13rem;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    border: 1px solid #e0cdd8;
+    background: #fff;
+    margin-bottom: 0.5rem;
+    pointer-events: none;
+  }
+  .cv-thumb iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 794px;
+    height: 1123px;
+    border: 0;
+    transform-origin: top left;
+    transform: scale(var(--cv-scale, 0.3));
+  }
+  .cv-template-picker-root[dir="ltr"],
+  .cv-template-picker-root[dir="ltr"] .text-right {
+    text-align: left;
+  }
+  .cv-thumb-open {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-bottom: 0.5rem;
+    font-size: 11px;
+    font-weight: 800;
+    color: #1a52a6;
+    text-decoration: none;
+    pointer-events: auto;
+  }
+  .cv-thumb-open:hover {
+    color: #1f5fbf;
+  }
+  .cv-thumb-open:focus-visible {
+    outline: 2px solid #1a52a6;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* Phones: one swipeable row */
+  @media (max-width: 639px) {
+    .cv-tmpl-card .cv-tmpl-for {
+      display: none;
+    }
+  }
+
+  /* Card styling: burgundy-brown (#1A52A6) & charcoal (#222120) */
+  .cv-tmpl-card {
+    border-color: #e0cdd8;
+    background-color: #ffffff;
+  }
+  .cv-tmpl-card:hover {
+    border-color: #93c5fd;
+  }
+  .cv-tmpl-card:has(.cv-tmpl-input:checked),
+  .cv-tmpl-card.is-selected {
+    border-color: #1a52a6 !important;
+    background-color: #eff6ff !important;
+    box-shadow: 0 4px 14px -2px rgba(37, 99, 235, 0.16) !important;
+  }
+  .cv-tmpl-card:has(.cv-tmpl-input:checked) h4,
+  .cv-tmpl-card.is-selected h4 {
+    color: #1a52a6 !important;
+  }
+  .cv-tmpl-card:has(.cv-tmpl-input:checked) .cv-check-indicator,
+  .cv-tmpl-card.is-selected .cv-check-indicator {
+    background-color: #1a52a6 !important;
+    border-color: #1a52a6 !important;
+    color: #ffffff !important;
+  }
+  /* Last step of the form: nothing to continue to, the choice is simply kept. */
+  .cv-template-picker-root[data-final="1"] .cv-continue-to-form-btn,
+  .cv-template-picker-root[data-final="1"] .cv-tmpl-card .cv-selected-badge {
+    display: none !important;
+  }
+  .cv-tmpl-card .cv-selected-badge {
+    display: none;
+  }
+  .cv-tmpl-card:has(.cv-tmpl-input:checked) .cv-selected-badge,
+  .cv-tmpl-card.is-selected .cv-selected-badge {
+    display: block !important;
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    var currentLang = "he";
+    var currentPhotoMode = "none";
+    var typedName = "";
+    var picker = null;
+    var CAT = {};
+    var IDX = { he: 0, en: 1, ar: 2 };
+
+    // Per-language UI text: [he, en, ar]. Hebrew entries are the original copy; the rest translate it.
+    var UI = {
+      h: [
+        "בחירת תבנית עיצוב לקורות החיים",
+        "Choose a design template for your CV",
+        "اختيار قالب تصميم للسيرة الذاتية",
+      ],
+      intro: [
+        "כל התבניות שלנו מעומדות ברמת דיוק A4 מקצועית, כוללות התאמה אוטומטית לעמוד יחיד ומיוצאות גם ל-PDF מעוצב וגם ל-Word פתוח לעריכה:",
+        "All our templates are laid out at professional A4 precision, include automatic fit to a single page and export both to a designed PDF and to an editable Word file:",
+        "جميع قوالبنا مُعدّة بدقة A4 احترافية، وتشمل ملاءمة تلقائية لصفحة واحدة وتُصدَّر إلى PDF مصمم وإلى Word قابل للتعديل:",
+      ],
+      lang_label: ["תצוגה בשפה:", "Preview language:", "العرض باللغة:"],
+      lang_aria: ["שפת התצוגה", "Preview language", "لغة العرض"],
+      photo_label: ["תמונת פרופיל:", "Profile photo:", "الصورة الشخصية:"],
+      photo_aria: ["תמונת פרופיל", "Profile photo", "الصورة الشخصية"],
+      photo_none: [
+        "✓ ללא תמונה (המקובל בישראל)",
+        "✓ No photo (Israeli norm)",
+        "✓ بدون صورة (المتعارف في إسرائيل)",
+      ],
+      photo_upload: ["📷 עם תמונה", "📷 With photo", "📷 مع صورة"],
+      tmpl_aria: ["תבניות קורות חיים", "CV templates", "قوالب السيرة الذاتية"],
+      open: [
+        "🔍 לצפייה בדוגמה מלאה",
+        "🔍 View full example",
+        "🔍 عرض نموذج كامل",
+      ],
+      open_sr: [
+        " של תבנית {name} (נפתח בלשונית חדשה)",
+        " of the {name} template (opens in a new tab)",
+        " لقالب {name} (يُفتح في علامة تبويب جديدة)",
+      ],
+      for: ["מתאים ל:", "Best for:", "مناسب لـ:"],
+      cta_card: [
+        "נבחרה ✓ — המשך למילוי פרטים ↓",
+        "Selected ✓ — continue to your details ↓",
+        "تم الاختيار ✓ — تابع لتعبئة التفاصيل ↓",
+      ],
+      sel_prefix: ["התבנית שנבחרה:", "Selected template:", "القالب المختار:"],
+      cta_bar: [
+        "המשך למילוי פרטים ↓",
+        "Continue to your details ↓",
+        "تابع لتعبئة التفاصيل ↓",
+      ],
+      gallery: [
+        "לגלריית כל התבניות ←",
+        "All templates gallery →",
+        "معرض كل القوالب ←",
+      ],
+      sum_selected: ["תבנית נבחרת:", "Selected template:", "القالب المختار:"],
+      sum_change: ["(לחץ להחלפה)", "(click to change)", "(انقر للتغيير)"],
+    };
+    function ui(k) {
+      return (UI[k] || ["", "", ""])[IDX[currentLang]];
+    }
+
+    // Fictional fallback names per preview language (the previews themselves already use these).
+    var defaultNames = {
+      classic: "אלון כרמלי",
+      clean: "דניאל ברק",
+      executive: "יובל אדלר",
+      asphalt: "רועי שגב",
+      ats: "ישראל ישראלי",
+      sidebar: "דניאל ברק",
+      timeline: "רועי שגב",
+      compact: "אלון כרמלי",
+      monochrome: "דניאל ברק",
+      corporate: "יובל אדלר",
+      field: "רועי שגב",
+      boardroom: "יובל אדלר",
+      summit: "יובל אדלר",
+      ledger: "אלון כרמלי",
+      atlas: "דניאל ברק",
+      vertex: "רועי שגב",
+      junior: "דניאל ברק",
+      hybrid: "אלון כרמלי",
+      agency: "רועי שגב",
+      scorecard: "יובל אדלר",
+      atelier: "דניאל ברק",
+      care: "אלון כרמלי",
+      route: "רועי שגב",
+      rail: "רועי שגב",
+    };
+    var SAMPLE_NAME = { en: "Alon Carmeli", ar: "ألون كرميلي" };
+
+    /** Only a typed name in the same script as the preview language replaces the fictional one. */
+    function scriptMatches(name, lang) {
+      var he = /[\u0590-\u05FF]/.test(name);
+      var ar = /[\u0600-\u06FF\u0750-\u077F]/.test(name);
+      var lat = /[A-Za-z]/.test(name);
+      if (lang === "en") return lat && !he && !ar;
+      if (lang === "ar") return ar && !he && !lat;
+      return he && !ar && !lat;
+    }
+    function currentTyped() {
+      var input =
+        document.getElementById("cvp-name") ||
+        document.querySelector('input[name="name"]');
+      var v = input && input.value ? input.value.trim() : typedName;
+      return v || "";
+    }
+    function nameFor(tmplId) {
+      // Keep the sample template gallery strictly sample-only: never mix a customer's typed name with fictional details.
+      return currentLang === "he"
+        ? defaultNames[tmplId] || "אלון כרמלי"
+        : SAMPLE_NAME[currentLang];
+    }
+    function pushName(iframe) {
+      var finalName = nameFor(iframe.getAttribute("data-pv") || "");
+      try {
+        iframe.contentWindow &&
+          iframe.contentWindow.postMessage(
+            { type: "cv-set-name", name: finalName },
+            "*",
+          );
+        if (iframe.contentDocument) {
+          var h1 = iframe.contentDocument.querySelector(
+            ".who h1, .page h1, h1",
+          );
+          if (h1) h1.textContent = finalName;
+        }
+      } catch (e) {}
+    }
+
+    /** The language of the form's own CV-language choice, or null when the page has none. */
+    function formLang() {
+      var r = document.querySelector(
+        'input[name="lang"]:checked, input[name="cv_lang"]:checked',
+      );
+      if (r) return r.value;
+      if (typeof window.getDocumentLanguage === "function")
+        return window.getDocumentLanguage();
+      return null;
+    }
+    function previewLangOf(v) {
+      return v === "en" || v === "ar" ? v : "he";
+    } // he, both and bi use Hebrew previews
+
+    function fit() {
+      document.querySelectorAll(".cv-thumb").forEach(function (box) {
+        box.style.setProperty("--cv-scale", String(box.clientWidth / 794));
+      });
+    }
+    if ("ResizeObserver" in window) {
+      var ro = new ResizeObserver(fit);
+      document.querySelectorAll(".cv-thumb").forEach(function (box) {
+        ro.observe(box);
+      });
+    }
+    window.addEventListener("DOMContentLoaded", fit);
+    fit();
+
+    // Sync the typed name (or the fictional one of the preview language) into all preview iframes.
+    // The typed name is read from the field; it is never stored.
+    function updateIframeNames(name) {
+      if (typeof name === "string") typedName = name.trim();
+      document
+        .querySelectorAll("#cv-template-picker .cv-thumb iframe")
+        .forEach(pushName);
+    }
+
+    /** Texts of the picker (labels, buttons, card texts) in one language; Hebrew restores the original copy. */
+    function applyUi(l) {
+      if (!picker) return;
+      picker.dir = l === "en" ? "ltr" : "rtl";
+      picker.lang = l;
+      picker.querySelectorAll("[data-pk]").forEach(function (el) {
+        if (el.dataset.he === undefined) el.dataset.he = el.textContent;
+        var card = el.closest("[data-template-id]");
+        var id = card && card.getAttribute("data-template-id");
+        var key = el.getAttribute("data-pk");
+        var tr = l !== "he" && id && CAT[id] && CAT[id][l] && CAT[id][l][key];
+        el.textContent = tr || el.dataset.he;
+      });
+      picker.querySelectorAll("[data-pi]").forEach(function (el) {
+        var k = el.getAttribute("data-pi");
+        if (!UI[k]) return;
+        var t = UI[k][IDX[l]];
+        if (el.hasAttribute("data-pi-name")) {
+          var card0 = el.closest("[data-template-id]");
+          var h40 = card0 && card0.querySelector("h4");
+          t = t.replace(
+            "{name}",
+            (h40 && h40.textContent.trim()) || el.getAttribute("data-pi-name"),
+          );
+        }
+        el.textContent = t;
+      });
+      picker.querySelectorAll("[data-pi-aria]").forEach(function (el) {
+        var k = el.getAttribute("data-pi-aria");
+        if (UI[k]) el.setAttribute("aria-label", UI[k][IDX[l]]);
+      });
+      var sel = picker.querySelector(".cv-tmpl-input:checked");
+      refreshSelectedLabel(sel ? sel.value : "");
+    }
+
+    /** Language of the previews. Called by the form's language radios, the document-language selector and the chips. */
+    function setLanguage(l) {
+      if (l !== "en" && l !== "ar") l = "he";
+      var changed = l !== currentLang;
+      currentLang = l;
+      document.querySelectorAll(".cvp-lang").forEach(function (b) {
+        b.setAttribute(
+          "aria-pressed",
+          String(b.getAttribute("data-lang") === l),
+        );
+      });
+      if (picker) {
+        picker.dataset.baseDir = picker.dataset.baseDir || "rtl";
+        picker.classList.toggle("preview-ltr", l === "en");
+      }
+      applyUi(l);
+
+      var pvBase =
+        l === "en"
+          ? "/cv-preview/en/"
+          : l === "ar"
+            ? "/cv-preview/ar/"
+            : "/cv-preview/";
+      var pQuery =
+        currentPhotoMode === "upload" ? "?photo=upload" : "?photo=none";
+      document
+        .querySelectorAll("#cv-template-picker [data-pv]")
+        .forEach(function (el) {
+          var id = el.getAttribute("data-pv");
+          if (!id) return;
+          var url = pvBase + id + (l === "he" ? "" : ".html") + pQuery;
+          if (el instanceof HTMLIFrameElement) {
+            if (el.getAttribute("src") !== url) el.src = url;
+          } else if (el instanceof HTMLAnchorElement) {
+            el.href = url;
+          }
+        });
+
+      // Hidden form inputs (only when the page has no visible language choice); the radios keep their own values.
+      if (
+        !document.querySelector(
+          'input[type="radio"][name="lang"], input[type="radio"][name="cv_lang"]',
+        )
+      ) {
+        document
+          .querySelectorAll(
+            'input[type="hidden"][name="lang"], input[type="hidden"][name="cv_lang"]',
+          )
+          .forEach(function (inp) {
+            inp.value = l;
+          });
+      }
+
+      try {
+        sessionStorage.setItem("al_haasfalt_preferred_cv_lang", l);
+      } catch (e) {}
+
+      updateIframeNames();
+      if (changed)
+        document.dispatchEvent(
+          new CustomEvent("cv-lang-change", { detail: { lang: l } }),
+        );
+    }
+
+    /** A click on a language chip changes the form's choice (one source of truth); the form then drives the picker. */
+    function pickLanguage(l) {
+      var radio = document.querySelector(
+        'input[name="lang"][value="' +
+          l +
+          '"], input[name="cv_lang"][value="' +
+          l +
+          '"]',
+      );
+      if (radio) {
+        if (!radio.checked) {
+          radio.checked = true;
+          radio.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        setLanguage(l);
+      } else if (
+        typeof window.setDocumentLanguage === "function" &&
+        document.querySelector(
+          '.doc-lang-selector [data-doc-lang-btn="' + l + '"]',
+        )
+      ) {
+        window.setDocumentLanguage(l);
+        setLanguage(l);
+      } else {
+        setLanguage(l);
+      }
+    }
+
+    // Photo toggle
+    function setPhotoMode(mode) {
+      currentPhotoMode = mode;
+      var isNone = mode === "none";
+      var btnNone = document.getElementById("cvp-photo-toggle-none");
+      var btnUpload = document.getElementById("cvp-photo-toggle-upload");
+
+      if (btnNone && btnUpload) {
+        btnNone.setAttribute("aria-checked", String(isNone));
+        btnUpload.setAttribute("aria-checked", String(!isNone));
+      }
+
+      // Sync iframes in picker
+      document
+        .querySelectorAll("#cv-template-picker .cv-thumb iframe")
+        .forEach(function (iframe) {
+          try {
+            iframe.contentWindow?.postMessage(
+              { type: "cv-set-photo", photo: mode },
+              "*",
+            );
+            if (
+              iframe.contentDocument &&
+              iframe.contentDocument.documentElement
+            ) {
+              iframe.contentDocument.documentElement.classList.toggle(
+                "no-photo",
+                isNone,
+              );
+            }
+          } catch (e) {}
+        });
+
+      // Sync links in picker
+      document
+        .querySelectorAll("#cv-template-picker a.cv-thumb-open")
+        .forEach(function (a) {
+          try {
+            var u = new URL(a.href, window.location.origin);
+            u.searchParams.set("photo", mode);
+            a.href = u.toString();
+          } catch (e) {}
+        });
+
+      // Sync form radio buttons if present
+      var radio = document.querySelector(
+        'input[name="photoChoice"][value="' + mode + '"]',
+      );
+      if (radio && !radio.checked) {
+        radio.checked = true;
+        radio.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+
+      // Sync form photo upload containers
+      var photoBox = document.getElementById("cv-photo-box");
+      if (photoBox) photoBox.hidden = isNone;
+      var cvpUpload = document.getElementById("cvp-photo-upload-section");
+      if (cvpUpload) {
+        if (isNone) cvpUpload.classList.add("hidden");
+        else cvpUpload.classList.remove("hidden");
+      }
+
+      try {
+        sessionStorage.setItem("al_haasfalt_cv_photo_choice", mode);
+      } catch (e) {}
+
+      document.dispatchEvent(
+        new CustomEvent("cv-photo-toggle", { detail: { photo: mode } }),
+      );
+    }
+
+    // Attach listeners once DOM is ready
+    document.addEventListener("DOMContentLoaded", function () {
+      picker = document.getElementById("cv-template-picker");
+      try {
+        CAT = JSON.parse(
+          (document.getElementById("cvp-i18n") || {}).textContent || "{}",
+        );
+      } catch (e) {
+        CAT = {};
+      }
+      // The visitor's own name is no longer kept between pages: drop a value an older version stored.
+      try {
+        sessionStorage.removeItem("al_haasfalt_cv_user_name");
+      } catch (e) {}
+
+      // Language buttons
+      document.querySelectorAll(".cvp-lang").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var lang = btn.getAttribute("data-lang");
+          if (lang) pickLanguage(lang);
+        });
+      });
+      // One source of truth: the form's CV-language radios (cv-custom) or the document-language selector (cv).
+      document.addEventListener("change", function (ev) {
+        var t = ev.target;
+        if (
+          t &&
+          t.matches &&
+          t.matches('input[name="lang"], input[name="cv_lang"]') &&
+          t.checked
+        )
+          setLanguage(previewLangOf(t.value));
+      });
+      window.addEventListener("doc-lang-change", function (ev) {
+        var l = ev && ev.detail && ev.detail.lang;
+        if (l) setLanguage(previewLangOf(l));
+      });
+
+      // Photo toggle buttons
+      var btnNone = document.getElementById("cvp-photo-toggle-none");
+      var btnUpload = document.getElementById("cvp-photo-toggle-upload");
+      btnNone &&
+        btnNone.addEventListener("click", function () {
+          setPhotoMode("none");
+        });
+      btnUpload &&
+        btnUpload.addEventListener("click", function () {
+          setPhotoMode("upload");
+        });
+
+      // Live candidate name listener (the field itself is the source; nothing is stored)
+      var nameInput =
+        document.getElementById("cvp-name") ||
+        document.querySelector('input[name="name"]');
+      if (nameInput) {
+        nameInput.addEventListener("input", function () {
+          updateIframeNames(nameInput.value);
+        });
+      }
+
+      document.addEventListener("cv-name-change", function (ev) {
+        if (ev && ev.detail && typeof ev.detail.name === "string") {
+          updateIframeNames(ev.detail.name);
+        }
+      });
+
+      // Apply saved preferences. The form's choice wins over anything remembered.
+      try {
+        var fl = formLang();
+        if (fl) setLanguage(previewLangOf(fl));
+        else {
+          var savedLang = sessionStorage.getItem(
+            "al_haasfalt_preferred_cv_lang",
+          );
+          setLanguage(
+            savedLang === "en" || savedLang === "ar" ? savedLang : "he",
+          );
+        }
+        var savedPhoto = sessionStorage.getItem("al_haasfalt_cv_photo_choice");
+        if (savedPhoto === "upload") setPhotoMode("upload");
+        else setPhotoMode("none");
+      } catch (e) {
+        setPhotoMode("none");
+      }
+
+      // Handle iframe load events to enforce photo mode and current name
+      document
+        .querySelectorAll("#cv-template-picker .cv-thumb iframe")
+        .forEach(function (iframe) {
+          iframe.addEventListener("load", function () {
+            try {
+              iframe.contentWindow &&
+                iframe.contentWindow.postMessage(
+                  { type: "cv-set-photo", photo: currentPhotoMode },
+                  "*",
+                );
+              if (
+                iframe.contentDocument &&
+                iframe.contentDocument.documentElement
+              ) {
+                iframe.contentDocument.documentElement.classList.toggle(
+                  "no-photo",
+                  currentPhotoMode === "none",
+                );
+              }
+            } catch (e) {}
+            pushName(iframe);
+          });
+        });
+
+      // Listen for photoChoice radio changes from form
+      document
+        .querySelectorAll('input[name="photoChoice"]')
+        .forEach(function (r) {
+          r.addEventListener("change", function () {
+            if (r.checked && (r.value === "none" || r.value === "upload")) {
+              setPhotoMode(r.value);
+            }
+          });
+        });
+
+      // Attach click listeners to all template cards and continue buttons
+      document.querySelectorAll(".cv-tmpl-card").forEach(function (card) {
+        card.addEventListener("click", function (e) {
+          // If clicked "🔍 לצפייה בדוגמה מלאה", do nothing (it opens preview in new tab)
+          if (
+            e.target &&
+            e.target.closest &&
+            e.target.closest(".cv-thumb-open")
+          ) {
+            return;
+          }
+          var tmplId = card.getAttribute("data-template-id");
+          if (!tmplId) return;
+
+          // If clicked the "נבחרה ✓ — המשך למילוי פרטים ↓" button directly, scroll immediately!
+          if (
+            e.target &&
+            e.target.closest &&
+            e.target.closest(".cv-continue-to-form-btn")
+          ) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (scrollTimer) clearTimeout(scrollTimer);
+            var picker = document.getElementById("cv-template-picker");
+            var accordion = picker ? picker.closest("details") : null;
+            if (accordion) {
+              accordion.open = false;
+            }
+            requestAnimationFrame(function () {
+              scrollToForm();
+            });
+            return;
+          }
+
+          // Otherwise, select the template with user action (triggers 350ms delay + scroll)
+          window.selectCvTemplate(tmplId, true);
+        });
+      });
+
+      // Also wire any external continue buttons (e.g. in confirmation bar)
+      document
+        .querySelectorAll("#cv-template-picker .cv-continue-to-form-btn")
+        .forEach(function (btn) {
+          btn.addEventListener("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (scrollTimer) clearTimeout(scrollTimer);
+            var picker = document.getElementById("cv-template-picker");
+            var accordion = picker ? picker.closest("details") : null;
+            if (accordion) {
+              accordion.open = false;
+            }
+            requestAnimationFrame(function () {
+              scrollToForm();
+            });
+          });
+        });
+    });
+
+    var scrollTimer = null;
+
+    function scrollToForm() {
+      var target =
+        document.getElementById("resume-upload") ||
+        document.getElementById("cv-polish-form") ||
+        document.querySelector("[data-cv-intake-shell]") ||
+        document.getElementById("cv-builder-form") ||
+        document.querySelector("form[data-default-track]") ||
+        document.querySelector("form.cv-form");
+
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function cardTitle(templateId) {
+      var card = document.querySelector(
+        '[data-template-id="' + templateId + '"]',
+      );
+      var h4 = card && card.querySelector("h4");
+      return h4 ? h4.textContent.trim() : templateId;
+    }
+
+    function updateAccordionSummary(templateId) {
+      var pk = document.getElementById("cv-template-picker");
+      var accordion = pk ? pk.closest("details") : null;
+      if (!accordion) return;
+
+      var summaryLabel =
+        accordion.querySelector("#cv-template-summary-label") ||
+        accordion.querySelector("summary span:first-child");
+      if (!summaryLabel) return;
+
+      summaryLabel.innerHTML =
+        "🎨 " +
+        ui("sum_selected") +
+        ' <strong class="text-[#1A52A6]"></strong> <span class="text-xs text-[#1A52A6] font-bold mr-1.5">' +
+        ui("sum_change") +
+        "</span>";
+      summaryLabel.querySelector("strong").textContent = cardTitle(templateId);
+    }
+
+    /** "Name (tagline)" of the chosen template, in the language of the picker. */
+    function refreshSelectedLabel(templateId) {
+      var labelElem = document.getElementById("cv-selected-tmpl-name");
+      if (!labelElem || !templateId) return;
+      var card = document.querySelector(
+        '[data-template-id="' + templateId + '"]',
+      );
+      var tag = card && card.querySelector('[data-pk="tagline"]');
+      var tagline = tag ? tag.textContent.trim() : "";
+      labelElem.textContent =
+        cardTitle(templateId) + (tagline ? " (" + tagline + ")" : "");
+      updateAccordionSummary(templateId);
+    }
+
+    window.selectCvTemplate = function (templateId, isUserAction) {
+      refreshSelectedLabel(templateId);
+
+      // Update is-selected state and radio checked state
+      document.querySelectorAll(".cv-tmpl-card").forEach(function (c) {
+        var isThis = c.getAttribute("data-template-id") === templateId;
+        c.classList.toggle("is-selected", isThis);
+        var radio = c.querySelector(".cv-tmpl-input");
+        if (radio) radio.checked = isThis;
+      });
+
+      // Update hidden form inputs if present
+      var hiddenInputs = document.querySelectorAll(
+        'input[name="template"], input[name="cv_template"]',
+      );
+      hiddenInputs.forEach(function (input) {
+        input.value = templateId;
+      });
+
+      // Save in sessionStorage
+      try {
+        sessionStorage.setItem("al_haasfalt_preferred_cv_template", templateId);
+      } catch (e) {}
+
+      document.dispatchEvent(
+        new CustomEvent("cv-template-change", { detail: { id: templateId } }),
+      );
+
+      // If user explicitly chose this template, pushState and smooth scroll to form after 350ms delay
+      if (isUserAction) {
+        try {
+          var newHash = "#template-" + templateId;
+          if (window.location.hash !== newHash) {
+            history.pushState(
+              { cvTemplate: templateId },
+              "",
+              window.location.pathname + window.location.search + newHash,
+            );
+          }
+        } catch (e) {}
+
+        if (scrollTimer) clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(function () {
+          var picker = document.getElementById("cv-template-picker");
+          var accordion = picker ? picker.closest("details") : null;
+          if (accordion) {
+            accordion.open = false;
+          }
+          requestAnimationFrame(function () {
+            scrollToForm();
+          });
+        }, 350);
+      }
+    };
+
+    window.addEventListener("popstate", function (e) {
+      var tmpl = e.state && e.state.cvTemplate;
+      if (!tmpl) {
+        var m = window.location.hash.match(/^#template-([a-z0-9_-]+)$/i);
+        if (m) tmpl = m[1];
+      }
+      if (tmpl) {
+        window.selectCvTemplate(tmpl, false);
+        var picker = document.getElementById("cv-template-picker");
+        var accordion = picker ? picker.closest("details") : null;
+        if (accordion) accordion.open = true;
+      }
+    });
+
+    function syncExecutiveTemplateVisibility() {
+      var trParam = new URLSearchParams(location.search).get('track') || '';
+      var trackRadio = document.querySelector('input[name="track"]:checked');
+      var isExec = /^(seniors|executive)$/.test(trParam)
+        || location.pathname.indexOf('executive-resume') !== -1
+        || !!(trackRadio && trackRadio.value === 'executive');
+      document.querySelectorAll('.cv-tmpl-card[data-exec-only="1"]').forEach(function(card) {
+        card.hidden = !isExec;
+        var radio = card.querySelector('.cv-tmpl-input');
+        if (!isExec && radio && radio.checked) {
+          var fallback = document.querySelector('.cv-tmpl-input[value="classic"]');
+          if (fallback) {
+            fallback.checked = true;
+            if (window.selectCvTemplate) window.selectCvTemplate('classic', false);
+          }
+        }
+      });
+    }
+    document.addEventListener('change', function(ev) {
+      if (ev.target && ev.target.name === 'track') syncExecutiveTemplateVisibility();
+    }, true);
+
+    document.addEventListener("DOMContentLoaded", function () {
+      syncExecutiveTemplateVisibility();
+      try {
+        var fromUrl = new URLSearchParams(location.search).get("template");
+        var fromHash = (window.location.hash.match(
+          /^#template-([a-z0-9_-]+)$/i,
+        ) || [])[1];
+        var saved =
+          (fromUrl &&
+          document.querySelector(
+            '.cv-tmpl-input[value="' + fromUrl.replace(/[^a-z]/g, "") + '"]',
+          )
+            ? fromUrl.replace(/[^a-z]/g, "")
+            : null) ||
+          (fromHash &&
+          document.querySelector(
+            '.cv-tmpl-input[value="' + fromHash.replace(/[^a-z]/g, "") + '"]',
+          )
+            ? fromHash.replace(/[^a-z]/g, "")
+            : null) ||
+          (/^(seniors|executive)$/.test(
+            new URLSearchParams(location.search).get("track") || "",
+          ) || location.pathname.indexOf("executive-resume") !== -1
+            ? null
+            : sessionStorage.getItem("al_haasfalt_preferred_cv_template"));
+        if (saved) {
+          var targetRadio = document.querySelector(
+            '.cv-tmpl-input[value="' + saved + '"]',
+          );
+          if (targetRadio) {
+            targetRadio.checked = true;
+            window.selectCvTemplate(saved, false);
+            if (fromUrl || fromHash) {
+              var cardEl = targetRadio.closest(".cv-tmpl-card");
+              if (cardEl)
+                setTimeout(function () {
+                  cardEl.scrollIntoView({ block: "nearest", inline: "center" });
+                }, 300);
+            }
+          }
+        } else {
+          var defaultRadio = document.querySelector(".cv-tmpl-input:checked");
+          if (defaultRadio && defaultRadio.value) {
+            window.selectCvTemplate(defaultRadio.value, false);
+          }
+        }
+      } catch (e) {}
+    });
+  })();
+</script>

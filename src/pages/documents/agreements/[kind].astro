@@ -1,0 +1,459 @@
+---
+import { PRICES, priceLabel } from "../../../config/prices";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import DocumentLanguageSelector from "../../../components/DocumentLanguageSelector.astro";
+import LegalDisclaimer from "../../../components/LegalDisclaimer.astro";
+import PrivacyAgree from "../../../components/PrivacyAgree.astro";
+import PaymentGate from "../../../components/PaymentGate.astro";
+import ServicePaymentBox from "../../../components/ServicePaymentBox.astro";
+import DocUpsells from "../../../components/DocUpsells.astro";
+import SelfHelpAck from "../../../components/SelfHelpAck.astro";
+import DocDraftGuard from "../../../components/DocDraftGuard.astro";
+import DocMilestones from "../../../components/DocMilestones.astro";
+import { IL_PHONE_PATTERN, IL_PHONE_TITLE } from "../../../lib/field-dictionary";
+import { formatById } from "../../../data/document-formats";
+import { AGREEMENTS, AGREEMENT_DOC_CSS, AGREEMENT_KINDS, DOC_SERVICE_TYPE, formFields, type AgreementKind } from "../../../lib/documents-agreements";
+import { DOCS_SECTION_LABEL, DOCS_STRIP } from "../../../lib/documents-hub";
+import { SIGNATURE_WORDING } from "../../../lib/documents-signature";
+
+export function getStaticPaths() {
+  return AGREEMENT_KINDS.map((kind) => ({ params: { kind: AGREEMENTS[kind].slug }, props: { kind } }));
+}
+const { kind } = Astro.props as { kind: AgreementKind };
+const spec = AGREEMENTS[kind];
+const format = formatById(spec.formatId)!;
+const sessionKey = `doc-${kind}-service-request-id`;
+---
+
+<BaseLayout
+  title={`${spec.label} (${priceLabel("doc_document")}) | ${DOCS_SECTION_LABEL} | על האספלט`}
+  description={`${format.short} ${priceLabel("doc_document")}, קובצי Word + PDF למייל.`}
+>
+  <Fragment set:html={`<style>${AGREEMENT_DOC_CSS}</style>`} />
+  <main data-pilot-family="documents" class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 text-[#222120]" dir="rtl" data-agreement-kind={kind}>
+    <p class="text-sm mb-3"><a href="/documents/#agreements" class="font-bold text-[#1F5FBF]">← {DOCS_SECTION_LABEL}</a></p>
+    <h1 class="text-3xl sm:text-4xl font-black tracking-tight mb-2">{spec.label} ({priceLabel("doc_document")})</h1>
+    <p class="text-slate-700 mb-4 max-w-3xl">{format.short}</p>
+    <p class="ag-strip">
+      {DOCS_STRIP.map((s, i) => (
+        <>
+          {i > 0 && <span class="ag-strip-sep" aria-hidden="true">|</span>}
+          <span><span aria-hidden="true">{s.icon}</span> {s.text}</span>
+        </>
+      ))}
+    </p>
+    <LegalDisclaimer class="mb-6" />
+    <p class="mb-5 lg:hidden"><a href="#ag-preview" class="inline-flex items-center min-h-[44px] font-bold text-[#1F5FBF]">↓ לתצוגה המקדימה של המסמך</a></p>
+
+    <div class="grid gap-6 lg:grid-cols-2 items-start">
+      <form id="doc-form" class="ag-card space-y-4" autocomplete="off" novalidate>
+        <DocumentLanguageSelector defaultLang="he" />
+        <DocMilestones />
+        <h2 class="ag-h2">פרטי המסמך</h2>
+        {formFields(kind).map((f) => (
+          <div data-ag-field={f.name} data-niches={f.niches?.join(" ")} class:list={[f.niches && "hidden"]}>
+            <label for={`ag-${f.name}`} class="block text-sm font-bold text-slate-800 mb-1">
+              {f.label}{f.required && <span class="text-[#8A2E22]"> *</span>}
+            </label>
+            {f.type === "textarea" ? (
+              <textarea id={`ag-${f.name}`} name={f.name} rows="3" maxlength="2000" placeholder={f.placeholder} class="ag-input"></textarea>
+            ) : f.type === "select" ? (
+              <select id={`ag-${f.name}`} name={f.name} class="ag-input bg-white">
+                <option value="">בחרו</option>
+                {f.options?.map((o) => <option value={o.value}>{o.label}</option>)}
+              </select>
+            ) : (
+              <input id={`ag-${f.name}`} name={f.name} type={f.type === "date" ? "date" : f.type === "number" ? "number" : "text"} maxlength="200" placeholder={f.placeholder} class="ag-input" />
+            )}
+            {f.hint && <p class="text-xs text-slate-500 mt-1">{f.hint}</p>}
+          </div>
+        ))}
+
+        <!-- Optional: live identity verification (selfie + drawn signature) and photos for a numbered annex -->
+        <section class="sg-panel compact-block" aria-labelledby="sg-title">
+          <h2 id="sg-title" class="ag-h2">חתימה ואימות זהות (לא חובה)</h2>
+          <label class="flex items-start gap-3 min-h-[44px] font-bold text-slate-800 cursor-pointer">
+            <input type="checkbox" id="sg-on" data-validate-skip class="mt-1 w-5 h-5 accent-[#1F5FBF]" />
+            <span>להוסיף לסוף החוזה בלוק אימות: צילום בזמן החתימה, חתימה, שם ומספר זהות</span>
+          </label>
+          <div id="sg-fields" class="hidden space-y-3">
+            <p class="sg-note">{SIGNATURE_WORDING.privacyNote}</p>
+            <label class="flex items-start gap-3 min-h-[44px] font-bold text-slate-800 cursor-pointer">
+              <input type="checkbox" id="sg-consent" class="mt-1 w-5 h-5 accent-[#1F5FBF]" />
+              <span>אני מסכים/ה שהמצלמה תיפתח ושהצילום שלי יצורף לבלוק האימות במסמך.</span>
+            </label>
+            <div class="sg-cam">
+              <video id="sg-video" class="hidden" playsinline muted></video>
+              <img id="sg-selfie" class="hidden" alt="הצילום שלך" />
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="sg-open" data-validate-skip disabled class="sg-btn">📷 פתיחת המצלמה</button>
+                <button type="button" id="sg-shot" data-validate-skip class="sg-btn hidden">צילום</button>
+                <button type="button" id="sg-retake" data-validate-skip class="sg-btn hidden">צילום מחדש</button>
+              </div>
+              <p id="sg-cam-msg" class="text-xs text-slate-500"></p>
+            </div>
+            <div>
+              <p class="block text-sm font-bold text-slate-800 mb-1">חתימה (עם האצבע או העכבר)</p>
+              <canvas id="sg-pad" width="600" height="200" class="sg-pad" aria-label="משטח חתימה"></canvas>
+              <button type="button" id="sg-clear" data-validate-skip class="sg-btn mt-2">ניקוי החתימה</button>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label for="sg-name" class="block text-sm font-bold text-slate-800 mb-1">שם מלא של החותם/ת</label>
+                <input id="sg-name" type="text" maxlength="100" class="ag-input" />
+              </div>
+              <div>
+                <label for="sg-id" class="block text-sm font-bold text-slate-800 mb-1">מספר זהות</label>
+                <input id="sg-id" type="text" inputmode="numeric" maxlength="9" data-validate="id" class="ag-input" />
+              </div>
+            </div>
+          </div>
+          <div>
+            <label for="sg-photos" class="block text-sm font-bold text-slate-800 mb-1">צילומים לנספח (תעודה, מסמכים, מצב הנכס) — עד 5, לא חובה</label>
+            <input id="sg-photos" type="file" accept="image/jpeg,image/png" multiple class="ag-input bg-white" />
+            <p class="text-xs text-slate-500 mt-1">כל צילום יופיע בסוף המסמך בנספח ממוספר.</p>
+          </div>
+        </section>
+
+        <h2 class="ag-h2 pt-2">לאן לשלוח את המסמך</h2>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label for="ag-contactName" class="block text-sm font-bold text-slate-800 mb-1">שם מלא <span class="text-[#8A2E22]">*</span></label>
+            <input id="ag-contactName" data-contact name="contactName" type="text" maxlength="100" required class="ag-input" />
+          </div>
+          <div>
+            <label for="ag-contactPhone" class="block text-sm font-bold text-slate-800 mb-1">טלפון <span class="text-[#8A2E22]">*</span></label>
+            <input id="ag-contactPhone" data-contact name="contactPhone" type="tel" maxlength="15" pattern={IL_PHONE_PATTERN} title={IL_PHONE_TITLE} required placeholder="0501234567" inputmode="tel" class="ag-input" />
+          </div>
+        </div>
+        <div>
+          <label for="ag-contactEmail" class="block text-sm font-bold text-slate-800 mb-1">מייל לקבלת המסמך <span class="text-[#8A2E22]">*</span></label>
+          <input id="ag-contactEmail" data-contact name="contactEmail" type="email" maxlength="150" required placeholder="your@email.com" class="ag-input" />
+        </div>
+
+        <div class="rounded-xl bg-[#F2F1EE] border border-[#E5E4E0] p-3">
+          <SelfHelpAck id="ag-legal-confirm" />
+        </div>
+        <PrivacyAgree id="ag-privacy" />
+
+        <p id="ag-status" role="status" aria-live="polite" class="hidden text-sm font-bold px-4 py-3 rounded-xl"></p>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button id="ag-submit" type="submit" data-wizard-submit class="flex-1 min-h-[52px] rounded-xl bg-[#1F5FBF] hover:bg-[#174A96] text-white font-black transition-colors cursor-pointer">
+            שליחת הפרטים והמשך לתשלום
+          </button>
+          <button type="button" data-open-doc-preview={`doc-agreement-${kind}`} data-validate-skip class="min-h-[52px] px-5 rounded-xl border-2 border-[#1F5FBF] text-[#1F5FBF] bg-white hover:bg-[#F5F4F1] font-bold cursor-pointer">
+            👁️ תצוגה מקדימה
+          </button>
+        </div>
+        <p class="text-xs text-slate-500">הפרטים נשמרים גם בדפדפן שלכם, כדי שלא יאבדו אם תסגרו את הדף.</p>
+      </form>
+
+      <div class="lg:sticky lg:top-24">
+        <p class="text-sm font-black mb-2">תצוגה מקדימה</p>
+        <DocDraftGuard>
+          <article id="ag-preview" data-ui-keep class="ag-card ag-sheet scroll-mt-28" aria-live="polite" aria-label="תצוגה מקדימה של המסמך"></article>
+        </DocDraftGuard>
+      </div>
+    </div>
+
+    <div class="mt-8">
+      <PaymentGate gateId={`doc-${kind}`} formAnchor="#doc-form" submittedNote="הפרטים נקלטו. המסמך יישלח למייל אחרי התשלום והבדיקה.">
+        <ServicePaymentBox
+          price={priceLabel("doc_document")}
+          priceNote={`${spec.label} — קובצי Word + PDF למייל`}
+          amount={String(PRICES.doc_document)}
+          itemName={`${DOCS_SECTION_LABEL} - ${spec.label}`}
+          ctaLabel="המשך לתשלום"
+          trackingId={`doc_${kind}_paypal`}
+          serviceId={DOC_SERVICE_TYPE}
+          activatesServiceRequestFromSessionKey={sessionKey}
+          disclaimer={[
+            "המסמך נכתב לפי הפרטים שמילאתם, ורק לפיהם. פרט שלא מילאתם מופיע במסמך כשדה מסומן להשלמה, ולא יומצא.",
+            "המסמך הוא כלי עזר לשירות עצמי ואינו ייעוץ משפטי.",
+          ]}
+        />
+      </PaymentGate>
+      <DocUpsells kind={kind} />
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .ag-card { background: #fff; border: 1px solid #E5E4E0; border-radius: 1rem; box-shadow: 0 1px 3px rgba(34, 33, 32, .08); padding: 1.25rem; }
+  .ag-sheet { padding: 1.75rem 1.5rem; min-height: 24rem; }
+  .ag-h2 { font-size: 1.05rem; font-weight: 900; color: #222120; margin: 0; }
+  .ag-input { width: 100%; border-radius: .75rem; border: 1px solid #D3D1CB; padding: .6rem .75rem; font-size: 1rem; color: #222120; }
+  .ag-input:focus { outline: 2px solid #1A52A6; outline-offset: 1px; border-color: #1A52A6; }
+  .ag-strip { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .9rem; margin: 0 0 1.25rem; padding: .7rem 1rem; border-radius: 1rem; background: #F2F1EE; border: 1px solid #E5E4E0; font-size: .9rem; font-weight: 800; }
+  .ag-strip-sep { color: #BDBAB2; }
+  @media (max-width: 639px) { .ag-strip-sep { display: none; } }
+  .sg-panel { display: grid; gap: .75rem; padding: 1rem; border: 1px solid #E5E4E0; border-radius: 1rem; background: #FCFCFA; }
+  .sg-note { margin: 0; font-size: .85rem; color: #4A4844; background: #F2F1EE; border-radius: .7rem; padding: .6rem .75rem; }
+  .sg-btn { min-height: 44px; padding: 0 1rem; border-radius: .75rem; border: 2px solid #1F5FBF; background: #fff; color: #1F5FBF; font-weight: 800; cursor: pointer; }
+  .sg-btn:disabled { opacity: .45; cursor: not-allowed; }
+  .sg-cam video, .sg-cam img { width: 100%; max-width: 320px; border-radius: .75rem; border: 1px solid #E5E4E0; margin-bottom: .5rem; }
+  .sg-pad { width: 100%; max-width: 600px; height: auto; aspect-ratio: 3 / 1; background: #fff; border: 1px dashed #BDBAB2; border-radius: .75rem; touch-action: none; cursor: crosshair; }
+</style>
+
+<script>
+  import { AGREEMENTS, activeFields, formFields, agreementBodyHtml, isAgreementKind, leaseBondCap, renderAgreement } from "../../../lib/documents-agreements";
+  import { agreementArabicSummaryHtml } from "../../../lib/documents-agreements-ar";
+  import { paintMilestones } from "../../../lib/doc-draft-guard";
+
+  const root = document.querySelector<HTMLElement>("[data-agreement-kind]");
+  const kind = root?.dataset.agreementKind;
+  const form = document.getElementById("doc-form") as HTMLFormElement | null;
+  const preview = document.getElementById("ag-preview");
+  const statusEl = document.getElementById("ag-status");
+  const submitBtn = document.getElementById("ag-submit") as HTMLButtonElement | null;
+
+  if (isAgreementKind(kind) && form && preview) {
+    const spec = AGREEMENTS[kind];
+    const draftKey = `doc-agreement:${kind}:v1`;
+    const sessionKey = `doc-${kind}-service-request-id`;
+    const fieldNames = new Set(formFields(kind).map((f) => f.name));
+
+    const values = (): Record<string, string> => {
+      const v: Record<string, string> = {};
+      for (const el of Array.from(form.elements) as HTMLInputElement[]) {
+        if (el.name && fieldNames.has(el.name)) v[el.name] = el.value;
+      }
+      return v;
+    };
+    const lang = (): string => (window as unknown as { getDocumentLanguage?: () => string }).getDocumentLanguage?.() || "he";
+
+    /** The document in the chosen language: Hebrew text, Arabic labels with the details, or both. */
+    const sheet = (l: string): string => {
+      const v = values();
+      const he = agreementBodyHtml(renderAgreement(kind, v));
+      if (l === "ar") return agreementArabicSummaryHtml(kind, v);
+      if (l === "bi") return `${he}<hr style="margin:1.5rem 0;border:0;border-top:1px solid #E5E4E0">${agreementArabicSummaryHtml(kind, v)}`;
+      return he;
+    };
+    (window as unknown as { docAgreementPreviewHtml?: (l: string) => string }).docAgreementPreviewHtml = sheet;
+
+    const syncNiche = () => {
+      const active = new Set(activeFields(kind, values()).map((f) => f.name));
+      form.querySelectorAll<HTMLElement>("[data-ag-field][data-niches]").forEach((box) => {
+        box.classList.toggle("hidden", !active.has(box.dataset.agField ?? ""));
+      });
+    };
+    /** Milestones bar: details filled, delivery details valid, both ticks given. */
+    const milestones = () => {
+      const v = values();
+      const filled = activeFields(kind, v).filter((f) => f.required).every((f) => !!v[f.name]?.trim());
+      const contactOk = Array.from(form.querySelectorAll<HTMLInputElement>("[data-contact]")).every((el) => el.validity.valid);
+      const ticks = !!(document.getElementById("ag-legal-confirm") as HTMLInputElement | null)?.checked && !!(document.getElementById("ag-privacy") as HTMLInputElement | null)?.checked;
+      paintMilestones([filled, contactOk, ticks]);
+    };
+    /** Lease: the preview is blurred before payment, so an over-cap security is flagged right under its field. */
+    const bondWarn = () => {
+      if (kind !== "lease") return;
+      const field = form.querySelector<HTMLInputElement>('[name="bondAmount"]');
+      if (!field) return;
+      let note = document.getElementById("ag-bond-warning");
+      const cap = leaseBondCap(values());
+      if (!cap || cap.amount <= cap.cap) { note?.remove(); field.removeAttribute("aria-describedby"); return; }
+      if (!note) {
+        note = document.createElement("p");
+        note.id = "ag-bond-warning";
+        note.setAttribute("role", "alert");
+        note.className = "mt-1.5 text-xs font-bold leading-relaxed";
+        note.style.color = "#8A2E22";
+        field.insertAdjacentElement("afterend", note);
+      }
+      note.textContent = `הסכום גבוה מהתקרה שהחוק מתיר לפיקדון כספי או לערבות בנקאית בשכירות דירה: עד ${cap.cap.toLocaleString("he-IL")} ₪ (הנמוך מבין 3 חודשי שכירות לבין שליש מדמי השכירות לכל התקופה). אפשר להקטין את הסכום, או לבחור צ׳ק ביטחון או שטר חוב.`;
+      field.setAttribute("aria-describedby", "ag-bond-warning");
+    };
+    const draw = () => {
+      syncNiche();
+      milestones();
+      bondWarn();
+      preview.innerHTML = sheet(lang());
+      try { localStorage.setItem(draftKey, JSON.stringify(values())); } catch { /* private mode */ }
+    };
+    try {
+      const saved = JSON.parse(localStorage.getItem(draftKey) || "{}") as Record<string, string>;
+      for (const el of Array.from(form.elements) as HTMLInputElement[]) {
+        if (el.name && fieldNames.has(el.name) && typeof saved[el.name] === "string") el.value = saved[el.name];
+      }
+    } catch { /* ignore */ }
+    draw();
+    form.addEventListener("input", draw);
+    form.addEventListener("change", draw);
+    window.addEventListener("doc-lang-change", draw);
+
+    const show = (text: string, kindOf: "error" | "ok") => {
+      if (!statusEl) return;
+      statusEl.textContent = text;
+      statusEl.classList.remove("hidden");
+      statusEl.style.background = kindOf === "error" ? "#F5F4F1" : "#EEF1E4";
+      statusEl.style.color = kindOf === "error" ? "#8A2E22" : "#4A5730";
+    };
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const v = values();
+      const missing = activeFields(kind, v).filter((f) => f.required && !v[f.name]?.trim());
+      if (missing.length) {
+        show(`חסרים שדות חובה: ${missing.map((f) => f.label).join(", ")}`, "error");
+        form.querySelector<HTMLElement>(`[name="${missing[0].name}"]`)?.focus();
+        return;
+      }
+      for (const el of Array.from(form.querySelectorAll<HTMLInputElement>("[data-contact]"))) {
+        if (!el.checkValidity()) { show(el.title || el.validationMessage, "error"); el.reportValidity(); return; }
+      }
+      const legal = document.getElementById("ag-legal-confirm") as HTMLInputElement | null;
+      if (legal && !legal.checked) { show("יש לאשר שהמסמך אינו ייעוץ משפטי.", "error"); legal.focus(); return; }
+      const privacy = document.getElementById("ag-privacy") as HTMLInputElement | null;
+      if (privacy && !privacy.checked) { show("יש לאשר את מדיניות הפרטיות.", "error"); privacy.focus(); return; }
+
+      const extra = await (window as unknown as { docSignaturePayload?: () => Promise<Record<string, unknown>> }).docSignaturePayload?.();
+      if (extra && typeof extra.error === "string") { show(extra.error, "error"); return; }
+
+      const fd = new FormData(form);
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "שולח…"; }
+      try {
+        const res = await fetch("/api/documents/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            docKind: kind,
+            documentLanguage: fd.get("documentLanguage") || "he",
+            contactName: fd.get("contactName"),
+            contactPhone: fd.get("contactPhone"),
+            contactEmail: fd.get("contactEmail"),
+            values: v,
+            selfHelpAck: true,
+            ...(extra ?? {}),
+          }),
+        });
+        const data = await res.json().catch(() => null);
+        if (res.ok && data?.ok) {
+          sessionStorage.setItem(sessionKey, data.requestId);
+          sessionStorage.setItem(`resume-submitted:${location.pathname}`, "1");
+          show(`הפרטים נקלטו${data.orderNo ? ` (הזמנה ${data.orderNo})` : ""}. ממשיכים לתשלום למטה.`, "ok");
+          document.dispatchEvent(new CustomEvent("resume-form:submitted"));
+        } else {
+          show(data?.error || "משהו השתבש. אפשר לנסות שוב.", "error");
+        }
+      } catch {
+        show("שגיאת רשת. נסו שוב.", "error");
+      } finally {
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "שליחת הפרטים והמשך לתשלום"; }
+      }
+    });
+  }
+</script>
+
+<script>
+  // Optional signature block: nothing touches the camera until the customer opts in AND consents.
+  const on = document.getElementById("sg-on") as HTMLInputElement | null;
+  const fields = document.getElementById("sg-fields");
+  const consent = document.getElementById("sg-consent") as HTMLInputElement | null;
+  const video = document.getElementById("sg-video") as HTMLVideoElement | null;
+  const selfieImg = document.getElementById("sg-selfie") as HTMLImageElement | null;
+  const openBtn = document.getElementById("sg-open") as HTMLButtonElement | null;
+  const shotBtn = document.getElementById("sg-shot") as HTMLButtonElement | null;
+  const retakeBtn = document.getElementById("sg-retake") as HTMLButtonElement | null;
+  const camMsg = document.getElementById("sg-cam-msg");
+  const pad = document.getElementById("sg-pad") as HTMLCanvasElement | null;
+  const photosEl = document.getElementById("sg-photos") as HTMLInputElement | null;
+  let stream: MediaStream | null = null;
+  let selfie = "";
+  let consentAt = "";
+  let drawn = false;
+
+  const stop = () => { stream?.getTracks().forEach((t) => t.stop()); stream = null; };
+  on?.addEventListener("change", () => {
+    fields?.classList.toggle("hidden", !on.checked);
+    if (!on.checked) { stop(); video?.classList.add("hidden"); }
+  });
+  consent?.addEventListener("change", () => {
+    if (openBtn) openBtn.disabled = !consent.checked;
+    consentAt = consent.checked ? new Date().toISOString() : "";
+    if (!consent.checked) { stop(); video?.classList.add("hidden"); shotBtn?.classList.add("hidden"); }
+  });
+  openBtn?.addEventListener("click", async () => {
+    if (!consent?.checked || !video) return;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 } }, audio: false });
+      video.srcObject = stream;
+      await video.play();
+      video.classList.remove("hidden");
+      selfieImg?.classList.add("hidden");
+      shotBtn?.classList.remove("hidden");
+      retakeBtn?.classList.add("hidden");
+      if (camMsg) camMsg.textContent = "";
+    } catch {
+      if (camMsg) camMsg.textContent = "לא הצלחנו לפתוח את המצלמה. בדקו שאישרתם גישה למצלמה בדפדפן.";
+    }
+  });
+  shotBtn?.addEventListener("click", () => {
+    if (!video || !video.videoWidth) return;
+    const c = document.createElement("canvas");
+    const w = Math.min(480, video.videoWidth);
+    c.width = w;
+    c.height = Math.round((video.videoHeight / video.videoWidth) * w);
+    c.getContext("2d")?.drawImage(video, 0, 0, c.width, c.height);
+    selfie = c.toDataURL("image/jpeg", 0.85);
+    stop();
+    video.classList.add("hidden");
+    if (selfieImg) { selfieImg.src = selfie; selfieImg.classList.remove("hidden"); }
+    shotBtn.classList.add("hidden");
+    retakeBtn?.classList.remove("hidden");
+  });
+  retakeBtn?.addEventListener("click", () => { selfie = ""; openBtn?.click(); });
+
+  // Signature pad (pointer events: finger, pen or mouse).
+  const ctx = pad?.getContext("2d");
+  if (pad && ctx) {
+    ctx.lineWidth = 3;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#222120";
+    let drawing = false;
+    const pos = (e: PointerEvent) => {
+      const r = pad.getBoundingClientRect();
+      return { x: ((e.clientX - r.left) / r.width) * pad.width, y: ((e.clientY - r.top) / r.height) * pad.height };
+    };
+    pad.addEventListener("pointerdown", (e) => { drawing = true; pad.setPointerCapture(e.pointerId); const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+    pad.addEventListener("pointermove", (e) => { if (!drawing) return; const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); drawn = true; });
+    pad.addEventListener("pointerup", () => { drawing = false; });
+    document.getElementById("sg-clear")?.addEventListener("click", () => { ctx.clearRect(0, 0, pad.width, pad.height); drawn = false; });
+  }
+
+  /** Photos for the annex, shrunk on the device so the order stays small. */
+  const shrink = (file: File): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        c.getContext("2d")?.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(img.src);
+        resolve(c.toDataURL("image/jpeg", 0.82));
+      };
+      img.onerror = reject;
+      img.src = URL.createObjectURL(file);
+    });
+
+  (window as unknown as { docSignaturePayload?: () => Promise<Record<string, unknown>> }).docSignaturePayload = async () => {
+    const out: Record<string, unknown> = {};
+    const files = Array.from(photosEl?.files ?? []);
+    if (files.length > 5) return { error: "אפשר לצרף עד 5 צילומים." };
+    if (files.length) {
+      try { out.annexPhotos = await Promise.all(files.map(shrink)); } catch { return { error: "אחד הצילומים לא נפתח. JPG או PNG בלבד." }; }
+    }
+    if (!on?.checked) return out;
+    const name = (document.getElementById("sg-name") as HTMLInputElement | null)?.value.trim() ?? "";
+    const idNumber = (document.getElementById("sg-id") as HTMLInputElement | null)?.value.trim() ?? "";
+    if (!consent?.checked) return { error: "כדי להוסיף בלוק חתימה יש לאשר את הצילום." };
+    if (!selfie) return { error: "בבלוק החתימה חסר צילום. לחצו על «פתיחת המצלמה» ואז «צילום»." };
+    if (!drawn || !pad) return { error: "בבלוק החתימה חסרה חתימה." };
+    if (!name || !/^\d{5,9}$/.test(idNumber)) return { error: "בבלוק החתימה חסר שם מלא או מספר זהות." };
+    out.signature = { consent: true, consentAt, selfie, drawing: pad.toDataURL("image/png"), name, idNumber };
+    return out;
+  };
+</script>

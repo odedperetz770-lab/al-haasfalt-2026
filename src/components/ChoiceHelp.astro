@@ -1,0 +1,29 @@
+---
+interface Props {
+  label?: string;
+  tone?: "light" | "dark";
+}
+
+const { label = "איך לבחור", tone = "light" } = Astro.props;
+const color = tone === "dark" ? "text-sky-200" : "text-slate-600";
+const summaryColor = tone === "dark" ? "text-sky-200" : "text-secondary-blue";
+---
+
+<details class:list={["field-choice-help mt-1.5 text-[11px] leading-relaxed", color]}>
+  <summary class:list={["inline-flex min-h-[44px] cursor-pointer items-center gap-1 font-semibold", summaryColor]}>
+    <span class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-current text-[10px] leading-none" aria-hidden="true">?</span>
+    {label}
+  </summary>
+  <div class="mt-1 max-w-prose">
+    <slot />
+  </div>
+</details>
+
+<style>
+  .field-choice-help > summary {
+    list-style: none;
+  }
+  .field-choice-help > summary::-webkit-details-marker {
+    display: none;
+  }
+</style>

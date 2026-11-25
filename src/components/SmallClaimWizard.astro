@@ -1,0 +1,2353 @@
+---
+/**
+ * SmallClaimWizard.astro
+ * Dual Gateway Small Claims & Defense Engine (Self-Help)
+ *
+ * Mode 1: מסלול תביעה ("חייבים לי כסף / אני רוצה לתבוע" - עד 39,900 ₪)
+ * Mode 2: מסלול הגנה ("תבעו אותי / קיבלתי מכתב התראה / דרישת תשלום")
+ *
+ * Architecture:
+ * - Desktop: Split-screen (50% Form Right, 50% Sticky Live A4 Preview Left)
+ * - Mobile: Segmented tab switcher [ ✍️ עריכה ] | [ 👁️ תצוגה מקדימה ]
+ * - 0ms client-side reactive synchronization
+ * - Hebrew font stack: 'Heebo', 'Rubik', Arial, sans-serif, RTL, isolate
+ * - Brand palette: #222120 (Navy), #BDBAB2 (Gold), #222120 (Slate), #FFFFFF
+ */
+import LegalDraftWatermark from "./LegalDraftWatermark.astro";
+import LegalHeaderNotice from "./LegalHeaderNotice.astro";
+import ComplementaryServiceCard from "./ComplementaryServiceCard.astro";
+import { priceLabel } from "../config/prices";
+import { SMALL_CLAIM_MAX_AMOUNT_ILS } from "../lib/small-claim-generator";
+import { SMALL_CLAIM_TOPICS, SMALL_CLAIM_TOPICS_LIVE } from "../lib/small-claim-topics";
+import { PARTIAL_PREVIEW_LOCK_TEXT, PARTIAL_PREVIEW_WATERMARK } from "../lib/legal-tech/small-claim-dual-engine";
+const ceilingText = SMALL_CLAIM_MAX_AMOUNT_ILS.toLocaleString("he-IL");
+---
+
+<div id="small-claim-wizard-card" data-no-price-swap class="rounded-3xl border border-slate-200 bg-white p-4 sm:p-7 shadow-xl w-full" dir="rtl">
+  <LegalHeaderNotice />
+  <!-- 3-STEP ONLINE FILING RIBBON -->
+  <div class="mb-6 p-4 rounded-2xl bg-gradient-to-r from-blue-50/80 via-indigo-50/50 to-slate-50 border border-blue-100">
+    <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#222120] text-white text-xs font-bold">✓</span>
+        <h4 class="text-xs sm:text-sm font-black text-slate-900">הגשה ישירה מהבית ב-3 שלבים מונחים:</h4>
+      </div>
+      <span class="text-[11px] font-bold text-[#222120] bg-[#BDBAB2]/20 border border-[#BDBAB2]/40 px-2.5 py-0.5 rounded-full">
+        עריכה מקצועית לפי תקנות שיפוט בתביעות קטנות
+      </span>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs text-slate-700">
+      <div class="flex items-center gap-2 p-2 rounded-xl bg-white/90 border border-blue-100/80 shadow-2xs">
+        <span class="text-base">📝</span>
+        <div>
+          <strong class="block font-bold text-slate-900 text-[11px]">1. שאלון כרונולוגי (5 דק')</strong>
+          <span class="text-[10px] text-slate-500">פרטי הצדדים, עובדות וסעדים</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 p-2 rounded-xl bg-white/90 border border-blue-100/80 shadow-2xs">
+        <span class="text-base">📄</span>
+        <div>
+          <strong class="block font-bold text-slate-900 text-[11px]">2. תצוגה חיה A4 ו-PDF</strong>
+          <span class="text-[10px] text-slate-500">מסודר לפי כללי בית המשפט</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 p-2 rounded-xl bg-white/90 border border-blue-100/80 shadow-2xs">
+        <span class="text-base">🌐</span>
+        <div>
+          <strong class="block font-bold text-slate-900 text-[11px]">3. העלאה לנט המשפט</strong>
+          <span class="text-[10px] text-slate-500">אתם מעלים את ה-PDF באזור האישי (GovID)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DUAL GATEWAY CHOICE -->
+  <div class="mb-6 p-1.5 bg-slate-100 rounded-2xl flex items-center gap-1.5 max-w-xl mx-auto border border-slate-200" role="tablist">
+    <button
+      type="button"
+      id="mode-claim-btn"
+      class="flex-1 py-3 px-3 sm:px-4 rounded-xl font-black text-xs sm:text-sm transition-all text-center bg-[#222120] text-white shadow-sm cursor-pointer"
+      role="tab"
+      aria-selected="true"
+    >
+      <span class="block text-base mb-0.5">⚖️</span>
+      <span>אני רוצה לתבוע (תביעה)</span>
+      <span class="block text-[10px] font-normal text-slate-300 mt-0.5">עד {ceilingText} ₪ בחוק</span>
+    </button>
+
+    <button
+      type="button"
+      id="mode-defense-btn"
+      class="flex-1 py-3 px-3 sm:px-4 rounded-xl font-black text-xs sm:text-sm transition-all text-center text-slate-600 hover:text-slate-900 cursor-pointer"
+      role="tab"
+      aria-selected="false"
+    >
+      <span class="block text-base mb-0.5">🛡️</span>
+      <span>תבעו אותי (אני נתבע)</span>
+      <span class="block text-[10px] font-normal text-slate-500 mt-0.5">מענה, הגנה והכחשת חוב</span>
+    </button>
+  </div>
+
+  <!-- 5-STEP PROGRESS STEPPER (CLAIM MODE: 1 -> 2 -> 3 -> 4 -> 5) -->
+  <div id="sc-steps-header-claim" class="mb-6 bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs" aria-label="שלבי התהליך">
+    <!-- Top Exit & Autosave Bar -->
+    <div class="sc-exit-bar flex items-center justify-between pb-2 mb-2 sm:mb-4 border-b border-slate-100 text-xs">
+      <div class="flex items-center gap-1.5 text-slate-500 font-medium">
+        <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true"></span>
+        <span class="text-[11px] text-slate-600">שמירה אוטומטית פעילה</span>
+      </div>
+      <a href="/services/small-claim-filing/" class="min-h-[44px] text-[11px] text-slate-500 hover:text-slate-800 flex items-center gap-1 font-semibold no-underline transition-colors" title="שמור וצא מהטופס">
+        <span>✕</span>
+        <span>שמור וצא</span>
+      </a>
+    </div>
+
+    <!-- Mobile Stepper (Screen < sm) -->
+    <div class="sm:hidden space-y-2">
+      <div class="flex items-center justify-between gap-2 px-0.5">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="sc-mobile-step-badge" class="w-6 h-6 rounded-full flex items-center justify-center font-black text-xs bg-[#222120] text-white shrink-0">1</span>
+          <span id="sc-mobile-step-title" class="text-xs font-bold text-slate-900 truncate">פרטי התובע/ת (שלך)</span>
+        </div>
+        <span class="text-[11px] text-slate-500 font-medium shrink-0">שלב <span data-sc-step-num>1</span> מתוך 5</span>
+      </div>
+      <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+        <div id="sc-mobile-progress-bar" class="bg-[#BDBAB2] h-1.5 transition-all duration-300 rounded-full" style="width: 20%;"></div>
+      </div>
+    </div>
+
+    <!-- Desktop / Tablet Stepper (Screen >= sm) -->
+    <div class="hidden sm:flex items-center justify-between max-w-2xl mx-auto relative px-2">
+      <div class="absolute top-5 left-10 right-10 -translate-y-1/2 h-1 bg-slate-200 -z-0"></div>
+      <div id="sc-progress-bar" class="absolute top-5 right-10 -translate-y-1/2 h-1 bg-[#BDBAB2] transition-all duration-300 -z-0" style="width: 0%;"></div>
+
+      <!-- Step 1 Button -->
+      <button type="button" class="sc-step-indicator relative z-10 flex flex-col items-center gap-1.5 focus:outline-none cursor-pointer" data-step="1">
+        <div id="sc-step-badge-1" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-black text-xs sm:text-sm transition-all duration-200 bg-[#222120] text-white ring-4 ring-[#BDBAB2]/40 shadow-md">
+          1
+        </div>
+        <span id="sc-step-text-1" class="text-[11px] sm:text-xs font-black text-[#222120]">פרטי התובע/ת</span>
+      </button>
+
+      <!-- Step 2 Button -->
+      <button type="button" class="sc-step-indicator relative z-10 flex flex-col items-center gap-1.5 focus:outline-none cursor-pointer" data-step="2">
+        <div id="sc-step-badge-2" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-black text-xs sm:text-sm transition-all duration-200 bg-slate-100 text-slate-400 border border-slate-300">
+          2
+        </div>
+        <span id="sc-step-text-2" class="text-[11px] sm:text-xs font-semibold text-slate-400">הנתבע/ת ובית המשפט</span>
+      </button>
+
+      <!-- Step 3 Button -->
+      <button type="button" class="sc-step-indicator relative z-10 flex flex-col items-center gap-1.5 focus:outline-none cursor-pointer" data-step="3">
+        <div id="sc-step-badge-3" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-black text-xs sm:text-sm transition-all duration-200 bg-slate-100 text-slate-400 border border-slate-300">
+          3
+        </div>
+        <span id="sc-step-text-3" class="text-[11px] sm:text-xs font-semibold text-slate-400">עובדות המקרה</span>
+      </button>
+
+      <!-- Step 4 Button -->
+      <button type="button" class="sc-step-indicator relative z-10 flex flex-col items-center gap-1.5 focus:outline-none cursor-pointer" data-step="4">
+        <div id="sc-step-badge-4" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-black text-xs sm:text-sm transition-all duration-200 bg-slate-100 text-slate-400 border border-slate-300">
+          4
+        </div>
+        <span id="sc-step-text-4" class="text-[11px] sm:text-xs font-semibold text-slate-400">סכום ופירוט נזק</span>
+      </button>
+
+      <!-- Step 5 Button -->
+      <button type="button" class="sc-step-indicator relative z-10 flex flex-col items-center gap-1.5 focus:outline-none cursor-pointer" data-step="5">
+        <div id="sc-step-badge-5" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-black text-xs sm:text-sm transition-all duration-200 bg-slate-100 text-slate-400 border border-slate-300">
+          5
+        </div>
+        <span id="sc-step-text-5" class="text-[11px] sm:text-xs font-semibold text-slate-400">בדיקה והפקה</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- STEPPER HEADER (DEFENSE MODE) -->
+  <div id="sc-steps-header-defense" class="mb-6 hidden bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs" aria-label="שלבי כתב הגנה">
+    <div class="flex items-center justify-between max-w-xl mx-auto relative">
+      <div class="sc-def-indicator flex-1 text-center" data-def-indicator="1">
+        <div class="mx-auto w-10 h-10 rounded-full flex items-center justify-center font-black text-sm bg-amber-600 text-white shadow-md">1</div>
+        <span class="text-xs font-bold mt-1.5 block text-slate-900">סוג האיום ושמות</span>
+      </div>
+      <div class="h-0.5 flex-1 bg-slate-200 -mt-4"></div>
+      <div class="sc-def-indicator flex-1 text-center" data-def-indicator="2">
+        <div class="mx-auto w-10 h-10 rounded-full flex items-center justify-center font-black text-sm bg-slate-100 text-slate-500 border border-slate-300">2</div>
+        <span class="text-xs font-semibold mt-1.5 block text-slate-500">המסמך המאיים</span>
+      </div>
+      <div class="h-0.5 flex-1 bg-slate-200 -mt-4"></div>
+      <div class="sc-def-indicator flex-1 text-center" data-def-indicator="3">
+        <div class="mx-auto w-10 h-10 rounded-full flex items-center justify-center font-black text-sm bg-slate-100 text-slate-500 border border-slate-300">3</div>
+        <span class="text-xs font-semibold mt-1.5 block text-slate-500">גרסת ההגנה והפקה</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOBILE TABS SWITCHER (< md) -->
+  <!-- Hidden until the last step (syncPreviewVisibility) -->
+  <div id="sc-mobile-tabs" class="md:hidden hidden rounded-2xl bg-slate-100 p-1.5 border border-slate-200 shadow-inner mb-6">
+    <button type="button" id="sc-tab-btn-form" class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-black transition flex items-center justify-center gap-1.5 bg-[#222120] text-white shadow-sm">
+      <span>✍️</span>
+      <span>עריכה</span>
+      <span class="text-[11px] font-normal opacity-90">(שלב <span data-sc-step-num>1</span>/5)</span>
+    </button>
+    <button type="button" id="sc-tab-btn-preview" class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-black transition flex items-center justify-center gap-1.5 text-slate-700 hover:text-slate-900">
+      <span>👁️</span>
+      <span>תצוגה מקדימה</span>
+      <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#BDBAB2]/20 text-[#222120] border border-[#BDBAB2]/40">A4 חי</span>
+    </button>
+  </div>
+
+  <!-- SPLIT SCREEN LAYOUT: 50% Form Right / 50% Live Sticky A4 Preview Left -->
+  <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+    
+    <!-- RIGHT COLUMN (Form Wizard) -->
+    <div id="sc-col-form" class="w-full md:col-span-12 max-w-3xl mx-auto space-y-6">
+      
+      <!-- ======================== CLAIM FORM ======================== -->
+      <form id="sc-wizard-form" novalidate class="space-y-6">
+        
+        <!-- STEP 1: PLAINTIFF DETAILS (אתה / את) -->
+        <div id="sc-step-1" class="sc-step-pane space-y-5">
+          <div class="border-b border-slate-200 pb-3">
+            <h3 class="text-base sm:text-lg font-black text-[#222120]">שלב 1 מתוך 5: פרטי התובע/ת (שלך)</h3>
+            <p class="text-xs text-slate-500">הזינו את פרטיכם האישיים. הנתונים מתעדכנים מיידית בטיוטת כתב התביעה.</p>
+          </div>
+
+          <!-- Plaintiff Box -->
+          <div class="space-y-3.5 bg-slate-50/80 p-4 sm:p-5 rounded-2xl border border-slate-200">
+            <div class="grid sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">שם מלא *</label>
+                <input type="text" id="sc-p-name" class="min-h-11 w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-[#222120] focus:border-[#222120] outline-none" placeholder="ישראל ישראלי" required />
+                <span class="sc-error-text text-rose-600 text-xs mt-0.5 hidden">נא להזין שם מלא</span>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">מספר תעודת זהות *</label>
+                <input type="text" id="sc-p-id" class="min-h-11 w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-[#222120] focus:border-[#222120] outline-none" placeholder="012345678" maxlength="9" pattern="[0-9]{9}" required />
+                <span class="sc-error-text text-rose-600 text-xs mt-0.5 hidden">נא להזין ת.ז תקינה (9 ספרות)</span>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">כתובת מלאה למשלוח כתבי בי-דין *</label>
+              <input type="text" id="sc-p-address" class="min-h-11 w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-[#222120] focus:border-[#222120] outline-none" placeholder="רחוב, מספר בית, עיר, מיקוד" required />
+              <span class="sc-error-text text-rose-600 text-xs mt-0.5 hidden">נא להזין כתובת מלאה</span>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">טלפון נייד *</label>
+                <input type="tel" id="sc-p-phone" class="min-h-11 w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-[#222120] focus:border-[#222120] outline-none" placeholder="050-1234567" required />
+                <span class="sc-error-text text-rose-600 text-xs mt-0.5 hidden">נא להזין טלפון תקין</span>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">כתובת אימייל</label>
+                <input type="email" id="sc-p-email" class="min-h-11 w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-[#222120] focus:border-[#222120] outline-none" placeholder="yossi@example.com" />
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-2 flex justify-end">
+            <button type="button" class="sc-next-btn btn-lift w-full sm:w-auto py-3.5 px-6 rounded-2xl bg-[#222120] hover:bg-[#174A96] border-b-4 border-[#BDBAB2] text-white font-black text-xs sm:text-sm shadow-md transition-all cursor-pointer">
+              המשך לשלב 2: פרטי הנתבע/ת ובית המשפט ←
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 2: DEFENDANT & COURT VENUE -->
+        <div id="sc-step-2" class="sc-step-pane hidden space-y-5">
+          <div class="border-b border-slate-200 pb-3">
+            <h3 class="text-base sm:text-lg font-black text-[#222120]">שלב 2 מתוך 5: פרטי הנתבע/ת ובית המשפט המוסמך</h3>
+            <p class="text-xs text-slate-500">נגד מי מוגשת התביעה ובאיזו עיר? הסמכות המקומית נקבעת לרוב לפי מקום עסקי הנתבע או מקום ביצוע העסקה.</p>
+          </div>
+
+          <!-- Defendant Box -->
+          <div class="space-y-3.5 bg-slate-50/80 p-4 sm:p-5 rounded-2xl border border-slate-200">
+            <div class="grid sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">שם הנתבע/ת או שם החברה *</label>
+                <input type="text" id="sc-d-name" data-company-lookup class="w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-[#222120] focus:border-[#222120] outline-none" placeholder="ישראל כהן / חברת אלפא בע״מ" required />
+                <span class="sc-error-text text-rose-600 text-xs mt-0.5 hidden">נא להזין שם נתבע</span>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ת.ז / ח.פ של הנתבע (מומלץ)</label>
+                <input type="text" id="sc-d-id" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-[#222120] focus:border-[#222120] outline-none" placeholder="515000000 או ת.ז" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">כתובת מלאה של הנתבע/ת (חיוני להמצאת כתב התביעה) *</label>
+              <input type="text" id="sc-d-address" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-[#222120] focus:border-[#222120] outline-none" placeholder="רחוב, מספר בית, עיר" required />
+              <span class="sc-error-text text-rose-600 text-xs mt-0.5 hidden">נא להזין כתובת להמצאה</span>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">טלפון הנתבע (אם ידוע)</label>
+                <input type="tel" id="sc-d-phone" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-[#222120] focus:border-[#222120] outline-none" placeholder="03-1234567 / 050-0000000" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">אימייל הנתבע (אם ידוע)</label>
+                <input type="email" id="sc-d-email" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-[#222120] focus:border-[#222120] outline-none" placeholder="opp@company.com" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Court Venue Box -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+            <label class="block text-xs font-bold text-slate-800 mb-1">עיר בית המשפט המועדפת</label>
+            <input type="text" id="sc-court-city" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-[#222120] focus:border-[#222120] outline-none" placeholder="תל אביב / ירושלים / חיפה / באר שבע (או השאירו ריק לקביעה בנט המשפט)" />
+            <p class="text-[11px] text-slate-500 leading-relaxed">
+              💡 <strong>כללי סמכות מקומית:</strong> ככלל, מגישים בבית המשפט באזור שבו הנתבע גר/עובד, או שבו בוצעה העסקה/נמסר המוצר.
+            </p>
+          </div>
+
+          <div class="pt-2 flex justify-between items-center gap-3">
+            <button type="button" class="sc-prev-btn py-3 px-5 rounded-2xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition-colors cursor-pointer">
+              → חזרה לשלב 1
+            </button>
+            <button type="button" class="sc-next-btn btn-lift flex-1 sm:flex-none py-3.5 px-6 rounded-2xl bg-[#222120] hover:bg-[#174A96] border-b-4 border-[#BDBAB2] text-white font-black text-xs sm:text-sm shadow-md transition-all cursor-pointer">
+              המשך לשלב 3: עובדות המקרה וציר הזמן ←
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 3: FACTS & TIMELINE -->
+        <div id="sc-step-3" class="sc-step-pane hidden space-y-5">
+          <div class="border-b border-slate-200 pb-3">
+            <h3 class="text-base sm:text-lg font-black text-[#222120]">שלב 3 מתוך 5: תיאור עובדות המקרה וציר הזמן</h3>
+            <p class="text-xs text-slate-500">תארו בשפה שלכם מה קרה. הדברים יסודרו בסעיפים עובדתיים מנומקים בטיוטת ה-A4.</p>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-amber-50/90 border border-amber-200 text-amber-950 text-xs space-y-1">
+            <div class="font-bold flex items-center gap-1.5">
+              <span>💡</span>
+              <span>טיפים לכתיבה עובדתית:</span>
+            </div>
+            <p class="text-amber-900 leading-relaxed pr-2">
+              כתבו בצורה עובדתית וכרונולוגית: מתי התקשרתם, מה סוכם, מה שולם, ומתי הופרה ההתחייבות. מומלץ להימנע מהשמצות ולהתמקד במסמכים, התכתבויות ונזקים ישירים.
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">תאריך האירוע / מועד תחילת ההתקשרות *</label>
+            <input type="text" id="sc-incident-date" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-[#222120] focus:border-[#222120] outline-none" placeholder="01/01/2026" required />
+            <span class="sc-error-text text-rose-600 text-xs mt-0.5 hidden">נא לציין תאריך אירוע</span>
+          </div>
+
+          {SMALL_CLAIM_TOPICS_LIVE && (
+            <div id="sc-topics" role="radiogroup" aria-label="נושא התביעה">
+              <span class="block text-xs font-bold text-slate-700 mb-1.5">על מה התביעה? (לא חובה)</span>
+              <div class="flex flex-wrap gap-2">
+                {SMALL_CLAIM_TOPICS.map((t) => (
+                  <button type="button" role="radio" aria-checked="false" data-topic={t.id} class="sc-topic-chip min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-800 text-xs font-semibold cursor-pointer transition-colors aria-checked:bg-[#222120] aria-checked:text-white aria-checked:border-[#222120]">{t.label}</button>
+                ))}
+              </div>
+              {SMALL_CLAIM_TOPICS.map((t) => (
+                <ul data-topic-hints={t.id} class="hidden mt-2 list-disc pr-5 text-xs text-slate-600 space-y-0.5">
+                  {t.evidenceHints.map((h) => <li>{h}</li>)}
+                </ul>
+              ))}
+            </div>
+          )}
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">תיאור העובדות והשתלשלות המקרה (לפי הסדר) *</label>
+            <textarea
+              id="sc-story"
+              rows="6"
+              class="w-full rounded-xl border border-slate-300 p-3 text-xs sm:text-sm focus:ring-2 focus:ring-[#222120] focus:border-[#222120] outline-none leading-relaxed"
+              placeholder="פרטו: מה נרכש / סוכם? מה שולם בפועל? מה לא סופק או איזה נזק נגרם? מה דרשתם בכתב לפני הפנייה לבית המשפט? (הטקסט יסודר בסעיפים ממוספרים על גבי דף התביעה)..."
+              required
+            ></textarea>
+            <span class="sc-error-text text-rose-600 text-xs mt-0.5 hidden">נא לתאר את המקרה (לפחות 15 תווים)</span>
+          </div>
+
+          <div class="pt-2 flex justify-between items-center gap-3">
+            <button type="button" class="sc-prev-btn py-3 px-5 rounded-2xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition-colors cursor-pointer">
+              → חזרה לשלב 2
+            </button>
+            <button type="button" class="sc-next-btn btn-lift flex-1 sm:flex-none py-3.5 px-6 rounded-2xl bg-[#222120] hover:bg-[#174A96] border-b-4 border-[#BDBAB2] text-white font-black text-xs sm:text-sm shadow-md transition-all cursor-pointer">
+              המשך לשלב 4: סכום התביעה ופירוט הנזק ←
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 4: DAMAGES & COURT FEE -->
+        <div id="sc-step-4" class="sc-step-pane hidden space-y-5">
+          <div class="border-b border-slate-200 pb-3">
+            <h3 class="text-base sm:text-lg font-black text-[#222120]">שלב 4 מתוך 5: סכום התביעה ופירוט רכיבי הנזק</h3>
+            <p class="text-xs text-slate-500">הגדירו את סכום הפיצוי המבוקש. המערכת תחשב אוטומטית את אגרת בית המשפט.</p>
+          </div>
+
+          <!-- Court Claim Fee Live Calculator -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between gap-3">
+              <label class="block text-xs font-bold text-slate-800">סכום התביעה המבוקש (₪) *</label>
+              <span class="text-[11px] text-slate-500 font-medium">תקרה חוקית: {SMALL_CLAIM_MAX_AMOUNT_ILS.toLocaleString("he-IL")} ₪</span>
+            </div>
+            <div class="relative">
+              <input
+                type="number"
+                id="sc-amount"
+                class="w-full rounded-xl border border-slate-300 p-3 text-base sm:text-lg font-bold font-mono focus:ring-2 focus:ring-[#222120] focus:border-[#222120] outline-none"
+                placeholder="הזינו סכום בש״ח"
+                min="1"
+                max={SMALL_CLAIM_MAX_AMOUNT_ILS}
+                required
+              />
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-slate-400 text-sm">₪</span>
+            </div>
+            <span id="sc-amount-error" class="text-rose-600 text-xs hidden font-bold"></span>
+
+            <!-- Quick selection buttons for common amounts -->
+            <div class="space-y-1.5 pt-1">
+              <span class="block text-[11px] font-bold text-slate-600">בחירה מהירה של סכומים נפוצים:</span>
+              <div class="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  class="sc-quick-amount-btn inline-flex items-center min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 text-xs font-semibold transition-colors cursor-pointer"
+                  data-amount="29000"
+                >
+                  29,000 ₪ <span class="text-[10px] text-slate-500 font-normal">(הסכום המוכר)</span>
+                </button>
+                <button
+                  type="button"
+                  class="sc-quick-amount-btn inline-flex items-center min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 text-xs font-semibold transition-colors cursor-pointer"
+                  data-amount="35000"
+                >
+                  35,000 ₪
+                </button>
+                <button
+                  type="button"
+                  class="sc-quick-amount-btn inline-flex items-center min-h-[44px] px-3 py-2 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold transition-colors cursor-pointer"
+                  data-amount={SMALL_CLAIM_MAX_AMOUNT_ILS}
+                >
+                  {ceilingText} ₪ <span class="text-[10px] text-amber-700 font-normal">(התקרה המרבית)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Clarification box: ceiling -->
+            <div class="p-3 rounded-xl bg-blue-50/80 border border-blue-200/90 text-xs text-blue-950 leading-relaxed">
+              <div class="flex items-start gap-2">
+                <span class="text-base shrink-0">ℹ️</span>
+                <div>
+                  <strong class="font-bold block text-blue-900 mb-0.5">תקרת הסכום בתביעות קטנות:</strong>
+                  נכון לשנת 2026, תקרת הסמכות הרשמית בתביעות קטנות עומדת על <strong>{ceilingText} ₪</strong> (לפי צו בתי המשפט המעודכן).
+                </div>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-white border border-slate-200/90 flex items-center justify-between">
+              <div>
+                <span class="font-bold text-slate-900 block text-xs">אגרת בית משפט לפתיחת תיק:</span>
+                <span class="text-[10px] text-slate-500">1% מסכום התביעה (מינימום 50 ₪). בזכייה, בית המשפט מחייב בהחזר.</span>
+              </div>
+              <span id="sc-live-fee-val" class="text-xs sm:text-sm font-black text-[#222120] font-mono bg-slate-100 border border-slate-300 px-2.5 py-1 rounded-lg">50 ₪</span>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">פירוט רכיבי הנזק (כיצד חושב הסכום) *</label>
+            <textarea
+              id="sc-damages-breakdown"
+              rows="3"
+              class="w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-[#222120] focus:border-[#222120] outline-none leading-relaxed"
+              placeholder="למשל: 8,000 ₪ עלות התיקון, 2,000 ₪ אובדן ימי עבודה, 2,500 ₪ עוגמת נפש והוצאות..."
+              required
+            ></textarea>
+            <span class="sc-error-text text-rose-600 text-xs mt-0.5 hidden">נא לפרט את ראשי הנזק</span>
+          </div>
+
+          <div class="pt-2 flex justify-between items-center gap-3">
+            <button type="button" class="sc-prev-btn py-3 px-5 rounded-2xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition-colors cursor-pointer">
+              → חזרה לשלב 3
+            </button>
+            <button type="button" class="sc-next-btn btn-lift flex-1 sm:flex-none py-3.5 px-6 rounded-2xl bg-[#222120] hover:bg-[#174A96] border-b-4 border-[#BDBAB2] text-white font-black text-xs sm:text-sm shadow-md transition-all cursor-pointer">
+              המשך לשלב 5: בדיקה סופית, הצהרה והפקה ←
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 5: REVIEW, SELF-HELP DECLARATION & SUBMIT -->
+        <div id="sc-step-5" class="sc-step-pane hidden space-y-5">
+          <div class="border-b border-slate-200 pb-3">
+            <h3 class="text-base sm:text-lg font-black text-[#222120]">שלב 5 מתוך 5: בדיקה סופית, אישור והפקת כתב התביעה</h3>
+            <p class="text-xs text-slate-500">בדקו את תמצית הפרטים, אשרו את השימוש בשירות עצמי והפיקו את כתב התביעה הסופי (PDF).</p>
+          </div>
+
+          <!-- Review Summary Card -->
+          <div id="sc-claim-review-summary" class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 text-xs sm:text-sm">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+              <h4 class="font-black text-slate-900 flex items-center gap-2">
+                <span>📋</span>
+                <span>סיכום נתוני כתב התביעה</span>
+              </h4>
+              <span class="text-[11px] text-slate-500 font-medium">בדקו שהפרטים נכונים</span>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3 text-xs">
+              <div class="bg-white p-3 rounded-xl border border-slate-200/80">
+                <div class="flex justify-between items-start mb-1">
+                  <span class="font-bold text-slate-500 text-[11px]">התובע/ת:</span>
+                  <button type="button" class="inline-flex items-center min-h-[44px] px-2 text-blue-600 hover:text-blue-800 text-[11px] font-bold cursor-pointer" onclick="window.scJumpToStep(1)">ערוך ✎</button>
+                </div>
+                <p id="sc-sum-plaintiff" class="font-black text-slate-900 m-0">-</p>
+                <p id="sc-sum-plaintiff-sub" class="text-slate-500 text-[11px] m-0">-</p>
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-slate-200/80">
+                <div class="flex justify-between items-start mb-1">
+                  <span class="font-bold text-slate-500 text-[11px]">הנתבע/ת ובית המשפט:</span>
+                  <button type="button" class="inline-flex items-center min-h-[44px] px-2 text-blue-600 hover:text-blue-800 text-[11px] font-bold cursor-pointer" onclick="window.scJumpToStep(2)">ערוך ✎</button>
+                </div>
+                <p id="sc-sum-defendant" class="font-black text-slate-900 m-0">-</p>
+                <p id="sc-sum-court" class="text-slate-500 text-[11px] m-0">-</p>
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-slate-200/80">
+                <div class="flex justify-between items-start mb-1">
+                  <span class="font-bold text-slate-500 text-[11px]">סכום התביעה ואגרה:</span>
+                  <button type="button" class="inline-flex items-center min-h-[44px] px-2 text-blue-600 hover:text-blue-800 text-[11px] font-bold cursor-pointer" onclick="window.scJumpToStep(4)">ערוך ✎</button>
+                </div>
+                <p id="sc-sum-amount" class="font-black text-[#222120] text-base m-0">-</p>
+                <p id="sc-sum-fee" class="text-slate-500 text-[11px] m-0">-</p>
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-slate-200/80">
+                <div class="flex justify-between items-start mb-1">
+                  <span class="font-bold text-slate-500 text-[11px]">עובדות ונושא:</span>
+                  <button type="button" class="inline-flex items-center min-h-[44px] px-2 text-blue-600 hover:text-blue-800 text-[11px] font-bold cursor-pointer" onclick="window.scJumpToStep(3)">ערוך ✎</button>
+                </div>
+                <p id="sc-sum-topic" class="font-bold text-slate-900 m-0">-</p>
+                <p id="sc-sum-story" class="text-slate-500 text-[11px] truncate m-0">-</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Incomplete Checklist ("מה חסר כדי להתקדם") -->
+          <div id="sc-missing-items-box" class="p-4 rounded-2xl bg-amber-50/90 border border-amber-200 space-y-2 hidden">
+            <div class="flex items-center gap-2 text-amber-950 font-bold text-xs sm:text-sm">
+              <span>⚠️</span>
+              <span>מה נשאר להשלים כדי להפיק את כתב התביעה:</span>
+            </div>
+            <ul id="sc-missing-items-list" class="space-y-1.5 text-xs text-amber-900 pr-2">
+            </ul>
+          </div>
+          <div id="sc-ready-notice" class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold flex items-center gap-2 hidden">
+            <span>✓</span>
+            <span>כל שדות החובה הושלמו במלואם. ניתן להפיק את כתב התביעה.</span>
+          </div>
+
+          <!-- REPRESENTATION RULES BADGE -->
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 text-xs flex items-start gap-2">
+            <span class="text-base shrink-0">ℹ️</span>
+            <div class="leading-relaxed">
+              <span>בתביעות קטנות, ככלל, הצדדים מופיעים בעצמם. ייצוג על ידי עורך דין אפשרי רק באישור בית המשפט, ותאגיד מיוצג בדרך כלל על ידי נציג מטעמו. מומלץ לבדוק את הכללים העדכניים באתר בתי המשפט.</span>
+            </div>
+          </div>
+
+          <!-- MANDATORY LEGAL DISCLAIMER -->
+          <div class="p-4 rounded-2xl bg-amber-50/90 border border-amber-200 text-right space-y-2">
+            <label class="flex items-start gap-2.5 text-xs text-amber-950 font-bold cursor-pointer">
+              <input
+                type="checkbox"
+                id="sc-declaration-checkbox"
+                required
+                class="mt-0.5 rounded border-amber-300 text-[#222120] focus:ring-[#BDBAB2] shrink-0"
+              />
+              <span>קראתי ואני מאשר/ת כי המערכת הינה כלי עזר טכני לעריכת לשון ועימוד בלבד, אינה מעניקה ייעוץ משפטי, והגשת המסמך לבית המשפט הינה באחריותי הבלעדית.</span>
+            </label>
+            <span class="sc-error-text text-rose-600 text-xs mt-0.5 hidden">יש לסמן את תיבת האישור כדי להמשיך</span>
+          </div>
+
+          <div class="pt-2 flex justify-between items-center gap-3">
+            <button type="button" class="sc-prev-btn py-3 px-5 rounded-2xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition-colors cursor-pointer">
+              → חזרה לשלב 4
+            </button>
+            <button type="submit" id="sc-submit-claim-btn" class="btn-lift flex-1 py-4 px-6 bg-[#222120] hover:bg-[#174A96] border-b-4 border-[#BDBAB2] text-white font-black text-xs sm:text-base rounded-2xl shadow-md transition-all cursor-pointer">
+              הצגת תצוגה חלקית של כתב התביעה
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- ======================== DEFENSE FORM ======================== -->
+      <form id="def-wizard-form" class="hidden space-y-6" novalidate>
+        <!-- DEFENSE STEP 1: THREAT TYPE & NAMES -->
+        <div id="def-step-1" class="def-step-pane space-y-4">
+          <div class="border-b border-slate-200 pb-3">
+            <h3 class="text-base sm:text-lg font-black text-slate-900">שלב 1 מתוך 3: סוג האיום והצדדים</h3>
+            <p class="text-xs text-slate-500">בחרו איזה מסמך קיבלתם כדי להתאים את המענה המשפטי.</p>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-3">
+            <label class="cursor-pointer border-2 border-slate-200 hover:border-amber-500 rounded-2xl p-3 flex flex-col justify-between bg-white text-xs has-checked:border-amber-600 has-checked:bg-amber-50/50">
+              <input type="radio" name="threat_type" value="small_claim" class="sr-only" checked />
+              <div>
+                <span class="text-xl block mb-1">⚖️</span>
+                <strong class="text-xs text-slate-900 block font-bold">כתב תביעה</strong>
+                <p class="text-[10px] text-slate-500 mt-0.5">יש להגיש הגנה תוך 30 יום (פטור מאגרה).</p>
+              </div>
+            </label>
+            <label class="cursor-pointer border-2 border-slate-200 hover:border-amber-500 rounded-2xl p-3 flex flex-col justify-between bg-white text-xs has-checked:border-amber-600 has-checked:bg-amber-50/50">
+              <input type="radio" name="threat_type" value="demand_letter" class="sr-only" />
+              <div>
+                <span class="text-xl block mb-1">✉️</span>
+                <strong class="text-xs text-slate-900 block font-bold">מכתב מעו״ד</strong>
+                <p class="text-[10px] text-slate-500 mt-0.5">תבנית פנייה מוקדמת / דרישת תשלום עצמית.</p>
+              </div>
+            </label>
+            <label class="cursor-pointer border-2 border-slate-200 hover:border-amber-500 rounded-2xl p-3 flex flex-col justify-between bg-white text-xs has-checked:border-amber-600 has-checked:bg-amber-50/50">
+              <input type="radio" name="threat_type" value="collection_notice" class="sr-only" />
+              <div>
+                <span class="text-xl block mb-1">📋</span>
+                <strong class="text-xs text-slate-900 block font-bold">דרישת גבייה</strong>
+                <p class="text-[10px] text-slate-500 mt-0.5">דרישת תשלום מספק או חברת גבייה.</p>
+              </div>
+            </label>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-3.5 pt-2">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">השם שלכם *</label>
+              <input type="text" id="def-user-name" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-[#222120] outline-none" placeholder="ישראל ישראלי" required />
+              <span class="def-error-text text-rose-600 text-xs mt-0.5 hidden">נא להזין שם</span>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">כתובת שלכם למשלוח *</label>
+              <input type="text" id="def-user-address" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-[#222120] outline-none" placeholder="רחוב הרצל 5, תל אביב" required />
+              <span class="def-error-text text-rose-600 text-xs mt-0.5 hidden">נא להזין כתובת</span>
+            </div>
+          </div>
+
+          <!-- Dynamic fields for: כתב תביעה (כתב הגנה) -->
+          <div id="def-fields-small_claim" class="def-threat-fields space-y-3.5">
+            <div class="grid sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">שם התובע (הצד שכנגד) *</label>
+                <input type="text" id="def-opponent-name" data-company-lookup class="w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-[#222120] outline-none" placeholder="שם התובע / החברה" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">עיר בית המשפט *</label>
+                <input type="text" id="def-court-city" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-[#222120] outline-none" placeholder="למשל: תל אביב, חיפה, ירושלים" />
+              </div>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">מספר תיק (ת"ק) *</label>
+                <input type="text" id="def-case-num" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm font-mono focus:ring-2 focus:ring-[#222120] outline-none" placeholder="12345-01-26" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">הסכום הנתבע מכם (₪)</label>
+                <input type="number" id="def-demanded-amount-sc" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm font-mono font-bold" placeholder="הזינו סכום בש״ח" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic fields for: מכתב מעו"ד -->
+          <div id="def-fields-demand_letter" class="def-threat-fields hidden space-y-3.5">
+            <div class="grid sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">שם עוה"ד ששלח *</label>
+                <input type="text" id="def-lawyer-name" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-[#222120] outline-none" placeholder="עו״ד כהן / משרד עורכי דין..." />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">תאריך המכתב *</label>
+                <input type="date" id="def-letter-date" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-[#222120] outline-none" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">הסכום הנדרש במכתב (₪)</label>
+              <input type="number" id="def-demanded-amount-dl" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm font-mono font-bold" placeholder="8500" />
+            </div>
+          </div>
+
+          <!-- Dynamic fields for: דרישת גבייה -->
+          <div id="def-fields-collection_notice" class="def-threat-fields hidden space-y-3.5">
+            <div class="grid sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">שם הגוף הדורש *</label>
+                <input type="text" id="def-collector-name" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-[#222120] outline-none" placeholder="חברת תקשורת / עירייה / חברת גבייה" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">מספר לקוח / מספר דרישה *</label>
+                <input type="text" id="def-account-num" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm font-mono focus:ring-2 focus:ring-[#222120] outline-none" placeholder="987654321" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">הסכום הנדרש לתשלום (₪)</label>
+              <input type="number" id="def-demanded-amount-cn" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm font-mono font-bold" placeholder="3200" />
+            </div>
+          </div>
+
+          <div class="pt-2 flex justify-end">
+            <button type="button" class="def-next-btn py-3 px-6 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-black text-xs sm:text-sm shadow-md transition-colors cursor-pointer">
+              המשך לשלב 2: המסמך המאיים ←
+            </button>
+          </div>
+        </div>
+
+        <!-- DEFENSE STEP 2: DROPZONE -->
+        <div id="def-step-2" class="def-step-pane hidden space-y-4">
+          <div class="border-b border-slate-200 pb-3">
+            <h3 class="text-base sm:text-lg font-black text-slate-900">שלב 2 מתוך 3: העלאת המסמך המאיים</h3>
+            <p class="text-xs text-slate-500">העלו את קובץ התביעה או המכתב שקיבלתם לצורך חילוץ עובדות.</p>
+          </div>
+
+          <div id="def-dropzone" class="border-2 border-dashed border-amber-300 hover:border-amber-500 bg-amber-50/40 rounded-2xl p-6 text-center cursor-pointer transition">
+            <input type="file" id="def-file-input" class="hidden" accept=".pdf,.png,.jpg,.jpeg" />
+            <span class="text-3xl block mb-2">📄</span>
+            <strong class="text-xs sm:text-sm text-slate-900 block font-bold">לחצו או גררו לכאן את קובץ התביעה / המכתב</strong>
+            <p class="text-[11px] text-slate-500 mt-1">PDF או תמונה עד 15MB</p>
+            <div id="def-file-name-badge" class="mt-2 hidden inline-block bg-amber-200 text-amber-900 font-bold text-xs px-2.5 py-1 rounded-lg"></div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">תוכן המסמך המאיים (אופציונלי):</label>
+            <textarea id="def-threat-text" rows="3" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs font-mono" placeholder="אם יש טקסט שהעתקתם מהמכתב, הדביקו כאן..."></textarea>
+          </div>
+
+          <div class="pt-2 flex justify-between items-center gap-3">
+            <button type="button" class="def-prev-btn py-3 px-5 rounded-2xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-xs transition-colors cursor-pointer">
+              → חזרה לשלב 1
+            </button>
+            <button type="button" class="def-next-btn py-3 px-6 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-black text-xs sm:text-sm shadow-md transition-colors cursor-pointer">
+              המשך לשלב 3: גרסת ההגנה ←
+            </button>
+          </div>
+        </div>
+
+        <!-- DEFENSE STEP 3: NARRATIVE & SUBMIT -->
+        <div id="def-step-3" class="def-step-pane hidden space-y-4">
+          <div class="border-b border-slate-200 pb-3">
+            <h3 class="text-base sm:text-lg font-black text-slate-900">שלב 3 מתוך 3: גרסת ההגנה ("מדוע הם טועים?")</h3>
+            <p class="text-xs text-slate-500">הסבירו במילים שלכם מדוע הדרישה אינה מוצדקת והפיקו כתב הגנה.</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">גרסת ההגנה שלכם בהרחבה *</label>
+            <textarea
+              id="def-narrative"
+              rows="6"
+              class="w-full rounded-xl border border-slate-300 p-3 text-xs sm:text-sm leading-relaxed"
+              placeholder="פרטו: מדוע אינכם חייבים את הסכום? האם סופקה סחורה לקויה? האם שולם החוב? אילו ראיות סותרות יש ברשותכם?..."
+              required
+            ></textarea>
+            <span class="def-error-text text-rose-600 text-xs mt-0.5 hidden">נא לפרט את גרסת ההגנה (לפחות 15 תווים)</span>
+          </div>
+
+          <!-- OPTIONAL DEFENSE REMEDIES (User checked, unchecked by default) -->
+          <div class="space-y-3 p-3.5 bg-slate-50/80 rounded-2xl border border-slate-200 text-xs">
+            <span class="font-bold text-slate-800 block text-xs">בקשות לסעדים (אופציונלי):</span>
+
+            <div class="space-y-1">
+              <label class="flex items-start gap-2 cursor-pointer font-bold text-slate-800">
+                <input type="checkbox" id="def-opt-dismiss-claim" class="mt-0.5 rounded border-slate-300 text-[#222120] focus:ring-[#222120]" />
+                <span>אני מבקש/ת שבית המשפט ידחה את התביעה</span>
+              </label>
+              <p class="text-[11px] text-slate-500 pr-5">תיבה זו אופציונלית, והבקשה נכללת במסמך רק אם סימנתם אותה.</p>
+            </div>
+
+            <div class="space-y-1 pt-1.5 border-t border-slate-200/60">
+              <label class="flex items-start gap-2 cursor-pointer font-bold text-slate-800">
+                <input type="checkbox" id="def-opt-demand-expenses" class="mt-0.5 rounded border-slate-300 text-[#222120] focus:ring-[#222120]" />
+                <span>אני מבקש/ת שבית המשפט יחייב את הצד השני בהוצאות</span>
+              </label>
+              <p class="text-[11px] text-slate-500 pr-5">תיבה זו אופציונלית, והבקשה נכללת במסמך רק אם סימנתם אותה.</p>
+            </div>
+          </div>
+
+          <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-950">
+            <label class="flex items-start gap-2 cursor-pointer font-bold">
+              <input type="checkbox" id="def-declaration-checkbox" required class="mt-0.5 rounded border-amber-300 text-amber-600" />
+              <span>קראתי ואני מאשר/ת כי המערכת הינה כלי עזר טכני לעריכת לשון ועימוד בלבד, אינה מעניקה ייעוץ משפטי, וההגשה באחריותי.</span>
+            </label>
+            <span class="def-error-text text-rose-600 text-xs mt-0.5 hidden">יש לסמן את תיבת האישור</span>
+          </div>
+
+          <div class="pt-2 flex justify-between items-center gap-3">
+            <button type="button" class="def-prev-btn py-3 px-5 rounded-2xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-xs transition-colors cursor-pointer">
+              → חזרה לשלב 2
+            </button>
+            <button type="submit" id="def-submit-btn" class="py-3.5 px-6 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-black text-xs sm:text-sm shadow-md transition-colors cursor-pointer">
+              הפקת כתב הגנה / דחיית חוב (PDF)
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- RESULTS & DOWNLOAD PANE -->
+      <div id="sc-result-pane" class="hidden space-y-5 pt-4">
+        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-center justify-between flex-wrap gap-2">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-base">✓</span>
+            <div>
+              <h4 class="font-black text-xs sm:text-sm" id="result-status-title">התצוגה החלקית מוכנה</h4>
+              <p class="text-[11px] text-emerald-700" id="result-status-subtitle">זו תצוגה חלקית של הטיוטה. המסמך המלא נשלח אחרי תשלום.</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="sc-get-full-btn" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 bg-emerald-700 text-white font-bold text-sm rounded-xl hover:bg-emerald-800 shadow-sm transition-colors cursor-pointer">
+              לקבלת המסמך המלא – <span data-live-price="small_claim_filing">{priceLabel("small_claim_filing")}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- GovID callout -->
+        <div class="p-4 rounded-2xl bg-blue-50/80 border border-blue-200 text-blue-950 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
+          <div class="flex items-center gap-2.5">
+            <span class="text-xl">🏛️</span>
+            <div>
+              <strong class="font-black text-blue-900 block text-xs sm:text-sm">איך מגישים אחרי שמקבלים את המסמך?</strong>
+              <span class="text-blue-700 text-[11px]">נכנסים לנט המשפט (הזדהות לאומית GovID) ומעלים את ה-PDF שתקבלו אחרי התשלום.</span>
+            </div>
+          </div>
+          <a
+            href="https://www.gov.il/he/service/filing_a_small_claim"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center min-h-[44px] px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors no-underline shrink-0"
+          >
+            כניסה לנט המשפט ↗
+          </a>
+        </div>
+
+        <div class="border border-slate-300 rounded-2xl p-4 bg-slate-50/50 shadow-inner overflow-x-auto">
+          <div id="sc-document-preview" data-ui-keep class="bg-white p-5 rounded-xl border border-slate-200 text-slate-900 leading-relaxed text-xs">
+            <!-- Final generated document -->
+          </div>
+        </div>
+
+        <LegalDraftWatermark />
+
+        <!-- OPTIONAL UPSELL (POST-PURCHASE / POST-GENERATION ONLY) -->
+        <div id="sc-contextual-upsell" class="pt-4 border-t border-slate-200">
+          <div class="p-4 sm:p-5 rounded-2xl bg-amber-50/80 border border-amber-200/90 text-right flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs">
+            <div class="flex items-start sm:items-center gap-3">
+              <span class="text-2xl shrink-0 mt-0.5 sm:mt-0">📅</span>
+              <div>
+                <strong class="block text-xs sm:text-sm font-black text-slate-900">
+                  יש לך כבר תאריך לדיון? התכונן ליום המשפט עם מגיעים מוכנים
+                </strong>
+                <p class="text-[11px] sm:text-xs text-slate-600 m-0 mt-0.5 leading-relaxed font-normal">
+                  הכנה עצמאית לדיון: ציר זמן ממוספר של העובדות, סידור נספחים ותרגול שאלות-תשובות לקראת השופט. שירות אופציונלי נפרד ב-<span data-live-price="goready">{priceLabel("goready")}</span>.
+                </p>
+              </div>
+            </div>
+            <a
+              href="/services/goready"
+              class="inline-flex items-center min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-black text-white hover:text-white font-bold text-xs whitespace-nowrap transition-colors shadow-xs no-underline shrink-0 cursor-pointer"
+            >
+              להכנה עם מגיעים מוכנים ←
+            </a>
+          </div>
+        </div>
+
+        <div class="pt-3 flex justify-between items-center border-t border-slate-100">
+          <button type="button" id="sc-start-over-btn" class="min-h-[44px] px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-xs transition-colors cursor-pointer">
+            ↺ עריכה מחדש
+          </button>
+          <a href="/services/legal-tech/" class="inline-flex items-center min-h-[44px] text-xs font-bold text-[#222120] hover:underline">
+            לכל שירותי מחולל המסמכים ←
+          </a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- LEFT COLUMN: STICKY LIVE A4 PREVIEW (50% on Desktop, shown only on the last step) -->
+    <div id="sc-col-preview" class="hidden w-full md:col-span-6 lg:col-span-6 md:sticky md:top-20">
+      <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <!-- Preview Top Header -->
+        <div class="flex items-center justify-between pb-3.5 mb-3 border-b border-slate-200">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="text-xs sm:text-sm font-black text-[#222120]">תצוגה מקדימה חיה (A4)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] sm:text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">כתב תביעה תקני</span>
+            <span class="text-[10px] sm:text-[11px] font-bold text-amber-900 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">0ms סנכרון</span>
+          </div>
+        </div>
+
+        <!-- Scrollable Viewport for the A4 Sheet -->
+        <div class="bg-slate-100/90 rounded-2xl p-3 sm:p-4 border border-slate-200 overflow-y-auto max-h-[780px] shadow-inner">
+          <!-- The A4 Court Document -->
+          <div data-document data-ui-keep class="sc-a4-preview aspect-[1/1.414] bg-white rounded shadow-xl border border-slate-200/90 p-5 sm:p-7 md:p-8 text-slate-800 text-[11px] sm:text-xs leading-relaxed relative flex flex-col justify-between select-text mx-auto w-full" style="font-family: 'Heebo', 'Rubik', Arial, sans-serif; direction: rtl; unicode-bidi: isolate;">
+            <!-- Pre-payment lock: visible watermark over the whole sheet -->
+            <div class="sc-pv-partial-mark" aria-hidden="true"><span>{PARTIAL_PREVIEW_WATERMARK}</span></div>
+            <!-- Faint Watermark -->
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-none select-none opacity-[0.03] rotate-[-25deg]">
+              <span id="sc-pv-watermark" class="text-4xl sm:text-5xl font-black text-slate-900 uppercase tracking-widest">כתב תביעה קטנה</span>
+            </div>
+
+            <!-- VIEW 1: CLAIM (כתב תביעה) -->
+            <div id="sc-pv-view-claim" class="space-y-3.5">
+              <!-- Top Gold/Navy Accent Stripe -->
+              <div class="h-1 bg-gradient-to-r from-[#222120] via-[#BDBAB2] to-[#222120] rounded-full mb-1"></div>
+
+              <!-- Court Header -->
+              <div class="text-center pb-2 border-b border-slate-300">
+                <!-- TODO: תוכן ממתין לאישור עודד: "טיוטה להגשה עצמית" במקום "מדינת ישראל · הרשות השופטת" (שלב 4.8) -->
+                <div class="text-[9px] text-slate-500 font-bold mb-0.5">טיוטה להגשה עצמית</div>
+                <h3 class="text-xs sm:text-sm font-black text-[#222120]">
+                  בבית משפט השלום לתביעות קטנות ב<span id="sc-pv-court-city">__________</span>
+                </h3>
+                <div class="text-[9px] sm:text-[10px] text-slate-500 font-mono mt-0.5">
+                  ת"ק ___________________ (למילוי ע"י המזכירות)
+                </div>
+              </div>
+
+              <!-- Parties Box (תובע נגד נתבע) -->
+              <div class="text-[10px] sm:text-[11px] leading-relaxed bg-slate-50/80 p-2.5 rounded-lg border border-slate-200/80 space-y-1.5">
+                <div>
+                  <strong class="text-[#222120]">התובע/ת:</strong>
+                  <span id="sc-pv-p-name" class="font-bold text-[#222120]">[שם מלא התובע/ת]</span>,
+                  ת.ז: <bdi dir="ltr"><span id="sc-pv-p-id" class="font-mono text-slate-700" dir="ltr">[מספר ת.ז]</span></bdi>,
+                  כתובת: <span id="sc-pv-p-address" class="text-slate-700">[כתובת מלאה]</span>,
+                  טלפון: <bdi dir="ltr"><span id="sc-pv-p-phone" class="font-mono text-slate-700" dir="ltr">[טלפון]</span></bdi>
+                </div>
+                <div class="text-center font-black text-xs text-[#222120] py-0.5">
+                  - נ ג ד -
+                </div>
+                <div>
+                  <strong class="text-[#222120]">הנתבע/ת:</strong>
+                  <span id="sc-pv-d-name" class="font-bold text-[#222120]">[שם מלא הנתבע/ת / חברה]</span>,
+                  ח.פ/ת.ז: <bdi dir="ltr"><span id="sc-pv-d-id" class="font-mono text-slate-700" dir="ltr">[ח.פ / ת.ז]</span></bdi>,
+                  כתובת להמצאה: <span id="sc-pv-d-address" class="text-slate-700">[כתובת נתבע]</span>
+                </div>
+              </div>
+
+              <!-- Claim Nature & Amount Pill -->
+              <div class="flex items-center justify-between bg-[#222120]/5 p-2 rounded-lg border border-[#222120]/15 text-[10px] sm:text-[11px]">
+                <div>
+                  <strong class="text-[#222120]">מהות התביעה:</strong> תביעה כספית / נזיקית / צרכנית
+                </div>
+                <div>
+                  <strong class="text-[#222120]">סכום התביעה:</strong>
+                  <bdi dir="ltr"><span id="sc-pv-amount" class="font-black text-[#222120] font-mono" dir="ltr">0 ₪</span></bdi>
+                  <span class="text-[9px] text-slate-500">(אגרה: <bdi dir="ltr"><span id="sc-pv-fee" class="font-bold text-amber-900" dir="ltr">50 ₪</span></bdi>)</span>
+                </div>
+              </div>
+
+              <!-- Main Title -->
+              <div class="text-center py-1">
+                <h4 class="text-sm sm:text-base font-black text-[#222120] tracking-wide underline underline-offset-4 decoration-[#BDBAB2]">
+                  כתב תביעה
+                </h4>
+              </div>
+
+              <!-- Article 1: Parties Overview -->
+              <div class="text-[10px] sm:text-[11px] text-slate-700">
+                <strong class="text-[#222120]">1. הצדדים:</strong>
+                <span>התובע/ת התקשר/ה עם הנתבע/ת בנסיבות המתוארות להלן, לשם קבלת שירות / רכישת מוצר / יחסי מסחר.</span>
+              </div>
+
+              <!-- Article 2: Narrative & Facts -->
+              <div class="space-y-1 text-[10px] sm:text-[11px]">
+                <strong class="text-[#222120]">2. עובדות המקרה והשתלשלות האירועים:</strong>
+                <div class="text-[10px] text-slate-500 font-medium">
+                  מועד האירוע: <bdi dir="ltr"><span id="sc-pv-date" class="font-bold text-slate-800" dir="ltr">[תאריך האירוע]</span></bdi>
+                </div>
+                <div id="sc-pv-story" class="text-[10px] sm:text-[11px] text-slate-700 bg-slate-50/70 p-2.5 rounded-lg border border-slate-200/70 whitespace-pre-wrap leading-relaxed">
+                  [עובדות המקרה יופיעו כאן בזמן אמת כפי שתקלידו בשלב 2 של השאלון]
+                </div>
+              </div>
+
+              <p class="sc-lock-note">{PARTIAL_PREVIEW_LOCK_TEXT}</p>
+              <div class="sc-locked-tail space-y-3.5" aria-hidden="true">
+              <!-- Article 3: Damages Breakdown -->
+              <div class="space-y-1 text-[10px] sm:text-[11px]">
+                <strong class="text-[#222120]">3. פירוט ראשי הנזק והסכום הנתבע:</strong>
+                <div id="sc-pv-damages" class="text-[10px] sm:text-[11px] text-slate-700 bg-slate-50/70 p-2.5 rounded-lg border border-slate-200/70 whitespace-pre-wrap leading-relaxed">
+                  [פירוט ראשי הנזק יופיע כאן בזמן אמת כפי שתקלידו בשלב 3]
+                </div>
+              </div>
+
+              <!-- Article 4: Requested Remedies -->
+              <div class="text-[10px] sm:text-[11px] text-slate-700 leading-snug">
+                <strong class="text-[#222120]">4. הסעד המבוקש:</strong>
+                <span>אשר על כן, מתבקש בית המשפט הנכבד לחייב את הנתבע/ת לשלם לתובע/ת סך של </span>
+                <bdi dir="ltr"><span id="sc-pv-sum-relief" class="font-black text-[#222120] font-mono" dir="ltr">0 ₪</span></bdi>
+                <span>, בצירוף הפרשי הצמדה וריבית כחוק מיום הגשת התביעה ועד ליום התשלום המלא בפועל, וכן לחייב את הנתבע/ת בהוצאות משפט והחזר אגרת פתיחת תיק.</span>
+              </div>
+
+              <!-- Article 5: Declaration -->
+              <div class="text-[9px] sm:text-[10px] text-slate-500 leading-snug border-t border-slate-200 pt-1.5">
+                5. התובע/ת מצהיר/ה בזאת כי לא הגיש/ה באותה שנת קלנדרית יותר מ-5 תביעות קטנות בבית משפט זה.
+              </div>
+
+              <!-- Signature & Date Block -->
+              <div class="pt-3 mt-3 border-t border-slate-300 flex items-center justify-between text-[10px] text-slate-700">
+                <div>
+                  תאריך: <bdi dir="ltr"><span id="sc-pv-today-date" class="font-bold" dir="ltr">--/--/----</span></bdi>
+                </div>
+                <div class="text-left">
+                  חתימת התובע/ת: <span id="sc-pv-sign-name" class="font-bold text-[#222120]">[שם מלא]</span>
+                </div>
+              </div>
+              </div>
+            </div>
+
+            <!-- VIEW 2: DEFENSE - COURT SMALL CLAIM (כתב הגנה) -->
+            <div id="sc-pv-view-defense-court" class="hidden space-y-3.5" style="display: none;">
+              <div class="h-1 bg-gradient-to-r from-[#222120] via-[#BDBAB2] to-[#222120] rounded-full mb-1"></div>
+
+              <!-- Court Header -->
+              <div class="text-center pb-2 border-b border-slate-300">
+                <!-- TODO: תוכן ממתין לאישור עודד: "טיוטה להגשה עצמית" במקום "מדינת ישראל · הרשות השופטת" (שלב 4.8) -->
+                <div class="text-[9px] text-slate-500 font-bold mb-0.5">טיוטה להגשה עצמית</div>
+                <h3 class="text-xs sm:text-sm font-black text-[#222120]">
+                  בבית משפט השלום לתביעות קטנות ב<span id="def-pv-court-city">__________</span>
+                </h3>
+                <div class="text-[9px] sm:text-[10px] text-slate-500 font-mono mt-0.5">
+                  ת"ק <bdi dir="ltr"><span id="def-pv-case-num" dir="ltr">__________</span></bdi>
+                </div>
+              </div>
+
+              <!-- Parties Box (תובע נגד נתבע) -->
+              <div class="text-[10px] sm:text-[11px] leading-relaxed bg-slate-50/80 p-2.5 rounded-lg border border-slate-200/80 space-y-1.5">
+                <div>
+                  <strong class="text-[#222120]">התובע/ת:</strong>
+                  <span id="def-pv-opponent-name" class="font-bold text-[#222120]">[שם התובע/ת]</span>
+                </div>
+                <div class="text-center font-black text-xs text-[#222120] py-0.5">
+                  - נ ג ד -
+                </div>
+                <div>
+                  <strong class="text-[#222120]">הנתבע/ת:</strong>
+                  <span id="def-pv-user-name" class="font-bold text-[#222120]">[השם שלכם]</span>,
+                  כתובת: <span id="def-pv-user-address" class="text-slate-700">[כתובתכם]</span>
+                </div>
+              </div>
+
+              <!-- Pill -->
+              <div class="flex items-center justify-between bg-amber-500/10 p-2 rounded-lg border border-amber-500/20 text-[10px] sm:text-[11px]">
+                <div>
+                  <strong class="text-[#222120]">מהות:</strong> כתב הגנה
+                </div>
+                <div>
+                  <strong class="text-[#222120]">סכום נתבע:</strong>
+                  <bdi dir="ltr"><span id="def-pv-sc-amount" class="font-black text-[#222120] font-mono" dir="ltr">0 ₪</span></bdi>
+                  <span class="text-[9px] text-emerald-700 font-bold">(פטור מאגרה)</span>
+                </div>
+              </div>
+
+              <!-- Main Title -->
+              <div class="text-center py-1">
+                <h4 class="text-sm sm:text-base font-black text-[#222120] tracking-wide underline underline-offset-4 decoration-[#BDBAB2]">
+                  כתב הגנה - בית משפט לתביעות קטנות
+                </h4>
+              </div>
+
+              <!-- Article 1: Narrative (only what user entered) -->
+              <div class="space-y-1 text-[10px] sm:text-[11px]">
+                <strong class="text-[#222120]">1. גרסת וטיעוני ההגנה:</strong>
+                <div id="def-pv-sc-story" class="text-[10px] sm:text-[11px] text-slate-700 bg-slate-50/70 p-2.5 rounded-lg border border-slate-200/70 whitespace-pre-wrap leading-relaxed">
+                  [גרסת ההגנה והעובדות יופיעו כאן בזמן אמת כפי שתקלידו בשלב 3...]
+                </div>
+              </div>
+
+              <p class="sc-lock-note">{PARTIAL_PREVIEW_LOCK_TEXT}</p>
+              <div class="sc-locked-tail space-y-3.5" aria-hidden="true">
+              <!-- Article 2: Optional Remedies (only visible if checked) -->
+              <div id="def-pv-sc-remedies-wrap" class="hidden text-[10px] sm:text-[11px] text-slate-700 leading-snug space-y-1">
+                <strong class="text-[#222120]">2. בקשות לסעדים:</strong>
+                <ul id="def-pv-sc-remedies-list" class="list-disc pr-4 space-y-0.5">
+                </ul>
+              </div>
+
+              <!-- Signature & Date Block -->
+              <div class="pt-3 mt-3 border-t border-slate-300 flex items-center justify-between text-[10px] text-slate-700">
+                <div>
+                  תאריך: <bdi dir="ltr"><span id="def-pv-sc-date" class="font-bold" dir="ltr">--/--/----</span></bdi>
+                </div>
+                <div class="text-left">
+                  חתימת הנתבע/ת: <span id="def-pv-sc-sign" class="font-bold text-[#222120]">[השם שלכם]</span>
+                </div>
+              </div>
+              </div>
+            </div>
+
+            <!-- VIEW 3: DEFENSE - LAWYER DEMAND LETTER (מכתב מעו"ד - ללא בית משפט) -->
+            <div id="sc-pv-view-demand-letter" class="hidden space-y-3.5" style="display: none;">
+              <div class="h-1 bg-gradient-to-r from-[#222120] via-[#BDBAB2] to-[#222120] rounded-full mb-1"></div>
+
+              <!-- Official Letter Header -->
+              <div class="space-y-1 pb-2 border-b border-slate-200 text-[10px] sm:text-[11px]">
+                <div class="flex justify-between items-center text-slate-500 font-medium">
+                  <span>מכתב מענה רשמי</span>
+                  <span>תאריך: <bdi dir="ltr"><strong id="def-pv-dl-today" class="text-slate-800" dir="ltr">--/--/----</strong></bdi></span>
+                </div>
+                <div class="pt-1">
+                  <strong class="text-[#222120]">לכבוד:</strong> <span id="def-pv-lawyer-name" class="font-bold text-slate-900">[שם עוה"ד ששלח]</span>
+                </div>
+                <div>
+                  <strong class="text-[#222120]">מאת:</strong> <span id="def-pv-dl-user-name" class="font-bold text-slate-900">[השם שלכם]</span>, כתובת: <span id="def-pv-dl-user-addr" class="text-slate-700">[כתובת למשלוח]</span>
+                </div>
+              </div>
+
+              <!-- Subject Header -->
+              <div class="py-1">
+                <h4 class="text-xs sm:text-sm font-black text-[#222120] underline underline-offset-4 decoration-[#BDBAB2]">
+                  הנדון: מענה למכתב התראה מיום <bdi dir="ltr"><span id="def-pv-letter-date" dir="ltr">[תאריך]</span></bdi> / דחיית דרישה
+                </h4>
+              </div>
+
+              <!-- Letter Body -->
+              <div class="text-[10px] sm:text-[11px] text-slate-700 leading-relaxed space-y-2">
+                <p>1. הריני לאשר קבלת מכתבכם שבנדון.</p>
+                <p>2. הריני להודיעכם בזאת כי הח"מ דוחה מכל וכל את דרישתכם לתשלום סך <bdi dir="ltr"><span id="def-pv-dl-amount" class="font-bold text-[#222120] font-mono" dir="ltr">0 ₪</span></bdi>, הן בהיבט העובדתי והן בהיבט המשפטי.</p>
+                <p>3. <strong>להלן העובדות ונימוקי הדחייה:</strong></p>
+                <div id="def-pv-dl-story" class="text-[10px] sm:text-[11px] text-slate-700 bg-slate-50/70 p-2.5 rounded-lg border border-slate-200/70 whitespace-pre-wrap leading-relaxed">
+                  [גרסת ההגנה ונימוקי הדחייה יופיעו כאן בזמן אמת כפי שתקלידו בשלב 3...]
+                </div>
+                <p class="sc-lock-note">{PARTIAL_PREVIEW_LOCK_TEXT}</p>
+                <div class="sc-locked-tail space-y-2" aria-hidden="true">
+                <p>4. לאור האמור לעיל, הנכם נדרשים לחדול מנקיטת כל הליך נוסף כנגד הח"מ. ככל שיינקטו הליכי סרק, יפעל הח"מ למיצוי מלוא זכויותיו ולחיובכם בהוצאות מלאות.</p>
+                </div>
+              </div>
+
+              <!-- Signature -->
+              <div class="sc-locked-tail" aria-hidden="true">
+              <div class="pt-3 mt-3 border-t border-slate-300 flex items-center justify-between text-[10px] text-slate-700">
+                <div>בכבוד רב,</div>
+                <div class="text-left font-bold text-[#222120]" id="def-pv-dl-sign-name">[השם שלכם]</div>
+              </div>
+              </div>
+            </div>
+
+            <!-- VIEW 4: DEFENSE - COLLECTION NOTICE (דרישת גבייה - ללא בית משפט) -->
+            <div id="sc-pv-view-collection" class="hidden space-y-3.5" style="display: none;">
+              <div class="h-1 bg-gradient-to-r from-[#222120] via-[#BDBAB2] to-[#222120] rounded-full mb-1"></div>
+
+              <!-- Official Letter Header -->
+              <div class="space-y-1 pb-2 border-b border-slate-200 text-[10px] sm:text-[11px]">
+                <div class="flex justify-between items-center text-slate-500 font-medium">
+                  <span>פניית בירור והכחשת חוב</span>
+                  <span>תאריך: <bdi dir="ltr"><strong id="def-pv-cn-today" class="text-slate-800" dir="ltr">--/--/----</strong></bdi></span>
+                </div>
+                <div class="pt-1">
+                  <strong class="text-[#222120]">לכבוד:</strong> <span id="def-pv-collector-name" class="font-bold text-slate-900">[שם הגוף הדורש]</span>
+                </div>
+                <div>
+                  <strong class="text-[#222120]">מאת:</strong> <span id="def-pv-cn-user-name" class="font-bold text-slate-900">[השם שלכם]</span>, כתובת: <span id="def-pv-cn-user-addr" class="text-slate-700">[כתובת למשלוח]</span>
+                </div>
+                <div>
+                  <strong class="text-[#222120]">מספר לקוח / דרישה:</strong> <bdi dir="ltr"><span id="def-pv-account-num" class="font-mono text-slate-800 font-bold" dir="ltr">[מספר לקוח/דרישה]</span></bdi>
+                </div>
+              </div>
+
+              <!-- Subject Header -->
+              <div class="py-1">
+                <h4 class="text-xs sm:text-sm font-black text-[#222120] underline underline-offset-4 decoration-[#BDBAB2]">
+                  הנדון: בירור דרישת תשלום והכחשת חוב
+                </h4>
+              </div>
+
+              <!-- Letter Body -->
+              <div class="text-[10px] sm:text-[11px] text-slate-700 leading-relaxed space-y-2">
+                <p>1. פנייתכם ביחס לדרישת תשלום בסך <bdi dir="ltr"><span id="def-pv-cn-amount" class="font-bold text-[#222120] font-mono" dir="ltr">0 ₪</span></bdi> התקבלה אצל הח"מ.</p>
+                <p>2. הח"מ מכחיש/ה בזאת את קיומו של החוב הנטען, ומודיע/ה בזאת כי אין כל עילה לתשלום סכום זה.</p>
+                <p>3. <strong>להלן עיקרי הבירור והעובדות:</strong></p>
+                <div id="def-pv-cn-story" class="text-[10px] sm:text-[11px] text-slate-700 bg-slate-50/70 p-2.5 rounded-lg border border-slate-200/70 whitespace-pre-wrap leading-relaxed">
+                  [גרסת ההגנה והכחשת החוב יופיעו כאן בזמן אמת כפי שתקלידו בשלב 3...]
+                </div>
+                <p class="sc-lock-note">{PARTIAL_PREVIEW_LOCK_TEXT}</p>
+                <div class="sc-locked-tail space-y-2" aria-hidden="true">
+                <p>4. הנכם נדרשים להעביר אסמכתאות, פירוט חשבון מלא והעתק הסכם חתום, ולהקפיא לאלתר כל פעולת גבייה או הוספת חיובים עד לבירור מלא.</p>
+                </div>
+              </div>
+
+              <!-- Signature -->
+              <div class="sc-locked-tail" aria-hidden="true">
+              <div class="pt-3 mt-3 border-t border-slate-300 flex items-center justify-between text-[10px] text-slate-700">
+                <div>בכבוד רב,</div>
+                <div class="text-left font-bold text-[#222120]" id="def-pv-cn-sign-name">[השם שלכם]</div>
+              </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  import { SMALL_CLAIM_MAX_AMOUNT_ILS } from "../lib/small-claim-generator";
+  import { smallClaimFee, SMALL_CLAIM_RULES } from "../lib/small-claim-rules";
+  import SC_A4_AR from "../data/small-claim-a4-ar.json";
+
+  let currentMode: "claim" | "defense" = "claim";
+  let claimStep = 1;
+  let defStep = 1;
+
+  // Elements
+  const modeClaimBtn = document.getElementById("mode-claim-btn");
+  const modeDefenseBtn = document.getElementById("mode-defense-btn");
+  const claimStepsHdr = document.getElementById("sc-steps-header-claim");
+  const defenseStepsHdr = document.getElementById("sc-steps-header-defense");
+  const claimForm = document.getElementById("sc-wizard-form") as HTMLFormElement | null;
+  const defForm = document.getElementById("def-wizard-form") as HTMLFormElement | null;
+  const resultPane = document.getElementById("sc-result-pane");
+  const previewDiv = document.getElementById("sc-document-preview");
+  const startOverBtn = document.getElementById("sc-start-over-btn");
+  const dropzone = document.getElementById("def-dropzone");
+  const fileInput = document.getElementById("def-file-input") as HTMLInputElement | null;
+  const fileNameBadge = document.getElementById("def-file-name-badge");
+  const threatTextarea = document.getElementById("def-threat-text") as HTMLTextAreaElement | null;
+  const scAmountInput = document.getElementById("sc-amount") as HTMLInputElement | null;
+  const scLiveFeeVal = document.getElementById("sc-live-fee-val");
+
+  // Format today's date in IL format
+  const today = new Date();
+  const dateStr = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear()}`;
+  const pvTodayDate = document.getElementById("sc-pv-today-date");
+  if (pvTodayDate) pvTodayDate.textContent = dateStr;
+
+  // The live A4 sheet follows the document language: Hebrew, Arabic, or Hebrew then Arabic.
+  // The Hebrew view is the source; the Arabic one is a translated copy of it, so both always
+  // show the same document with the same details. The preview window shows this same sheet.
+  const SC_VIEW_IDS = ["sc-pv-view-claim", "sc-pv-view-defense-court", "sc-pv-view-demand-letter", "sc-pv-view-collection"];
+  const scArDict = SC_A4_AR as Record<string, string>;
+
+  function activeSheetView(): HTMLElement | null {
+    return SC_VIEW_IDS.map((id) => document.getElementById(id)).find((el) => el && el.dataset.scActive === "1") ?? null;
+  }
+
+  function docLanguage(): "he" | "ar" | "bi" {
+    const l = (window as any).getDocumentLanguage?.() || "he";
+    return l === "ar" || l === "bi" ? l : "he";
+  }
+
+  function plainCopy(view: HTMLElement): HTMLElement {
+    const copy = view.cloneNode(true) as HTMLElement;
+    copy.removeAttribute("id");
+    copy.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+    copy.classList.remove("hidden");
+    copy.style.display = "block";
+    return copy;
+  }
+
+  function arabicCopy(view: HTMLElement): HTMLElement {
+    const copy = plainCopy(view);
+    const walker = document.createTreeWalker(copy, NodeFilter.SHOW_TEXT);
+    const nodes: Text[] = [];
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) nodes.push(n as Text);
+    nodes.forEach((t) => {
+      let val = t.nodeValue || "";
+      const key = val.replace(/\s+/g, " ").trim();
+      if (key && Object.prototype.hasOwnProperty.call(scArDict, key)) val = val.replace(/\S[\s\S]*\S|\S/, scArDict[key]);
+      if (val.includes("₪")) val = val.replace(/₪/g, "ش.ج");
+      t.nodeValue = val;
+    });
+    // Monospace is for numbers; Arabic placeholder text in it spreads apart.
+    copy.querySelectorAll<HTMLElement>(".font-mono").forEach((el) => { if (/[؀-ۿ]/.test(el.textContent || "")) el.classList.remove("font-mono"); });
+    copy.setAttribute("lang", "ar");
+    copy.dataset.scAr = "1";
+    return copy;
+  }
+
+  function applySheetLanguage() {
+    const sheet = document.querySelector<HTMLElement>(".sc-a4-preview");
+    const view = activeSheetView();
+    if (!sheet || !view) return;
+    sheet.querySelectorAll("[data-sc-ar], [data-sc-ar-divider]").forEach((el) => el.remove());
+    const lang = docLanguage();
+    const watermark = document.getElementById("sc-pv-watermark");
+    if (watermark) {
+      const he = watermark.dataset.he || watermark.textContent || "";
+      watermark.dataset.he = he;
+      watermark.textContent = lang === "ar" ? (scArDict[he.trim()] || he) : he;
+    }
+    view.style.display = lang === "ar" ? "none" : "block";
+    sheet.style.aspectRatio = lang === "bi" ? "auto" : "";
+    if (lang === "he") return;
+    const ar = arabicCopy(view);
+    if (lang === "bi") {
+      const divider = document.createElement("div");
+      divider.dataset.scArDivider = "1";
+      divider.className = "my-4 border-t-2 border-dashed border-slate-300";
+      view.after(divider, ar);
+    } else {
+      view.after(ar);
+    }
+  }
+
+  // For the preview window: the current document in the given language.
+  (window as any).scPreviewHtml = (lang: string) => {
+    updateCourtPreviewHe();
+    const view = activeSheetView();
+    if (!view) return "";
+    const he = '<section dir="rtl" lang="he" class="space-y-3.5 text-xs leading-relaxed">' + plainCopy(view).innerHTML + "</section>";
+    const ar = '<section dir="rtl" lang="ar" class="space-y-3.5 text-xs leading-relaxed">' + arabicCopy(view).innerHTML + "</section>";
+    const out = lang === "ar" ? ar : lang === "bi" ? he + '<div class="my-6 border-t-2 border-dashed border-slate-300"></div>' + ar : he;
+    applySheetLanguage();
+    return out;
+  };
+
+  window.addEventListener("doc-lang-change", () => applySheetLanguage());
+
+  function updateCourtPreview() {
+    updateCourtPreviewHe();
+    applySheetLanguage();
+  }
+
+  // 0ms Reactive Document Preview (the Hebrew source view)
+  function updateCourtPreviewHe() {
+    const today = new Date();
+    const dateStr = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear()}`;
+
+    const viewClaim = document.getElementById("sc-pv-view-claim");
+    const viewDefCourt = document.getElementById("sc-pv-view-defense-court");
+    const viewDemandLetter = document.getElementById("sc-pv-view-demand-letter");
+    const viewCollection = document.getElementById("sc-pv-view-collection");
+    const watermarkEl = document.getElementById("sc-pv-watermark");
+
+    if (currentMode === "claim") {
+      if (viewClaim) { viewClaim.classList.remove("hidden"); viewClaim.style.display = "block"; }
+      SC_VIEW_IDS.forEach((id) => { const el = document.getElementById(id); if (el) el.dataset.scActive = id === "sc-pv-view-claim" ? "1" : ""; });
+      if (viewDefCourt) { viewDefCourt.classList.add("hidden"); viewDefCourt.style.display = "none"; }
+      if (viewDemandLetter) { viewDemandLetter.classList.add("hidden"); viewDemandLetter.style.display = "none"; }
+      if (viewCollection) { viewCollection.classList.add("hidden"); viewCollection.style.display = "none"; }
+      if (watermarkEl) watermarkEl.textContent = "כתב תביעה קטנה";
+
+      const pName = (document.getElementById("sc-p-name") as HTMLInputElement)?.value.trim() || "";
+      const pId = (document.getElementById("sc-p-id") as HTMLInputElement)?.value.trim() || "";
+      const pAddress = (document.getElementById("sc-p-address") as HTMLInputElement)?.value.trim() || "";
+      const pPhone = (document.getElementById("sc-p-phone") as HTMLInputElement)?.value.trim() || "";
+
+      const dName = (document.getElementById("sc-d-name") as HTMLInputElement)?.value.trim() || "";
+      const dId = (document.getElementById("sc-d-id") as HTMLInputElement)?.value.trim() || "";
+      const dAddress = (document.getElementById("sc-d-address") as HTMLInputElement)?.value.trim() || "";
+
+      const date = (document.getElementById("sc-incident-date") as HTMLInputElement)?.value.trim() || "";
+      const story = (document.getElementById("sc-story") as HTMLTextAreaElement)?.value.trim() || "";
+
+      const amountNum = Number(scAmountInput?.value) || 0;
+      const damages = (document.getElementById("sc-damages-breakdown") as HTMLTextAreaElement)?.value.trim() || "";
+      const courtCity = (document.getElementById("sc-court-city") as HTMLInputElement)?.value.trim() || "";
+
+      // Sync preview DOM
+      const pvPName = document.getElementById("sc-pv-p-name");
+      const pvPId = document.getElementById("sc-pv-p-id");
+      const pvPAddress = document.getElementById("sc-pv-p-address");
+      const pvPPhone = document.getElementById("sc-pv-p-phone");
+      const pvSignName = document.getElementById("sc-pv-sign-name");
+
+      if (pvPName) pvPName.textContent = pName || "[שם מלא התובע/ת]";
+      if (pvPId) pvPId.textContent = pId || "[ת.ז תובע]";
+      if (pvPAddress) pvPAddress.textContent = pAddress || "[כתובת מלאה]";
+      if (pvPPhone) pvPPhone.textContent = pPhone || "[טלפון]";
+      if (pvSignName) pvSignName.textContent = pName || "[שם התובע/ת]";
+
+      const pvDName = document.getElementById("sc-pv-d-name");
+      const pvDId = document.getElementById("sc-pv-d-id");
+      const pvDAddress = document.getElementById("sc-pv-d-address");
+
+      if (pvDName) pvDName.textContent = dName || "[שם הנתבע/ת]";
+      if (pvDId) pvDId.textContent = dId || "[ח.פ / ת.ז נתבע]";
+      if (pvDAddress) pvDAddress.textContent = dAddress || "[כתובת נתבע]";
+
+      const pvDate = document.getElementById("sc-pv-date");
+      if (pvDate) pvDate.textContent = date || "[תאריך האירוע]";
+
+      const pvStory = document.getElementById("sc-pv-story");
+      if (pvStory) {
+        pvStory.textContent = story || "[עובדות המקרה יופיעו כאן בזמן אמת כפי שתקלידו בשלב 2 של השאלון]";
+      }
+
+      const pvAmount = document.getElementById("sc-pv-amount");
+      const pvSumRelief = document.getElementById("sc-pv-sum-relief");
+      const pvFee = document.getElementById("sc-pv-fee");
+
+      const formattedAmount = `${amountNum.toLocaleString("he-IL")} ₪`;
+      if (pvAmount) pvAmount.textContent = formattedAmount;
+      if (pvSumRelief) pvSumRelief.textContent = formattedAmount;
+
+      const fee = smallClaimFee(amountNum) || 50;
+      const formattedFee = `${fee.toLocaleString("he-IL")} ₪`;
+      if (pvFee) pvFee.textContent = formattedFee;
+      if (scLiveFeeVal) scLiveFeeVal.textContent = formattedFee;
+
+      const pvDamages = document.getElementById("sc-pv-damages");
+      if (pvDamages) {
+        pvDamages.textContent = damages || "[פירוט ראשי הנזק יופיע כאן בזמן אמת כפי שתקלידו בשלב 3]";
+      }
+
+      const pvCourtCity = document.getElementById("sc-pv-court-city");
+      if (pvCourtCity) {
+        pvCourtCity.textContent = courtCity || "__________";
+      }
+    } else {
+      // Defense mode
+      const threatType = (document.querySelector('input[name="threat_type"]:checked') as HTMLInputElement)?.value || "small_claim";
+      const uName = (document.getElementById("def-user-name") as HTMLInputElement)?.value.trim() || "[השם שלכם]";
+      const uAddr = (document.getElementById("def-user-address") as HTMLInputElement)?.value.trim() || "[כתובתכם]";
+      const defStory = (document.getElementById("def-narrative") as HTMLTextAreaElement)?.value.trim() || "[גרסת ההגנה והעובדות יופיעו כאן בזמן אמת כפי שתקלידו בשלב 3...]";
+
+      if (viewClaim) { viewClaim.classList.add("hidden"); viewClaim.style.display = "none"; }
+
+      if (threatType === "small_claim") {
+        if (viewDefCourt) { viewDefCourt.classList.remove("hidden"); viewDefCourt.style.display = "block"; }
+        SC_VIEW_IDS.forEach((id) => { const el = document.getElementById(id); if (el) el.dataset.scActive = id === "sc-pv-view-defense-court" ? "1" : ""; });
+        if (viewDemandLetter) { viewDemandLetter.classList.add("hidden"); viewDemandLetter.style.display = "none"; }
+        if (viewCollection) { viewCollection.classList.add("hidden"); viewCollection.style.display = "none"; }
+        if (watermarkEl) watermarkEl.textContent = "כתב הגנה";
+
+        const oppName = (document.getElementById("def-opponent-name") as HTMLInputElement)?.value.trim() || "[שם התובע/ת]";
+        const courtCity = (document.getElementById("def-court-city") as HTMLInputElement)?.value.trim() || "__________";
+        const caseNum = (document.getElementById("def-case-num") as HTMLInputElement)?.value.trim() || "__________";
+        const amountNum = Number((document.getElementById("def-demanded-amount-sc") as HTMLInputElement)?.value) || 0;
+
+        const elCourtCity = document.getElementById("def-pv-court-city");
+        const elCaseNum = document.getElementById("def-pv-case-num");
+        const elOpp = document.getElementById("def-pv-opponent-name");
+        const elUser = document.getElementById("def-pv-user-name");
+        const elAddr = document.getElementById("def-pv-user-address");
+        const elAmount = document.getElementById("def-pv-sc-amount");
+        const elStory = document.getElementById("def-pv-sc-story");
+        const elDate = document.getElementById("def-pv-sc-date");
+        const elSign = document.getElementById("def-pv-sc-sign");
+
+        if (elCourtCity) elCourtCity.textContent = courtCity;
+        if (elCaseNum) elCaseNum.textContent = caseNum;
+        if (elOpp) elOpp.textContent = oppName;
+        if (elUser) elUser.textContent = uName;
+        if (elAddr) elAddr.textContent = uAddr;
+        if (elAmount) elAmount.textContent = `${amountNum.toLocaleString("he-IL")} ₪`;
+        if (elStory) elStory.textContent = defStory;
+        if (elDate) elDate.textContent = dateStr;
+        if (elSign) elSign.textContent = uName;
+
+        const optDismiss = (document.getElementById("def-opt-dismiss-claim") as HTMLInputElement)?.checked;
+        const optExpenses = (document.getElementById("def-opt-demand-expenses") as HTMLInputElement)?.checked;
+        const remediesWrap = document.getElementById("def-pv-sc-remedies-wrap");
+        const remediesList = document.getElementById("def-pv-sc-remedies-list");
+
+        if (remediesWrap && remediesList) {
+          const items: string[] = [];
+          if (optDismiss) items.push("אני מבקש/ת שבית המשפט ידחה את התביעה");
+          if (optExpenses) items.push("אני מבקש/ת שבית המשפט יחייב את הצד השני בהוצאות");
+
+          if (items.length > 0) {
+            remediesList.innerHTML = items.map((t) => `<li>${t}</li>`).join("");
+            remediesWrap.classList.remove("hidden");
+          } else {
+            remediesList.innerHTML = "";
+            remediesWrap.classList.add("hidden");
+          }
+        }
+
+      } else if (threatType === "demand_letter") {
+        if (viewDefCourt) { viewDefCourt.classList.add("hidden"); viewDefCourt.style.display = "none"; }
+        if (viewDemandLetter) { viewDemandLetter.classList.remove("hidden"); viewDemandLetter.style.display = "block"; }
+        SC_VIEW_IDS.forEach((id) => { const el = document.getElementById(id); if (el) el.dataset.scActive = id === "sc-pv-view-demand-letter" ? "1" : ""; });
+        if (viewCollection) { viewCollection.classList.add("hidden"); viewCollection.style.display = "none"; }
+        if (watermarkEl) watermarkEl.textContent = "מענה למכתב התראה";
+
+        const lawyerName = (document.getElementById("def-lawyer-name") as HTMLInputElement)?.value.trim() || "[שם עוה\"ד ששלח]";
+        const letterDateInput = (document.getElementById("def-letter-date") as HTMLInputElement)?.value.trim();
+        const letterDateFormatted = letterDateInput
+          ? new Date(letterDateInput).toLocaleDateString('he-IL', { day: '2-digit', month: '2-digit', year: 'numeric' })
+          : "[תאריך המכתב]";
+        const amountNum = Number((document.getElementById("def-demanded-amount-dl") as HTMLInputElement)?.value) || 0;
+
+        const elToday = document.getElementById("def-pv-dl-today");
+        const elLawyer = document.getElementById("def-pv-lawyer-name");
+        const elUser = document.getElementById("def-pv-dl-user-name");
+        const elAddr = document.getElementById("def-pv-dl-user-addr");
+        const elLetterDate = document.getElementById("def-pv-letter-date");
+        const elAmount = document.getElementById("def-pv-dl-amount");
+        const elStory = document.getElementById("def-pv-dl-story");
+        const elSign = document.getElementById("def-pv-dl-sign-name");
+
+        if (elToday) elToday.textContent = dateStr;
+        if (elLawyer) elLawyer.textContent = lawyerName;
+        if (elUser) elUser.textContent = uName;
+        if (elAddr) elAddr.textContent = uAddr;
+        if (elLetterDate) elLetterDate.textContent = letterDateFormatted;
+        if (elAmount) elAmount.textContent = `${amountNum.toLocaleString("he-IL")} ₪`;
+        if (elStory) elStory.textContent = defStory;
+        if (elSign) elSign.textContent = uName;
+
+      } else if (threatType === "collection_notice") {
+        if (viewDefCourt) { viewDefCourt.classList.add("hidden"); viewDefCourt.style.display = "none"; }
+        if (viewDemandLetter) { viewDemandLetter.classList.add("hidden"); viewDemandLetter.style.display = "none"; }
+        if (viewCollection) { viewCollection.classList.remove("hidden"); viewCollection.style.display = "block"; }
+        SC_VIEW_IDS.forEach((id) => { const el = document.getElementById(id); if (el) el.dataset.scActive = id === "sc-pv-view-collection" ? "1" : ""; });
+        if (watermarkEl) watermarkEl.textContent = "הכחשת חוב";
+
+        const collectorName = (document.getElementById("def-collector-name") as HTMLInputElement)?.value.trim() || "[שם הגוף הדורש]";
+        const accountNum = (document.getElementById("def-account-num") as HTMLInputElement)?.value.trim() || "[מספר לקוח/דרישה]";
+        const amountNum = Number((document.getElementById("def-demanded-amount-cn") as HTMLInputElement)?.value) || 0;
+
+        const elToday = document.getElementById("def-pv-cn-today");
+        const elCollector = document.getElementById("def-pv-collector-name");
+        const elUser = document.getElementById("def-pv-cn-user-name");
+        const elAddr = document.getElementById("def-pv-cn-user-addr");
+        const elAccount = document.getElementById("def-pv-account-num");
+        const elAmount = document.getElementById("def-pv-cn-amount");
+        const elStory = document.getElementById("def-pv-cn-story");
+        const elSign = document.getElementById("def-pv-cn-sign-name");
+
+        if (elToday) elToday.textContent = dateStr;
+        if (elCollector) elCollector.textContent = collectorName;
+        if (elUser) elUser.textContent = uName;
+        if (elAddr) elAddr.textContent = uAddr;
+        if (elAccount) elAccount.textContent = accountNum;
+        if (elAmount) elAmount.textContent = `${amountNum.toLocaleString("he-IL")} ₪`;
+        if (elStory) elStory.textContent = defStory;
+        if (elSign) elSign.textContent = uName;
+      }
+    }
+  }
+
+  function updateThreatTypeVisibility() {
+    const selected = (document.querySelector('input[name="threat_type"]:checked') as HTMLInputElement)?.value || "small_claim";
+    const scFields = document.getElementById("def-fields-small_claim");
+    const dlFields = document.getElementById("def-fields-demand_letter");
+    const cnFields = document.getElementById("def-fields-collection_notice");
+
+    if (scFields) scFields.classList.toggle("hidden", selected !== "small_claim");
+    if (dlFields) dlFields.classList.toggle("hidden", selected !== "demand_letter");
+    if (cnFields) cnFields.classList.toggle("hidden", selected !== "collection_notice");
+  }
+
+  // Real-time court fee & preview listeners
+  claimForm?.addEventListener("input", updateCourtPreview);
+  claimForm?.addEventListener("change", updateCourtPreview);
+  defForm?.addEventListener("input", updateCourtPreview);
+  defForm?.addEventListener("change", updateCourtPreview);
+
+  // Quick amount buttons handler
+  document.querySelectorAll(".sc-quick-amount-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const val = btn.getAttribute("data-amount");
+      if (scAmountInput && val) {
+        scAmountInput.value = val;
+        const amountErr = document.getElementById("sc-amount-error");
+        if (amountErr) {
+          amountErr.classList.add("hidden");
+          amountErr.textContent = "";
+        }
+        scAmountInput.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    });
+  });
+
+  // Validate amount on direct input
+  scAmountInput?.addEventListener("input", () => {
+    const amount = Number(scAmountInput.value) || 0;
+    const amountErr = document.getElementById("sc-amount-error");
+    if (amount > SMALL_CLAIM_MAX_AMOUNT_ILS) {
+      if (amountErr) {
+        amountErr.textContent = `סכום התביעה המרבי לבית המשפט לתביעות קטנות הוא ${SMALL_CLAIM_MAX_AMOUNT_ILS.toLocaleString("he-IL")} ₪. מעל סכום זה יש להגיש לבית משפט השלום או להפחית את סכום התביעה לתקרה.`;
+        amountErr.classList.remove("hidden");
+      }
+    } else {
+      if (amountErr) {
+        amountErr.classList.add("hidden");
+        amountErr.textContent = "";
+      }
+    }
+  });
+
+  document.querySelectorAll('input[name="threat_type"]').forEach((radio) => {
+    radio.addEventListener("change", () => {
+      updateThreatTypeVisibility();
+      updateCourtPreview();
+    });
+  });
+
+  // Switch Modes
+  modeClaimBtn?.addEventListener("click", () => switchMode("claim"));
+  modeDefenseBtn?.addEventListener("click", () => switchMode("defense"));
+
+  function switchMode(mode: "claim" | "defense") {
+    currentMode = mode;
+    resultPane?.classList.add("hidden");
+
+    if (mode === "claim") {
+      modeClaimBtn?.classList.add("bg-[#222120]", "text-white", "shadow-sm");
+      modeClaimBtn?.classList.remove("text-slate-600");
+      modeDefenseBtn?.classList.remove("bg-[#222120]", "text-white", "shadow-sm");
+      modeDefenseBtn?.classList.add("text-slate-600");
+
+      claimStepsHdr?.classList.remove("hidden");
+      defenseStepsHdr?.classList.add("hidden");
+      claimForm?.classList.remove("hidden");
+      defForm?.classList.add("hidden");
+      showClaimStep(claimStep);
+    } else {
+      modeDefenseBtn?.classList.add("bg-[#222120]", "text-white", "shadow-sm");
+      modeDefenseBtn?.classList.remove("text-slate-600");
+      modeClaimBtn?.classList.remove("bg-[#222120]", "text-white", "shadow-sm");
+      modeClaimBtn?.classList.add("text-slate-600");
+
+      claimStepsHdr?.classList.add("hidden");
+      defenseStepsHdr?.classList.remove("hidden");
+      claimForm?.classList.add("hidden");
+      defForm?.classList.remove("hidden");
+      showDefStep(defStep);
+    }
+    updateCourtPreview();
+  }
+
+  // The live preview only appears on the last step (3 of 3) of either mode,
+  // so the first steps stay short and focused on the form.
+  const formTabActiveClass = "flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-black transition flex items-center justify-center gap-1.5 bg-[#222120] text-white shadow-sm";
+  const formTabIdleClass = "flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-black transition flex items-center justify-center gap-1.5 text-slate-700 hover:text-slate-900";
+
+  function syncPreviewVisibility() {
+    const onLastStep = currentMode === "claim" ? claimStep === 5 : defStep === 3;
+    const colForm = document.getElementById("sc-col-form");
+    const colPreview = document.getElementById("sc-col-preview");
+    const mobileTabs = document.getElementById("sc-mobile-tabs");
+
+    // Always land on the form tab when the layout changes
+    colForm?.classList.remove("hidden");
+    colPreview?.classList.add("hidden");
+    document.getElementById("sc-tab-btn-form")?.setAttribute("class", formTabActiveClass);
+    document.getElementById("sc-tab-btn-preview")?.setAttribute("class", formTabIdleClass);
+
+    colPreview?.classList.toggle("md:block", onLastStep);
+    mobileTabs?.classList.toggle("hidden", !onLastStep);
+    mobileTabs?.classList.toggle("flex", onLastStep);
+    colForm?.classList.toggle("md:col-span-6", onLastStep);
+    colForm?.classList.toggle("md:col-span-12", !onLastStep);
+    colForm?.classList.toggle("max-w-3xl", !onLastStep);
+    colForm?.classList.toggle("mx-auto", !onLastStep);
+  }
+
+  const CLAIM_STEP_TITLES: Record<number, string> = {
+    1: "פרטי התובע/ת",
+    2: "פרטי הנתבע/ת ובית המשפט",
+    3: "סיפור המקרה והעובדות",
+    4: "סכום התביעה ופירוט נזקים",
+    5: "בדיקה סופית, הצהרה והפקה",
+  };
+
+  // 5-Step Navigation for Claim Mode
+  function showClaimStep(step: number, skipPush = false) {
+    const prev = claimStep;
+    claimStep = step;
+    const progressBar = document.getElementById("sc-progress-bar");
+    if (progressBar) {
+      const pct = ((step - 1) / 4) * 100;
+      progressBar.style.width = `${pct}%`;
+    }
+
+    document.querySelectorAll("[data-sc-step-num]").forEach((el) => { el.textContent = String(step); });
+    const mobileTitle = document.getElementById("sc-mobile-step-title");
+    if (mobileTitle) mobileTitle.textContent = CLAIM_STEP_TITLES[step] || "";
+    // The round badge next to the title showed "1" on every step (it was never updated).
+    const mobileBadge = document.getElementById("sc-mobile-step-badge");
+    if (mobileBadge) mobileBadge.textContent = String(step);
+    const mobileProgress = document.getElementById("sc-mobile-progress");
+    if (mobileProgress) mobileProgress.style.width = `${(step / 5) * 100}%`;
+
+    syncPreviewVisibility();
+
+    for (let i = 1; i <= 5; i++) {
+      const pane = document.getElementById(`sc-step-${i}`);
+      const badge = document.getElementById(`sc-step-badge-${i}`);
+      const text = document.getElementById(`sc-step-text-${i}`);
+
+      if (pane) {
+        if (i === step) pane.classList.remove("hidden");
+        else pane.classList.add("hidden");
+      }
+
+      if (badge && text) {
+        if (i === step) {
+          badge.className = "w-10 h-10 rounded-full flex items-center justify-center font-black text-sm transition-all duration-200 bg-[#222120] text-white ring-4 ring-[#BDBAB2]/40 shadow-md";
+          badge.textContent = String(i);
+          text.className = "text-xs sm:text-sm font-black text-[#222120]";
+        } else if (i < step) {
+          badge.className = "w-10 h-10 rounded-full flex items-center justify-center font-black text-sm transition-all duration-200 bg-emerald-600 text-white shadow-sm";
+          badge.textContent = "✓";
+          text.className = "text-xs sm:text-sm font-bold text-emerald-800";
+        } else {
+          badge.className = "w-10 h-10 rounded-full flex items-center justify-center font-black text-sm transition-all duration-200 bg-slate-100 text-slate-400 border border-slate-300";
+          badge.textContent = String(i);
+          text.className = "text-xs sm:text-sm font-semibold text-slate-400";
+        }
+      }
+    }
+
+    if (step === 5) {
+      updateReviewSummary();
+      updateMissingItemsChecklist();
+    }
+
+    const wizardRoot = document.getElementById("sc-wizard-section") || document.getElementById("small-claim-wizard-card");
+    if (wizardRoot && step !== prev) {
+      wizardRoot.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    if (!skipPush && (step !== prev || window.location.hash !== `#claim-step-${step}`)) {
+      try {
+        history.pushState({ scStep: step, scMode: "claim" }, "", window.location.pathname + window.location.search + `#claim-step-${step}`);
+      } catch (_) {}
+    }
+  }
+
+  (window as any).scJumpToStep = (targetStep: number) => {
+    showClaimStep(targetStep);
+    updateCourtPreview();
+  };
+
+  document.querySelectorAll("#sc-wizard-form .sc-next-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (validateClaimStep(claimStep)) {
+        showClaimStep(claimStep + 1);
+        updateCourtPreview();
+      }
+    });
+  });
+
+  document.querySelectorAll("#sc-wizard-form .sc-prev-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (claimStep > 1) {
+        showClaimStep(claimStep - 1);
+        updateCourtPreview();
+      }
+    });
+  });
+
+  document.querySelectorAll(".sc-step-indicator").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const targetStep = Number((btn as HTMLElement).dataset.step);
+      if (targetStep < claimStep) {
+        showClaimStep(targetStep);
+        updateCourtPreview();
+      }
+    });
+  });
+
+  function validateClaimStep(step: number): boolean {
+    const pane = document.getElementById(`sc-step-${step}`);
+    if (!pane) return true;
+    let valid = true;
+    let firstInvalid: HTMLElement | null = null;
+    const requiredInputs = pane.querySelectorAll("input[required], textarea[required]") as NodeListOf<HTMLInputElement | HTMLTextAreaElement>;
+
+    requiredInputs.forEach((inp) => {
+      const err = inp.parentElement?.querySelector(".sc-error-text");
+      if (inp.type === "checkbox") {
+        if (!(inp as HTMLInputElement).checked) {
+          err?.classList.remove("hidden");
+          valid = false;
+          if (!firstInvalid) firstInvalid = inp;
+        } else {
+          err?.classList.add("hidden");
+        }
+        return;
+      }
+      if (!inp.value.trim()) {
+        err?.classList.remove("hidden");
+        inp.classList.add("border-rose-400", "ring-1", "ring-rose-400");
+        valid = false;
+        if (!firstInvalid) firstInvalid = inp;
+      } else {
+        err?.classList.add("hidden");
+        inp.classList.remove("border-rose-400", "ring-1", "ring-rose-400");
+      }
+    });
+
+    if (step === 4) {
+      const amount = Number(scAmountInput?.value) || 0;
+      const amountErr = document.getElementById("sc-amount-error");
+      if (amount <= 0 || amount > SMALL_CLAIM_MAX_AMOUNT_ILS) {
+        if (amountErr) {
+          amountErr.textContent = amount > SMALL_CLAIM_MAX_AMOUNT_ILS
+            ? `סכום התביעה המרבי לבית המשפט לתביעות קטנות הוא ${SMALL_CLAIM_MAX_AMOUNT_ILS.toLocaleString("he-IL")} ₪. מעל סכום זה יש להגיש לבית משפט השלום או להפחית את סכום התביעה לתקרה.`
+            : "נא להזין סכום תביעה חוקי הגדול מ-0 ₪";
+          amountErr.classList.remove("hidden");
+        }
+        scAmountInput?.classList.add("border-rose-400", "ring-1", "ring-rose-400");
+        valid = false;
+        if (!firstInvalid) firstInvalid = scAmountInput;
+      } else if (amountErr) {
+        amountErr.classList.add("hidden");
+        scAmountInput?.classList.remove("border-rose-400", "ring-1", "ring-rose-400");
+      }
+    }
+
+    if (!valid && firstInvalid) {
+      firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
+      firstInvalid.focus();
+    }
+
+    return valid;
+  }
+
+  function updateReviewSummary() {
+    const pName = (document.getElementById("sc-p-name") as HTMLInputElement)?.value.trim() || "לא הוזן";
+    const pId = (document.getElementById("sc-p-id") as HTMLInputElement)?.value.trim() || "";
+    const pPhone = (document.getElementById("sc-p-phone") as HTMLInputElement)?.value.trim() || "";
+    const pAddress = (document.getElementById("sc-p-address") as HTMLInputElement)?.value.trim() || "";
+
+    const dName = (document.getElementById("sc-d-name") as HTMLInputElement)?.value.trim() || "לא הוזן";
+    const courtCity = (document.getElementById("sc-court-city") as HTMLInputElement)?.value.trim() || "תל אביב - יפו";
+
+    const amount = Number(scAmountInput?.value) || 0;
+    const fee = smallClaimFee(amount) || SMALL_CLAIM_RULES.feeMinIls;
+
+    const selectedTopic = (document.querySelector('.sc-topic-chip[aria-checked="true"]') as HTMLElement)?.textContent?.trim() || "תביעה כללית";
+    const story = (document.getElementById("sc-story") as HTMLTextAreaElement)?.value.trim() || "לא פורט סיפור המקרה";
+
+    const elPName = document.getElementById("sc-sum-plaintiff");
+    const elPSub = document.getElementById("sc-sum-plaintiff-sub");
+    const elDName = document.getElementById("sc-sum-defendant");
+    const elCourt = document.getElementById("sc-sum-court");
+    const elAmount = document.getElementById("sc-sum-amount");
+    const elFee = document.getElementById("sc-sum-fee");
+    const elTopic = document.getElementById("sc-sum-topic");
+    const elStory = document.getElementById("sc-sum-story");
+
+    if (elPName) elPName.textContent = pName;
+    if (elPSub) elPSub.textContent = [pId ? `ת.ז. ${pId}` : "", pPhone, pAddress].filter(Boolean).join(" • ") || "-";
+    if (elDName) elDName.textContent = dName;
+    if (elCourt) elCourt.textContent = `בית משפט לתביעות קטנות ${courtCity}`;
+    if (elAmount) elAmount.textContent = `${amount.toLocaleString("he-IL")} ₪`;
+    if (elFee) elFee.textContent = `אגרת בימ״ש משוערת: ${fee.toLocaleString("he-IL")} ₪ (${SMALL_CLAIM_RULES.feePercent}%, מינימום ${SMALL_CLAIM_RULES.feeMinIls} ₪)`;
+    if (elTopic) elTopic.textContent = selectedTopic;
+    if (elStory) elStory.textContent = story.length > 90 ? story.slice(0, 90) + "..." : story;
+  }
+
+  function updateMissingItemsChecklist() {
+    const missing: { text: string; step: number; fieldId: string }[] = [];
+
+    const pName = (document.getElementById("sc-p-name") as HTMLInputElement)?.value.trim();
+    if (!pName) missing.push({ text: "שם מלא של התובע/ת", step: 1, fieldId: "sc-p-name" });
+    const pId = (document.getElementById("sc-p-id") as HTMLInputElement)?.value.trim();
+    if (!pId) missing.push({ text: "תעודת זהות של התובע/ת", step: 1, fieldId: "sc-p-id" });
+    const pAddress = (document.getElementById("sc-p-address") as HTMLInputElement)?.value.trim();
+    if (!pAddress) missing.push({ text: "כתובת מלאה של התובע/ת", step: 1, fieldId: "sc-p-address" });
+    const pPhone = (document.getElementById("sc-p-phone") as HTMLInputElement)?.value.trim();
+    if (!pPhone) missing.push({ text: "טלפון נייד ליצירת קשר", step: 1, fieldId: "sc-p-phone" });
+
+    const dName = (document.getElementById("sc-d-name") as HTMLInputElement)?.value.trim();
+    if (!dName) missing.push({ text: "שם הנתבע/ת או החברה", step: 2, fieldId: "sc-d-name" });
+    const dAddress = (document.getElementById("sc-d-address") as HTMLInputElement)?.value.trim();
+    if (!dAddress) missing.push({ text: "כתובת הנתבע/ת להמצאת כתבי בית דין", step: 2, fieldId: "sc-d-address" });
+
+    const story = (document.getElementById("sc-story") as HTMLTextAreaElement)?.value.trim();
+    if (!story) missing.push({ text: "פירוט עובדות המקרה והשתלשלות העניינים", step: 3, fieldId: "sc-story" });
+
+    const amount = Number(scAmountInput?.value) || 0;
+    if (amount <= 0 || amount > SMALL_CLAIM_MAX_AMOUNT_ILS) {
+      missing.push({ text: `סכום התביעה (עד ${SMALL_CLAIM_MAX_AMOUNT_ILS.toLocaleString("he-IL")} ₪)`, step: 4, fieldId: "sc-amount" });
+    }
+    const breakdown = (document.getElementById("sc-damages-breakdown") as HTMLTextAreaElement)?.value.trim();
+    if (!breakdown) missing.push({ text: "פירוט וכימות ראשי הנזק", step: 4, fieldId: "sc-damages-breakdown" });
+
+    const decl = (document.getElementById("sc-declaration-checkbox") as HTMLInputElement)?.checked;
+    if (!decl) missing.push({ text: "סימון תיבת הצהרת שירות עצמי והבנת תנאי השימוש", step: 5, fieldId: "sc-declaration-checkbox" });
+
+    const box = document.getElementById("sc-missing-items-box");
+    const list = document.getElementById("sc-missing-items-list");
+    const ready = document.getElementById("sc-ready-notice");
+
+    if (missing.length > 0) {
+      if (box && list) {
+        list.innerHTML = "";
+        missing.forEach((item) => {
+          const li = document.createElement("li");
+          li.className = "flex items-center justify-between gap-2 bg-amber-100/70 py-1.5 px-3 rounded-lg";
+          li.innerHTML = `
+            <span>• ${item.text}</span>
+            <button type="button" class="text-[11px] font-bold text-amber-950 underline hover:text-black cursor-pointer shrink-0" data-jump-step="${item.step}" data-jump-field="${item.fieldId}">
+              השלם בשלב ${item.step} ←
+            </button>
+          `;
+          list.appendChild(li);
+        });
+
+        list.querySelectorAll("button[data-jump-step]").forEach((b) => {
+          b.addEventListener("click", () => {
+            const st = Number((b as HTMLElement).dataset.jumpStep);
+            const fid = (b as HTMLElement).dataset.jumpField;
+            showClaimStep(st);
+            if (fid) {
+              setTimeout(() => {
+                const f = document.getElementById(fid);
+                if (f) {
+                  f.scrollIntoView({ behavior: "smooth", block: "center" });
+                  f.focus();
+                }
+              }, 100);
+            }
+          });
+        });
+
+        box.classList.remove("hidden");
+      }
+      ready?.classList.add("hidden");
+    } else {
+      box?.classList.add("hidden");
+      ready?.classList.remove("hidden");
+    }
+  }
+
+  // Defense Step Navigation
+  function showDefStep(step: number, skipPush = false) {
+    const prev = defStep;
+    defStep = step;
+    syncPreviewVisibility();
+    for (let i = 1; i <= 3; i++) {
+      const pane = document.getElementById(`def-step-${i}`);
+      const indicator = document.querySelector(`[data-def-indicator="${i}"] div`);
+      if (pane) {
+        if (i === step) pane.classList.remove("hidden");
+        else pane.classList.add("hidden");
+      }
+      if (indicator) {
+        if (i === step) {
+          indicator.className = "mx-auto w-10 h-10 rounded-full flex items-center justify-center font-black text-sm bg-amber-600 text-white shadow-md";
+        } else if (i < step) {
+          indicator.className = "mx-auto w-10 h-10 rounded-full flex items-center justify-center font-black text-sm bg-emerald-600 text-white shadow-sm";
+          indicator.textContent = "✓";
+        } else {
+          indicator.className = "mx-auto w-10 h-10 rounded-full flex items-center justify-center font-black text-sm bg-slate-100 text-slate-500 border border-slate-300";
+          indicator.textContent = String(i);
+        }
+      }
+    }
+    if (!skipPush && (step !== prev || window.location.hash !== `#def-step-${step}`)) {
+      try {
+        history.pushState({ scStep: step, scMode: "defense" }, "", window.location.pathname + window.location.search + `#def-step-${step}`);
+      } catch (_) {}
+    }
+  }
+
+  document.querySelectorAll("#def-wizard-form .def-next-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (validateDefStep(defStep)) {
+        showDefStep(defStep + 1);
+      }
+    });
+  });
+
+  document.querySelectorAll("#def-wizard-form .def-prev-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (defStep > 1) showDefStep(defStep - 1);
+    });
+  });
+
+  
+  // Popstate listener for browser back/forward navigation
+  window.addEventListener("popstate", (e) => {
+    if (e.state && typeof e.state.scStep === "number") {
+      if (e.state.scMode === "defense") {
+        showDefStep(e.state.scStep, true);
+      } else {
+        showClaimStep(e.state.scStep, true);
+        if (typeof updateCourtPreview === "function") updateCourtPreview();
+      }
+    } else {
+      const cm = window.location.hash.match(/^#claim-step-(\d+)$/i);
+      const dm = window.location.hash.match(/^#def(?:ense)?-step-(\d+)$/i);
+      if (cm) {
+        showClaimStep(parseInt(cm[1], 10), true);
+        if (typeof updateCourtPreview === "function") updateCourtPreview();
+      } else if (dm) {
+        showDefStep(parseInt(dm[1], 10), true);
+      } else if (!window.location.hash || window.location.hash === "#") {
+        showClaimStep(1, true);
+        if (typeof updateCourtPreview === "function") updateCourtPreview();
+      }
+    }
+  });
+
+  function validateDefStep(step: number): boolean {
+    const pane = document.getElementById(`def-step-${step}`);
+    if (!pane) return true;
+    let valid = true;
+    const requiredInputs = pane.querySelectorAll("input[required], textarea[required]") as NodeListOf<HTMLInputElement | HTMLTextAreaElement>;
+    requiredInputs.forEach((inp) => {
+      if (inp.closest(".hidden")) return;
+      const err = inp.parentElement?.querySelector(".def-error-text");
+      if (inp.type === "checkbox") {
+        if (!(inp as HTMLInputElement).checked) {
+          err?.classList.remove("hidden");
+          valid = false;
+        } else {
+          err?.classList.add("hidden");
+        }
+        return;
+      }
+      if (!inp.value.trim()) {
+        err?.classList.remove("hidden");
+        inp.classList.add("border-rose-400");
+        valid = false;
+      } else {
+        err?.classList.add("hidden");
+        inp.classList.remove("border-rose-400");
+      }
+    });
+    return valid;
+  }
+
+  // Dropzone file handling
+  dropzone?.addEventListener("click", () => fileInput?.click());
+  fileInput?.addEventListener("change", () => {
+    if (fileInput.files && fileInput.files[0]) {
+      const file = fileInput.files[0];
+      if (fileNameBadge) {
+        fileNameBadge.textContent = `קובץ: ${file.name} (${Math.round(file.size / 1024)} KB)`;
+        fileNameBadge.classList.remove("hidden");
+      }
+      if (threatTextarea && !threatTextarea.value.trim()) {
+        threatTextarea.value = `[קובץ מצורף: ${file.name}]`;
+      }
+    }
+  });
+
+  // Mobile tabs
+  const scTabBtnForm = document.getElementById("sc-tab-btn-form");
+  const scTabBtnPreview = document.getElementById("sc-tab-btn-preview");
+  const scColForm = document.getElementById("sc-col-form");
+  const scColPreview = document.getElementById("sc-col-preview");
+
+  scTabBtnForm?.addEventListener("click", () => {
+    scColForm?.classList.remove("hidden");
+    scColPreview?.classList.add("hidden");
+    scTabBtnForm.className = formTabActiveClass;
+    scTabBtnPreview?.setAttribute("class", formTabIdleClass);
+  });
+
+  scTabBtnPreview?.addEventListener("click", () => {
+    scColForm?.classList.add("hidden");
+    scColPreview?.classList.remove("hidden");
+    window.dispatchEvent(new CustomEvent("preview:open", { detail: { tool: "small-claim" } }));
+    scTabBtnPreview.className = formTabActiveClass;
+    scTabBtnForm?.setAttribute("class", formTabIdleClass);
+    updateCourtPreview();
+  });
+
+  // Submit Claim
+  claimForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    for (let s = 1; s <= 5; s++) {
+      if (!validateClaimStep(s)) {
+        showClaimStep(s);
+        return;
+      }
+    }
+
+    const amount = Number(scAmountInput?.value) || 0;
+    const amountErr = document.getElementById("sc-amount-error");
+    if (amount > SMALL_CLAIM_MAX_AMOUNT_ILS) {
+      if (amountErr) {
+        amountErr.textContent = `סכום התביעה המרבי לבית המשפט לתביעות קטנות הוא ${SMALL_CLAIM_MAX_AMOUNT_ILS.toLocaleString("he-IL")} ₪. מעל סכום זה יש להגיש לבית משפט השלום או להפחית את סכום התביעה לתקרה.`;
+        amountErr.classList.remove("hidden");
+      }
+      showClaimStep(4);
+      scAmountInput?.focus();
+      return;
+    }
+
+    const payload = {
+      role: "plaintiff",
+      court_city: (document.getElementById("sc-court-city") as HTMLInputElement)?.value || "תל אביב - יפו",
+      plaintiff: {
+        name: (document.getElementById("sc-p-name") as HTMLInputElement)?.value || "",
+        id_number: (document.getElementById("sc-p-id") as HTMLInputElement)?.value || "",
+        address: (document.getElementById("sc-p-address") as HTMLInputElement)?.value || "",
+        phone: (document.getElementById("sc-p-phone") as HTMLInputElement)?.value || "",
+        email: (document.getElementById("sc-p-email") as HTMLInputElement)?.value || "",
+      },
+      defendant: {
+        name: (document.getElementById("sc-d-name") as HTMLInputElement)?.value || "",
+        id_number: (document.getElementById("sc-d-id") as HTMLInputElement)?.value || "",
+        address: (document.getElementById("sc-d-address") as HTMLInputElement)?.value || "",
+        phone: (document.getElementById("sc-d-phone") as HTMLInputElement)?.value || "",
+      },
+      claim_amount_ils: amount,
+      factual_chronology: [
+        {
+          date: (document.getElementById("sc-incident-date") as HTMLInputElement)?.value || "",
+          event: (document.getElementById("sc-story") as HTMLTextAreaElement)?.value || "",
+        },
+      ],
+      requested_remedies: [
+        (document.getElementById("sc-damages-breakdown") as HTMLTextAreaElement)?.value || "",
+      ],
+    };
+
+    await sendProcessRequest(payload);
+  });
+
+  // Submit Defense
+  defForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!validateDefStep(3)) return;
+
+    const threatType = (document.querySelector('input[name="threat_type"]:checked') as HTMLInputElement)?.value || "small_claim";
+    let demandedAmount = 0;
+    let courtCity = "תל אביב - יפו";
+    let opponentName = "הצד שכנגד";
+
+    if (threatType === "small_claim") {
+      demandedAmount = Number((document.getElementById("def-demanded-amount-sc") as HTMLInputElement)?.value) || 0;
+      courtCity = (document.getElementById("def-court-city") as HTMLInputElement)?.value || "תל אביב - יפו";
+      opponentName = (document.getElementById("def-opponent-name") as HTMLInputElement)?.value || "התובע/ת";
+    } else if (threatType === "demand_letter") {
+      demandedAmount = Number((document.getElementById("def-demanded-amount-dl") as HTMLInputElement)?.value) || 0;
+      opponentName = (document.getElementById("def-lawyer-name") as HTMLInputElement)?.value || "עו״ד שולח הדרישה";
+    } else if (threatType === "collection_notice") {
+      demandedAmount = Number((document.getElementById("def-demanded-amount-cn") as HTMLInputElement)?.value) || 0;
+      opponentName = (document.getElementById("def-collector-name") as HTMLInputElement)?.value || "הגוף הדורש";
+    }
+
+    const optDismiss = (document.getElementById("def-opt-dismiss-claim") as HTMLInputElement)?.checked;
+    const optExpenses = (document.getElementById("def-opt-demand-expenses") as HTMLInputElement)?.checked;
+    const requestedRemedies: string[] = [];
+    if (optDismiss) requestedRemedies.push("אני מבקש/ת שבית המשפט ידחה את התביעה");
+    if (optExpenses) requestedRemedies.push("אני מבקש/ת שבית המשפט יחייב את הצד השני בהוצאות");
+
+    const payload = {
+      role: "defendant",
+      threat_type: threatType,
+      court_city: courtCity,
+      plaintiff: {
+        name: opponentName,
+        address: "לא צוין",
+      },
+      defendant: {
+        name: (document.getElementById("def-user-name") as HTMLInputElement)?.value || "",
+        address: (document.getElementById("def-user-address") as HTMLInputElement)?.value || "",
+      },
+      claim_amount_ils: demandedAmount,
+      threat_document_text: threatTextarea?.value || "",
+      defense_narrative: (document.getElementById("def-narrative") as HTMLTextAreaElement)?.value || "",
+      requested_remedies: requestedRemedies,
+    };
+
+    await sendProcessRequest(payload);
+  });
+
+  // Shown next to the button, in the page (a blocking alert() window left the tab stuck).
+  function showProcessError(text: string) {
+    const btn = (currentMode === "claim" ? document.getElementById("sc-submit-claim-btn") : document.getElementById("def-submit-btn")) as HTMLElement | null;
+    let box = document.getElementById("sc-process-error");
+    if (!box) {
+      box = document.createElement("p");
+      box.id = "sc-process-error";
+      box.setAttribute("role", "alert");
+      box.className = "mt-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-800";
+    }
+    box.textContent = text;
+    btn?.closest("div")?.insertAdjacentElement("afterend", box);
+  }
+
+  async function sendProcessRequest(payload: any) {
+    const activeBtn = (currentMode === "claim"
+      ? document.getElementById("sc-submit-claim-btn")
+      : document.getElementById("def-submit-btn")) as HTMLButtonElement | null;
+
+    if (activeBtn?.disabled) return;
+
+    const origBtnHtml = activeBtn ? activeBtn.innerHTML : "";
+    if (activeBtn) {
+      activeBtn.disabled = true;
+      activeBtn.classList.add("opacity-75", "cursor-not-allowed");
+      activeBtn.innerHTML = `
+        <span class="inline-flex items-center justify-center gap-2">
+          <svg class="animate-spin h-4 w-4 text-white shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <span>מעבד נתונים ומפיק טיוטה...</span>
+        </span>
+      `;
+    }
+
+    try {
+      const res = await fetch("/api/services/small-claim/process", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+      if (data.ok && data.document_html) {
+        if (previewDiv) previewDiv.innerHTML = data.document_html;
+
+        claimForm?.classList.add("hidden");
+        defForm?.classList.add("hidden");
+        claimStepsHdr?.classList.add("hidden");
+        defenseStepsHdr?.classList.add("hidden");
+        resultPane?.classList.remove("hidden");
+        window.dispatchEvent(new CustomEvent("asphalt:refresh-prices"));
+
+        const upsellHeading = document.getElementById("sc-upsell-heading");
+        const upsellSubheading = document.getElementById("sc-upsell-subheading");
+        if (currentMode === "defense") {
+          if (upsellHeading) upsellHeading.textContent = "שירותים משלימים להגנה ולהפרכת התביעה";
+          if (upsellSubheading) upsellSubheading.textContent = "צעדים מומלצים לאיסוף ראיות נגדיות ובירור רקע על התובע לקראת הדיון";
+        } else {
+          if (upsellHeading) upsellHeading.textContent = "שירותים משלימים להמשך התהליך המשפטי";
+          if (upsellSubheading) upsellSubheading.textContent = "צעדים מומלצים להשלמת התיק לקראת הגשה או דיון בבית המשפט";
+        }
+
+        resultPane?.scrollIntoView({ behavior: "smooth" });
+      } else {
+        showProcessError(data.errors?.join(" · ") || data.error || "אירעה שגיאה בעיבוד המסמך");
+      }
+    } catch (err: any) {
+      showProcessError("שגיאת תקשורת: " + err.message + ". נסו שוב.");
+    } finally {
+      if (activeBtn) {
+        activeBtn.disabled = false;
+        activeBtn.classList.remove("opacity-75", "cursor-not-allowed");
+        activeBtn.innerHTML = origBtnHtml;
+      }
+    }
+  }
+
+  startOverBtn?.addEventListener("click", () => {
+    resultPane?.classList.add("hidden");
+    if (currentMode === "claim") {
+      claimForm?.classList.remove("hidden");
+      claimStepsHdr?.classList.remove("hidden");
+      showClaimStep(1);
+    } else {
+      defForm?.classList.remove("hidden");
+      defenseStepsHdr?.classList.remove("hidden");
+      showDefStep(1);
+    }
+    updateCourtPreview();
+  });
+
+  // Nothing here prints or downloads before payment. The CTA leads to the paid form (PaymentGate).
+  document.getElementById("sc-get-full-btn")?.addEventListener("click", () => {
+    const target = document.getElementById("upload-section");
+    // Inside the service shell the form is the next step: show it first, then scroll.
+    (window as unknown as { svcReveal?: (el: Element | null) => boolean }).svcReveal?.(target);
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    else window.location.href = "/services/small-claim-filing/#upload-section";
+  });
+
+  showClaimStep(1);
+  updateCourtPreview();
+
+  document.getElementById("sc-declaration-checkbox")?.addEventListener("change", () => {
+    if (claimStep === 5) updateMissingItemsChecklist();
+  });
+
+  claimForm?.addEventListener("input", () => {
+    if (claimStep === 5) {
+      updateReviewSummary();
+      updateMissingItemsChecklist();
+    }
+  });
+
+  document.querySelectorAll<HTMLButtonElement>(".sc-topic-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const id = chip.dataset.topic;
+      document.querySelectorAll<HTMLButtonElement>(".sc-topic-chip").forEach((c) => c.setAttribute("aria-checked", String(c === chip)));
+      document.querySelectorAll<HTMLElement>("[data-topic-hints]").forEach((ul) => ul.classList.toggle("hidden", ul.dataset.topicHints !== id));
+      if (claimStep === 5) updateReviewSummary();
+    });
+  });
+</script>
+
+<style is:global>
+  /* Inside the start shell the step bar stays under the sticky top bar; the shell has its own back button. */
+  .svc-shell #sc-steps-header-claim,
+  .svc-shell #sc-steps-header-defense {
+    position: sticky;
+    top: var(--svc-bar-h, 0px);
+    z-index: 20;
+  }
+  .svc-shell #sc-steps-header-claim .sc-exit-bar { display: none; }
+  /* Pre-payment lock on the live sheet: watermark, blurred tail, no copying. */
+  .sc-a4-preview {
+    -webkit-user-select: none !important;
+    user-select: none !important;
+  }
+  .sc-pv-partial-mark {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 2;
+    transform: rotate(-30deg);
+    font-size: 1.6rem;
+    font-weight: 900;
+    white-space: nowrap;
+    color: rgba(34, 33, 32, 0.14);
+  }
+  .sc-locked-tail {
+    filter: blur(5px);
+    -webkit-user-select: none;
+    user-select: none;
+    pointer-events: none;
+  }
+  .sc-lock-note {
+    margin: 0;
+    padding: 6px 10px;
+    border: 1px dashed #B5533C;
+    border-radius: 8px;
+    background: #FCFCFA;
+    color: #222120;
+    font-size: 10px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  /* On mobile, when wizard is actively used, suppress sticky bottom bar to avoid keyboard collisions and form clutter */
+  @media (max-width: 768px) {
+    body:has(#small-claim-wizard-card) #mobile-bottom-bar,
+    body:has(#sc-wizard-section) #mobile-bottom-bar {
+      display: none !important;
+    }
+  }
+
+  @media print {
+    /* Hide site shell, headers, footers, navs, mobile bars, banner, and wizard panes */
+    header,
+    footer,
+    nav,
+    aside,
+    #mobile-bottom-bar,
+    #cookie-consent-banner,
+    .site-crumbs-strip,
+    #sc-col-form,
+    #sc-wizard-form,
+    #def-wizard-form,
+    #sc-steps-header-claim,
+    #sc-steps-header-defense,
+    #sc-result-pane,
+    #upload-section,
+    #mode-claim-btn,
+    #mode-defense-btn,
+    .sc-step-indicator,
+    .sc-def-indicator {
+      display: none !important;
+    }
+
+    /* Nothing prints before payment: the sheet is hidden and one line is shown instead. */
+    body > * {
+      display: none !important;
+    }
+
+    body::before {
+      content: "ההדפסה נפתחת אחרי תשלום.";
+      display: block !important;
+      padding: 20mm;
+      font-size: 14pt;
+      font-weight: 700;
+      color: #222120;
+      text-align: center;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
+  }
+</style>

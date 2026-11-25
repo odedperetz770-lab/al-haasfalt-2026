@@ -1,0 +1,1025 @@
+---
+import BrandMark from "./BrandMark.astro";
+import MobileMenu from "./MobileMenu.astro";
+import databaseCounts from "../data/database_counts.json";
+import { DOC_MODULES, DOCS_HUB_HREF, DOCS_SECTION_NAME, DOCS_STRIP, docItemHref, docModuleHref } from "../lib/documents-hub";
+
+// Current path for active state highlighting
+const current = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const pathOf = (href: string) => href.split("#")[0].replace(/\/+$/, "") || "/";
+const isArabic = current.startsWith("/ar");
+const isCurrent = (href: string) => {
+  const p = pathOf(href);
+  return p !== "/" && (current === p || current.startsWith(`${p}/`));
+};
+
+const isCurrentFlagship =
+  isCurrent("/database") ||
+  isCurrent("/goready") ||
+  isCurrent("/services/match") ||
+  isCurrent("/services/right-timing");
+
+/** The six flagship cards of the "השירותים" panel. Semantic themes: cv / b2b / defense / goready / career. */
+const FLAGSHIP_MENU_CARDS = [
+  {
+    key: "cv", theme: "cv", href: "/services/cv/", title: "קורות חיים", badge: "שירות קו״ח",
+    desc: "ליטוש ממוקד תוצאות ומכירות, מותאם לסינון ATS ולתפקידי שטח וניהול.",
+    action: "שדרוג קו״ח",
+    icon: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/>',
+  },
+  {
+    key: "database", theme: "b2b", href: "/database/", title: "מאגר עסקים B2B לפי אזור", badge: "",
+    desc: "לקוחות עסקיים וקניינים מסחריים ממופים לפי טריטוריה וענף.",
+    action: "כניסה למאגר",
+    icon: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+  },
+  {
+    key: "right_timing", theme: "career", href: "/services/right-timing/", title: "הזמן הנכון · ניתוח החלטה", badge: "עיתוי אישי ועסקי",
+    desc: "אבחון עיתוי אישי מבוסס מפת לידה ומעברים, לתזמון מהלכי קריירה ומו״מ.",
+    action: "חישוב עיתוי",
+    icon: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/>',
+  },
+  {
+    key: "driver_shield", theme: "defense", href: "/services/driver-shield/", title: "מגן נהג", badge: "הגנה מקנסות",
+    desc: "ערעור וביטול דוחות תנועה וחניה (משטרה ועירייה) לפי סעיף 229.",
+    action: "למגן נהג",
+    icon: '<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  },
+  {
+    key: "small_claims", theme: "defense", href: "/services/small-claim-filing/", title: "תביעה קטנה: הגשה והגנה", badge: "תביעות קטנות",
+    desc: "עריכת טיוטת כתב תביעה או כתב הגנה. כלי הכנה והסבר, לא ייעוץ משפטי.",
+    action: "להתחיל תביעה קטנה",
+    icon: '<path d="M12 3v18M5 21h14"/><path d="M5 7h14"/><path d="M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/>',
+  },
+  {
+    key: "goready", theme: "goready", href: "/goready/", title: "מגיעים מוכנים", badge: "הכנה לדיון",
+    desc: "סימולציה ותרגול לקראת דיון, שימוע או בירור. מגיעים מוכנים וממוקדים.",
+    action: "כניסה לשירות מגיעים מוכנים",
+    icon: '<path d="M3 21h18M5 21V10M19 21V10M9 21V10M15 21V10"/><path d="M2 10l10-6 10 6z"/>',
+  },
+] as const;
+---
+
+<header
+  id="main-site-header"
+  dir="rtl"
+  class="site-header sticky top-0 z-50 w-full backdrop-blur-md bg-slate-900/90 border-b border-slate-800/80 transition-all text-slate-100"
+  data-current-audience="agent"
+>
+  <div class="site-header-bar flex items-center justify-between gap-2 sm:gap-3 px-4 sm:px-6 lg:px-8 min-h-14 md:min-h-[4.25rem] max-w-7xl mx-auto w-full min-w-0">
+    
+    <!-- Brand & Audience Switcher & Desktop Nav Group -->
+    <div class="flex items-center gap-4 lg:gap-6 shrink-0">
+      <a
+        href="/"
+        class="site-brand inline-flex items-center gap-2.5 py-1.5 pe-2 lg:pe-3 text-white font-black text-lg shrink-0 no-underline hover:opacity-90 transition-opacity rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#222120]"
+        aria-label="על האספלט — מעבר לדף הבית"
+        aria-current={current === "/" ? "page" : undefined}
+      >
+        <BrandMark class="h-8 w-8 shrink-0 text-[#F2F1EE]" />
+        <span class="site-brand-name font-black tracking-tight text-white">על האספלט</span>
+      </a>
+
+      <!-- מתג תפקיד מעוצב (הוסתר לפי הנחיות UX/UI לאיחוד ממשק ללא הפרדה בין סוכנים למעסיקים) -->
+      <div class="role-switcher-container hidden shrink-0" style="display: none !important;" role="group" aria-label="בחירת פורטל שירותים באתר">
+        <button
+          type="button"
+          class="role-btn employer"
+          title="מעבר לפורטל מעסיקים וארגונים"
+          aria-pressed="false"
+          onclick="window.selectRoleMode('employer', event)"
+        >
+          <span class="beacon-dot beacon-employer shrink-0" aria-hidden="true"></span>
+          <span class="role-text">פורטל מעסיקים</span>
+        </button>
+        <button
+          type="button"
+          class="role-btn agent active"
+          title="מעבר לפורטל סוכני שטח"
+          aria-pressed="true"
+          onclick="window.selectRoleMode('agent', event)"
+        >
+          <span class="beacon-dot beacon-agent shrink-0" aria-hidden="true"></span>
+          <span class="role-text">פורטל סוכני שטח</span>
+        </button>
+      </div>
+
+      <!-- Desktop Nav: Clean modern menu without emojis, clear active indication, unified services dropdown -->
+      <nav class="audience-nav hidden lg:flex items-center gap-1.5 xl:gap-2.5" aria-label="ניווט ראשי">
+        <!-- Unified Services Dropdown Trigger -->
+        <div class="relative flagship-portal-container shrink-0">
+          <button
+            type="button"
+            id="flagship-services-btn"
+            class:list={[
+              "desktop-nav-link relative px-3 py-2 text-[14.5px] transition-all cursor-pointer flex items-center gap-1.5 bg-transparent border-0 no-underline",
+              ((isCurrent("/services") && !(isCurrent("/services/cv") || isCurrent("/services/cv-polish") || isCurrent("/services/cv-custom"))) || isCurrentFlagship)
+                ? "text-white font-black border-b-2 border-[#1A52A6]"
+                : "text-slate-300 hover:text-white hover:bg-slate-800/40 rounded-lg font-semibold"
+            ]}
+            aria-expanded="false"
+            aria-haspopup="dialog"
+            aria-controls="flagship-portal-dropdown"
+            title="שירותי האתר"
+            onclick="window.toggleFlagshipPortal(event)"
+          >
+            <span>השירותים</span>
+            <svg class="chevron-icon w-3.5 h-3.5 text-slate-400 group-hover:text-white transition-transform duration-200 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+            </svg>
+          </button>
+        </div>
+
+        <a
+          href="/services/cv/"
+          class:list={[
+            "desktop-nav-link relative px-3 py-2 text-[14.5px] transition-all no-underline whitespace-nowrap",
+            isCurrent("/services/cv") || isCurrent("/services/cv-polish") || isCurrent("/services/cv-custom")
+              ? "text-white font-black border-b-2 border-[#1A52A6]"
+              : "text-slate-300 hover:text-white hover:bg-slate-800/40 rounded-lg font-semibold"
+          ]}
+          aria-current={isCurrent("/services/cv") || isCurrent("/services/cv-polish") || isCurrent("/services/cv-custom") ? "page" : undefined}
+          title="קורות חיים — שדרוג ובנייה מקצועית"
+        >
+          קורות חיים
+        </a>
+
+        <a
+          href="/blog/"
+          class:list={[
+            "desktop-nav-link relative px-3 py-2 text-[14.5px] transition-all no-underline",
+            isCurrent("/blog")
+              ? "text-white font-black border-b-2 border-[#1A52A6]"
+              : "text-slate-300 hover:text-white hover:bg-slate-800/40 rounded-lg font-semibold"
+          ]}
+          aria-current={isCurrent("/blog") ? "page" : undefined}
+        >
+          ידע ומאמרים
+        </a>
+
+        {!isArabic && (
+          <a
+            href="/services/lectures/"
+            class:list={[
+              "desktop-nav-link relative px-3 py-2 text-[14.5px] transition-all no-underline whitespace-nowrap",
+              isCurrent("/services/lectures")
+                ? "text-white font-black border-b-2 border-[#1A52A6]"
+                : "text-slate-300 hover:text-white hover:bg-slate-800/40 rounded-lg font-semibold"
+            ]}
+            aria-current={isCurrent("/services/lectures") ? "page" : undefined}
+          >
+            הרצאות
+          </a>
+        )}
+
+
+
+        <!-- "כל מסמך ומסמך" mega menu: opens on hover, on keyboard focus and on the chevron button -->
+        <div class="docs-mega-wrap shrink-0" data-docs-mega>
+          <div class="flex items-center">
+            <a
+              href={DOCS_HUB_HREF}
+              class:list={[
+                "desktop-nav-link relative ps-3 pe-1 py-2 text-[14.5px] transition-all no-underline whitespace-nowrap",
+                isCurrent("/documents")
+                  ? "text-white font-black border-b-2 border-[#1A52A6]"
+                  : "text-slate-300 hover:text-white hover:bg-slate-800/40 rounded-lg font-semibold"
+              ]}
+              aria-current={isCurrent("/documents") ? "page" : undefined}
+            >
+              {isArabic ? "كل مستند ومستند" : DOCS_SECTION_NAME}
+            </a>
+            <button
+              type="button"
+              class="docs-mega-toggle desktop-nav-link px-1.5 py-2 rounded-lg bg-transparent border-0 cursor-pointer"
+              aria-expanded="false"
+              aria-controls="docs-mega-panel"
+              aria-label={isArabic ? "فتح قائمة كل مستند ومستند" : `פתיחת תפריט ${DOCS_SECTION_NAME}`}
+            >
+              <svg class="chevron-icon w-3.5 h-3.5 transition-transform duration-200" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+              </svg>
+            </button>
+          </div>
+
+          <div id="docs-mega-panel" class="docs-mega" hidden>
+            <div class="docs-mega-inner">
+              <div class="docs-mega-cols">
+                {DOC_MODULES.map((m) => (
+                  <div class="docs-mega-col">
+                    <a href={docModuleHref(m)} class="docs-mega-title">
+                      <span aria-hidden="true">{m.icon}</span>
+                      <span>{m.title}</span>
+                    </a>
+                    <ul class="docs-mega-list">
+                      {m.items.map((it) => (
+                        <li>
+                          <a href={docItemHref(m, it)} class="docs-mega-item">
+                            <span>{it.label}</span>
+                            {!it.href && <span class="docs-soon">בקרוב</span>}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+              <div class="docs-mega-strip">
+                {DOCS_STRIP.map((s, i) => (
+                  <>
+                    {i > 0 && <span class="docs-strip-sep" aria-hidden="true">|</span>}
+                    <span><span aria-hidden="true">{s.icon}</span> {s.text}</span>
+                  </>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Header Actions (End / Left side in RTL) -->
+    <div class="site-header-cta flex items-center gap-3 shrink-0">
+      <!-- Desktop Login / Account CTA Button -->
+      <a
+        href="/account/"
+        class="hidden lg:inline-flex items-center justify-center px-4 py-2 rounded-xl text-sm font-black bg-[#1F5FBF] hover:bg-[#174A96] active:scale-95 text-white transition-all shadow-sm hover:shadow-md border border-[#1A52A6] no-underline"
+        title="כניסה לאזור האישי והזמנות"
+      >
+        כניסה
+      </a>
+
+      <MobileMenu />
+    </div>
+  </div>
+
+  <!-- סרגל שירותי הדגל רוחבי יוקרתי (Mega-Bar Ribbon) -->
+  <div
+    id="flagship-portal-dropdown"
+    class="hidden w-full bg-white/98 backdrop-blur-2xl border-t border-b border-slate-200 shadow-xl z-[60] text-[#0F172A] animate-in fade-in slide-in-from-top-2 duration-150"
+    role="region"
+    aria-label="סרגל שירותי הדגל"
+  >
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4">
+      
+      <!-- Ribbon Sub-Header -->
+      <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-800/80">
+        <div class="flex items-center gap-2.5">
+          <span class="israel-flag-container inline-flex items-center shrink-0">
+            <svg class="israel-flag-svg" viewBox="0 0 24 16" width="22" height="15" aria-hidden="true">
+              <rect width="24" height="16" fill="#ffffff" rx="1.5" />
+              <rect y="1.8" width="24" height="2.2" fill="#1A52A6" />
+              <rect y="12" width="24" height="2.2" fill="#1A52A6" />
+              <polygon points="12,4.8 8.6,10.6 15.4,10.6" fill="none" stroke="#1A52A6" stroke-width="0.85" stroke-linejoin="round" />
+              <polygon points="12,11.2 8.6,5.4 15.4,5.4" fill="none" stroke="#1A52A6" stroke-width="0.85" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <span class="text-xs sm:text-sm font-black text-slate-200">
+            שירותי הדגל – מערכות הליבה של על האספלט
+          </span>
+          <span class="text-[10px] font-bold text-[#1F5FBF] bg-[#F5F4F1] border border-[#E8D5CC] px-2 py-0.5 rounded-full hidden sm:inline">
+            שירותים מובילים
+          </span>
+        </div>
+
+        <button
+          type="button"
+          id="flagship-close-btn"
+          class="text-xs font-bold text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1 rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
+          aria-label="סגירת סרגל שירותי הדגל"
+          onclick="window.closeFlagshipPortal(event)"
+        >
+          <span>סגור סרגל</span>
+          <span>✕</span>
+        </button>
+      </div>
+
+      <!-- 6 Horizontal Flagship Cards Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+        
+        {FLAGSHIP_MENU_CARDS.map((card) => (
+          <a
+            href={card.href}
+            class="flagship-card group/card flex flex-col justify-between p-3.5 rounded-2xl transition-all duration-200 no-underline"
+            title={card.title}
+            data-service-key={card.key}
+            data-theme={card.theme}
+          >
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="fc-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={card.icon}></svg></span>
+                  <span class="fc-title font-black text-sm">{card.title}</span>
+                </div>
+                <span class="fc-badge shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full tabular-nums">
+                  {card.key === "database" ? (<><span data-db-count="full">{databaseCounts.total.toLocaleString("he-IL")}</span> נקודות</>) : card.badge}
+                </span>
+              </div>
+              <p class="fc-desc text-xs leading-relaxed font-normal">
+                {card.key === "database" ? (<><span data-db-count="full">{databaseCounts.total.toLocaleString("he-IL")}</span> {card.desc}</>) : card.desc}
+              </p>
+              <span class="fc-rec-badge" data-recommended-badge hidden>מומלץ להמשך התהליך</span>
+            </div>
+            <div class="fc-action mt-3 pt-2 border-t flex items-center justify-between text-[11.5px]">
+              <span>{card.action}</span>
+              <span class="group-hover/card:translate-x-[-4px] transition-transform" aria-hidden="true">←</span>
+            </div>
+          </a>
+        ))}
+
+      </div>
+
+      <!-- Bottom Bar: Quick direct tools & All Services link -->
+      <div class="mt-3.5 pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+          <span class="font-bold" style="color:#222120">גישה מהירה:</span>
+          <!-- 21.11.2026: the two home families that were missing from the desktop menu (approved names). -->
+          <a href="/services/before-you-sign/" class="fc-quick-link">לפני שחותמים · בדיקת חוזה</a>
+          <span style="color:#D3D1CB">·</span>
+          <a href="/documents/" class="fc-quick-link">כל מסמך ומסמך: מכתבים והסכמים</a>
+          <span style="color:#D3D1CB">·</span>
+          <a href="/services/small-claim-filing/" class="fc-quick-link">תביעה קטנה: הגשה והגנה</a>
+          <span style="color:#D3D1CB">·</span>
+          <a href="/services/driver-shield/" class="fc-quick-link">מגן נהג ודוחות</a>
+          <span style="color:#D3D1CB">·</span>
+          <a href="/tools/ats-check/" class="fc-quick-link">בדיקת קו״ח חינם</a>
+          <span style="color:#D3D1CB">·</span>
+          <a href="/tools/deadlines/" class="fc-quick-link">מחשבון מועדים</a>
+          <span style="color:#D3D1CB">·</span>
+          <a href="/documents/proofreading/" class="fc-quick-link">הגהה וליטוש ניסוחים</a>
+          <span style="color:#D3D1CB">·</span>
+          <a href="/documents/articles/" class="fc-quick-link">מחולל מאמרים לבלוג</a>
+          <span style="color:#D3D1CB">·</span>
+          {!isArabic && <a href="/services/lectures/" class="fc-quick-link">הרצאות וסדנאות</a>}
+        </div>
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap basis-full order-last">
+          <span class="font-bold" style="color:#222120">זכויות ופיצויים:</span>
+          <a href="/services/flight-compensation/" class="fc-quick-link">פיצוי על טיסה</a>
+          <span style="color:#D3D1CB">·</span>
+          <a href="/services/consumer/spam/" class="fc-quick-link">פיצוי על ספאם</a>
+          <span style="color:#D3D1CB">·</span>
+          <a href="/services/consumer/technician/" class="fc-quick-link">איחור טכנאי</a>
+          <span style="color:#D3D1CB">·</span>
+          <a href="/services/labor/" class="fc-quick-link">מכתבים לעובדים</a>
+          <span style="color:#D3D1CB">·</span>
+          <a href="/services/demand-letter-response/" class="fc-quick-link">מענה למכתב התראה</a>
+          <span style="color:#D3D1CB">·</span>
+          <a href="/services/deposit-recovery/" class="fc-quick-link">השבת פיקדון</a>
+        </div>
+        <a
+          href="/services/"
+          data-astro-prefetch="hover"
+          class="fc-all-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold transition-all no-underline"
+        >
+          <span>כל השירותים</span>
+          <span aria-hidden="true">←</span>
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Mobile audience tabs: הוסתר לפי הנחיות UX/UI לאיחוד ממשק ללא הפרדה בין סוכנים למעסיקים -->
+  <div class="aud-tabs sm:hidden" style="display: none !important;" role="group" aria-label="בחירת פורטל: סוכני שטח או מעסיקים">
+    <button
+      type="button"
+      class="aud-tab agent active"
+      aria-pressed="true"
+      title="פורטל סוכני שטח"
+      onclick="window.selectRoleMode('agent', event)"
+    >
+      <span class="aud-short">סוכנים</span>
+    </button>
+    <button
+      type="button"
+      class="aud-tab employer"
+      aria-pressed="false"
+      title="פורטל מעסיקים"
+      onclick="window.selectRoleMode('employer', event)"
+    >
+      <span class="aud-short">מעסיקים</span>
+    </button>
+  </div>
+</header>
+
+<style>
+  /* Flagship mega panel: light surface under the navy header, so the page has
+     one dark band (the header) instead of a second dark block. Colours only. */
+  #flagship-portal-dropdown { background: #ffffff !important; border-color: #E5E4E0 !important; color: #222120 !important; box-shadow: 0 18px 40px -24px rgba(34, 33, 32, 0.45); }
+  #flagship-portal-dropdown .text-white,
+  #flagship-portal-dropdown .text-slate-100,
+  #flagship-portal-dropdown .text-slate-200 { color: #222120 !important; }
+  #flagship-portal-dropdown .text-slate-400 { color: #5E5C57 !important; }
+  #flagship-portal-dropdown .flagship-card { background: #FCFCFA !important; border-color: #E5E4E0 !important; }
+  #flagship-portal-dropdown .flagship-card:hover { background: #F5F4F1 !important; border-color: #BDBAB2 !important; }
+  #flagship-portal-dropdown .bg-slate-800 { background: #F2F1EE !important; }
+  #flagship-portal-dropdown .border-slate-800, #flagship-portal-dropdown .border-slate-700 { border-color: #E5E4E0 !important; }
+  #flagship-portal-dropdown [class~="hover:bg-slate-700"]:hover { background: #E5E4E0 !important; }
+  #flagship-portal-dropdown .text-emerald-400, #flagship-portal-dropdown .text-emerald-300 { color: #4A5730 !important; }
+  #flagship-portal-dropdown .text-amber-400, #flagship-portal-dropdown .text-amber-300 { color: #1F5FBF !important; }
+  #flagship-portal-dropdown .text-rose-400, #flagship-portal-dropdown .text-rose-300 { color: #1F5FBF !important; }
+  #flagship-portal-dropdown .text-sky-400, #flagship-portal-dropdown .text-sky-300 { color: #1F5FBF !important; }
+  #flagship-portal-dropdown [class~="bg-emerald-500/20"] { background: #EEF1E4 !important; }
+  #flagship-portal-dropdown [class~="bg-amber-500/20"], #flagship-portal-dropdown [class~="bg-amber-400/10"] { background: #F5F4F1 !important; }
+  #flagship-portal-dropdown [class~="bg-rose-500/20"] { background: #F5F4F1 !important; }
+  #flagship-portal-dropdown [class~="bg-sky-500/20"] { background: #F5F4F1 !important; }
+  /* Chip borders in the palette (the Tailwind 500/40 borders read as pink, mint and light blue). */
+  #flagship-portal-dropdown .flagship-card [class*="rounded-full"][class*="border-"] { border-color: #DAD8D2 !important; }
+
+  /* Flagship card themes, approved warm palette only (fixed rule 3; were blue/sky/amber/rose/teal until 2026-11-05):
+     CV and defense burgundy-brown, B2B dark brown, GoReady and career olive. */
+  #flagship-portal-dropdown .flagship-card {
+    background: #FFFFFF !important;
+    border: 1px solid #DEDCD6 !important;
+    border-top: 4px solid var(--theme-primary, #1A52A6) !important;
+    --theme-primary: #1A52A6;
+    --theme-hover: #222120;
+    --theme-badge-text: #222120;
+    --theme-badge-bg: #F5F4F1;
+    --theme-badge-border: #E8D5CC;
+  }
+  #flagship-portal-dropdown .flagship-card[data-theme="cv"] {
+    --theme-primary: #1A52A6;
+    --theme-hover: #1F5FBF;
+    --theme-badge-text: #1F5FBF;
+    --theme-badge-bg: #F5F4F1;
+    --theme-badge-border: #E8D5CC;
+  }
+  #flagship-portal-dropdown .flagship-card[data-theme="b2b"] {
+    --theme-primary: #222120;
+    --theme-hover: #1A52A6;
+    --theme-badge-text: #222120;
+    --theme-badge-bg: #F2F1EE;
+    --theme-badge-border: #E5E4E0;
+  }
+  #flagship-portal-dropdown .flagship-card[data-theme="defense"] {
+    --theme-primary: #1A52A6;
+    --theme-hover: #222120;
+    --theme-badge-text: #222120;
+    --theme-badge-bg: #F5F4F1;
+    --theme-badge-border: #E8D5CC;
+  }
+  #flagship-portal-dropdown .flagship-card[data-theme="goready"] {
+    --theme-primary: #5B6B3A;
+    --theme-hover: #4A5730;
+    --theme-badge-text: #4A5730;
+    --theme-badge-bg: #EEF1E4;
+    --theme-badge-border: #D5DCC0;
+  }
+  #flagship-portal-dropdown .flagship-card[data-theme="career"] {
+    --theme-primary: #5B6B3A;
+    --theme-hover: #4A5730;
+    --theme-badge-text: #4A5730;
+    --theme-badge-bg: #EEF1E4;
+    --theme-badge-border: #D5DCC0;
+  }
+  #flagship-portal-dropdown .flagship-card:hover {
+    background: #FAFAFA !important;
+    border-color: #A8977F !important;
+    border-top-color: var(--theme-hover) !important;
+  }
+  #flagship-portal-dropdown .flagship-card .fc-title,
+  #flagship-portal-dropdown .flagship-card:hover .fc-title { color: #222120 !important; }
+  #flagship-portal-dropdown .flagship-card .fc-desc { color: #5E5C57 !important; }
+  #flagship-portal-dropdown .flagship-card .fc-badge {
+    background: var(--theme-badge-bg) !important;
+    border: 1px solid var(--theme-badge-border) !important;
+    color: var(--theme-badge-text) !important;
+  }
+  #flagship-portal-dropdown .flagship-card .fc-badge * { color: var(--theme-badge-text) !important; }
+  #flagship-portal-dropdown .flagship-card .fc-action {
+    color: var(--theme-primary) !important;
+    font-weight: 700 !important;
+    border-top-color: #DEDCD6 !important;
+  }
+  #flagship-portal-dropdown .flagship-card:hover .fc-action {
+    color: var(--theme-hover) !important;
+  }
+  #flagship-portal-dropdown .flagship-card .fc-action * { color: inherit !important; }
+  #flagship-portal-dropdown .flagship-card .fc-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 1.75rem; height: 1.75rem; border-radius: 0.5rem;
+    background: var(--theme-badge-bg); border: 1px solid var(--theme-badge-border);
+    color: var(--theme-primary) !important;
+  }
+  #flagship-portal-dropdown .flagship-card .fc-icon svg {
+    width: 1rem; height: 1rem; stroke: var(--theme-primary);
+  }
+  #flagship-portal-dropdown .flagship-card:hover .fc-icon svg {
+    stroke: var(--theme-hover);
+  }
+  #flagship-portal-dropdown .fc-quick-link { color: #222120 !important; font-weight: 700; text-decoration: none; }
+  #flagship-portal-dropdown .fc-quick-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+  #flagship-portal-dropdown .fc-all-btn,
+  #flagship-portal-dropdown .fc-all-btn * { background-color: transparent; color: #FFFFFF !important; }
+  #flagship-portal-dropdown .fc-all-btn { background-color: #222120 !important; }
+  #flagship-portal-dropdown .fc-all-btn:hover { background-color: #33312E !important; }
+  #flagship-portal-dropdown .fc-rec-badge {
+    font-size: 10px; font-weight: 700; color: #222120; background: #F7EFE4;
+    border: 1px solid #D3D1CB; border-radius: 999px; padding: 1px 7px; margin-top: 6px; display: inline-block;
+  }
+  #flagship-portal-dropdown .fc-rec-badge[hidden] { display: none !important; }
+
+  /* "כל מסמך ומסמך" mega menu. Anchored to the header (sticky = positioned), full bar width. */
+  .docs-mega {
+    position: absolute; top: 100%; left: 0; right: 0; z-index: 60;
+    padding: 0 1rem;
+  }
+  .docs-mega[hidden] { display: none; }
+  .docs-mega-inner {
+    max-width: 64rem; margin: 0 auto; background: #FFFFFF; color: #222120;
+    border: 1px solid #E5E4E0; border-top: 0; border-radius: 0 0 1.25rem 1.25rem;
+    box-shadow: 0 18px 40px -24px rgba(34, 33, 32, 0.45); overflow: hidden;
+  }
+  .docs-mega-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
+  .docs-mega-col { padding: 1.1rem 1.15rem 1.2rem; }
+  .docs-mega-col + .docs-mega-col { border-inline-start: 1px solid #F0E8DC; }
+  .docs-mega-title {
+    display: flex; align-items: center; gap: 0.45rem; margin-bottom: 0.65rem;
+    font-weight: 900; font-size: 0.98rem; color: #222120; text-decoration: none;
+  }
+  .docs-mega-title:hover { color: #1A52A6; }
+  .docs-mega-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+  .docs-mega-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+    padding: 0.45rem 0.55rem; border-radius: 0.6rem; font-size: 0.87rem; font-weight: 600;
+    color: #33312E; text-decoration: none;
+  }
+  .docs-mega-item:hover { background: #F5F4F1; color: #1A52A6; }
+  .docs-mega-title:focus-visible, .docs-mega-item:focus-visible, .docs-mega-toggle:focus-visible {
+    outline: 2px solid #1A52A6; outline-offset: 2px;
+  }
+  .docs-soon {
+    flex: none; font-size: 0.68rem; font-weight: 800; padding: 0.1rem 0.45rem; border-radius: 999px;
+    color: #1F5FBF; background: #F5F4F1; border: 1px solid #DAD8D2;
+  }
+  .docs-mega-strip {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.4rem 0.9rem;
+    padding: 0.7rem 1rem; background: #F2F1EE; border-top: 1px solid #E5E4E0;
+    font-size: 0.85rem; font-weight: 800; color: #222120;
+  }
+  .docs-strip-sep { color: #BDBAB2; }
+  .docs-mega-wrap.is-open .chevron-icon { transform: rotate(180deg); }
+
+  /* Phones: the capsule would push the menu button off-screen; the tabs row replaces it. */
+  @media (max-width: 639px) {
+    .site-header-bar .role-switcher-container { display: none; }
+  }
+  /* Phones: the two audience entry points sit inside the top bar as one small
+     toggle (was a second 48px row under the bar). Full names stay in title. */
+  .aud-tabs {
+    position: absolute;
+    top: 50%;
+    /* Right after the logo (start side), clear of the menu button on the end side. */
+    inset-inline-start: 60px;
+    width: max-content;
+    transform: translateY(-50%);
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  @media (min-width: 640px) {
+    .aud-tabs { display: none; }
+  }
+  /* Prevent duplicate audience switchers on pages with #portal-tab-bar */
+  :global(body:has(#portal-tab-bar)) .aud-tabs {
+    display: none !important;
+  }
+  .aud-tab {
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #D3D1CB;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+  }
+  .aud-tab:focus-visible { outline: 2px solid #FCFCFA; outline-offset: -4px; }
+  @media (max-width: 389px) {
+    .aud-tab { padding: 0 9px; font-size: 12.5px; }
+    .aud-tab > span[aria-hidden="true"] { display: none; }
+  }
+  .aud-tab.agent.active,
+  .aud-tab.employer.active { color: #222120; background: #BDBAB2; }
+  .role-switcher-container {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(34, 33, 32, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: 4px;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(255, 255, 255, 0.06);
+    gap: 5px;
+    height: 48px;
+    box-sizing: border-box;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .role-switcher-container:hover {
+    border-color: rgba(255, 255, 255, 0.25);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(255, 255, 255, 0.08);
+  }
+  .role-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 20px;
+    height: 40px;
+    box-sizing: border-box;
+    border-radius: 9999px;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #D3D1CB;
+    background: transparent;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    user-select: none;
+    white-space: nowrap;
+  }
+  .role-btn:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+  }
+  /* Active employer: royal blue #1A52A6 */
+  .role-btn.employer.active {
+    background: #1A52A6 !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    border: 1px solid rgba(255, 255, 255, 0.25) !important;
+    box-shadow: 0 4px 14px rgba(26,82,166, 0.55), 0 2px 4px rgba(0, 0, 0, 0.3) !important;
+  }
+  /* Active agent: turquoise #4A5730 (4.5:1 with white) */
+  .role-btn.agent.active {
+    background: #4A5730 !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    border: 1px solid rgba(255, 255, 255, 0.25) !important;
+    box-shadow: 0 4px 14px rgba(13, 148, 136, 0.55), 0 2px 4px rgba(0, 0, 0, 0.3) !important;
+  }
+  /* Top menu button floating (elevation) effect */
+  .site-nav-btn,
+  .nav-action-pill {
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+  .site-nav-btn:hover,
+  .nav-action-pill:hover {
+    transform: translateY(-1px);
+  }
+  /* Strong beacon on the role buttons: bigger dot, wider pulse ring */
+  .role-btn .beacon-dot {
+    width: 12px;
+    height: 12px;
+    animation: roleBeacon 1.2s infinite ease-out;
+  }
+  @keyframes roleBeacon {
+    0% { box-shadow: 0 0 0 0 rgba(var(--beacon-rgb), 0.9); opacity: 1; }
+    50% { opacity: 0.55; }
+    70% { box-shadow: 0 0 0 10px rgba(var(--beacon-rgb), 0); opacity: 1; }
+    100% { box-shadow: 0 0 0 0 rgba(var(--beacon-rgb), 0); opacity: 1; }
+  }
+  .role-icon {
+    font-size: 13.5px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .role-text {
+    line-height: 1;
+  }
+
+  /* Keep the bar on one line: secondary links drop out as the screen narrows */
+  .nav-wide-only { display: none; }
+  .nav-xl-only { display: none; }
+  @media (min-width: 1280px) { .nav-xl-only { display: inline-flex; } }
+  .pill-count { display: inline-flex; }
+
+  /* Waving Israeli Flag Animation */
+  .israel-flag-container {
+    perspective: 100px;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
+  }
+  .israel-flag-svg {
+    border-radius: 2px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    transform-origin: 0% 50%;
+    animation: israelFlagWave 2.8s ease-in-out infinite;
+    display: block;
+  }
+  @keyframes israelFlagWave {
+    0% {
+      transform: rotate(0deg) skewY(0deg) scaleX(1);
+    }
+    25% {
+      transform: rotate(2.2deg) skewY(1.4deg) scaleX(0.97);
+    }
+    50% {
+      transform: rotate(0deg) skewY(0deg) scaleX(1);
+    }
+    75% {
+      transform: rotate(-2.2deg) skewY(-1.4deg) scaleX(0.97);
+    }
+    100% {
+      transform: rotate(0deg) skewY(0deg) scaleX(1);
+    }
+  }
+
+  /* Flagship Mini-Portal Card */
+  .flagship-card {
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, background-color 0.2s ease;
+  }
+  .flagship-card:hover {
+    transform: translateY(-2px);
+  }
+
+  @media (min-width: 769px) {
+    :global(#main-site-header) {
+      background: rgba(252, 252, 250, 0.96) !important;
+      border-bottom: 1px solid #DEDCD6 !important;
+      color: #222120 !important;
+    }
+    :global(#main-site-header .site-brand),
+    :global(#main-site-header .site-brand-name) {
+      color: #222120 !important;
+    }
+    :global(#main-site-header .site-brand svg) {
+      color: #222120 !important;
+    }
+    :global(#main-site-header .desktop-nav-link) {
+      color: #222120 !important;
+      font-weight: 700 !important;
+      transition: color 0.15s ease, background-color 0.15s ease !important;
+    }
+    :global(#main-site-header .desktop-nav-link:hover) {
+      color: #222120 !important;
+      background-color: #F7EFE4 !important;
+    }
+    :global(#main-site-header .desktop-nav-link[aria-current="page"]) {
+      color: #222120 !important;
+      font-weight: 900 !important;
+      border-bottom: 2px solid #1A52A6 !important;
+    }
+    :global(#main-site-header .chevron-icon) {
+      color: #222120 !important;
+    }
+    :global(#main-site-header .desktop-nav-link:hover .chevron-icon) {
+      color: #222120 !important;
+    }
+  }
+</style>
+
+<script is:inline>
+  // Role / Audience Switcher State Management with localStorage
+  function setRole(role, persist) {
+    if (persist === undefined) persist = true;
+    var header = document.getElementById("main-site-header");
+    if (header) {
+      header.setAttribute("data-current-audience", role);
+    }
+
+    var employerBtns = document.querySelectorAll(".role-btn.employer, .aud-tab.employer");
+    var agentBtns = document.querySelectorAll(".role-btn.agent, .aud-tab.agent");
+
+    if (role === "employer") {
+      employerBtns.forEach(function(b) {
+        b.classList.add("active");
+        b.setAttribute("aria-pressed", "true");
+      });
+      agentBtns.forEach(function(b) {
+        b.classList.remove("active");
+        b.setAttribute("aria-pressed", "false");
+      });
+      // Menu: all groups stay visible unified without audience segregation
+      document.querySelectorAll("[data-mobile-audience]").forEach(function(el) {
+        el.style.display = "";
+      });
+    } else {
+      agentBtns.forEach(function(b) {
+        b.classList.add("active");
+        b.setAttribute("aria-pressed", "true");
+      });
+      employerBtns.forEach(function(b) {
+        b.classList.remove("active");
+        b.setAttribute("aria-pressed", "false");
+      });
+      // Menu: all groups stay visible unified without audience segregation
+      document.querySelectorAll("[data-mobile-audience]").forEach(function(el) {
+        el.style.display = "";
+      });
+    }
+
+    if (persist) {
+      try {
+        localStorage.setItem("user_audience_preference", role);
+      } catch (e) {}
+    }
+  }
+
+  // Expose globally for inline onclick="setRole('...')"
+  window.setRole = setRole;
+  window.setAudience = setRole;
+
+  // Role switcher dispatcher: switches mode cleanly without forcing redirect or opening modal
+  window.selectRoleMode = function(role, ev) {
+    if (ev) {
+      if (typeof ev.preventDefault === "function") ev.preventDefault();
+      if (typeof ev.stopPropagation === "function") ev.stopPropagation();
+    }
+    setRole(role, true);
+
+    var currentPath = window.location.pathname.replace(/\/+$/, "") || "/";
+    var isServicesPage = currentPath === "/services";
+    var hasPortalTabBar = !!document.getElementById("portal-tab-bar");
+
+    // If on services page or page with portal tab bar (e.g. mobile root): handle in-place without page reload
+    if (hasPortalTabBar || isServicesPage) {
+      if (typeof window.switchServicesPageTab === "function") {
+        window.switchServicesPageTab(role);
+      }
+      if (typeof window.syncServicesView === "function") {
+        window.syncServicesView(role);
+      }
+      try {
+        var newHash = role === "employer" ? "#employers" : "#field-people";
+        history.replaceState(null, "", newHash);
+      } catch (e) {}
+      var portalBar = document.getElementById("portal-tab-bar");
+      if (portalBar) {
+        portalBar.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        window.scrollTo(0, 0);
+      }
+    } else {
+      window.location.href = role === "employer" ? "/services/#employers" : "/services/#field-people";
+    }
+  };
+
+  // Keep openAudiencePortal & openServicesModal aliases for backward compatibility and modal support
+  window.openAudiencePortal = window.selectRoleMode;
+  window.openServicesModal = window.openServicesModal || function(role) {
+    if (typeof window._openServicesModal === "function") {
+      window._openServicesModal(role);
+    } else {
+      window.selectRoleMode(role);
+    }
+  };
+
+  // Flagship Services Mini-Portal Toggle
+  function setFlagshipOpen(open) {
+    var flagshipDropdown = document.getElementById("flagship-portal-dropdown");
+    var flagshipBtn = document.getElementById("flagship-services-btn");
+    var chevronIcon = flagshipBtn ? flagshipBtn.querySelector(".chevron-icon") : null;
+    if (!flagshipDropdown || !flagshipBtn) return;
+    if (open) {
+      flagshipDropdown.classList.remove("hidden");
+      flagshipBtn.setAttribute("aria-expanded", "true");
+      if (chevronIcon) chevronIcon.style.transform = "rotate(180deg)";
+    } else {
+      flagshipDropdown.classList.add("hidden");
+      flagshipBtn.setAttribute("aria-expanded", "false");
+      if (chevronIcon) chevronIcon.style.transform = "rotate(0deg)";
+    }
+  }
+
+  window.toggleFlagshipPortal = function(ev) {
+    if (ev) {
+      if (typeof ev.stopPropagation === "function") ev.stopPropagation();
+      if (typeof ev.preventDefault === "function") ev.preventDefault();
+    }
+    var flagshipDropdown = document.getElementById("flagship-portal-dropdown");
+    var isHidden = flagshipDropdown ? flagshipDropdown.classList.contains("hidden") : true;
+    setFlagshipOpen(isHidden);
+  };
+
+  window.closeFlagshipPortal = function(ev) {
+    if (ev) {
+      if (typeof ev.stopPropagation === "function") ev.stopPropagation();
+      if (typeof ev.preventDefault === "function") ev.preventDefault();
+    }
+    setFlagshipOpen(false);
+  };
+
+  // Close when clicking outside
+  document.addEventListener("click", function(ev) {
+    var flagshipDropdown = document.getElementById("flagship-portal-dropdown");
+    var flagshipBtn = document.getElementById("flagship-services-btn");
+    if (flagshipDropdown && !flagshipDropdown.classList.contains("hidden")) {
+      if (!flagshipDropdown.contains(ev.target) && !flagshipBtn?.contains(ev.target)) {
+        setFlagshipOpen(false);
+      }
+    }
+  });
+
+  // Close on Escape
+  document.addEventListener("keydown", function(ev) {
+    var flagshipDropdown = document.getElementById("flagship-portal-dropdown");
+    var flagshipBtn = document.getElementById("flagship-services-btn");
+    if (ev.key === "Escape") {
+      if (flagshipDropdown && !flagshipDropdown.classList.contains("hidden")) {
+        setFlagshipOpen(false);
+        if (flagshipBtn) flagshipBtn.focus();
+      }
+    }
+  });
+
+  // Keyboard path into the open "השירותים" dropdown (21.11.2026). The panel sits after the rest of the header in the
+  // DOM, and the "כל מסמך ומסמך" menu opens on focus and closes this one, so Tab never reached its links.
+  // Open + Tab on the button → first link; Shift+Tab on the first link → button; Tab on the last link → close and
+  // continue to the header item after the button. Mouse, touch and Escape behaviour are unchanged.
+  (function() {
+    var btn = document.getElementById("flagship-services-btn");
+    var dd = document.getElementById("flagship-portal-dropdown");
+    if (!btn || !dd) return;
+    function items() {
+      return Array.prototype.slice.call(dd.querySelectorAll("a[href], button:not([disabled])")).filter(function(e) { return e.offsetParent !== null; });
+    }
+    btn.addEventListener("keydown", function(ev) {
+      if (ev.key !== "Tab" || ev.shiftKey || dd.classList.contains("hidden")) return;
+      var f = items();
+      if (!f.length) return;
+      ev.preventDefault();
+      f[0].focus();
+    });
+    dd.addEventListener("keydown", function(ev) {
+      if (ev.key !== "Tab") return;
+      var f = items();
+      if (!f.length) return;
+      if (ev.shiftKey && document.activeElement === f[0]) {
+        ev.preventDefault();
+        btn.focus();
+      } else if (!ev.shiftKey && document.activeElement === f[f.length - 1]) {
+        ev.preventDefault();
+        setFlagshipOpen(false);
+        var header = btn.closest("header") || document;
+        var all = Array.prototype.slice.call(header.querySelectorAll("a[href], button:not([disabled])")).filter(function(e) { return e.offsetParent !== null && !dd.contains(e); });
+        var next = all[all.indexOf(btn) + 1];
+        if (next) next.focus(); else btn.focus();
+      }
+    });
+  })();
+
+  // "כל מסמך ומסמך" mega menu: hover (with a short grace period to cross the gap),
+  // keyboard focus, chevron click, Escape.
+  (function() {
+    var wrap = document.querySelector("[data-docs-mega]");
+    if (!wrap) return;
+    var panel = document.getElementById("docs-mega-panel");
+    var toggle = wrap.querySelector(".docs-mega-toggle");
+    var closeTimer = null;
+    function setOpen(open) {
+      if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
+      panel.hidden = !open;
+      wrap.classList.toggle("is-open", open);
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) setFlagshipOpen(false);
+    }
+    wrap.addEventListener("mouseenter", function() { setOpen(true); });
+    wrap.addEventListener("mouseleave", function() {
+      closeTimer = setTimeout(function() { setOpen(false); }, 200);
+    });
+    toggle.addEventListener("click", function(ev) {
+      ev.stopPropagation();
+      setOpen(panel.hidden);
+    });
+    wrap.addEventListener("focusin", function() { setOpen(true); });
+    wrap.addEventListener("focusout", function(ev) {
+      if (!wrap.contains(ev.relatedTarget)) setOpen(false);
+    });
+    wrap.addEventListener("keydown", function(ev) {
+      if (ev.key === "Escape" && !panel.hidden) {
+        setOpen(false);
+        toggle.focus();
+        // Focus landing on the toggle re-opens via focusin; keep it closed until the user acts.
+        setTimeout(function() { setOpen(false); }, 0);
+      }
+    });
+    document.addEventListener("click", function(ev) {
+      if (!panel.hidden && !wrap.contains(ev.target)) setOpen(false);
+    });
+  })();
+
+  // Initialize from hash, localStorage or URL context
+  try {
+    var hash = location.hash;
+    var saved = localStorage.getItem("user_audience_preference");
+    var isEmployer = hash === "#employers" || (!hash && (saved === "employer" || location.pathname.includes("employer") || location.pathname.includes("screening")));
+    if (isEmployer) {
+      setRole("employer", false);
+    } else {
+      setRole("agent", false);
+    }
+  } catch (e) {}
+</script>

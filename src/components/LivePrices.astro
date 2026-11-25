@@ -1,0 +1,195 @@
+---
+/**
+ * Replaces baked-in ₪ labels after /api/prices loads, so a change in
+ * /admin/prices shows on the live static pages without a rebuild.
+ *
+ * Plain-text prices in page copy ("5 ₪ כולל מע״מ", headings, button labels)
+ * were written with bakedAmount at build time. On a page about one service
+ * they are swapped for that service's current price; on pages that mention
+ * several services only when all of them cost the same. Old list prices in
+ * copy are swapped too. Nothing differs = the page text is left as written.
+ */
+---
+
+<script>
+  type LivePrice = { amount: number; listAmount?: number; defaultAmount?: number };
+
+  // Court fees (אגרה) are quoted in ₪ too - never rewrite those.
+  // Whole words only: "מאגר" (database) must not match.
+  const FEE_TEXT = /(^|[^א-ת])[בלהוכמש]{0,2}אגר(ה|ת|ות)(?![א-ת])/;
+  const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "TEXTAREA", "INPUT", "NOSCRIPT"]);
+  let swapMap = new Map<number, number>();
+  let livePrices: Record<string, LivePrice> = {};
+  let baked: number | undefined;
+
+  // A price inside a link to a service page belongs to that service (home cards, menus, cross-sell).
+  const SERVICE_BY_PATH: Record<string, string> = {
+    "/services/cv-polish": "cv_polish",
+    "/services/executive-resume": "cv_executive",
+    "/services/cv-custom": "cv_custom",
+    "/services/right-timing": "right_timing",
+    "/services/before-you-sign": "before_you_sign",
+    "/database": "database_access",
+    "/services/match-candidate": "match_candidate",
+    "/services/match-employer": "match_employer",
+    "/services/driver-shield": "driver_shield",
+    "/goready": "goready",
+    "/services/goready": "goready",
+    "/services/legal-tech/goready": "goready",
+    "/services/small-claim-filing": "small_claim_filing",
+    "/services/statement-of-defense": "statement_of_defense",
+    "/services/employer-claim": "employer_claim",
+    "/services/worsened-terms": "worsened_terms",
+    "/services/deposit-recovery": "deposit_recovery",
+    "/services/deal-cancellation": "deal_cancellation",
+    "/services/legal-tech": "legal_tech_case",
+  };
+  function linkedServiceId(el: Element): string | null {
+    const href = el.closest("a[href]")?.getAttribute("href");
+    if (!href || !href.startsWith("/")) return null;
+    const path = href.split(/[?#]/)[0].replace(/\/+$/, "") || "/";
+    return SERVICE_BY_PATH[path] ?? null;
+  }
+  let observer: MutationObserver | null = null;
+
+  /** The one service this page sells, read from its own price tags (header/menus/footer ignored). */
+  function pageServiceId(): string | null {
+    const ids = new Set<string>();
+    document.querySelectorAll("main [data-live-price]").forEach((el) => {
+      if (el.closest("header, nav, footer, [data-price-context='other']")) return;
+      const id = el.getAttribute("data-live-price");
+      if (id) ids.add(id);
+    });
+    return ids.size === 1 ? [...ids][0] : null;
+  }
+
+  function applyLivePriceElements(prices: Record<string, LivePrice>) {
+    document.querySelectorAll("[data-live-price]").forEach((node) => {
+      const el = node as HTMLElement;
+      const id = el.getAttribute("data-live-price");
+      if (!id || !prices[id]) return;
+      const amount = prices[id].amount;
+      const fmt = el.getAttribute("data-live-fmt") || "ils";
+      if (fmt === "amount") el.textContent = String(amount);
+      else if (fmt === "cta") el.textContent = `המשך לתשלום – ${amount} ₪`;
+      else el.textContent = `${amount} ₪`;
+    });
+  }
+
+  function applyPrices(prices: Record<string, LivePrice>, bakedAmount?: number) {
+    livePrices = prices;
+    baked = bakedAmount;
+    applyLivePriceElements(prices);
+    swapMap = new Map();
+    if (typeof bakedAmount === "number") {
+      const own = pageServiceId();
+      const amounts = new Set(Object.values(prices).map((p) => p.amount));
+      const target = own && prices[own] ? prices[own].amount : amounts.size === 1 ? [...amounts][0] : undefined;
+      if (target !== undefined && target !== bakedAmount) swapMap.set(bakedAmount, target);
+    }
+    for (const p of Object.values(prices)) {
+      for (const from of [p.listAmount, p.defaultAmount]) {
+        // The baked amount is handled above; an old list price equal to it would hijack every "5 ₪".
+        if (typeof from === "number" && from !== p.amount && from !== bakedAmount && !swapMap.has(from)) swapMap.set(from, p.amount);
+      }
+    }
+    const anyLinkedChange = typeof bakedAmount === "number" && Object.values(prices).some((p) => p.amount !== bakedAmount);
+    if (swapMap.size || anyLinkedChange) {
+      swapText(document.body);
+      watch();
+    }
+    window.dispatchEvent(new CustomEvent("asphalt:prices", { detail: prices }));
+  }
+
+  // "29 ₪" / "29₪" as a whole amount: not the tail of 39,900 ₪ or 1.29 ₪.
+  const PRICE_RE = /(^|[^\d,.])(\d{1,5}) ?₪/g;
+
+  function swapText(root: Node) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(n) {
+        const parent = n.parentElement;
+        // data-list-price: the regular price shown next to the launch price; it must stay the list amount.
+        // data-document: a document preview; its amounts are court fees and what the customer typed.
+        // data-no-price-swap: opt-out for blocks that only show court fees / user amounts (small-claim tools).
+        if (!parent || SKIP_TAGS.has(parent.tagName) || parent.closest("[data-live-price], [data-list-price], [data-document], [data-no-price-swap]")) return NodeFilter.FILTER_REJECT;
+        return n.nodeValue && n.nodeValue.includes("₪") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      },
+    });
+    const nodes: Text[] = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode as Text);
+    for (const node of nodes) {
+      const before = node.nodeValue ?? "";
+      if (FEE_TEXT.test(before)) continue;
+      const parent = node.parentElement!;
+      const linked = linkedServiceId(parent);
+      const linkedAmount = linked ? livePrices[linked]?.amount : undefined;
+      // Menus, the services portal and cross-sell blocks quote other services: never give them this page's price.
+      const otherContext = !!parent.closest("[data-price-context='other'], header, nav, footer");
+      const after = before.replace(PRICE_RE, (m, lead: string, num: string) => {
+        const n = Number(num);
+        if (linkedAmount !== undefined && n === baked) return linkedAmount === n ? m : `${lead}${linkedAmount} ₪`;
+        if (otherContext && n === baked) return m;
+        const to = swapMap.get(n);
+        return to === undefined ? m : `${lead}${to} ₪`;
+      });
+      if (after !== before) node.nodeValue = after;
+    }
+  }
+
+  // Scripts rewrite some labels later (e.g. a submit button after sending).
+  function watch() {
+    if (observer) return;
+    observer = new MutationObserver((records) => {
+      if (!swapMap.size) return;
+      for (const r of records) {
+        if (r.type === "characterData") swapText(r.target.parentNode ?? r.target);
+        r.addedNodes.forEach((n) => swapText(n));
+      }
+    });
+    observer.observe(document.body, { subtree: true, childList: true, characterData: true });
+  }
+
+  async function loadPrices() {
+    try {
+      const res = await fetch("/api/prices", { headers: { Accept: "application/json" } });
+      if (!res.ok) return;
+      const body = (await res.json()) as { prices?: Record<string, LivePrice>; bakedAmount?: number };
+      if (body.prices) {
+        try {
+          sessionStorage.setItem("asphalt:live_prices_cache", JSON.stringify(body));
+        } catch {}
+        applyPrices(body.prices, body.bakedAmount);
+      }
+    } catch {
+      /* keep build-time numbers */
+    }
+  }
+
+  // 0ms zero-delay hydration from session cache if present
+  try {
+    const cached = sessionStorage.getItem("asphalt:live_prices_cache");
+    if (cached) {
+      const parsed = JSON.parse(cached);
+      if (parsed && parsed.prices) {
+        applyPrices(parsed.prices, parsed.bakedAmount);
+      }
+    }
+  } catch {}
+
+  window.addEventListener("asphalt:refresh-prices", () => {
+    if (Object.keys(livePrices).length > 0) {
+      applyLivePriceElements(livePrices);
+    }
+  });
+
+  const deferLoadPrices = () => {
+    if ("requestIdleCallback" in window) {
+      (window as any).requestIdleCallback(() => loadPrices(), { timeout: 2000 });
+    } else {
+      setTimeout(loadPrices, 150);
+    }
+  };
+
+  deferLoadPrices();
+  document.addEventListener("astro:page-load", deferLoadPrices);
+</script>

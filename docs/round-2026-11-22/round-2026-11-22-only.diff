@@ -1,0 +1,1334 @@
+diff --git a/src/components/CvFullPreview.astro b/src/components/CvFullPreview.astro
+index df88afb..728bab0 100644
+--- a/src/components/CvFullPreview.astro
++++ b/src/components/CvFullPreview.astro
+@@ -118,7 +118,7 @@ const ordered = [
+ 
+ <script>
+   import { formToCvData, previewGaps, type WorkRowInput } from "../lib/cv-form-to-model";
+-  import { renderCvHtml, type CvTemplate } from "../lib/cv-templates";
++  import { renderCvHtml, normalizeCvFit, type CvFit, type CvTemplate } from "../lib/cv-templates";
+   import { cvFontCss } from "../lib/cv-fonts";
+   import { SAMPLE_CV_EN, SAMPLE_CV_AR } from "../data/cv-sample";
+ 
+@@ -240,35 +240,37 @@ const ordered = [
+     const densitySelect = dialog.querySelector<HTMLSelectElement>("[data-cfp-density]");
+     const fontSizeSelect = dialog.querySelector<HTMLSelectElement>("[data-cfp-fontsize]");
+ 
++    /** Density / font size picked here. They go into the HTML itself (renderCvHtml fit), so the PDF gets the same. */
++    const currentFit = (): CvFit | undefined =>
++      normalizeCvFit({ density: densitySelect?.value || (isAutoFit ? "compact" : "normal"), fontSize: fontSizeSelect?.value || (isAutoFit ? "94%" : "100%") });
++    (window as unknown as { cvPreviewFit?: () => CvFit | undefined }).cvPreviewFit = currentFit;
++
+     function applyPageFit() {
+       try {
+         const doc = frame.contentDocument;
+         if (!doc || !doc.head) return;
++        // Only the grey "sample data" look is added here; layout options are part of the rendered document.
+         let styleTag = doc.getElementById("cfp-injected-fit");
+         if (!styleTag) {
+           styleTag = doc.createElement("style");
+           styleTag.id = "cfp-injected-fit";
+           doc.head.appendChild(styleTag);
+         }
+-        const density = densitySelect?.value || (isAutoFit ? "compact" : "normal");
+-        const fontSize = fontSizeSelect?.value || (isAutoFit ? "92%" : "100%");
+-        styleTag.textContent = `
+-          html, body { font-size: ${fontSize} !important; }
+-          section { margin-bottom: ${density === "compact" ? "0.35rem" : density === "spacious" ? "1.2rem" : "0.75rem"} !important; }
+-          p, li { line-height: ${density === "compact" ? "1.3" : density === "spacious" ? "1.6" : "1.45"} !important; }
+-          h1 { margin-bottom: 0.2rem !important; }
+-          h2, h3 { margin-top: 0.2rem !important; margin-bottom: 0.2rem !important; }
+-          ${isUsingSample ? SAMPLE_CSS : ""}
+-        `;
+-        setTimeout(() => {
+-          const isOver = doc.documentElement.dataset.fit === "over";
++        styleTag.textContent = isUsingSample ? SAMPLE_CSS : "";
++        // The fit script sets data-fit once the fonts are in; read it then (max ~1.5 s).
++        let waited = 0;
++        const settle = () => {
++          if (!doc.documentElement.dataset.fit && waited < 1500) { waited += 50; setTimeout(settle, 50); return; }
++          // Longer than one A4 page even at 88%: the CV continues on a second page (same in the PDF).
++          const isOver = /^(over|flow)$/.test(doc.documentElement.dataset.fit ?? "");
+           if (overflowWarningEl) overflowWarningEl.hidden = !isOver;
+           // No scrollbars inside the scaled sheet (on a phone they showed as two tiny bars):
+           // the frame grows to the whole document instead, and the stage follows it.
+           doc.documentElement.style.overflow = "hidden";
+           frame.style.height = `${Math.max(1123, doc.documentElement.scrollHeight)}px`;
+           fit();
+-        }, 50);
++        };
++        settle();
+       } catch {}
+     }
+ 
+@@ -279,11 +281,11 @@ const ordered = [
+       if (text) text.textContent = isAutoFit ? t("fit_on") : t("fit");
+       if (densitySelect) densitySelect.value = isAutoFit ? "compact" : "normal";
+       if (fontSizeSelect) fontSizeSelect.value = isAutoFit ? "94%" : "100%";
+-      applyPageFit();
++      render();
+     });
+ 
+-    densitySelect?.addEventListener("change", applyPageFit);
+-    fontSizeSelect?.addEventListener("change", applyPageFit);
++    densitySelect?.addEventListener("change", () => render());
++    fontSizeSelect?.addEventListener("change", () => render());
+     frame.addEventListener("load", applyPageFit);
+ 
+     const field = (name: string): string => {
+@@ -492,7 +494,7 @@ const ordered = [
+       const tmpl = tplId === "modern" ? "clean" : tplId;
+       const template = (ats ? "classic" : tmpl) as CvTemplate;
+       const accent = (document.getElementById("cv-accent-input") as HTMLInputElement)?.value || undefined;
+-      return renderCvHtml(cv, { template, accent, variant: ats ? "ats" : "designed", fontCss: cvFontCss(`${location.origin}/fonts/cv`) });
++      return renderCvHtml(cv, { template, accent, variant: ats ? "ats" : "designed", fontCss: cvFontCss(`${location.origin}/fonts/cv`), fit: currentFit() });
+     };
+ 
+     const render = () => {
+diff --git a/src/components/CvPolishForm.astro b/src/components/CvPolishForm.astro
+index 40a2700..3174556 100644
+--- a/src/components/CvPolishForm.astro
++++ b/src/components/CvPolishForm.astro
+@@ -1828,6 +1828,10 @@ const STAGE3_COPY_AR = {
+         const formData = new FormData(form);
+         const pickedTemplate = document.querySelector<HTMLInputElement>('input[name="cv_selected_template"]:checked');
+         if (pickedTemplate?.value) formData.set("cv_template", pickedTemplate.value);
++        // Layout options from the full preview: the PDF is rendered with the same density / font size.
++        const previewFit = (window as unknown as { cvPreviewFit?: () => { density?: string; fontSize?: string } | undefined }).cvPreviewFit?.();
++        if (previewFit?.density) formData.set("cv_fit_density", previewFit.density);
++        if (previewFit?.fontSize) formData.set("cv_fit_fontsize", previewFit.fontSize);
+         const track = selectedTrack();
+         if (track === "executive") {
+           const checks = [...form.querySelectorAll<HTMLInputElement>('input[name="execSegments"]:checked:not([disabled])')].map((i) => i.value);
+diff --git a/src/components/CvServicePage.astro b/src/components/CvServicePage.astro
+index e585cc6..9d595c0 100644
+--- a/src/components/CvServicePage.astro
++++ b/src/components/CvServicePage.astro
+@@ -96,7 +96,7 @@ const pageDesc = isSenior
+       <!-- 1. Opening screen: editorial masthead, H1, price line and the two ways in -->
+       <header id="cv-start" class="mx-auto mb-8 max-w-5xl border-b border-[#DFE4E0] pb-7 pt-2 text-right">
+         <div class="cvc-masthead">
+-          <span class="cvc-kicker">קריירה / התאמה למשרה</span>
++          <span class="cvc-kicker" data-i18n="kicker">קריירה / התאמה למשרה</span>
+           <span class="cvc-kicker-dot" aria-hidden="true">·</span>
+           <span id="cv-start-price" class="cvc-price-line">
+             <span data-live-price="cv_custom" data-live-fmt="amount">{PRICES.cv_custom}</span> <span data-i18n="start_price">₪ חד-פעמי, בלי מנוי</span>
+@@ -107,7 +107,7 @@ const pageDesc = isSenior
+           {pageTitle}
+         </h1>
+ 
+-        <p class="cvc-lead">
++        <p id="cv-page-lead" class="cvc-lead">
+           {pageDesc}
+         </p>
+ 
+@@ -126,7 +126,7 @@ const pageDesc = isSenior
+ 
+         <!-- The CV language, here too: same choices as the radios in the form (they stay the one state). Endonyms, kept as written. -->
+         <div id="cv-start-lang" class="cv-start-lang" role="group" aria-label="שפת קורות החיים" data-i18n-aria="lang_aria" data-ui-keep>
+-          <span class="w-full text-[11px] font-bold text-[#3F4B46] text-center">שפת המסמך (מסונכרנת עם הבחירה בטופס):</span>
++          <span class="w-full text-[11px] font-bold text-[#3F4B46] text-center" data-i18n="lang_doc_label">שפת המסמך (מסונכרנת עם הבחירה בטופס):</span>
+           <button type="button" class="cv-lang-chip" data-start-lang="he" aria-pressed="true">עברית</button>
+           <button type="button" class="cv-lang-chip" data-start-lang="en" aria-pressed="false" lang="en" dir="ltr">English</button>
+           <button type="button" class="cv-lang-chip" data-start-lang="ar" aria-pressed="false" lang="ar">العربية</button>
+@@ -195,7 +195,7 @@ const pageDesc = isSenior
+                     <legend id="cv-lang-legend" class="block text-xs sm:text-sm font-black text-slate-900 mb-1">
+                       שפת קורות החיים
+                     </legend>
+-                    <p id="cv-lang-sync-note" class="text-[11px] font-medium text-slate-500 mb-2 mt-0">אותה בחירה כמו בראש הדף (מסונכרנת אוטומטית)</p>
++                    <p id="cv-lang-sync-note" class="text-[11px] font-medium text-slate-500 mb-2 mt-0" data-i18n="lang_sync_note">אותה בחירה כמו בראש הדף (מסונכרנת אוטומטית)</p>
+                     <div class="grid grid-cols-2 gap-2" role="radiogroup" aria-label="שפת קורות החיים" data-i18n-aria="lang_aria">
+                       <label class="cv-mini-opt">
+                         <input type="radio" name="lang" value="he" checked />
+@@ -934,6 +934,9 @@ const pageDesc = isSenior
+   const I18N: Record<string, [string, string, string]> = {
+     // opening screen, path switch, live preview, design section
+     start_price: ["₪ חד-פעמי, בלי מנוי", "ILS one-time, no subscription", "ش.ج لمرة واحدة، بدون اشتراك"],
++    kicker: ["קריירה / התאמה למשרה", "Career / job match", "مسار مهني / ملاءمة للوظيفة"],
++    lang_doc_label: ["שפת המסמך (מסונכרנת עם הבחירה בטופס):", "Document language (synced with the choice in the form):", "لغة المستند (متزامنة مع الاختيار في النموذج):"],
++    lang_sync_note: ["אותה בחירה כמו בראש הדף (מסונכרנת אוטומטית)", "Same choice as at the top of the page (synced automatically)", "نفس الاختيار كما في أعلى الصفحة (متزامن تلقائيًا)"],
+     start_file: ["העלו קובץ", "Upload a file", "ارفع ملفًا"],
+     start_scratch: ["התחילו מאפס", "Start from scratch", "ابدأ من الصفر"],
+     switch_path: ["החלפת מסלול", "Switch path", "تبديل المسار"],
+@@ -1385,7 +1388,7 @@ const pageDesc = isSenior
+   // 3b. Language Switcher (العربية / English switch the whole page UI, Hebrew restores)
+   const arabicTranslations: Record<string, string> = {
+     "cv-page-title": "سيرة ذاتية مخصصة بدقة للوظيفة",
+-    "cv-page-desc": "ملاءمة كاملة لأنظمة التصفية الآلية (ATS) وللمدراء في الميدان. قراءة الملف مباشرة على جهازك، فحص الكلمات المفتاحية وصياغة تبرز إنجازاتك.",
++    "cv-page-desc": "ابنِ سيرتك الذاتية من الصفر أو طوّر سيرة قائمة. نلائمها مباشرة لمتطلبات مسؤولي التوظيف ولأنظمة التصفية (ATS)، دون اختلاق خبرة، ومع موافقة مسبقة قبل إعداد الملفات.",
+     "cv-trust-1-title": "\u0628\u062F\u0648\u0646 اختلاقات",
+     "cv-trust-1-desc": "فقط ما قدمته — لن نضيف خبرة وهمية",
+     "cv-trust-2-title": "موافقة قبل الإصدار",
+@@ -1497,6 +1500,10 @@ const pageDesc = isSenior
+     englishTranslations["cv-page-desc"] = "For sales and regional managers: P&L ownership, team leadership and senior pay agreements, written around commercial achievements and targets met.";
+   }
+ 
++  // The visible lead under the H1 says the same as cv-page-desc (22.11.2026: it stayed Hebrew in en / ar).
++  arabicTranslations["cv-page-lead"] = arabicTranslations["cv-page-desc"];
++  englishTranslations["cv-page-lead"] = englishTranslations["cv-page-desc"];
++
+   let privacyOriginal: string | undefined;
+   const hebrewDefaults: Record<string, string> = {};
+   for (const key of Object.keys(arabicTranslations)) {
+@@ -1977,6 +1984,8 @@ const pageDesc = isSenior
+           company: (document.getElementById("cv-company") as HTMLInputElement)?.value || "",
+           lang,
+           template,
++          // Density / font size from the full preview, so the PDFs match what was shown.
++          cvFit: (window as unknown as { cvPreviewFit?: () => unknown }).cvPreviewFit?.(),
+           mode,
+           photo: wantsPhoto ? photoData : "",
+           photoConsent: wantsPhoto,
+diff --git a/src/lib/cv-deliverable-check.test.ts b/src/lib/cv-deliverable-check.test.ts
+new file mode 100644
+index 0000000..83a2039
+--- /dev/null
++++ b/src/lib/cv-deliverable-check.test.ts
+@@ -0,0 +1,147 @@
++// Pre-delivery CV check and preview <-> file parity (22.11.2026).
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { readFileSync } from "node:fs";
++import { join } from "node:path";
++import JSZip from "jszip";
++import { PDFDocument } from "pdf-lib";
++import { SAMPLE_CV, SAMPLE_CV_EN } from "../data/cv-sample.ts";
++import type { CvData } from "./cv-model.ts";
++import { cvToDocx } from "./cv-docx.ts";
++import { renderCvHtml, normalizeCvFit, cvFitCss, CV_TEMPLATE_IDS } from "./cv-templates.ts";
++import { restoreCvOmissions, checkCvContent, checkCvPdf, checkCvDocx } from "./cv-deliverable-check.ts";
++
++const root = join(import.meta.dirname, "..", "..");
++const read = (p: string) => readFileSync(join(root, p), "utf8");
++const clone = (cv: CvData): CvData => structuredClone(cv);
++const unzip = (b: Uint8Array) => JSZip.loadAsync(b);
++
++test("restoreCvOmissions: a job, an education line and the languages the tailoring dropped come back; nothing new", () => {
++  const tailored = clone(SAMPLE_CV);
++  tailored.work = tailored.work.slice(0, 1);
++  tailored.education = [];
++  tailored.languages = [];
++  const { cv, restored } = restoreCvOmissions(SAMPLE_CV, tailored);
++  assert.equal(cv.work.length, SAMPLE_CV.work.length);
++  assert.deepEqual(cv.work.map((w) => w.position), SAMPLE_CV.work.map((w) => w.position), "newest first, same order as the original");
++  assert.equal(cv.education.length, 1);
++  assert.equal(cv.languages?.length, 3);
++  assert.equal(restored.length, 4);
++  // nothing that is not in the original
++  for (const w of cv.work) assert.ok(SAMPLE_CV.work.some((o) => o.name === w.name && o.position === w.position));
++  // the tailored wording of a kept job stays
++  const t2 = clone(SAMPLE_CV); t2.work[0].highlights = ["שורה מותאמת"];
++  assert.deepEqual(restoreCvOmissions(SAMPLE_CV, t2).cv.work[0].highlights, ["שורה מותאמת"]);
++  // another language: left to verifyCvLanguageIntegrity
++  const en = clone(SAMPLE_CV_EN); en.work = [];
++  assert.equal(restoreCvOmissions(SAMPLE_CV, en).cv.work.length, 0);
++});
++
++test("checkCvContent: clean sample passes; placeholders, duplicates, impossible dates and changed contact fail", () => {
++  const contact = { email: SAMPLE_CV.basics.email, phone: "+972 50-123-4567" };
++  assert.deepEqual(checkCvContent(SAMPLE_CV, contact, new Date("2026-11-22")), []);
++  const bad = clone(SAMPLE_CV);
++  bad.work[0].highlights.push("גידול של [__]% במכירות", bad.work[0].highlights[0]);
++  bad.work[1].endDate = "2010-01";
++  bad.basics.email = "other@example.com";
++  bad.skills.push(bad.skills[0]);
++  bad.work.push(structuredClone(bad.work[2]));
++  const codes = checkCvContent(bad, contact, new Date("2026-11-22")).map((i) => i.code).sort();
++  for (const c of ["placeholder", "duplicate", "date_order", "contact_mismatch"]) assert.ok(codes.includes(c as never), c);
++  const future = clone(SAMPLE_CV); future.work[0].startDate = "2027-06";
++  assert.ok(checkCvContent(future, {}, new Date("2026-11-22")).some((i) => i.code === "date_order"));
++  const noName = clone(SAMPLE_CV); noName.basics.name = " ";
++  assert.ok(checkCvContent(noName).some((i) => i.code === "no_name"));
++  // the bilingual partner page is checked too
++  const bi = clone(SAMPLE_CV); bi.bilingualPartner = clone(SAMPLE_CV_EN); bi.bilingualPartner.basics.summary = "TODO";
++  assert.ok(checkCvContent(bi).some((i) => i.code === "placeholder" && i.detail.startsWith("[en]")));
++});
++
++test("checkCvPdf: a real PDF passes; missing, cut or too many pages fail", async () => {
++  // Enough text per page that even a one-page file is over the 2000-byte floor (a real CV PDF is far bigger).
++  const make = async (pages: number) => {
++    const doc = await PDFDocument.create();
++    doc.setSubject("sample ".repeat(300)); // uncompressed bytes, so the fixture is the size of a real file
++    for (let i = 0; i < pages; i++) {
++      const pg = doc.addPage([595, 842]);
++      for (let l = 0; l < 60; l++) pg.drawText(`Page ${i + 1} line ${l}: sample text for the size of a real page, ${"abcdefghij".repeat(4)}`, { x: 20, y: 820 - l * 13, size: 7 });
++    }
++    return new Uint8Array(await doc.save({ useObjectStreams: false }));
++  };
++  const one = await make(1);
++  assert.ok(one.byteLength >= 2000, `fixture size ${one.byteLength}`);
++  assert.deepEqual(checkCvPdf(one, 2), []);
++  assert.deepEqual(checkCvPdf(await make(2), 2), []);
++  assert.deepEqual(checkCvPdf(await make(3), 2).map((i) => i.code), ["pdf_pages"]);
++  assert.equal(checkCvPdf(null, 2)[0].code, "pdf_invalid");
++  assert.equal(checkCvPdf(new Uint8Array(3000), 2)[0].code, "pdf_invalid");
++  assert.equal(checkCvPdf(one.subarray(0, one.byteLength - 40), 2)[0].code, "pdf_invalid", "cut file (no %%EOF)");
++});
++
++test("checkCvDocx: the delivered Word file opens and has the name, employers and roles (both languages)", async () => {
++  const bi = clone(SAMPLE_CV); bi.bilingualPartner = clone(SAMPLE_CV_EN);
++  const bytes = await cvToDocx(bi);
++  assert.deepEqual(await checkCvDocx(bytes, bi, unzip), []);
++  const other = clone(bi); other.work[0].name = "מעסיק שלא נכתב לקובץ";
++  assert.equal((await checkCvDocx(bytes, other, unzip))[0].code, "docx_missing_text");
++  assert.equal((await checkCvDocx(new Uint8Array(5000), bi, unzip))[0].code, "docx_invalid");
++  assert.equal((await checkCvDocx(null, bi, unzip))[0].code, "docx_invalid");
++});
++
++test("preview = file: layout options are part of the document, never only injected into the preview", () => {
++  assert.equal(normalizeCvFit({ density: "normal", fontSize: "100%" }), undefined);
++  assert.equal(normalizeCvFit({ density: "huge", fontSize: "7%" }), undefined, "whitelist");
++  assert.deepEqual(normalizeCvFit({ density: "compact", fontSize: "94%" }), { density: "compact", fontSize: "94%" });
++  assert.equal(cvFitCss(undefined), "");
++  const fit = { density: "compact", fontSize: "94%" } as const;
++  for (const variant of ["designed", "ats"] as const) {
++    const html = renderCvHtml(SAMPLE_CV, { template: "classic", variant, fit });
++    assert.ok(html.includes("font-size: 94% !important") && html.includes("line-height: 1.3 !important"), variant);
++    assert.ok(!renderCvHtml(SAMPLE_CV, { template: "classic", variant }).includes("!important; }\nsection"), `${variant}: default adds nothing`);
++  }
++  const preview = read("src/components/CvFullPreview.astro");
++  assert.ok(preview.includes("fit: currentFit()") && preview.includes("cvPreviewFit = currentFit"));
++  assert.ok(!preview.includes("section { margin-bottom: ${density"), "no layout CSS injected only into the preview");
++  // the order carries the choice to the file
++  const page = read("src/components/CvServicePage.astro");
++  assert.ok(page.includes("cvFit: (window as unknown as { cvPreviewFit?: () => unknown }).cvPreviewFit?.()"));
++  assert.ok(read("src/components/CvPolishForm.astro").includes('formData.set("cv_fit_density", previewFit.density)'));
++  assert.ok(read("src/lib/cv-intake-fields.ts").includes("cvFitDensity: fit?.density"));
++});
++
++test("long CVs continue on a second page instead of being cut; every page is measured (bilingual)", () => {
++  for (const id of CV_TEMPLATE_IDS) {
++    const html = renderCvHtml({ ...SAMPLE_CV, bilingualPartner: SAMPLE_CV_EN }, { template: id });
++    assert.ok(html.includes('html[data-fit="flow"] .page { height: auto'), `${id}: page can grow`);
++    assert.ok(html.includes("querySelectorAll('.page')") && html.includes("d.dataset.fit='flow'"), `${id}: all pages, flow fallback`);
++    assert.ok(!html.includes("'over'"), `${id}: no cut-off state`);
++  }
++  const ats = renderCvHtml({ ...SAMPLE_CV, bilingualPartner: SAMPLE_CV_EN }, { template: "classic", variant: "ats" });
++  assert.ok(ats.includes(SAMPLE_CV_EN.basics.name) && ats.includes('lang="en" dir="ltr"'), "ATS keeps the second language");
++});
++
++test("order page: when automatic production gave up, the customer sees that (not 'still being prepared' forever)", async () => {
++  const { renderOrderPage, accessState } = await import("./order-page.ts");
++  const base = { orderNo: "AS-000001", serviceName: "קורות חיים", statusLabel: "שולם", createdAt: "2026-11-22T00:00:00Z", access: accessState(null), documentUrl: null, footer: "" };
++  const stalled = renderOrderPage({ ...base, productionStalled: true });
++  assert.ok(stalled.includes("הכנת המסמך מתעכבת") && stalled.includes("אין צורך לשלם שוב") && stalled.includes('href="/contact/"'));
++  assert.ok(!stalled.includes("המסמך עדיין בהכנה"));
++  assert.ok(renderOrderPage(base).includes("המסמך עדיין בהכנה"), "normal waiting state unchanged");
++  assert.ok(!renderOrderPage({ ...base, productionStalled: true, access: accessState("2026-11-21T00:00:00Z", Date.parse("2026-11-22")) }).includes("מתעכבת"), "a delivered order never shows it");
++  assert.ok(read("src/worker.ts").includes("productionStalled: !sr.delivered_at &&"));
++});
++
++test("worker: files are checked before delivery; the ATS choice and the layout reach the file", () => {
++  const w = read("src/worker.ts");
++  const produce = w.slice(w.indexOf("async function produceCvCustomFiles"), w.indexOf("/** CV builder: three measurable rewrites"));
++  assert.ok(!produce.includes("if (pdf) await store("), "a missing PDF is never skipped quietly");
++  assert.ok(produce.includes("checkCvContent(cv, { email: sr.contact_email, phone: sr.contact_phone })"));
++  assert.ok(produce.includes("checkCvPdf(pdf, maxPages)") && produce.includes("checkCvDocx(docx, cv,"));
++  assert.ok(produce.includes("fit: normalizeCvFit(p.cvFit)"));
++  assert.ok(w.includes("const { cv: tailored, restored } = restoreCvOmissions(base, stripped);"));
++  assert.ok(w.includes("const cvFit = normalizeCvFit(body.cvFit);") && w.includes("photoKey, mode, cvFit,"));
++  const polish = w.slice(w.indexOf("const langIntegrity = verifyCvLanguageIntegrity"), w.indexOf("// Reconcile order status & delivered_at"));
++  assert.ok(polish.includes('const chosenVariant = String(p.cvVariant ?? "") === "ats" ? "ats" : "designed";'));
++  assert.ok(polish.includes('cvHtmlToPdf(env, cvHtml, chosenVariant === "designed")'), "ATS has no data-fit to wait for");
++  assert.ok(polish.includes("quality_check_failed") && polish.includes("checkCvDocx(docxBytes, cvData,"));
++});
+diff --git a/src/lib/cv-deliverable-check.ts b/src/lib/cv-deliverable-check.ts
+new file mode 100644
+index 0000000..0c2bb86
+--- /dev/null
++++ b/src/lib/cv-deliverable-check.ts
+@@ -0,0 +1,147 @@
++/**
++ * Last check before a CV is delivered (22.11.2026). Pure: no D1, R2, AI or network.
++ *
++ * It strengthens what the delivery already does (verifyCvLanguageIntegrity, stripInventions):
++ * - restoreCvOmissions: a job, an education line or the languages the customer gave and the tailoring dropped
++ *   come back from the customer's own data (nothing is generated; same language only).
++ * - checkCvContent: the CV that will be rendered still has the customer's name and contact details, no
++ *   placeholders, no duplicates and no impossible dates.
++ * - checkCvPdf / checkCvDocx: the files themselves (not the text before them): a real PDF with pages, a real Word
++ *   file whose text has the name, employers and roles.
++ * A failure throws in the caller, which uses the existing handling (deferred-job retries and the ops alert for
++ * cv_polish; the "production failed, try again" answer and the ops alert for cv_custom). Nothing is delivered quietly.
++ */
++import type { CvData, CvWork } from "./cv-model";
++
++export interface CvCheckIssue {
++  code: "no_name" | "contact_mismatch" | "placeholder" | "duplicate" | "date_order" | "pdf_invalid" | "pdf_pages" | "docx_invalid" | "docx_missing_text";
++  detail: string;
++}
++
++const PLACEHOLDER = /\[__\]|\{\{|\}\}|\bTODO\b|lorem ipsum|\bundefined\b|\bnull\b|\bNaN\b|\bX{3,}\b|<\/?[a-z][^>]*>/i;
++const norm = (s: string | undefined) => (s ?? "").normalize("NFKC").toLowerCase().replace(/[‎‏‪-‮⁦-⁩]/g, "").replace(/\s+/g, " ").trim();
++const digits = (s: string | undefined) => (s ?? "").replace(/\D/g, "").replace(/^972/, "0");
++const ym = (d: string | undefined) => {
++  const m = /^(\d{4})(?:-(\d{1,2}))?$/.exec((d ?? "").trim());
++  return m ? Number(m[1]) * 12 + (m[2] ? Number(m[2]) - 1 : 0) : null;
++};
++
++/** Every string a customer could see, with where it came from (the photo data URL is skipped). */
++function texts(cv: CvData): Array<[string, string]> {
++  const out: Array<[string, string]> = [];
++  const add = (where: string, v: unknown) => { if (typeof v === "string" && v.trim()) out.push([where, v]); };
++  const b = cv.basics;
++  for (const k of ["name", "label", "email", "phone", "location", "url", "summary"] as const) add(`basics.${k}`, b[k]);
++  cv.work.forEach((w, i) => {
++    for (const k of ["name", "position", "location", "startDate", "endDate", "summary"] as const) add(`work[${i}].${k}`, w[k]);
++    w.highlights.forEach((h, j) => add(`work[${i}].highlights[${j}]`, h));
++  });
++  cv.education.forEach((e, i) => { for (const k of ["institution", "studyType", "area", "startDate", "endDate"] as const) add(`education[${i}].${k}`, e[k]); });
++  cv.skills.forEach((s, i) => add(`skills[${i}]`, s));
++  cv.tools?.forEach((s, i) => add(`tools[${i}]`, s));
++  cv.languages?.forEach((l, i) => { add(`languages[${i}].language`, l.language); add(`languages[${i}].fluency`, l.fluency); });
++  add("service", cv.service);
++  cv.extras?.forEach((s, i) => add(`extras[${i}]`, s));
++  cv.achievements?.forEach((s, i) => add(`achievements[${i}]`, s));
++  cv.keyAchievements?.forEach((k, i) => { add(`keyAchievements[${i}].value`, k.value); add(`keyAchievements[${i}].label`, k.label); });
++  return out;
++}
++
++const sameJob = (a: CvWork, b: CvWork) => a.startDate.slice(0, 4) === b.startDate.slice(0, 4) && norm(a.name) === norm(b.name);
++
++/**
++ * Puts back what the customer gave and the tailored / structured CV lost (same language only; a translation is
++ * checked by verifyCvLanguageIntegrity). Jobs are matched like stripInventions does (start year), plus the employer.
++ */
++export function restoreCvOmissions(original: CvData, cv: CvData): { cv: CvData; restored: string[] } {
++  const out: CvData = structuredClone(cv);
++  const restored: string[] = [];
++  if (original.lang !== cv.lang) return { cv: out, restored };
++  for (const o of original.work) {
++    const present = out.work.some((w) => sameJob(w, o) || (w.startDate.slice(0, 4) === o.startDate.slice(0, 4) && norm(w.position) === norm(o.position)));
++    if (!present) { out.work.push(structuredClone(o)); restored.push(`work: ${o.position} · ${o.name}`); }
++  }
++  // Newest first, as the templates expect (a current role, without an end date, first).
++  out.work.sort((a, b) => (ym(b.endDate) ?? 1e9) - (ym(a.endDate) ?? 1e9) || (ym(b.startDate) ?? 0) - (ym(a.startDate) ?? 0));
++  for (const e of original.education) {
++    if (!out.education.some((x) => norm(x.institution) === norm(e.institution))) { out.education.push(structuredClone(e)); restored.push(`education: ${e.institution}`); }
++  }
++  if (original.languages?.length && !out.languages?.length) { out.languages = structuredClone(original.languages); restored.push("languages"); }
++  if (original.service && !out.service) { out.service = original.service; restored.push("service"); }
++  return { cv: out, restored };
++}
++
++/** The CV object about to be rendered. `contact` is what the customer typed in the order form. */
++export function checkCvContent(cv: CvData, contact: { name?: string | null; email?: string | null; phone?: string | null } = {}, now = new Date()): CvCheckIssue[] {
++  const issues: CvCheckIssue[] = [];
++  const pages = [cv, ...(cv.bilingualPartner ? [cv.bilingualPartner] : [])];
++  for (const page of pages) {
++    const tag = page === cv ? "" : `[${page.lang}] `;
++    if (!page.basics.name?.trim()) issues.push({ code: "no_name", detail: `${tag}no name` });
++    if (contact.email && norm(page.basics.email) !== norm(contact.email)) issues.push({ code: "contact_mismatch", detail: `${tag}email differs from the order` });
++    if (contact.phone && digits(page.basics.phone) !== digits(contact.phone)) issues.push({ code: "contact_mismatch", detail: `${tag}phone differs from the order` });
++    for (const [where, v] of texts(page)) if (PLACEHOLDER.test(v)) issues.push({ code: "placeholder", detail: `${tag}${where}: ${v.slice(0, 60)}` });
++    // Duplicates: the same job twice, the same line twice in a job, the same skill twice.
++    page.work.forEach((w, i) => {
++      if (page.work.findIndex((x) => sameJob(x, w) && norm(x.position) === norm(w.position)) !== i) issues.push({ code: "duplicate", detail: `${tag}job twice: ${w.position} · ${w.name}` });
++      const seen = new Set<string>();
++      for (const h of w.highlights) { const k = norm(h); if (k && seen.has(k)) issues.push({ code: "duplicate", detail: `${tag}line twice in ${w.name}: ${h.slice(0, 50)}` }); seen.add(k); }
++    });
++    const skills = page.skills.map(norm).filter(Boolean);
++    if (new Set(skills).size !== skills.length) issues.push({ code: "duplicate", detail: `${tag}a skill appears twice` });
++    // Dates: end before start, or a start after next month.
++    const nowYm = now.getUTCFullYear() * 12 + now.getUTCMonth() + 1;
++    for (const w of page.work) {
++      const s = ym(w.startDate), e = ym(w.endDate);
++      if (s !== null && e !== null && e < s) issues.push({ code: "date_order", detail: `${tag}${w.name}: ends before it starts` });
++      if (s !== null && s > nowYm) issues.push({ code: "date_order", detail: `${tag}${w.name}: starts in the future` });
++    }
++    for (const ed of page.education) {
++      const s = ym(ed.startDate), e = ym(ed.endDate);
++      if (s !== null && e !== null && e < s) issues.push({ code: "date_order", detail: `${tag}${ed.institution}: ends before it starts` });
++    }
++  }
++  return issues;
++}
++
++/** A real PDF: header, end marker, sane size, 1..maxPages pages. */
++export function checkCvPdf(bytes: Uint8Array | null | undefined, maxPages: number): CvCheckIssue[] {
++  if (!bytes || bytes.byteLength < 2000) return [{ code: "pdf_invalid", detail: `PDF missing or too small (${bytes?.byteLength ?? 0} bytes)` }];
++  const head = String.fromCharCode(...bytes.subarray(0, 5));
++  const tail = String.fromCharCode(...bytes.subarray(Math.max(0, bytes.byteLength - 1024)));
++  if (head !== "%PDF-" || !tail.includes("%%EOF")) return [{ code: "pdf_invalid", detail: "not a complete PDF file" }];
++  let latin = "";
++  for (let i = 0; i < bytes.byteLength; i += 0x8000) latin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
++  const pages = (latin.match(/\/Type\s*\/Page(?!s)/g) || []).length;
++  if (pages < 1 || pages > maxPages) return [{ code: "pdf_pages", detail: `${pages} pages (expected 1-${maxPages})` }];
++  return [];
++}
++
++/** Text of word/document.xml, decoded. `unzip` is injected (JSZip in the worker and in tests). */
++export async function docxText(bytes: Uint8Array, unzip: (b: Uint8Array) => Promise<{ file(name: string): { async(t: "string"): Promise<string> } | null }>): Promise<string | null> {
++  try {
++    const zip = await unzip(bytes);
++    const xml = await zip.file("word/document.xml")?.async("string");
++    if (!xml) return null;
++    return [...xml.matchAll(/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>/g)]
++      .map((m) => m[1].replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&"))
++      .join(" ");
++  } catch {
++    return null;
++  }
++}
++
++/** The Word file opens and carries the name, every employer and every role (main CV and bilingual partner). */
++export async function checkCvDocx(bytes: Uint8Array | null | undefined, cv: CvData, unzip: Parameters<typeof docxText>[1]): Promise<CvCheckIssue[]> {
++  if (!bytes || bytes.byteLength < 1000 || bytes[0] !== 0x50 || bytes[1] !== 0x4b) return [{ code: "docx_invalid", detail: "Word file missing or not a zip" }];
++  const text = await docxText(bytes, unzip);
++  if (text === null) return [{ code: "docx_invalid", detail: "Word file has no readable document" }];
++  const all = norm(text);
++  const missing: string[] = [];
++  for (const page of [cv, ...(cv.bilingualPartner ? [cv.bilingualPartner] : [])]) {
++    for (const v of [page.basics.name, ...page.work.flatMap((w) => [w.name, w.position])]) if (v?.trim() && !all.includes(norm(v))) missing.push(v.slice(0, 40));
++  }
++  return missing.length ? [{ code: "docx_missing_text", detail: `not in the Word file: ${missing.join(" | ")}` }] : [];
++}
++
++export const describeIssues = (issues: CvCheckIssue[]) => issues.map((i) => `${i.code}: ${i.detail}`).join("; ").slice(0, 600);
+diff --git a/src/lib/cv-intake-fields.ts b/src/lib/cv-intake-fields.ts
+index 53c4ad7..df742c5 100644
+--- a/src/lib/cv-intake-fields.ts
++++ b/src/lib/cv-intake-fields.ts
+@@ -1,6 +1,6 @@
+ /** Extra CV intake fields shared by the polish/executive POST payload, admin, and email. */
+ 
+-import { normalizeCvTemplateChoice } from "./cv-templates";
++import { normalizeCvFit, normalizeCvTemplateChoice } from "./cv-templates";
+ 
+ export type SanitizeFn = (value: unknown, maxLen?: number) => string;
+ 
+@@ -95,9 +95,13 @@ export function collectCvPolishExtraPayload(form: FormData, sanitize: SanitizeFn
+   // Template chosen in CvTemplatePicker (synced into the form's hidden
+   // cv_template input). Whitelisted against the real themes in cv-templates.ts.
+   const { cvTemplate, cvVariant } = normalizeCvTemplateChoice(form.get("cv_template"));
++  // Density / font size picked in the full preview (whitelisted; empty = the template's own). The PDF uses the same.
++  const fit = normalizeCvFit({ density: form.get("cv_fit_density"), fontSize: form.get("cv_fit_fontsize") });
+   return {
+     cvTemplate,
+     cvVariant,
++    cvFitDensity: fit?.density ?? "",
++    cvFitFontSize: fit?.fontSize ?? "",
+     cvCity: sanitize(form.get("cvCity"), 80),
+     // Optional cover letter: the customer's own request and wording; nothing is generated from it here.
+     coverLetterRequested: form.get("coverLetterRequested") ? "1" : "",
+diff --git a/src/lib/cv-templates-more.test.ts b/src/lib/cv-templates-more.test.ts
+index 904fd89..ba565fe 100644
+--- a/src/lib/cv-templates-more.test.ts
++++ b/src/lib/cv-templates-more.test.ts
+@@ -41,9 +41,12 @@ for (const id of NEW) {
+   assert.ok(!/#(0a192f|d4af37|1b2436|1f3a5f|2563eb|22344f|2c5c99|f4a236|b8962e)/i.test(css.slice(css.indexOf(":root"))), `${id}: no cold or gold colours`);
+ }
+ 
+-// Existing designs do not get the new markup or script.
++// Existing designs do not get the new markup or styling (keyed side sections, accent list markers, the flow designs' script).
++// 22.11.2026: they do get the page-growth rule, used only when a CV does not fit one A4 page even at 88%
++// (before, the end of the CV was cut off in the PDF: summit / ledger / atlas / junior with a long CV).
+ const classic = renderCvHtml(SAMPLE_CV, { template: "classic" });
+-assert.ok(!classic.includes("data-fit=\"flow\"") && !classic.includes('class="s-skills"'), "classic unchanged");
++assert.ok(!classic.includes('class="s-skills"') && !classic.includes(".job li::marker") && !classic.includes("f=Math.round((f-0.03)*100)/100"), "classic unchanged");
++assert.ok(classic.includes('html[data-fit="flow"] .page { height: auto') && classic.includes("steps=[1,0.94,0.88]"), "classic: same 100/94/88 steps, then a second page instead of a cut");
+ 
+ // Scorecard: each figure becomes a big number with its caption; text without a figure stays whole.
+ const score = renderCvHtml(SAMPLE_CV, { template: "scorecard" });
+diff --git a/src/lib/cv-templates.ts b/src/lib/cv-templates.ts
+index 1c1c2a2..1c21e32 100644
+--- a/src/lib/cv-templates.ts
++++ b/src/lib/cv-templates.ts
+@@ -40,6 +40,8 @@ export interface CvRenderOptions {
+   accent?: string;
+   /** @font-face rules for Heebo / Frank Ruhl Libre (OFL); a system fallback is always declared. */
+   fontCss?: string;
++  /** Text density / font size the customer picked in the full preview; the delivered file uses the same (cvFitCss). */
++  fit?: CvFit;
+ }
+ 
+ const T: Record<CvLang, Record<string, string>> = {
+@@ -673,6 +675,45 @@ export function normalizeCvTemplateChoice(raw: unknown): { cvTemplate: CvTemplat
+   return { cvTemplate: "classic", cvVariant: "designed" };
+ }
+ 
++/**
++ * Layout options of the full preview (CvFullPreview.astro: "auto-fit to one page", text density, font size).
++ * 22.11.2026: they used to change only the preview (CSS injected into the frame); now the preview and the
++ * delivered PDF both get cvFitCss(fit) from renderCvHtml, so what the customer saw is what they receive.
++ * Default (normal density, 100%) adds nothing: the template's own spacing.
++ */
++export type CvFitDensity = "normal" | "compact" | "spacious";
++export type CvFitFontSize = "100%" | "94%" | "88%";
++export interface CvFit {
++  density?: CvFitDensity;
++  fontSize?: CvFitFontSize;
++}
++const FIT_DENSITIES: readonly string[] = ["normal", "compact", "spacious"];
++const FIT_FONT_SIZES: readonly string[] = ["100%", "94%", "88%"];
++
++/** Whitelist; anything unknown or the default (normal / 100%) returns undefined (no extra CSS). */
++export function normalizeCvFit(raw: unknown): CvFit | undefined {
++  const o = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
++  const density = FIT_DENSITIES.includes(String(o.density)) ? (String(o.density) as CvFitDensity) : "normal";
++  const fontSize = FIT_FONT_SIZES.includes(String(o.fontSize)) ? (String(o.fontSize) as CvFitFontSize) : "100%";
++  return density === "normal" && fontSize === "100%" ? undefined : { density, fontSize };
++}
++
++/** The CSS of a non-default fit (same rules the preview used to inject); "" for the default. */
++export function cvFitCss(fit: CvFit | undefined): string {
++  const f = normalizeCvFit(fit);
++  if (!f) return "";
++  const density = f.density ?? "normal";
++  const margin = density === "compact" ? "0.35rem" : density === "spacious" ? "1.2rem" : "0.75rem";
++  const lineHeight = density === "compact" ? "1.3" : density === "spacious" ? "1.6" : "1.45";
++  return `
++html, body { font-size: ${f.fontSize ?? "100%"} !important; }
++section { margin-bottom: ${margin} !important; }
++p, li { line-height: ${lineHeight} !important; }
++h1 { margin-bottom: 0.2rem !important; }
++h2, h3 { margin-top: 0.2rem !important; margin-bottom: 0.2rem !important; }
++`;
++}
++
+ const ATS_CSS = `
+ @page { size: A4; margin: 14mm 16mm }
+ .page { width: auto; height: auto; overflow: visible; padding: 0 !important }
+@@ -687,11 +728,21 @@ h2 { font-size: 11pt; font-weight: 700; margin: 5mm 0 1.5mm; text-transform: upp
+ `;
+ 
+ /**
+- * Stepped A4 fit script: checks against A4 page height (1123px / clientHeight),
+- * steps down 100% -> 94% -> 88%, and flags data-fit="over" (Page Overflow Warning) if still overflowing.
++ * Stepped A4 fit script: checks every page (a bilingual CV has two) against the A4 height (1123px / clientHeight)
++ * and steps down 100% -> 94% -> 88%. If it still does not fit, the page grows to a second A4 page at full size
++ * (data-fit="flow", PAGE_FLOW_CSS) instead of cutting the end off.
++ * 22.11.2026: before, it flagged data-fit="over" and the PDF lost whatever was below the first page
++ * (summit / ledger / atlas / junior with a long CV lost education, skills, languages and service).
+  */
+-const FIT_SCRIPT = `(function(){var p=document.querySelector('.page');var steps=[1,0.94,0.88];var i=0;function over(){return p.scrollHeight>Math.max(p.clientHeight,1123)+1}
+-document.fonts.ready.then(function(){while(over()&&i<steps.length-1){i++;p.style.setProperty('--fit',steps[i])}document.documentElement.dataset.fit=over()?'over':String(steps[i])})})();`;
++const FIT_SCRIPT = `(function(){var ps=[].slice.call(document.querySelectorAll('.page'));var d=document.documentElement;var steps=[1,0.94,0.88];var i=0;
++function over(){return ps.some(function(p){return p.scrollHeight>Math.max(p.clientHeight,1123)+1})}function set(v){ps.forEach(function(p){p.style.setProperty('--fit',v)})}
++document.fonts.ready.then(function(){while(over()&&i<steps.length-1){i++;set(steps[i])}if(over()){set(1);d.dataset.fit='flow'}else d.dataset.fit=String(steps[i])})})();`;
++
++/** Every designed template: when the fit script switches to flow, the page grows (no cut), with a top margin on page 2 in print. */
++const PAGE_FLOW_CSS = `
++html[data-fit="flow"] .page { height: auto; min-height: 297mm; overflow: visible }
++@media print { html[data-fit="flow"] .page { padding-block: 12mm 10mm; margin-top: -12mm; -webkit-box-decoration-break: clone; box-decoration-break: clone } }
++`;
+ 
+ /** The six designs added after stage 3: keyed side sections, and two pages instead of a cut when the content is long. */
+ const FLOW_TEMPLATES = new Set<CvTemplate>(["agency", "scorecard", "atelier", "care", "route", "rail"]);
+@@ -700,16 +751,14 @@ const FLOW_TEMPLATES = new Set<CvTemplate>(["agency", "scorecard", "atelier", "c
+  * Same shrink as FIT_SCRIPT (down to 88%); if it still does not fit, the page
+  * grows to a second A4 page at full size (data-fit="flow") instead of cutting.
+  */
+-const FLOW_SCRIPT = `(function(){var p=document.querySelector('.page');var d=document.documentElement;var f=1;function over(){return p.scrollHeight>p.clientHeight+1}
+-document.fonts.ready.then(function(){while(over()&&f>0.88){f=Math.round((f-0.03)*100)/100;p.style.setProperty('--fit',f)}if(over()){p.style.setProperty('--fit',1);d.dataset.fit='flow'}else d.dataset.fit=String(f)})})();`;
++const FLOW_SCRIPT = `(function(){var ps=[].slice.call(document.querySelectorAll('.page'));var d=document.documentElement;var f=1;function over(){return ps.some(function(p){return p.scrollHeight>p.clientHeight+1})}function set(v){ps.forEach(function(p){p.style.setProperty('--fit',v)})}
++document.fonts.ready.then(function(){while(over()&&f>0.88){f=Math.round((f-0.03)*100)/100;set(f)}if(over()){set(1);d.dataset.fit='flow'}else d.dataset.fit=String(f)})})();`;
+ 
+ /** Flow mode, and in print a top margin on the second page (the first page keeps its own top). Arabic letters never get letter-spacing. */
+ const FLOW_CSS = `
+ html[lang="ar"] .page * { letter-spacing: 0 !important }
+ .job li::marker { color: var(--accent) }
+ h2 { break-after: avoid }
+-html[data-fit="flow"] .page { height: auto; min-height: 297mm; overflow: visible }
+-@media print { html[data-fit="flow"] .page { padding-block: 12mm 10mm; margin-top: -12mm; -webkit-box-decoration-break: clone; box-decoration-break: clone } }
+ `;
+ 
+ /** Scorecard tiles: a leading figure ("9.4 מיליון ₪", "140", "+31%") becomes the big number and the rest its caption. */
+@@ -780,27 +829,35 @@ export function renderCvHtml(cv: CvData, opts: CvRenderOptions): string {
+ 
+   if (variant === "ats") {
+     // One column, no icons, no tables, no photo: reads in the same order for people and parsers.
+-    const contacts = contactItems(cv).map(([, v]) => ltr(v)).join(" | ");
+-    const extra = [
+-      cv.skills.length ? `<h2>${t.skills}</h2><p>${cv.skills.map(esc).join(", ")}</p>` : "",
+-      cv.tools?.length ? `<h2>${t.tools}</h2><p>${cv.tools.map(esc).join(", ")}</p>` : "",
+-      cv.education.length
+-        ? `<h2>${t.education}</h2>${cv.education.map((e) => {
+-            const parts = [[e.studyType, e.area].filter(Boolean).join(IN[cv.lang]), e.institution?.trim()].filter(Boolean).map(esc);
+-            const when = e.startDate || e.endDate ? `, ${ltr(formatCvRange(e.startDate, e.endDate, cv.lang))}` : "";
+-            return `<p>${parts.join(", ")}${when}</p>`;
+-          }).join("")}`
+-        : "",
+-      cv.service ? `<h2>${t.service}</h2><p>${esc(cv.service)}</p>` : "",
+-      cv.languages?.length ? `<h2>${t.languages}</h2><p>${cv.languages.map((l) => (l.fluency ? `${esc(l.language)} (${esc(l.fluency)})` : esc(l.language))).join(", ")}</p>` : "",
+-      cv.extras?.length ? `<h2>${t.extras}</h2><p>${cv.extras.map(esc).join(", ")}</p>` : "",
+-    ].join("");
+-    return `${head}<style>${opts.fontCss ?? ""}${BASE_CSS}${ATS_CSS}</style></head><body><div class="page">
+-<h1>${esc(cv.basics.name)}</h1><p class="label">${esc(cv.basics.label)}</p><p class="contact-line">${contacts}</p>
+-<h2>${t.profile}</h2><p>${esc(cv.basics.summary)}</p>
+-${cv.achievements?.length ? `<h2>${t.achievements}</h2><ul>${cv.achievements.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>` : ""}
+-<h2>${t.work}</h2>${workBlock(cv)}${extra}
+-</div></body></html>`;
++    // 22.11.2026: a bilingual CV gets its second language here too (it was dropped from the ATS file).
++    const atsPage = (item: CvData, attrs: string): string => {
++      const it = T[item.lang];
++      const contacts = contactItems(item).map(([, v]) => ltr(v)).join(" | ");
++      const extra = [
++        item.skills.length ? `<h2>${it.skills}</h2><p>${item.skills.map(esc).join(", ")}</p>` : "",
++        item.tools?.length ? `<h2>${it.tools}</h2><p>${item.tools.map(esc).join(", ")}</p>` : "",
++        item.education.length
++          ? `<h2>${it.education}</h2>${item.education.map((e) => {
++              const parts = [[e.studyType, e.area].filter(Boolean).join(IN[item.lang]), e.institution?.trim()].filter(Boolean).map(esc);
++              const when = e.startDate || e.endDate ? `, ${ltr(formatCvRange(e.startDate, e.endDate, item.lang))}` : "";
++              return `<p>${parts.join(", ")}${when}</p>`;
++            }).join("")}`
++          : "",
++        item.service ? `<h2>${it.service}</h2><p>${esc(item.service)}</p>` : "",
++        item.languages?.length ? `<h2>${it.languages}</h2><p>${item.languages.map((l) => (l.fluency ? `${esc(l.language)} (${esc(l.fluency)})` : esc(l.language))).join(", ")}</p>` : "",
++        item.extras?.length ? `<h2>${it.extras}</h2><p>${item.extras.map(esc).join(", ")}</p>` : "",
++      ].join("");
++      return `<div class="page"${attrs}>
++<h1>${esc(item.basics.name)}</h1><p class="label">${esc(item.basics.label)}</p><p class="contact-line">${contacts}</p>
++<h2>${it.profile}</h2><p>${esc(item.basics.summary)}</p>
++${item.achievements?.length ? `<h2>${it.achievements}</h2><ul>${item.achievements.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>` : ""}
++<h2>${it.work}</h2>${workBlock(item)}${extra}
++</div>`;
++    };
++    const partner = cv.bilingualPartner
++      ? `<div style="page-break-before:always;break-before:page"></div>${atsPage(cv.bilingualPartner, ` lang="${cv.bilingualPartner.lang}" dir="${isRtlLang(cv.bilingualPartner.lang) ? "rtl" : "ltr"}"`)}`
++      : "";
++    return `${head}<style>${opts.fontCss ?? ""}${BASE_CSS}${ATS_CSS}${cvFitCss(opts.fit)}</style></head><body>${atsPage(cv, "")}${partner}</body></html>`;
+   }
+ 
+   const renderDesignedPage = (item: CvData) => {
+@@ -836,7 +893,7 @@ ${iIntro}
+   const partnerHtml = cv.bilingualPartner
+     ? `<div style="page-break-before:always;break-before:page"></div>${renderDesignedPage(cv.bilingualPartner)}`
+     : "";
+-  const designed = `${head}<style>${opts.fontCss ?? ""}${BASE_CSS}${themeCss}${accentCss}${flow ? FLOW_CSS : ""}</style></head><body>${renderDesignedPage(cv)}${partnerHtml}<script>${flow ? FLOW_SCRIPT : FIT_SCRIPT}</script></body></html>`;
++  const designed = `${head}<style>${opts.fontCss ?? ""}${BASE_CSS}${themeCss}${accentCss}${PAGE_FLOW_CSS}${flow ? FLOW_CSS : ""}${cvFitCss(opts.fit)}</style></head><body>${renderDesignedPage(cv)}${partnerHtml}<script>${flow ? FLOW_SCRIPT : FIT_SCRIPT}</script></body></html>`;
+   if (opts.template !== "hybrid" || cv.lang !== "he") return designed;
+   // Hybrid mirror: the Hebrew heading plus the English one (T.en) as a small subtitle.
+   let mirrored = designed;
+diff --git a/src/lib/order-page.ts b/src/lib/order-page.ts
+index 4ed9a7b..fa9f86f 100644
+--- a/src/lib/order-page.ts
++++ b/src/lib/order-page.ts
+@@ -59,6 +59,8 @@ export function renderOrderPage(args: {
+   pdfDownloadUrl?: string | null;
+   docxDownloadUrl?: string | null;
+   missingFormatsNote?: string | null;
++  /** Automatic production gave up (payload.aiJobFailed, not delivered): show that, not "still being prepared". */
++  productionStalled?: boolean;
+   footer: string;
+   /** "איך ולאן מגישים" (submissionGuideHtml), shown once the document is delivered. */
+   guideHtml?: string;
+@@ -67,7 +69,11 @@ export function renderOrderPage(args: {
+   const date = (iso: string) => new Date(iso).toLocaleDateString("he-IL");
+   const pdfHref = args.pdfDownloadUrl !== undefined ? args.pdfDownloadUrl : (args.documentUrl ? `${args.documentUrl}?format=pdf` : null);
+   const docxHref = args.docxDownloadUrl !== undefined ? args.docxDownloadUrl : (args.documentUrl ? `${args.documentUrl}?format=docx` : null);
+-  const docBlock = !access.delivered
++  // TODO: תוכן ממתין לאישור עודד: נוסח הודעת עיכוב בהפקה (22.11.2026)
++  const docBlock = !access.delivered && args.productionStalled
++    ? `<p><strong>הכנת המסמך מתעכבת בגלל תקלה אצלנו.</strong> קיבלנו התראה ונטפל בהזמנה. אין צורך לשלם שוב או למלא את הפרטים מחדש.</p>
++       <p class="muted">אפשר לפנות אלינו דרך <a href="/contact/">טופס יצירת קשר</a> עם מספר ההזמנה.</p>`
++    : !access.delivered
+     ? `<p class="muted">המסמך עדיין בהכנה. כשהוא מוכן נשלח לך מייל, והוא יופיע כאן.</p>`
+     : !access.open
+       ? `<p><strong>תקופת הגישה למסמכים הסתיימה</strong> (30 יום מהמסירה, ב-${esc(date(access.endsAt!))}).</p>
+diff --git a/src/lib/privacy-round-21-11.test.ts b/src/lib/privacy-round-21-11.test.ts
+index e94a0b1..81ba357 100644
+--- a/src/lib/privacy-round-21-11.test.ts
++++ b/src/lib/privacy-round-21-11.test.ts
+@@ -115,3 +115,21 @@ test("early deletion request: no promised date (he / ar); policy dated 21.11.202
+   const ar = read("src/pages/ar/privacy.astro");
+   assert.ok(ar.includes("وسندرس الطلب، دون موعد مضمون") && !ar.includes("خلال 30 يومًا"));
+ });
++
++test("Arabic privacy summary shows the same update date as the Hebrew policy", () => {
++  const he = /const lastUpdated = "(\d+) בנובמבר (\d{4})";/.exec(read("src/pages/privacy.astro"));
++  assert.ok(he, "Hebrew date in the expected form");
++  const ar = /data-last-updated>آخر تحديث: (\d+) نوفمبر (\d{4})/.exec(read("src/pages/ar/privacy.astro"));
++  assert.ok(ar, "Arabic date shown");
++  assert.deepEqual([ar![1], ar![2]], [he![1], he![2]]);
++});
++
++test("CV-custom: the opening screen has no Hebrew-only text in en / ar (kicker, lead, language labels)", () => {
++  const cv = read("src/components/CvServicePage.astro");
++  for (const k of ["kicker", "lang_doc_label", "lang_sync_note"]) {
++    assert.ok(cv.includes(`data-i18n="${k}"`), `element carries data-i18n="${k}"`);
++    assert.ok(cv.includes(`    ${k}: ["`) && /^ {4}\w+: \["[^"]+", "[^"]+", "[^"]+"\],?\r?$/m.test(cv.slice(cv.indexOf(`    ${k}: ["`)).split("\n")[0]), `${k}: he / en / ar`);
++  }
++  assert.ok(cv.includes('<p id="cv-page-lead" class="cvc-lead">'));
++  assert.ok(cv.includes('arabicTranslations["cv-page-lead"] = arabicTranslations["cv-page-desc"];') && cv.includes('englishTranslations["cv-page-lead"] = englishTranslations["cv-page-desc"];'));
++});
+diff --git a/src/lib/pwa-update.test.ts b/src/lib/pwa-update.test.ts
+index 1955b88..7646567 100644
+--- a/src/lib/pwa-update.test.ts
++++ b/src/lib/pwa-update.test.ts
+@@ -59,6 +59,12 @@ test("service worker: no page, API or personal response is ever put in the cache
+ 
+ test("headers: sw.js and version.json drop the site-wide 5-minute cache", () => {
+   const h = readFileSync("public/_headers", "utf8");
+-  assert.match(h, /\/sw\.js\n {2}! Cache-Control\n {2}Cache-Control: no-cache/);
++  // 22.11.2026: no-store (was no-cache), so no browser or intermediate cache keeps the worker script.
++  assert.match(h, /\/sw\.js\n {2}! Cache-Control\n {2}Cache-Control: no-store\n/);
++  // exactly one rule for /sw.js, and no-store stays limited to /api/*, /sw.js and /version.json (assets keep their caching)
++  assert.equal((h.match(/^\/sw\.js$/gm) || []).length, 1);
++  assert.equal((h.match(/no-store/g) || []).length, 3);
++  assert.match(h, /^\/\*\n {2}Cache-Control: public, max-age=300/m);
++  assert.match(h, /^\/fonts\/\*\n {2}Cache-Control: public, max-age=31536000, immutable/m);
+   assert.match(h, /\/version\.json\n {2}! Cache-Control\n[^\n]*\n {2}Cache-Control: no-store/);
+ });
+diff --git a/src/lib/self-help-consent.test.ts b/src/lib/self-help-consent.test.ts
+index ca8db81..07c0a02 100644
+--- a/src/lib/self-help-consent.test.ts
++++ b/src/lib/self-help-consent.test.ts
+@@ -26,4 +26,11 @@ assert(/data-ack-version="\d{4}-\d{2}-\d{2}"/.test(ack), "SelfHelpAck must carry
+ assert(!ack.includes("14ג(ד)(4)"), "14ג(ד)(4) is goods made to order; documents fall under 14ג(ד)(3)");
+ assert(!ack.includes("אינו נשמר במאגר מידע קבוע"), "content is kept up to 90 days, so the 'not stored' claim must not return");
+ 
++// 22.11.2026: the recorded line keeps the version the browser sent, whole (sanitizeHeaderField(..., 20)),
++// and the live version (consent-archive.ts) fits in it, so a v2 acceptance is stored as ackVersion=2026-11-21.
++assert(/sanitizeHeaderField\(body\.ackVersion, 20\)/.test(create) && /ackVersion=\$\{ackVersion\}/.test(create), "the audit line stores the sent ackVersion");
++const liveAck = /LIVE_ACK_VERSION = "([^"]+)"/.exec(readFileSync(join(root, "src/content/consent-archive.ts"), "utf8"))?.[1] ?? "";
++assert(liveAck.length > 0 && liveAck.length <= 20 && /^[ -~]+$/.test(liveAck), "the live ackVersion survives sanitizeHeaderField unchanged");
++assert(ack.includes(`data-ack-version="${liveAck}"`), "the checkbox sends the live version");
++
+ console.log("ok   src/lib/self-help-consent.test.ts");
+diff --git a/src/pages/ar/privacy.astro b/src/pages/ar/privacy.astro
+index 39e4717..9dab3b5 100644
+--- a/src/pages/ar/privacy.astro
++++ b/src/pages/ar/privacy.astro
+@@ -17,6 +17,8 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
+     <article class="mx-auto max-w-3xl space-y-6 px-4 sm:px-6 leading-relaxed">
+       <header class="space-y-2 border-b border-gray-200 pb-4">
+         <h1 class="text-3xl font-extrabold">سياسة الخصوصية — ملخص بالعربية</h1>
++        <!-- Same date as lastUpdated in /privacy/ (privacy-round-21-11.test.ts keeps them equal). -->
++        <p class="text-sm font-bold text-gray-700" data-last-updated>آخر تحديث: 21 نوفمبر 2026 (تاريخ النص العبري)</p>
+         <p class="text-sm text-gray-600">
+           هذه الصفحة ترجمة لأهم بنود سياسة الخصوصية. النص الملزم هو <a href="/privacy/" class="font-bold underline">النص العبري الكامل</a>.
+         </p>
+diff --git a/src/worker.ts b/src/worker.ts
+index 51b9ee1..5816cf3 100644
+--- a/src/worker.ts
++++ b/src/worker.ts
+@@ -63,7 +63,10 @@ import { describeModelConfig, TIER_LABELS_HE } from "./lib/ai-models";
+ import { describeProviders, generateText, AiGenerationError, aiConfigured, unwrapJson } from "./lib/ai-generate";
+ import { ACHIEVEMENT_INPUT_MAX, buildAchievementPrompt, parseAchievementVariants, sampleAchievementVariants } from "./lib/cv-achievement-variants";
+ import type { CvData, CvLang } from "./lib/cv-model";
+-import { renderCvHtml, CV_TEMPLATE_IDS, resolveCvAccentHex, type CvTemplate } from "./lib/cv-templates";
++import { renderCvHtml, CV_TEMPLATE_IDS, resolveCvAccentHex, normalizeCvFit, type CvTemplate } from "./lib/cv-templates";
++import { restoreCvOmissions, checkCvContent, checkCvPdf, checkCvDocx, describeIssues } from "./lib/cv-deliverable-check";
++// Already in the bundle through docx (same version); used only to read back the Word file before delivery.
++import JSZip from "jszip";
+ import { cvToDocx } from "./lib/cv-docx";
+ import { parseJobAd, matchCvToJob } from "./lib/cv-job-match";
+ import { structurePrompt, tailorPrompt, englishPrompt, arabicPrompt, toCvData, stripInventions } from "./lib/cv-custom-ai";
+@@ -2083,6 +2086,11 @@ ${freeText}` : "",
+     if (!langIntegrity.ok) {
+       await failTranslation(`cv_polish: language_integrity_failed (${requestedLang}): ${langIntegrity.errors.join("; ")}`);
+     }
++    // 22.11.2026: last check of the content before any file is built (cv-deliverable-check.ts): name, the contact
++    // details of the uploaded CV (a translation must not change them), placeholders, duplicates, impossible dates.
++    // A failure goes the same way as above (retry job, then the deferred-job alert); nothing is delivered quietly.
++    const contentIssues = checkCvContent(cvData, { email: sourceCvSnapshot.basics.email, phone: sourceCvSnapshot.basics.phone });
++    if (contentIssues.length) await failTranslation(`cv_polish: quality_check_failed: ${describeIssues(contentIssues)}`);
+ 
+     const rawTpl = String(p.cv_template ?? p.cvTemplate ?? "").trim();
+     const chosenTemplate: CvTemplate = (CV_TEMPLATE_IDS as readonly string[]).includes(rawTpl)
+@@ -2094,6 +2102,8 @@ ${freeText}` : "",
+ 
+     if (!existingDocx) {
+       const docxBytes = await cvToDocx(cvData, { accent: chosenAccentHex });
++      const docxIssues = await checkCvDocx(docxBytes, cvData, (b) => JSZip.loadAsync(b));
++      if (docxIssues.length) await failTranslation(`cv_polish: quality_check_failed (word): ${describeIssues(docxIssues)}`);
+       const docxFilename = `cv-upgraded-${requestedLang}.docx`;
+       const docxKey = `cvpolish/${serviceRequestId}/${docxFilename}`;
+       await putCvFile(
+@@ -2115,11 +2125,21 @@ ${freeText}` : "",
+ 
+     if (!existingPdf) {
+       const fontCss = cvFontCss(`${job.origin || PUBLIC_SITE_ORIGIN}/fonts/cv`);
+-      const cvHtml = renderCvHtml(cvData, { template: chosenTemplate, accent: chosenAccentHex, variant: "designed", fontCss });
+-      const pdfBytes = await cvHtmlToPdf(env, cvHtml, true);
++      // 22.11.2026: the file follows what the customer saw in the preview: the "ATS" card renders the plain ATS
++      // variant (it used to come out designed), and the preview's density / font size (cvFitCss) apply here too.
++      const chosenVariant = String(p.cvVariant ?? "") === "ats" ? "ats" : "designed";
++      const chosenFit = normalizeCvFit({ density: p.cvFitDensity, fontSize: p.cvFitFontSize });
++      const cvHtml = renderCvHtml(cvData, { template: chosenTemplate, accent: chosenAccentHex, variant: chosenVariant, fontCss, fit: chosenFit });
++      // Only the designed page sets html[data-fit]; the ATS variant has nothing to wait for.
++      const maxPages = (chosenVariant === "ats" ? 3 : 2) * (cvData.bilingualPartner ? 2 : 1);
++      let pdfBytes = await cvHtmlToPdf(env, cvHtml, chosenVariant === "designed");
++      // One more try on a missing or broken file (Browser Rendering hiccup), then the existing failure path.
++      if (checkCvPdf(pdfBytes, maxPages).length) pdfBytes = await cvHtmlToPdf(env, cvHtml, chosenVariant === "designed");
+       if (!pdfBytes || pdfBytes.byteLength === 0) {
+         throw new Error("cv_polish: PDF generation failed (Word saved, PDF missing)");
+       }
++      const pdfIssues = checkCvPdf(pdfBytes, maxPages);
++      if (pdfIssues.length) await failTranslation(`cv_polish: quality_check_failed (pdf): ${describeIssues(pdfIssues)}`);
+       pdfBytesLen = pdfBytes.byteLength;
+       const pdfFilename = `cv-upgraded-${requestedLang}.pdf`;
+       const pdfKey = `cvpolish/${serviceRequestId}/${pdfFilename}`;
+@@ -4024,6 +4044,9 @@ async function handleOrderPage(token: string, env: Env): Promise<Response> {
+     pdfDownloadUrl,
+     docxDownloadUrl,
+     missingFormatsNote,
++    // 22.11.2026: production failed for good (the deferred job gave up and ops got the alert): say so instead of
++    // "still being prepared" forever.
++    productionStalled: !sr.delivered_at && (() => { try { return Boolean(JSON.parse(sr.payload_json || "{}").aiJobFailed); } catch { return false; } })(),
+     footer: BUSINESS_FOOTER_TEXT,
+     guideHtml: (() => { const g = guideFor(sr.service_type); return g ? submissionGuideHtml(g) : undefined; })(),
+   }), { headers: { ...HTML_HEADERS, "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
+@@ -4180,6 +4203,8 @@ async function handleSubmitCvCustom(request: Request, env: Env): Promise<Respons
+   const company = sanitizeHeaderField(body.company, 120);
+   const lang = body.lang === "en" || body.lang === "both" || body.lang === "ar" ? body.lang : "he";
+   const template = CV_CUSTOM_TEMPLATES.has(String(body.template)) ? String(body.template) : "classic";
++  // Density / font size picked in the full preview (whitelisted); the delivered PDFs use the same.
++  const cvFit = normalizeCvFit(body.cvFit);
+   if (!name || !email || !phone) return Response.json({ error: "חסרים שם, טלפון או מייל." }, { status: 400 });
+   if (body.privacy !== true) return Response.json({ error: "צריך לאשר את מדיניות הפרטיות." }, { status: 400 });
+   if (cvText.trim().length < 200) return Response.json({ error: "לא הצלחנו לקרוא מספיק טקסט מקורות החיים. נסו קובץ אחר, או הדביקו את הטקסט." }, { status: 400 });
+@@ -4204,7 +4229,7 @@ async function handleSubmitCvCustom(request: Request, env: Env): Promise<Respons
+   await insertSecureLink(env.DB, serviceRequestId, portalToken);
+   await env.DB.prepare("UPDATE service_requests SET status = 'AWAITING_PAYMENT', payload_json = ?, updated_at = ? WHERE id = ?")
+     .bind(JSON.stringify({
+-      cvText, jobAd, jobTitle, company, lang, template, photoKey, mode,
++      cvText, jobAd, jobTitle, company, lang, template, photoKey, mode, cvFit,
+       aiJob: { kind: "cv_custom", requirePaid: true, origin: new URL(request.url).origin, portalToken, customerId },
+     }), new Date().toISOString(), serviceRequestId).run();
+   await logEvent(env.DB, { requestId: serviceRequestId, customerId, serviceType, eventType: "REQUEST_CREATED", actorType: "client" });
+@@ -4242,7 +4267,11 @@ async function finishCvCustomJob(env: Env, sr: ServiceRequestRow, p: Record<stri
+   base.basics = { ...base.basics, name: base.basics.name || sr.contact_name, email: sr.contact_email || base.basics.email, phone: sr.contact_phone || base.basics.phone };
+   const notes: string = p.customerNotes ?? "";
+   const tailoredRaw = await cvJsonCall(env, tailorPrompt(base, p.jobAd ?? "", notes, p.jobTitle ?? ""), base.lang);
+-  const { cv: tailored, removed } = stripInventions(base, tailoredRaw, notes);
++  const { cv: stripped, removed } = stripInventions(base, tailoredRaw, notes);
++  // 22.11.2026: a job / education line / languages the customer gave and the tailoring dropped come back from
++  // the customer's own data (no AI), so the CV shown for approval has everything they gave.
++  const { cv: tailored, restored } = restoreCvOmissions(base, stripped);
++  if (restored.length) console.warn("[cv_custom] restored after tailoring:", restored.length);
+   tailored.targetJob = { title: p.jobTitle || parseJobAd(p.jobAd ?? "").title.slice(0, 120), company: p.company || undefined };
+   const report = matchCvToJob(tailored, parseJobAd(p.jobAd ?? ""));
+   let bilingual = p.lang === "both";
+@@ -4312,13 +4341,29 @@ async function produceCvCustomFiles(env: Env, sr: ServiceRequestRow, p: Record<s
+     await putCvFile(env.CV_FILES, key, data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer, type);
+     files.push({ name, key, type });
+   };
++  // 22.11.2026: every file is checked before the order is marked delivered (cv-deliverable-check.ts). A missing PDF
++  // used to be skipped quietly (the customer got Word only while the email promised a PDF). Now a failure throws, and
++  // handleCvCustomDecision answers "production failed, try again", keeps the order open and alerts ops; no email,
++  // no second charge. Content first: contact details from the order, no placeholders, duplicates or impossible dates.
++  for (const cv of versions) {
++    const contentIssues = checkCvContent(cv, { email: sr.contact_email, phone: sr.contact_phone });
++    if (contentIssues.length) throw new Error(`cv_custom: quality_check_failed (${cv.lang}): ${describeIssues(contentIssues)}`);
++  }
+   for (const cv of versions) {
+     for (const variant of ["designed", "ats"] as const) {
+-      const html = renderCvHtml(cv, { template: (p.template ?? "classic") as CvTemplate, variant, fontCss });
+-      const pdf = await cvHtmlToPdf(env, html, variant === "designed");
+-      if (pdf) await store(`cv-${cv.lang}-${variant}.pdf`, pdf, "application/pdf");
++      const html = renderCvHtml(cv, { template: (p.template ?? "classic") as CvTemplate, variant, fontCss, fit: normalizeCvFit(p.cvFit) });
++      const maxPages = variant === "ats" ? 3 : 2;
++      let pdf = await cvHtmlToPdf(env, html, variant === "designed");
++      // One more try on a missing or broken PDF (Browser Rendering hiccup), then stop.
++      if (checkCvPdf(pdf, maxPages).length) pdf = await cvHtmlToPdf(env, html, variant === "designed");
++      const pdfIssues = checkCvPdf(pdf, maxPages);
++      if (pdfIssues.length || !pdf) throw new Error(`cv_custom: quality_check_failed (${cv.lang}-${variant}.pdf): ${describeIssues(pdfIssues)}`);
++      await store(`cv-${cv.lang}-${variant}.pdf`, pdf, "application/pdf");
+     }
+-    await store(`cv-${cv.lang}.docx`, await cvToDocx(cv), "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
++    const docx = await cvToDocx(cv);
++    const docxIssues = await checkCvDocx(docx, cv, (b) => JSZip.loadAsync(b));
++    if (docxIssues.length) throw new Error(`cv_custom: quality_check_failed (${cv.lang}.docx): ${describeIssues(docxIssues)}`);
++    await store(`cv-${cv.lang}.docx`, docx, "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+   }
+   return files;
+ }
+diff --git a/scripts/cv-parity-check.mts b/scripts/cv-parity-check.mts
+new file mode 100644
+index 0000000..28551a7
+--- /dev/null
++++ b/scripts/cv-parity-check.mts
+@@ -0,0 +1,214 @@
++// CV preview <-> final file parity (22.11.2026). For every gallery card (24: 23 themes + "ats") x 5 sample CVs:
++// renders the HTML the preview and the PDF pipeline both use (renderCvHtml), prints it the way cvHtmlToPdf does
++// (Chrome, A4, printBackground, preferCSSPageSize, after html[data-fit]) and checks, on the DOM and on the PDF itself:
++// every field the customer gave is there (name, label, phone, email, location, employers, roles, date ranges,
++// highlights, education, skills, tools, languages, service, extras), jobs keep their order, nothing is clipped,
++// no empty page, no page beyond what the layout allows, phone digits stay together, no "undefined"/"null"/"[__]".
++// The Word file (cvToDocx, template-independent) is checked per sample for the same fields and job order.
++// Fictional data only (src/data/cv-sample.ts + made-up variants). Nothing leaves the machine.
++// Usage: node --experimental-strip-types --import <test-resolve-hook register> scripts/cv-parity-check.mts <out-dir> [--images]
++import fs from "node:fs";
++import path from "node:path";
++import { pathToFileURL } from "node:url";
++import { chromium } from "playwright-core";
++import JSZip from "jszip";
++import { execFileSync } from "node:child_process";
++import { getDocumentProxy, renderPageAsImage } from "unpdf";
++import { SAMPLE_CV, SAMPLE_CV_AR, SAMPLE_CV_EN } from "../src/data/cv-sample.ts";
++import { cvFontCss } from "../src/lib/cv-fonts.ts";
++import { formatCvPhone, formatCvRange, type CvData } from "../src/lib/cv-model.ts";
++import { renderCvHtml, normalizeCvTemplateChoice, CV_TEMPLATE_IDS, type CvFit } from "../src/lib/cv-templates.ts";
++import { cvToDocx } from "../src/lib/cv-docx.ts";
++
++const out = path.resolve(process.argv[2] || "docs/round-2026-11-22/cv-parity");
++const wantImages = process.argv.includes("--images");
++fs.mkdirSync(out, { recursive: true });
++const fonts = cvFontCss(pathToFileURL(path.resolve("public/fonts/cv")).href);
++const CARDS = [...CV_TEMPLATE_IDS, "ats"];
++// (flow designs grow to a second page by design; since 22.11 every design does when 88% is not enough)
++
++// --- samples -------------------------------------------------------------------------------------------
++const longJobs = (lang: "he" | "en") =>
++  [1, 2, 3].map((n) => ({
++    name: lang === "he" ? `חברת הפצה ${n} (חברת דוגמה)` : `Distribution Co ${n} (sample)`,
++    position: lang === "he" ? `סוכן הפצה ${n}` : `Route sales rep ${n}`,
++    location: lang === "he" ? "השרון" : "Sharon",
++    startDate: `201${n}-0${n}`,
++    endDate: `201${n + 1}-1${n - 1}`,
++    summary: lang === "he" ? "אחריות על קו חלוקה קבוע של 40 נקודות, הזמנות, גבייה ושירות שוטף." : "Owned a fixed route of 40 outlets: orders, collection and day-to-day service.",
++    highlights: Array.from({ length: 5 }, (_, i) =>
++      lang === "he" ? `הישג ${n}.${i + 1}: שיפור זמני אספקה ושימור לקוחות לאורך כל תקופת העבודה באזור` : `Result ${n}.${i + 1}: faster deliveries and kept customers across the whole territory`,
++    ),
++  }));
++const HE_LONG: CvData = {
++  ...SAMPLE_CV,
++  photo: undefined,
++  work: [...SAMPLE_CV.work, ...longJobs("he")],
++  skills: [...SAMPLE_CV.skills, "גבייה", "הדרכת צוות", "ניהול מלאי", "שירות לקוחות", "הצגת מוצר"],
++  extras: [...(SAMPLE_CV.extras ?? []), "רישיון מלגזה", "זמינות למשמרות"],
++};
++// Hebrew CV with English names, a URL, percentages and currency: the mixed-direction case.
++const HE_MIXED: CvData = {
++  ...SAMPLE_CV,
++  basics: { ...SAMPLE_CV.basics, url: "linkedin.com/in/sample-profile", label: "Key Account Manager · B2B" },
++  work: [
++    { name: "Strauss Group (sample)", position: "KAM צפון", location: "Haifa", startDate: "2022-01", highlights: ["עמידה של 115% ביעד 2023", "ניהול תקציב של ₪1.2M בשנה", "פתיחת 12 לקוחות ב-SAP"] },
++    ...SAMPLE_CV.work.slice(1),
++  ],
++};
++const EN_PHOTO: CvData = { ...SAMPLE_CV_EN, photo: SAMPLE_CV.photo };
++// he + en bilingual (second page), and the long CV with the preview's "auto-fit" layout (compact / 94%).
++const HE_EN_BI: CvData = { ...SAMPLE_CV, bilingualPartner: SAMPLE_CV_EN };
++const SAMPLES: Array<[string, CvData, CvFit?]> = [["he-short-photo", SAMPLE_CV], ["he-long", HE_LONG], ["he-mixed", HE_MIXED], ["en-photo", EN_PHOTO], ["ar-photo", { ...SAMPLE_CV_AR, photo: SAMPLE_CV.photo }], ["he-en-bilingual", HE_EN_BI], ["he-long-fit", HE_LONG, { density: "compact", fontSize: "94%" }]];
++
++// --- tokens the customer gave ---------------------------------------------------------------------------
++type Tok = { kind: string; text: string };
++function tokens(cv: CvData): Tok[] {
++  const t: Tok[] = [];
++  const add = (kind: string, v?: string) => { if (v && v.trim()) t.push({ kind, text: v.trim() }); };
++  add("name", cv.basics.name); add("label", cv.basics.label); add("phone", formatCvPhone(cv.basics.phone, cv.lang));
++  add("email", cv.basics.email); add("location", cv.basics.location); add("url", cv.basics.url); add("summary", cv.basics.summary);
++  for (const w of cv.work) {
++    add("employer", w.name); add("role", w.position); add("dates", formatCvRange(w.startDate, w.endDate, cv.lang));
++    add("job-summary", w.summary); w.highlights.forEach((h) => add("highlight", h));
++  }
++  for (const e of cv.education) { add("institution", e.institution); add("study", [e.studyType].filter(Boolean).join("")); }
++  cv.skills.forEach((s) => add("skill", s)); cv.tools?.forEach((s) => add("tool", s));
++  cv.languages?.forEach((l) => add("language", l.language)); add("service", cv.service); cv.extras?.forEach((s) => add("extra", s));
++  if (cv.bilingualPartner) t.push(...tokens(cv.bilingualPartner).map((x) => ({ ...x, kind: "partner-" + x.kind })));
++  return t;
++}
++const norm = (s: string) => s.normalize("NFKC").toLowerCase().replace(/[‎‏‪-‮⁦-⁩­]/g, "").replace(/[״"]/g, '"').replace(/[׳']/g, "'").replace(/[‐-―−־]/g, "-").replace(/\s+/g, "");
++const rev = (s: string) => [...s].reverse().join("");
++// Whole-string match is used for the DOM (logical order). For PDF text, extractors reorder neutral characters
++// (·, brackets, dashes) inside mixed Hebrew/Latin runs, so a field counts as present when every one of its words
++// (letters / digits) is in the page text as written; a word found only reversed is reported for a visual check.
++// Combining marks (Arabic shadda / tanween, Hebrew niqqud) are dropped or moved by text extraction: compare without them.
++const words = (s: string) => (s.normalize("NFKD").replace(/\p{M}/gu, "").normalize("NFKC").toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []);
++// pdftotext also splits Arabic words where Chrome places glyphs one by one ("ف تح"), so a word also counts
++// when it is a substring of the page's letters with the spaces removed (hayCompact).
++function findTok(hay: string, tok: string, hayWords?: Set<string>, hayCompact?: string): "ok" | "reversed" | "missing" {
++  if (hayWords) {
++    const w = words(tok);
++    const has = (x: string) => hayWords.has(x) || (!!hayCompact && x.length > 1 && hayCompact.includes(x));
++    if (w.every(has)) return "ok";
++    if (w.every((x) => has(x) || has(rev(x)))) return "reversed";
++    return "missing";
++  }
++  const n = norm(tok);
++  if (hay.includes(n)) return "ok";
++  if (hay.includes(rev(n))) return "reversed";
++  return "missing";
++}
++const BAD = /\b(undefined|null|NaN)\b|\[__\]|\{\{|TODO|lorem ipsum/i;
++
++// --- run -----------------------------------------------------------------------------------------------
++const browser = await chromium.launch({ channel: "chrome", headless: true });
++const ctx = await browser.newContext({ viewport: { width: 794, height: 1123 } });
++const rows: Array<Record<string, unknown>> = [];
++const problems: string[] = [];
++const tmp = path.join(out, "_tmp"); fs.mkdirSync(tmp, { recursive: true });
++const IMAGE_SET = new Set(["summit|he-long", "ledger|he-long", "atlas|he-long", "junior|he-long", "classic|he-en-bilingual", "sidebar|he-long-fit", "classic|he-short-photo", "sidebar|ar-photo", "executive|he-long", "ats|en-photo", "agency|he-long", "compact|he-mixed", "hybrid|he-mixed", "timeline|en-photo", "boardroom|ar-photo", "rail|he-short-photo", "junior|en-photo", "scorecard|ar-photo"]);
++
++for (const card of CARDS) {
++  const { cvTemplate, cvVariant } = normalizeCvTemplateChoice(card);
++  for (const [sname, cv, fit] of SAMPLES) {
++    const id = `${card}|${sname}`;
++    const html = renderCvHtml(cv, { template: cvTemplate, variant: cvVariant, fontCss: fonts, fit });
++    if (fit && !html.includes(`font-size: ${fit.fontSize} !important`)) problems.push(`${id}: fit CSS missing from the rendered document`);
++    const file = path.join(tmp, `${card}-${sname}.html`); fs.writeFileSync(file, html);
++    const page = await ctx.newPage();
++    await page.goto(pathToFileURL(file).href);
++    if (cvVariant === "designed") await page.waitForSelector("html[data-fit]", { timeout: 15000 }).catch(() => {});
++    await page.evaluate(() => document.fonts.ready);
++    const dom = await page.evaluate(() => {
++      const pg = document.querySelector(".page") as HTMLElement | null;
++      // Clipped text: a text element whose box spills out of an ancestor that hides overflow.
++      const clipped: string[] = [];
++      document.querySelectorAll("body *").forEach((el) => {
++        if (!(el as HTMLElement).innerText?.trim() || el.children.length) return;
++        const r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
++        for (let a = el.parentElement; a; a = a.parentElement) {
++          const st = getComputedStyle(a);
++          if (/(hidden|clip)/.test(st.overflow + st.overflowX + st.overflowY)) {
++            const b = a.getBoundingClientRect();
++            if (r.bottom > b.bottom + 2 || r.right > b.right + 2 || r.left < b.left - 2) clipped.push(((el as HTMLElement).innerText || "").trim().slice(0, 50));
++            break;
++          }
++        }
++      });
++      return { fit: document.documentElement.dataset.fit ?? null, text: document.body.innerText, clipped: [...new Set(clipped)].slice(0, 6), pageScroll: pg ? pg.scrollHeight - pg.clientHeight : 0 };
++    });
++    const pdf = await page.pdf({ format: "A4", printBackground: true, preferCSSPageSize: true });
++    await page.close();
++    const doc = await getDocumentProxy(new Uint8Array(pdf));
++    // pdftotext keeps the logical (reading) order of Hebrew / Arabic; pdf.js returns visual order. Pages split on .
++    const pdfFile = path.join(tmp, `${card}-${sname}.pdf`); fs.writeFileSync(pdfFile, pdf);
++    const pagesText = execFileSync("pdftotext", ["-enc", "UTF-8", pdfFile, "-"], { encoding: "utf8" }).split("").slice(0, doc.numPages);
++    fs.unlinkSync(pdfFile);
++    const pdfAll = norm((pagesText as string[]).join(""));
++    const domAll = norm(dom.text);
++    const toks = tokens(cv);
++    // Photo is not rendered on English CVs and the ATS variant has no photo, by design (cv-templates.ts).
++    const missingDom = toks.filter((t) => findTok(domAll, t.text) === "missing").map((t) => `${t.kind}:${t.text.slice(0, 30)}`);
++    const pdfWords = new Set(words((pagesText as string[]).join(" ").replace(/[‎‏‪-‮⁦-⁩]/g, " ")));
++    const pdfCompact = [...pdfWords].length ? words((pagesText as string[]).join(" ").replace(/[‎‏‪-‮⁦-⁩]/g, " ")).join("") : "";
++    const pdfRes = toks.map((t) => ({ t, r: findTok(pdfAll, t.text, pdfWords, pdfCompact) }));
++    const missingPdf = pdfRes.filter((x) => x.r === "missing").map((x) => `${x.t.kind}:${x.t.text.slice(0, 30)}`);
++    const reversedPdf = pdfRes.filter((x) => x.r === "reversed").map((x) => `${x.t.kind}:${x.t.text.slice(0, 30)}`);
++    // Job order in reading order (DOM), using the role titles.
++    const roleIdx = cv.work.map((w) => domAll.indexOf(norm(w.position)));
++    const orderOk = roleIdx.every((v, i) => v >= 0 && (i === 0 || v > roleIdx[i - 1]));
++    const emptyPages = (pagesText as string[]).map((t, i) => (norm(t).length < 5 ? i + 1 : 0)).filter(Boolean);
++    const phoneDigits = (cv.basics.phone ?? "").replace(/\D/g, "").replace(/^972/, "0");
++    const phoneTogether = !phoneDigits || pdfAll.replace(/[-+()]/g, "").includes(phoneDigits.replace(/^0/, "")) ;
++    const maxPages = (cvVariant === "ats" ? 3 : 2) * (cv.bilingualPartner ? 2 : 1);
++    const bad = BAD.test(dom.text) || BAD.test((pagesText as string[]).join(" "));
++    const row = { card, sample: sname, fit: dom.fit, pdfPages: doc.numPages, missingDom: missingDom.length, missingPdf: missingPdf.length, reversedPdf: reversedPdf.length, orderOk, clipped: dom.clipped.length, emptyPages: emptyPages.length, phoneTogether, bad };
++    rows.push(row);
++    const issues: string[] = [];
++    if (missingDom.length) issues.push(`missing in preview/DOM: ${missingDom.join(" | ")}`);
++    if (missingPdf.length) issues.push(`missing in PDF: ${missingPdf.join(" | ")}`);
++    if (reversedPdf.length) issues.push(`only reversed in PDF text (inspect visually): ${reversedPdf.join(" | ")}`);
++    if (!orderOk) issues.push(`job order changed: ${JSON.stringify(roleIdx)}`);
++    if (dom.clipped.length) issues.push(`clipped: ${dom.clipped.join(" | ")}`);
++    if (dom.fit === "over") issues.push("data-fit=over (content cut at the end of the page)");
++    if (emptyPages.length) issues.push(`empty PDF page(s): ${emptyPages.join(",")}`);
++    if (doc.numPages > maxPages) issues.push(`${doc.numPages} pages (layout allows ${maxPages})`);
++    if (!phoneTogether) issues.push("phone digits split in the PDF text");
++    if (bad) issues.push("placeholder / undefined text");
++    if (issues.length) problems.push(`${id}: ${issues.join(" ;; ")}`);
++    if (wantImages && IMAGE_SET.has(id)) {
++      for (let p = 1; p <= Math.min(doc.numPages, 2); p++) {
++        const png = await renderPageAsImage(new Uint8Array(pdf), p, { canvasImport: () => import("@napi-rs/canvas"), scale: 1.3 });
++        fs.writeFileSync(path.join(out, `pdf-${card}-${sname}-p${p}.png`), Buffer.from(png));
++      }
++      fs.writeFileSync(path.join(out, `pdf-${card}-${sname}.pdf`), pdf);
++    }
++    fs.unlinkSync(file);
++  }
++}
++await browser.close();
++fs.rmSync(tmp, { recursive: true, force: true });
++
++// --- Word ----------------------------------------------------------------------------------------------
++const docxRows: Array<Record<string, unknown>> = [];
++for (const [sname, cv] of SAMPLES) {
++  if (sname === "he-long-fit") continue; // same content as he-long; the Word file has no layout options
++  const bytes = await cvToDocx(cv);
++  const zip = await JSZip.loadAsync(bytes);
++  const xml = (await zip.file("word/document.xml")?.async("string")) ?? "";
++  const text = [...xml.matchAll(/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>/g)].map((m) => m[1].replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'")).join("");
++  const all = norm(text);
++  const missing = tokens(cv).filter((t) => findTok(all, t.text) === "missing").map((t) => `${t.kind}:${t.text.slice(0, 30)}`);
++  const idx = cv.work.map((w) => all.indexOf(norm(w.position)));
++  const orderOk = idx.every((v, i) => v >= 0 && (i === 0 || v > idx[i - 1]));
++  const rtl = cv.lang !== "en" ? /<w:bidi\/>|<w:bidi w:val="(1|true)"\/>|<w:rtl\/>/.test(xml) : true;
++  const row = { sample: sname, bytes: bytes.byteLength, zipOk: !!zip.file("word/document.xml"), missing: missing.length, orderOk, rtl, bad: BAD.test(text) };
++  docxRows.push(row);
++  if (missing.length || !orderOk || !rtl || row.bad || !row.zipOk) problems.push(`docx|${sname}: missing ${missing.join(" | ")}; order ${orderOk}; rtl ${rtl}; bad ${row.bad}`);
++}
++
++fs.writeFileSync(path.join(out, "parity-report.json"), JSON.stringify({ cards: CARDS.length, samples: SAMPLES.map((s) => s[0]), rows, docx: docxRows, problems }, null, 1));
++console.log(`cards ${CARDS.length} x samples ${SAMPLES.length} = ${rows.length} renders; docx ${docxRows.length}; problems ${problems.length}`);
++for (const p of problems) console.log("  - " + p);
+diff --git a/scripts/flow-check-cv-custom-local.mts b/scripts/flow-check-cv-custom-local.mts
+new file mode 100644
+index 0000000..989d506
+--- /dev/null
++++ b/scripts/flow-check-cv-custom-local.mts
+@@ -0,0 +1,59 @@
++// cv_custom on a LOCAL worker (22.11.2026). The tailoring needs a real AI key, so this starts at the step after it:
++// a request created through the real submit endpoint (with the preview's layout choice), then its payload in the
++// LOCAL database is given a tailored CV (the fictional sample) and the "waiting for your approval" status, as the
++// tailoring job would leave it. Then the customer clicks "approve" (the real endpoint). Locally Browser Rendering
++// has no quickAction, so the PDF fails: the order must NOT be completed with Word only (the old behaviour), the
++// customer gets the "production failed" answer, no "files ready" email goes out, and ops gets the alert.
++// Usage: node --experimental-strip-types --experimental-sqlite --import <hook> scripts/flow-check-cv-custom-local.mts <worker-url> <wrangler-config> <persist-dir> <out-dir>
++import fs from "node:fs";
++import path from "node:path";
++import { execFileSync } from "node:child_process";
++import { DatabaseSync } from "node:sqlite";
++import { SAMPLE_CV } from "../src/data/cv-sample.ts";
++
++const [BASE, CONFIG, PERSIST, OUT] = process.argv.slice(2);
++fs.mkdirSync(OUT, { recursive: true });
++const d1Dir = path.join(PERSIST, "v3", "d1", "miniflare-D1DatabaseObject");
++const d1File = fs.readdirSync(d1Dir).filter((f) => f.length > 40 && f.endsWith(".sqlite")).map((f) => path.join(d1Dir, f))[0];
++const read = (q: string): any[] => { const db = new DatabaseSync(d1File, { readOnly: true }); try { return db.prepare(q).all() as any[]; } finally { db.close(); } };
++const exec = (sqlText: string) => {
++  const f = path.join(OUT, "_seed.sql"); fs.writeFileSync(f, sqlText);
++  execFileSync(process.platform === "win32" ? "npx.cmd" : "npx", ["wrangler", "d1", "execute", "al-haasfalt-services", "--local", "--config", `"${CONFIG}"`, "--persist-to", `"${PERSIST}"`, "--file", `"${f}"`], { stdio: "ignore", shell: true });
++};
++const R: Record<string, unknown> = {};
++const contact = { name: "בדיקת זרימה מקומית", email: ["flow-check", "example.com"].join("@"), phone: "0501234567" };
++const cvText = [SAMPLE_CV.basics.summary, ...SAMPLE_CV.work.flatMap((w) => [w.position, w.name, ...w.highlights])].join("\n").repeat(2);
++
++// 1. Submit (real endpoint): missing privacy is refused; then a valid request with a layout choice.
++const sub = async (extra: Record<string, unknown>) => {
++  const r = await fetch(BASE + "/api/submit-cv-custom", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...contact, cvText, lang: "he", template: "summit", mode: "file", cvFit: { density: "compact", fontSize: "94%" }, privacy: true, ...extra }) });
++  return { status: r.status, j: (await r.json().catch(() => ({}))) as any };
++};
++R.noPrivacy = (await sub({ privacy: false })).status;
++R.badFit = (await sub({ cvFit: { density: "huge", fontSize: "7%" } })).status;
++const ok = await sub({});
++const id: string = ok.j.requestId;
++R.submit = ok.status;
++const p0 = JSON.parse(read(`SELECT payload_json p FROM service_requests WHERE id='${id}'`)[0].p);
++R.storedFit = p0.cvFit ?? null;
++R.storedFitWhitelisted = JSON.parse(read(`SELECT payload_json p FROM service_requests ORDER BY created_at DESC LIMIT 1 OFFSET 1`)[0].p).cvFit ?? "none (default)";
++// 2. As the tailoring job leaves it (LOCAL database only): tailored CV + waiting for approval.
++const tailored = { ...structuredClone(SAMPLE_CV), basics: { ...SAMPLE_CV.basics, name: contact.name, email: contact.email, phone: contact.phone } };
++const payload = { ...p0, cvBase: tailored, cvTailored: tailored, report: { score: 80 }, removedLines: [], bilingualConfirmed: false, reviewReadyAt: new Date().toISOString() };
++delete (payload as any).aiJob;
++exec(`UPDATE service_requests SET status='WAITING_FOR_CLIENT', payload_json='${JSON.stringify(payload).replace(/'/g, "''")}' WHERE id='${id}';`);
++const token = read(`SELECT token FROM secure_links WHERE service_request_id='${id}' LIMIT 1`)[0]?.token;
++const emailsBefore = read("SELECT count(*) n FROM email_log")[0].n;
++// 3. The customer approves.
++const dec = await fetch(BASE + "/api/cv-custom/decision", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token, action: "approve" }) });
++const dj = (await dec.json().catch(() => ({}))) as any;
++R.approve = { status: dec.status, ok: dj.ok ?? null, message: dj.error ?? dj.message ?? null };
++const after = read(`SELECT status, delivered_at, payload_json p FROM service_requests WHERE id='${id}'`)[0];
++R.afterApprove = { status: after.status, delivered: !!after.delivered_at, filesInPayload: (JSON.parse(after.p).cvCustomFiles ?? []).length };
++R.emailsAfterApprove = read(`SELECT substr(subject,1,80) s, (to_email='${contact.email}') AS toCustomer FROM email_log ORDER BY id DESC LIMIT ${Math.max(0, read("SELECT count(*) n FROM email_log")[0].n - emailsBefore)}`).map((e) => `${e.toCustomer ? "customer" : "ops"} | ${e.s}`);
++// 4. A second click (the customer tries again): same safe answer, still not completed.
++const dec2 = await fetch(BASE + "/api/cv-custom/decision", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token, action: "approve" }) });
++R.approveAgain = dec2.status;
++R.statusAfterSecond = read(`SELECT status FROM service_requests WHERE id='${id}'`)[0].status;
++fs.writeFileSync(path.join(OUT, "flow-cv-custom.json"), JSON.stringify(R, null, 1));
++console.log(JSON.stringify(R, null, 1));
+diff --git a/scripts/flow-check-local.mts b/scripts/flow-check-local.mts
+new file mode 100644
+index 0000000..d34ecf1
+--- /dev/null
++++ b/scripts/flow-check-local.mts
+@@ -0,0 +1,92 @@
++// Service flow on a LOCAL worker (22.11.2026): wrangler dev --local with a PayPal mock (PAYPAL_API_BASE_OVERRIDE on
++// 127.0.0.1), DOC_AI_FIXTURE=1 and no email key (emails are only written to the local email_log). Dummy data only.
++// Covers cv_polish end to end: missing input, missing consent, submit, create-order without / with the self-help
++// acknowledgement (v2 stored server-side), the PayPal capture, confirm-capture, a duplicate capture event, the
++// generated files (checked like the delivery check does), and which emails would go out (recipient + subject only).
++// Usage: node --experimental-strip-types --import <test-resolve-hook register> scripts/flow-check-local.mts <worker-url> <paypal-mock-url> <wrangler-config> <persist-dir> <out-dir>
++import fs from "node:fs";
++import path from "node:path";
++import JSZip from "jszip";
++import { SAMPLE_CV } from "../src/data/cv-sample.ts";
++import { cvToDocx } from "../src/lib/cv-docx.ts";
++import { checkCvPdf, checkCvDocx } from "../src/lib/cv-deliverable-check.ts";
++import { LIVE_ACK_VERSION } from "../src/content/consent-archive.ts";
++
++const [BASE, MOCK, CONFIG, PERSIST, OUT] = process.argv.slice(2);
++fs.mkdirSync(OUT, { recursive: true });
++const R: Record<string, unknown> = {};
++// Local D1 is a SQLite file under <persist-dir>/v3/d1; read it read-only (the worker keeps writing to it).
++import { DatabaseSync } from "node:sqlite";
++const d1Dir = path.join(PERSIST, "v3", "d1", "miniflare-D1DatabaseObject");
++const d1File = fs.readdirSync(d1Dir).filter((f) => f.endsWith(".sqlite")).map((f) => path.join(d1Dir, f)).sort((a, b) => fs.statSync(b).size - fs.statSync(a).size)[0];
++const sql = (q: string): any[] => { const db = new DatabaseSync(d1File, { readOnly: true }); try { return db.prepare(q).all() as any[]; } finally { db.close(); } };
++const post = async (p: string, body: unknown, form = false) => {
++  const r = await fetch(BASE + p, form ? { method: "POST", body: body as FormData } : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
++  let j: any = null; try { j = await r.json(); } catch { /* */ }
++  return { status: r.status, j };
++};
++// Dummy contact (reserved example domain; never a real person).
++const contact = { name: "בדיקת זרימה מקומית", email: ["flow-check", "example.com"].join("@"), phone: "0501234567" };
++const sampleText = [SAMPLE_CV.basics.name, SAMPLE_CV.basics.label, SAMPLE_CV.basics.summary, ...SAMPLE_CV.work.flatMap((w) => [`${w.position} — ${w.name} (${w.startDate}–${w.endDate ?? "היום"})`, ...w.highlights])].join("\n");
++const cvBytes = await cvToDocx(SAMPLE_CV);
++const fd = (extra: Record<string, string> = {}, withFile = true) => {
++  const f = new FormData();
++  for (const [k, v] of Object.entries({ name: contact.name, email: contact.email, phone: contact.phone, track: "field_agent", desiredRole: "מנהל תיק לקוחות", workArea: "צפון", extractedText: sampleText, consent: "on", consentVersion: "2026-11-05", cv_template: "sidebar", cv_fit_density: "compact", cv_fit_fontsize: "94%", ...extra })) f.set(k, v);
++  if (withFile) f.set("cvFile", new File([cvBytes as unknown as BlobPart], "cv-sample.docx", { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }));
++  return f;
++};
++
++// 1. Missing input and missing consent
++R.missingFile = (await post("/api/submit-cv-polish", fd({}, false), true)).status;
++R.missingConsent = (await post("/api/submit-cv-polish", fd({ consent: "" }), true)).status;
++// 2. Submit
++const sub = await post("/api/submit-cv-polish", fd(), true);
++R.submit = { status: sub.status, keys: Object.keys(sub.j ?? {}) };
++const requestId: string = sub.j?.requestId ?? sub.j?.serviceRequestId ?? "";
++const serviceId: string = sub.j?.serviceId ?? "cv_polish";
++R.requestId = requestId ? "yes" : "no";
++const payload0 = requestId ? JSON.parse(sql(`SELECT payload_json p FROM service_requests WHERE id='${requestId}'`)[0]?.p ?? "{}") : {};
++R.storedChoice = { cvTemplate: payload0.cvTemplate, cvVariant: payload0.cvVariant, cvFitDensity: payload0.cvFitDensity, cvFitFontSize: payload0.cvFitFontSize };
++// 3. create-order: refused without the acknowledgement, accepted with v2
++R.orderWithoutAck = (await post("/api/paypal/create-order", { serviceId, requestId, selfHelpAck: false })).status;
++const ord = await post("/api/paypal/create-order", { serviceId, requestId, selfHelpAck: true, ackVersion: LIVE_ACK_VERSION });
++R.orderWithAck = { status: ord.status, id: ord.j?.id ? "yes" : "no" };
++const orderId: string = ord.j?.id ?? "";
++R.ackStored = sql(`SELECT count(*) n FROM audit_logs WHERE action_type='SELF_HELP_ACK' AND entity_id='${orderId}' AND description LIKE '%ackVersion=${LIVE_ACK_VERSION}%'`)[0]?.n ?? 0;
++// 4. The buyer approves at PayPal (the mock captures), then the site confirms; then the same event once more
++const cap = await fetch(`${MOCK}/v2/checkout/orders/${orderId}/capture`, { method: "POST" });
++R.mockCapture = cap.status;
++const c1 = await post("/api/paypal/confirm-capture", { orderId, serviceRequestId: requestId });
++R.confirm1 = { status: c1.status, verified: c1.j?.verified ?? null };
++const c2 = await post("/api/paypal/confirm-capture", { orderId, serviceRequestId: requestId });
++R.confirm2Duplicate = { status: c2.status, alreadyProcessed: c2.j?.alreadyProcessed ?? null };
++R.paymentsRows = sql(`SELECT count(*) n FROM payments WHERE paypal_order_id='${orderId}'`)[0]?.n ?? 0;
++// 5. Generation (fixture AI): wait for files
++let files: any[] = [];
++for (let i = 0; i < 40 && files.length < 2; i++) {
++  await new Promise((r) => setTimeout(r, 3000));
++  files = sql(`SELECT original_filename f, storage_key k, file_size s FROM cv_files WHERE service_request_id='${requestId}' AND uploaded_by='system'`);
++}
++const sr = sql(`SELECT status, delivered_at FROM service_requests WHERE id='${requestId}'`)[0] ?? {};
++const payload1 = JSON.parse(sql(`SELECT payload_json p FROM service_requests WHERE id='${requestId}'`)[0]?.p ?? "{}");
++R.afterGeneration = { status: sr.status, delivered: !!sr.delivered_at, files: files.map((f) => `${f.f} (${f.s} B)`), aiJobFailed: payload1.aiJobFailed ?? null };
++// 6. The files themselves, read back from the local R2 (same checks as the delivery)
++const r2 = path.join(PERSIST, "v3", "r2");
++const findBlob = (size: number) => {
++  const hits: string[] = [];
++  const walk = (d: string) => { for (const n of fs.readdirSync(d)) { const p = path.join(d, n); const st = fs.statSync(p); if (st.isDirectory()) walk(p); else if (st.size === size) hits.push(p); } };
++  if (fs.existsSync(r2)) walk(r2);
++  return hits[0];
++};
++for (const f of files) {
++  const blob = findBlob(Number(f.s));
++  if (!blob) { R[`file:${f.f}`] = "not found in local R2"; continue; }
++  const bytes = new Uint8Array(fs.readFileSync(blob));
++  fs.writeFileSync(path.join(OUT, f.f), bytes);
++  R[`file:${f.f}`] = f.f.endsWith(".pdf") ? checkCvPdf(bytes, 2) : await checkCvDocx(bytes, payload1.cvData ?? SAMPLE_CV, (b) => JSZip.loadAsync(b)).catch((e) => String(e));
++}
++// 7. Emails that would have gone out (recipient kind + subject; not sent: no key locally)
++R.emails = sql(`SELECT subject, (to_email='${contact.email}') AS toCustomer, ok FROM email_log WHERE created_at > datetime('now','-30 minutes') ORDER BY id`).map((e) => `${e.toCustomer ? "customer" : "ops"} | ${String(e.subject).slice(0, 90)} | sent=${e.ok}`);
++R.mockLog = fs.existsSync(path.join(path.dirname(OUT), "paypal-mock.log")) ? "see paypal-mock.log" : "";
++fs.writeFileSync(path.join(OUT, "flow-check.json"), JSON.stringify(R, null, 1));
++console.log(JSON.stringify(R, null, 1));
+diff --git a/public/_headers b/public/_headers
+index 030705c..1585e0a 100644
+--- a/public/_headers
++++ b/public/_headers
+@@ -20,7 +20,7 @@
+ 
+ /sw.js
+   ! Cache-Control
+-  Cache-Control: no-cache
++  Cache-Control: no-store
+ 
+ /version.json
+   ! Cache-Control

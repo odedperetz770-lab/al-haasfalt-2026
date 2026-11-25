@@ -1,0 +1,217 @@
+---
+import { MATCH_ENABLED } from "../../lib/match-visibility";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Hero from "../../components/Hero.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import ServicePurposeBox from "../../components/ServicePurposeBox.astro";
+import DatabaseUpsell from "../../components/DatabaseUpsell.astro";
+import "../../styles/pilot-theme.css";
+
+const checklistPhases = [
+  {
+    phaseTitle: "שלב 1: לפני היום הראשון — שהכול יחכה לו מוכן",
+    items: [
+      "הכנת רכב חברה / הסדר ניידות ודלקן מוגדר",
+      "פתיחת משתמש ב-CRM הארגוני והרשאות למאגר הלקוחות בטריטוריה",
+      "הגדרת טלפון נייד עסקי, וואטסאפ עסקי ודוא\"ל ארגוני",
+      "הכנת תיק מוצרים / דוגמאות / קטלוגים פיזיים ודיגיטליים מעודכנים",
+      "בניית לו\"ז פגישות חפיפה מראש עם מחלקות ה-Back Office (גבייה, לוגיסטיקה, שירות)",
+      "רשימת לקוחות פוטנציאליים לטריטוריה, לפי ענף ואזור, כדי שלא יתחיל מדף ריק",
+      "חוזה עבודה חתום עם שכר, עמלות ורכב ברורים — לפני היום הראשון, לא אחריו",
+    ],
+  },
+  {
+    phaseTitle: "שלב 2: שבוע ראשון - יסודות משרדיים ותרבות ארגונית",
+    items: [
+      "מפגש היכרות מעמיק עם מנהל המכירות והגדרת ציפיות הדדיות",
+      "למידת מפתח המוצרים האסטרטגיים וטווחי המחירים/הנחות מורשות",
+      "מיפוי מלא של הטריטוריה: לקוחות א', ב', ג' ולקוחות עבר לשימור/חידוש",
+      "הדרכה מעשית על תהליכי ה-Back Office: איך מייצרים הצעת מחיר, הזמנה וגבייה",
+      "שיחת סיכום שבוע א' - פידבק פתוח והסרת חסמים ראשוניים",
+    ],
+  },
+  {
+    phaseTitle: "שלב 3: שבוע שני עד רביעי - יציאה מלווה לשטח",
+    items: [
+      "יציאה ליום שטח מלווה ראשון - צפייה בסוכן ותיק / מלווה מקצועי",
+      "בניית קו נסיעות אופטימלי עצמאי ראשון (ניהול זמן וטריטוריה)",
+      "יציאה ליום שטח מלווה שני - ביצוע פגישות ע\"י הסוכן החדש עם משוב בזמן אמת",
+      "תרגול טיפול בהתנגדויות שכיחות בשטח (מחיר, מתחרים, תנאי תשלום)",
+      "היכרות אישית עם לקוחות המפתח (Key Accounts) בטריטוריה",
+    ],
+  },
+  {
+    phaseTitle: "שלב 4: חודש ראשון - עצמאות ובניית יעדים",
+    items: [
+      "שיחת משוב חודשית מקיפה: נקודות חוזק ואזורים לשיפור",
+      "בדיקת עצמאות מלאה בשימוש ב-CRM ודיווח מועדי פגישות בזמן אמת",
+      "אישור תוכנית עבודה רבעונית עצמאית לטריטוריה",
+      "הפחתת תלות ב-Back Office למעבר לעבודה רציפה ועצמאית בשטח",
+    ],
+  },
+];
+
+const checklistSchema = {
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  "name": "צ'קליסט חפיפת סוכן מכירות שטח חדש בארגון",
+  "description": "צ'קליסט מובנה ושימושי למנהלי מכירות ומנהלי משאבי אנוש לחפיפה וקליטה מוצלחת של סוכן מכירות שטח.",
+  "publisher": {
+    "@type": "Organization",
+    "name": "על האספלט",
+    "url": "https://al-haasfalt.com"
+  },
+  "step": checklistPhases.map((phase, idx) => ({
+    "@type": "HowToStep",
+    "position": idx + 1,
+    "name": phase.phaseTitle,
+    "itemListElement": phase.items.map((item, itemIdx) => ({
+      "@type": "HowToDirection",
+      "position": itemIdx + 1,
+      "text": item
+    }))
+  }))
+};
+---
+
+<BaseLayout
+  title="צ'קליסט חפיפת סוכן שטח חדש - כלי עבודה חינמי למנהלי מכירות ו-HR"
+  description="צ'קליסט מובנה ואינטראקטיבי לחפיפת סוכן מכירות שטח חדש - מהכנות הטרום-גיוס ועד יציאה עצמאית לשטח. כלי עבודה מומלץ למנהלים, סמנכ״לים ו-HR."
+>
+  <script type="application/ld+json" set:html={JSON.stringify(checklistSchema)} />
+
+  <Hero
+    eyebrow="כלי עבודה ניהולי חינמי"
+    title="צ'קליסט חפיפת סוכן שטח חדש"
+    subtitle="סוכן שמגיע ביום הראשון ומוצא רכב, טלפון, מערכת ולקוחות מוכנים — מרגיש שחיכו לו, ומתחיל למכור. סוכן שמגיע לבלגן — מתחיל לחפש עבודה."
+    textureClass="handoff-arrows-texture"
+    size="compact"
+  />
+
+  <div data-pilot-family="tools" dir="rtl">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+    <ServicePurposeBox
+      purpose="רשימת משימות מוכנה לקליטת סוכן שטח חדש — מהשבוע שלפני ועד החודש הראשון. חינם."
+      youGet="צ׳קליסט לפי 4 שלבים, שאפשר לסמן תוך כדי (ההתקדמות נשמרת בדפדפן) ולהדפיס או לשמור כ-PDF."
+      notThis="זה כלי עבודה עצמאי, לא ליווי אישי ולא קורס."
+    />
+  </div>
+
+  <section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+    <Breadcrumbs
+      items={[
+        { label: "השירותים שלי", href: "/services/" },
+        { label: "צ'קליסט חפיפה", href: "/tools/onboarding-checklist/" },
+      ]}
+    />
+
+    <div class="bg-white corner-cut p-6 sm:p-10 shadow-sm border border-black/5 mb-10">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-black/10 pb-6 mb-8">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-text-dark">מדריך משימות לקליטת סוכן שטח</h2>
+          <p class="text-text-dark/70 mt-1">מאת עודד פרץ | על האספלט - גיוס וייעוץ לאנשי מכירות שטח</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button
+            onclick="window.print()"
+            class="inline-flex items-center gap-2 min-h-11 rounded-lg bg-primary-dark hover:bg-black px-4 py-2.5 text-sm font-bold text-white hover:text-white transition-all shadow-sm cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+            </svg>
+            הדפס / שמור כ-PDF
+          </button>
+        </div>
+      </div>
+
+      <div class="prose prose-lg max-w-none text-text-dark/80 mb-8" dir="rtl">
+        <p class="text-lg leading-relaxed font-medium text-text-dark">
+          קליטה של סוכן מכירות שטח היא נקודת הכרעה. חפיפה לא מסודרת מובילה לטעויות יקרות מול לקוחות ולתסכול מוקדם. 
+          צ'קליסט זה נבנה על בסיס למעלה מ-25 שנות ניסיון בניהול מכירות בשטח, ומיועד להבטיח מעבר חלק מיום הקבלה ועד לביצועים עצמאיים.
+        </p>
+      </div>
+
+      <div class="ob-why" dir="rtl">
+        <h3 class="text-xl font-black text-[#222120] mb-3">למה זה קריטי</h3>
+        <div class="grid sm:grid-cols-3 gap-3">
+          <div class="ob-why-card"><p class="ob-why-t">השבוע הראשון קובע</p><p>סוכן חדש מחליט מהר אם הגיע למקום רציני. רכב שלא מוכן, טלפון שלא הגיע ומחשב בלי הרשאות — זה המסר הראשון שהוא מקבל.</p></div>
+          <div class="ob-why-card"><p class="ob-why-t">מוכנות = מוטיבציה</p><p>כשהכול מחכה לו — כלים, לקוחות ותוכנית — הוא מרגיש שהשקיעו בו, ומחזיר את זה בשטח כבר מהשבוע הראשון.</p></div>
+          <div class="ob-why-card"><p class="ob-why-t">עזיבה מוקדמת עולה ביוקר</p><p>גיוס מחדש, חפיפה מחדש ולקוחות שראו פנים חדשות פעמיים. רוב העזיבות המוקדמות מתחילות בתסכול של החודש הראשון.</p></div>
+        </div>
+      </div>
+
+      <div class="ob-progress" aria-live="polite"><div class="ob-progress-bar"><span id="ob-progress-fill"></span></div><p id="ob-progress-text">0 מתוך 0 משימות</p></div>
+
+      <div class="flex flex-col gap-8" id="checklist-container">
+        {checklistPhases.map((phase, pIdx) => (
+          <div class="bg-bg-light/60 corner-cut p-5 sm:p-7 border border-black/5">
+            <h3 class="text-xl font-bold text-primary-dark mb-4 flex items-center gap-2">
+              <span class="marker-tag w-7 h-7 bg-accent-gold text-primary-dark text-sm flex items-center justify-center">
+                {pIdx + 1}
+              </span>
+              {phase.phaseTitle}
+            </h3>
+            <ul class="flex flex-col gap-3">
+              {phase.items.map((item, iIdx) => {
+                const itemId = `item-${pIdx}-${iIdx}`;
+                return (
+                  <li class="flex items-start gap-3 bg-white p-3.5 rounded-lg border border-black/5 hover:border-accent-gold/50 transition-colors">
+                    <input
+                      type="checkbox"
+                      id={itemId}
+                      class="mt-1 w-5 h-5 rounded border-gray-300 text-accent-gold focus:ring-accent-gold cursor-pointer accent-accent-gold"
+                    />
+                    <label for={itemId} class="text-text-dark font-medium cursor-pointer select-none leading-relaxed">
+                      {item}
+                    </label>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </div>
+
+      <div class="mt-10 space-y-4">
+        <DatabaseUpsell context="onboarding" />
+        <div class="grid sm:grid-cols-2 gap-3">
+          <a href="/services/contract-construction/?requestedBy=employer" class="ob-up"><span class="ob-up-t">📝 חוזה עבודה מוכן לפני היום הראשון</span><span>שכר, עמלות, רכב והודעה מוקדמת — כתוב וברור, בלי אי-הבנות בחודש השלישי. ללא תשלום.</span></a>
+          {MATCH_ENABLED && (<a href="/services/match-employer/" class="ob-up"><span class="ob-up-t">🤝 עוד לא מצאתם את הסוכן?</span><span>פרסום משרה במערכת הגיוס וההתאמה (MATCH) ומועמדים מתאימים מהשטח.</span></a>)}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .ob-why { margin-bottom: 2rem; }
+    .ob-why-card { background: #fff7e6; border: 1px solid #fde3b0; border-radius: 1rem; padding: 1rem; color: #4A4844; font-size: 0.95rem; line-height: 1.55; }
+    .ob-why-t { font-weight: 900; color: #222120; font-size: 1.05rem; margin-bottom: 0.25rem; }
+    .ob-progress { padding: 0.6rem 0; margin-bottom: 1rem; }
+    .ob-progress-bar { height: 10px; border-radius: 999px; background: #E5E4E0; overflow: hidden; }
+    .ob-progress-bar span { display: block; height: 100%; width: 0; background: #BDBAB2; transition: width 0.3s; }
+    #ob-progress-text { margin: 0.3rem 0 0; font-size: 0.85rem; font-weight: 800; color: #222120; }
+    .ob-up { display: flex; flex-direction: column; gap: 0.25rem; padding: 1rem 1.1rem; border-radius: 1rem; border: 1px solid #E5E4E0; background: #fff; color: #4A4844; font-size: 0.92rem; text-decoration: none; }
+    .ob-up:hover { border-color: #BDBAB2; }
+    .ob-up-t { font-weight: 900; color: #222120; font-size: 1.02rem; }
+    @media print { .ob-progress, .ob-up, .db-upsell { display: none !important; } }
+  </style>
+
+  <script>
+    // Ticks are kept in this browser, so a manager can come back to the list during the first month.
+    const KEY = "onboarding-checklist-v1";
+    const boxes = [...document.querySelectorAll<HTMLInputElement>("#checklist-container input[type=checkbox]")];
+    let saved: string[] = [];
+    try { saved = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch {}
+    const fill = document.getElementById("ob-progress-fill");
+    const text = document.getElementById("ob-progress-text");
+    const update = () => {
+      const done = boxes.filter((b) => b.checked).length;
+      if (fill) fill.style.width = `${boxes.length ? (done / boxes.length) * 100 : 0}%`;
+      if (text) text.textContent = done === boxes.length && done > 0 ? `✓ כל ${done} המשימות הושלמו — הסוכן מוכן לשטח` : `${done} מתוך ${boxes.length} משימות`;
+      try { localStorage.setItem(KEY, JSON.stringify(boxes.filter((b) => b.checked).map((b) => b.id))); } catch {}
+    };
+    boxes.forEach((b) => { b.checked = saved.includes(b.id); b.addEventListener("change", update); });
+    update();
+  </script>
+  </div>
+</BaseLayout>

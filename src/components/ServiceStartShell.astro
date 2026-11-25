@@ -1,0 +1,549 @@
+---
+/**
+ * Reusable start shell for a service page (stage 4, 12.11).
+ * Two states on the root (data-state): "intro" shows only the opening screen,
+ * "started" hides it and shows the work flow (default slot) and the extras slot
+ * under a sticky top bar with a back button. Generic on purpose: no service specifics here.
+ *
+ * Steps (stage 9, 15.11): mark two or more parts of the flow with data-svc-step="<short label>".
+ * The shell then shows one part at a time with a sticky step bar under the top bar, so a phone
+ * does not scroll through the whole process at once. Links into another step switch to it;
+ * flow scripts can call window.svcReveal(el) before scrolling to an element in another step.
+ */
+interface Props {
+  title: string;
+  /** "What you get" lines. */
+  gets: string[];
+  /** Price line, e.g. "תצוגה חלקית חינם · המסמך המלא 49 ₪". A "price" slot replaces it (e.g. a data-live-price span). */
+  price?: string;
+  /** One small line under the button. */
+  note?: string;
+  startLabel?: string;
+  backLabel?: string;
+  /** Title in the sticky bar once started. */
+  flowTitle: string;
+  /** sessionStorage key: a reload in the middle of the flow stays in the flow. */
+  storageKey: string;
+  /** Label above the "gets" list (other languages pass their own). */
+  getsLabel?: string;
+  /** Page language for the shell, e.g. "ar"; direction stays rtl unless dir is passed. */
+  lang?: string;
+  dir?: "rtl" | "ltr";
+  pilotTheme?: "legal" | "timing" | "tools" | "cv";
+  titleTag?: "h1" | "h2";
+}
+
+const {
+  title,
+  gets,
+  price,
+  note,
+  startLabel = "מתחילים",
+  backLabel = "חזרה",
+  flowTitle,
+  storageKey,
+  getsLabel = "מה מקבלים",
+  lang,
+  dir = "rtl",
+  pilotTheme,
+  titleTag = "h1",
+} = Astro.props;
+const hasPreview = Astro.slots.has("intro-preview");
+const pathNow = Astro.url.pathname.toLowerCase();
+
+// Bespoke SVG emblem per service (no copy change, no personal photo, aria-hidden)
+const serviceIconSvg = (() => {
+  if (/driver-shield|appeal|traffic/.test(pathNow)) {
+    return '<path d="M12 3l7 3v6c0 4.5-3.1 8.1-7 9-3.9-.9-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/>';
+  }
+  if (/flight/.test(pathNow)) {
+    return '<path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>';
+  }
+  if (/right-timing|timing/.test(pathNow)) {
+    return '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21"/>';
+  }
+  if (/before-you-sign|contract/.test(pathNow)) {
+    return '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6"/><path d="M9 17h4"/>';
+  }
+  if (/cv|resume/.test(pathNow) || pilotTheme === "cv") {
+    return '<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="10" cy="9" r="2"/><path d="M14 8h3M14 11h3M7 15h10M7 18h7"/>';
+  }
+  if (/goready/.test(pathNow)) {
+    return '<path d="M9 11l2 2 4-4"/><rect x="4" y="4" width="16" height="16" rx="3"/>';
+  }
+  if (/calculator|tool|deadline|debt/.test(pathNow) || pilotTheme === "tools") {
+    return '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h8"/>';
+  }
+  // Legal / claims / letters default: balanced scales
+  return '<path d="M12 3v18M5 21h14M5 7h14"/><path d="M5 7l-2.5 5.5a2.5 2.5 0 0 0 5 0L5 7zM19 7l-2.5 5.5a2.5 2.5 0 0 0 5 0L19 7z"/>';
+})();
+---
+
+<section class="svc-shell" data-svc-shell data-state="intro" data-storage-key={storageKey} data-pilot-theme={pilotTheme} dir={dir} lang={lang}>
+  <div class="svc-intro" data-svc-intro>
+    <div class={hasPreview ? "svc-intro-grid" : ""}>
+      <div class="svc-intro-card">
+        <svg class="svc-intro-bg-mark" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+          <circle cx="96" cy="24" r="46" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 6" />
+          <circle cx="96" cy="24" r="26" stroke="currentColor" stroke-width="1.5" />
+        </svg>
+        <div class="svc-title-row">
+          <span class="svc-emblem" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" set:html={serviceIconSvg} />
+          </span>
+          {titleTag === "h2" ? <h2 class="svc-title">{title}</h2> : <h1 class="svc-title">{title}</h1>}
+        </div>
+        <p class="svc-gets-label">{getsLabel}</p>
+        <ul class="svc-gets">
+          {gets.map((g) => <li>{g}</li>)}
+        </ul>
+        <p class="svc-price">{Astro.slots.has("price") ? <slot name="price" /> : price}</p>
+        <button type="button" class="svc-start" data-svc-start>{startLabel}</button>
+        {note && <p class="svc-note">{note}</p>}
+        <slot name="intro-extra" />
+      </div>
+      {hasPreview && (
+        <div class="svc-intro-preview">
+          <slot name="intro-preview" />
+        </div>
+      )}
+    </div>
+  </div>
+
+  <div class="svc-bar" data-svc-bar>
+    <button type="button" class="svc-back" data-svc-back>
+      <span aria-hidden="true">→</span>
+      <span>{backLabel}</span>
+    </button>
+    <span class="svc-bar-title" role="heading" aria-level="1">{flowTitle}</span>
+  </div>
+
+  <div class="svc-flow" data-svc-flow>
+    <div class="svc-steps" data-svc-steps role="tablist" aria-label="שלבי השירות" hidden></div>
+    <slot />
+  </div>
+
+  <div class="svc-extras" data-svc-extras>
+    <slot name="extras" />
+  </div>
+</section>
+
+<noscript>
+  <style>
+    .svc-shell .svc-flow, .svc-shell .svc-extras { display: block !important; }
+    .svc-shell .svc-start, .svc-shell .svc-bar { display: none !important; }
+  </style>
+</noscript>
+
+<style is:global>
+  .svc-shell { width: 100%; }
+  .svc-shell[data-state="intro"] .svc-bar,
+  .svc-shell[data-state="intro"] .svc-flow,
+  .svc-shell[data-state="intro"] .svc-extras { display: none; }
+  .svc-shell[data-state="started"] .svc-intro { display: none; }
+
+  .svc-intro { max-width: 42rem; margin: 0 auto; padding: 1.5rem 0 2rem; }
+  .svc-intro-card {
+    position: relative;
+    overflow: hidden;
+    background: #FFFFFF;
+    border: 1px solid var(--border-subtle, #D8E4E0);
+    border-radius: 1.5rem;
+    padding: 1.5rem 1.25rem;
+    box-shadow: 0 4px 18px rgba(24, 44, 62, 0.05);
+    color: var(--ink-primary, #182C3E);
+    animation: svcCardIn 220ms ease-out both;
+  }
+  .svc-intro-bg-mark {
+    position: absolute;
+    top: -12px;
+    inset-inline-end: -12px;
+    width: 120px;
+    height: 120px;
+    color: var(--fam, #1F5FBF);
+    opacity: 0.09;
+    pointer-events: none;
+  }
+  .svc-title-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin: 0 0 1rem;
+  }
+  .svc-emblem {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border-radius: 0.9rem;
+    background: var(--fam-tint, #EEF4FC);
+    border: 1px solid var(--fam-line, #C6D8F3);
+    color: var(--fam, #1F5FBF);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .svc-emblem svg { width: 24px; height: 24px; }
+  @media (min-width: 640px) { .svc-intro-card { padding: 2rem 2rem; } }
+  .svc-title { font-size: 1.55rem; line-height: 1.28; font-weight: 900; margin: 0; color: var(--ink-primary, #182C3E); }
+  @media (min-width: 640px) { .svc-title { font-size: 1.9rem; } }
+  @keyframes svcCardIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .svc-intro-card { animation: none !important; }
+    .svc-start, .svc-back { transition: none !important; }
+  }
+  .svc-gets-label { font-size: 0.8rem; font-weight: 800; color: #5E5C57; margin: 0 0 0.4rem; }
+  .svc-gets { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.5rem; }
+  .svc-gets li {
+    position: relative;
+    padding-inline-start: 1.5rem;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    font-weight: 600;
+    color: #222120;
+  }
+  .svc-gets li::before { content: "✓"; position: absolute; inset-inline-start: 0; top: 0; font-weight: 900; color: #5B6B3A; }
+  .svc-price {
+    margin: 0 0 1rem;
+    padding: 0.6rem 0.9rem;
+    border-radius: 0.75rem;
+    background: #F2F1EE;
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: #222120;
+  }
+  .svc-start {
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; min-height: 48px;
+    border: 0; border-radius: 0.75rem;
+    background: #1A52A6; color: #FFFFFF;
+    font-size: 1.05rem; font-weight: 900; cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+  .svc-start:hover { background: #1F5FBF; color: #FFFFFF; }
+  .svc-start:focus-visible, .svc-back:focus-visible, .svc-acc > summary:focus-visible { outline: 3px solid #1F5FBF; outline-offset: 2px; }
+  .svc-note { margin: 0.75rem 0 0; font-size: 0.8rem; color: #5E5C57; font-weight: 600; }
+  .svc-intro-card > p.mb-6 { margin: 1rem 0 0; }
+  /* Links in the intro-extra slot (e.g. the language link) are tap targets too. */
+  .svc-intro-card > p a { display: inline-flex; align-items: center; min-height: 44px; }
+  /* Links inside the opening card are not underlined (fixed rule 3); beats the global "p a" underline. */
+  .svc-shell .svc-intro-card p a { text-decoration: none !important; }
+
+  /* Sticky top bar once started. --svc-top is the site header height on wide screens, 0 on phones. */
+  .svc-bar {
+    position: sticky;
+    top: var(--svc-top, 0px);
+    z-index: 30;
+    display: flex; align-items: center; gap: 0.75rem;
+    padding: 0.35rem 0.25rem;
+    background: #FCFCFA;
+    border-bottom: 1px solid #E5E4E0;
+  }
+  .svc-back {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    min-height: 44px; padding: 0 0.9rem;
+    border: 1px solid #1A52A6; border-radius: 0.75rem;
+    background: #FFFFFF; color: #222120;
+    font-size: 0.9rem; font-weight: 800; cursor: pointer; flex: none;
+  }
+  .svc-back:hover { background: #F2F1EE; }
+  .svc-bar-title { font-size: 0.9rem; font-weight: 800; color: #222120; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .svc-flow { padding-top: 1rem; }
+
+  /* Step bar (only when the flow has two or more data-svc-step parts). */
+  .svc-steps {
+    position: sticky;
+    top: var(--svc-bar-h, 0px);
+    z-index: 25;
+    display: flex; gap: 0.4rem;
+    margin: -1rem 0 1rem;
+    padding: 0.5rem 0.25rem;
+    background: #FCFCFA;
+    border-bottom: 1px solid #E5E4E0;
+    overflow-x: auto;
+  }
+  .svc-steps[hidden] { display: none; }
+  .svc-step-btn {
+    flex: 1 1 0; min-width: 0;
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
+    min-height: 44px; padding: 0.35rem 0.6rem;
+    border: 1px solid #DEDCD6; border-radius: 0.75rem;
+    background: #F2F1EE; color: #5E5C57;
+    font-size: 0.85rem; font-weight: 800; line-height: 1.25; text-align: center;
+    cursor: pointer;
+  }
+  .svc-step-btn[aria-selected="true"] { background: #222120; border-color: #222120; color: #FFFFFF; }
+  .svc-step-btn:not([aria-selected="true"]):hover { background: #EADFCF; }
+  .svc-step-btn:focus-visible { outline: 3px solid #1F5FBF; outline-offset: 2px; }
+  .svc-step-num {
+    flex: none; width: 1.5rem; height: 1.5rem; border-radius: 9999px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, 0.7); color: #222120; font-size: 0.75rem;
+  }
+  .svc-step-btn[aria-selected="true"] .svc-step-num { background: #FFFFFF; }
+  .svc-shell [data-svc-step].svc-step-off { display: none !important; }
+  /* Jump targets land below the sticky bars (top bar + step bar), not under them. */
+  .svc-shell[data-state="started"] [id] { scroll-margin-top: calc(var(--svc-bar-h, 0px) + var(--svc-steps-h, 0px) + 12px); }
+  .svc-extras { margin-top: 2rem; display: grid; gap: 0.75rem; }
+
+  /* Extras accordion: same look at every width. */
+  .svc-acc { background: #FFFFFF; border: 1px solid #E5E4E0; border-radius: 1rem; overflow: hidden; }
+  .svc-acc > summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+    min-height: 48px; padding: 0.6rem 1rem;
+    list-style: none; cursor: pointer;
+    font-size: 1rem; font-weight: 800; color: #222120;
+    text-decoration: none;
+  }
+  .svc-acc > summary::-webkit-details-marker { display: none; }
+  .svc-acc > summary::after {
+    content: "+"; flex: none; width: 2rem; height: 2rem; border-radius: 9999px;
+    display: flex; align-items: center; justify-content: center;
+    background: #F2F1EE; color: #5E5C57; font-size: 1.3rem; font-weight: 700;
+  }
+  .svc-acc[open] > summary::after { content: "−"; background: #E5E4E0; }
+  .svc-acc[open] > summary { border-bottom: 1px solid #E5E4E0; }
+  .svc-acc-body { padding: 1rem; display: grid; gap: 1rem; }
+
+  /* The shared FormWizard step bar (data-wizard forms) stays visible under the top bar, like the
+     small-claim stepper. Background so form text does not show through while scrolling. */
+  .svc-shell[data-state="started"] .fw-bar {
+    position: sticky;
+    top: calc(var(--svc-bar-h, 0px) + var(--svc-steps-h, 0px));
+    z-index: 20;
+    background: #FFFFFF;
+    padding-block: 0.5rem;
+  }
+
+  /* Phones: the flow takes the whole screen, so the site shell steps aside. Colours unchanged. */
+  @media (max-width: 767px) {
+    html.svc-focus #main-site-header,
+    html.svc-focus footer,
+    html.svc-focus .site-crumbs-strip { display: none !important; }
+  }
+</style>
+
+<script>
+  function initShell(shell: HTMLElement) {
+    if (shell.dataset.svcInit === "1") return;
+    shell.dataset.svcInit = "1";
+
+    const key = shell.dataset.storageKey || "svc-started";
+    const bar = shell.querySelector<HTMLElement>("[data-svc-bar]");
+    const flow = shell.querySelector<HTMLElement>("[data-svc-flow]");
+    const extras = shell.querySelector<HTMLElement>("[data-svc-extras]");
+    const root = document.documentElement;
+
+    const store = {
+      get(): string | null {
+        try { return sessionStorage.getItem(key); } catch { return null; }
+      },
+      set(v: string | null) {
+        try { if (v === null) sessionStorage.removeItem(key); else sessionStorage.setItem(key, v); } catch { /* storage blocked: the flow still works */ }
+      },
+    };
+
+    // On wide screens the site header stays sticky, so the bar sits right under it.
+    function measure() {
+      const header = document.getElementById("main-site-header");
+      const phone = window.matchMedia("(max-width: 767px)").matches;
+      const top = phone || !header ? 0 : header.getBoundingClientRect().height;
+      root.style.setProperty("--svc-top", top + "px");
+      root.style.setProperty("--svc-bar-h", top + (bar ? bar.getBoundingClientRect().height : 0) + "px");
+      root.style.setProperty("--svc-steps-h", (stepsNav && !stepsNav.hidden ? stepsNav.getBoundingClientRect().height : 0) + "px");
+    }
+
+    // Steps: parts of the flow marked data-svc-step, shown one at a time.
+    const stepsNav = shell.querySelector<HTMLElement>("[data-svc-steps]");
+    const steps = flow ? [...flow.querySelectorAll<HTMLElement>("[data-svc-step]")] : [];
+    const stepKey = key + "-step";
+    let current = 0;
+
+    function setStep(i: number, scroll: boolean) {
+      if (steps.length < 2) return;
+      current = Math.max(0, Math.min(steps.length - 1, i));
+      steps.forEach((s, n) => s.classList.toggle("svc-step-off", n !== current));
+      stepsNav?.querySelectorAll<HTMLButtonElement>("[data-svc-step-btn]").forEach((b, n) => {
+        b.setAttribute("aria-selected", n === current ? "true" : "false");
+        b.tabIndex = n === current ? 0 : -1;
+      });
+      try { sessionStorage.setItem(stepKey, String(current)); } catch { /* storage blocked */ }
+      if (scroll && shell.dataset.state === "started") scrollToFlowTop();
+    }
+
+    /** Shows the step that holds el (if it is in a hidden step). Returns true when the step changed. */
+    function reveal(el: Element | null): boolean {
+      if (!el || steps.length < 2) return false;
+      const i = steps.findIndex((s) => s.contains(el));
+      if (i < 0 || i === current) return false;
+      setStep(i, false);
+      return true;
+    }
+
+    if (steps.length > 1 && stepsNav) {
+      steps.forEach((s, n) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "svc-step-btn";
+        b.setAttribute("role", "tab");
+        b.dataset.svcStepBtn = String(n);
+        const num = document.createElement("span");
+        num.className = "svc-step-num";
+        num.setAttribute("aria-hidden", "true");
+        num.textContent = String(n + 1);
+        const label = document.createElement("span");
+        label.textContent = s.dataset.svcStep || "";
+        b.append(num, label);
+        b.addEventListener("click", () => setStep(n, true));
+        b.addEventListener("keydown", (e) => {
+          const dir = e.key === "ArrowLeft" ? 1 : e.key === "ArrowRight" ? -1 : 0; // RTL: left is next
+          if (!dir) return;
+          e.preventDefault();
+          const next = Math.max(0, Math.min(steps.length - 1, n + dir));
+          setStep(next, false);
+          stepsNav.querySelectorAll<HTMLButtonElement>("[data-svc-step-btn]")[next]?.focus();
+        });
+        s.setAttribute("role", "tabpanel");
+        stepsNav.append(b);
+      });
+      stepsNav.hidden = false;
+      let saved = 0;
+      try { saved = parseInt(sessionStorage.getItem(stepKey) || "0", 10) || 0; } catch { /* storage blocked */ }
+      setStep(saved, false);
+      (window as unknown as { svcReveal?: (el: Element | null) => boolean }).svcReveal = reveal;
+      window.addEventListener("hashchange", () => {
+        let t: Element | null = null;
+        try { t = location.hash.length > 1 ? document.querySelector(location.hash) : null; } catch { t = null; }
+        if (t && reveal(t)) requestAnimationFrame(() => t!.scrollIntoView({ block: "start" }));
+      });
+    }
+
+    function openAncestors(el: Element | null) {
+      let p = el?.parentElement ?? null;
+      while (p) {
+        if (p instanceof HTMLDetailsElement) p.open = true;
+        p = p.parentElement;
+      }
+    }
+
+    function scrollToFlowTop() {
+      measure();
+      const top = shell.getBoundingClientRect().top + window.scrollY - (parseFloat(root.style.getPropertyValue("--svc-top")) || 0);
+      window.scrollTo(0, Math.max(0, top));
+    }
+
+    function showStarted(scroll: boolean, focus = false) {
+      shell.dataset.state = "started";
+      root.classList.add("svc-focus");
+      store.set("1");
+      measure();
+      if (scroll) scrollToFlowTop();
+      // The start button just disappeared: keep keyboard and screen-reader focus on the flow.
+      if (focus) shell.querySelector<HTMLElement>("[data-svc-back]")?.focus({ preventScroll: true });
+    }
+
+    function showIntro() {
+      shell.dataset.state = "intro";
+      root.classList.remove("svc-focus");
+      root.style.removeProperty("--svc-top");
+      root.style.removeProperty("--svc-bar-h");
+      store.set(null);
+      window.scrollTo(0, Math.max(0, shell.getBoundingClientRect().top + window.scrollY - 16));
+      shell.querySelector<HTMLElement>("[data-svc-start]")?.focus({ preventScroll: true });
+    }
+
+    // True once this page load pushed the "started" entry, so an "intro" entry exists behind it.
+    let pushedHere = false;
+    // Rewinding: the back button was pressed on a later flow step; walk back to the intro entry.
+    let rewindLeft = 0;
+
+    function start() {
+      if (shell.dataset.state === "started") return;
+      // Mark the entry we leave as "intro", so only a back press that reaches it closes the flow.
+      // Steps the flow pushes later (wizard hashes) carry no mark and keep the flow open.
+      try {
+        history.replaceState({ ...(history.state || {}), svcIntro: key }, "");
+        history.pushState({ svcStarted: key }, "");
+        pushedHere = true;
+      } catch { /* history blocked */ }
+      showStarted(true, true);
+    }
+
+    function back() {
+      // The phone back button does the same through popstate.
+      // From a later step (the flow pushed its own entries), walk back to the intro entry, so a later
+      // phone back press leaves the page instead of reopening the flow.
+      if (history.state && history.state.svcStarted === key) history.back();
+      else if (pushedHere) { rewindLeft = 60; history.back(); }
+      else showIntro();
+    }
+
+    shell.querySelector("[data-svc-start]")?.addEventListener("click", start);
+    shell.querySelector("[data-svc-back]")?.addEventListener("click", back);
+
+    window.addEventListener("popstate", () => {
+      const st = history.state || {};
+      if (rewindLeft > 0) {
+        if (st.svcIntro === key || --rewindLeft === 0) { rewindLeft = 0; showIntro(); }
+        else history.back();
+        return;
+      }
+      if (st.svcStarted === key && shell.dataset.state !== "started") showStarted(true);
+      else if (st.svcIntro === key && shell.dataset.state === "started") showIntro();
+    });
+
+    // Any in-page link whose target sits in the flow or the extras opens the flow first.
+    document.addEventListener("click", (e) => {
+      const a = (e.target as Element | null)?.closest?.('a[href^="#"]') as HTMLAnchorElement | null;
+      if (!a || a.getAttribute("href") === "#") return;
+      let target: Element | null = null;
+      try { target = document.querySelector(a.getAttribute("href") as string); } catch { return; }
+      if (!target || !(flow?.contains(target) || extras?.contains(target))) return;
+      if (shell.dataset.state !== "started") {
+        e.preventDefault();
+        start();
+        reveal(target);
+        openAncestors(target);
+        requestAnimationFrame(() => target!.scrollIntoView({ block: "start" }));
+      } else if (reveal(target)) {
+        e.preventDefault();
+        openAncestors(target);
+        requestAnimationFrame(() => target!.scrollIntoView({ block: "start" }));
+      } else {
+        openAncestors(target);
+      }
+    });
+
+    window.addEventListener("resize", () => { if (shell.dataset.state === "started") measure(); });
+
+    // Auto start: a hash that points into the flow or extras, a query string that is not only
+    // ad tracking (back from payment, a link from an email), or a reload in the middle of the flow.
+    // A flow's own step hash (e.g. "#claim-step-1", written on load) has no element and does not count.
+    // Use the hash the page was opened with: a flow script may already have replaced it with its own step hash.
+    let openedHash = location.hash;
+    try {
+      const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+      if (nav?.name) openedHash = new URL(nav.name).hash;
+    } catch { /* keep location.hash */ }
+    let hashTarget: Element | null = null;
+    if (openedHash.length > 1) {
+      try { hashTarget = document.querySelector(openedHash); } catch { hashTarget = null; }
+      if (hashTarget && !(flow?.contains(hashTarget) || extras?.contains(hashTarget))) hashTarget = null;
+    }
+    const realQuery = [...new URLSearchParams(location.search).keys()].some((k) => !/^(utm_|gclid$|fbclid$|gbraid$|wbraid$)/.test(k));
+    if (hashTarget || realQuery || store.get() === "1") {
+      showStarted(false);
+      if (hashTarget) { reveal(hashTarget); openAncestors(hashTarget); requestAnimationFrame(() => hashTarget!.scrollIntoView({ block: "start" })); }
+    }
+  }
+
+  function initAll() {
+    document.querySelectorAll<HTMLElement>("[data-svc-shell]").forEach(initShell);
+  }
+  initAll();
+  document.addEventListener("astro:page-load", initAll);
+</script>

@@ -1,0 +1,89 @@
+---
+/**
+ * Required "Self-Help" acknowledgement checkbox.
+ * Part of the Legal-Tech Shield Implementation.
+ */
+interface Props {
+  id?: string;
+  label?: string;
+  name?: string;
+  hideAiNote?: boolean;
+}
+const { id = "self-help-ack", label, name = "selfHelpAck", hideAiNote = false } = Astro.props;
+---
+
+<label
+  for={id}
+  class="flex items-start gap-2 min-h-[44px] py-2 text-sm text-gray-700 font-medium cursor-pointer text-right"
+>
+  <!-- data-ack-version: bump when the wording below changes; the server stores it with each consent (/api/paypal/create-order). -->
+  <input
+    type="checkbox"
+    id={id}
+    name={name}
+    value="1"
+    required
+    data-autosave-skip
+    data-self-help-ack-check
+    data-ack-version="2026-11-21"
+    class="mt-1 h-4 w-4 rounded border-gray-300 accent-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A52A6] shrink-0"
+  />
+  <span class="leading-relaxed">
+    {label ? (
+      <Fragment set:html={label} />
+    ) : (
+      <>
+        ידוע לי כי הטיוטה מופקת באופן אוטומטי באמצעות מערכת טכנולוגית לשימוש עצמי (Self-Help) על בסיס העובדות שהזנתי בלבד, ועלולה לכלול אי-דיוקים. המערכת אינה מעניקה ייעוץ משפטי או הערכת סיכויים, והאחריות המלאה לאימות העובדות, המועדים והתאמת המסמך חלה עליי בלבד. קראתי ואני מסכים/ה ל<a href="/terms/" target="_blank" class="underline hover:text-[#1A52A6]">תקנון ותנאי השימוש</a>, ל<a href="/privacy/" target="_blank" class="underline hover:text-[#1A52A6]">מדיניות הפרטיות</a> ול<a href="/refund-policy/" target="_blank" class="underline hover:text-[#1A52A6]">מדיניות הביטולים</a>.
+      </>
+    )}
+  </span>
+</label>
+
+{!hideAiNote && (
+  <div class="mt-1 text-[11px] text-slate-500 leading-normal flex items-start gap-1.5 pr-6" role="note">
+    <span aria-hidden="true" class="shrink-0">🔒</span>
+    <span>הטקסט שהזנתם והקבצים שצירפתם נשלחים לשירות בינה מלאכותית חיצוני (API) רק לצורך הפקת המסמך. אנחנו לא משתמשים במידע הזה לאימון מודלים, ולפי הצהרות הספקים שאנחנו עובדים איתם, הם לא עושים זאת במסלול השימוש שלנו. המחיקה אצלנו נעשית באופן תקופתי ובהיקף מוגבל, בלי מועד מובטח. חלק מהמידע לא נמחק אוטומטית, ועותקים עשויים להישאר לזמן מוגבל אצל ספקי התשתית. הפירוט ב<a href="/privacy/" target="_blank" class="underline">מדיניות הפרטיות</a>, סעיף 6.</span>
+  </div>
+)}
+
+<script>
+  function setupSelfHelpAck() {
+    document.querySelectorAll<HTMLInputElement>("input[data-self-help-ack-check]").forEach((checkbox) => {
+      if (checkbox.dataset.ackInit) return;
+      checkbox.dataset.ackInit = "1";
+
+      const form = checkbox.closest("form");
+      const findSubmitButtons = (): HTMLElement[] => {
+        const found: HTMLElement[] = [];
+        if (form) {
+          form.querySelectorAll<HTMLElement>("button[type='submit'], input[type='submit'], #driver-submit-btn, #sc-submit-btn, #sd-submit-btn").forEach((el) => found.push(el));
+        }
+        const parentSection = checkbox.closest("#upload-section, .service-payment-card, div[data-wizard], [data-payment-widget]");
+        if (parentSection) {
+          parentSection.querySelectorAll<HTMLElement>("button[type='submit'], input[type='submit'], #driver-submit-btn, #sc-submit-btn, #sd-submit-btn, [data-fallback-cta], .paypal-buttons-slot").forEach((el) => {
+            if (!found.includes(el)) found.push(el);
+          });
+        }
+        return found;
+      };
+
+      const syncButtons = () => {
+        const buttons = findSubmitButtons();
+        buttons.forEach((btn) => {
+          if ("disabled" in btn) {
+            (btn as HTMLButtonElement).disabled = !checkbox.checked;
+          }
+          btn.classList.toggle("opacity-40", !checkbox.checked);
+          btn.classList.toggle("cursor-not-allowed", !checkbox.checked);
+          btn.classList.toggle("pointer-events-none", !checkbox.checked);
+        });
+      };
+
+      checkbox.addEventListener("change", syncButtons);
+      syncButtons();
+    });
+  }
+
+  setupSelfHelpAck();
+  document.addEventListener("astro:page-load", setupSelfHelpAck);
+</script>

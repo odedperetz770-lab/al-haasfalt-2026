@@ -1,0 +1,3 @@
+import type { SearchConnection } from "./models";
+export type SearchHealth={ status:"disconnected"|"auth-required"|"property-missing"|"property-valid"|"quota-issue"|"reauthorization-required"; lastAnalyticsSync?:string;lastUrlInspection?:string;detail?:string };
+export function searchHealth(connection?:SearchConnection,input:{quotaIssue?:boolean;lastAnalyticsSync?:string;lastUrlInspection?:string}={}):SearchHealth{if(!connection)return{status:"disconnected"};if(connection.reauthorizationRequired)return{status:"reauthorization-required"};if(connection.state==="auth-required")return{status:"auth-required"};if(!connection.property)return{status:"property-missing"};if(input.quotaIssue)return{status:"quota-issue",...input};return{status:"property-valid",...input};}

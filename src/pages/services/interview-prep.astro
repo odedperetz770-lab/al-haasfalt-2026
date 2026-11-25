@@ -1,0 +1,194 @@
+---
+import ConversionOffers from "../../components/ConversionOffers.astro";
+import DatabaseUpsell from "../../components/DatabaseUpsell.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Hero from "../../components/Hero.astro";
+import FaqAccordion from "../../components/FaqAccordion.astro";
+import RelatedArticles from "../../components/RelatedArticles.astro";
+import ProcessSteps from "../../components/ProcessSteps.astro";
+import ServiceSchema from "../../components/ServiceSchema.astro";
+import PaymentMethodBadges from "../../components/PaymentMethodBadges.astro";
+import InterviewPrepForm from "../../components/InterviewPrepForm.astro";
+import ServicePurposeBox from "../../components/ServicePurposeBox.astro";
+import CustomerAccountGate from "../../components/CustomerAccountGate.astro";
+import { INTERVIEW_PREP_LIVE, INTERVIEW_PREP_UNAVAILABLE_TEXT } from "../../lib/interview-prep-availability";
+
+// Off for now (Oded, 19.11.2026): a direct visit gets a neutral notice, no form and no offer.
+// Everything below stays as it was and comes back when INTERVIEW_PREP_LIVE is switched on.
+const live: boolean = INTERVIEW_PREP_LIVE;
+
+const interviewPrepSchema = {
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  "name": "הכנה לראיון עבודה לסוכני שטח",
+  "description": "סימולציית ראיון בווידאו ופידבק ממוקד לסוכני מכירות שטח בישראל. אין הבטחת גיוס.",
+  "provider": {
+    "@type": "Person",
+    "name": "עודד פרץ",
+    "jobTitle": "מנהל מכירות ומנהל מסחרי בכיר"
+  },
+  "url": "https://al-haasfalt.com/services/interview-prep"
+};
+
+const process = [
+  {
+    title: "פגישת וידאו אישית (כשעה)",
+    description: "מפגש אישי בזום, בו מתחילים להכיר את הניסיון שלכם ואת התפקיד שאתם מתראיינים אליו.",
+  },
+  {
+    title: "סימולציית ראיון",
+    description:
+      "הדמיה של ראיון עבודה אמיתי - עם שאלות מאתגרות מהסוג שמנהל מכירות, סמנכ\"ל מכירות או מנכ\"ל עשויים לשאול מועמד לתפקיד Field Sales.",
+  },
+  {
+    title: "פידבק ממוקד",
+    description:
+      "ניתוח של התשובות, שפת הגוף, אופן הצגת הניסיון, בהירות המסרים והביטחון שאתם משדרים - מזווית של מי שיושב בצד השני של השולחן.",
+  },
+  {
+    title: "שיפור המסר האישי",
+    description:
+      'עוזר לכם לחדד: מה אני מביא לתפקיד, למה כדאי להעסיק אותי, ומה הופך אותי לאיש מכירות שטח טוב.',
+  },
+];
+
+const whatWeCheck = [
+  "האם אתם יודעים לפתוח דלת ולייצר לקוחות חדשים",
+  "איך אתם מתמודדים עם התנגדות",
+  "יכולת ללמוד מוצר מורכב",
+  "יכולת לדבר עם מקבלי החלטות",
+  "רמת עצמאות בניהול זמן ושטח",
+  "יכולת לבנות אמון ולמכור את עצמכם",
+];
+
+const faqs = [
+  {
+    question: "במה זה שונה מהכנה כללית לראיון עבודה?",
+    answer:
+      'מראיין לתפקיד Field Sales לא מחפש רק תשובות יפות. הוא רוצה להבין אם אתם יודעים לפתוח דלת, לייצר לקוחות, ולתפקד עצמאית בשטח בלי מנהל שעומד לידכם. הסימולציה בנויה סביב השאלות הספציפיות שבאמת נשאלות בראיונות מכירות שטח.',
+  },
+  {
+    question: "האם מובטחת לי העבודה אחרי ההכנה?",
+    answer:
+      "לא. אין ולא יכולה להיות התחייבות לקבלת העבודה - ההחלטה הסופית תמיד נמצאת אצל המעסיק. המטרה שלנו היא שתגיעו לראיון האמיתי חד יותר, בטוחים יותר ומוכנים יותר.",
+  },
+  {
+    question: "כמה זמן נמשך המפגש?",
+    answer: "כשעה, באמצעות זום או פלטפורמת וידאו מתאימה.",
+  },
+  {
+    question: "כיצד קובעים מפגש?",
+    answer: "דרך עמוד יצירת הקשר באתר.",
+  },
+];
+---
+
+<BaseLayout
+  title={live ? "הכנה לראיון עבודה במכירות שטח בקליק" : "על האספלט"}
+  description={live ? "הכנה לראיון בקליק: סימולציית ראיון בווידאו לסוכני מכירות שטח: השאלות שבאמת שואלים, איך עונים, ופידבק ממי שגייס סוכנים. ללא הבטחת גיוס." : INTERVIEW_PREP_UNAVAILABLE_TEXT}
+  noIndex={!live}
+>
+  {!live && (
+    <main class="max-w-xl mx-auto px-4 py-16 text-center" dir="rtl" data-interview-prep-unavailable>
+      <h1 class="text-2xl font-black text-[#222120]">{INTERVIEW_PREP_UNAVAILABLE_TEXT}</h1>
+      <p class="mt-6"><a href="/services/" class="inline-flex min-h-11 items-center font-bold text-[#1F5FBF]">לכל השירותים</a></p>
+    </main>
+  )}
+  {live && (<>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(interviewPrepSchema)} />
+  <ServiceSchema
+    name="הכנה אישית לראיון עבודה במכירות שטח"
+    description="הכנה אישית לראיון עבודה במכירות שטח באמצעות סימולציית וידאו ופידבק ממוקד."
+    url="/services/interview-prep"
+    price="0"
+  />
+  <Hero
+    eyebrow="עודד פרץ · על האספלט"
+    title="הכנה לראיון שטח"
+    subtitle="סימולציה אמיתית של ראיון מכירות, פיצוח שאלות מכשילות ודיוק מסרי עוצמה מול מנהל מסחרי."
+    textureClass="road-lines-texture"
+    size="compact"
+  />
+
+  <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+    <ServicePurposeBox
+      purpose="מגיעים לראיון מוכנים: סימולציה בווידאו מול מראיין שטח מקצועי, פידבק על התשובות ושפת הגוף, וחידוד המסר שלכם."
+      youGet="מפגש זום של כשעה, סימולציה, ופידבק כתוב ובעל פה. חינם בתקופה הזו. אין הבטחת גיוס."
+      notThis="זה לא שדרוג קו״ח לבדו (יש דף נפרד) ולא גלאי שפת גוף אוטומטי."
+    />
+  </div>
+
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+
+    <div class="reveal prose prose-lg max-w-none prose-headings:text-text-dark" dir="rtl">
+      <h2>למה ראיון במכירות שטח שונה</h2>
+      <p>
+        מראיין לתפקיד Field Sales לא מחפש רק מועמד שיודע לענות תשובות יפות. הוא
+        רוצה להבין אם אתם יודעים לפתוח דלת, לייצר לקוחות, להתמודד עם התנגדות,
+        ללמוד מוצר מורכב, לדבר עם מקבלי החלטות, ולתפקד עצמאית בניהול הזמן
+        והשטח שלכם - בלי מנהל שעומד לידכם.
+      </p>
+
+      <h2>מה בודקים בסימולציה</h2>
+    </div>
+
+    <ul class="reveal flex flex-col gap-3 mt-6 mb-14">
+      {
+        whatWeCheck.map((item) => (
+          <li class="flex items-start gap-3 text-text-dark/80">
+            <span class="mt-1 text-primary-dark" aria-hidden="true">
+              &#10003;
+            </span>
+            <span>{item}</span>
+          </li>
+        ))
+      }
+    </ul>
+
+    <h2 class="text-2xl font-bold text-text-dark mb-6">מה כולל השירות</h2>
+    <ProcessSteps jumpHref="#resume-upload" steps={process} />
+
+    <CustomerAccountGate nextPath="/services/interview-prep/">
+    <div class="reveal mt-14" id="resume-upload">
+      <h2 class="text-2xl font-bold text-text-dark mb-2">פרטי הסימולציה מול מנהל מכירות</h2>
+      <p class="text-text-dark/70 mb-6">
+        לא מתרגלים «יחסי אנוש מעולים». מתרגלים התנגדות מחיר, ציד נקודות מכירה, ושאלת שכר ועמלות — מול מי שיושב בצד השני של השולחן.
+      </p>
+      <InterviewPrepForm />
+    </div>
+
+    <div class="reveal mt-10 rounded-2xl border border-[#BDBAB2]/50 bg-[#222120] p-6 text-white" id="interview-prep-payment-step">
+      <p class="text-sm font-bold text-[#BDBAB2] mb-1">חינם בתקופה הזו</p>
+      <p class="text-base leading-relaxed m-0">
+        אחרי שליחת הפרטים נחזור אליכם לתיאום מועד לסימולציה בזום, כשעה, מול מי שגייס סוכני שטח. בלי תשלום ובלי התחייבות.
+      </p>
+      <p class="text-xs text-white/70 mt-3 m-0">אין הבטחת גיוס: ההחלטה הסופית אצל המעסיק. השירות הוא הכנה, סימולציה ופידבק.</p>
+    </div>
+    </CustomerAccountGate>
+
+    <div id="interview-prep-upsell" class="mt-12 hidden" style="display: none !important;">
+      <h2 class="mb-4 font-bold text-slate-900 text-xl">הצעד הבא אחרי הראיון</h2>
+      <ConversionOffers serviceSlug="interview-prep" audience="job_seeker" />
+    </div>
+
+    <p class="text-center text-text-dark/70 mt-8">
+      עדיין צריכים לשפר את קורות החיים? <a href="/services/cv-polish/" class="font-semibold text-secondary-blue hover:text-primary-dark transition-colors">שדרוג קורות חיים למכירות שטח</a>
+    </p>
+    <p class="text-center text-text-dark/70 mt-3">
+      רוצים לתרגל לבד לפני הסימולציה? <a href="/tools/interview-questions/" class="font-semibold text-secondary-blue hover:text-primary-dark transition-colors">מאגר שאלות לראיון מכירות שטח</a>
+    </p>
+
+    <h2 class="text-2xl font-bold text-text-dark mt-16 mb-6">שאלות נפוצות</h2>
+    <FaqAccordion items={faqs} />
+
+    <p class="reveal mt-8 text-sm text-text-dark/60">
+      מה שעולה בתרגול הראיון נשאר ביניכם וביני — ראו
+      <a href="/discretion/" class="text-secondary-blue hover:text-primary-dark transition-colors">מדיניות הדיסקרטיות</a>.
+    </p>
+
+    <h2 class="text-2xl font-bold text-text-dark mt-16 mb-6">מאמרים קשורים</h2>
+    <DatabaseUpsell context="agent" class="my-8" />
+    <RelatedArticles labels={["ראיון עבודה לסוכן שטח", "ראיונות עבודה", "השמה של אנשי מכירות שטח"]} />
+  </section>
+  </>)}
+</BaseLayout>

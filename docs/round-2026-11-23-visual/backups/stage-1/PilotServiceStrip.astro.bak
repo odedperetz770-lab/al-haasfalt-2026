@@ -1,0 +1,218 @@
+---
+import { priceLabel } from "../config/prices";
+/**
+ * Gentle moving service strip with Pause/Play + Quiet Static toggle + working prev/next step controls.
+ * Follows the live navigation menu order with approved family tints & 2px borders; respects prefers-reduced-motion.
+ */
+interface Props {
+  activeFamily?: "legal" | "documents" | "cv" | "timing" | "article" | "database" | "driver" | "goready" | "lectures" | "defense";
+}
+
+const { activeFamily } = Astro.props;
+
+const FAMILY_STYLE = {
+  cv:        { hue: "#2E7D4F", tint: "#EDF7F0", border: "#A7D7B8" },
+  database:  { hue: "#475569", tint: "#F1F5F9", border: "#B8C7D9" },
+  timing:    { hue: "#6D4AAF", tint: "#F4F0FA", border: "#CFC0EC" },
+  driver:    { hue: "#A16207", tint: "#FEF9EC", border: "#E7C973" },
+  legal:     { hue: "#4F46E5", tint: "#EEF2FF", border: "#BFC8F8" },
+  defense:   { hue: "#BE185D", tint: "#FDF2F8", border: "#F3B7D2" },
+  goready:   { hue: "#C2410C", tint: "#FFF4EE", border: "#F5BFA6" },
+  lectures:  { hue: "#B45309", tint: "#FFF8EB", border: "#ECC782" },
+  documents: { hue: "#33658A", tint: "#EFF6FA", border: "#BDD6E6" },
+  article:   { hue: "#475569", tint: "#F1F5F9", border: "#CBD5E1" },
+} as const;
+
+const items = [
+  { id: "cv",        label: "קורות חיים",             href: "/services/cv/",                  badge: `${priceLabel("cv_polish")} / חינם` },
+  { id: "database",  label: "מאגר עסקים B2B",          href: "/database/",                     badge: `${priceLabel("database_access")}` },
+  { id: "timing",    label: "הזמן הנכון",              href: "/services/right-timing/",        badge: priceLabel("right_timing") },
+  { id: "driver",    label: "מגן נהג",                 href: "/services/driver-shield/",       badge: priceLabel("driver_shield") },
+  { id: "legal",     label: "תביעה קטנה",              href: "/services/small-claim-filing/",  badge: priceLabel("small_claim_filing") },
+  { id: "defense",   label: "כתב הגנה",                href: "/services/statement-of-defense/", badge: priceLabel("statement_of_defense") },
+  { id: "goready",   label: "מגיעים מוכנים",           href: "/goready/",                      badge: priceLabel("goready") },
+  { id: "lectures",  label: "הרצאות",                  href: "/services/lectures/",            badge: "חדש" },
+  { id: "documents", label: "כל מסמך ומסמך",           href: "/documents/",                    badge: priceLabel("doc_document") },
+] as const;
+---
+
+<section
+  class="pilot-strip-wrap mb-5 rounded-2xl border-2 border-[#D8E4E0] bg-white px-3.5 py-3 shadow-xs"
+  data-pilot-strip
+  data-mode="moving"
+  data-paused="false"
+  aria-label="מעבר מהיר בין השירותים"
+>
+  <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 text-xs">
+    <span class="font-bold text-slate-800 text-[13.5px]">מעבר מהיר בין השירותים:</span>
+    <div class="flex items-center gap-2">
+      <button
+        type="button"
+        data-strip-pause
+        aria-pressed="false"
+        class="inline-flex min-h-[36px] min-w-[116px] justify-center items-center rounded-lg border border-slate-300 bg-slate-50 px-3 py-1 text-[12px] font-bold text-[#1E293B] hover:bg-slate-100 cursor-pointer"
+      >
+        עצירת תנועה
+      </button>
+      <button
+        type="button"
+        data-strip-compare
+        aria-pressed="false"
+        class="inline-flex min-h-[36px] min-w-[116px] justify-center items-center rounded-lg border border-slate-300 bg-white px-3 py-1 text-[12px] font-bold text-[#1E293B] hover:bg-slate-50 cursor-pointer"
+      >
+        הצג חלופה שקטה
+      </button>
+    </div>
+  </div>
+
+  <!-- Moving Strip (smooth LTR infinite marquee with RTL chips so it never clips or stalls) -->
+  <div class="relative flex items-center gap-1.5" data-strip-moving>
+    <button type="button" data-strip-step="prev" aria-label="הקודם" class="hidden sm:inline-flex shrink-0 h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-[#1E293B] hover:border-[#1F5FBF] hover:text-[#1F5FBF] font-bold text-sm cursor-pointer shadow-2xs">→</button>
+    <div class="pilot-marquee-viewport overflow-hidden flex-1 min-w-0" dir="ltr">
+      <div class="pilot-marquee-track flex items-center gap-3 w-max" data-strip-track>
+        {[...items, ...items].map((item, idx) => {
+          const st = FAMILY_STYLE[item.id];
+          return (
+            <a
+              href={item.href}
+              dir="rtl"
+              tabindex={idx >= items.length ? -1 : 0}
+              aria-hidden={idx >= items.length ? "true" : undefined}
+              class={`pilot-chip inline-flex shrink-0 min-h-[42px] items-center gap-2 rounded-xl px-3.5 py-1.5 text-[13.5px] font-bold no-underline whitespace-nowrap transition-colors ${item.id === activeFamily ? "is-active" : ""}`}
+              style={`--chip:${st.hue};--chip-tint:${st.tint};--chip-border:${st.border}`}
+            >
+              <span class="pilot-dot" aria-hidden="true"></span>
+              <span>{item.label}</span>
+              <span class="pilot-badge rounded-md px-2 py-0.5 text-[11px] shrink-0">
+                {item.badge}
+              </span>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+    <button type="button" data-strip-step="next" aria-label="הבא" class="hidden sm:inline-flex shrink-0 h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-[#1E293B] hover:border-[#1F5FBF] hover:text-[#1F5FBF] font-bold text-sm cursor-pointer shadow-2xs">←</button>
+  </div>
+
+  <!-- Quiet Static Alternative (shown when toggled) -->
+  <div class="hidden flex-wrap items-center gap-2.5" data-strip-static>
+    {items.map((item) => {
+      const st = FAMILY_STYLE[item.id];
+      return (
+        <a
+          href={item.href}
+          class={`pilot-chip inline-flex min-h-[42px] items-center gap-2 rounded-xl px-3.5 py-1.5 text-[13.5px] font-bold no-underline whitespace-nowrap transition-colors ${item.id === activeFamily ? "is-active" : ""}`}
+          style={`--chip:${st.hue};--chip-tint:${st.tint};--chip-border:${st.border}`}
+        >
+          <span class="pilot-dot" aria-hidden="true"></span>
+          <span>{item.label}</span>
+          <span class="pilot-badge rounded-md px-2 py-0.5 text-[11px] shrink-0">
+            {item.badge}
+          </span>
+        </a>
+      );
+    })}
+  </div>
+</section>
+
+<style>
+  .pilot-marquee-viewport {
+    contain: layout paint;
+    padding: 2px 0;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 20px, #000 calc(100% - 20px), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 20px, #000 calc(100% - 20px), transparent 100%);
+  }
+  .pilot-marquee-track {
+    animation: pilot-strip-scroll 38s linear infinite;
+    will-change: transform;
+  }
+  .pilot-marquee-viewport:hover .pilot-marquee-track,
+  .pilot-marquee-viewport:focus-within .pilot-marquee-track {
+    animation-play-state: paused;
+  }
+  .pilot-chip {
+    border: 2px solid var(--chip-border, #D8E4E0);
+    background: var(--chip-tint, #F8FAFC);
+    color: #1E293B;
+  }
+  .pilot-chip:hover {
+    border-color: var(--chip);
+    background: #FFFFFF;
+  }
+  .pilot-chip.is-active {
+    border-color: var(--chip);
+    background: #FFFFFF;
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--chip) 18%, transparent);
+  }
+  .pilot-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    background: var(--chip);
+    flex: none;
+  }
+  .pilot-badge {
+    background: #FFFFFF;
+    color: #334155;
+    border: 1px solid var(--chip-border, #D8E4E0);
+  }
+  [data-pilot-strip][data-paused="true"] .pilot-marquee-track {
+    animation-play-state: paused;
+  }
+  @keyframes pilot-strip-scroll {
+    0%   { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(-50%, 0, 0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pilot-marquee-track {
+      animation: none !important;
+      transform: none !important;
+    }
+  }
+</style>
+
+<script is:inline>
+  document.querySelectorAll("[data-pilot-strip]").forEach((root) => {
+    if (root.dataset.bound === "1") return;
+    root.dataset.bound = "1";
+    const pauseBtn = root.querySelector("[data-strip-pause]");
+    const cmpBtn = root.querySelector("[data-strip-compare]");
+    const moving = root.querySelector("[data-strip-moving]");
+    const stat = root.querySelector("[data-strip-static]");
+    const viewport = root.querySelector(".pilot-marquee-viewport");
+    const stepBtns = root.querySelectorAll("[data-strip-step]");
+
+    function setPaused(next) {
+      root.setAttribute("data-paused", next ? "true" : "false");
+      if (pauseBtn) {
+        pauseBtn.setAttribute("aria-pressed", next ? "true" : "false");
+        pauseBtn.textContent = next ? "המשך תנועה" : "עצירת תנועה";
+      }
+    }
+
+    pauseBtn?.addEventListener("click", () => {
+      const paused = root.getAttribute("data-paused") === "true";
+      setPaused(!paused);
+    });
+
+    stepBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setPaused(true);
+        if (!viewport) return;
+        const dir = btn.getAttribute("data-strip-step") === "next" ? 220 : -220;
+        viewport.scrollBy({ left: dir, behavior: "smooth" });
+      });
+    });
+
+    cmpBtn?.addEventListener("click", () => {
+      const isStatic = root.getAttribute("data-mode") === "static";
+      root.setAttribute("data-mode", isStatic ? "moving" : "static");
+      cmpBtn.setAttribute("aria-pressed", isStatic ? "false" : "true");
+      cmpBtn.textContent = isStatic ? "הצג חלופה שקטה" : "חזור לפס נע";
+      moving?.classList.toggle("hidden", !isStatic);
+      stat?.classList.toggle("hidden", isStatic);
+      stat?.classList.toggle("flex", isStatic);
+      if (pauseBtn) pauseBtn.hidden = isStatic;
+    });
+  });
+</script>

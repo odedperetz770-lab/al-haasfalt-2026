@@ -1,0 +1,199 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AppealTracker from '../../components/AppealTracker.astro';
+---
+
+<BaseLayout
+  title="מעקב אחר סטטוס ערעור | מגן נהג"
+  description="איתור ומעקב אחר פניית ערעור על דוח עירוני לפי מספר סימוכין או מספר דוח."
+>
+  <div class="min-h-screen bg-slate-50 py-12 text-[#222120]" dir="rtl">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      
+      <!-- Top nav -->
+      <div class="flex items-center justify-between text-xs text-slate-500">
+        <a href="/appeal/" class="inline-flex items-center gap-1 font-bold text-slate-700 hover:text-blue-700 transition">
+          <span>→</span>
+          <span>חזרה ללובי הערעורים</span>
+        </a>
+        <span>מערכת מעקב פניות</span>
+      </div>
+
+      <!-- Tracker Search Card -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm text-right">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-900 border border-blue-200 mb-2">
+          <span>🔍</span>
+          <span>איתור פנייה בשרת</span>
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mb-2">
+          מעקב אחר סטטוס ערעור על דוח
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-600 mb-6 leading-relaxed">
+          הזינו את מספר הסימוכין (Session ID) שקיבלתם בעת הגשת הפנייה (למשל: APP-...) או את מספר הדוח.
+        </p>
+
+        <form id="tracker-form" class="flex flex-col sm:flex-row gap-3">
+          <input
+            type="text"
+            id="tracker-query"
+            name="query"
+            required
+            placeholder="מספר סימוכין (APP-...) או מספר דוח"
+            class="flex-1 px-4 py-3.5 rounded-2xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600 font-mono"
+          />
+          <button
+            type="submit"
+            id="tracker-submit-btn"
+            class="px-6 py-3.5 rounded-2xl bg-[#1F5FBF] hover:bg-[#174A96] text-white font-bold text-sm transition cursor-pointer shadow-xs whitespace-nowrap"
+          >
+            איתור פנייה
+          </button>
+        </form>
+      </div>
+
+      <!-- Search State / Error -->
+      <div id="tracker-loading" class="hidden text-center py-8 text-slate-500 text-sm">
+        <span>מתבצע חיפוש ברשומות המערכת...</span>
+      </div>
+
+      <div id="tracker-not-found" class="hidden bg-white rounded-3xl border border-slate-200 p-8 text-center text-slate-600 shadow-sm">
+        <span class="text-3xl block mb-2">🔎</span>
+        <h2 class="text-base font-bold text-slate-900 mb-1">לא נמצאה פנייה תואמת</h2>
+        <p class="text-xs text-slate-500">ודאו שהזנתם את מספר הסימוכין המדויק או מספר הדוח כפי שהוזן בטופס.</p>
+      </div>
+
+      <!-- Result Card -->
+      <div id="tracker-result" class="hidden bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6 text-right">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-5 flex-wrap gap-3">
+          <div>
+            <span class="text-xs text-slate-500 block">מספר סימוכין:</span>
+            <strong id="track-session-id" class="font-mono text-base text-slate-900"></strong>
+          </div>
+          <span id="track-status-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+            טיוטת ערעור הופקה בהצלחה
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-slate-700 bg-slate-50 p-4 rounded-2xl border border-slate-150">
+          <div>
+            <span class="text-slate-500 block mb-0.5">רשות מקומית / עירייה:</span>
+            <strong id="track-city" class="text-slate-900 text-sm"></strong>
+          </div>
+          <div>
+            <span class="text-slate-500 block mb-0.5">מחלקה:</span>
+            <strong id="track-department" class="text-slate-900 text-sm"></strong>
+          </div>
+          <div>
+            <span class="text-slate-500 block mb-0.5">מספר דוח:</span>
+            <strong id="track-doh" class="font-mono text-slate-900 text-sm"></strong>
+          </div>
+          <div>
+            <span class="text-slate-500 block mb-0.5">תאריך פנייה:</span>
+            <span id="track-date" class="text-slate-900 font-mono"></span>
+          </div>
+          <div class="sm:col-span-2 border-t border-slate-200/80 pt-2">
+            <span class="text-slate-500 block mb-0.5">כתובת יעד ברשות המקומית:</span>
+            <span id="track-email" class="font-mono text-blue-700 font-bold"></span>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="text-xs font-bold text-slate-800">נוסח המכתב הרשמי:</h4>
+            <button
+              type="button"
+              id="track-copy-btn"
+              class="text-xs font-bold text-blue-700 hover:underline cursor-pointer"
+            >
+              העתק נוסח מכתב
+            </button>
+          </div>
+          <pre id="track-body" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-800 whitespace-pre-wrap font-sans leading-relaxed max-h-72 overflow-y-auto"></pre>
+        </div>
+
+        <div class="flex items-center gap-3 pt-2">
+          <a
+            id="track-mailto-btn"
+            href="javascript:void(0)"
+            role="button"
+            class="inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs"
+          >
+            <span>✉️</span>
+            <span>פתיחה בתוכנת דוא"ל לשליחה</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Local Storage Tracker Component -->
+      <AppealTracker />
+
+    </div>
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  const form = document.getElementById('tracker-form');
+  const queryInput = document.getElementById('tracker-query');
+  const loadingEl = document.getElementById('tracker-loading');
+  const notFoundEl = document.getElementById('tracker-not-found');
+  const resultEl = document.getElementById('tracker-result');
+
+  async function performLookup(val) {
+    if (!val) return;
+    loadingEl.classList.remove('hidden');
+    notFoundEl.classList.add('hidden');
+    resultEl.classList.add('hidden');
+
+    try {
+      const isSession = val.toUpperCase().startsWith('APP-');
+      const param = isSession ? `sessionId=${encodeURIComponent(val)}` : `doh=${encodeURIComponent(val)}`;
+      const res = await fetch(`/api/send-appeal?${param}`);
+      const data = await res.json();
+
+      if (res.ok && data.success && data.appeal) {
+        const ap = data.appeal;
+        document.getElementById('track-session-id').textContent = ap.session_id;
+        document.getElementById('track-city').textContent = ap.city;
+        document.getElementById('track-department').textContent = ap.department;
+        document.getElementById('track-doh').textContent = ap.doh_number;
+        document.getElementById('track-date').textContent = new Date(ap.created_at).toLocaleDateString('he-IL');
+        document.getElementById('track-email').textContent = ap.email_sent;
+        document.getElementById('track-body').textContent = ap.email_body;
+
+        const mailto = `mailto:${encodeURIComponent(ap.email_sent)}?subject=${encodeURIComponent(ap.email_subject)}&body=${encodeURIComponent(ap.email_body)}`;
+        document.getElementById('track-mailto-btn').href = mailto;
+
+        const copyBtn = document.getElementById('track-copy-btn');
+        if (copyBtn) {
+          copyBtn.onclick = () => {
+            navigator.clipboard.writeText(ap.email_body);
+            copyBtn.textContent = 'הועתק! ✓';
+            setTimeout(() => { copyBtn.textContent = 'העתק נוסח מכתב'; }, 2000);
+          };
+        }
+
+        resultEl.classList.remove('hidden');
+      } else {
+        notFoundEl.classList.remove('hidden');
+      }
+    } catch (err) {
+      notFoundEl.classList.remove('hidden');
+    } finally {
+      loadingEl.classList.add('hidden');
+    }
+  }
+
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      performLookup(queryInput.value.trim());
+    });
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const initialSession = params.get('sessionId') || params.get('doh');
+  if (initialSession) {
+    queryInput.value = initialSession;
+    performLookup(initialSession);
+  }
+</script>

@@ -1,0 +1,164 @@
+---
+/**
+ * CV service: "from your file to the document" (session 2 design direction, 19.11.2026).
+ * LOCAL PREVIEW ONLY (CvEntryHero renders it only when built with PUBLIC_DESIGN_PREVIEW=1).
+ *
+ * - Before: a plain sheet built MECHANICALLY from the sample persona (same name, same facts:
+ *   title, summary, first job and its highlights run together as one paragraph).
+ * - After: the real template, rendered by /cv-preview/<lang>/clean.html (renderCvHtml, the same
+ *   function the order pipeline uses), embedded and scaled, not a screenshot.
+ * - Lens: the first highlight of the same job, at reading size (supporting element).
+ * Same person and the same facts on both sides: nothing is added only to "after".
+ * Languages: he / ar / en follow the hero's language buttons; "bi" (Hebrew + English pages)
+ * is the bilingual product and is shown with #cvx=bi in the URL (the hero has no bilingual button).
+ */
+import { SAMPLE_CV, SAMPLE_CV_AR, SAMPLE_CV_EN } from "../data/cv-sample";
+import type { CvData } from "../lib/cv-model";
+import { TEMPLATE_SAMPLE_NAMES_HE } from "../pages/cv-preview/[id].html";
+
+type Lang = "he" | "ar" | "en";
+// The Hebrew preview page renames the persona per template (only the name); use the same name here
+// so "before" and "after" are visibly the same person.
+const SAMPLE_HE_CLEAN: CvData = { ...SAMPLE_CV, basics: { ...SAMPLE_CV.basics, name: TEMPLATE_SAMPLE_NAMES_HE.clean ?? SAMPLE_CV.basics?.name } };
+const SAMPLES: Record<Lang, CvData> = { he: SAMPLE_HE_CLEAN, ar: SAMPLE_CV_AR, en: SAMPLE_CV_EN };
+const SRC: Record<Lang, string> = { he: "/cv-preview/clean.html?photo=none", ar: "/cv-preview/ar/clean.html?photo=none", en: "/cv-preview/en/clean.html?photo=none" };
+// Bilingual pair: the "classic" design, where the Hebrew preview keeps the same persona name as the English one.
+const BI_SRC = { he: "/cv-preview/classic.html?photo=none", en: "/cv-preview/en/classic.html?photo=none" };
+const DIR: Record<Lang, "rtl" | "ltr"> = { he: "rtl", ar: "rtl", en: "ltr" };
+// TODO: תוכן ממתין לאישור עודד: התוויות לפני/אחרי ושורת הזכוכית המגדלת (התרגום לערבית ולאנגלית מכונה, לבדיקה).
+const LABELS: Record<Lang, { before: string; after: string; beforeNote: string; afterNote: string; lens: string; frameTitle: string }> = {
+  he: { before: "לפני", after: "אחרי", beforeNote: "קטע: התקציר והמשרה האחרונה, בלי מבנה", afterNote: "העמוד המלא מאותו קובץ, כולל משרות קודמות, כישורים והשכלה", lens: "שורה מתוך העמוד", frameTitle: "קורות חיים לדוגמה בתבנית Clean, בנתוני הדגמה" },
+  ar: { before: "قبل", after: "بعد", beforeNote: "مقتطف: الملخص وآخر وظيفة، بلا بنية", afterNote: "الصفحة الكاملة من الملف نفسه، بما فيها الوظائف السابقة والمهارات والتعليم", lens: "سطر من الصفحة", frameTitle: "سيرة ذاتية نموذجية بقالب Clean، ببيانات تجريبية" },
+  en: { before: "Before", after: "After", beforeNote: "Excerpt: summary and latest role, no structure", afterNote: "The full page from the same file, including earlier roles, skills and education", lens: "A line from the page", frameTitle: "Sample CV in the Clean template, demo data" },
+};
+
+/** The same facts, run together: what a file often looks like before it is structured. */
+function plainParagraph(cv: CvData): string {
+  const w = cv.work?.[0];
+  const parts = [cv.basics?.summary, w ? `${w.position}, ${w.name}` : "", ...(w?.highlights ?? [])].filter(Boolean) as string[];
+  return parts.map((p) => p.replace(/[.\s]+$/, "")).join(", ") + ".";
+}
+const langs: Lang[] = ["he", "ar", "en"];
+---
+
+<div class="cvs" data-cvs data-lang="he">
+  {langs.map((l) => (
+    <div class="cvs-pane" data-cvs-lang={l} lang={l} dir={DIR[l]} hidden={l !== "he"}>
+      <figure class="cvs-before">
+        <figcaption><strong>{LABELS[l].before}</strong> · {LABELS[l].beforeNote}</figcaption>
+        <div class="cvs-plain">
+          <p class="cvs-plain-name">{SAMPLES[l].basics?.name}</p>
+          <p class="cvs-plain-sub">{SAMPLES[l].basics?.label}</p>
+          <p class="cvs-plain-body">{plainParagraph(SAMPLES[l])}</p>
+        </div>
+      </figure>
+      <svg class="cvs-arrow" viewBox="0 0 48 24" aria-hidden="true"><path d="M4 12h36m-8-7 8 7-8 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      <figure class="cvs-after">
+        <figcaption><strong>{LABELS[l].after}</strong> · {LABELS[l].afterNote}</figcaption>
+        <div class="cvs-page" data-cvs-page>
+          <iframe data-src={SRC[l]} title={LABELS[l].frameTitle} loading="lazy" scrolling="no" tabindex="-1" width="794" height="1123"></iframe>
+        </div>
+        <div class="cvs-lens">
+          <span class="cvs-lens-label">{LABELS[l].lens}</span>
+          <p>{SAMPLES[l].work?.[0]?.highlights?.[0]}</p>
+        </div>
+      </figure>
+    </div>
+  ))}
+  <div class="cvs-pane cvs-bi" data-cvs-lang="bi" hidden>
+    <figure class="cvs-after">
+      <figcaption lang="he" dir="rtl"><strong>עברית + English</strong></figcaption>
+      <div class="cvs-bi-pages">
+        <div class="cvs-page" data-cvs-page><iframe data-src={BI_SRC.he} title="קורות חיים לדוגמה בעברית, בנתוני הדגמה" loading="lazy" scrolling="no" tabindex="-1" width="794" height="1123"></iframe></div>
+        <div class="cvs-page" data-cvs-page><iframe data-src={BI_SRC.en} title="Sample CV in English, demo data" loading="lazy" scrolling="no" tabindex="-1" width="794" height="1123"></iframe></div>
+      </div>
+    </figure>
+  </div>
+</div>
+
+<script>
+  function initCvs() {
+    const root = document.querySelector<HTMLElement>("[data-cvs]");
+    if (!root || root.dataset.cvsInit) return;
+    root.dataset.cvsInit = "1";
+    const fit = () => {
+      root.querySelectorAll<HTMLElement>("[data-cvs-page]").forEach((box) => {
+        const frame = box.querySelector("iframe");
+        if (!frame || box.offsetParent === null) return;
+        const scale = box.clientWidth / 794;
+        frame.style.transform = `scale(${scale})`;
+      });
+    };
+    const show = (lang: string) => {
+      root.dataset.lang = lang;
+      root.querySelectorAll<HTMLElement>("[data-cvs-lang]").forEach((pane) => {
+        const on = pane.dataset.cvsLang === lang;
+        pane.hidden = !on;
+        if (on) pane.querySelectorAll<HTMLIFrameElement>("iframe[data-src]").forEach((f) => { if (!f.src) f.src = f.dataset.src || ""; });
+      });
+      requestAnimationFrame(fit);
+    };
+    const forced = (location.hash.match(/cvx=(he|ar|en|bi)/) || [])[1] || null;
+    show(forced && ["he", "ar", "en", "bi"].includes(forced) ? forced : "he");
+    // Follow the hero's language buttons (he / ar / en).
+    document.querySelectorAll<HTMLElement>("[data-cve-lang]").forEach((b) =>
+      b.addEventListener("click", () => show(b.getAttribute("data-cve-lang") || "he")),
+    );
+    new ResizeObserver(fit).observe(root);
+  }
+  initCvs();
+  document.addEventListener("astro:page-load", initCvs);
+</script>
+
+<style>
+  .cvs { padding: 14px 12px 4px; }
+  .cvs-pane { display: grid; grid-template-columns: 1fr; align-items: start; gap: 6px; }
+  .cvs-pane[hidden] { display: none; }
+  .cvs-bi { grid-template-columns: 1fr; }
+  .cvs figcaption { font-size: 0.78rem; color: #D5E2DA; margin: 0 0 6px; }
+  .cvs figcaption strong { color: #FFFFFF; font-weight: 900; }
+  .cvs figure { margin: 0; }
+  .cvs-plain {
+    background: #F4F4F2;
+    color: #3F4A44;
+    border-radius: 4px;
+    padding: 12px 12px 14px;
+    font-family: Arial, sans-serif;
+    font-size: 0.72rem;
+    line-height: 1.5;
+    box-shadow: 0 8px 20px rgba(5, 24, 18, 0.35);
+  }
+  .cvs-plain p { margin: 0 0 6px; }
+  .cvs-plain-name { font-weight: 700; font-size: 0.82rem; }
+  .cvs-plain-sub { color: #5F6B64; }
+  .cvs-plain-body { color: #3F4A44; }
+  .cvs-arrow { width: 34px; color: #BBF7D0; margin: 0 auto; transform: rotate(90deg); }
+  .cvs-after { position: relative; }
+  .cvs-page {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 794 / 640; /* header, summary and the first job of the A4 page */
+    overflow: hidden;
+    background: #FFFFFF;
+    border-radius: 4px;
+    box-shadow: 0 14px 30px rgba(5, 24, 18, 0.45);
+  }
+  .cvs-page iframe { position: absolute; top: 0; left: 0; width: 794px; height: 1123px; border: 0; transform-origin: top left; pointer-events: none; }
+  .cvs-bi-pages { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cvs-lens {
+    position: relative;
+    margin: 8px 10px 0;
+    background: #FFFFFF;
+    color: #12241C;
+    border: 2px solid #15803D;
+    border-radius: 10px;
+    padding: 8px 10px;
+    box-shadow: 0 10px 24px rgba(5, 24, 18, 0.4);
+  }
+  .cvs-lens p { margin: 0; font-size: 0.92rem; line-height: 1.5; font-weight: 600; }
+  .cvs-lens-label { display: block; font-size: 0.7rem; color: #4B5A52; font-weight: 800; margin-bottom: 2px; }
+  @media (max-width: 899px) {
+    .cvs-plain { font-size: 0.76rem; }
+    .cvs-bi-pages { grid-template-columns: 1fr; }
+  }
+</style>

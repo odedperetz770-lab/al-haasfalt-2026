@@ -1,0 +1,97 @@
+// 21.11.2026: phone spacing on CV / before-you-sign / right-timing, the "העוזר החכם" launcher, and no old
+// "from 5 ₪" promise in the documents menu strip. Source-level guards; the browser measurements are in the round's package.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+const root = join(import.meta.dirname, "..", "..");
+const read = (p: string) => readFileSync(join(root, p), "utf8");
+
+test("spacing: only the three pages carry data-mobile-tight on their family wrapper", () => {
+  assert.ok(read("src/pages/services/cv.astro").includes('data-pilot-family="cv" data-mobile-tight>'));
+  assert.ok(read("src/pages/services/before-you-sign.astro").includes('data-pilot-family="legal" data-mobile-tight>'));
+  assert.ok(read("src/pages/services/right-timing.astro").includes('data-pilot-family="timing" data-mobile-tight>'));
+});
+
+test("spacing: the 24px family end and the 10px strip are phone-only and scoped to data-mobile-tight; desktop rule unchanged", () => {
+  const css = read("src/styles/pilot-theme.css");
+  assert.match(css, /@media \(max-width: 767px\) \{\s*\[data-pilot-family\]\[data-mobile-tight\] \{ padding-bottom: 24px; \}/);
+  assert.match(css, /@media \(max-width: 639px\) \{\s*\[data-mobile-tight\] section\.pilot-strip-wrap\[data-pilot-strip\] \{ padding-top: 10px !important; padding-bottom: 10px !important; \}/);
+  assert.ok(css.includes("padding-bottom: calc(var(--mobile-bar-h, 56px) + 5.5rem);"), "the general family reserve stays for other pages");
+  assert.match(css, /@media \(min-width: 768px\) \{\s*\[data-pilot-family\] \{ padding-bottom: 4\.5rem; \}/);
+  // the broad section rule itself is not touched
+  assert.ok(read("src/styles/global.css").includes(":is(section, .section, .container):not(.compact-block)"));
+});
+
+test("spacing: in the active flow on a phone (footer hidden) the bar clearance is kept once, after the last content", () => {
+  const css = read("src/styles/pilot-theme.css");
+  assert.ok(css.includes("html.svc-focus:has([data-mobile-tight]) body { padding-bottom: calc(var(--mobile-bar-h, 56px) + 12px); }"));
+  // ServiceStartShell hides the footer in focus mode on phones; the FAQ bar renders after #main-content
+  assert.ok(read("src/components/ServiceStartShell.astro").includes("html.svc-focus footer,"));
+  const layout = read("src/layouts/BaseLayout.astro");
+  assert.ok(layout.indexOf("</main>") < layout.indexOf("<ServiceFaqBar"));
+});
+
+test("spacing: the CV shell collapses only in the intro state, only on phones; the element stays", () => {
+  const cv = read("src/pages/services/cv.astro");
+  const m = cv.match(/@media \(max-width: 639px\) \{([\s\S]*?)\n  \}/);
+  assert.ok(m, "phone block");
+  assert.ok(m[1].includes('section[data-svc-shell][data-state="intro"]') && m[1].includes("padding-top: 0 !important; padding-bottom: 0 !important;"));
+  assert.ok(!m[1].includes("display: none") && !m[1].includes('data-state="started"'), "never hides the shell or the started flow");
+  assert.ok(cv.includes("<ServiceStartShell"), "shell still rendered");
+  assert.ok(cv.includes('<div class="mt-8 cv-strip-gap">'));
+  assert.ok(m[1].includes(".cv-strip-gap { margin-top: 24px; }"));
+});
+
+test("assistant: one pill named 'שאל את העוזר', no standalone X, no hiding on the home page", () => {
+  const w = read("src/components/LegalConciergeWidget.astro");
+  assert.ok(!w.includes('id="legal-concierge-dismiss"'), "standalone X removed");
+  assert.ok(w.includes('<span class="concierge-label">שאל את העוזר</span>'), "visible name");
+  assert.ok(/id="legal-concierge-trigger"[\s\S]{0,40}class="[^"]*min-h-\[48px\][^"]*min-w-\[140px\]/.test(w));
+  assert.ok(!/const isHiddenOnMobile =\s*currentPath === "\/" \|\|/.test(w), "home not in the phone-hide list");
+  assert.ok(!w.includes('const shouldHideMobile = p === "/" ||'), "home not in the client-side hide list");
+  const css = read("src/styles/pilot-theme.css");
+  assert.ok(!css.includes("#legal-concierge-trigger { width: 48px"), "round 48px icon rule removed");
+  assert.ok(!css.includes("#legal-concierge-dismiss"));
+});
+
+test("assistant: an old concierge_dismissed value no longer hides the launcher", () => {
+  const w = read("src/components/LegalConciergeWidget.astro");
+  assert.ok(w.includes('sessionStorage.removeItem("concierge_dismissed")'));
+  assert.ok(!w.includes('sessionStorage.getItem("concierge_dismissed")'));
+  assert.ok(!w.includes('sessionStorage.setItem("concierge_dismissed"'));
+});
+
+test("assistant: close inside the panel header, 48x48, spaced from the title; user close returns focus to the launcher", () => {
+  const w = read("src/components/LegalConciergeWidget.astro");
+  assert.ok(/id="concierge-close-btn"\s*class="shrink-0 w-12 h-12 min-w-\[48px\] min-h-\[48px\]/.test(w));
+  assert.ok(!/id="concierge-close-btn"\s*class="[^"]*-m-2/.test(w), "no negative margin eating the spacing");
+  assert.ok(w.includes("flex items-center justify-between gap-3 border-b"), "gap between title and close");
+  assert.ok(w.includes("function closeToLauncher()") && w.includes("triggerBtn?.focus();"));
+  assert.ok(w.includes('closeBtn?.addEventListener("click", closeToLauncher);'));
+});
+
+test("assistant: permanent 48px pill on all pages — no compact circle, no waiting/faded state, no scroll-hide, no top override", () => {
+  const w = read("src/components/LegalConciergeWidget.astro");
+  assert.ok(w.includes('aria-label="שאל את העוזר"'), "accessible name");
+  assert.ok(w.includes('<span class="concierge-label">שאל את העוזר</span>'), "visible label in the pill");
+  assert.ok(w.includes("bg-[#0E7C86]"), "fixed #0E7C86 color");
+  assert.ok(!w.includes("is-compact"), "no compact circle state");
+  assert.ok(!w.includes("is-waiting"), "no waiting/hidden state");
+  assert.ok(!w.includes("wrap.style.translate"), "no vertical jumping");
+  const css = read("src/styles/pilot-theme.css");
+  assert.ok(!css.includes(".is-compact"), "no compact circle CSS");
+  assert.ok(!css.includes(".is-waiting"), "no waiting/hidden CSS");
+  const stack = read("src/lib/mobile-float-stack.ts");
+  assert.ok(!/querySelectorAll[\s\S]{0,160}#legal-concierge-trigger-wrap/.test(stack), "never hidden on scroll");
+  assert.ok(stack.includes('#legal-concierge-panel'), "concierge modal focus does not slide bottom bar");
+  assert.ok(!read("src/pages/services/small-claim-filing.astro").includes("#legal-concierge-trigger-wrap"), "no top override on small-claim-filing");
+  assert.ok(!read("src/pages/services/statement-of-defense.astro").includes("#legal-concierge-trigger-wrap"), "no top override on statement-of-defense");
+});
+
+test("documents menu strip: no 'from 5 ₪' / full-scan promise in the shared strip or the menus", () => {
+  const sources = [read("src/lib/documents-hub.ts"), read("src/components/Header.astro"), read("src/components/MobileMenu.astro")].join("\n");
+  assert.ok(!/סריקה מלאה/.test(sources));
+  assert.ok(!/(החל\s*מ[-־]?\s*5\s*₪|מ[-־]5\s*₪)/.test(sources));
+});

@@ -1,0 +1,132 @@
+---
+import {
+  HEARING_LETTER_OPTIONS,
+  HEARING_HELD_OPTIONS,
+  HEARING_ATTENDED_OPTIONS,
+  HEARING_FORMAT_OPTIONS,
+  HEARING_OUTCOME_OPTIONS,
+} from "../lib/hearing-intake";
+import FieldHint from "./FieldHint.astro";
+import ChoiceHelp from "./ChoiceHelp.astro";
+import HowToUpload from "./HowToUpload.astro";
+
+function optionEntries(map: Record<string, string>) {
+  return Object.entries(map);
+}
+---
+
+<fieldset class="rounded-2xl border border-slate-200 bg-slate-50/90 p-5 space-y-4">
+  <legend class="px-1 text-sm font-bold text-primary-dark">שימוע — אם היה</legend>
+  <p class="text-xs text-slate-500 leading-relaxed">
+    לא כולם עברו שימוע, וזה בסדר. ממלאים רק מה שזוכרים, בשפה פשוטה. הפרטים עוזרים לסדר את העובדות במסמך — בלי ניסוח תקיפה.
+  </p>
+  <ChoiceHelp>
+    ממלאים רק מה שזוכרים. «לא בטוח» עדיף מניחוש. אם לא היה שימוע — סמנו שלא התקבל מכתב / לא התקיים, והמשיכו הלאה.
+  </ChoiceHelp>
+
+  <div>
+    <p class="block text-sm font-bold mb-2">האם קיבלת מכתב זימון לשימוע?</p>
+    <div class="grid gap-2">
+      {optionEntries(HEARING_LETTER_OPTIONS).map(([value, label]) => (
+        <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 bg-white cursor-pointer hover:border-[#1A52A6]">
+          <input type="radio" name="hearingLetter" value={value} class="mt-1" />
+          <span class="text-sm">{label}</span>
+        </label>
+      ))}
+    </div>
+  </div>
+
+  <div>
+    <label class="block text-sm font-bold mb-2" for="hearing-letter-date">תאריך המכתב, אם ידוע</label>
+    <input id="hearing-letter-date" type="date" name="hearingLetterDate" class="w-full max-w-xs px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white" />
+  </div>
+
+  <div class="p-4 bg-white rounded-2xl border border-slate-200 space-y-2">
+    <label class="block text-xs font-bold" for="files-hearing">מכתב הזימון או סיכום השימוע, אם יש</label>
+    <div class="file-dropzone">
+      <input type="file" id="files-hearing" accept=".pdf,.docx,.doc,.png,.jpg,.jpeg,.webp" multiple />
+      <p class="text-sm font-medium text-primary-dark">לחץ כאן להעלאה, או גרור קובץ לתיבה</p>
+      <p class="text-[10px] text-gray-500">PDF, Word או תמונה</p>
+    </div>
+    <FieldHint kind="upload" text="לא חובה. מכתב זימון, סיכום שימוע או צילום שלהם — PDF, Word או תמונה." example="למשל: zimum-shima.pdf" />
+    <HowToUpload variant="photo" />
+    <div id="file-count-hearing" class="text-[11px] font-bold text-green-700 hidden"></div>
+  </div>
+
+  <div>
+    <p class="block text-sm font-bold mb-2">האם השימוע התקיים?</p>
+    <div class="grid gap-2">
+      {optionEntries(HEARING_HELD_OPTIONS).map(([value, label]) => (
+        <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 bg-white cursor-pointer hover:border-[#1A52A6]">
+          <input type="radio" name="hearingHeld" value={value} class="mt-1" />
+          <span class="text-sm">{label}</span>
+        </label>
+      ))}
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div>
+      <label class="block text-sm font-bold mb-2" for="hearing-date">תאריך השימוע, אם ידוע</label>
+      <input id="hearing-date" type="date" name="hearingDate" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white" />
+    </div>
+    <div>
+      <p class="block text-sm font-bold mb-2">איך התקיים</p>
+      <select name="hearingFormat" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+        <option value="">לא צוין</option>
+        {optionEntries(HEARING_FORMAT_OPTIONS).map(([value, label]) => (
+          <option value={value}>{label}</option>
+        ))}
+      </select>
+      <ChoiceHelp>
+        איך התקיים המפגש, אם היה. אם לא היה שימוע — השאירו «לא צוין».
+      </ChoiceHelp>
+    </div>
+  </div>
+
+  <div>
+    <p class="block text-sm font-bold mb-2">האם הגעת לשימוע?</p>
+    <div class="grid gap-2">
+      {optionEntries(HEARING_ATTENDED_OPTIONS).map(([value, label]) => (
+        <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 bg-white cursor-pointer hover:border-[#1A52A6]">
+          <input type="radio" name="hearingAttended" value={value} class="mt-1" />
+          <span class="text-sm">{label}</span>
+        </label>
+      ))}
+    </div>
+  </div>
+
+  <div>
+    <label class="block text-sm font-bold mb-2" for="hearing-how">איך התנהל השימוע, במילים שלכם</label>
+    <textarea
+      id="hearing-how"
+      name="hearingHowItWent"
+      rows="3"
+      class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm bg-white"
+      placeholder="מי דיבר, כמה זמן, אם נתנו להתייחס, אם היה מתמלל או הקלטה…"
+    ></textarea>
+  </div>
+
+  <div>
+    <p class="block text-sm font-bold mb-2">מה היה בסוף, לפי מה שאתם יודעים עכשיו</p>
+    <div class="grid gap-2">
+      {optionEntries(HEARING_OUTCOME_OPTIONS).map(([value, label]) => (
+        <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 bg-white cursor-pointer hover:border-[#1A52A6]">
+          <input type="radio" name="hearingOutcome" value={value} class="mt-1" />
+          <span class="text-sm">{label}</span>
+        </label>
+      ))}
+    </div>
+  </div>
+
+  <div>
+    <label class="block text-sm font-bold mb-2" for="hearing-what">מה קרה אחר כך</label>
+    <textarea
+      id="hearing-what"
+      name="hearingWhatHappened"
+      rows="3"
+      class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm bg-white"
+      placeholder="מכתב פיטורים, המשך עבודה, שיחה נוספת, שתיקה…"
+    ></textarea>
+  </div>
+</fieldset>

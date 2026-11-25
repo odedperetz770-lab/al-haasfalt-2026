@@ -1,0 +1,737 @@
+---
+/**
+ * Full preview: the chosen CV design, rendered by the same renderCvHtml that makes the
+ * delivered PDF, filled with what the visitor typed in CvPolishForm. Shown before payment.
+ * Runs in the browser only; the iframe is sandboxed (scripts for the fit-to-page step, no same-origin).
+ */
+import { CV_TEMPLATE_CATALOG } from "../data/cv-template-catalog";
+import catalogI18n from "../data/cv-catalog-i18n.json";
+
+const i18nOf = (id: string): Record<string, Record<string, string>> => (catalogI18n as Record<string, Record<string, Record<string, string>>>)[id] ?? {};
+
+interface Props {
+  /** Templates listed first in the switcher (senior track puts its designs on top). */
+  featured?: string[];
+}
+const { featured = [] } = Astro.props;
+const ordered = [
+  ...featured.map((id) => CV_TEMPLATE_CATALOG.find((t) => t.id === id)).filter(Boolean),
+  ...CV_TEMPLATE_CATALOG.filter((t) => !featured.includes(t.id)),
+] as typeof CV_TEMPLATE_CATALOG;
+---
+
+<button type="button" class="cfp-open" data-cfp-open data-validate-skip>
+  <span aria-hidden="true">🔍</span> <span data-fp="open">תצוגה מלאה בתבנית שבחרתם</span>
+</button>
+
+<dialog class="cfp" data-cfp-dialog data-validate-skip aria-labelledby="cfp-title" dir="rtl">
+  <div class="cfp-head">
+    <div class="cfp-head-title">
+      <h2 id="cfp-title" data-fp="title">תצוגה חיה של קורות החיים</h2>
+      <span class="cfp-badge" data-fp="badge">מעודכן בלייב</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button type="button" class="cfp-back-btn" data-cfp-close style="display:inline-flex;align-items:center;padding:6px 14px;border-radius:10px;border:1.5px solid #1A52A6;background:#fff;color:#1A52A6;font-weight:900;font-size:12px;cursor:pointer;min-height:44px;"><span data-fp="back">← חזרה לעריכה ומילוי פרטים</span></button>
+      <button type="button" class="cfp-x" data-cfp-close aria-label="סגירת התצוגה" data-fp-aria="close">✕</button>
+    </div>
+  </div>
+  <p class="cfp-note" data-cfp-note data-fp="note">העיצוב האמיתי עם הפרטים שהזנתם. אם השדות ריקים, מוצגים פרטי דוגמה בהירים להמחשה.</p>
+  <p class="cfp-gaps" data-cfp-gaps hidden></p>
+  <p class="cfp-overflow-warning" data-cfp-overflow-warning data-fp="overflow" hidden role="alert">
+    ⚠️ התראת חריגת עמוד (A4): אורך התוכן חורג מעמוד בודד (1123px) גם לאחר הקטנת גופן מדורגת (88%). מומלץ לקצר תיאורי תפקידים או הישגים.
+  </p>
+
+  <!-- Live Preview Stage on Top -->
+  <div class="cfp-stage" data-cfp-stage>
+    <div class="cfp-sheet" data-cfp-sheet>
+      <iframe title="תצוגה מלאה של קורות החיים" data-fp-title="frame" sandbox="allow-scripts allow-same-origin" data-cfp-frame></iframe>
+    </div>
+  </div>
+
+  <!-- Auto-Fit Single Page & Advanced Settings -->
+  <div class="cfp-fit-row">
+    <button type="button" class="cfp-btn-fit" data-cfp-autofit>
+      <span>⚡</span>
+      <span data-cfp-fit-text data-fp="fit">התאמה אוטומטית לעמוד אחד</span>
+    </button>
+    <details class="cfp-advanced">
+      <summary class="cfp-advanced-summary" data-fp="adv">אפשרויות פריסה מתקדמות ▾</summary>
+      <div class="cfp-advanced-body">
+        <label class="cfp-adv-label">
+          <span data-fp="density">צפיפות טקסט:</span>
+          <select data-cfp-density class="cfp-adv-select">
+            <option value="normal" data-fp="d_normal">רגילה</option>
+            <option value="compact" data-fp="d_compact">קומפקטית (חיסכון מקום)</option>
+            <option value="spacious" data-fp="d_spacious">מרווחת</option>
+          </select>
+        </label>
+        <label class="cfp-adv-label">
+          <span data-fp="fontsize">גודל גופן:</span>
+          <select data-cfp-fontsize class="cfp-adv-select">
+            <option value="100%" data-fp="f100">100% (סטנדרטי)</option>
+            <option value="94%" data-fp="f94">94% (דחוס קל)</option>
+            <option value="88%" data-fp="f88">88% (מקסימום תוכן)</option>
+          </select>
+        </label>
+      </div>
+    </details>
+  </div>
+
+  <!-- Bottom Sheet / Drawer with Small Template Cards -->
+  <div class="cfp-drawer">
+    <div class="cfp-drawer-head">
+      <span class="cfp-drawer-title" data-fp="drawer">בחירת תבנית עיצוב (החלפה בלחיצה):</span>
+    </div>
+    <div class="cfp-cards" role="radiogroup" aria-label="תבנית" data-fp-aria="tmpl">
+      {ordered.map((t) => (
+        <button
+          type="button"
+          class="cfp-card"
+          role="radio"
+          aria-checked="false"
+          data-cfp-tmpl={t.id}
+          title={t.name}
+          data-name-he={t.name}
+          data-name-en={i18nOf(t.id).en?.name ?? t.name}
+          data-name-ar={i18nOf(t.id).ar?.name ?? t.name}
+        >
+          <div class="cfp-card-thumb" style={`border-top-color: ${t.accentColor || 'var(--primary)'}`}>
+            <span class="cfp-card-dot" style={`background-color: ${t.accentColor || 'var(--primary)'}`}></span>
+            <span class="cfp-card-preview-text">A4</span>
+          </div>
+          <div class="cfp-card-info">
+            <strong class="cfp-card-name">{t.name}</strong>
+            <span class="cfp-card-tag" data-tag-he={t.tagline || t.description?.slice(0, 32) || 'עיצוב מקצועי'} data-tag-en={i18nOf(t.id).en?.tagline} data-tag-ar={i18nOf(t.id).ar?.tagline}>{t.tagline || t.description?.slice(0, 32) || 'עיצוב מקצועי'}</span>
+          </div>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- Sticky Bottom Actions -->
+  <div class="cfp-foot">
+    <button type="button" class="cfp-btn cfp-btn--primary" data-cfp-use data-fp="use">✓ בוחרים בתבנית הזו</button>
+    <button type="button" class="cfp-btn cfp-btn--ghost" data-cfp-full data-fp="full">🔍 פתיחה בגודל מלא</button>
+    <button type="button" class="cfp-btn cfp-btn--text" data-cfp-close data-fp="close">חזרה לעריכה</button>
+  </div>
+</dialog>
+
+<script>
+  import { formToCvData, previewGaps, type WorkRowInput } from "../lib/cv-form-to-model";
+  import { renderCvHtml, normalizeCvFit, type CvFit, type CvTemplate } from "../lib/cv-templates";
+  import { cvFontCss } from "../lib/cv-fonts";
+  import { SAMPLE_CV_EN, SAMPLE_CV_AR } from "../data/cv-sample";
+
+  type Ui = "he" | "en" | "ar";
+  const IDX: Record<Ui, number> = { he: 0, en: 1, ar: 2 };
+  /** Texts of the full preview: [he, en, ar]. Hebrew is the original copy. */
+  const FP: Record<string, [string, string, string]> = {
+    open: ["תצוגה מלאה בתבנית שבחרתם", "Full preview in your chosen template", "معاينة كاملة بالقالب الذي اخترته"],
+    title: ["תצוגה חיה של קורות החיים", "Live preview of your CV", "معاينة حية للسيرة الذاتية"],
+    badge: ["מעודכן בלייב", "Updates live", "يتحدّث مباشرة"],
+    back: ["← חזרה לעריכה ומילוי פרטים", "← Back to editing and details", "← العودة للتعديل وتعبئة التفاصيل"],
+    close_aria: ["סגירת התצוגה", "Close preview", "إغلاق المعاينة"],
+    note: ["העיצוב האמיתי עם הפרטים שהזנתם. אם השדות ריקים, מוצגים פרטי דוגמה בהירים להמחשה.", "The real design with the details you entered. If the fields are empty, light sample details are shown for illustration.", "التصميم الفعلي مع التفاصيل التي أدخلتها. إذا كانت الحقول فارغة تُعرض تفاصيل نموذجية فاتحة للتوضيح."],
+    note_sample: ["השדות בטופס טרם מולאו — מוצג טקסט דוגמה בהיר כדי שתוכלו להתרשם מהעיצוב בתבנית שבחרתם. כשתקלידו פרטים, התצוגה תתעדכן מיידית.", "The form fields are not filled in yet, so a light sample text is shown so you can see the design of the chosen template. As you type your details, the preview updates instantly.", "لم تُملأ حقول النموذج بعد، لذلك يظهر نص نموذجي فاتح لتتعرّف على تصميم القالب الذي اخترته. عند كتابة التفاصيل تتحدّث المعاينة فورًا."],
+    note_real: ["העיצוב האמיתי מעודכן לפי הפרטים שהזנתם בטופס.", "The real design, updated with the details you entered in the form.", "التصميم الفعلي محدَّث بحسب التفاصيل التي أدخلتها في النموذج."],
+    overflow: ["⚠️ התראת חריגת עמוד (A4): אורך התוכן חורג מעמוד בודד (1123px) גם לאחר הקטנת גופן מדורגת (88%). מומלץ לקצר תיאורי תפקידים או הישגים.", "⚠️ Page overflow warning (A4): the content is longer than a single page (1123px) even after stepped font reduction (88%). Consider shortening role descriptions or achievements.", "⚠️ تنبيه تجاوز الصفحة (A4): طول المحتوى يتجاوز صفحة واحدة (1123px) حتى بعد تصغير الخط تدريجيًا (88%). يُنصح باختصار أوصاف الوظائف أو الإنجازات."],
+    frame_title: ["תצוגה מלאה של קורות החיים", "Full preview of the CV", "معاينة كاملة للسيرة الذاتية"],
+    fit: ["התאמה אוטומטית לעמוד אחד", "Auto-fit to one page", "ملاءمة تلقائية لصفحة واحدة"],
+    fit_on: ["✓ מותאם לעמוד יחיד (פעיל)", "✓ Fitted to a single page (on)", "✓ مُلاءم لصفحة واحدة (مفعّل)"],
+    adv: ["אפשרויות פריסה מתקדמות ▾", "Advanced layout options ▾", "خيارات التخطيط المتقدمة ▾"],
+    density: ["צפיפות טקסט:", "Text density:", "كثافة النص:"],
+    d_normal: ["רגילה", "Normal", "عادية"],
+    d_compact: ["קומפקטית (חיסכון מקום)", "Compact (saves space)", "مضغوطة (توفير مساحة)"],
+    d_spacious: ["מרווחת", "Spacious", "واسعة"],
+    fontsize: ["גודל גופן:", "Font size:", "حجم الخط:"],
+    f100: ["100% (סטנדרטי)", "100% (standard)", "100% (قياسي)"],
+    f94: ["94% (דחוס קל)", "94% (slightly condensed)", "94% (مضغوط قليلاً)"],
+    f88: ["88% (מקסימום תוכן)", "88% (maximum content)", "88% (أقصى محتوى)"],
+    drawer: ["בחירת תבנית עיצוב (החלפה בלחיצה):", "Choose a design template (click to switch):", "اختيار قالب التصميم (بالنقر للتبديل):"],
+    tmpl_aria: ["תבנית", "Template", "القالب"],
+    use: ["✓ בוחרים בתבנית הזו", "✓ Use this template", "✓ اختيار هذا القالب"],
+    full: ["🔍 פתיחה בגודל מלא", "🔍 Open full size", "🔍 فتح بالحجم الكامل"],
+    close: ["חזרה לעריכה", "Back to editing", "العودة للتعديل"],
+    gaps: ["כדי שהתצוגה תהיה מלאה, חסר עדיין: {x}.", "To make the preview complete, still missing: {x}.", "لتكتمل المعاينة، ما زال ينقص: {x}."],
+    paid_h: ["התשלום התקבל. קורות החיים בעיצוב שבחרתם מוכנים להדפסה", "Payment received. Your CV in the chosen design is ready to print", "تم استلام الدفع. سيرتك الذاتية بالتصميم المختار جاهزة للطباعة"],
+    paid_p: ["זו הגרסה מהפרטים שהזנתם, בתבנית שבחרתם. הגרסה המלוטשת תישלח אליכם במייל כשתהיה מוכנה.", "This is the version from the details you entered, in the template you chose. The polished version will be emailed to you when it is ready.", "هذه النسخة من التفاصيل التي أدخلتها، بالقالب الذي اخترته. ستصلك النسخة المصقولة بالبريد عند جاهزيتها."],
+    paid_btn: ["הדפסה / שמירה כ-PDF", "Print / save as PDF", "طباعة / حفظ كـ PDF"],
+    back_form: ["סגירה וחזרה לטופס", "Close and return to the form", "إغلاق والعودة للنموذج"],
+  };
+  const GAP_NAMES: Record<string, [string, string]> = {
+    "שם מלא": ["Full name", "الاسم الكامل"],
+    "התפקיד המבוקש": ["Target role", "المنصب المطلوب"],
+    "משפט פתיחה עליכם": ["An opening sentence about you", "جملة افتتاحية عنك"],
+    "לפחות מקום עבודה אחד": ["At least one workplace", "مكان عمل واحد على الأقل"],
+  };
+  const SAMPLE_BY_LANG = { en: SAMPLE_CV_EN, ar: SAMPLE_CV_AR };
+  /** Light grey look of the sample text (shown while the form is still empty), shared by the dialog and the live preview. */
+  const SAMPLE_CSS = `
+            body { color: #5E5C57 !important; }
+            p, li, .job-sum, .when, .tags span, .edu span, .plain li { color: #706E68 !important; opacity: 0.9 !important; }
+            h2, h3, .pos, .org, b, strong { color: #4A4844 !important; }
+            h1 { color: inherit !important; }
+            .hero h1 { color: var(--bandInk, #F2F1EE) !important; }
+            .hero .contact, .hero .contact * { color: inherit !important; }
+            .tags span { border-color: #D3D1CB !important; background: #FCFCFA !important; }
+          `;
+
+  function setup() {
+    const dialog = document.querySelector<HTMLDialogElement>("[data-cfp-dialog]");
+    const form = document.querySelector<HTMLFormElement>("#cv-unified-form, #cv-polish-form");
+    if (!dialog || !form || dialog.dataset.bound) return;
+    dialog.dataset.bound = "1";
+    // The component sits inside a form step that can be display:none; a dialog there renders at 0x0.
+    if (dialog.parentElement !== document.body) document.body.appendChild(dialog);
+    const frame = dialog.querySelector<HTMLIFrameElement>("[data-cfp-frame]")!;
+    const sheet = dialog.querySelector<HTMLElement>("[data-cfp-sheet]")!;
+    const stage = dialog.querySelector<HTMLElement>("[data-cfp-stage]")!;
+    const gapsEl = dialog.querySelector<HTMLElement>("[data-cfp-gaps]")!;
+    const overflowWarningEl = dialog.querySelector<HTMLElement>("[data-cfp-overflow-warning]");
+    const cards = Array.from(dialog.querySelectorAll<HTMLButtonElement>("[data-cfp-tmpl]"));
+    let current = "classic";
+    let ui: Ui = "he";
+    let isAutoFit = false;
+    const t = (k: string): string => FP[k]?.[IDX[ui]] ?? "";
+
+    /** The CV language is the form's own choice (cv-custom radios, or the document-language selector); he and both read Hebrew. */
+    const cvLang = (): Ui => {
+      let v = form.querySelector<HTMLInputElement>('input[name="lang"]:checked')?.value ?? "";
+      if (!v) {
+        const w = window as unknown as { getDocumentLanguage?: () => string };
+        v = typeof w.getDocumentLanguage === "function" ? w.getDocumentLanguage() : "";
+      }
+      if (!v) {
+        try { v = sessionStorage.getItem("al_haasfalt_preferred_cv_lang") || ""; } catch {}
+      }
+      return v === "en" || v === "ar" ? v : "he";
+    };
+
+    /** Static texts of the dialog and its open button in the CV language. */
+    const applyUi = () => {
+      ui = cvLang();
+      const rtl = ui !== "en";
+      dialog.dir = rtl ? "rtl" : "ltr";
+      dialog.lang = ui;
+      const openBtn = document.querySelector<HTMLElement>(".cfp-open");
+      if (openBtn) openBtn.dir = rtl ? "rtl" : "ltr";
+      const keyed: Array<[string, string]> = [["close", "close_aria"]];
+      document.querySelectorAll<HTMLElement>("[data-fp]").forEach((el) => {
+        const k = el.dataset.fp!;
+        if (k === "fit" && isAutoFit) return;
+        if (k === "note" || k === "gaps") return;
+        if (FP[k]) el.textContent = t(k);
+      });
+      keyed.forEach(([a, k]) => dialog.querySelectorAll(`[data-fp-aria="${a}"]`).forEach((el) => el.setAttribute("aria-label", t(k))));
+      dialog.querySelectorAll('[data-fp-aria="tmpl"]').forEach((el) => el.setAttribute("aria-label", t("tmpl_aria")));
+      dialog.querySelectorAll('[data-fp-title="frame"]').forEach((el) => el.setAttribute("title", t("frame_title")));
+      dialog.querySelectorAll<HTMLElement>("[data-tag-he]").forEach((el) => {
+        el.textContent = (ui === "en" ? el.dataset.tagEn : ui === "ar" ? el.dataset.tagAr : "") || el.dataset.tagHe || "";
+      });
+      dialog.querySelectorAll<HTMLElement>("[data-name-he]").forEach((el) => {
+        const nm = el.querySelector<HTMLElement>(".cfp-card-name");
+        const txt = (ui === "en" ? el.dataset.nameEn : ui === "ar" ? el.dataset.nameAr : "") || el.dataset.nameHe || "";
+        if (nm) nm.textContent = txt;
+        el.title = txt;
+      });
+    };
+    let isUsingSample = false;
+    const autoFitBtn = dialog.querySelector<HTMLButtonElement>("[data-cfp-autofit]");
+    const densitySelect = dialog.querySelector<HTMLSelectElement>("[data-cfp-density]");
+    const fontSizeSelect = dialog.querySelector<HTMLSelectElement>("[data-cfp-fontsize]");
+
+    /** Density / font size picked here. They go into the HTML itself (renderCvHtml fit), so the PDF gets the same. */
+    const currentFit = (): CvFit | undefined =>
+      normalizeCvFit({ density: densitySelect?.value || (isAutoFit ? "compact" : "normal"), fontSize: fontSizeSelect?.value || (isAutoFit ? "94%" : "100%") });
+    (window as unknown as { cvPreviewFit?: () => CvFit | undefined }).cvPreviewFit = currentFit;
+
+    function applyPageFit() {
+      try {
+        const doc = frame.contentDocument;
+        if (!doc || !doc.head) return;
+        // Only the grey "sample data" look is added here; layout options are part of the rendered document.
+        let styleTag = doc.getElementById("cfp-injected-fit");
+        if (!styleTag) {
+          styleTag = doc.createElement("style");
+          styleTag.id = "cfp-injected-fit";
+          doc.head.appendChild(styleTag);
+        }
+        styleTag.textContent = isUsingSample ? SAMPLE_CSS : "";
+        // The fit script sets data-fit once the fonts are in; read it then (max ~1.5 s).
+        let waited = 0;
+        const settle = () => {
+          if (!doc.documentElement.dataset.fit && waited < 1500) { waited += 50; setTimeout(settle, 50); return; }
+          // Longer than one A4 page even at 88%: the CV continues on a second page (same in the PDF).
+          const isOver = /^(over|flow)$/.test(doc.documentElement.dataset.fit ?? "");
+          if (overflowWarningEl) overflowWarningEl.hidden = !isOver;
+          // No scrollbars inside the scaled sheet (on a phone they showed as two tiny bars):
+          // the frame grows to the whole document instead, and the stage follows it.
+          doc.documentElement.style.overflow = "hidden";
+          frame.style.height = `${Math.max(1123, doc.documentElement.scrollHeight)}px`;
+          fit();
+        };
+        settle();
+      } catch {}
+    }
+
+    autoFitBtn?.addEventListener("click", () => {
+      isAutoFit = !isAutoFit;
+      autoFitBtn.classList.toggle("is-active", isAutoFit);
+      const text = autoFitBtn.querySelector("[data-cfp-fit-text]");
+      if (text) text.textContent = isAutoFit ? t("fit_on") : t("fit");
+      if (densitySelect) densitySelect.value = isAutoFit ? "compact" : "normal";
+      if (fontSizeSelect) fontSizeSelect.value = isAutoFit ? "94%" : "100%";
+      render();
+    });
+
+    densitySelect?.addEventListener("change", () => render());
+    fontSizeSelect?.addEventListener("change", () => render());
+    frame.addEventListener("load", applyPageFit);
+
+    const field = (name: string): string => {
+      if (form.id === "cv-unified-form") {
+        if (name === "name") return (document.getElementById("cv-name") as HTMLInputElement)?.value ?? "";
+        if (name === "phone") return (document.getElementById("cv-phone") as HTMLInputElement)?.value ?? "";
+        if (name === "email") return (document.getElementById("cv-email") as HTMLInputElement)?.value ?? "";
+        if (name === "desiredRole") return (document.getElementById("cv-job-title") as HTMLInputElement)?.value ?? "";
+        if (name === "standoutQualities") return (document.getElementById("sc-about") as HTMLTextAreaElement)?.value || (document.getElementById("cv-text") as HTMLTextAreaElement)?.value || "";
+        if (name === "cvCity") return (document.getElementById("sc-city") as HTMLInputElement)?.value ?? "";
+        if (name === "workArea") return (document.getElementById("sc-area") as HTMLInputElement)?.value ?? "";
+        if (name === "salesDomain") return (document.getElementById("sc-skills") as HTMLInputElement)?.value ?? "";
+        if (name === "languagesOther") return (document.getElementById("sc-langs") as HTMLInputElement)?.value ?? "";
+        if (name === "educationInstitution") return (document.getElementById("sc-edu-inst") as HTMLInputElement)?.value ?? "";
+        if (name === "educationDegree") return (document.getElementById("sc-edu-deg") as HTMLInputElement)?.value ?? "";
+        if (name === "educationYears") return (document.getElementById("sc-edu-year") as HTMLInputElement)?.value ?? "";
+        if (name === "service") return (document.getElementById("sc-service") as HTMLInputElement)?.value ?? "";
+        if (name === "underratedAchievements") return (document.getElementById("sc-license") as HTMLInputElement)?.value ?? "";
+      }
+      // Prefer active (non-disabled) input so track-specific inputs with identical names resolve to the active track.
+      const activeInput = form.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
+        `[name="${name}"]:not([disabled]):not([type="radio"]):not([type="checkbox"])`,
+      );
+      if (activeInput) return activeInput.value ?? "";
+      const el = form.elements.namedItem(name);
+      if (!el) return "";
+      if (el instanceof RadioNodeList) return el.value;
+      if (el instanceof HTMLInputElement && (el.type === "checkbox" || el.type === "radio")) return el.checked ? el.value || "on" : "";
+      return (el as HTMLInputElement).value ?? "";
+    };
+
+    const rows = (): WorkRowInput[] => {
+      if (form.id === "cv-unified-form") {
+        const scJobs = document.getElementById("sc-jobs");
+        if (scJobs && scJobs.children.length) {
+          const list: WorkRowInput[] = [];
+          for (let n = 1; n <= 10; n++) {
+            const co = (document.getElementById(`sc-co-${n}`) as HTMLInputElement)?.value?.trim() ?? "";
+            const role = (document.getElementById(`sc-role-${n}`) as HTMLInputElement)?.value?.trim() ?? "";
+            const from = (document.getElementById(`sc-from-${n}`) as HTMLInputElement)?.value?.trim() ?? "";
+            const to = (document.getElementById(`sc-to-${n}`) as HTMLInputElement)?.value?.trim() ?? "";
+            const isNow = (document.getElementById(`sc-now-${n}`) as HTMLInputElement)?.checked;
+            const done = (document.getElementById(`sc-done-${n}`) as HTMLTextAreaElement)?.value?.trim() ?? "";
+            if (co || role) {
+              list.push({
+                workplace: co,
+                company: co,
+                roleTitle: role,
+                fromYear: from,
+                toYear: isNow ? "היום" : to,
+                industry: "",
+                description: "",
+                achievements: done,
+              });
+            }
+          }
+          if (list.length) return list;
+        }
+      }
+      return Array.from(form.querySelectorAll<HTMLElement>("[data-work-row]")).map((r) => {
+        const q = (n: string) => (r.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[name="${n}"]`)?.value ?? "");
+        return {
+          workplace: q("whWorkplace"), roleTitle: q("whRoleTitle"), company: q("whCompany"), fromYear: q("whFromYear"),
+          toYear: q("whToYear"), industry: q("whIndustry"), description: q("whRoleDescription"), achievements: q("whAchievements"),
+        };
+      });
+    };
+
+    const track = () => (field("track") === "executive" ? "executive" : "field_agent") as "executive" | "field_agent";
+    const chosen = () => {
+      const v =
+        (document.getElementById("cv-selected-template") as HTMLInputElement)?.value ||
+        document.querySelector<HTMLInputElement>('input[name="cv_selected_template"]:checked')?.value ||
+        form.querySelector<HTMLInputElement>('input[name="cv_template"]')?.value ||
+        "classic";
+      return v === "modern" ? "clean" : v;
+    };
+
+    // Whole A4 page in view: fit width, and on large screens height too.
+    const fit = () => {
+      const byWidth = (stage.clientWidth - 8) / 794;
+      const byHeight = innerWidth >= 768 ? (innerHeight - 290) / 1123 : 1;
+      const scale = Math.max(0.25, Math.min(1, byWidth, byHeight));
+      sheet.style.zoom = String(scale);
+      sheet.style.margin = "0 auto";
+      const pageH = Math.max(1123, frame.offsetHeight || 1123);
+      stage.style.height = `${Math.round(pageH * scale + 12)}px`;
+    };
+
+    /** Builds the CV document of the form in the given template (the dialog and the live preview beside the form both use it). */
+    const build = (tplId: string = current): string => {
+      const cv = formToCvData(field, rows(), track());
+      // Attach photo ONLY IF photoChoice is upload and an image was provided
+      let photoChoice = "none";
+      try {
+        photoChoice = sessionStorage.getItem("al_haasfalt_cv_photo_choice") ||
+          (document.querySelector<HTMLInputElement>('input[name="photoChoice"]:checked')?.value) || "none";
+      } catch {}
+      if (photoChoice === "upload") {
+        const photoImg = (document.getElementById("cvp-photo-preview-img") || document.getElementById("cv-photo-preview")) as HTMLImageElement | null;
+        if (photoImg && !photoImg.hidden && !photoImg.classList.contains("hidden") && photoImg.src) {
+          cv.photo = photoImg.src;
+        } else {
+          cv.photo = undefined;
+        }
+      } else {
+        cv.photo = undefined;
+      }
+      // Target job if specified
+      const jobTitle = (document.getElementById("cv-job-title") as HTMLInputElement)?.value?.trim();
+      const jobCo = (document.getElementById("cv-company") as HTMLInputElement)?.value?.trim();
+      if (jobTitle) {
+        cv.targetJob = { title: jobTitle, company: jobCo || undefined };
+      }
+      // Language
+      applyUi();
+      cv.lang = ui;
+
+      // Detect if user has entered real details (including any executive metric)
+      const hasRealName = Boolean(cv.basics.name?.trim());
+      const hasRealWork = Boolean(cv.work && cv.work.length > 0 && cv.work.some((w) => w.name?.trim() || w.position?.trim()));
+      const hasRealSummary = Boolean(cv.basics.summary?.trim());
+      const hasAnyMetric = Boolean(
+        field("annualRevenueManaged") || field("teamSizeManaged") || field("targetAchievementPct") || field("tradeAgreementsExp"),
+      );
+      isUsingSample = !hasRealName && !hasRealWork && !hasRealSummary && !hasAnyMetric;
+
+      // Only fill placeholder sample content when the entire form is untouched (isUsingSample === true).
+      // Zero Hallucination: once the user starts typing, never invent metrics or achievements.
+      if (isUsingSample && ui !== "he") {
+        // English and Arabic previews use the same fictional person as /cv-preview/en and /cv-preview/ar.
+        Object.assign(cv, structuredClone(SAMPLE_BY_LANG[ui]), { photo: undefined, lang: ui });
+        if (jobTitle) cv.targetJob = { title: jobTitle, company: jobCo || undefined };
+      } else if (isUsingSample) {
+        cv.basics.name = track() === "executive" ? "יובל אדלר (דוגמה)" : "אלון כרמלי (דוגמה)";
+        cv.basics.label = track() === "executive" ? "מנהל פעילות ופיתוח עסקי (דוגמה)" : "סוכן מכירות שטח ופיתוח עסקי B2B (דוגמה)";
+        cv.basics.summary = "איש שטח ומכירות בעל ניסיון מוכח בהובלת קווי חלוקה, גיוס לקוחות חדשים, ניהול מו\"מ מסחרי ועמידה ביעדי מכירות שנתיים. (טקסט לדוגמה להמחשת העיצוב)";
+        cv.basics.phone = "050-0000000";
+        cv.basics.email = "israel.sales@example.com";
+        cv.basics.location = "מרכז והשפלה (ניידות ארצית)";
+        cv.work = [
+          {
+            name: "קבוצת הפצה ומסחר מובילה בע\"מ (דוגמה)",
+            position: track() === "executive" ? "סמנכ\"ל מכירות וסחר" : "מנהל תיקי לקוחות שטח B2B",
+            startDate: "2021",
+            endDate: undefined,
+            summary: "הובלת יעדי מכירות ארציים, ניהול קשר ישיר מול רשתות שיווק והרחבת פריסת השטח.",
+            highlights: [
+              "הגדלת מחזור המכירות ב-28% בשנה הראשונה תוך עמידה עקבית ביעדי רווחיות",
+              "פתיחת 35 לקוחות מפתח B2B חדשים בטריטוריה",
+              "הטמעת שגרות ביקור וניהול מסלול יעיל שקיצר זמני נסיעה"
+            ]
+          },
+          {
+            name: "רשת הפצה וסחר ארצית (דוגמה)",
+            position: "סוכן שטח ופיתוח שווקים",
+            startDate: "2018",
+            endDate: "2021",
+            summary: "פיתוח קווי מכירה, סדרנות ושימור לקוחות קיימים בפריסה רחבה.",
+            highlights: [
+              "עמידה עקבית ביעדי חודש של 112% בממוצע",
+              "צמצום חובות אבודים ושיפור מוסר תשלומים בשטח"
+            ]
+          }
+        ];
+        cv.skills = ["משא ומתן מסחרי", "פיתוח עסקי B2B", "ניהול קווי חלוקה", "הסכמי סחר", "סגירת עסקאות"];
+        cv.tools = ["Priority ERP", "Salesforce CRM", "Excel מסחרי מתקדם", "ניהול משימות שטח"];
+        cv.education = [
+          {
+            institution: "המסלול האקדמי המכללה למינהל (דוגמה)",
+            area: "ניהול ושיווק מסחרי",
+            studyType: "תואר ראשון / לימודי תעודה",
+            startDate: "2015",
+            endDate: "2018"
+          }
+        ];
+        cv.languages = [
+          { language: "עברית", fluency: "שפת אם" },
+          { language: "אנגלית", fluency: "שליטה מקצועית ומסחרית" }
+        ];
+        if (track() !== "executive") {
+          cv.achievements = [
+            "עמידה ביעד שנתי של 115% מחזור מכירות",
+            "פתיחת 35 לקוחות מפתח B2B חדשים",
+            "רישיון נהיגה ב' + רכב צמוד"
+          ];
+        }
+      }
+
+      const noteEl = dialog.querySelector<HTMLElement>("[data-cfp-note]");
+      if (noteEl) {
+        if (isUsingSample) {
+          noteEl.textContent = t("note_sample");
+          noteEl.className = "cfp-note is-sample";
+        } else {
+          noteEl.textContent = t("note_real");
+          noteEl.className = "cfp-note";
+        }
+      }
+
+      const gaps = isUsingSample ? [] : previewGaps(cv);
+      gapsEl.hidden = !gaps.length;
+      const gapNames = gaps.map((g) => (ui === "he" ? g : GAP_NAMES[g]?.[ui === "en" ? 0 : 1] ?? g));
+      gapsEl.textContent = gaps.length ? t("gaps").replace("{x}", gapNames.join(", ")) : "";
+      const ats = tplId === "ats";
+      const tmpl = tplId === "modern" ? "clean" : tplId;
+      const template = (ats ? "classic" : tmpl) as CvTemplate;
+      const accent = (document.getElementById("cv-accent-input") as HTMLInputElement)?.value || undefined;
+      return renderCvHtml(cv, { template, accent, variant: ats ? "ats" : "designed", fontCss: cvFontCss(`${location.origin}/fonts/cv`), fit: currentFit() });
+    };
+
+    const render = () => {
+      frame.srcdoc = build();
+      frame.dataset.ready = "1";
+      cards.forEach((c) => c.setAttribute("aria-checked", String(c.dataset.cfpTmpl === current)));
+      fit();
+    };
+
+    /** For the live preview next to the form on /services/cv-custom/: the same document, in the chosen template. */
+    (window as unknown as { cvLivePreviewHtml?: (tpl: string) => string }).cvLivePreviewHtml = (tplId: string) => {
+      const html = build(tplId || "classic");
+      return isUsingSample ? html.replace("</head>", `<style>${SAMPLE_CSS}</style></head>`) : html;
+    };
+
+    const openFullPreview = () => {
+      current = chosen();
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+      render();
+      window.dispatchEvent(new CustomEvent("preview:open", { detail: { tool: track() === "executive" ? "executive-resume" : "cv-polish" } }));
+    };
+
+    (window as unknown as { openCvFullPreview?: () => void }).openCvFullPreview = openFullPreview;
+
+    document.addEventListener("click", (e) => {
+      const b = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>("[data-cfp-open]");
+      if (b) {
+        e.preventDefault();
+        openFullPreview();
+      }
+    });
+    cards.forEach((c) => c.addEventListener("click", () => { current = c.dataset.cfpTmpl || current; render(); }));
+    dialog.querySelectorAll("[data-cfp-close]").forEach((b) => b.addEventListener("click", () => dialog.close()));
+    dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+    dialog.querySelector("[data-cfp-use]")!.addEventListener("click", () => {
+      const hidden = (document.getElementById("cv-selected-template") as HTMLInputElement) ||
+        form.querySelector<HTMLInputElement>('input[name="cv_template"]');
+      if (hidden) hidden.value = current;
+
+      // selectCvTemplate announces the change; the form's style buttons follow it.
+      const w = window as unknown as { selectCvTemplate?: (id: string) => void };
+      if (w.selectCvTemplate) w.selectCvTemplate(current);
+      const radio = document.querySelector<HTMLInputElement>(`input[name="cv_selected_template"][value="${current}"]`);
+      if (radio) radio.checked = true;
+      dialog.close();
+    });
+    window.addEventListener("resize", () => { if (dialog.open) fit(); });
+
+    // After a verified payment for this CV: print / save as PDF right away, in the chosen design,
+    // from the details typed on this page. The polished version follows by email as before.
+    window.addEventListener("payment:success", (e) => {
+      const id = (e as CustomEvent<{ serviceId?: string }>).detail?.serviceId ?? "";
+      if (id !== "cv_executive" && id !== "cv_polish" && id !== "cv_custom") return;
+      if (document.getElementById("cfp-paid")) return;
+      current = chosen();
+      render();
+      const box = document.createElement("section");
+      box.id = "cfp-paid";
+      box.className = "cfp-paid";
+      box.setAttribute("dir", ui === "en" ? "ltr" : "rtl");
+      box.innerHTML = `<h3>${t("paid_h")}</h3>
+<p>${t("paid_p")}</p>
+<button type="button" class="cfp-btn" data-cfp-print>${t("paid_btn")}</button>`;
+      const anchor = document.getElementById("cv-polish-payment-step") || document.getElementById("cv-payment-step");
+      (anchor ?? form).insertAdjacentElement("afterend", box);
+      box.querySelector("[data-cfp-print]")!.addEventListener("click", () => {
+        if (!frame.srcdoc || frame.srcdoc.length < 500) render();
+        if (!frame.srcdoc || frame.srcdoc.length < 500) return;
+        const html = frame.srcdoc.replace("</body>", "<script>addEventListener('load',function(){setTimeout(function(){print()},400)})<\/script></body>");
+        const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+        window.open(url, "_blank", "noopener");
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+      });
+    });
+    dialog.querySelector("[data-cfp-full]")!.addEventListener("click", () => {
+      if (!frame.srcdoc || frame.srcdoc.length < 500) render();
+      if (!frame.srcdoc || frame.srcdoc.length < 500) return;
+      // Phones: fit the A4 sheet to the screen and give a way back (it opened 980px wide, cut off).
+      const html = frame.srcdoc
+        .replace("<head>", "<head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><style>body{margin:0!important}.cfp-back{position:sticky;top:0;z-index:9;display:block;background:#222120;color:#fff;font:700 15px/1 Heebo,Arial,sans-serif;text-align:center;padding:14px;border:0;width:100%;cursor:pointer}</style><script>addEventListener('load',function(){var s=Math.min(1,(innerWidth-8)/820);if(s<1)document.body.style.zoom=s;})<\/script>")
+        .replace(/<body([^>]*)>/, '<body$1><button class="cfp-back" onclick="window.close()">' + t("back_form") + '</button>');
+      const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+      window.open(url, "_blank");
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    });
+
+    // The gallery is the source of the chosen design: these cards follow every change to it.
+    document.addEventListener("cv-template-change", (e) => {
+      const d = (e as CustomEvent<{ id?: string; template?: string }>).detail;
+      current = d?.id || d?.template || current;
+      if (dialog.open) render();
+      else cards.forEach((c) => c.setAttribute("aria-checked", String(c.dataset.cfpTmpl === current)));
+    });
+
+    document.addEventListener("cv-accent-change", () => {
+      if (dialog.open) render();
+    });
+
+    document.addEventListener("cv-photo-toggle", () => {
+      if (dialog.open) render();
+    });
+
+    document.addEventListener("cv-photo-uploaded", () => {
+      if (dialog.open) render();
+    });
+
+    const onLang = () => {
+      applyUi();
+      if (dialog.open) render();
+    };
+    document.addEventListener("cv-lang-change", onLang);
+    window.addEventListener("doc-lang-change", onLang);
+    document.addEventListener("change", (e) => {
+      if ((e.target as HTMLElement | null)?.matches?.('input[name="lang"]')) onLang();
+    });
+
+    // Generate initial srcdoc with example data on page load
+    current = chosen();
+    render();
+    document.dispatchEvent(new Event("cv-livepreview-ready"));
+  }
+  setup();
+  document.addEventListener("astro:page-load", setup);
+</script>
+
+<style is:global>
+  .cfp-open {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    width: 100%;
+    min-height: 48px;
+    padding: 0.7rem 1rem;
+    border-radius: 10px;
+    background: #1A52A6;
+    color: #fff;
+    font-weight: 800;
+    border: 0;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s ease;
+  }
+  .cfp-open:hover {
+    background: #1F5FBF;
+  }
+  .cfp-open:focus-visible, .cfp-card:focus-visible, .cfp-btn:focus-visible, .cfp-x:focus-visible {
+    outline: 3px solid var(--primary, #1A52A6);
+    outline-offset: 2px;
+  }
+
+  dialog:not([open]),
+  .cfp:not([open]) {
+    display: none !important;
+  }
+  .cfp[open] {
+    box-sizing: border-box;
+    width: min(920px, 100vw);
+    max-width: 100vw;
+    max-height: 100dvh;
+    margin: auto;
+    padding: 14px 14px 0;
+    border: 1px solid var(--border, #E2E8F0);
+    border-radius: 18px;
+    background: var(--card, #ffffff);
+    color: var(--text, #18181B);
+    overflow-x: hidden;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  @media (max-width: 640px) {
+    .cfp[open] {
+      border-radius: 0;
+      width: 100vw;
+      height: 100dvh;
+      max-height: 100dvh;
+      padding: 10px 10px 0;
+    }
+  }
+  .cfp::backdrop {
+    background: rgba(24, 24, 27, 0.7);
+  }
+  .cfp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }
+  .cfp-head-title { display: flex; align-items: center; gap: 8px; }
+  .cfp-head h2 { margin: 0; font-size: 1.15rem; font-weight: 900; color: var(--text, #18181B); }
+  .cfp-badge { font-size: 0.7rem; font-weight: 800; background: var(--bg, #F5F4F1); color: var(--accent, #1A52A6); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border, #E8D5CC); }
+  .cfp-x { min-width: 44px; min-height: 44px; border-radius: 10px; border: 1px solid var(--border, #E2E8F0); background: var(--card, #ffffff); color: var(--text, #18181B); font-size: 1.1rem; cursor: pointer; }
+  .cfp-note { margin: 4px 0 8px; font-size: 0.8rem; color: var(--text-soft, #64748B); line-height: 1.4; flex-shrink: 0; }
+  .cfp-gaps { margin: 0 0 8px; padding: 6px 10px; border-radius: 10px; background: var(--card, #F5F4F1); border: 1px solid var(--primary, #1A52A6); color: var(--primary, #1A52A6); font-size: 0.8rem; font-weight: 700; flex-shrink: 0; }
+  .cfp-overflow-warning { margin: 0 0 8px; padding: 8px 12px; border-radius: 10px; background: #F5F5F4; border: 1.5px solid #57534E; color: #18181B; font-size: 0.8rem; font-weight: 800; flex-shrink: 0; }
+
+  /* Live preview stage */
+  .cfp-stage { width: 100%; max-width: 100%; box-sizing: border-box; overflow: hidden; background: #F1F5F9; border-radius: 12px; padding: 4px; display: flex; justify-content: center; direction: ltr; flex-shrink: 0; border: 1px solid var(--border, #E2E8F0); }
+  .cfp-sheet { width: 794px; max-width: none; flex-shrink: 0; }
+  .cfp-sheet iframe { display: none; width: 794px; height: 1123px; border: 0; background: #fff; box-shadow: 0 10px 30px -12px rgba(24, 24, 27, 0.25); }
+  .cfp-sheet iframe[data-ready="1"] { display: block; }
+
+  /* Auto-Fit Row */
+  .cfp-fit-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0 6px; flex-wrap: wrap; flex-shrink: 0; }
+  .cfp-btn-fit { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; min-height: 38px; border-radius: 10px; background: var(--card, #ffffff); border: 1px solid var(--border, #E2E8F0); font-size: 0.85rem; font-weight: 800; color: var(--text, #18181B); cursor: pointer; transition: all 0.15s; }
+  .cfp-btn-fit:hover { background: var(--bg, #F8FAFC); }
+  .cfp-btn-fit.is-active { background: #1A52A6; color: #fff; border-color: var(--primary, #1A52A6); }
+
+  .cfp-advanced { font-size: 0.8rem; }
+  .cfp-advanced-summary { cursor: pointer; font-weight: 700; color: var(--text-soft, #64748B); padding: 4px 6px; }
+  .cfp-advanced-body { display: flex; gap: 12px; padding: 6px 8px; background: var(--card, #ffffff); border-radius: 8px; border: 1px solid var(--border, #E2E8F0); margin-top: 4px; }
+  .cfp-adv-label { display: flex; align-items: center; gap: 4px; font-weight: 600; font-size: 0.75rem; color: var(--text, #18181B); }
+  .cfp-adv-select { padding: 3px 6px; border-radius: 6px; border: 1px solid var(--border, #E2E8F0); background: var(--bg, #F8FAFC); color: var(--text, #18181B); font-size: 0.75rem; }
+
+  /* Bottom Drawer Template Cards */
+  .cfp-drawer { margin: 8px 0; flex-shrink: 0; }
+  .cfp-drawer-head { margin-bottom: 6px; }
+  .cfp-drawer-title { font-size: 0.8rem; font-weight: 800; color: var(--text, #18181B); }
+  .cfp-cards { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+  .cfp-card { flex: 0 0 145px; text-align: right; background: var(--card, #ffffff); border: 2px solid var(--border, #E2E8F0); border-radius: 12px; padding: 8px; cursor: pointer; transition: all 0.15s; box-shadow: 0 1px 3px rgba(24, 24, 27, 0.05); }
+  .cfp-card:hover { border-color: var(--primary, #1A52A6); }
+  .cfp-card[aria-checked="true"] { border-color: var(--primary, #1A52A6); background: var(--bg, #F5F4F1); box-shadow: 0 0 0 2px var(--primary, #1A52A6); }
+  .cfp-card-thumb { height: 28px; background: var(--bg, #F8FAFC); border-radius: 6px; border-top: 3px solid var(--primary, #1A52A6); display: flex; align-items: center; justify-content: space-between; padding: 0 6px; margin-bottom: 6px; }
+  .cfp-card-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .cfp-card-preview-text { font-size: 9px; font-weight: 900; color: var(--text-soft, #64748B); }
+  .cfp-card-name { display: block; font-size: 0.82rem; font-weight: 900; color: var(--text, #18181B); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cfp-card-tag { display: block; font-size: 0.7rem; color: var(--text-soft, #64748B); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Sticky Footer */
+  .cfp-foot { position: sticky; bottom: 0; background: var(--card, #ffffff); padding: 10px 0 14px; border-top: 1px solid var(--border, #E2E8F0); z-index: 20; display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; box-shadow: 0 -4px 12px rgba(24, 24, 27, 0.05); }
+  .cfp-btn { flex: 1 1 140px; min-height: 48px; border-radius: 10px; border: 0; font-weight: 900; cursor: pointer; font-size: 0.95rem; }
+  .cfp-btn--primary { background: #1A52A6; color: #fff; text-decoration: none; border-radius: 10px; }
+  .cfp-btn--primary:hover { background: #1F5FBF; }
+  .cfp-btn--ghost { background: var(--card, #ffffff); border: 1.5px solid var(--border, #E2E8F0); color: var(--text, #18181B); border-radius: 10px; }
+  .cfp-btn--ghost:hover { border-color: var(--primary, #1A52A6); color: var(--primary, #1A52A6); }
+  .cfp-btn--text { background: transparent; border: 0; color: var(--text-soft, #64748B); flex: 0 0 auto; min-width: 90px; }
+  .cfp-btn--text:hover { color: var(--text, #18181B); }
+
+  .cfp-paid { margin: 16px 0; padding: 16px; border-radius: 14px; background: var(--card, #ffffff); border: 1px solid var(--border, #E2E8F0); color: var(--text, #18181B); display: grid; gap: 8px; }
+  .cfp-paid h3 { margin: 0; color: var(--primary, #1A52A6); font-size: 1.05rem; font-weight: 900; }
+  .cfp-paid p { margin: 0; color: var(--text-soft, #64748B); font-size: 0.9rem; line-height: 1.5; }
+</style>

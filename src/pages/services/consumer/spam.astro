@@ -1,0 +1,124 @@
+---
+import { PRICES, priceLabel } from "../../../config/prices";
+import AnswerFirst from '../../../components/AnswerFirst.astro';
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import SchemaOrg from "../../../components/SchemaOrg.astro";
+import InteractiveTimelineBar from "../../../components/InteractiveTimelineBar.astro";
+import LetterHandoff from "../../../components/LetterHandoff.astro";
+import LegalDisclaimer from "../../../components/LegalDisclaimer.astro";
+
+const title = "דרישת פיצוי לפי חוק הספאם (סעיף 30א) — על האספלט";
+const description = "הפקת מכתב דרישה כספי לפיצוי סטטוטורי של עד 1,000 ₪ לכל הודעת פרסומת שנשלחה ללא הסכמה מפורשת מכוח חוק התקשורת.";
+---
+
+<BaseLayout title={title} description={description}>
+  <SchemaOrg
+    slot="head"
+    type="Service"
+    title={title}
+    description={description}
+    url="https://al-haasfalt.com/services/consumer/spam/"
+    price={PRICES.doc_document}
+  />
+  <main class="max-w-4xl mx-auto px-4 py-8 sm:py-12" dir="rtl">
+    <div class="mb-8 text-center sm:text-right border-b border-slate-200 pb-6">
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-amber-50 text-amber-900 border border-amber-200 mb-3">
+        סעיף 30א לחוק התקשורת (בזק ושידורים), תשמ״ב-1982
+      </span>
+      <h1 class="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
+        דרישת פיצוי על הודעות ספאם (עד 1,000 ₪ לכל הודעה)
+      </h1>
+      <p class="text-sm sm:text-base text-slate-600 mt-2 max-w-2xl">
+        קיבלתם הודעת SMS פרסומית, אימייל שיווקי או צינתוק מבלי שנתתם הסכמה בכתב? החוק מאפשר לדרוש פיצוי סטטוטורי ללא הוכחת נזק.
+      </p>
+    </div>
+
+    <AnswerFirst class="mt-5" />
+
+    <!-- Timeline Bar -->
+    <InteractiveTimelineBar currentStage={1} />
+
+    <!-- Explanatory Box -->
+    <div class="my-6 p-6 rounded-3xl bg-slate-50 border border-slate-200 space-y-4">
+      <h3 class="text-lg font-black text-slate-900">
+        הזכויות הסטטוטוריות שלכם לפי חוק הספאם:
+      </h3>
+      <ul class="space-y-2 text-sm text-slate-700 list-disc list-inside">
+        <li><strong>פיצוי עד 1,000 ₪ לכל הודעה:</strong> בית המשפט רשאי לפסוק פיצוי לדוגמה ללא הוכחת נזק בגין כל דבר פרסומת שנשלח ביודעין בניגוד לחוק.</li>
+        <li><strong>חובת ציון המילה "פרסומת":</strong> ההודעה חייבת לכלול את המילה "פרסומת" בתחילתה, ופרטי התקשרות מלאים של המפרסם.</li>
+        <li><strong>מתן אפשרות הסרה פשוטה:</strong> המפרסם חייב לספק מנגנון הסרה חוזר באותה דרך שבה נשלחה ההודעה (למשל השבת SMS עם המילה "הסר").</li>
+      </ul>
+    </div>
+
+    <!-- Action Form -->
+    <div class="my-8 p-6 sm:p-8 rounded-3xl bg-white border-2 border-amber-400 shadow-md">
+      <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+        <h3 class="text-xl font-black text-slate-900">
+          הפקת מכתב דרישה מנומק לשולח הספאם
+        </h3>
+        <span class="text-xs font-bold px-3 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200">
+          עלות הפקה: {priceLabel("doc_document")}
+        </span>
+      </div>
+
+      <form class="space-y-4" action="/documents/letters/demand/" method="GET" data-letter-handoff data-topic="חוק הספאם (סעיף 30א לחוק התקשורת)">
+        <input type="hidden" name="type" value="spam_message" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">
+              שם הגורם המפרסם / החברה
+            </label>
+            <input
+              type="text"
+              name="company"
+              placeholder="שם העסק או החברה המופיעה בהודעה"
+              required
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">
+              מספר הודעות הספאם שהתקבלו
+            </label>
+            <input
+              type="number"
+              name="count"
+              min="1"
+              value="1"
+              required
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">
+            תיאור ההודעות ותאריכי הקבלה
+          </label>
+          <textarea
+            name="details"
+            rows="3"
+            placeholder="ציינו את התאריכים בהם נשלחו ההודעות, תוכן ההודעה, והאם נשלחה בקשת הסרה קודמת שהופרה."
+            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+          ></textarea>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 flex items-center justify-between flex-wrap gap-3">
+          <p class="text-xs text-slate-500 max-w-md">
+            המכתב נערך על בסיס העובדות שמסרתם ומצטט את סעיף 30א לחוק התקשורת ופסיקות בתי המשפט.
+          </p>
+          <button
+            type="submit"
+            class="py-3 px-6 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-black text-sm shadow-sm transition-all cursor-pointer"
+          >
+            הפק מכתב דרישה ב-{priceLabel("doc_document")} ←
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <LegalDisclaimer />
+  </main>
+  <LetterHandoff />
+</BaseLayout>

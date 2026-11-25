@@ -1,0 +1,664 @@
+---
+import { MATCH_ENABLED } from "../lib/match-visibility";
+/**
+ * ServicesPortalModal.astro
+ * מיני-פורטל שירותים רחב (Lightbox / Modal)
+ * מחליף את התפריט הנגלל הצר ומציג את כל השירותים של סוכני שטח ומעסיקים בצורה מרווחת, ברורה ויוקרתית.
+ */
+---
+
+<div
+  id="services-portal-modal"
+  data-price-context="other"
+  class="fixed inset-0 z-[100] hidden items-center justify-center p-3 sm:p-6 backdrop-blur-sm bg-[#222120]/55 transition-all opacity-0 pointer-events-none"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="portal-modal-title"
+  dir="rtl"
+>
+  <!-- BACKDROP CLICK ZONE -->
+  <div class="modal-backdrop-trigger absolute inset-0 cursor-pointer" onclick="closeServicesModal()"></div>
+
+  <!-- MODAL CONTAINER -->
+  <div class="relative w-full max-w-5xl max-h-[90vh] bg-white border border-slate-200 rounded-3xl shadow-2xl overflow-hidden flex flex-col z-10 animate-in fade-in zoom-in-95 duration-200">
+    
+    <!-- TOP HEADER BAR -->
+    <div class="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-slate-200 bg-white shrink-0">
+      <div class="flex items-center gap-3">
+        <span id="portal-modal-icon" class="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center text-xl shrink-0" aria-hidden="true">🎯</span>
+        <div>
+          <h2 id="portal-modal-title" class="text-lg sm:text-xl font-black text-[#222120] tracking-tight">
+            פורטל סוכני שטח<span class="hidden sm:inline"> — על האספלט</span>
+          </h2>
+          <p id="portal-modal-subtitle" class="text-xs text-slate-500 hidden sm:block">מסלולי קריירה, שדרוג קו״ח, בדיקת חוזה והזדמנויות בלעדיות בשטח</p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between sm:justify-start gap-3">
+        <!-- ROLE TAB TOGGLE IN MODAL -->
+        <div class="inline-flex p-1 bg-slate-100 rounded-full border border-slate-200 text-xs font-bold" role="tablist">
+          <button
+            type="button"
+            id="tab-btn-agent"
+            class="px-3.5 py-1.5 rounded-full transition-all flex items-center gap-1.5 text-white bg-[#0d9488] shadow-sm"
+            onclick="switchModalRole('agent')"
+            role="tab"
+            aria-selected="true"
+          >
+            <span class="beacon-dot beacon-agent" aria-hidden="true"></span> סוכני שטח
+          </button>
+          <button
+            type="button"
+            id="tab-btn-employer"
+            class="px-3.5 py-1.5 rounded-full transition-all flex items-center gap-1.5 text-slate-600 hover:text-[#222120]"
+            onclick="switchModalRole('employer')"
+            role="tab"
+            aria-selected="false"
+          >
+            <span class="beacon-dot beacon-employer" aria-hidden="true"></span> מעסיקים
+          </button>
+        </div>
+
+        <!-- CLOSE BUTTON -->
+        <button
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-600 hover:text-[#222120] transition-all cursor-pointer text-xs font-bold"
+          onclick="closeServicesModal()"
+          aria-label="סגור חלון"
+        >
+          <span aria-hidden="true">✕</span>
+          <span>סגירה</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL BODY SCROLLABLE -->
+    <div class="overflow-y-auto p-5 sm:p-8 space-y-6 custom-portal-scrollbar flex-1 bg-[#FCFCFA]">
+      
+      <!-- ========================================== -->
+      <!-- TAB 1: שירותים לסוכני שטח (AGENT PANEL)     -->
+      <!-- ========================================== -->
+      <div id="panel-agent" class="space-y-6" role="tabpanel">
+        <!-- קטגוריית קורות חיים (3 מסלולים נקיים ומקבילים) -->
+        <div>
+          <div class="flex items-center justify-between mb-3 border-b border-slate-200 pb-2">
+            <h3 class="text-sm font-black text-[#1F5FBF] flex items-center gap-2 tracking-wide">
+              <span>📄</span> מסלולי קורות חיים והתאמה לקריירה
+            </h3>
+            <span class="text-xs text-slate-500 font-medium">3 מסלולים לבחירה</span>
+          </div>
+
+          <!-- Symmetrical 3-column grid for the 3 CV tracks -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- 1. בניית קורות חיים מאפס -->
+            <a href="/services/cv-custom/?mode=scratch" class="portal-card group" onclick="closeServicesModal()">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="portal-card-icon">📁</span>
+              </div>
+              <h4 class="portal-card-title group-hover:text-[#1A52A6]">בניית קורות חיים מאפס</h4>
+              <p class="portal-card-desc">יצירת קורות חיים חדשים לחלוטין, כולל בחירת תבנית מקצועית, אפשרות לשלב תמונה שלכם, ובחירת שפה (עברית / אנגלית).</p>
+            </a>
+
+            <!-- 2. שדרוג קורות חיים (ליטוש והתאמה) -->
+            <a href="/services/cv/?mode=file" class="portal-card group" onclick="closeServicesModal()">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="portal-card-icon">✨</span>
+              </div>
+              <h4 class="portal-card-title group-hover:text-[#1A52A6]">שדרוג קורות חיים</h4>
+              <p class="portal-card-desc">שדרוג מסמך קיים, שיפור ניסוחים, הוספת מילות מפתח והתאמה למערכות סינון אוטומטיות (ATS) ולמשרות שטח ספציפיות.</p>
+            </a>
+
+            <!-- 3. שדרוג לרמת בכירים (מנהלים ומסחרי) -->
+            <a href="/services/executive-resume/" class="portal-card group" onclick="closeServicesModal()">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="portal-card-icon">🏆</span>
+              </div>
+              <h4 class="portal-card-title group-hover:text-[#1A52A6]">קורות חיים לבכירים</h4>
+              <p class="portal-card-desc">התאמה מתקדמת למנהלי מכירות, מנהלי אזור ובכירים, עם דגש על הישגים, ניהול רווח והפסד, ומבנה מסחרי יוקרתי.</p>
+            </a>
+          </div>
+        </div>
+
+        <!-- קטגוריית חוזים, הזדמנויות והגנה לסוכני שטח -->
+        <div>
+          <div class="flex items-center justify-between mb-3 border-b border-slate-200 pb-2">
+            <h3 class="text-sm font-black text-[#1F5FBF] flex items-center gap-2 tracking-wide">
+              <span>⭐</span> חוזים, הזדמנויות והגנה לסוכני שטח
+            </h3>
+            <span class="text-xs text-slate-500 font-medium">6 שירותי ליווי והגנה</span>
+          </div>
+
+          <!-- Symmetrical 3-column grid (desktop) / 2-column (tablet) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <a href="/services/before-you-sign/" class="portal-card group" onclick="closeServicesModal()">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="portal-card-icon">📝</span>
+              </div>
+              <h4 class="portal-card-title group-hover:text-[#1A52A6]">צ'ק-ליסט וסדר בסעיפי שכר (לפני חתימה)</h4>
+              <p class="portal-card-desc">איתור מלכודות, סעיפי קנס, אי-תחרות וזכויות שאי אפשר לוותר עליהן לפני שחותמים.</p>
+            </a>
+
+            <!-- Contract Construction (Agent) -->
+            <a href="/services/contract-construction/?requestedBy=employee" class="portal-card group" onclick="closeServicesModal()">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="portal-card-icon">📜</span>
+                <span class="price-pill-gold">מפרט מלא</span>
+              </div>
+              <h4 class="portal-card-title group-hover:text-[#1A52A6]">תבנית הסכם העסקה למילוי עצמי</h4>
+              <p class="portal-card-desc">הפקת חוזה עבודה מסודר ומגן הכולל את כל תנאי השטח, הגדרת יעדים ונספחי רכב.</p>
+            </a>
+
+            <a href="/services/right-timing/" class="portal-card portal-card-featured group" onclick="closeServicesModal()">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="portal-card-icon">⏳</span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="beacon-dot beacon-timing" aria-hidden="true"></span>
+                </span>
+              </div>
+              <h4 class="portal-card-title group-hover:text-[#1F5FBF]">הזמן הנכון</h4>
+              <p class="portal-card-desc">ניתוח עיתוי למעבר עבודה, משא ומתן וסגירת עסקה.</p>
+            </a>
+
+            {MATCH_ENABLED && (<a href="/services/match-candidate/" class="portal-card group" onclick="closeServicesModal()">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="portal-card-icon">🎯</span>
+                <span class="badge-emerald">חינם ודיסקרטי</span>
+              </div>
+              <h4 class="portal-card-title group-hover:text-[#1A52A6]">מאגר משרות MATCH לסוכנים</h4>
+              <p class="portal-card-desc">חיבור דיסקרטי למעסיקים המובילים בישראל בתחומי הרכב, הטכני, הקרמיקה וה-B2B.</p>
+            </a>)}
+
+            <!-- Legal Templates Catalog -->
+            <a href="/templates/" class="portal-card group" onclick="closeServicesModal()">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="portal-card-icon">📁</span>
+                <span class="badge-neutral">מסמכים מוכנים</span>
+              </div>
+              <h4 class="portal-card-title group-hover:text-[#1A52A6]">קטלוג תבניות והסכמים</h4>
+              <p class="portal-card-desc">הודעה על תנאי עבודה, מכתבי התפטרות ודרישת מסמכי שכר להורדה ישירה.</p>
+            </a>
+
+            <a href="/services/driver-shield/" class="portal-card group" onclick="closeServicesModal()">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="portal-card-icon">🚗</span>
+                <span class="badge-neutral">טופס + ליווי</span>
+              </div>
+              <h4 class="portal-card-title group-hover:text-[#1A52A6]">מגן נהג שטח</h4>
+              <p class="portal-card-desc">ערעור וביטול דוח תנועה או חניה מול המשטרה או העירייה.</p>
+            </a>
+          </div>
+
+          <!-- אפשרות "אחר / נושא אחר (כתיבה חופשית)" לסוכנים -->
+          <div class="mt-4 pt-3 border-t border-slate-200">
+            <div class="rounded-2xl border-2 border-dashed border-blue-200 bg-blue-50/40 p-3.5 flex flex-col sm:flex-row items-center justify-between gap-3 text-right">
+              <div class="flex items-center gap-2.5">
+                <span class="text-2xl" aria-hidden="true">✍️</span>
+                <div>
+                  <h4 class="text-xs font-black text-slate-900 m-0">אחר / נושא אחר (כתיבה חופשית)</h4>
+                  <p class="text-[11px] text-slate-500 m-0">צורך ייחודי, בדיקת מקרה מיוחד או פנייה ישירה לצוות</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onclick="window.togglePortalOther('agent')"
+                class="w-full sm:w-auto px-4 py-2 rounded-xl bg-[#1F5FBF] hover:bg-[#174A96] text-white font-bold text-xs transition shadow-2xs whitespace-nowrap cursor-pointer shrink-0"
+              >
+                <span>פתיחת כתיבה חופשית ←</span>
+              </button>
+            </div>
+            <!-- Free text container for agent -->
+            <div id="portal-other-box-agent" class="hidden mt-3 p-4 rounded-xl border border-blue-200 bg-white space-y-3">
+              <div class="flex items-center justify-between">
+                <label for="portal-other-text-agent" class="text-xs font-bold text-slate-800">כתבו כאן בקצרה את הנושא או הבקשה:</label>
+                <button type="button" onclick="window.togglePortalOther('agent')" class="text-xs text-slate-400 hover:text-slate-700 bg-transparent border-0 cursor-pointer">✕ סגור</button>
+              </div>
+              <textarea id="portal-other-text-agent" rows="2" class="w-full rounded-lg border border-slate-300 p-2.5 text-xs outline-none focus:border-blue-500 text-slate-900" placeholder="כתבו כאן בקצרה מה השאלה או הצורך..."></textarea>
+              <div class="flex items-center gap-2">
+                <button type="button" id="portal-other-submit-agent" onclick="window.submitPortalOther('agent')" class="px-4 py-2 rounded-lg bg-[#1F5FBF] text-white font-bold text-xs cursor-pointer hover:bg-[#174A96] transition shadow-2xs">
+                  איתור מענה ושירות ב-AI ←
+                </button>
+              </div>
+              <!-- Loading indicator for agent -->
+              <div id="portal-other-loading-agent" class="hidden p-3 rounded-lg bg-blue-50 border border-blue-200 flex items-center gap-2.5 text-xs text-slate-700 font-medium">
+                <div class="w-3.5 h-3.5 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+                <span>המערכת מנתחת את הפנייה ומאתרת את השירות...</span>
+              </div>
+              <!-- AI Result for agent -->
+              <div id="portal-other-result-agent" class="hidden p-3.5 rounded-xl bg-blue-50/60 border border-blue-300 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-100 text-[#1F5FBF] text-[10px] font-black">
+                    <span>✨</span> מענה והכוונה אוטומטית (AI)
+                  </span>
+                </div>
+                <p id="portal-other-explanation-agent" class="text-xs text-slate-800 leading-relaxed m-0 font-medium"></p>
+                <div class="pt-1">
+                  <a id="portal-other-action-agent" href="javascript:void(0)" role="button" class="inline-flex items-center justify-center gap-2 py-2 px-4 rounded-lg bg-[#1F5FBF] hover:bg-[#174A96] text-white font-bold text-xs shadow-2xs transition">
+                    <span id="portal-other-action-text-agent">מעבר לשירות המומלץ ←</span>
+                  </a>
+                </div>
+                <!-- Fallback: technical support safety net -->
+                <div class="pt-2 border-t border-slate-200/60 flex items-center justify-between text-[10px] text-slate-500">
+                  <span>נתקלת בתקלה טכנית או צורך בהחזר כספי?</span>
+                  <a id="portal-other-fallback-agent" href="/contact/?category=support" class="text-blue-700 hover:text-blue-900 font-bold underline">
+                    פנייה לתמיכה הטכנית ←
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================== -->
+      <!-- TAB 2: שירותים למעסיקים (EMPLOYER PANEL)    -->
+      <!-- ========================================== -->
+      <div id="panel-employer" class="space-y-6 hidden" role="tabpanel">
+        <div>
+          <div class="flex items-center justify-between mb-4 border-b border-slate-200 pb-2.5">
+            <h3 class="text-sm font-black text-[#1F5FBF] flex items-center gap-2 tracking-wide">
+              <span>🏢</span> פתרונות, הסכמים ומאגרים מסחריים למעסיקים
+            </h3>
+            <span class="text-xs text-slate-500 font-medium">פתרונות, הסכמים ומאגרים מסחריים למעסיקים</span>
+          </div>
+
+          <!-- Symmetrical row -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- B2B Database -->
+            <a href="/database/" class="portal-card group" onclick="closeServicesModal()">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="portal-card-icon">📊</span>
+                <span class="badge-emerald">6.8k נקודות מכירה</span>
+              </div>
+              <h4 class="portal-card-title group-hover:text-[#15803d]">ערכת הזנקה: סוכן חדש בטריטוריה</h4>
+              <p class="portal-card-desc">סוכן חדש בחברה? אל תבזבזו חודשיים על מיפוי שטח. מאגר לקוחות B2B ממוקד עם שמות קניינים, טלפונים ו-Waze ישיר מהיום הראשון לסגירת עסקאות מיידית.</p>
+            </a>
+
+            {/* MATCH Employers */}
+            {MATCH_ENABLED && (<a href="/services/match-employer/" class="portal-card group" onclick="closeServicesModal()">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="portal-card-icon">🤝</span>
+                <span class="badge-emerald">סינון ממוקד</span>
+              </div>
+              <h4 class="portal-card-title group-hover:text-[#1A52A6]">גיוס וסינון סוכני שטח (MATCH)</h4>
+              <p class="portal-card-desc">איתור סוכני שטח בעלי ניסיון מוכח בענף שלכם, ללא הוצאות השמה כבדות.</p>
+            </a>)}
+
+            <!-- Contract Construction (Employer) -->
+            <a href="/services/contract-construction/?requestedBy=employer" class="portal-card group" onclick="closeServicesModal()">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="portal-card-icon">📜</span>
+                <span class="badge-neutral">הסכם מותאם</span>
+              </div>
+              <h4 class="portal-card-title group-hover:text-[#1A52A6]">תבנית הסכם העסקה למילוי עצמי</h4>
+              <p class="portal-card-desc">תבנית מקיפה להסכם העסקה מותאמת לשטח, למילוי עצמי כולל נספחי עמלות ורכב.</p>
+            </a>
+
+            <!-- Field Lectures -->
+            <a href="/services/lectures/" class="portal-card group" onclick="closeServicesModal()">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="portal-card-icon">🎤</span>
+                <span class="badge-neutral">סדנאות שטח</span>
+              </div>
+              <h4 class="portal-card-title group-hover:text-[#1A52A6]">הרצאות וסדנאות מכירה בשטח</h4>
+              <p class="portal-card-desc">הדרכות מעשיות לצוותי מכירות שטח על ניהול ציר זמן, סגירות והתמודדות עם התנגדויות.</p>
+            </a>
+          </div>
+
+          <!-- אפשרות "אחר / נושא אחר (כתיבה חופשית)" למעסיקים -->
+          <div class="mt-4 pt-3 border-t border-slate-200">
+            <div class="rounded-2xl border-2 border-dashed border-blue-200 bg-blue-50/40 p-3.5 flex flex-col sm:flex-row items-center justify-between gap-3 text-right">
+              <div class="flex items-center gap-2.5">
+                <span class="text-2xl" aria-hidden="true">✍️</span>
+                <div>
+                  <h4 class="text-xs font-black text-slate-900 m-0">אחר / נושא אחר (כתיבה חופשית)</h4>
+                  <p class="text-[11px] text-slate-500 m-0">צורך ארגוני מותאם אישית, פרויקט מיוחד או פנייה ישירה לצוות</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onclick="window.togglePortalOther('employer')"
+                class="w-full sm:w-auto px-4 py-2 rounded-xl bg-[#1F5FBF] hover:bg-[#174A96] text-white font-bold text-xs transition shadow-2xs whitespace-nowrap cursor-pointer shrink-0"
+              >
+                <span>פתיחת כתיבה חופשית ←</span>
+              </button>
+            </div>
+            <!-- Free text container for employer -->
+            <div id="portal-other-box-employer" class="hidden mt-3 p-4 rounded-xl border border-blue-200 bg-white space-y-3">
+              <div class="flex items-center justify-between">
+                <label for="portal-other-text-employer" class="text-xs font-bold text-slate-800">כתבו כאן בקצרה את הצורך או המפרט הנדרש:</label>
+                <button type="button" onclick="window.togglePortalOther('employer')" class="text-xs text-slate-400 hover:text-slate-700 bg-transparent border-0 cursor-pointer">✕ סגור</button>
+              </div>
+              <textarea id="portal-other-text-employer" rows="2" class="w-full rounded-lg border border-slate-300 p-2.5 text-xs outline-none focus:border-blue-500 text-slate-900" placeholder="כתבו כאן בקצרה מה הצורך של הארגון..."></textarea>
+              <div class="flex items-center gap-2">
+                <button type="button" id="portal-other-submit-employer" onclick="window.submitPortalOther('employer')" class="px-4 py-2 rounded-lg bg-[#1F5FBF] text-white font-bold text-xs cursor-pointer hover:bg-[#174A96] transition shadow-2xs">
+                  איתור מענה ושירות ב-AI ←
+                </button>
+              </div>
+              <!-- Loading indicator for employer -->
+              <div id="portal-other-loading-employer" class="hidden p-3 rounded-lg bg-blue-50 border border-blue-200 flex items-center gap-2.5 text-xs text-slate-700 font-medium">
+                <div class="w-3.5 h-3.5 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+                <span>המערכת מנתחת את הפנייה ומאתרת את השירות...</span>
+              </div>
+              <!-- AI Result for employer -->
+              <div id="portal-other-result-employer" class="hidden p-3.5 rounded-xl bg-blue-50/60 border border-blue-300 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-100 text-[#1F5FBF] text-[10px] font-black">
+                    <span>✨</span> מענה והכוונה אוטומטית (AI)
+                  </span>
+                </div>
+                <p id="portal-other-explanation-employer" class="text-xs text-slate-800 leading-relaxed m-0 font-medium"></p>
+                <div class="pt-1">
+                  <a id="portal-other-action-employer" href="javascript:void(0)" role="button" class="inline-flex items-center justify-center gap-2 py-2 px-4 rounded-lg bg-[#1F5FBF] hover:bg-[#174A96] text-white font-bold text-xs shadow-2xs transition">
+                    <span id="portal-other-action-text-employer">מעבר לשירות המומלץ ←</span>
+                  </a>
+                </div>
+                <!-- Fallback: technical support safety net -->
+                <div class="pt-2 border-t border-slate-200/60 flex items-center justify-between text-[10px] text-slate-500">
+                  <span>נתקלת בתקלה טכנית או צורך בהחזר כספי?</span>
+                  <a id="portal-other-fallback-employer" href="/contact/?category=support" class="text-blue-700 hover:text-blue-900 font-bold underline">
+                    פנייה לתמיכה הטכנית ←
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- FOOTER LINK BAR -->
+    <div class="px-6 py-3 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 shrink-0">
+      <span class="flex items-center gap-2">
+        <span class="text-[#1F5FBF] font-bold">★ כלים מבוססי AI ו-Self-Help:</span>
+        כל השירותים פועלים בצורה אוטונומית ומאובטחת
+      </span>
+      <a href="/services/legal-tech/" class="text-[#1A52A6] hover:text-[#1F5FBF] font-bold flex items-center gap-1" onclick="closeServicesModal()">
+        לכל הכלים במחלקת Legal-Tech ←
+      </a>
+    </div>
+
+  </div>
+</div>
+
+<style>
+  .portal-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1.15rem;
+    border-radius: 1.25rem;
+    background: #ffffff;
+    border: 1px solid rgba(229, 228, 224, 0.9);
+    box-shadow: 0 1px 3px rgba(34, 33, 32, 0.05);
+    text-decoration: none;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  }
+  .portal-card:hover {
+    border-color: #E6EBD8;
+    transform: translateY(-3px);
+    box-shadow: 0 14px 28px -12px rgba(31,95,191, 0.25);
+  }
+  /* Pastel icon tiles, cycling like the homepage gateway cards */
+  .portal-card-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 1rem;
+    font-size: 1.7rem;
+    line-height: 1;
+    background: #f0f9ff;
+    border: 1px solid #E6EBD8;
+    transition: transform 0.25s ease;
+  }
+  .portal-card:nth-child(4n + 2) .portal-card-icon { background: #ecfdf5; border-color: #a7f3d0; }
+  .portal-card:nth-child(4n + 3) .portal-card-icon { background: #F5F4F1; border-color: #DAD8D2; }
+  .portal-card:nth-child(4n + 4) .portal-card-icon { background: #fffbeb; border-color: #F2F1EE; }
+  .portal-card:hover .portal-card-icon {
+    transform: scale(1.08) rotate(-3deg);
+  }
+  .portal-card-title {
+    margin-top: 0.6rem;
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #222120;
+    margin-bottom: 0.25rem;
+    transition: color 0.15s ease;
+  }
+  .portal-card-desc {
+    font-size: 0.78rem;
+    color: #5E5C57;
+    line-height: 1.45;
+    flex-grow: 1;
+  }
+  .price-pill-gold,
+  .price-pill-blue,
+  .badge-emerald,
+  .badge-neutral {
+    font-size: 0.66rem;
+    font-weight: 800;
+    padding: 0.15rem 0.5rem;
+    border-radius: 9999px;
+    border: 1px solid;
+  }
+  .price-pill-sky { font-size: 0.66rem; font-weight: 800; padding: 0.15rem 0.5rem; border-radius: 9999px; border: 1px solid #E6EBD8; background: #f0f9ff; color: #1F5FBF; }
+  .portal-card-featured { border-color: #E6EBD8; background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 60%); }
+  .portal-card-featured:hover { border-color: #AEBB88; }
+  .portal-card-featured .portal-card-icon { background: #F4F6EE !important; border-color: #AEBB88 !important; }
+  .price-pill-gold { background: rgba(185, 164, 142, 0.12); color: #222120; border-color: rgba(185, 164, 142, 0.55); }
+  .price-pill-blue { background: #F5F4F1; color: #1F5FBF; border-color: #DAD8D2; }
+  .badge-emerald { background: rgba(34, 33, 32, 0.06); color: #222120; border-color: rgba(34, 33, 32, 0.2); }
+  .badge-neutral { background: #F2F1EE; color: #5E5C57; border-color: #E5E4E0; }
+  .custom-portal-scrollbar::-webkit-scrollbar { width: 6px; }
+  .custom-portal-scrollbar::-webkit-scrollbar-track { background: transparent; }
+  .custom-portal-scrollbar::-webkit-scrollbar-thumb { background: #D3D1CB; border-radius: 9999px; }
+</style>
+
+<script is:inline>
+  function openServicesModal(role) {
+    const modal = document.getElementById("services-portal-modal");
+    if (!modal) return;
+    
+    // Choose active tab
+    switchModalRole(role || "agent");
+
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+    // Trigger transition
+    requestAnimationFrame(() => {
+      modal.classList.remove("opacity-0", "pointer-events-none");
+      modal.classList.add("opacity-100", "pointer-events-auto");
+    });
+
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeServicesModal() {
+    const modal = document.getElementById("services-portal-modal");
+    if (!modal) return;
+
+    modal.classList.remove("opacity-100", "pointer-events-auto");
+    modal.classList.add("opacity-0", "pointer-events-none");
+
+    setTimeout(() => {
+      modal.classList.remove("flex");
+      modal.classList.add("hidden");
+      document.body.style.overflow = "";
+    }, 200);
+  }
+
+  function switchModalRole(role) {
+    const titleEl = document.getElementById("portal-modal-title");
+    const subEl = document.getElementById("portal-modal-subtitle");
+    const iconEl = document.getElementById("portal-modal-icon");
+    const agentTab = document.getElementById("tab-btn-agent");
+    const employerTab = document.getElementById("tab-btn-employer");
+    const agentPanel = document.getElementById("panel-agent");
+    const employerPanel = document.getElementById("panel-employer");
+
+    if (role === "employer") {
+      if (titleEl) titleEl.innerHTML = 'פורטל מעסיקים וארגונים<span class="hidden sm:inline"> — על האספלט</span>';
+      if (subEl) subEl.textContent = 'גיוס סוכנים, סינון מעמיק, הסכמי העסקה מסחריים ומאגר B2B';
+      if (iconEl) {
+        iconEl.textContent = '🏢';
+        iconEl.className = 'w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-xl shrink-0';
+      }
+      if (employerTab) {
+        employerTab.className = "px-3.5 py-1.5 rounded-full transition-all flex items-center gap-1.5 text-white bg-[#1F5FBF] shadow-sm";
+        employerTab.setAttribute("aria-selected", "true");
+      }
+      if (agentTab) {
+        agentTab.className = "px-3.5 py-1.5 rounded-full transition-all flex items-center gap-1.5 text-slate-600 hover:text-[#222120]";
+        agentTab.setAttribute("aria-selected", "false");
+      }
+      if (employerPanel) employerPanel.classList.remove("hidden");
+      if (agentPanel) agentPanel.classList.add("hidden");
+    } else {
+      if (titleEl) titleEl.innerHTML = 'פורטל סוכני שטח<span class="hidden sm:inline"> — על האספלט</span>';
+      if (subEl) subEl.textContent = 'מסלולי קריירה, שדרוג קו״ח, בדיקת חוזה והזדמנויות בלעדיות בשטח';
+      if (iconEl) {
+        iconEl.textContent = '🎯';
+        iconEl.className = 'w-10 h-10 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center text-xl shrink-0';
+      }
+      if (agentTab) {
+        agentTab.className = "px-3.5 py-1.5 rounded-full transition-all flex items-center gap-1.5 text-white bg-[#0d9488] shadow-sm";
+        agentTab.setAttribute("aria-selected", "true");
+      }
+      if (employerTab) {
+        employerTab.className = "px-3.5 py-1.5 rounded-full transition-all flex items-center gap-1.5 text-slate-600 hover:text-[#222120]";
+        employerTab.setAttribute("aria-selected", "false");
+      }
+      if (agentPanel) agentPanel.classList.remove("hidden");
+      if (employerPanel) employerPanel.classList.add("hidden");
+    }
+
+    if (typeof window.setRole === "function") {
+      window.setRole(role, true);
+    }
+  }
+
+  // Keyboard Escape listener
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeServicesModal();
+    }
+  });
+
+  window.togglePortalOther = function(role) {
+    const box = document.getElementById("portal-other-box-" + role);
+    if (!box) return;
+    box.classList.toggle("hidden");
+    if (!box.classList.contains("hidden")) {
+      const ta = document.getElementById("portal-other-text-" + role);
+      ta?.focus();
+    }
+  };
+
+  window.submitPortalOther = async function(role) {
+    const ta = document.getElementById("portal-other-text-" + role);
+    const val = ta?.value ? ta.value.trim() : "";
+    if (val.length < 4) {
+      alert("אנא כתבו משפט קצר המתאר את הצורך או הפנייה שלכם.");
+      return;
+    }
+    const btn = document.getElementById("portal-other-submit-" + role);
+    const loading = document.getElementById("portal-other-loading-" + role);
+    const result = document.getElementById("portal-other-result-" + role);
+    const expl = document.getElementById("portal-other-explanation-" + role);
+    const act = document.getElementById("portal-other-action-" + role);
+    const actText = document.getElementById("portal-other-action-text-" + role);
+    const fallback = document.getElementById("portal-other-fallback-" + role);
+
+    if (result) result.classList.add("hidden");
+    loading?.classList.remove("hidden");
+    if (btn) btn.disabled = true;
+
+    try {
+      const res = await fetch("/api/concierge/route", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: val, audience: role, source_page: location.pathname }),
+      });
+      const data = await res.json().catch(() => null);
+      loading?.classList.add("hidden");
+      if (btn) btn.disabled = false;
+
+      const defaultRoute = role === "employer" ? "/services/#employers" : "/services/";
+      const route = data?.target_service_route || defaultRoute;
+      const title = data?.target_service_name || "לשירות המתאים";
+      const explanation = data?.why_he || data?.empathetic_sentence_he || "ניתחנו את הפנייה ומצאנו את השירות המתאים ביותר:";
+
+      // A vague request comes back with one question and 2-4 options: show them as direct links.
+      const clarifyOptions = (data && data.clarify && Array.isArray(data.clarify.options) ? data.clarify.options : [])
+        .filter(function (o) { return o && typeof o.url === "string" && o.url.charAt(0) === "/" && o.url.charAt(1) !== "/"; });
+      const whyCount = {};
+      clarifyOptions.forEach(function (o) { whyCount[o.why] = (whyCount[o.why] || 0) + 1; });
+      let clarifyList = document.getElementById("portal-other-clarify-" + role);
+      if (clarifyList) clarifyList.remove();
+      if (act && act.parentElement) act.parentElement.hidden = clarifyOptions.length >= 2;
+      if (expl) expl.textContent = clarifyOptions.length >= 2 ? String(data.clarify.question || explanation) : explanation;
+      if (clarifyOptions.length >= 2 && expl) {
+        clarifyList = document.createElement("ul");
+        clarifyList.id = "portal-other-clarify-" + role;
+        clarifyList.className = "list-none p-0 m-0 space-y-1.5";
+        clarifyOptions.forEach(function (o) {
+          const li = document.createElement("li");
+          const a = document.createElement("a");
+          a.href = String(o.url || "/services/");
+          a.className = "flex flex-col justify-center gap-0.5 min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-[#222120] no-underline hover:border-[#BDBAB2]";
+          const n = document.createElement("span");
+          n.className = "font-bold text-xs";
+          n.textContent = String(o.name || "");
+          const w = document.createElement("small");
+          w.className = "text-[11px] text-[#5E5C57] leading-snug";
+          w.textContent = String(o.why || "");
+          a.appendChild(n);
+          if (o.why && whyCount[o.why] === 1) a.appendChild(w);
+          li.appendChild(a);
+          clarifyList.appendChild(li);
+        });
+        expl.after(clarifyList);
+      }
+      if (act) act.href = route;
+      if (actText) actText.textContent = "מעבר ל" + title + " ←";
+      if (fallback) {
+        fallback.href = "/contact/?category=support&subject=" + encodeURIComponent("פנייה לתמיכה טכנית מתוך פורטל השירותים") + "&message=" + encodeURIComponent(val);
+      }
+      result?.classList.remove("hidden");
+    } catch {
+      loading?.classList.add("hidden");
+      if (btn) btn.disabled = false;
+      const staleList = document.getElementById("portal-other-clarify-" + role);
+      if (staleList) staleList.remove();
+      if (act && act.parentElement) act.parentElement.hidden = false;
+      if (expl) expl.textContent = "אירעה שגיאה זמנית בחיבור למנוע ה-AI. באפשרותך לגשת לכלל השירותים או לפנות לתמיכה הטכנית:";
+      if (act) act.href = role === "employer" ? "/services/#employers" : "/services/";
+      if (actText) actText.textContent = "לכל השירותים ←";
+      if (fallback) {
+        fallback.href = "/contact/?category=support&subject=" + encodeURIComponent("פנייה לתמיכה טכנית מתוך פורטל השירותים") + "&message=" + encodeURIComponent(val);
+      }
+      result?.classList.remove("hidden");
+    }
+  };
+
+  // Enter sends, Shift+Enter keeps the newline. Equivalent to src/lib/enter-to-send.ts
+  // (this script is is:inline and cannot import).
+  ["agent", "employer"].forEach(function (role) {
+    var ta = document.getElementById("portal-other-text-" + role);
+    if (!ta) return;
+    ta.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" || e.shiftKey || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.altKey || e.metaKey) return;
+      e.preventDefault();
+      if (e.repeat) return;
+      var btn = document.getElementById("portal-other-submit-" + role);
+      if (btn && !btn.disabled) btn.click();
+    });
+  });
+
+  // Expose to window for inline onclick handlers
+  window.openServicesModal = openServicesModal;
+  window.closeServicesModal = closeServicesModal;
+  window.switchModalRole = switchModalRole;
+</script>

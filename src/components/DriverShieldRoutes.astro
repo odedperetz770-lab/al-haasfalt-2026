@@ -1,0 +1,91 @@
+---
+/**
+ * X3 stage 5: the three routes of the driver shield, as three large cards (thumb zone, 48 px or more):
+ * cancel | convert to a warning | move to a lighter section. Rendered only while
+ * DRIVER_SHIELD_STAGE5_LIVE is true.
+ *  - cancel: sets the existing requestType "cancel" in the form.
+ *  - warning: scrolls to the existing DriverShieldWarningCheck (#warning-check).
+ *  - section: sets requestType "section_change" (accepted by the worker only while the flag is live).
+ */
+import { DRIVER_SHIELD_STAGE5_LIVE } from "../lib/driver-shield-pending";
+import { SECTION_CHANGE_COPY } from "../lib/driver-shield-track";
+
+// All customer-facing strings of this component.
+const COPY = {
+  heading: "איך רוצים לטפל בדוח?",
+  cancel: "ביטול",
+  warning: "המרה לאזהרה",
+  section: SECTION_CHANGE_COPY.label,
+  chosen: "נבחר המסלול:",
+};
+const live = DRIVER_SHIELD_STAGE5_LIVE;
+---
+
+{live && (
+  <section id="driver-routes" class="mb-6 scroll-mt-28" aria-labelledby="driver-routes-title" data-ds-routes data-chosen-label={COPY.chosen}>
+    <h2 id="driver-routes-title" class="text-lg sm:text-xl font-black text-[#222120] mb-3">{COPY.heading}</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" role="group" aria-label={COPY.heading}>
+      <button type="button" data-route="cancel" aria-pressed="false" class="ds-route min-h-[72px] rounded-2xl border-2 border-slate-200 hover:border-slate-300 bg-white px-4 py-4 text-center text-base font-black text-slate-900 shadow-sm cursor-pointer transition-colors">{COPY.cancel}</button>
+      <button type="button" data-route="warning" aria-pressed="false" class="ds-route min-h-[72px] rounded-2xl border-2 border-slate-200 hover:border-slate-300 bg-white px-4 py-4 text-center text-base font-black text-slate-900 shadow-sm cursor-pointer transition-colors">{COPY.warning}</button>
+      <button type="button" data-route="section_change" aria-pressed="false" class="ds-route min-h-[72px] rounded-2xl border-2 border-slate-200 hover:border-slate-300 bg-white px-4 py-4 text-center text-base font-black text-slate-900 shadow-sm cursor-pointer transition-colors">{COPY.section}</button>
+    </div>
+    <p data-ds-route-status role="status" aria-live="polite" class="hidden mt-3 rounded-xl bg-[#F5F4F1] border border-[#E8D5CC] px-4 py-3 text-sm font-bold text-[#1A52A6]"></p>
+  </section>
+)}
+
+<style>
+  .ds-route[aria-pressed="true"] {
+    border-color: #1A52A6;
+    background: #F5F4F1;
+    color: #1A52A6;
+  }
+  .ds-route:focus-visible {
+    outline: 2px solid #1A52A6;
+    outline-offset: 2px;
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-ds-routes]");
+  if (root) {
+    const status = root.querySelector<HTMLElement>("[data-ds-route-status]");
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-route]"));
+
+    function setRequestType(value: string, onlyIfCurrently?: string) {
+      // One select per track (only one is enabled at a time); set both so the pick survives a track switch.
+      document.querySelectorAll<HTMLSelectElement>('select[name="requestType"]').forEach((sel) => {
+        if (onlyIfCurrently !== undefined && sel.value !== onlyIfCurrently) return;
+        if (Array.from(sel.options).some((o) => o.value === value)) {
+          sel.value = value;
+          sel.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      });
+    }
+
+    function mark(route: string) {
+      buttons.forEach((b) => b.setAttribute("aria-pressed", b.dataset.route === route ? "true" : "false"));
+      const btn = buttons.find((b) => b.dataset.route === route);
+      if (status && btn) {
+        status.textContent = `${root!.dataset.chosenLabel || ""} ${btn.textContent || ""}`.trim();
+        status.classList.remove("hidden");
+      }
+    }
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const route = btn.dataset.route || "";
+        mark(route);
+        if (route === "warning") {
+          // Leaving the section route: do not keep "section_change" in the form.
+          setRequestType("cancel", "section_change");
+          document.getElementById("warning-check")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+        setRequestType(route);
+        const track = (document.getElementById("appealTrack") as HTMLInputElement | null)?.value;
+        const target = track ? "upload-section" : "appeal-track-cards";
+        document.getElementById(target)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+  }
+</script>

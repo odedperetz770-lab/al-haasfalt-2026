@@ -1,0 +1,47 @@
+== 1. service input (approved prices; posts carry no price by Oded's rule)
+   cv_polish: שדרוג קורות חיים | https://al-haasfalt.com/services/cv/ | 49 ₪ | not proven: 3 items
+   cv_custom: קורות חיים חדשים מאפס או מותאמים למשרה | https://al-haasfalt.com/services/cv-custom/ | 49 ₪ | not proven: 3 items
+   cv_executive: קורות חיים לבכירים | https://al-haasfalt.com/services/executive-resume/ | 54 ₪ | not proven: 3 items
+== 2. assets (real files; public URL is PLANNED, not uploaded)
+   image cv-card-1080x1350.png 1080x1350 sha256=bdd061dcd45030b8… → https://al-haasfalt.com/marketing/cv/cv-card-1080x1350.png?v=bdd061dcd450
+   video cv-reel-1080x1920.mp4 1080x1920 15s sha256=d79455c6e6c358cd… → https://al-haasfalt.com/marketing/cv/cv-reel-1080x1920.mp4?v=d79455c6e6c3
+
+== 3. run A (schedule), nothing approved yet, local file store
+   outcome: nothing_approved
+   cv-upgrade-ecc12ca7 [upgrade] media=image check=ok state=held_for_approval
+   cv-scratch-2ba1374d [scratch] media=image check=ok state=held_for_approval
+   cv-tailored-c54fe181 [tailored] media=video check=ok state=held_for_approval
+
+== 4. run B (store re-opened from disk), 'upgrade' + 'tailored' approved;
+      destination: 503 twice, then one post is made but its id record fails
+   outcome: partial
+   cv-upgrade-ecc12ca7 [upgrade] approval=approved state=unconfirmed attempts=3
+      2026-11-22T10:00:00.000Z run-20261122100000 not approved (pending): never sent
+      2026-11-22T12:00:00.000Z run-20261122120000 already in queue: not added again
+      2026-11-22T12:00:00.000Z run-20261122120000 attempt 1: Make HTTP 503
+      2026-11-22T12:00:00.000Z run-20261122120000 attempt 2: Make HTTP 503
+      2026-11-22T12:00:00.000Z run-20261122120000 attempt 3: post created, id record failed (no answer: may have been delivered)
+   cv-scratch-2ba1374d [scratch] approval=pending state=held_for_approval attempts=0
+      2026-11-22T10:00:00.000Z run-20261122100000 not approved (pending): never sent
+      2026-11-22T12:00:00.000Z run-20261122120000 already in queue: not added again
+      2026-11-22T12:00:00.000Z run-20261122120000 not approved (pending): never sent
+   cv-tailored-c54fe181 [tailored] approval=approved state=delivered_simulated attempts=1
+      2026-11-22T10:00:00.000Z run-20261122100000 not approved (pending): never sent
+      2026-11-22T12:00:00.000Z run-20261122120000 already in queue: not added again
+      2026-11-22T12:00:00.000Z run-20261122120000 attempt 1: delivered to the MOCK adapter (simulation, not a post)
+   adapter received cv-upgrade-ecc12ca7: image_url=https://al-haasfalt.com/marketing/cv/cv-card-1080x1350.png?v=bdd061dcd450 media=image https://al-haasfalt.com/marketing/cv/cv-card-1080x1350.png?v=bdd061dcd450 test=true
+   adapter received cv-tailored-c54fe181: image_url=null media=video https://al-haasfalt.com/marketing/cv/cv-reel-1080x1920.mp4?v=d79455c6e6c3 test=true
+
+== 5. run C (store re-opened): unconfirmed items are looked up, NOT sent again
+   cv-upgrade-ecc12ca7 [upgrade] state=delivered_simulated  last: 2026-11-23T10:00:00.000Z run-20261123100000 lookup: the post exists at the destination → delivered (not sent again)
+   cv-scratch-2ba1374d [scratch] state=held_for_approval  last: 2026-11-23T10:00:00.000Z run-20261123100000 not approved (pending): never sent
+   cv-tailored-c54fe181 [tailored] state=delivered_simulated  last: 2026-11-23T10:00:00.000Z run-20261123100000 already in queue: not added again
+   new sends in run C: 0
+
+== 6. missing media: image not hosted → asset_unavailable, nothing sent
+   cv-scratch-2ba1374d state=asset_unavailable; sent=0
+
+== 7. measurement (SIMULATED numbers, not a report)
+   {"simulated":true,"itemId":"cv-upgrade-ecc12ca7","landings":2,"formStarts":1,"browserReportedPaid":1,"verifiedPurchases":1,"note":"נתוני הדמיה. לא דוח ביצועים. רכישה מאומתת נספרת רק מרשומת תשלום בשרת."}
+
+== mock destination: 2 post(s) for 2 distinct item(s); real network calls: 0

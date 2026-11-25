@@ -1,0 +1,103 @@
+---
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+---
+
+<div
+  class:list={["payment-badges", compact && "payment-badges--compact"]}
+  dir="ltr"
+  role="img"
+  aria-label="אמצעי תשלום: Visa, Mastercard, PayPal"
+>
+  <span class="payment-badge" title="Visa">
+    <span class="payment-wordmark payment-wordmark--visa">VISA</span>
+  </span>
+  <span class="payment-badge" title="Mastercard">
+    <svg viewBox="0 0 36 22" class="payment-mark" aria-hidden="true">
+      <circle cx="13" cy="11" r="8" fill="#EB001B"></circle>
+      <circle cx="23" cy="11" r="8" fill="#F79E1B"></circle>
+      <path d="M18 5.2a8 8 0 0 1 0 11.6 8 8 0 0 1 0-11.6z" fill="#FF5F00"></path>
+    </svg>
+    <span class="payment-caption">Mastercard</span>
+  </span>
+  <span class="payment-badge" title="PayPal">
+    <span class="payment-wordmark payment-wordmark--paypal"><span class="pp-dark">Pay</span><span class="pp-light">Pal</span></span>
+  </span>
+</div>
+
+<style>
+  .payment-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+  }
+  .payment-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-height: 2.15rem;
+    padding: 0.25rem 0.55rem;
+    border-radius: 0.35rem;
+    background: #fff;
+    border: 1px solid rgba(34, 33, 32, 0.18);
+    color: #111;
+    line-height: 1;
+  }
+  .payment-mark {
+    display: block;
+    height: 1.05rem;
+    width: auto;
+    flex-shrink: 0;
+  }
+  /* Only what the checkout actually offers: card (Visa/Mastercard) and PayPal.
+     Apple Pay / Google Pay via PayPal are not available to Israeli merchants. */
+  .payment-wordmark--paypal {
+    font-style: italic;
+    letter-spacing: 0;
+  }
+  .pp-dark {
+    color: #003087;
+  }
+  .pp-light {
+    color: #009cde;
+  }
+  .payment-wordmark {
+    font-family: Inter, Arial, sans-serif;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    font-size: 0.8rem;
+    line-height: 1;
+  }
+  .payment-wordmark--visa {
+    color: #1a1f71;
+  }
+  .payment-caption {
+    font-family: Inter, Arial, sans-serif;
+    font-weight: 650;
+    font-size: 0.72rem;
+    color: #111;
+    white-space: nowrap;
+  }
+  .payment-badges--compact {
+    margin-top: 0.5rem;
+  }
+  .payment-badges--compact .payment-badge {
+    min-height: 1.85rem;
+    padding: 0.2rem 0.45rem;
+  }
+  .payment-badges--compact .payment-mark {
+    height: 0.95rem;
+  }
+  .payment-badges--compact .payment-wordmark {
+    font-size: 0.72rem;
+  }
+  .payment-badges--compact .payment-caption {
+    font-size: 0.68rem;
+  }
+</style>

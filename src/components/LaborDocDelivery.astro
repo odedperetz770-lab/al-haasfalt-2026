@@ -1,0 +1,72 @@
+---
+/**
+ * Delivery for the labor letters (/services/labor/*): after payment the visitor downloads the
+ * letter shown in LiveDocumentPreview as Word, or saves it as PDF through the print dialog.
+ *
+ * Before this, the pages promised "Word ו-PDF להורדה מיידית" but nothing listened to the payment,
+ * so a paying visitor got a thank-you message and no file (found 2026-11-05).
+ * The letter text is built in the browser and is fully visible before payment, so unlocking the
+ * download in the browser gives away nothing that was not already on screen.
+ */
+interface Props {
+  serviceId: string;
+  fileName: string;
+}
+const { serviceId, fileName } = Astro.props;
+---
+
+<div class="labor-delivery hidden mt-6 rounded-2xl border-2 border-[#5B6B3A] bg-[#F3F5EC] p-5" data-labor-delivery data-service-id={serviceId} data-file-name={fileName} role="status">
+  <p class="m-0 mb-3 font-black text-[#222120]">התשלום התקבל. המכתב מוכן להורדה:</p>
+  <div class="flex flex-col sm:flex-row gap-3">
+    <button type="button" data-labor-word class="min-h-[48px] px-5 rounded-xl bg-[#222120] hover:bg-[#1A52A6] text-white font-black text-sm cursor-pointer">הורדה כקובץ Word</button>
+    <button type="button" data-labor-pdf class="min-h-[48px] px-5 rounded-xl border-2 border-[#222120] bg-white text-[#222120] font-black text-sm cursor-pointer">שמירה כ-PDF / הדפסה</button>
+  </div>
+  <p class="m-0 mt-3 text-xs text-[#4A4844]">ב-PDF: בחלון ההדפסה בוחרים "שמירה כ-PDF".</p>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-labor-delivery]").forEach((box) => {
+    const serviceId = box.dataset.serviceId || "";
+    const fileName = box.dataset.fileName || "letter";
+
+    const letterHtml = (): string => {
+      const title = document.getElementById("preview-doc-title")?.textContent?.trim() || "";
+      const sub = document.getElementById("preview-doc-subtitle")?.textContent?.trim() || "";
+      const body = document.getElementById("live-doc-preview-body")?.innerHTML || "";
+      const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+      return `<!doctype html><html lang="he" dir="rtl" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${esc(title)}</title>
+<style>@page{size:A4;margin:2cm}body{direction:rtl;font-family:Arial,"David",sans-serif;font-size:12pt;line-height:1.6;color:#111}h1{font-size:16pt;margin:0 0 4pt}h4{font-size:12pt;margin:12pt 0 4pt}.sub{color:#444;margin:0 0 14pt}p{margin:0 0 8pt}</style></head>
+<body><h1>${esc(title)}</h1>${sub ? `<p class="sub">${esc(sub)}</p>` : ""}${body}</body></html>`;
+    };
+
+    const show = () => box.classList.remove("hidden");
+    try {
+      if (sessionStorage.getItem("paid-ref:" + serviceId)) show();
+    } catch { /* private mode */ }
+    window.addEventListener("payment:success", (e) => {
+      const id = (e as CustomEvent<{ serviceId?: string }>).detail?.serviceId;
+      if (id === serviceId) show();
+    });
+
+    box.querySelector("[data-labor-word]")?.addEventListener("click", () => {
+      const blob = new Blob(["﻿", letterHtml()], { type: "application/msword" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${fileName}.doc`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        URL.revokeObjectURL(a.href);
+        a.remove();
+      }, 1000);
+    });
+    box.querySelector("[data-labor-pdf]")?.addEventListener("click", () => {
+      const win = window.open("", "_blank");
+      if (!win) return;
+      win.document.write(letterHtml());
+      win.document.close();
+      win.focus();
+      setTimeout(() => win.print(), 300);
+    });
+  });
+</script>

@@ -1,0 +1,301 @@
+---
+import { MATCH_CATEGORIES, MATCH_REGIONS } from "../lib/field-dictionary";
+
+interface Props {
+  variant?: "page" | "compact";
+}
+
+const { variant = "page" } = Astro.props;
+const regionLabels = Object.fromEntries(MATCH_REGIONS);
+const categoryLabels = Object.fromEntries(MATCH_CATEGORIES);
+---
+
+<div
+  class:list={["match-live-feed", variant === "compact" && "match-live-feed--compact"]}
+  data-variant={variant}
+  data-region-labels={JSON.stringify(regionLabels)}
+  data-category-labels={JSON.stringify(categoryLabels)}
+>
+  {
+    variant === "page" ? (
+      <>
+        <h2 class="text-xl font-semibold text-[#222120] mb-4 text-center">סיום — מי במאגר עכשיו</h2>
+        <div class="grid sm:grid-cols-2 gap-5">
+          <section class="p-6 rounded-2xl bg-white" style="border: 1px solid rgba(34, 33, 32,0.08);" aria-label="מועמדים פעילים">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h3 class="font-semibold text-[#222120] text-sm">סוכנים שמחפשים עבודה</h3>
+              <span class="match-live-led h-2 w-2 shrink-0 rounded-full bg-amber-400" data-led="candidates" aria-hidden="true"></span>
+            </div>
+            <div class="match-live-viewport match-live-viewport--vertical" data-lane="candidates">
+              <p class="match-live-status text-sm text-slate-400">טוען...</p>
+            </div>
+          </section>
+          <section class="p-6 rounded-2xl bg-white" style="border: 1px solid rgba(34, 33, 32,0.08);" aria-label="משרות פתוחות">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h3 class="font-semibold text-[#222120] text-sm">מעסיקים שמחפשים אנשי שטח</h3>
+              <span class="match-live-led h-2 w-2 shrink-0 rounded-full bg-amber-400" data-led="jobs" aria-hidden="true"></span>
+            </div>
+            <div class="match-live-viewport match-live-viewport--vertical" data-lane="jobs">
+              <p class="match-live-status text-sm text-slate-400">טוען...</p>
+            </div>
+          </section>
+        </div>
+        <p class="text-xs text-slate-400 mt-3 text-center">רשימה מהמערכת מלמטה למעלה — שם ופרטי קשר מטושטשים. רואים שיש רשומה, בלי לחשוף זהות.</p>
+      </>
+    ) : (
+      <div class="rounded-xl overflow-hidden bg-white text-slate-900 border border-slate-200 shadow-sm">
+        <div class="flex items-center gap-2 px-3 py-1.5 border-b border-slate-100 bg-slate-50">
+          <span class="match-live-led h-2 w-2 shrink-0 rounded-full bg-amber-500" data-led="combined" aria-hidden="true"></span>
+          <span class="text-[10px] font-bold uppercase tracking-wide text-amber-900">MATCH חי</span>
+          <span class="match-live-status text-[11px] text-slate-500 truncate">טוען...</span>
+        </div>
+        <div class="match-live-viewport match-live-viewport--horizontal" data-lane="combined">
+          <p class="px-3 py-2 text-xs text-slate-400">טוען...</p>
+        </div>
+      </div>
+    )
+  }
+</div>
+
+<style is:global>
+  .match-live-viewport--vertical {
+    height: 12.5rem;
+    overflow: hidden;
+    position: relative;
+  }
+  .match-live-viewport--horizontal {
+    overflow: hidden;
+    position: relative;
+  }
+  .match-live-track {
+    display: flex;
+    width: max-content;
+    gap: 0.75rem;
+    animation: match-live-x 42s linear infinite;
+  }
+  .match-live-track--vertical {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 0.5rem;
+    animation: match-live-y 28s linear infinite;
+  }
+  .match-live-feed:hover .match-live-track,
+  .match-live-feed:hover .match-live-track--vertical {
+    animation-play-state: paused;
+  }
+  .match-live-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    white-space: nowrap;
+    border-radius: 0.5rem;
+    border: 1px solid rgba(34, 33, 32, 0.08);
+    background: #f8f9fa;
+    color: #222120;
+    font-size: 0.8125rem;
+    padding: 0.45rem 0.7rem;
+  }
+  .match-live-feed--compact .match-live-chip {
+    background: #FCFCFA;
+    border-color: #E5E4E0;
+    color: #33312E;
+  }
+  .match-live-chip strong {
+    color: #BDBAB2;
+    font-weight: 600;
+  }
+  .match-live-blur {
+    display: inline-block;
+    filter: blur(5px);
+    user-select: none;
+    max-width: 5.5rem;
+    overflow: hidden;
+    vertical-align: bottom;
+  }
+  @keyframes match-live-x {
+    from { transform: translateX(0); }
+    to { transform: translateX(50%); }
+  }
+  @keyframes match-live-y {
+    from { transform: translateY(0); }
+    to { transform: translateY(-50%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .match-live-track,
+    .match-live-track--vertical {
+      animation: none;
+    }
+    .match-live-viewport--vertical {
+      overflow-y: auto;
+      height: auto;
+      max-height: 12.5rem;
+    }
+    .match-live-viewport--horizontal {
+      overflow-x: auto;
+    }
+  }
+</style>
+
+<script>
+  type PublicCandidate = { region?: string; categories?: string[]; experienceYears?: number };
+  type PublicJob = { region?: string; category?: string; roleTitle?: string; companyName?: string | null };
+
+  function esc(value: string): string {
+    return value
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#39;");
+  }
+
+  function parseLabels(raw: string | undefined): Record<string, string> {
+    if (!raw) return {};
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return {};
+      return parsed as Record<string, string>;
+    } catch {
+      return {};
+    }
+  }
+
+  function regionOf(root: HTMLElement, key: string | undefined): string {
+    const map = parseLabels(root.dataset.regionLabels);
+    if (!key) return "";
+    return map[key] || key;
+  }
+
+  function categoryOf(root: HTMLElement, key: string | undefined): string {
+    const map = parseLabels(root.dataset.categoryLabels);
+    if (!key) return "";
+    return map[key] || key;
+  }
+
+  function setLed(root: HTMLElement, lane: string, state: "green" | "amber" | "red"): void {
+    const led = root.querySelector(`[data-led="${lane}"]`);
+    if (!(led instanceof HTMLElement)) return;
+    led.classList.remove("bg-amber-400", "bg-emerald-400", "bg-red-500");
+    led.classList.add(state === "green" ? "bg-emerald-400" : state === "red" ? "bg-red-500" : "bg-amber-400");
+  }
+
+  function candidateLine(root: HTMLElement, c: PublicCandidate): string {
+    const region = regionOf(root, c.region);
+    const cats = (Array.isArray(c.categories) ? c.categories : [])
+      .map((id) => categoryOf(root, id))
+      .filter(Boolean)
+      .slice(0, 2)
+      .join(" · ");
+    const years = typeof c.experienceYears === "number" && c.experienceYears > 0 ? `${c.experienceYears} שנות ניסיון` : "";
+    const parts = ["סוכן/ת שטח", region, cats, years].filter(Boolean);
+    return parts.join(" · ");
+  }
+
+  function jobLine(root: HTMLElement, j: PublicJob): string {
+    const title = typeof j.roleTitle === "string" ? j.roleTitle.trim() : "";
+    const region = regionOf(root, j.region);
+    const cat = categoryOf(root, j.category);
+    const company = typeof j.companyName === "string" && j.companyName.trim() ? j.companyName.trim() : "";
+    const parts = [title || "משרת שטח", region, cat, company].filter(Boolean);
+    return parts.join(" · ");
+  }
+
+  function chip(text: string, kind: "agent" | "job"): string {
+    const tag = kind === "agent" ? "סוכן" : "משרה";
+    const blur = kind === "agent" ? "שם מלא" : "איש קשר";
+    return `<span class="match-live-chip"><strong>${tag}</strong> <span class="match-live-blur" aria-hidden="true">${blur}</span> ${esc(text)}</span>`;
+  }
+
+  function fillVertical(viewport: HTMLElement, chips: string[]): void {
+    if (chips.length === 0) {
+      viewport.innerHTML =
+        '<p class="match-live-status text-sm text-slate-500">עדיין אין רשומות. אחרי הרשמה הגלילה מתמלאת מהמערכת.</p>';
+      return;
+    }
+    const loop = chips.length > 3 ? [...chips, ...chips] : chips;
+    const cls = chips.length > 3 ? "match-live-track--vertical" : "flex flex-col gap-2";
+    viewport.innerHTML = `<div class="${cls}" role="list">${loop.map((html) => `<div role="listitem">${html}</div>`).join("")}</div>`;
+  }
+
+  function fillHorizontal(viewport: HTMLElement, chips: string[]): void {
+    if (chips.length === 0) {
+      viewport.innerHTML =
+        '<p class="px-3 py-2 text-xs text-white/70">עדיין אין רשומות. אחרי הרשמה הגלילה מתמלאת מהמערכת.</p>';
+      return;
+    }
+    const loop = [...chips, ...chips];
+    viewport.innerHTML = `<div class="match-live-track py-2 pe-3">${loop.join("")}</div>`;
+  }
+
+  async function refresh(root: HTMLElement): Promise<void> {
+    const variant = root.dataset.variant || "page";
+    try {
+      const res = await fetch("/api/match/public-listings", { cache: "no-store" });
+      const data = await res.json();
+      if (!res.ok || !data?.ok) throw new Error("failed");
+      const candidates: PublicCandidate[] = Array.isArray(data.candidates) ? data.candidates : [];
+      const jobs: PublicJob[] = Array.isArray(data.jobs) ? data.jobs : [];
+      const agentChips = candidates.map((c) => chip(candidateLine(root, c), "agent"));
+      const jobChips = jobs.map((j) => chip(jobLine(root, j), "job"));
+
+      if (variant === "compact") {
+        const combined = [...jobChips, ...agentChips];
+        const viewport = root.querySelector('[data-lane="combined"]');
+        const status = root.querySelector(".match-live-status");
+        if (viewport instanceof HTMLElement) fillHorizontal(viewport, combined);
+        if (status instanceof HTMLElement) {
+          status.textContent = combined.length
+            ? `${jobs.length} משרות · ${candidates.length} פרופילים`
+            : "עדיין אין רשומות. אחרי הרשמה הגלילה מתמלאת מהמערכת";
+        }
+        setLed(root, "combined", combined.length ? "green" : "amber");
+        return;
+      }
+
+      const candView = root.querySelector('[data-lane="candidates"]');
+      const jobsView = root.querySelector('[data-lane="jobs"]');
+      if (candView instanceof HTMLElement) {
+        if (agentChips.length === 0) {
+          candView.innerHTML =
+            '<p class="match-live-status text-sm text-slate-500">עדיין אין סוכנים רשומים. אחרי הרשמה העמודה מתמלאת מהמערכת.</p>';
+        } else {
+          fillVertical(candView, agentChips);
+        }
+      }
+      if (jobsView instanceof HTMLElement) {
+        if (jobChips.length === 0) {
+          jobsView.innerHTML =
+            '<p class="match-live-status text-sm text-slate-500">עדיין אין משרות. אחרי פרסום משרה העמודה מתמלאת מהמערכת.</p>';
+        } else {
+          fillVertical(jobsView, jobChips);
+        }
+      }
+      setLed(root, "candidates", agentChips.length ? "green" : "amber");
+      setLed(root, "jobs", jobChips.length ? "green" : "amber");
+    } catch {
+      setLed(root, "candidates", "red");
+      setLed(root, "jobs", "red");
+      setLed(root, "combined", "red");
+      root.querySelectorAll(".match-live-viewport").forEach((el) => {
+        if (el instanceof HTMLElement) {
+          el.innerHTML = '<p class="match-live-status text-sm text-slate-400">לא ניתן לטעון כרגע.</p>';
+        }
+      });
+      const status = root.querySelector(".match-live-status");
+      if (status instanceof HTMLElement) status.textContent = "לא ניתן לטעון כרגע.";
+    }
+  }
+
+  function init(): void {
+    document.querySelectorAll<HTMLElement>(".match-live-feed").forEach((root) => {
+      if (root.dataset.bound === "1") return;
+      root.dataset.bound = "1";
+      void refresh(root);
+      window.setInterval(() => void refresh(root), 20_000);
+    });
+  }
+
+  init();
+  document.addEventListener("astro:page-load", init);
+</script>

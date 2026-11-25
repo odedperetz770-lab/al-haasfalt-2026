@@ -1,0 +1,101 @@
+---
+import { displayImage } from "../lib/webp";
+interface Props {
+  slug: string;
+  title: string;
+  date: string;
+  excerpt?: string;
+  image?: string | null;
+  compact?: boolean;
+  hideReadMore?: boolean;
+  hideExcerpt?: boolean;
+  /** "tall" gives the photo a real 16:10 frame (blog archive); default keeps the thin strip. */
+  imageSize?: "strip" | "tall";
+  category?: string;
+  readingMinutes?: number;
+}
+
+const {
+  slug,
+  title,
+  date,
+  excerpt = "",
+  image,
+  compact = false,
+  hideReadMore = false,
+  hideExcerpt = false,
+  imageSize = "strip",
+  category = "מכירות שטח",
+  readingMinutes,
+} = Astro.props;
+const tall = imageSize === "tall";
+
+const formattedDate = new Date(date).toLocaleDateString("he-IL", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+---
+
+<article class:list={[
+  "blog-card group flex flex-col h-full bg-white overflow-hidden border border-slate-200 hover:border-blue-400/50 transition-all duration-300",
+  tall ? "rounded-2xl shadow-sm hover:shadow-lg hover:-translate-y-1" : "rounded-xl hover:shadow-md",
+  compact ? "text-xs" : "text-sm",
+]}>
+  <a href={`/blog/${slug}/`} aria-label={`מאמר: ${title}`} class:list={[
+    "block relative bg-slate-100 overflow-hidden w-full",
+    tall ? "aspect-[16/10]" : "aspect-[16/9] h-24 max-h-24 rounded-t-lg",
+  ]}>
+    {
+      image ? (
+        <img
+          src={displayImage(image)}
+          alt={`${title} - עודד פרץ | על האספלט`}
+          loading="lazy"
+          decoding="async"
+          class="w-full h-full object-cover group-hover:scale-105 group-hover:brightness-105 transition-all duration-500"
+        />
+      ) : (
+        <div class="w-full h-full flex items-center justify-center bg-slate-50 text-slate-300" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-8 h-8"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M9 12h6M9 16h6"/></svg>
+        </div>
+      )
+    }
+    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
+  </a>
+
+  <div class:list={["flex flex-col flex-1", tall ? "p-4" : "p-3"]}>
+    <div class="flex items-center justify-between gap-1.5 text-[11px] text-slate-500 mb-1">
+      <time datetime={date} class="flex items-center gap-1">
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-400" aria-hidden="true"></span>
+        {formattedDate}
+        {typeof readingMinutes === "number" && readingMinutes > 0 && (
+          <span class="text-slate-400">· {readingMinutes} דק׳ קריאה</span>
+        )}
+      </time>
+      <span class="text-sky-700 font-semibold text-[10px] truncate max-w-[55%]">{category}</span>
+    </div>
+
+    <h3 class:list={["blog-card-title font-bold text-slate-900 line-clamp-2 leading-snug mb-1 group-hover:text-blue-700 transition-colors", tall ? "text-base" : "text-sm"]}>
+      <a href={`/blog/${slug}/`}>
+        {title}
+      </a>
+    </h3>
+
+    {!hideExcerpt && excerpt && (
+      <p class="blog-card-excerpt line-clamp-2 text-xs text-slate-600 leading-relaxed flex-1 mt-0.5">{excerpt}</p>
+    )}
+
+    {!hideReadMore && (
+      <a
+        href={`/blog/${slug}/`}
+        class="blog-card-more inline-flex items-center gap-1.5 font-bold text-xs text-blue-700 hover:text-blue-900 transition-colors self-start border-t border-slate-100 pt-2.5 mt-3 w-full justify-between min-h-11"
+      >
+        <span>קרא את המאמר המלא</span>
+        <svg class="w-3.5 h-3.5 rtl:rotate-180 text-blue-700 group-hover:translate-x-[-3px] transition-transform" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M2 10a.75.75 0 01.75-.75h12.59l-2.1-1.95a.75.75 0 111.02-1.1l3.5 3.25a.75.75 0 010 1.1l-3.5 3.25a.75.75 0 11-1.02-1.1l2.1-1.95H2.75A.75.75 0 012 10z" clip-rule="evenodd" />
+        </svg>
+      </a>
+    )}
+  </div>
+</article>

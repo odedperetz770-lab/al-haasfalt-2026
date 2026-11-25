@@ -1,0 +1,22 @@
+# Local worker, new code (19.11 delta), 2026-11-19T19:19:00+02:00. Throwaway D1/R2, dummy data, local test key. All PENDING_APPROVAL switches off.
+## 1. no key
+{"error":"Unauthorized"} [HTTP 401]
+## 2. dry run demo-paid (allowed)
+{"ok":true,"dryRun":true,"found":true,"alreadyPurged":false,"files":3,"paid":true,"clearsContact":false} [HTTP 200]
+## 3. confirm demo-paid (tool off pending approval)
+{"ok":false,"error":"early_deletion_disabled_pending_approval"} [HTTP 403]
+## 4. state after 3 (must be unchanged)
+[{"id":"demo-paid","payload_json":"{\"cvText\":\"דמה\",\"photoKey\":\"demo/photo-a.jpg\"}"}]
+[{"n":2}]
+## 5. weekly cron
+Ran scheduled event [HTTP 200]
+## 6. state after cron
+[{"id":"demo-neighbour","status":"COMPLETED","payload_json":"{\"cvText\":\"דמה ג\"}"},{"id":"demo-old-done","status":"COMPLETED","payload_json":"{\"purgedAt\":\"2026-11-19T17:19:06.918Z\",\"purgeReason\":\"delivered\"}"},{"id":"demo-paid","status":"COMPLETED","payload_json":"{\"cvText\":\"דמה\",\"photoKey\":\"demo/photo-a.jpg\"}"},{"id":"demo-revision","status":"IN_PROGRESS","payload_json":"{\"cvText\":\"דמה ה\"}"},{"id":"demo-unpaid","status":"AWAITING_PAYMENT","payload_json":"{\"freeText\":\"דמה\"}"}]
+[{"service_request_id":"demo-paid","storage_key":"demo/a-v0.pdf"},{"service_request_id":"demo-paid","storage_key":"demo/a-v1.docx"},{"service_request_id":"demo-neighbour","storage_key":"demo/c-v1.pdf"},{"service_request_id":"demo-revision","storage_key":"demo/e-v1.pdf"}]
+demo/a-v0.pdf: exists
+demo/a-v1.docx: exists
+demo/photo-a.jpg: exists
+demo/c-v1.pdf: exists
+demo/d-v1.pdf: deleted
+demo/e-v1.pdf: exists
+Expected: only demo-old-done purged; pendingFileKeys absent (all files deleted); demo-paid untouched (not due: last activity 10.11); demo-revision (IN_PROGRESS) kept; demo-unpaid (18 days) kept.

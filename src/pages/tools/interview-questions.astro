@@ -1,0 +1,271 @@
+---
+import { MATCH_ENABLED } from "../../lib/match-visibility";
+import { INTERVIEW_PREP_LIVE } from "../../lib/interview-prep-availability";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Hero from "../../components/Hero.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import ServicePurposeBox from "../../components/ServicePurposeBox.astro";
+import { QUESTION_BANK } from "../../data/question-bank";
+import { getAllPosts, getPostSlug, pickRelatedPosts } from "../../lib/posts";
+import "../../styles/pilot-theme.css";
+
+// More practice after the 10 core questions: the question bank by topic, each topic with the blog articles that cover it.
+const TOPIC_NEEDLES: Record<string, string[]> = {
+  field_sales: ["מכירות שטח", "סוכני שטח"],
+  dilemma: ["אתיקה", "דילמה"],
+  negotiation: ["משא ומתן", "סגירה", "מחיר"],
+  objections: ["התנגדויות", "התנגדות"],
+  resilience: ["דחייה", "חוסן", "סירוב"],
+  management: ["ניהול", "מנהל מכירות"],
+  strategy: ["אסטרטגיה", "תכנון", "יעדים"],
+  relationship: ["אמון", "לקוחות", "קשר"],
+};
+const allPosts = await getAllPosts();
+const extraTopics = Object.entries(
+  QUESTION_BANK.reduce<Record<string, typeof QUESTION_BANK>>((acc, q) => ((acc[q.category] ??= []).push(q), acc), {}),
+).map(([cat, items]) => ({
+  cat,
+  label: items[0].categoryLabel,
+  items,
+  posts: pickRelatedPosts(allPosts, TOPIC_NEEDLES[cat] ?? [], { count: 2 }).map((p) => ({ href: `/blog/${getPostSlug(p)}/`, title: p.data.title })),
+}));
+
+const questionsList = [
+  {
+    number: "01",
+    question: "איך נראה יום עבודה טיפוסי שלך בשטח, ואיך אתה מתכנן את קו הנסיעות מראש?",
+    objective: "לבחון יכולת ניהול זמן עצמאית, משמעת עצמית ותכנון טריטוריה אופטימלי.",
+    goodAnswer: "המועמד מתאר תכנון שבועי מוקדם, חלוקת לקוחות לפי עדיפויות (א', ב', ג'), ניצול זמן נסיעות ויצירת פגישות גיבוי באותו אזור.",
+    redFlag: "תגובות עמומות כמו 'אני יוצא בבוקר ונוסע לאן שצריך' או חוסר תכנון מוקדם של מסלול הנסיעה.",
+  },
+  {
+    number: "02",
+    question: "ספר על עסקה או פגישה בשטח שבה קיבלת 'לא' מוחלט מלקוח. איך הגבת ומה עשית לאחר מכן?",
+    objective: "לבחון חוסן מנטלי, התמודדות עם דחייה ויכולת למידה מטעויות.",
+    goodAnswer: "המועמד מבין ש'לא' בשטח הוא חלק מהתהליך, יודע לשאול שאלות מבררות בלי להילחץ, ושומר על קשר מקצועי להזדמנות עתידית.",
+    redFlag: "לקיחת דחייה באופן אישי, כעס על הלקוח, או ויתור מהיר ללא ניסיון להבין את סיבת ה'לא'.",
+  },
+  {
+    number: "03",
+    question: "איך אתה בונה אמון מול לקוח חדש לחלוטין (Cold Calling בשטח) תוך 5 הדקות הראשונות?",
+    objective: "לבחון תקשורת בין-אישית, שפת גוף ויכולת יצירת כימיה מהירה בשטח.",
+    goodAnswer: "הקשבה פעילה, התאמת שפת הגוף ללקוח, פנייה עניינית בגובה העיניים, ומתן ערך ראשוני ממוקד במקום 'דחיפת' מוצר.",
+    redFlag: "דיבור יתר, שימוש בתסריט שיחה גנרי שאינו מותאם לשטח, או חוסר יכולת לקרוא את תגובת הלקוח.",
+  },
+  {
+    number: "04",
+    question: "מה היחס הנכון בעיניך בין שימור לקוחות קיימים לבין גיוס לקוחות חדשים בטריטוריה?",
+    objective: "לבחון איזון אסטרטגי בין Hunting ל-Farming.",
+    goodAnswer: "הגדרת חלוקת זמן ברורה (למשל 60% שימור והרחבת סל, 40% פיתוח מנועי צמיחה חדשים), בהתאם ליעדי הארגון.",
+    redFlag: "התמקדות בלעדית באזור הנוחות של לקוחות קיימים, או לחלופין הזנחת לקוחות קיימים לטובת מרדף עיוור אחר חדשים.",
+  },
+  {
+    number: "05",
+    question: "איך אתה מנהל את הקשר והתיאום מול צוות ה-Back Office והמשרד?",
+    objective: "לבחון עבודת צוות, תקשורת בינארגונית והבנת תהליכי תפעול וגבייה.",
+    goodAnswer: "תפיסת ה-Back Office כשותף אסטרטגי להצלחה, העברת מידע מדויק בזמן, ודיווח מסודר ב-CRM.",
+    redFlag: "האשמת המשרד או ה-Back Office בעיכובים, או תפיסה ש'תפקיד המשרד לשרת את הסוכן'.",
+  },
+  {
+    number: "06",
+    question: "תאר מקרה שבו לקוח דרש הנחה חריגה או תנאי תשלום שאינם בנהלים כדי לסגור עסקה.",
+    objective: "לבחון שמירה על רווחיות החברה, ניהול מו\"מ ועמידה בנהלים.",
+    goodAnswer: "מתן דגש על ערך המוצר/השירות ולא על מחיר, בחינת אלטרנטיבות (כמו הגדלת כמות), והתייעצות עם המנהל במידת הצורך.",
+    redFlag: "ויתור מהיר על המחיר כדי 'לסגור עסקה בכל מחיר', או מתן הבטחות ללא כיסוי שאינן מאושרות בחברה.",
+  },
+  {
+    number: "07",
+    question: "איך אתה משתמש ב-CRM ובכלים דיגיטליים במהלך יום עבודה בשטח?",
+    objective: "לבחון משמעת דיווח, אוריינות טכנולוגית ושקיפות מול ההנהלה.",
+    goodAnswer: "עדכון ה-CRM בתום כל פגישה או בסוף יום השטח, תיעוד סיכומי פגישות ומעקב משימות (Follow-up) מובנה.",
+    redFlag: "זלזול במערכות הדיווח ('אני איש שטח, אין לי זמן למחשב') או דיווח חלקי בלבד בסוף החודש.",
+  },
+  {
+    number: "08",
+    question: "איך אתה מתמודד עם יום ארוך בשטח שבו רוב הפגישות לא התקדמו לפי המתוכנן?",
+    objective: "לבחון אופטימיות, ניהול אנרגיות והתאוששות מהירה.",
+    goodAnswer: "שמירה על אנרגיה חיובית, ביצוע שיחת חשיבה קצרה להפקת לקחים, ומיקוד בפגישות של למחרת.",
+    redFlag: "אובדן מוטיבציה, ירידה באנרגיה בפגישות הבאות באותו יום, או סיום מוקדם של יום העבודה.",
+  },
+  {
+    number: "09",
+    question: "איך אתה אוסף מידע מודיעיני על מתחרים בשטח ומה אתה עושה איתו?",
+    objective: "לבחון ערנות עסקית, ראייה רחבה והעברת מידע אסטרטגי לחברה.",
+    goodAnswer: "שימת לב למחירים, מוצרים חדשים ומבצעים של מתחרים אצל הלקוחות, והעברת דיווח מסודר למנהל המכירות.",
+    redFlag: "חוסר מודעות לסביבה התחרותית בטריטוריה או התעלמות ממה שקורה אצל הלקוח.",
+  },
+  {
+    number: "10",
+    question: "מה מניע אותך להצליח יום-יום בעבודת שטח עצמאית?",
+    objective: "לבחון מוטיבציה פנימית, שאיפה למצוינות וחיבור לתחום.",
+    goodAnswer: "שילוב של דרייב להשגת יעדים ומכירות, סיפוק מבניית יחסים ואמון עם לקוחות, והנאה מעבודה עצמאית בשטח.",
+    redFlag: "מוטיבציה שנשענת רק על שכר בסיס או חוסר תשוקה לעולם המכירות והשטח.",
+  },
+];
+
+const pageSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "10 שאלות חובה בראיון עבודה לאיש מכירות שטח - מדריך ואבחון מנהלים",
+      "description": "מדריך ושאלון אבחון איכותי לראיון עבודה לאיש מכירות שטח - כולל תשובות מצופות, נורות אדומות וקריטריונים להערכה.",
+      "author": {
+        "@type": "Person",
+        "name": "עודד פרץ",
+        "jobTitle": "יועץ ומלווה מנהלי מכירות",
+        "url": "https://al-haasfalt.com/about"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "על האספלט",
+        "url": "https://al-haasfalt.com"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": questionsList.map((q) => ({
+        "@type": "Question",
+        "name": q.question,
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": `מטרה: ${q.objective} | תשובה מצופה: ${q.goodAnswer} | נורה אדומה: ${q.redFlag}`
+        }
+      }))
+    }
+  ]
+};
+---
+
+<BaseLayout
+  title="10 שאלות חובה בראיון עבודה לאיש מכירות שטח - מדריך למנהלי מכירות ו-HR"
+  description="שאלון אבחון ומדריך מקיף לראיון עבודה לאיש מכירות שטח - כולל התשובות המצופות, הנורות האדומות והקריטריונים שחובה לבדוק. מאת עודד פרץ."
+>
+  <script type="application/ld+json" set:html={JSON.stringify(pageSchema)} />
+
+  <Hero
+    eyebrow="כלי אבחון ניהולי"
+    title="10 שאלות חובה בראיון עבודה לאיש מכירות שטח"
+    subtitle="מדריך מעשי למנהלי מכירות, סמנכ״לים ומנהלי משאבי אנוש - מטרת השאלה, התשובה המצופה והנורות האדומות"
+    textureClass="hero-road-glow"
+    size="compact"
+  />
+
+  <div data-pilot-family="tools" dir="rtl">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+    <ServicePurposeBox
+      purpose="עשר שאלות ראיון לסוכן שטח — לכל שאלה: למה שואלים, מה תשובה טובה ומה נורה אדומה. חינם."
+      youGet="שאלון להדפסה ותרגול. זה כלי חינמי, לא סינון מועמדים בתשלום."
+      notThis="לא מחליף את דף סינון הווידאו ולא הבטחת גיוס."
+    />
+  </div>
+
+  <section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+    <Breadcrumbs
+      items={[
+        { label: "השירותים שלי", href: "/services/" },
+        { label: "שאלות לראיון שטח", href: "/tools/interview-questions/" },
+      ]}
+    />
+
+    <div class="bg-white corner-cut p-6 sm:p-10 shadow-sm border border-black/5 mb-10">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-black/10 pb-6 mb-8">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-text-dark">שאלון אבחון מועמדים למכירות שטח</h2>
+          <p class="text-text-dark/70 mt-1">מאת עודד פרץ | על האספלט - גיוס וייעוץ לאנשי מכירות שטח</p>
+        </div>
+        <button
+          onclick="window.print()"
+          class="inline-flex items-center gap-2 min-h-11 rounded-lg bg-primary-dark hover:bg-black px-4 py-2.5 text-sm font-bold text-white hover:text-white transition-all shadow-sm self-start sm:self-auto cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+          </svg>
+          הדפס שאלון לראיון
+        </button>
+      </div>
+
+      <div class="prose prose-lg max-w-none text-text-dark/80 mb-10" dir="rtl">
+        <p class="text-lg leading-relaxed font-medium text-text-dark">
+          ראיון עבודה לאיש מכירות שטח אינו ראיון עבודה רגיל. קורות חיים מרשימים או 'כריזמה' בחדר הישיבות אינם מבטיחים הצלחה כשהסוכן נמצא לבדו על הכביש מול לקוחות. 
+          כלי אבחון זה מרכז 10 שאלות מפתח מבוססות על למעלה מ-25 שנות ניסיון בניהול שטח, שיעזרו לכם לזהות מועמד שטח אמיתי.
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-8">
+        {questionsList.map((item) => (
+          <div class="bg-bg-light/70 corner-cut p-6 border border-black/5 hover:border-accent-gold/40 transition-colors">
+            <div class="flex items-center gap-3 mb-3">
+              <span class="w-8 h-8 rounded-lg bg-primary-dark text-accent-gold font-extrabold flex items-center justify-center text-sm">
+                {item.number}
+              </span>
+              <h3 class="text-xl font-bold text-text-dark">{item.question}</h3>
+            </div>
+            
+            <div class="grid sm:grid-cols-3 gap-4 mt-4 text-sm">
+              <div class="bg-white p-4 rounded-lg border border-black/5">
+                <span class="font-bold text-primary-dark block mb-1">🎯 מטרת השאלה:</span>
+                <span class="text-text-dark/80">{item.objective}</span>
+              </div>
+              <div class="bg-emerald-50/60 p-4 rounded-lg border border-emerald-200/60">
+                <span class="font-bold text-emerald-800 block mb-1">✅ תשובה מצופה:</span>
+                <span class="text-emerald-950/80">{item.goodAnswer}</span>
+              </div>
+              <div class="bg-rose-50/60 p-4 rounded-lg border border-rose-200/60">
+                <span class="font-bold text-rose-800 block mb-1">🚩 נורה אדומה:</span>
+                <span class="text-rose-950/80">{item.redFlag}</span>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <details class="iq-more mt-10 rounded-2xl border border-slate-200 bg-white" dir="rtl">
+        <summary class="iq-more-btn">➕ שאלות נוספות להכנה ({QUESTION_BANK.length}) — לפי נושא</summary>
+        <div class="p-4 sm:p-6 space-y-4">
+          <p class="text-sm text-slate-600">לכל שאלה: למה שואלים אותה. עברו על הנושא שהכי מלחיץ אתכם, ותכינו תשובה עם דוגמה אמיתית מהשטח.</p>
+          {extraTopics.map((t) => (
+            <details class="iq-topic rounded-xl border border-slate-200">
+              <summary class="iq-topic-btn">{t.label} <span class="text-slate-500 font-semibold">({t.items.length})</span></summary>
+              <ol class="px-4 pb-4 space-y-3 list-decimal pr-8">
+                {t.items.map((q) => (
+                  <li><p class="font-bold text-[#222120]">{q.question}</p><p class="text-sm text-slate-600">למה שואלים: {q.purpose}</p></li>
+                ))}
+              </ol>
+              {t.posts.length > 0 && (
+                <p class="px-4 pb-4 text-sm"><span class="font-bold">לקריאה לפני הראיון: </span>{t.posts.map((p, i) => (<>{i > 0 && " · "}<a href={p.href} class="underline text-blue-800">{p.title}</a></>))}</p>
+              )}
+            </details>
+          ))}
+          {INTERVIEW_PREP_LIVE && (
+            <p class="text-sm"><a href="/services/interview-prep/" class="font-bold underline text-blue-800">רוצים סימולציה מותאמת לחברה ולמשרה שלכם? הכנה לראיון בקליק ←</a></p>
+          )}
+        </div>
+      </details>
+
+      <style>
+        .iq-more-btn { cursor: pointer; display: flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 1rem; font-weight: 900; font-size: 1.05rem; color: #222120; background: #fff7e6; border-radius: 1rem; }
+        .iq-more[open] > .iq-more-btn { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+        .iq-topic-btn { cursor: pointer; min-height: 48px; display: flex; align-items: center; gap: 0.4rem; padding: 0 1rem; font-weight: 800; color: #222120; }
+      </style>
+
+      {MATCH_ENABLED && (
+      <div class="mt-14 pt-8 border-t border-black/10 text-center">
+        <h3 class="text-2xl font-bold text-text-dark mb-3">מחפשים סוכן שטח מנצח לחברה?</h3>
+        <p class="text-text-dark/70 mb-6 max-w-xl mx-auto">
+          פרסמו משרת שטח במאגר MATCH וקבלו התאמות מדויקות של אנשי שטח מנוסים ישירות אליכם.
+        </p>
+        <div class="flex flex-wrap justify-center gap-4">
+          {MATCH_ENABLED && (<a
+            href="/services/match-employer/"
+            class="btn-lift btn-glow inline-flex items-center justify-center rounded-lg bg-accent-gold px-8 py-3.5 font-bold text-text-dark hover:brightness-110 shadow-md"
+          >
+            פרסום משרה וגיוס סוכן שטח
+          </a>)}
+        </div>
+      </div>
+      )}
+    </div>
+  </section>
+  </div>
+</BaseLayout>

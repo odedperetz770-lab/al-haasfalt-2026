@@ -1,0 +1,254 @@
+---
+import {
+  getRecommendationsForService,
+  normalizeServiceKey,
+  NEXT_STEP_BANNER_HEADING,
+  COMPLETED_SERVICES_STORAGE_KEY,
+  type ServiceRecommendation,
+} from "../data/serviceRecommendations";
+
+export interface Props {
+  service?: string;
+  heading?: string;
+  /** Explicit items (e.g. the blog "כלי עבודה משלים" block); otherwise derived from `service`. */
+  items?: ServiceRecommendation[];
+  hidden?: boolean;
+  markCompletedOnMount?: boolean;
+  class?: string;
+  id?: string;
+  isPostSuccess?: boolean;
+}
+
+const {
+  service,
+  heading = NEXT_STEP_BANNER_HEADING,
+  items,
+  hidden = false,
+  markCompletedOnMount = false,
+  class: className = "",
+  id,
+  isPostSuccess = false,
+} = Astro.props;
+
+const sourceKey = service || Astro.url.pathname;
+const canonicalKey = items ? null : normalizeServiceKey(sourceKey);
+const recommendations = items ?? getRecommendationsForService(sourceKey);
+---
+
+{
+  recommendations.length > 0 && (
+    <aside
+      id={id}
+      class:list={["next-step-banner no-print", className]}
+      hidden={hidden}
+      aria-label={heading}
+      data-next-step-banner
+      data-service-canonical={canonicalKey ?? ""}
+      data-mark-completed-mount={markCompletedOnMount ? "true" : undefined}
+      data-next-step-success={isPostSuccess ? "true" : undefined}
+    >
+      <div class="nsb-inner">
+        <div class="nsb-head-row">
+          <span class="nsb-eyebrow">שירות משלים</span>
+          <p class="nsb-heading">{heading}</p>
+        </div>
+        <div
+          class:list={[
+            "nsb-grid",
+            recommendations.length === 1 ? "nsb-grid--single" : "nsb-grid--multi",
+          ]}
+        >
+          {recommendations.map((item) => (
+            <a
+              href={item.href}
+              class="nsb-card"
+              data-recommended-target={item.targetId}
+            >
+              <div class="nsb-copy">
+                <span class="nsb-title">{item.title}</span>
+                <span class="nsb-reason">{item.reason}</span>
+              </div>
+              <span class="nsb-cta">{item.ctaLabel}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </aside>
+  )
+}
+
+{
+  markCompletedOnMount && canonicalKey && (
+    <script
+      is:inline
+      define:vars={{
+        storageKey: COMPLETED_SERVICES_STORAGE_KEY,
+        canonicalKey,
+      }}
+    >
+      (function () {
+        try {
+          var raw = localStorage.getItem(storageKey);
+          var arr = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(arr)) arr = [];
+          if (arr.indexOf(canonicalKey) === -1) {
+            arr.push(canonicalKey);
+            localStorage.setItem(storageKey, JSON.stringify(arr));
+          }
+        } catch (_e) {}
+      })();
+    </script>
+  )
+}
+
+<style>
+  .next-step-banner {
+    background-color: #F8FAFC;
+    border: 1px solid #DBEAFE;
+    border-inline-start: 4px solid #1F5FBF;
+    border-radius: 1rem;
+    padding: 1.15rem 1.25rem;
+    color: #0F172A;
+  }
+
+  .next-step-banner[hidden] {
+    display: none !important;
+  }
+
+  .nsb-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .nsb-head-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .nsb-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    background-color: #EEF3FB;
+    color: #1F5FBF;
+    font-size: 0.75rem;
+    font-weight: 800;
+  }
+
+  .nsb-heading {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #0F172A;
+    letter-spacing: 0.01em;
+  }
+
+  .nsb-grid {
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .nsb-grid--single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nsb-grid--multi {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 640px) {
+    .nsb-grid--multi {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .nsb-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    background-color: #ffffff;
+    border: 1px solid #DEDCD6;
+    border-radius: 0.75rem;
+    padding: 0.85rem 1rem;
+    text-decoration: none;
+    color: #222120;
+    transition:
+      border-color 0.15s ease,
+      background-color 0.15s ease,
+      transform 0.15s ease;
+  }
+
+  .nsb-card:hover {
+    border-color: #1F5FBF;
+    background-color: #ffffff;
+    transform: translateY(-2px);
+  }
+
+  .nsb-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+
+  .nsb-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #0F172A;
+    line-height: 1.3;
+  }
+
+  .nsb-reason {
+    font-size: 0.825rem;
+    color: #475569;
+    line-height: 1.45;
+  }
+
+  .nsb-cta {
+    flex-shrink: 0;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #1F5FBF;
+    background-color: #EEF3FB;
+    border: 1px solid #BFDBFE;
+    border-radius: 0.5rem;
+    padding: 0.4rem 0.7rem;
+    white-space: nowrap;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease,
+      border-color 0.15s ease;
+  }
+
+  .nsb-card:hover .nsb-cta {
+    background-color: #1F5FBF;
+    border-color: #1F5FBF;
+    color: #ffffff;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nsb-card,
+    .nsb-card:hover {
+      transform: none;
+      transition: none;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .nsb-card {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.6rem;
+    }
+
+    .nsb-cta {
+      align-self: flex-start;
+    }
+  }
+</style>
+

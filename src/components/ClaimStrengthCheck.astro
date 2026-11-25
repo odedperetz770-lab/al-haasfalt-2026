@@ -1,0 +1,131 @@
+---
+/**
+ * "How strong is my case?" — four tap questions, a documentation meter and the
+ * fitting route. Runs in the browser (src/lib/claim-strength.ts), no AI cost.
+ */
+---
+
+<section id="claim-strength" class="cs-box" dir="rtl" aria-labelledby="cs-title">
+  <p class="cs-sub" style="margin:0 0 0.2rem;font-weight:800">לפני שמתחילים · בדיקה 2 מתוך 2</p>
+  <h2 id="cs-title" class="cs-title">📊 אבחון עובדתי מובנה — כמה חזקות הראיות שלי? בדיקה של 30 שניות</h2>
+  <p class="cs-sub">4 שאלות בלחיצה. מקבלים מד של כמה המקרה מתועד ומוכן, טיפים לחיזוק, והמסלול המתאים. זו לא הערכת סיכויי זכייה.</p>
+
+  <div class="cs-q" data-q="subject">
+    <p>1. במה מדובר?</p>
+    <div class="cs-opts">
+      <button type="button" data-v="consumer">🛒 מוצר או שירות</button>
+      <button type="button" data-v="deposit">🏠 פיקדון / שכירות</button>
+      <button type="button" data-v="services">🔧 קבלן / נותן שירות</button>
+      <button type="button" data-v="damage">🩹 נזק שנגרם לי</button>
+      <button type="button" data-v="salary">💼 שכר / עמלות</button>
+    </div>
+  </div>
+  <div class="cs-q" data-q="evidence" data-multi="1">
+    <p>2. אילו ראיות יש לך? (אפשר לבחור כמה)</p>
+    <div class="cs-opts">
+      <button type="button" data-v="written">📄 מסמך / הודעה בכתב</button>
+      <button type="button" data-v="recording">🎙️ הקלטה / תמונות</button>
+      <button type="button" data-v="witness">👥 עד</button>
+      <button type="button" data-v="oral">🗣️ רק בעל פה</button>
+    </div>
+  </div>
+  <div class="cs-q" data-q="contact">
+    <p>3. פנית לצד השני?</p>
+    <div class="cs-opts">
+      <button type="button" data-v="refused">🚫 פניתי וסירבו</button>
+      <button type="button" data-v="ignored">🙉 פניתי והתעלמו</button>
+      <button type="button" data-v="partial">🤝 שילמו רק חלק</button>
+      <button type="button" data-v="none">⏳ עוד לא פניתי</button>
+    </div>
+  </div>
+  <div class="cs-q" data-q="timing">
+    <p>4. מתי זה קרה?</p>
+    <div class="cs-opts">
+      <button type="button" data-v="under1y">השנה</button>
+      <button type="button" data-v="1to3y">לפני 1–3 שנים</button>
+      <button type="button" data-v="3to7y">לפני 3–7 שנים</button>
+      <button type="button" data-v="over7y">לפני יותר מ-7 שנים</button>
+    </div>
+  </div>
+
+  <div id="cs-result" class="cs-result" hidden aria-live="polite">
+    <div class="cs-meter"><div id="cs-bar" class="cs-bar"></div></div>
+    <p id="cs-level" class="cs-level"></p>
+    <p id="cs-warning" class="cs-warning" hidden></p>
+    <ul id="cs-tips" class="cs-tips"></ul>
+    <a id="cs-route" class="cs-route" href="javascript:void(0)"></a>
+    <a id="cs-go" class="cs-route" href="#sc-wizard-section" style="margin-top:0.6rem;background:#222120;color:#BDBAB2">ממשיכים: כותבים את התביעה ←</a>
+  </div>
+</section>
+
+<style>
+  .cs-box { margin: 1.5rem auto; max-width: 48rem; background: #fff; border: 1px solid #E5E4E0; border-radius: 1.25rem; padding: 1.25rem; box-shadow: 0 1px 3px rgba(34, 33, 32, 0.06); }
+  .cs-title { font-size: 1.1rem; font-weight: 900; color: #222120; }
+  .cs-sub { font-size: 0.8rem; color: #5E5C57; margin: 0.25rem 0 1rem; }
+  .cs-q { margin-bottom: 1rem; }
+  .cs-q > p { font-size: 0.85rem; font-weight: 800; color: #33312E; margin-bottom: 0.45rem; }
+  .cs-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 0.45rem; }
+  .cs-opts button { padding: 0.65rem 0.5rem; border-radius: 0.85rem; border: 2px solid #E5E4E0; background: #fff; font-size: 0.8rem; font-weight: 700; color: #33312E; cursor: pointer; }
+  .cs-opts button:hover { border-color: #DAD8D2; background: #F5F4F1; }
+  .cs-opts button[aria-pressed="true"] { border-color: #1F5FBF; background: #ECEBE7; color: #1F5FBF; }
+  .cs-result { margin-top: 0.5rem; border-top: 1px solid #E5E4E0; padding-top: 1rem; }
+  .cs-meter { height: 0.9rem; border-radius: 999px; background: #E5E4E0; overflow: hidden; }
+  .cs-bar { height: 100%; width: 0; border-radius: 999px; transition: width 0.4s ease; }
+  .cs-level { margin-top: 0.5rem; font-weight: 900; font-size: 0.95rem; }
+  .cs-warning { margin-top: 0.5rem; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 0.75rem; padding: 0.6rem 0.75rem; font-size: 0.8rem; font-weight: 700; }
+  .cs-tips { margin: 0.6rem 0; padding-inline-start: 1.1rem; list-style: disc; font-size: 0.8rem; color: #4A4844; }
+  .cs-tips li { margin-bottom: 0.3rem; }
+  .cs-route { display: block; text-align: center; padding: 0.85rem 1rem; border-radius: 0.9rem; background: #1F5FBF; color: #fff; font-weight: 900; font-size: 0.9rem; }
+  @media (prefers-reduced-motion: reduce) { .cs-bar { transition: none; } }
+</style>
+
+<script>
+  import { assessClaim, type StrengthInput } from "../lib/claim-strength";
+
+  const box = document.getElementById("claim-strength");
+  if (box) {
+    const state: Record<string, string[]> = { subject: [], evidence: [], contact: [], timing: [] };
+    const $ = (id: string) => document.getElementById(id)!;
+
+    function update() {
+      if (!state.subject.length || !state.evidence.length || !state.contact.length || !state.timing.length) return;
+      const r = assessClaim({
+        subject: state.subject[0], evidence: state.evidence, contact: state.contact[0], timing: state.timing[0],
+      } as StrengthInput);
+      $("cs-result").hidden = false;
+      const bar = $("cs-bar");
+      bar.style.width = `${r.score}%`;
+      bar.style.background = r.level === "strong" ? "#16a34a" : r.level === "medium" ? "#BDBAB2" : "#dc2626";
+      $("cs-level").textContent =
+        r.level === "strong" ? `מתועד היטב (${r.score}/100) — יש על מה לבנות.`
+        : r.level === "medium" ? `מתועד חלקית (${r.score}/100) — כדאי לחזק לפני שמגישים.`
+        : `תיעוד חלש (${r.score}/100) — קודם אוספים ראיות.`;
+      const w = $("cs-warning");
+      w.hidden = !r.warning;
+      w.textContent = r.warning ?? "";
+      const ul = $("cs-tips");
+      ul.replaceChildren(...r.tips.map((t) => { const li = document.createElement("li"); li.textContent = t; return li; }));
+      const a = $("cs-route") as HTMLAnchorElement;
+      a.href = r.route.href;
+      a.textContent = `המסלול המתאים: ${r.route.label} ←`;
+    }
+
+    box.querySelectorAll<HTMLElement>(".cs-q").forEach((q) => {
+      const key = q.dataset.q!;
+      const multi = q.dataset.multi === "1";
+      q.querySelectorAll<HTMLButtonElement>("button").forEach((b) => {
+        b.setAttribute("aria-pressed", "false");
+        b.addEventListener("click", () => {
+          const v = b.dataset.v!;
+          if (multi) {
+            state[key] = state[key].includes(v) ? state[key].filter((x) => x !== v) : [...state[key], v];
+          } else {
+            state[key] = [v];
+          }
+          q.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(state[key].includes((x as HTMLButtonElement).dataset.v!))));
+          update();
+        });
+      });
+    });
+  }
+</script>

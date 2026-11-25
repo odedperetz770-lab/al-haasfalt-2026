@@ -1,0 +1,159 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import SchemaOrg from "../../../components/SchemaOrg.astro";
+import LegalHeaderNotice from "../../../components/LegalHeaderNotice.astro";
+import LegalDisclaimer from "../../../components/LegalDisclaimer.astro";
+import "../../../styles/pilot-theme.css";
+import { verifiedFactText, verifiedFactValue } from "../../../lib/legal-facts";
+
+const title = "דיני עבודה וסיום העסקה – מחשבונים, מכתבים וטפסים רשמיים | על האספלט";
+const description = "מרכז הכלים הטכנולוגיים לדיני עבודה: מחשבון הודעה מוקדמת, התפטרות בדין מפוטר (סעיף 11(א) לחוק פיצויי פיטורים), התפטרות מוצדקת בחוק, דרישת שכר מולן, זימון לשימוע והודעה לעובד.";
+
+// Facts shown on the cards come from legal-facts.json; an unverified fact is hidden.
+const warn = verifiedFactValue<{ min: number; max: number }>("resignation-11a-warning-days");
+const childMonths = verifiedFactValue<number>("severance-childcare-months");
+const showS6 = verifiedFactText("severance-health-s6") !== null;
+const showS7 = childMonths !== null;
+const showS8 = verifiedFactText("severance-relocation-s8") !== null;
+const sectionNums = [showS6 ? "6" : "", showS7 ? "7" : "", showS8 ? "8" : ""].filter(Boolean);
+// Page-level label only when all three are verified; otherwise one section would be credited with all three causes (review 13.11).
+const sectionsLabel = sectionNums.length === 3 ? `סעיפים ${sectionNums.join(", ")}` : "";
+const specialCauses = [
+  `מצב רפואי${showS6 ? " (סעיף 6)" : ""}`,
+  `טיפול בילד${childMonths !== null ? ` עד ${childMonths} חודשים מלידה` : ""}${showS7 ? " (סעיף 7)" : ""}`,
+  `והעתקת מקום מגורים${showS8 ? " (סעיף 8)" : ""}`,
+].join(", ");
+
+const laborServices = [
+  {
+    title: "הודעת התפטרות והודעה מוקדמת",
+    badge: "סעיפים 3-5 לחוק הודעה מוקדמת",
+    slug: "/services/labor/resignation-standard",
+    description: "חישוב מדויק של ימי ההודעה המוקדמת (שכר חודשי או שעתי עד 30 יום), ניסוח מכתב רשמי, דרישת גמר חשבון, פדיון חופשה, טופס 161 ומכתב שחרור קופות.",
+    icon: "📅",
+  },
+  {
+    title: "התפטרות בדין מפוטר (הרעת תנאים)",
+    badge: "סעיף 11(א) לחוק פיצויי פיטורים",
+    slug: "/services/labor/resignation-section-11a",
+    description: `תהליך דו-שלבי בהתאם לפסיקת בתי הדין לעבודה: שלב 1 – מכתב התראה ותיקון הפרה${warn ? ` (${warn.min}-${warn.max} ימים)` : ""}. שלב 2 – הודעת סיום עבודה בדין מפוטר לזכאות מלאה לפיצויים.`,
+    icon: "⚠️",
+  },
+  {
+    title: "התפטרות מוצדקת בחוק (בריאות, לידה, מגורים)",
+    badge: `${sectionsLabel ? `${sectionsLabel} לחוק` : "חוק"} פיצויי פיטורים`,
+    slug: "/services/labor/resignation-special",
+    description: `עילות סטטוטוריות מוגדרות המזכות במלוא פיצויי הפיטורים כחוק: ${specialCauses}.`,
+    icon: "🏥",
+  },
+  {
+    title: "דרישת שכר מולן וניכויים אסורים",
+    badge: "סעיפים 5, 17, 25 לחוק הגנת השכר",
+    slug: "/services/labor/wage-demand",
+    description: "בדיקת איחור בתשלום (לאחר ה-9 לחודש), זיהוי ניכויים בלתי חוקיים, והפקת התראה רשמית בטרם תביעת פיצויי הלנת שכר בבית הדין לעבודה.",
+    icon: "💰",
+  },
+  {
+    title: "זימון לשימוע לפני פיטורים",
+    badge: "חובת השימוע בפסיקת בתי הדין",
+    slug: "/documents/letters/hearing/",
+    description: "הפקת זימון מסודר לשימוע למעסיקים: פירוט מלא של הטענות והעילות, מתן שהות סבירה להיערכות, ויידוע בדבר הזכות לייצוג משפטי או ועד.",
+    icon: "📋",
+  },
+  {
+    title: "הודעה לעובד על תנאי עבודה",
+    badge: "חוק הודעה לעובד, תשס\"ב-2002",
+    slug: "/documents/letters/conditions/",
+    description: "מסמך סטטוטורי מחייב להגדרת תנאי ההעסקה: תיאור תפקיד, שכר, מועדי תשלום, שעות שבועיות, יום מנוחה והסכמים קיבוציים.",
+    icon: "📄",
+  },
+];
+---
+
+<BaseLayout title={title} description={description}>
+  <SchemaOrg
+    slot="head"
+    type="Service"
+    title="פורטל דיני עבודה וסיום העסקה"
+    description={description}
+    url="https://al-haasfalt.com/services/labor"
+  />
+
+  <div class="min-h-screen bg-slate-50 py-5 sm:py-10 text-slate-900" dir="rtl" data-pilot-family="legal">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- Breadcrumbs -->
+      <div class="flex items-center gap-2 text-xs text-slate-500 mb-5 flex-wrap">
+        <a href="/services/" class="inline-flex items-center min-h-11 hover:text-blue-700 transition-colors">כל השירותים</a>
+        <span>/</span>
+        <span class="text-blue-800 font-bold">דיני עבודה וסיום העסקה</span>
+      </div>
+
+      <!-- Hero Header -->
+      <div class="bg-white text-slate-900 p-6 sm:p-10 rounded-3xl mb-8 shadow-sm border border-blue-200 text-right">
+        <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-50 text-blue-900 border border-blue-200">
+            <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+            פורטל זכויות עבודה וסיום העסקה
+          </span>
+          <span class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1 rounded-full border border-slate-200">
+            מעוגן בחקיקה הישראלית ובפסיקת בתי הדין לעבודה
+          </span>
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black mb-3 text-slate-900 tracking-tight">
+          דיני עבודה, מכתבי התפטרות והגנה על שכר
+        </h1>
+        <p class="text-slate-600 text-sm sm:text-base md:text-lg leading-relaxed max-w-3xl">
+          כלים טכנולוגיים עצמאיים לחישוב מועדים, ניסוח מכתבים סטטוטוריים ובדיקת זכויות עבודה. כל מסמך נבנה עובדתית על פי החוקים הרלוונטיים ומלווה בתצוגה מקדימה מלאה.
+        </p>
+
+        <div class="mt-6">
+          <LegalHeaderNotice customText="כלי עזר טכנולוגי לשימוש עצמי (Self-Help): השירות אינו מהווה ייעוץ משפטי, אינו מעריך סיכויי תביעה ואינו יוצר יחסי עורך דין–לקוח. הנתונים מוזנים על ידי המשתמש בלבד." />
+        </div>
+      </div>
+
+      <!-- Services Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+        {laborServices.map((service) => (
+          <a
+            href={service.slug}
+            class="group bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm hover:shadow-md hover:border-blue-300 transition-all flex flex-col justify-between"
+          >
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-3xl">{service.icon}</span>
+                <span class="text-[11px] font-bold text-blue-800 bg-blue-50 px-2.5 py-1 rounded-full border border-blue-200">
+                  {service.badge}
+                </span>
+              </div>
+              <h2 class="text-xl font-black text-slate-900 mb-2 group-hover:text-blue-700 transition-colors">
+                {service.title}
+              </h2>
+              <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                {service.description}
+              </p>
+            </div>
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-blue-800">
+              <span>הפעלת אשף המסמך</span>
+              <span class="group-hover:translate-x-[-4px] transition-transform">←</span>
+            </div>
+          </a>
+        ))}
+      </div>
+
+      <!-- Statutory Grounding Notice -->
+      <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-6 sm:p-8 text-slate-900 text-xs sm:text-sm leading-relaxed mb-8">
+        <h3 class="font-black text-base mb-2">⚖️ עיגון סטטוטורי מלא</h3>
+        <p class="mb-3">
+          כל מכתב, הודעה או דרישה המופקים באמצעות המערכת מנוסחים על בסיס הוראות החוק החרותות: חוק הודעה מוקדמת לפיטורים ולהתפטרות, תשס"א-2001; חוק פיצויי פיטורים, תשכ"ג-1963; חוק הגנת השכר, תשי"ח-1958; וחוק הודעה לעובד, תשס"ב-2002.
+        </p>
+        <p>
+          המסמכים כוללים דרישה מפורשת למסירת טופס 161, שחרור קופות גמל וקרנות פנסיה, פירוט גמר חשבון ואישור על תקופת העבודה לפי סעיף 8 לחוק הודעה מוקדמת לפיטורים ולהתפטרות, התשס״א-2001.
+        </p>
+      </div>
+
+      <LegalDisclaimer />
+    </div>
+  </div>
+</BaseLayout>

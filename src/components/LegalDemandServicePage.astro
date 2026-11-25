@@ -1,0 +1,427 @@
+---
+import AnswerFirst from './AnswerFirst.astro';
+import FormAutosave from "./FormAutosave.astro";
+import DocSamplePreview from './DocSamplePreview.astro';
+// Shared page body for the three demand-letter services. One component rather
+// than three copied pages, so the form, upload rules and payment wiring can
+// never drift apart between them.
+//
+// Copy here is functional only (labels, what you receive, what this is not).
+// Marketing copy for these services has no approved source from Oded yet, so
+// none is invented - see the content rule in CLAUDE.md.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SchemaOrg from './SchemaOrg.astro';
+import RelatedArticles from './RelatedArticles.astro';
+import ServiceStartShell from './ServiceStartShell.astro';
+import LegalDisclaimer from './LegalDisclaimer.astro';
+import LegalHeaderNotice from './LegalHeaderNotice.astro';
+import ServicePurposeBox from './ServicePurposeBox.astro';
+import PaymentGate from './PaymentGate.astro';
+import ServicePaymentBox from './ServicePaymentBox.astro';
+import FieldHint from './FieldHint.astro';
+import HowToUpload from './HowToUpload.astro';
+import ProcessSteps from './ProcessSteps.astro';
+import PrivacyAgree from './PrivacyAgree.astro';
+import CustomerAccountGate from './CustomerAccountGate.astro';
+import SearchableChoice from './SearchableChoice.astro';
+import ServiceStatusLed from './ServiceStatusLed.astro';
+import EscalationCta from './EscalationCta.astro';
+import SubmissionGuideSection from './SubmissionGuideSection.astro';
+import { IL_PHONE_TITLE } from '../lib/field-dictionary';
+import { CITY_NAME_ITEMS } from '../lib/israel-cities-geo';
+import { SLA_DELIVERY_LINE_AI } from '../lib/sla';
+import { LEGAL_DEMAND_SERVICES, type LegalDemandKind } from '../lib/legal-demand';
+
+interface Props {
+  kind: LegalDemandKind;
+  heroTitle: string;
+  heroSubtitle: string;
+  addresseeLabel: string;
+  amountLabel: string;
+  eventDateLabel: string;
+  accountPlaceholder: string;
+}
+
+const { kind, heroTitle, heroSubtitle, addresseeLabel, amountLabel, eventDateLabel, accountPlaceholder } = Astro.props;
+// Some letters (worsened terms) have no fixed sum yet; their label says so and the field is then optional.
+const amountOptional = amountLabel.includes("לא חובה");
+const service = LEGAL_DEMAND_SERVICES[kind];
+const pagePath = `/services/${service.slug}/`;
+const sessionKey = `${service.slug}-service-request-id`;
+const endpoint = `/api/submit-${service.slug}`;
+---
+
+<BaseLayout
+  title={`${service.labelHe} בקליק — מכתב דרישה מוכן לשליחה`}
+  description={`${service.labelHe} בקליק: ${service.deliverableHe} ${service.amountIls} ₪. ניסוח במערכות AI מתקדמות על בסיס לשון החוק. לא ייעוץ משפטי.`}
+>
+  <SchemaOrg
+    slot="head"
+    type="Service"
+    title={`${service.labelHe} בקליק — מכתב דרישה מוכן לשליחה`}
+    description={`${service.deliverableHe} ${service.amountIls} ₪. ניסוח במערכות AI מתקדמות על בסיס לשון החוק.`}
+    url={`https://al-haasfalt.com${pagePath}`}
+    price={service.amountIls}
+  />
+
+  <main class="min-h-screen bg-[#f3f4f6] text-[#222120] py-10" dir="rtl">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* TODO: תוכן ממתין לאישור עודד: מסך הפתיחה, שורת המחיר וכותרות האקורדיון (שלב 4, 12.11) */}
+      <ServiceStartShell
+        title={heroTitle}
+        gets={[
+          heroSubtitle,
+          service.deliverableHe,
+        ]}
+        price={`${service.amountIls} ₪`}
+        note="זה לא ייעוץ משפטי ולא ייצוג."
+        flowTitle={service.labelHe}
+        storageKey={`${service.slug}-started`}
+      >
+      <CustomerAccountGate nextPath={pagePath}>
+        <FormAutosave target="#demand-form" />
+        <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-5 scroll-mt-28" id="demand-form" data-wizard>
+          <LegalHeaderNotice />
+          <h2 class="text-xl font-bold text-primary-dark">פרטי המכתב</h2>
+          <div data-wizard-step="הפרטים שלכם" data-step-icon="👤" class="space-y-5">
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-primary-dark mb-1" for="ld-name">שם מלא (יופיע כחותם המכתב)</label>
+              <input type="text" id="ld-name" required autocomplete="name" class="w-full p-3 border border-gray-300 rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-primary-dark mb-1" for="ld-phone">טלפון נייד</label>
+              <input type="tel" id="ld-phone" required autocomplete="tel" class="w-full p-3 border border-gray-300 rounded-xl text-sm" />
+              <FieldHint kind="write" text={IL_PHONE_TITLE} />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-primary-dark mb-1" for="ld-email">אימייל לקבלת המכתב</label>
+              <input type="email" id="ld-email" required autocomplete="email" class="w-full p-3 border border-gray-300 rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-primary-dark mb-1" for="ld-city">העיר שלכם</label>
+              <SearchableChoice id="ld-city" name="senderCity" allowCustom items={CITY_NAME_ITEMS} placeholder="חיפוש עיר…" />
+            </div>
+          </div>
+
+          </div>
+
+          <div data-wizard-step="הצד השני" data-step-icon="🏢" class="space-y-5">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-primary-dark mb-1" for="ld-addressee">{addresseeLabel}</label>
+              <input type="text" id="ld-addressee" data-company-lookup data-company-address-target="#ld-addressee-address" required class="w-full p-3 border border-gray-300 rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-primary-dark mb-1" for="ld-addressee-address">כתובת הצד השני (לא חובה)</label>
+              <input type="text" id="ld-addressee-address" class="w-full p-3 border border-gray-300 rounded-xl text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-primary-dark mb-1" for="ld-amount">{amountLabel}{amountOptional ? "" : " *"}</label>
+              <input type="number" id="ld-amount" required={!amountOptional} data-optional={amountOptional ? "1" : undefined} min="1" step="1" inputmode="numeric" class="w-full p-3 border border-gray-300 rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-primary-dark mb-1" for="ld-date">{eventDateLabel} *</label>
+              <input type="text" id="ld-date" required placeholder="למשל 3.8.2026" class="w-full p-3 border border-gray-300 rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-primary-dark mb-1" for="ld-days">ימים למענה</label>
+              <select id="ld-days" class="w-full p-3 border border-gray-300 rounded-xl text-sm bg-white">
+                <option value="7">7 ימים</option>
+                <option value="14" selected>14 ימים</option>
+                <option value="30">30 ימים</option>
+              </select>
+            </div>
+          </div>
+
+          </div>
+
+          <div data-wizard-step="מה קרה" data-step-icon="📝" class="space-y-5">
+          <div>
+            <label class="block text-xs font-bold text-primary-dark mb-1" for="ld-account">מה קרה? במילים שלכם *</label>
+            <textarea id="ld-account" rows="6" required minlength="30" placeholder={accountPlaceholder} class="w-full p-3 border border-gray-300 rounded-xl text-sm resize-y"></textarea>
+            <FieldHint kind="write" text="התיאור נכנס למכתב כמו שכתבתם אותו. כתבו עובדות: מה, מתי, כמה. לפחות כמה שורות." />
+          </div>
+
+          <div class="p-4 bg-gray-50 rounded-2xl border border-gray-200 space-y-3">
+            <p class="text-sm font-bold text-primary-dark">ראיות (כל קובץ הופך לנספח ממוספר)</p>
+            <input type="file" data-file-preview="off" id="ld-files" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.heic,.mp3,.wav,.m4a,.webm,.ogg,.docx,.doc,.txt" class="block w-full text-sm" />
+            <FieldHint kind="upload" text="צילומים, מסמכים או הקלטות. עד 25MB לקובץ, עד 12 קבצים. לא חובה, אבל מחזק את המכתב." />
+            <HowToUpload />
+
+            <div class="flex flex-wrap items-center gap-3">
+              <button type="button" id="ld-rec-btn" class="min-h-[44px] px-4 rounded-xl border border-slate-300 bg-white text-sm font-bold text-primary-dark">🎙️ הקלטה מהדפדפן</button>
+              <span id="ld-rec-status" class="text-xs text-gray-600" aria-live="polite"></span>
+            </div>
+            <ul id="ld-file-list" class="space-y-2"></ul>
+          </div>
+
+          </div>
+
+          <div data-wizard-step="סיכום ושליחה" data-step-icon="✅" class="space-y-5">
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+            <p class="mb-2 text-base font-black text-slate-900">זה מה שמילאתם. נכון?</p>
+            <div data-wizard-summary></div>
+          </div>
+          <PrivacyAgree id="ld-privacy" />
+          <button id="ld-submit" type="button" class="w-full min-h-[52px] bg-[#1F5FBF] text-white font-black text-base rounded-xl shadow-md hover:bg-[#174A96] transition-all">
+            הפקת מכתב התראה ודרישה רשמי (PDF)
+          </button>
+          <p id="ld-status" role="status" aria-live="polite" class="hidden text-sm font-medium px-4 py-3 rounded-xl"></p>
+          </div>
+        </div>
+
+        <div class="mt-8">
+          <PaymentGate gateId={service.slug} formAnchor="#demand-form" submittedNote="הפרטים נקלטו. מכתב הדרישה יישלח למייל לאחר הבדיקה המקצועית והסדרת התשלום.">
+            <ServicePaymentBox
+              price={`${service.amountIls} ₪`}
+              priceNote={`${service.labelHe} — מכתב דרישה מוכן לשליחה`}
+              amount={String(service.amountIls)}
+              itemName={`${service.labelHe} - מכתב דרישה`}
+              ctaLabel="המשך לתשלום"
+              trackingId={`${service.serviceType}_paypal`}
+              serviceId={service.serviceType}
+              activatesServiceRequestFromSessionKey={sessionKey}
+              disclaimer={["המכתב מעובד ומנוסח במערכות AI מתקדמות, על בסיס לשון החוק, ונשלח למייל עד 2 ימי עסקים (לרוב מהיר יותר).", "את המכתב שולחים אתם לצד השני — אנחנו לא שולחים במקומכם."]}
+            />
+          </PaymentGate>
+          <EscalationCta
+            mode={kind === "worsened_terms" ? "goready" : "small-claim"}
+          />
+        </div>
+      </CustomerAccountGate>
+
+      <Fragment slot="extras">
+        <details class="svc-acc">
+          <summary>לפני שמתחילים</summary>
+          <div class="svc-acc-body">
+            <LegalDisclaimer class="mt-4" />
+          </div>
+        </details>
+        <details class="svc-acc">
+          <summary>שאלות נפוצות</summary>
+          <div class="svc-acc-body">
+            <AnswerFirst />
+          </div>
+        </details>
+        <details class="svc-acc">
+          <summary>איך זה עובד</summary>
+          <div class="svc-acc-body">
+            <p class="text-slate-600 text-sm leading-relaxed mb-4">{heroSubtitle}</p>
+            <ServicePurposeBox
+              purpose={`להפוך את מה שקרה לכם למכתב דרישה מסודר, עם הראיות מצורפות כנספחים ממוספרים.`}
+              youGet={`${service.deliverableHe} נשלח למייל לאחר עיבוד במערכות AI מתקדמות.`}
+              notThis="זה לא ייעוץ משפטי ולא ייצוג. אתם שולחים את המכתב בעצמכם לצד השני."
+              price={`${service.amountIls} ₪`}
+              serviceId={service.serviceType}
+              prepare={["פרטי הצד השני: שם, ואם יש גם כתובת או מייל", "מה קרה ומה אתם דורשים", "ראיות: קבלות, חוזה, צילומים, התכתבויות"]}
+              startHref="#demand-form"
+            />
+            <div class="max-w-2xl">
+              <ProcessSteps
+                jumpHref="#demand-form"
+                steps={[
+                  { title: "מספרים מה קרה", description: "העובדות, למי המכתב, וכמה מגיע לכם — בטופס למטה." },
+                  { title: "מצרפים ראיות", description: "צילומים, הקלטות, מסמכים. כל קובץ הופך לנספח ממוספר." },
+                  { title: "תשלום ובדיקה", description: SLA_DELIVERY_LINE_AI },
+                ]}
+              />
+            </div>
+            <SubmissionGuideSection service={kind} class="mt-0" />
+          </div>
+        </details>
+        <details class="svc-acc">
+          <summary>דוגמה</summary>
+          <div class="svc-acc-body">
+            <DocSamplePreview id={service.slug} label={service.slug === "deal-cancellation" ? "הודעת הביטול" : "מכתב הדרישה"} />
+          </div>
+        </details>
+        <details class="svc-acc">
+          <summary>כלים ומקורות</summary>
+          <div class="svc-acc-body">
+            <ServiceStatusLed
+              service={service.serviceType}
+              connectedText="מקורות זכויות וחקיקה עונים."
+              fallbackText="המכתב נבנה מהעובדות שלכם גם בלי חיבור למקורות"
+            />
+          </div>
+        </details>
+        <details class="svc-acc">
+          <summary>עוד שירותים ומאמרים</summary>
+          <div class="svc-acc-body">
+            <RelatedArticles labels={["מכתב התראה", "תביעות קטנות", "גבייה", "עמלה", "זכויות עובדים"]} title="מדריכים משפטיים ומאמרים נוספים" count={3} />
+          </div>
+        </details>
+      </Fragment>
+      </ServiceStartShell>
+    </div>
+  </main>
+
+</BaseLayout>
+
+<script define:vars={{ endpoint, sessionKey }}>
+  (function () {
+    const fileInput = document.getElementById("ld-files");
+    const list = document.getElementById("ld-file-list");
+    const recBtn = document.getElementById("ld-rec-btn");
+    const recStatus = document.getElementById("ld-rec-status");
+    const submitBtn = document.getElementById("ld-submit");
+    const statusEl = document.getElementById("ld-status");
+
+    // Files the client picked plus any browser recordings, each with an
+    // optional one-line note that becomes the exhibit's description.
+    const items = [];
+
+    function render() {
+      if (!list) return;
+      list.innerHTML = "";
+      items.forEach((item, i) => {
+        const li = document.createElement("li");
+        li.className = "flex flex-wrap items-center gap-2 bg-white border border-slate-200 rounded-xl p-2";
+        const label = document.createElement("span");
+        label.className = "text-xs font-bold text-primary-dark";
+        label.textContent = `נספח ${i + 1}: ${item.file.name}`;
+        const note = document.createElement("input");
+        note.type = "text";
+        note.placeholder = "מה רואים בקובץ? (לא חובה)";
+        note.value = item.note;
+        note.maxLength = 160;
+        note.className = "flex-1 min-w-[160px] p-2 border border-gray-200 rounded-lg text-xs";
+        note.addEventListener("input", () => { item.note = note.value; });
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.textContent = "הסרה";
+        remove.className = "text-xs text-rose-700 underline min-h-[32px] px-2";
+        remove.addEventListener("click", () => { items.splice(i, 1); render(); });
+        li.append(label, note, remove);
+        list.appendChild(li);
+      });
+    }
+
+    fileInput?.addEventListener("change", () => {
+      for (const f of Array.from(fileInput.files || [])) {
+        if (items.length >= 12) break;
+        items.push({ file: f, note: "" });
+      }
+      fileInput.value = "";
+      render();
+    });
+
+    // Browser audio recording. Hidden entirely where MediaRecorder is missing
+    // rather than shown as a button that fails.
+    let recorder = null;
+    let chunks = [];
+    if (!window.MediaRecorder || !navigator.mediaDevices?.getUserMedia) {
+      recBtn?.classList.add("hidden");
+    }
+    recBtn?.addEventListener("click", async () => {
+      if (recorder && recorder.state === "recording") {
+        recorder.stop();
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        chunks = [];
+        recorder = new MediaRecorder(stream);
+        recorder.addEventListener("dataavailable", (e) => { if (e.data.size) chunks.push(e.data); });
+        recorder.addEventListener("stop", () => {
+          stream.getTracks().forEach((t) => t.stop());
+          const type = recorder.mimeType || "audio/webm";
+          const blob = new Blob(chunks, { type });
+          const ext = type.includes("mp4") ? "m4a" : type.includes("ogg") ? "ogg" : "webm";
+          const file = new File([blob], `הקלטה-${items.length + 1}.${ext}`, { type: type.split(";")[0] });
+          if (items.length < 12) items.push({ file, note: "הקלטה מהדפדפן" });
+          render();
+          recBtn.textContent = "🎙️ הקלטה מהדפדפן";
+          if (recStatus) recStatus.textContent = "ההקלטה נוספה כנספח.";
+        });
+        recorder.start();
+        recBtn.textContent = "⏹ עצירת הקלטה";
+        if (recStatus) recStatus.textContent = "מקליט…";
+      } catch {
+        if (recStatus) recStatus.textContent = "אין גישה למיקרופון. אפשר להעלות קובץ הקלטה במקום.";
+      }
+    });
+
+    function show(text, kind) {
+      if (!statusEl) return;
+      statusEl.classList.remove("hidden", "bg-red-50", "text-red-700", "bg-green-50", "text-green-700");
+      statusEl.classList.add(kind === "error" ? "bg-red-50" : "bg-green-50", kind === "error" ? "text-red-700" : "text-green-700");
+      statusEl.textContent = text;
+    }
+
+    const val = (id) => (document.getElementById(id)?.value || "").trim();
+
+    submitBtn?.addEventListener("click", async () => {
+      const name = val("ld-name"), phone = val("ld-phone"), email = val("ld-email");
+      const addressee = val("ld-addressee"), account = val("ld-account");
+      const amount = val("ld-amount"), eventDate = val("ld-date");
+      const amountOptional = document.getElementById("ld-amount")?.dataset.optional === "1";
+      if (!name || !phone || !email || !addressee || (!amount && !amountOptional) || !eventDate) {
+        show("נא למלא שם, טלפון, מייל, למי מופנה המכתב, סכום ותאריך האירוע.", "error");
+        return;
+      }
+      if (account.length < 30) {
+        show("נא לתאר מה קרה — לפחות כמה שורות.", "error");
+        return;
+      }
+      const privacy = document.getElementById("ld-privacy");
+      if (privacy instanceof HTMLInputElement && !privacy.checked) {
+        show("יש לאשר את מדיניות הפרטיות.", "error");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "שולח…";
+      const fd = new FormData();
+      fd.append("name", name);
+      fd.append("phone", phone);
+      fd.append("email", email);
+      fd.append("senderCity", val("ld-city"));
+      fd.append("addresseeName", addressee);
+      fd.append("addresseeAddress", val("ld-addressee-address"));
+      fd.append("amountIls", val("ld-amount"));
+      fd.append("eventDate", val("ld-date"));
+      fd.append("responseDays", val("ld-days"));
+      fd.append("clientAccount", account);
+      items.forEach((it) => {
+        fd.append("files", it.file);
+        fd.append("fileNotes", it.note || "");
+      });
+
+      try {
+        const res = await fetch(endpoint, { method: "POST", body: fd });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          show(`${data.message} מספר תיק: ${data.caseNumber}. אם לא תתקבל תשובה עד המועד שבמכתב — טופס התביעה הקטנה באתר ימולא אוטומטית מהפרטים האלה.`, "success");
+          if (data.requestId) sessionStorage.setItem(sessionKey, data.requestId);
+          // Kept on this device so the small-claim form can fill itself if the letter goes unanswered.
+          try {
+            localStorage.setItem("al-demand-letter", JSON.stringify({
+              savedAt: new Date().toISOString(), caseNumber: data.caseNumber || "", name, phone, email,
+              addressee, addresseeAddress: val("ld-addressee-address"), amount, eventDate,
+              responseDays: val("ld-days"), account,
+            }));
+          } catch {}
+          sessionStorage.setItem(`resume-submitted:${location.pathname}`, "1");
+          document.dispatchEvent(new CustomEvent("resume-form:submitted"));
+          submitBtn.textContent = "✓ נשלח — ממשיכים לתשלום למטה";
+        } else {
+          show(data.error || "שגיאה בשליחה", "error");
+          submitBtn.disabled = false;
+          submitBtn.textContent = "המשך לתשלום";
+        }
+      } catch {
+        show("שגיאת רשת — נסו שוב.", "error");
+        submitBtn.disabled = false;
+        submitBtn.textContent = "המשך לתשלום";
+      }
+    });
+  })();
+</script>

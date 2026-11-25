@@ -1,0 +1,108 @@
+---
+import { SITE_URL } from "../consts";
+
+interface Crumb {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  items: Crumb[];
+}
+
+const { items } = Astro.props;
+const trail: Crumb[] = [{ label: "דף הבית", href: "/" }, ...items];
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: trail.map((crumb, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    name: crumb.label,
+    item: new URL(crumb.href, SITE_URL).toString(),
+  })),
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+
+<!-- Small, quiet labels: orientation first, one tap back to any level. -->
+<nav aria-label="פירורי לחם" class="site-crumbs" dir="rtl">
+  <ol>
+    {
+      trail.map((crumb, i) => (
+        <li>
+          {i > 0 && (
+            <span class="site-crumbs-sep" aria-hidden="true">
+              ‹
+            </span>
+          )}
+          {i === trail.length - 1 ? (
+            <span aria-current="page" class="site-crumbs-current">
+              {crumb.label}
+            </span>
+          ) : (
+            <a href={crumb.href} class="site-crumbs-link">
+              {crumb.label}
+            </a>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  .site-crumbs {
+    font-size: 0.8125rem;
+  }
+  .site-crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .site-crumbs li {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .site-crumbs-sep {
+    color: #b3a996;
+    font-weight: 700;
+  }
+  .site-crumbs-link,
+  .site-crumbs-current {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.7rem;
+    border-radius: 999px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .site-crumbs-link {
+    color: #222120;
+    background: #ffffff;
+    border: 1px solid #ebe5d9;
+    transition: background-color 0.18s ease, color 0.18s ease;
+  }
+  .site-crumbs-link:hover {
+    background: #faf6ee;
+    color: #1A52A6;
+  }
+  .site-crumbs-link:focus-visible {
+    outline: 2px solid #1A52A6;
+    outline-offset: 2px;
+  }
+  .site-crumbs-current {
+    color: #222120;
+    background: #F2F1EE;
+    border: 1px solid #DEDCD6;
+    font-weight: 800;
+  }
+</style>

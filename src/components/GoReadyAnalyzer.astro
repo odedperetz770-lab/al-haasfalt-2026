@@ -1,0 +1,647 @@
+---
+/**
+ * GoReadyAnalyzer.astro
+ * GoReady 2.0 - B2B Multi-Document Analyzer & Cross-Referencing Matcher Engine
+ *
+ * Implements:
+ * 1. Split Document Intake (Dispute Selector + Base Contract + Actual Sales/Invoices/CSV).
+ * 2. Self-Help Argument Selector (Cards with checkboxes, ILS gap valuation, clause vs. actuals).
+ * 3. Final Evidence Brief compiler with Print-ready A4 PDF layout & page-bottom disclaimers.
+ */
+import LegalDraftWatermark from "./LegalDraftWatermark.astro";
+---
+
+<div id="goready-analyzer-root" class="rounded-3xl border border-slate-200 bg-white p-5 sm:p-8 shadow-xl" dir="rtl">
+  <!-- HEADER -->
+  <div class="border-b border-slate-100 pb-4 mb-6">
+    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold mb-2">
+      <span>⚡ מגיעים מוכנים 2.0 – דוח מצב לפני דיון</span>
+    </div>
+    <h2 class="text-xl sm:text-2xl font-black text-slate-900">
+      מגיעים מוכנים – דוח מצב לפני דיון
+    </h2>
+    <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+      לפני שנכנסים לדיון, גישור או בוררות: מעלים את כל החומרים (הקלטות קול, הודעות וואטסאפ, תמונות, מסמכים ותמלולים) — ומקבלים תמונת מצב הוגנת, ציר זמן מסודר ותיק מוצגים מסודר לדיון.
+    </p>
+  </div>
+
+  <!-- 3 DELIVERABLES SHOWCASE (תיאור התוצר) -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6 p-4 rounded-2xl bg-slate-50 border border-slate-200/90 text-right">
+    <div class="flex items-start gap-3 p-3 rounded-xl bg-white border border-slate-200/70 shadow-2xs">
+      <span class="text-2xl shrink-0">⏳</span>
+      <div>
+        <h4 class="font-bold text-slate-900 text-xs sm:text-sm">1. ציר זמן עובדתי</h4>
+        <p class="text-[11px] sm:text-xs text-slate-600 mt-0.5 leading-relaxed">מיפוי כרונולוגי של כל ההתרחשויות, השיחות והמועדים הקריטיים.</p>
+      </div>
+    </div>
+    <div class="flex items-start gap-3 p-3 rounded-xl bg-white border border-slate-200/70 shadow-2xs">
+      <span class="text-2xl shrink-0">🔍</span>
+      <div>
+        <h4 class="font-bold text-slate-900 text-xs sm:text-sm">2. איתור סתירות ונקודות תורפה</h4>
+        <p class="text-[11px] sm:text-xs text-slate-600 mt-0.5 leading-relaxed">הצלבת גרסאות, חשיפת פערי עובדות והכנה לטענות הצד שכנגד.</p>
+      </div>
+    </div>
+    <div class="flex items-start gap-3 p-3 rounded-xl bg-white border border-slate-200/70 shadow-2xs">
+      <span class="text-2xl shrink-0">📑</span>
+      <div>
+        <h4 class="font-bold text-slate-900 text-xs sm:text-sm">3. תיק ראיות מסודר להדפסה לדיון</h4>
+        <p class="text-[11px] sm:text-xs text-slate-600 mt-0.5 leading-relaxed">תיק מוצגים מובנה ומסודר בפורמט A4 להגשה לשופט, למגשר או לבורר.</p>
+      </div>
+    </div>
+  </div>
+
+  <form id="gr-analyze-form" class="space-y-6">
+    <!-- DISPUTE TYPE SELECTOR -->
+    <div>
+      <label class="block text-xs font-bold text-slate-700 mb-1.5">בחרו את סוג ההליך או המחלוקת *</label>
+      <select id="gr-dispute-type" class="w-full rounded-xl border border-slate-300 p-3 text-sm bg-white font-medium focus:ring-2 focus:ring-amber-500 focus:border-amber-500" required>
+        <option value="labor_dispute">סכסוך עבודה, הלנת שכר, עמלות והסכם שטח</option>
+        <option value="commercial_breach">סכסוך מסחרי, ספקים, הפרת חוזה והתקשרות</option>
+        <option value="agent_distribution">סכסוך סוכנים, הפצה ועמלות מכירה (B2B)</option>
+        <option value="supplier_nonpayment">אי-תשלום ספקים וחשבוניות פתוחות</option>
+        <option value="small_claims">תביעה כספית / תביעות קטנות / סכסוך צרכני</option>
+      </select>
+    </div>
+
+    <!-- PARTIES DETAILS -->
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">שם המבקש/ת (הצד שלך) *</label>
+        <input type="text" id="gr-claimant-name" class="w-full rounded-xl border border-slate-300 p-2.5 text-sm bg-white" placeholder="שם מלא / שם העסק" required />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">שם הצד שכנגד (החברה / הנתבע) *</label>
+        <input type="text" id="gr-respondent-name" data-company-lookup class="w-full rounded-xl border border-slate-300 p-2.5 text-sm bg-white" placeholder="שם הצד שכנגד / חברה" required />
+      </div>
+    </div>
+
+    <!-- SPLIT INTAKE SECTION (EXPANDED DROPZONES) -->
+    <div class="grid md:grid-cols-2 gap-5">
+      <!-- ZONE 1: PRIMARY EVIDENCE & DOCUMENTS -->
+      <div class="p-4 sm:p-5 rounded-2xl border-2 border-dashed border-indigo-200 bg-indigo-50/40 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-xl">📄</span>
+            <h3 class="text-sm font-black text-slate-900">אזור קליטה 1: מסמכים, הסכמים והקלטות</h3>
+          </div>
+          <p class="text-xs text-slate-600 mb-3 leading-relaxed">
+            העלו הקלטות, שיחות וואטסאפ, מסמכים, תמונות או תמלולים — המערכת תסדר ותצליב הכל לתיק דיון מסודר.
+          </p>
+
+          <input
+            type="file"
+            id="gr-contract-file"
+            accept=".mp3,.wav,.m4a,.png,.jpg,.jpeg,.pdf,.doc,.docx,.txt"
+            class="text-xs text-slate-700 mb-2 w-full file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700 cursor-pointer"
+          />
+
+          <label class="block text-[11px] font-bold text-slate-700 mt-2 mb-1">או הדביקו כאן טקסט, תמלול שיחה או סעיפים מרכזיים:</label>
+          <textarea
+            id="gr-contract-text"
+            rows="5"
+            class="w-full rounded-xl border border-slate-300 p-2.5 text-xs bg-white focus:ring-2 focus:ring-indigo-500"
+            placeholder="הדביקו כאן תמלול הקלטה, הודעות וואטסאפ, תוכן הסכם או סיכום פגישה..."
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- ZONE 2: SUPPORTING EVIDENCE, WHATSAPP & ACTUALS -->
+      <div class="p-4 sm:p-5 rounded-2xl border-2 border-dashed border-emerald-200 bg-emerald-50/40 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-xl">📊</span>
+            <h3 class="text-sm font-black text-slate-900">אזור קליטה 2: ראיות משלימות, תמונות ודוחות</h3>
+          </div>
+          <p class="text-xs text-slate-600 mb-3 leading-relaxed">
+            העלו הקלטות, שיחות וואטסאפ, מסמכים, תמונות או תמלולים — המערכת תסדר ותצליב הכל לתיק דיון מסודר.
+          </p>
+
+          <input
+            type="file"
+            id="gr-actuals-file"
+            accept=".mp3,.wav,.m4a,.png,.jpg,.jpeg,.pdf,.doc,.docx,.txt,.csv,.xlsx,.xls"
+            class="text-xs text-slate-700 mb-2 w-full file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer"
+          />
+
+          <label class="block text-[11px] font-bold text-slate-700 mt-2 mb-1">או הדביקו נתונים, ציר זמנים או דיווחי ביצוע:</label>
+          <textarea
+            id="gr-actuals-text"
+            rows="5"
+            class="w-full rounded-xl border border-slate-300 p-2.5 text-xs bg-white font-mono focus:ring-2 focus:ring-emerald-500"
+            placeholder="הדביקו נתוני ביצוע, הודעות, תאריכים או פירוט תשלומים ופערים..."
+          ></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="pt-2">
+      <div id="gr-form-feedback" class="hidden mb-3 p-3.5 rounded-xl text-xs font-bold border transition-all" role="alert"></div>
+      <button
+        type="submit"
+        id="gr-analyze-btn"
+        class="w-full py-4 rounded-xl bg-[#222120] hover:bg-slate-900 text-white font-black text-base shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
+      >
+        <span>⚖️ סדר והצלב את כל הראיות לתיק דיון מובנה ←</span>
+      </button>
+    </div>
+  </form>
+
+  <!-- MATCHING RESULTS & ARGUMENT SELECTOR SECTION -->
+  <div id="gr-results-section" class="hidden mt-10 pt-8 border-t border-slate-200 animate-in fade-in duration-300">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+      <div>
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-1">
+          <span>✔ ההצלבה הושלמה בהצלחה</span>
+        </div>
+        <h3 class="text-lg sm:text-xl font-black text-slate-900">
+          תפריט טיעונים וממצאי פערים (Self-Help Argument Selector)
+        </h3>
+        <p class="text-xs text-slate-500 mt-0.5">
+          סמנו בתיבות הסימון אילו טיעונים ופערי תשלום תרצו לכלול בדוח הראיות הסופי:
+        </p>
+      </div>
+
+      <!-- POTENTIAL GAP SUM -->
+      <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-center">
+        <span class="text-[11px] block font-bold text-amber-900">סך הפער שאותר:</span>
+        <span id="gr-total-potential-gap" class="text-base font-black text-amber-950 font-mono">0 ₪</span>
+      </div>
+    </div>
+
+    <!-- CARDS CONTAINER -->
+    <div id="gr-arguments-container" class="space-y-4 mb-6">
+      <!-- Injected dynamically via script -->
+    </div>
+
+    <!-- INLINE COMPILE FEEDBACK -->
+    <div id="gr-compile-feedback" class="hidden mb-3 p-3.5 rounded-xl text-xs font-bold border transition-all" role="alert"></div>
+
+    <!-- COMPILE ACTIONS -->
+    <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <div class="text-xs font-bold text-slate-900">
+          נבחרו: <span id="gr-selected-count" class="text-indigo-600 font-black">0</span> טיעונים
+        </div>
+        <div class="text-xs text-slate-600">
+          סך שווי התביעה המצטבר: <span id="gr-selected-total-sum" class="font-black text-rose-700 font-mono">0 ₪</span>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        id="gr-compile-report-btn"
+        class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-md transition-colors"
+      >
+        📑 הפק ריכוז ראיות ותחשיב מוגמר (PDF) ←
+      </button>
+    </div>
+  </div>
+
+  <!-- FINAL REPORT MODAL / PREVIEW CONTAINER -->
+  <div id="gr-report-container" class="hidden mt-10 pt-6 border-t border-slate-200">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+      <div>
+        <h3 class="text-lg font-black text-slate-900">ריכוז הראיות והתחשיב מוכן</h3>
+        <p class="text-xs text-slate-500">הדוח כולל את הטיעונים שנבחרו, ציר זמן והשוואה מספרית מלאה.</p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          id="gr-print-btn"
+          class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md transition-colors flex items-center gap-1.5"
+        >
+          <span>🖨️</span>
+          <span>הדפס / שמור כ-PDF</span>
+        </button>
+        <button
+          type="button"
+          id="gr-download-btn"
+          class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-800 font-bold text-xs transition-colors"
+        >
+          <span>📥 הורד קובץ HTML</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- TOP WATERMARK -->
+    <LegalDraftWatermark position="top" />
+
+    <!-- PREVIEW BOX -->
+    <div id="gr-report-preview-box" class="p-6 rounded-2xl bg-slate-50 border border-slate-300 max-h-[550px] overflow-y-auto text-xs sm:text-sm">
+      <!-- Injected HTML -->
+    </div>
+
+    <!-- BOTTOM WATERMARK -->
+    <LegalDraftWatermark position="bottom" />
+  </div>
+</div>
+
+<script>
+  interface DiscrepancyUI {
+    id: string;
+    title: string;
+    category: string;
+    contractClauseRef: string;
+    expectedValue: string;
+    actualValue: string;
+    differenceIls: number;
+    evidenceLineRef: string;
+    description: string;
+    impactSeverity: string;
+  }
+
+  let allDiscrepancies: DiscrepancyUI[] = [];
+  let currentTimeline: any[] = [];
+  let generatedReportHtml = "";
+
+  function initGoReadyAnalyzer() {
+    const form = document.getElementById("gr-analyze-form") as HTMLFormElement | null;
+    if (!form) return;
+
+    const analyzeBtn = document.getElementById("gr-analyze-btn") as HTMLButtonElement | null;
+    const resultsSection = document.getElementById("gr-results-section");
+    const argumentsContainer = document.getElementById("gr-arguments-container");
+    const totalPotentialGapEl = document.getElementById("gr-total-potential-gap");
+    const selectedCountEl = document.getElementById("gr-selected-count");
+    const selectedTotalSumEl = document.getElementById("gr-selected-total-sum");
+    const compileBtn = document.getElementById("gr-compile-report-btn");
+    const reportContainer = document.getElementById("gr-report-container");
+    const reportPreviewBox = document.getElementById("gr-report-preview-box");
+    const printBtn = document.getElementById("gr-print-btn");
+    const downloadBtn = document.getElementById("gr-download-btn");
+    const formFeedback = document.getElementById("gr-form-feedback");
+    const compileFeedback = document.getElementById("gr-compile-feedback");
+
+    function showInlineFeedback(
+      el: HTMLElement | null,
+      message: string,
+      type: "error" | "warning" | "success" = "error"
+    ) {
+      if (!el) return;
+      el.textContent = message;
+      el.className = "mb-3 p-3.5 rounded-xl text-xs font-bold border transition-all";
+      if (type === "error") {
+        el.classList.add("bg-rose-50", "text-rose-800", "border-rose-200");
+      } else if (type === "warning") {
+        el.classList.add("bg-amber-50", "text-amber-900", "border-amber-200");
+      } else {
+        el.classList.add("bg-emerald-50", "text-emerald-800", "border-emerald-200");
+      }
+      el.classList.remove("hidden");
+      el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function hideInlineFeedback(el: HTMLElement | null) {
+      if (!el) return;
+      el.classList.add("hidden");
+      el.textContent = "";
+    }
+
+    // Data Handoff: Pre-fill from sessionStorage or URL query params
+    try {
+      let prefill: any = null;
+      const stored = sessionStorage.getItem("gr-prefill-data");
+      if (stored) {
+        prefill = JSON.parse(stored);
+        sessionStorage.removeItem("gr-prefill-data");
+      }
+      const params = new URLSearchParams(window.location.search);
+      const claimant = prefill?.claimantName || params.get("claimant");
+      const respondent = prefill?.respondentName || params.get("respondent");
+      const contract = prefill?.storyText || prefill?.contractText || params.get("contract");
+      const dispute = prefill?.disputeType || params.get("dispute");
+
+      if (claimant) {
+        const el = document.getElementById("gr-claimant-name") as HTMLInputElement;
+        if (el && !el.value) el.value = claimant;
+      }
+      if (respondent) {
+        const el = document.getElementById("gr-respondent-name") as HTMLInputElement;
+        if (el && !el.value) el.value = respondent;
+      }
+      if (contract) {
+        const el = document.getElementById("gr-contract-text") as HTMLTextAreaElement;
+        if (el && !el.value) el.value = contract;
+      }
+      if (dispute) {
+        const el = document.getElementById("gr-dispute-type") as HTMLSelectElement;
+        if (el) el.value = dispute;
+      }
+    } catch (_) {}
+
+    // File input readers
+    const contractFileInput = document.getElementById("gr-contract-file") as HTMLInputElement | null;
+    const actualsFileInput = document.getElementById("gr-actuals-file") as HTMLInputElement | null;
+
+    async function readFileContent(file: File): Promise<string> {
+      const lower = file.name.toLowerCase();
+      if (
+        file.type === "application/pdf" ||
+        lower.endsWith(".pdf") ||
+        file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
+        lower.endsWith(".docx")
+      ) {
+        try {
+          const { extractResumeText } = await import("../lib/resume-extract-client");
+          const extracted = await extractResumeText(file);
+          if (extracted?.text) return extracted.text;
+        } catch (_) {}
+      }
+      if (lower.endsWith(".mp3") || lower.endsWith(".wav") || lower.endsWith(".m4a")) {
+        return `[קובץ הקלטת שמע מצורף: ${file.name} - גודל: ${(file.size / 1024).toFixed(1)} KB]`;
+      }
+      if (lower.endsWith(".png") || lower.endsWith(".jpg") || lower.endsWith(".jpeg")) {
+        return `[צילום מסך / תמונה מצורפת: ${file.name} - גודל: ${(file.size / 1024).toFixed(1)} KB]`;
+      }
+      try {
+        return await file.text();
+      } catch (_) {
+        return `[קובץ ראיה מצורף: ${file.name}]`;
+      }
+    }
+
+    contractFileInput?.addEventListener("change", async (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (file) {
+        const text = await readFileContent(file);
+        const textarea = document.getElementById("gr-contract-text") as HTMLTextAreaElement;
+        if (textarea && text) textarea.value = text.slice(0, 15000);
+      }
+    });
+
+    actualsFileInput?.addEventListener("change", async (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (file) {
+        const text = await readFileContent(file);
+        const textarea = document.getElementById("gr-actuals-text") as HTMLTextAreaElement;
+        if (textarea && text) textarea.value = text.slice(0, 15000);
+      }
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      hideInlineFeedback(formFeedback);
+
+      const contractText = (document.getElementById("gr-contract-text") as HTMLTextAreaElement)?.value.trim();
+      const actualsData = (document.getElementById("gr-actuals-text") as HTMLTextAreaElement)?.value.trim();
+      const disputeType = (document.getElementById("gr-dispute-type") as HTMLSelectElement)?.value;
+      const claimantName = (document.getElementById("gr-claimant-name") as HTMLInputElement)?.value.trim();
+      const respondentName = (document.getElementById("gr-respondent-name") as HTMLInputElement)?.value.trim();
+
+      if (!contractText && !contractFileInput?.files?.[0]) {
+        showInlineFeedback(formFeedback, "נא להזין או להעלות את מסמכי היסוד, ההסכם או ההקלטות.", "error");
+        return;
+      }
+
+      if (analyzeBtn) {
+        analyzeBtn.disabled = true;
+        analyzeBtn.textContent = "מצליב ומסדר ראיות לתיק דיון...";
+      }
+
+      try {
+        const res = await fetch("/api/goready/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contractText: contractText || "הסכם התקשרות מסחרי ועמלות מכירה",
+            actualsData: actualsData || "",
+            disputeType,
+          }),
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showInlineFeedback(formFeedback, data.error || "אירעה שגיאה בעיבוד המסמכים.", "error");
+          return;
+        }
+
+        allDiscrepancies = data.discrepancies || [];
+        currentTimeline = data.timeline || [];
+
+        if (totalPotentialGapEl) {
+          totalPotentialGapEl.textContent = `₪${(data.totalPotentialGapIls || 0).toLocaleString("he-IL")}`;
+        }
+
+        renderArgumentCards(allDiscrepancies);
+
+        if (resultsSection) {
+          resultsSection.classList.remove("hidden");
+          resultsSection.scrollIntoView({ behavior: "smooth" });
+        }
+      } catch (err) {
+        showInlineFeedback(formFeedback, "שגיאת תקשורת עם השרת.", "error");
+      } finally {
+        if (analyzeBtn) {
+          analyzeBtn.disabled = false;
+          analyzeBtn.textContent = "⚖️ סדר והצלב את כל הראיות לתיק דיון מובנה ←";
+        }
+      }
+    });
+
+    function renderArgumentCards(discrepancies: DiscrepancyUI[]) {
+      if (!argumentsContainer) return;
+      argumentsContainer.innerHTML = "";
+
+      discrepancies.forEach((item) => {
+        const card = document.createElement("div");
+        card.className =
+          "p-4 sm:p-5 rounded-2xl border border-slate-200 bg-white hover:border-indigo-300 transition-all shadow-sm";
+        card.innerHTML = `
+          <div class="flex items-start gap-3">
+            <input
+              type="checkbox"
+              id="chk-${item.id}"
+              value="${item.id}"
+              class="gr-arg-chk mt-1 h-5 w-5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+              checked
+            />
+            <div class="flex-1">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-2">
+                <label for="chk-${item.id}" class="text-sm font-black text-slate-900 cursor-pointer">
+                  ${item.title}
+                </label>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-black bg-rose-50 text-rose-700 border border-rose-200">
+                  פער כספי: ₪${item.differenceIls.toLocaleString("he-IL")}
+                </span>
+              </div>
+
+              <div class="grid sm:grid-cols-2 gap-2 text-xs text-slate-600 mb-2.5 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                <div><strong>סעיף ההסכם:</strong> ${item.contractClauseRef}</div>
+                <div><strong>אסמכתה בביצוע:</strong> ${item.evidenceLineRef}</div>
+                <div><strong>לפי החוזה:</strong> ${item.expectedValue}</div>
+                <div><strong>שולם בפועל:</strong> ${item.actualValue}</div>
+              </div>
+
+              <p class="text-xs text-slate-700 leading-relaxed">${item.description}</p>
+            </div>
+          </div>
+        `;
+        argumentsContainer.appendChild(card);
+      });
+
+      // Attach checkbox listeners
+      argumentsContainer.querySelectorAll(".gr-arg-chk").forEach((chk) => {
+        chk.addEventListener("change", updateSelectedTotals);
+      });
+
+      updateSelectedTotals();
+    }
+
+    function updateSelectedTotals() {
+      const checkedBoxes = Array.from(
+        document.querySelectorAll(".gr-arg-chk:checked")
+      ) as HTMLInputElement[];
+
+      const selectedIds = checkedBoxes.map((c) => c.value);
+      const selectedItems = allDiscrepancies.filter((d) => selectedIds.includes(d.id));
+      const totalSum = selectedItems.reduce((sum, d) => sum + d.differenceIls, 0);
+
+      if (selectedCountEl) selectedCountEl.textContent = String(selectedItems.length);
+      if (selectedTotalSumEl) selectedTotalSumEl.textContent = `₪${totalSum.toLocaleString("he-IL")}`;
+    }
+
+    // The report is the paid step: send the user to this page's GoReady
+    // payment box, or to the dedicated GoReady page when there isn't one.
+    function goToPayment() {
+      const box = document.querySelector('[data-service-id="goready"]') ||
+                  document.querySelector('[gateId="goready"]') ||
+                  document.querySelector('#goready-payment-box');
+      if (box) {
+        showInlineFeedback(
+          compileFeedback,
+          "השלימו את תשלום הבדיקה למטה, ואז לחצו שוב על הפקת ריכוז הראיות — הבחירות שלכם נשמרות.",
+          "warning"
+        );
+        box.scrollIntoView({ behavior: "smooth", block: "center" });
+      } else {
+        showInlineFeedback(
+          compileFeedback,
+          "הפקת ריכוז הראיות זמינה אחרי תשלום בדיקה בעמוד מגיעים מוכנים 2.0. מעביר לעמוד התשלום...",
+          "warning"
+        );
+        setTimeout(() => {
+          location.href = "/services/legal-tech/goready/#analyzer-section";
+        }, 1200);
+      }
+    }
+
+    compileBtn?.addEventListener("click", async () => {
+      hideInlineFeedback(compileFeedback);
+
+      const checkedBoxes = Array.from(
+        document.querySelectorAll(".gr-arg-chk:checked")
+      ) as HTMLInputElement[];
+
+      const selectedDiscrepancyIds = checkedBoxes.map((c) => c.value);
+      if (selectedDiscrepancyIds.length === 0) {
+        showInlineFeedback(compileFeedback, "חובה לסמן לפחות טיעון אחד להכללה בדוח הראיות הסופי.", "warning");
+        return;
+      }
+
+      let paymentRef = "";
+      try {
+        paymentRef = sessionStorage.getItem("paid-ref:goready") || "";
+      } catch {}
+      if (!paymentRef) {
+        goToPayment();
+        return;
+      }
+
+      compileBtn.textContent = "מפיק ריכוז ראיות ותחשיב...";
+
+      try {
+        const res = await fetch("/api/goready/compile-report", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            paymentRef,
+            selectedDiscrepancyIds,
+            allDiscrepancies,
+            metadata: {
+              disputeType: (document.getElementById("gr-dispute-type") as HTMLSelectElement)?.value,
+              claimantName: (document.getElementById("gr-claimant-name") as HTMLInputElement)?.value.trim() || "המבקש/ת",
+              respondentName: (document.getElementById("gr-respondent-name") as HTMLInputElement)?.value.trim() || "המשיב/ה",
+              timeline: currentTimeline,
+            },
+          }),
+        });
+
+        const data = await res.json();
+        if (data && data.needsPayment) {
+          goToPayment();
+          return;
+        }
+        if (!res.ok || !data.ok) {
+          showInlineFeedback(compileFeedback, data.error || "אירעה שגיאה בהפקת הדוח.", "error");
+          return;
+        }
+
+        generatedReportHtml = data.report.htmlContent;
+
+        if (reportPreviewBox) {
+          reportPreviewBox.innerHTML = generatedReportHtml;
+        }
+
+        if (reportContainer) {
+          reportContainer.classList.remove("hidden");
+          reportContainer.scrollIntoView({ behavior: "smooth" });
+        }
+      } catch (err) {
+        showInlineFeedback(compileFeedback, "שגיאת תקשורת.", "error");
+      } finally {
+        compileBtn.textContent = "📑 הפק ריכוז ראיות ותחשיב מוגמר (PDF) ←";
+      }
+    });
+
+    printBtn?.addEventListener("click", () => {
+      if (!generatedReportHtml) return;
+
+      const oldFrame = document.getElementById("gr-print-frame");
+      if (oldFrame) oldFrame.remove();
+
+      const iframe = document.createElement("iframe");
+      iframe.id = "gr-print-frame";
+      iframe.style.position = "fixed";
+      iframe.style.right = "0";
+      iframe.style.bottom = "0";
+      iframe.style.width = "0";
+      iframe.style.height = "0";
+      iframe.style.border = "0";
+      iframe.style.visibility = "hidden";
+      document.body.appendChild(iframe);
+
+      const frameDoc = iframe.contentWindow?.document || iframe.contentDocument;
+      if (!frameDoc || !iframe.contentWindow) return;
+
+      frameDoc.open();
+      frameDoc.write(generatedReportHtml);
+      frameDoc.close();
+
+      iframe.contentWindow.focus();
+      setTimeout(() => {
+        try {
+          iframe.contentWindow?.print();
+        } catch {
+          window.print();
+        }
+      }, 350);
+    });
+
+    downloadBtn?.addEventListener("click", () => {
+      if (!generatedReportHtml) return;
+      const blob = new Blob([generatedReportHtml], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `ריכוז_ראיות_GoReady_${Date.now()}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+  }
+
+  initGoReadyAnalyzer();
+  document.addEventListener("astro:page-load", initGoReadyAnalyzer);
+</script>

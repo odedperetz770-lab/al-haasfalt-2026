@@ -1,0 +1,671 @@
+---
+import { priceLabel } from "../config/prices";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import DocumentLanguageSelector from "../components/DocumentLanguageSelector.astro";
+import { DOC_MODULES, DOCS_SECTION_LABEL, DOCS_STRIP } from "../lib/documents-hub";
+
+/**
+ * "I need a document or contract" — Mini-Portal edition.
+ * Compact, categorized, filterable, and responsive so the user
+ * doesn't need to scroll endless pages.
+ */
+const groups = [
+  {
+    id: "work",
+    icon: "💼",
+    title: "עבודה ומסחר בשטח",
+    badge: "דיני עבודה ומסחר",
+    items: [
+      {
+        title: "תביעה נגד מעסיק",
+        line: "שכר, עמלות, פיטורים או זכויות שלא שולמו",
+        href: "/services/employer-claim/",
+        tag: "תביעה",
+        value: "סידור עובדות ונתונים למניעת התיישנות",
+        price: priceLabel("employer_claim"),
+        cta: "להפקת תביעה",
+      },
+      {
+        title: "מכתב על הרעת תנאים",
+        line: "המעסיק שינה לך תנאים לרעה בשטח",
+        href: "/services/worsened-terms/",
+        tag: "מכתב",
+        value: "מונע אובדן זכאות לפיצויי פיטורים מלאים",
+        price: priceLabel("worsened_terms"),
+        cta: "להוצאת מכתב",
+      },
+      {
+        title: "בדיקת חוזה עבודה לפני שחותמים",
+        line: "סריקת מלכודות, עמלות וסעיפים מקפחים",
+        href: "/services/before-you-sign/",
+        tag: "בדיקה",
+        value: "מונע חתימה על סעיפי קנס ואי-תחרות כובלים",
+        price: priceLabel("before_you_sign"),
+        cta: "לבדיקת החוזה",
+      },
+      {
+        title: "הכנת חוזה עבודה מגן",
+        line: "חוזה מסודר בין מעסיק לסוכן עם נספחי רכב",
+        href: "/services/contract-construction/",
+        tag: "חוזה",
+        value: "מגן מפני תביעות עבודה עתידיות ופרצות סודיות",
+        price: "",
+        cta: "להפקת חוזה",
+      },
+      {
+        title: "זיכרון דברים / הבנות מסחריות",
+        line: "הסכם עקרונות מחייב לסגירת עסקאות שטח והתקשרות",
+        href: "/templates/memorandum-of-understanding/",
+        tag: "זיכרון דברים",
+        value: "סוגר עסקת שטח מיידית ומונע נסיגה של הלקוח",
+        price: "חינם",
+        cta: "להורדת תבנית",
+      },
+    ],
+  },
+  {
+    id: "housing",
+    icon: "🏠",
+    title: "דיור ושכירות",
+    badge: "מקרקעין",
+    items: [
+      {
+        title: "חוזה שכירות בלתי מוגנת למגורים",
+        line: "הסכם שכירות דירה תקני ומקיף בהתאם לחוק שכירות הוגנת",
+        href: "/templates/residential-lease-agreement/",
+        tag: "חוזה שכירות",
+        value: "מגן על ביטחונות, תשלומי ועד ותיקון ליקויים",
+        price: "חינם בחוק",
+        cta: "להורדת חוזה",
+      },
+      {
+        title: "החזרת פיקדון משכירות",
+        line: "בעל הדירה מסרב להחזיר את הפיקדון או הערבות",
+        href: "/services/deposit-recovery/",
+        tag: "דרישה",
+        value: "מונע קיזוזים לא חוקיים והחזקת ערבויות",
+        price: priceLabel("deposit_recovery"),
+        cta: "לדרישת השבה",
+      },
+      {
+        title: "פינוי מושכר מהיר",
+        line: "הליך מזורז להשבת הנכס בשל הפרת חוזה",
+        href: "/services/legal-tech/?case=fast_track_eviction#tab-generator",
+        tag: "תקסד״א",
+        value: "חוסך חודשי גרירת רגליים והפסדי שכר דירה",
+        price: priceLabel("legal_tech_case"),
+        cta: "להליך מהיר",
+      },
+    ],
+  },
+  {
+    id: "consumer",
+    icon: "🛒",
+    title: "קניות וכסף",
+    badge: "הגנת הצרכן",
+    items: [
+      {
+        title: "ביטול עסקה והחזר כספי",
+        line: "מימוש זכות ביטול עסקת מכר מרחוק ואינטרנט",
+        href: "/services/deal-cancellation/",
+        tag: "ביטול",
+        value: "מונע דמי ביטול שרירותיים ומחייב החזר מלא",
+        price: priceLabel("deal_cancellation"),
+        cta: "לביטול עסקה",
+      },
+      {
+        title: "תביעת ספאם (סעיף 30א)",
+        line: "פיצוי סטטוטורי על הודעות פרסומת ו-SMS ללא הסכמה",
+        href: "/services/legal-tech/?case=spam_lawsuit#tab-generator",
+        tag: "ספאם",
+        value: "גביית עד 1,000 ₪ לכל הודעת ספאם ללא הוכחת נזק",
+        price: priceLabel("legal_tech_case"),
+        cta: "להפקת תביעה",
+      },
+    ],
+  },
+  {
+    id: "claims",
+    icon: "⚖️",
+    title: "תביעות קטנות והגנה",
+    badge: "ערכאות",
+    items: [
+      {
+        title: "הגשת תביעה קטנה",
+        line: "כתב תביעה עובדתי ומסודר להגשה עצמאית בנט המשפט",
+        href: "/services/small-claim-filing/",
+        tag: "עד 39.9K ₪",
+        value: "מארגן את העובדות לטיוטת תביעה תקנית בצירוף ספר נספחים ממוספרים",
+        price: priceLabel("small_claim_filing"),
+        cta: "לבניית תביעה",
+      },
+      {
+        title: "תבעו אותי (אני נתבע) — כתב הגנה",
+        line: "מענה ממוקד לטענות התביעה ובקשת דחייה",
+        href: "/services/statement-of-defense/",
+        tag: "כתב הגנה",
+        value: "מונע פסק דין בהעדר הגנה ועוצר שיטת מצליח",
+        price: priceLabel("statement_of_defense"),
+        cta: "להפקת הגנה",
+      },
+    ],
+  },
+  {
+    id: "other",
+    icon: "📁",
+    title: "תבניות נוספות ועזרה",
+    badge: "שירות עצמי",
+    items: [
+      {
+        title: "קטלוג תבניות חינמיות בחוק",
+        line: "הודעה לעובד, מכתב התפטרות, בקשת תלושים",
+        href: "/templates/",
+        tag: "חינם",
+        value: "מגוון מסמכים סטטוטוריים להורדה מיידית",
+        price: "חינם מלא",
+        cta: "לקטלוג תבניות",
+      },
+      {
+        title: "מחולל מסמכים דיגיטלי",
+        line: "הוצל״פ, קנסות, תביעות וסריקת ראיות",
+        href: "/services/legal-tech/",
+        tag: "פורטל מלא",
+        value: "ארגז כלים טכנולוגי מלא להליכים משפטיים",
+        price: priceLabel("legal_tech_case"),
+        cta: "למחולל המלא",
+      },
+      {
+        title: "לא מצאתם? שאלו אותנו",
+        line: "כתבו במילים שלכם ונכוון אתכם מיידית",
+        href: "/ask/",
+        tag: "מענה AI",
+        value: "הכוונה לשירות ולכלי המתאים באתר",
+        price: "חינם",
+        cta: "לשאול שאלה",
+      },
+      {
+        title: "אחר / נושא אחר (כתיבה חופשית)",
+        line: "צריכים מסמך שלא ברשימה? כתבו ישירות למנוע",
+        href: "#doc-other",
+        isOther: true,
+        tag: "פנייה",
+        value: "התאמה אישית של כלי העזר למקרה שלכם",
+        price: "הכוונה חינם",
+        cta: "לפנייה חופשית",
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="חוזים, מכתבים ומסמכים מוכנים לפי נושא | על האספלט"
+  description="איזה מסמך אתם צריכים? בוחרים תחום — עבודה, דיור, קניות, תביעות קטנות — ומגיעים ישר למסמך הנכון. שפה פשוטה ומסמכים מסודרים לעבודה, לדיור ולמסחר."
+>
+  <main data-pilot-family="documents" class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12 text-slate-900" dir="rtl">
+
+    <!-- HUB: "כל מסמך ומסמך" — four modules, all planned (see src/lib/documents-hub.ts) -->
+    <section class="docs-hub mb-12" aria-labelledby="docs-hub-title">
+      <h1 id="docs-hub-title" class="text-3xl sm:text-4xl font-black text-[#222120] tracking-tight text-center mb-4">
+        {DOCS_SECTION_LABEL}
+      </h1>
+      <p class="docs-hub-strip">
+        {DOCS_STRIP.map((s, i) => (
+          <>
+            {i > 0 && <span class="docs-hub-sep" aria-hidden="true">|</span>}
+            <span><span aria-hidden="true">{s.icon}</span> {s.text}</span>
+          </>
+        ))}
+      </p>
+      <div class="docs-hub-grid">
+        {DOC_MODULES.map((m) => (
+          <article id={m.id} class="docs-hub-card" aria-labelledby={`${m.id}-title`}>
+            <div class="docs-hub-card-head">
+              <span class="docs-hub-icon" aria-hidden="true">{m.icon}</span>
+              <h2 id={`${m.id}-title`} class="docs-hub-card-title">{m.title}</h2>
+              {m.status === "soon" && <span class="docs-hub-soon">בקרוב</span>}
+            </div>
+            <p class="docs-hub-desc">{m.description}</p>
+            <ul class="docs-hub-items">
+              {m.items.map((it) => (
+                <li id={`${m.id}-${it.id}`}>
+                  {it.href ? (
+                    <a href={it.href} class="docs-hub-link"><span>{it.label}</span><span class="docs-hub-price">{priceLabel(m.id === "articles" ? "doc_article" : m.id === "proofreading" ? "doc_proofread" : "doc_document")} ←</span></a>
+                  ) : (
+                    <span>{it.label}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- Documents already available on the site (unchanged list, search and free-text concierge) -->
+    <div class="text-center max-w-2xl mx-auto mb-8">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200/80 mb-3">
+        <span>📄</span>
+        <span>מרכז הטיוטות והתבניות בשירות עצמי (Self-Help)</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-black text-[#222120] tracking-tight mb-2">
+        מרכז הטיוטות והתבניות בשירות עצמי (Self-Help)
+      </h2>
+      <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+        תבניות וטיוטות מסודרות למילוי עצמי בהתאם לדין הישראלי, לפרקטיקה בשטח ולסגירת פרצות.
+      </p>
+
+      <!-- REAL-TIME SEARCH INPUT -->
+      <div class="mt-5 relative max-w-md mx-auto">
+        <input
+          type="text"
+          id="doc-search-input"
+          placeholder="חפש מסמך (למשל: שכר, חוזה, פיקדון, תביעה...)"
+          class="w-full rounded-2xl border border-slate-300 py-3 pr-10 pl-4 text-sm bg-white text-slate-900 shadow-sm focus:border-[#1A52A6] focus:ring-2 focus:ring-[#1A52A6]/20 outline-none transition"
+        />
+        <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-base" aria-hidden="true">🔍</span>
+      </div>
+    </div>
+
+    <!-- CATEGORY FILTER CAPSULES (MINI-PORTAL TABS) -->
+    <div class="flex items-center justify-center flex-wrap gap-2 mb-8" role="group" aria-label="סינון קטגוריות מסמכים">
+      <button
+        type="button"
+        data-cat-filter="all"
+        class="cat-filter-btn px-4 py-2 rounded-full text-xs font-bold transition-all bg-[#1D6B73] text-white shadow-sm"
+      >
+        הכל ({groups.reduce((acc, g) => acc + g.items.length, 0)})
+      </button>
+      {groups.map((g) => (
+        <button
+          type="button"
+          data-cat-filter={g.id}
+          class="cat-filter-btn px-4 py-2 rounded-full text-xs font-bold transition-all bg-white text-slate-700 border border-slate-200 hover:border-slate-300 hover:bg-slate-50"
+        >
+          <span class="ml-1">{g.icon}</span>
+          <span>{g.title}</span>
+        </button>
+      ))}
+    </div>
+
+    <!-- COMPACT CARDS GRID -->
+    <div id="docs-grid-container" class="space-y-8">
+      {groups.map((g) => (
+        <div data-doc-group={g.id} class="doc-group-section">
+          <div class="flex items-center justify-between mb-3 border-b border-slate-200 pb-2">
+            <h2 class="text-base font-black text-[#222120] flex items-center gap-2">
+              <span>{g.icon}</span>
+              <span>{g.title}</span>
+            </h2>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+              {g.badge}
+            </span>
+          </div>
+
+          <div class="grid sm:grid-cols-2 lg:grid-cols-2 gap-4">
+            {g.items.map((i) => (
+              <a
+                href={i.href}
+                data-doc-item
+                data-doc-title={i.title}
+                data-doc-line={i.line}
+                data-is-other={i.isOther ? "true" : undefined}
+                class:list={[
+                  "doc-card group flex flex-col justify-between p-4 sm:p-5 rounded-2xl border transition-all no-underline text-right shadow-xs",
+                  i.isOther
+                    ? "border-dashed border-blue-400 bg-blue-50/40 hover:bg-blue-100/60"
+                    : "border-slate-200 bg-white hover:border-[#1F5FBF] hover:shadow-md hover:-translate-y-0.5"
+                ]}
+              >
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="font-black text-sm sm:text-base text-[#222120] group-hover:text-[#1F5FBF] transition-colors leading-tight">
+                      {i.title}
+                    </span>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      {i.tag && (
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-900 border border-amber-200/80">
+                          {i.tag}
+                        </span>
+                      )}
+                      {i.price && (
+                        <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                          {i.price}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <p class="text-xs text-slate-600 leading-relaxed line-clamp-2 m-0 mb-2">
+                    {i.line}
+                  </p>
+                  {i.value && (
+                    <div class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-700 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200/80">
+                      <span class="text-amber-500 font-bold" aria-hidden="true">🛡️</span>
+                      <span>{i.value}</span>
+                    </div>
+                  )}
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                  <span class="text-[11px] font-bold text-slate-500">
+                    {i.isOther ? "טופס פנייה ישיר" : "הפקה ועריכה מקוונת"}
+                  </span>
+                  <span class="svc-cta-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-white font-bold text-xs shadow-xs">
+                    <span>{i.cta || "מעבר למסמך"}</span>
+                    <span class="svc-cta-arrow" aria-hidden="true">←</span>
+                  </span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <!-- No results message -->
+    <div id="no-docs-found" class="hidden text-center py-12 bg-slate-50 rounded-2xl border border-slate-200 mt-6">
+      <span class="text-3xl mb-2 block">🔍</span>
+      <h3 class="text-base font-bold text-slate-800 mb-1">לא נמצא מסמך התואם את החיפוש</h3>
+      <p class="text-xs text-slate-500 mb-4">נסו לחפש במילים אחרות או השתמשו בטופס הפנייה החופשית</p>
+      <button type="button" id="reset-search-btn" class="px-4 py-2 rounded-xl bg-[#1F5FBF] text-white text-xs font-bold cursor-pointer hover:bg-[#1A52A6] transition">
+        איפוס חיפוש
+      </button>
+    </div>
+
+    <!-- Free Text Box for 'Other' Document -->
+    <div id="doc-other-box" data-doc-ui class="hidden mt-8 p-6 rounded-3xl border-2 border-dashed border-blue-300 bg-blue-50/70 text-right space-y-4 shadow-sm animate-in fade-in duration-200">
+      <div id="doc-other" class="sr-only"></div>
+      <div class="flex items-center justify-between">
+        <h3 class="font-black text-slate-900 text-base flex items-center gap-2 m-0">
+          <span>✍️</span>
+          <span>אחר / נושא אחר (כתיבה חופשית)</span>
+        </h3>
+        <button type="button" id="doc-other-close" class="text-xs font-bold text-slate-500 hover:text-slate-800 bg-transparent border-0 cursor-pointer">✕ סגירה</button>
+      </div>
+      <p class="text-xs text-slate-600 m-0 leading-relaxed">
+        לא מצאתם את המסמך או החוזה שאתם צריכים? כתבו כאן בקצרה מה המסמך הדרוש או תיאור המקרה, ומנוע ה-AI יאתר את הכלי או השירות המתאים:
+      </p>
+      <DocumentLanguageSelector defaultLang="he" />
+      <div>
+        <label for="doc-other-text" class="block text-xs font-bold text-slate-700 mb-1">פירוט המסמך או הצורך (כתיבה חופשית):</label>
+        <textarea
+          id="doc-other-text"
+          rows="3"
+          maxlength="1000"
+          class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none bg-white text-slate-900 leading-relaxed"
+          placeholder="כתבו כאן בקצרה מה המסמך שאתם צריכים..."
+        ></textarea>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          id="doc-other-submit"
+          class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#1F5FBF] hover:bg-[#174A96] text-white font-black text-sm cursor-pointer transition-all shadow-sm"
+        >
+          <span>איתור מסמך או שירות מתאים ב-AI ←</span>
+        </button>
+        <button
+          type="button"
+          data-open-doc-preview="documents_inquiry"
+          class="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl border-2 border-[#1F5FBF] text-[#1F5FBF] bg-blue-50/70 hover:bg-blue-100 font-bold text-xs sm:text-sm cursor-pointer transition-all shadow-2xs"
+        >
+          <span>👁️</span>
+          <span>תצוגה מקדימה של המסמך</span>
+        </button>
+      </div>
+      <p id="doc-other-err" class="hidden text-xs text-red-600 font-bold m-0" role="alert"></p>
+
+      <!-- Loading indicator -->
+      <div id="doc-other-loading" class="hidden p-4 rounded-xl bg-white border border-blue-200 flex items-center gap-3 text-xs text-slate-700 font-medium">
+        <div class="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+        <span>המערכת מנתחת את הפנייה ומאתרת את המסמך או השירות המדויק...</span>
+      </div>
+
+      <!-- AI Result Box -->
+      <div id="doc-other-result" class="hidden p-5 rounded-2xl bg-white border border-blue-300 shadow-sm space-y-3.5">
+        <div class="flex items-center justify-between">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-100 text-[#1F5FBF] text-[11px] font-black">
+            <span>✨</span> מענה והכוונה אוטומטית (AI)
+          </span>
+        </div>
+        <p id="doc-other-explanation" class="text-xs sm:text-sm text-slate-800 leading-relaxed m-0 font-medium"></p>
+        <div class="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <a id="doc-other-action" href="javascript:void(0)" role="button" class="inline-flex items-center justify-center gap-2 py-2.5 px-5 rounded-xl bg-[#1F5FBF] hover:bg-[#174A96] text-white font-bold text-xs sm:text-sm shadow-sm transition">
+            <span id="doc-other-action-text">מעבר לשירות המומלץ ←</span>
+          </a>
+        </div>
+        <!-- Fallback: technical support safety net -->
+        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+          <span>נתקלת בתקלה טכנית או צורך בהחזר כספי?</span>
+          <a id="doc-other-fallback" href="/contact/?category=support" class="text-blue-700 hover:text-blue-900 font-bold underline">
+            פנייה לתמיכה הטכנית ←
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM NOTE -->
+    <div class="mt-10 p-4 rounded-2xl bg-slate-100 border border-slate-200 text-xs text-slate-500 leading-relaxed flex items-center justify-between flex-wrap gap-2">
+      <span>ℹ️ כלים לעריכה ועימוד עצמאי של מסמכים וחוזים — אינו מהווה ייעוץ משפטי של עורך דין.</span>
+      <a href="/" class="text-[#1A52A6] hover:underline font-bold">חזרה לדף הבית ←</a>
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .docs-hub-strip {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.35rem 0.9rem;
+    max-width: 44rem; margin: 0 auto 1.75rem; padding: 0.75rem 1rem; border-radius: 1rem;
+    background: #F2F1EE; border: 1px solid #E5E4E0; font-size: 0.9rem; font-weight: 800; color: #222120;
+  }
+  .docs-hub-sep { color: #BDBAB2; }
+  @media (max-width: 639px) { .docs-hub-sep { display: none; } }
+  .docs-hub-grid { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+  @media (min-width: 640px) { .docs-hub-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .docs-hub-card {
+    scroll-margin-top: 6rem; padding: 1.15rem; border-radius: 1.1rem; background: #FFFFFF;
+    border: 1px solid #E5E4E0; box-shadow: 0 1px 2px rgba(34, 33, 32, 0.06);
+  }
+  .docs-hub-card:target { border-color: #1A52A6; box-shadow: 0 0 0 2px rgba(26,82,166, 0.18); }
+  .docs-hub-card-head { display: flex; align-items: center; gap: 0.55rem; margin-bottom: 0.8rem; }
+  .docs-hub-icon {
+    display: inline-grid; place-items: center; width: 2.3rem; height: 2.3rem; border-radius: 0.7rem;
+    background: #F5F4F1; border: 1px solid #DAD8D2; font-size: 1.15rem; flex: none;
+  }
+  .docs-hub-card-title { margin: 0; font-size: 1.05rem; font-weight: 900; color: #222120; }
+  .docs-hub-card-head .docs-hub-soon { margin-inline-start: auto; }
+  .docs-hub-desc { margin: 0 0 0.8rem; font-size: 0.9rem; line-height: 1.55; color: #4A4844; }
+  .docs-hub-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+  .docs-hub-items li {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+    padding: 0.5rem 0.65rem; border-radius: 0.65rem; background: #FCFCFA; border: 1px solid #F0E8DC;
+    font-size: 0.9rem; font-weight: 600; color: #33312E;
+  }
+  .docs-hub-items li:has(.docs-hub-link) { padding: 0; }
+  .docs-hub-link {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; width: 100%;
+    padding: 0.5rem 0.65rem; border-radius: 0.65rem; color: #222120; font-weight: 700; text-decoration: none;
+  }
+  .docs-hub-link:hover { background: #F5F4F1; color: #1A52A6; }
+  .docs-hub-link:focus-visible { outline: 2px solid #1A52A6; outline-offset: 2px; }
+  .docs-hub-price { flex: none; font-size: 0.78rem; font-weight: 800; color: #1F5FBF; }
+  .docs-hub-soon {
+    flex: none; font-size: 0.7rem; font-weight: 800; padding: 0.12rem 0.5rem; border-radius: 999px;
+    color: #1F5FBF; background: #F5F4F1; border: 1px solid #DAD8D2;
+  }
+</style>
+
+<script>
+  import { renderClarify } from "../lib/concierge-clarify-dom";
+
+  // Filter by category tabs
+  const filterBtns = document.querySelectorAll<HTMLButtonElement>('[data-cat-filter]');
+  const groupSections = document.querySelectorAll<HTMLElement>('[data-doc-group]');
+  const searchInput = document.getElementById('doc-search-input') as HTMLInputElement | null;
+  const noDocsFound = document.getElementById('no-docs-found');
+  const resetSearchBtn = document.getElementById('reset-search-btn');
+
+  let activeCategory = 'all';
+
+  function applyFilters() {
+    const query = searchInput?.value.trim().toLowerCase() || '';
+    let totalVisible = 0;
+
+    groupSections.forEach((section) => {
+      const groupCat = section.dataset.docGroup;
+      const isCatMatch = activeCategory === 'all' || activeCategory === groupCat;
+      const cards = section.querySelectorAll<HTMLElement>('[data-doc-item]');
+      let visibleInGroup = 0;
+
+      cards.forEach((card) => {
+        const title = (card.dataset.docTitle || '').toLowerCase();
+        const line = (card.dataset.docLine || '').toLowerCase();
+        const isSearchMatch = !query || title.includes(query) || line.includes(query);
+
+        if (isCatMatch && isSearchMatch) {
+          card.classList.remove('hidden');
+          card.classList.add('flex');
+          visibleInGroup++;
+          totalVisible++;
+        } else {
+          card.classList.add('hidden');
+          card.classList.remove('flex');
+        }
+      });
+
+      if (visibleInGroup > 0) {
+        section.classList.remove('hidden');
+      } else {
+        section.classList.add('hidden');
+      }
+    });
+
+    if (noDocsFound) {
+      noDocsFound.classList.toggle('hidden', totalVisible > 0);
+    }
+  }
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeCategory = btn.dataset.catFilter || 'all';
+
+      // Update button styles
+      filterBtns.forEach((b) => {
+        const isSelected = b === btn;
+        b.classList.toggle('bg-[#1D6B73]', isSelected);
+        b.classList.toggle('text-white', isSelected);
+        b.classList.toggle('shadow-sm', isSelected);
+        b.classList.toggle('bg-white', !isSelected);
+        b.classList.toggle('text-slate-700', !isSelected);
+        b.classList.toggle('border-slate-200', !isSelected);
+      });
+
+      applyFilters();
+    });
+  });
+
+  searchInput?.addEventListener('input', applyFilters);
+  resetSearchBtn?.addEventListener('click', () => {
+    if (searchInput) searchInput.value = '';
+    activeCategory = 'all';
+    filterBtns[0]?.click();
+  });
+
+  // Free text / 'Other' box handling
+  const otherLinks = document.querySelectorAll<HTMLAnchorElement>('a[data-is-other="true"]');
+  const otherBox = document.getElementById("doc-other-box");
+  const otherClose = document.getElementById("doc-other-close");
+  const otherSubmit = document.getElementById("doc-other-submit");
+  const otherText = document.getElementById("doc-other-text") as HTMLTextAreaElement | null;
+  const otherErr = document.getElementById("doc-other-err");
+  const otherLoading = document.getElementById("doc-other-loading");
+  const otherResult = document.getElementById("doc-other-result");
+  const otherExplanation = document.getElementById("doc-other-explanation");
+  const otherAction = document.getElementById("doc-other-action") as HTMLAnchorElement | null;
+  const otherActionText = document.getElementById("doc-other-action-text");
+  const otherFallback = document.getElementById("doc-other-fallback") as HTMLAnchorElement | null;
+
+  otherLinks.forEach((link) => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      otherBox?.classList.remove("hidden");
+      otherBox?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      otherText?.focus();
+    });
+  });
+
+  otherClose?.addEventListener("click", () => {
+    otherBox?.classList.add("hidden");
+    if (otherErr) otherErr.classList.add("hidden");
+    if (otherResult) otherResult.classList.add("hidden");
+    if (otherLoading) otherLoading.classList.add("hidden");
+  });
+
+  otherSubmit?.addEventListener("click", async () => {
+    const val = otherText?.value.trim() ?? "";
+    if (val.length < 4) {
+      if (otherErr) {
+        otherErr.textContent = "אנא כתבו משפט קצר המתאר את המסמך או הצורך שלכם.";
+        otherErr.classList.remove("hidden");
+      }
+      return;
+    }
+    if (otherErr) otherErr.classList.add("hidden");
+    if (otherResult) otherResult.classList.add("hidden");
+    otherLoading?.classList.remove("hidden");
+    if (otherSubmit) (otherSubmit as HTMLButtonElement).disabled = true;
+
+    try {
+      const res = await fetch("/api/concierge/route", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: val, audience: "legal", source_page: location.pathname }),
+      });
+      const data = await res.json().catch(() => null);
+      otherLoading?.classList.add("hidden");
+      if (otherSubmit) (otherSubmit as HTMLButtonElement).disabled = false;
+
+      const route = data?.target_service_route || "/services/legal-tech/";
+      const title = data?.target_service_name || "לשירות המתאים";
+      const explanation = data?.why_he || data?.empathetic_sentence_he || "ניתחנו את בקשתך ומצאנו את השירות המתאים ביותר:";
+
+      // A vague request comes back with one question and 2-4 options (direct links).
+      const clarifyOptions = Array.isArray(data?.clarify?.options) ? data.clarify.options : [];
+      let clarifyBox = document.getElementById("doc-other-clarify");
+      if (clarifyOptions.length >= 2 && otherExplanation) {
+        if (!clarifyBox) {
+          clarifyBox = document.createElement("div");
+          clarifyBox.id = "doc-other-clarify";
+          otherExplanation.after(clarifyBox);
+        }
+        otherExplanation.textContent = "";
+        renderClarify(clarifyBox, String(data.clarify.question || explanation), clarifyOptions);
+        clarifyBox.hidden = false;
+        if (otherAction?.parentElement) otherAction.parentElement.hidden = true;
+      } else {
+        if (clarifyBox) clarifyBox.hidden = true;
+        if (otherAction?.parentElement) otherAction.parentElement.hidden = false;
+        if (otherExplanation) otherExplanation.textContent = explanation;
+      }
+      if (otherAction) otherAction.href = route;
+      if (otherActionText) otherActionText.textContent = `מעבר ל${title} ←`;
+      if (otherFallback) {
+        otherFallback.href = `/contact/?category=support&subject=${encodeURIComponent("פנייה לתמיכה טכנית מתוך עמוד מסמכים")}&message=${encodeURIComponent(val)}`;
+      }
+      otherResult?.classList.remove("hidden");
+    } catch {
+      otherLoading?.classList.add("hidden");
+      if (otherSubmit) (otherSubmit as HTMLButtonElement).disabled = false;
+      const staleClarify = document.getElementById("doc-other-clarify");
+      if (staleClarify) staleClarify.hidden = true;
+      if (otherAction?.parentElement) otherAction.parentElement.hidden = false;
+      if (otherExplanation) otherExplanation.textContent = "אירעה שגיאה זמנית בחיבור למנוע ה-AI. באפשרותך לעבור למרכז הכלים והמסמכים או לפנות לתמיכה הטכנית:";
+      if (otherAction) otherAction.href = "/services/legal-tech/";
+      if (otherActionText) otherActionText.textContent = "לכל השירותים ←";
+      if (otherFallback) {
+        otherFallback.href = `/contact/?category=support&subject=${encodeURIComponent("פנייה לתמיכה טכנית מתוך עמוד מסמכים")}&message=${encodeURIComponent(val)}`;
+      }
+      otherResult?.classList.remove("hidden");
+    }
+  });
+</script>

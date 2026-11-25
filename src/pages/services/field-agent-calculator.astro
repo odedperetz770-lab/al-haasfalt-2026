@@ -1,0 +1,117 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SchemaOrg from "../../components/SchemaOrg.astro";
+import ServicePurposeBox from "../../components/ServicePurposeBox.astro";
+import RelatedArticles from "../../components/RelatedArticles.astro";
+import CustomerAccountGate from "../../components/CustomerAccountGate.astro";
+---
+
+<BaseLayout
+  title="מחשבון שכר לסוכן שטח – עמלות, רכב ונטו"
+  description="אומדן נטו לסוכן שטח: בסיס, עמלות, שווי שימוש ברכב והפרשות. כלי עזר חינוכי — לא ייעוץ מס."
+>
+  <SchemaOrg slot="head" type="Service" title="מחשבון שכר לסוכן שטח" description="אומדן נטו: בסיס, עמלות ורכב." url="https://al-haasfalt.com/services/field-agent-calculator" />
+  <main class="min-h-screen bg-gray-50 py-12 text-[#222120]" dir="rtl">
+    <div class="max-w-3xl mx-auto px-4">
+      <!-- Hero Header (Clean Light Theme) -->
+      <div class="bg-white text-slate-900 p-8 md:p-10 rounded-3xl mb-8 shadow-sm border border-slate-200 text-right relative overflow-hidden">
+        <h1 class="text-3xl md:text-5xl font-black mb-3 text-slate-900 tracking-tight">מחשבון שכר, רכב ועמלות</h1>
+        <p class="text-slate-600 text-base md:text-lg leading-relaxed max-w-2xl font-normal">חישוב נטו אמיתי כולל שווי שימוש ברכב, דלקן ומדרגות עמלה — בלי הפתעות בתלוש.</p>
+      </div>
+      <ServicePurposeBox
+        purpose="לפני שחותמים על חבילת שכר — רואים על הנייר כמה באמת נשאר ביד אחרי בסיס, עמלות ושווי שימוש ברכב."
+        youGet="אומדן חינמי במחשבון. אין תשלום ואין ייעוץ מס."
+        notThis="לא מחליף תלוש, רואה חשבון או בדיקת חוזה."
+      />
+      <CustomerAccountGate nextPath="/services/field-agent-calculator/">
+      <form id="calc-form" class="bg-white p-8 rounded-3xl border border-gray-200 shadow-md space-y-5">
+        <div>
+          <label class="block text-sm font-bold mb-2">שכר בסיס ברוטו (5,000–50,000 ₪)</label>
+          <input type="number" name="base_gross_salary" required min="5000" max="50000" step="100" class="w-full px-4 py-3 rounded-xl border border-gray-300" />
+        </div>
+        <div>
+          <label class="block text-sm font-bold mb-2">מודל עמלות</label>
+          <select name="commission_structure" required class="w-full px-4 py-3 rounded-xl border border-gray-300 bg-white">
+            <option value="flat_percent">אחוז קבוע מהמחזור</option>
+            <option value="tier">עמלה מדורגת לפי יעד</option>
+            <option value="gross_profit">אחוז מהרווחיות הגולמית</option>
+            <option value="fixed_bonus">בונוס חודשי קבוע על עמידה ביעד</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-bold mb-2">מחזור מכירות חודשי ממוצע (₪)</label>
+          <input type="number" name="monthly_sales_volume" required min="0" step="1000" class="w-full px-4 py-3 rounded-xl border border-gray-300" />
+        </div>
+        <div>
+          <label class="block text-sm font-bold mb-2">אחוז עמלה / סכום בונוס (אם בונוס קבוע — סכום ב₪)</label>
+          <input type="number" name="commission_percentage" min="0" step="0.1" class="w-full px-4 py-3 rounded-xl border border-gray-300" />
+        </div>
+        <fieldset>
+          <legend class="text-sm font-bold mb-2">הסדר הרכב</legend>
+          <label class="flex gap-2 text-sm mb-1"><input type="radio" name="car_benefit_type" value="company_full" checked /> רכב חברה צמוד מלא</label>
+          <label class="flex gap-2 text-sm mb-1"><input type="radio" name="car_benefit_type" value="private_km" /> רכב פרטי + החזר ק״מ</label>
+          <label class="flex gap-2 text-sm mb-1"><input type="radio" name="car_benefit_type" value="company_capped" /> רכב חברה עם הגבלת ק״מ</label>
+          <label class="flex gap-2 text-sm"><input type="radio" name="car_benefit_type" value="none" /> ללא רכב</label>
+        </fieldset>
+        <div>
+          <label class="block text-sm font-bold mb-2">דגם רכב נפוץ (אומדן שווי שימוש חודשי — 2.48% ממחיר מחירון מעוגל)</label>
+          <select id="car-preset" class="w-full px-4 py-3 rounded-xl border border-gray-300 bg-white mb-2">
+            <option value="">הזנה ידנית למטה</option>
+            <option value="2730">יונדאי i20 / דומה (~110 אלף) → כ־2,730 ₪</option>
+            <option value="3600">טויוטה קורולה (~145 אלף) → כ־3,600 ₪</option>
+            <option value="3840">מאזדה 3 (~155 אלף) → כ־3,840 ₪</option>
+            <option value="5210">RAV4 / דומה (~210 אלף) → כ־5,210 ₪</option>
+          </select>
+          <label class="block text-sm font-bold mb-2">שווי שימוש ברכב למס (₪ בחודש)</label>
+          <input type="number" name="car_value_tax" id="car-value-tax" min="0" step="50" value="0" class="w-full px-4 py-3 rounded-xl border border-gray-300" />
+          <p class="text-xs text-gray-500 mt-1">אומדן נפוץ בישראל: כ־2.48% משווי הרכב כחדש, כל חודש. לא ייעוץ מס.</p>
+        </div>
+        <label class="flex gap-2 text-sm"><input type="checkbox" name="fuel_card_unlimited" /> דלקן חופשי גם בסופי שבוע</label>
+        <label class="flex gap-2 text-sm"><input type="checkbox" name="pension_on_commissions" /> הפרשה לפנסיה/השתלמות גם על העמלות</label>
+        <button type="submit" class="btn-lift w-full py-4 bg-accent-gold text-primary-dark font-black rounded-2xl">חשב אומדן נטו</button>
+      </form>
+      <div id="calc-out" class="hidden mt-6 bg-white p-6 rounded-3xl border border-gray-200 space-y-2 text-sm"></div>
+      </CustomerAccountGate>
+      <RelatedArticles labels={["עמלות", "שחיקה של סוכני שטח", "מכירות שטח"]} />
+    </div>
+  </main>
+</BaseLayout>
+
+<script>
+  import { estimateFieldAgentNet } from "../../lib/field-agent-calculator";
+
+  const form = document.getElementById("calc-form") as HTMLFormElement | null;
+  const out = document.getElementById("calc-out");
+  const preset = document.getElementById("car-preset") as HTMLSelectElement | null;
+  const carTax = document.getElementById("car-value-tax") as HTMLInputElement | null;
+  preset?.addEventListener("change", () => {
+    if (carTax && preset.value) carTax.value = preset.value;
+  });
+  form?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    const d = new FormData(form);
+    const r = estimateFieldAgentNet({
+      baseGross: Number(d.get("base_gross_salary")),
+      commissionStructure: (d.get("commission_structure") || "flat_percent") as "flat_percent",
+      monthlyVolume: Number(d.get("monthly_sales_volume")),
+      commissionPercent: Number(d.get("commission_percentage") || 0),
+      carBenefitType: (d.get("car_benefit_type") || "none") as "none",
+      carValueTax: Number(d.get("car_value_tax") || 0),
+      fuelCardUnlimited: d.get("fuel_card_unlimited") === "on",
+      pensionOnCommissions: d.get("pension_on_commissions") === "on",
+    });
+    if (!out) return;
+    out.classList.remove("hidden");
+    out.innerHTML = `
+      <p><strong>עמלות משוערות:</strong> ${r.commissions.toLocaleString("he-IL")} ₪</p>
+      <p><strong>ברוטו כולל:</strong> ${r.grossTotal.toLocaleString("he-IL")} ₪</p>
+      <p><strong>מס הכנסה (אומדן):</strong> ${r.incomeTax.toLocaleString("he-IL")} ₪</p>
+      <p><strong>ביטוח לאומי:</strong> ${r.bituahLeumi.toLocaleString("he-IL")} ₪ · <strong>בריאות:</strong> ${r.health.toLocaleString("he-IL")} ₪</p>
+      <p><strong>הפרשת עובד לפנסיה (אומדן 6%):</strong> ${r.employeePension.toLocaleString("he-IL")} ₪</p>
+      <p><strong>שווי רכב/דלקן שמוצג להמחשה:</strong> ${r.carBenefitShown.toLocaleString("he-IL")} ₪</p>
+      <p class="text-lg font-black">נטו משוער לחשבון: ${r.net.toLocaleString("he-IL")} ₪</p>
+      <p class="text-xs text-gray-500">${r.disclaimer}</p>
+    `;
+  });
+</script>

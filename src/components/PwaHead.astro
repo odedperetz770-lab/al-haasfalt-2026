@@ -1,0 +1,21 @@
+---
+// PWA head tags. Add <PwaHead /> inside BaseLayout's <head>.
+// Also: this page's build id, and a "new version" notice (src/lib/pwa-update.ts). Never a forced reload.
+declare const __AH_BUILD__: string;
+const build = typeof __AH_BUILD__ === "string" ? __AH_BUILD__ : "dev";
+---
+<link rel="manifest" href="/manifest.webmanifest" />
+<meta name="theme-color" content="#1F5FBF" />
+<meta name="ah-build" content={build} />
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+<script is:inline>
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(function () {});
+    });
+  }
+</script>
+<script>
+  import { initUpdateNotice } from "../lib/pwa-update";
+  initUpdateNotice();
+</script>

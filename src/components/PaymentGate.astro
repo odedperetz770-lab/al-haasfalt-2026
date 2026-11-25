@@ -1,0 +1,267 @@
+---
+interface Props {
+  gateId: string;
+  /** Existing page heading, rendered inside the checkout card (not as a stray page title). */
+  heading?: string;
+  /** Hash/id of the intake form, for «חזרה לטופס». */
+  formAnchor?: string;
+  tone?: "on-light" | "on-dark";
+  /** Short confirmation shown with the payment box after a successful submit. */
+  submittedNote?: string;
+  /** Optional CSS selector for the intake shell to collapse after unlock. */
+  collapseSelector?: string;
+}
+
+const {
+  gateId,
+  heading,
+  formAnchor = "#resume-upload",
+  tone = "on-light",
+  submittedNote = "החומרים נקלטו. ממשיכים לתשלום.",
+  collapseSelector,
+} = Astro.props;
+
+const shellClass = "rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 text-slate-900 shadow-sm";
+const headingClass = "font-bold text-slate-900 text-lg";
+const lockedClass = "rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 p-6 sm:p-8 text-center flex flex-col items-center gap-3";
+const lockedTitleClass = "font-bold text-slate-900";
+const lockedBodyClass = "text-slate-600 text-sm max-w-sm";
+const iconClass = "w-8 h-8 text-slate-400";
+const backClass = "text-sm font-semibold text-amber-700 hover:text-amber-800 transition-colors whitespace-nowrap";
+const confirmClass = "text-sm text-slate-600 mb-4";
+---
+
+<section
+  data-payment-gate={gateId}
+  data-form-anchor={formAnchor}
+  data-collapse-selector={collapseSelector}
+  class={shellClass}
+>
+  <div class="mb-4 flex flex-wrap items-center gap-3">
+    {heading ? <h2 class:list={[headingClass, "flex-1"]}>{heading}</h2> : null}
+    <a data-gate-back-to-form href={formAnchor} class:list={[backClass, "ms-auto"]}>
+      חזרה לטופס &larr;
+    </a>
+  </div>
+
+  <slot name="preamble" />
+
+  <div data-gate-locked class={lockedClass}>
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class={iconClass}>
+      <rect x="4" y="10" width="16" height="10" rx="2"/>
+      <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+    </svg>
+    <p class={lockedTitleClass}>התשלום נפתח אחרי שליחת הטופס למעלה</p>
+    <p class={lockedBodyClass}>
+      ממלאים את הטופס ולוחצים לשלוח. ברגע שהוא נקלט, התשלום המאובטח ייפתח כאן — בלי להבין טכנולוגיה.
+    </p>
+  </div>
+
+  <div data-gate-unlocked class="hidden">
+    <p data-gate-confirm class={confirmClass}>{submittedNote}</p>
+    <slot />
+  </div>
+</section>
+
+<style>
+  /* Payment is the last step: the whole box stays out of the page until the
+     form is sent (unlock adds .is-unlocked), so it never sits mid-process. */
+  [data-payment-gate]:not(.is-unlocked) { display: none; }
+</style>
+
+<script>
+  const gates = document.querySelectorAll<HTMLElement>("[data-payment-gate]");
+  const idleLabels = new WeakMap<HTMLButtonElement, string>();
+  const wiredForms = new WeakSet<HTMLFormElement>();
+  const lastSubmittedSnapshot = new WeakMap<HTMLFormElement, string>();
+  const payLabelTimers = new WeakMap<HTMLFormElement, number>();
+
+  const formButtons = (form: HTMLFormElement) =>
+    Array.from(form.querySelectorAll<HTMLButtonElement>('button[type="submit"], button:not([type])'));
+
+  const formSnapshot = (form: HTMLFormElement): string => {
+    const parts: string[] = [];
+    for (const el of Array.from(form.elements)) {
+      if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement)) continue;
+      if (!el.name && !el.id) continue;
+      const key = el.name || el.id;
+      if (el instanceof HTMLInputElement && el.type === "file") {
+        const files = Array.from(el.files ?? []).map((f) => `${f.name}:${f.size}:${f.lastModified}`).join(",");
+        parts.push(`${key}=[${files}]`);
+      } else if (el instanceof HTMLInputElement && (el.type === "checkbox" || el.type === "radio")) {
+        parts.push(`${key}=${el.checked ? el.value : ""}`);
+      } else {
+        parts.push(`${key}=${el.value}`);
+      }
+    }
+    return parts.join("\n");
+  };
+
+  const clearSubmittedStorage = () => {
+    const p = location.pathname;
+    const variants = [p, p.replace(/\/+$/, "") || "/", p.endsWith("/") ? p : `${p}/`];
+    for (const v of variants) {
+      try { sessionStorage.removeItem(`resume-submitted:${v}`); } catch {}
+    }
+  };
+
+  const pathSubmitted = () => {
+    const p = location.pathname;
+    const variants = new Set([p, p.replace(/\/+$/, "") || "/", p.endsWith("/") ? p : `${p}/`]);
+    for (const v of variants) {
+      if (sessionStorage.getItem(`resume-submitted:${v}`) === "1") return true;
+    }
+    return false;
+  };
+
+  const collapseIntake = (gate: HTMLElement, hide: boolean) => {
+    const sel = gate.getAttribute("data-collapse-selector");
+    if (!sel) return;
+    document.querySelectorAll(sel).forEach((el) => {
+      el.classList.toggle("hidden", hide);
+    });
+  };
+
+  const unlock = (gate: HTMLElement) => {
+    gate.classList.add("is-unlocked");
+    gate.querySelector("[data-gate-locked]")?.classList.add("hidden");
+    gate.querySelector("[data-gate-unlocked]")?.classList.remove("hidden");
+    collapseIntake(gate, true);
+  };
+
+  const relock = (gate: HTMLElement) => {
+    gate.classList.remove("is-unlocked");
+    gate.querySelector("[data-gate-locked]")?.classList.remove("hidden");
+    gate.querySelector("[data-gate-unlocked]")?.classList.add("hidden");
+    collapseIntake(gate, false);
+  };
+
+  // Inside a service shell with steps, the gate or form may sit in a hidden step: show it first.
+  const svcReveal = (el: Element | null) => (window as unknown as { svcReveal?: (e: Element | null) => boolean }).svcReveal?.(el);
+
+  // The intake form tied to a gate (its anchor is the form or wraps it).
+  const formOf = (gate: HTMLElement): HTMLFormElement | null => {
+    const anchor = document.querySelector(gate.getAttribute("data-form-anchor") || "#resume-upload");
+    if (!anchor) return null;
+    return anchor instanceof HTMLFormElement ? anchor : anchor.querySelector("form") ?? anchor.closest("form");
+  };
+
+  // Save true idle button labels on initial load before any submit handler swaps them to "בודק...".
+  gates.forEach((gate) => {
+    const form = formOf(gate);
+    if (form) {
+      formButtons(form).forEach((b) => {
+        if (!idleLabels.has(b)) idleLabels.set(b, b.innerHTML);
+      });
+    }
+    if (pathSubmitted()) unlock(gate);
+
+    gate.querySelector("[data-gate-back-to-form]")?.addEventListener("click", (event) => {
+      const anchor = gate.getAttribute("data-form-anchor") || "#resume-upload";
+      collapseIntake(gate, false);
+      const target = document.querySelector(anchor);
+      if (target) {
+        event.preventDefault();
+        svcReveal(target);
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+  });
+
+  const goToPayment = (gate: HTMLElement) => {
+    svcReveal(gate);
+    gate.scrollIntoView({ behavior: "smooth", block: "start" });
+    gate.classList.add("ring-4", "ring-emerald-300");
+    window.setTimeout(() => gate.classList.remove("ring-4", "ring-emerald-300"), 2500);
+  };
+
+  const disarmForm = (form: HTMLFormElement, gate: HTMLElement) => {
+    const t = payLabelTimers.get(form);
+    if (t) {
+      window.clearTimeout(t);
+      payLabelTimers.delete(form);
+    }
+    if (form.dataset.gateArmed === "1") {
+      form.dataset.gateArmed = "0";
+      formButtons(form).forEach((b) => {
+        const orig = idleLabels.get(b);
+        if (orig !== undefined) b.innerHTML = orig;
+        b.disabled = false;
+      });
+    }
+    clearSubmittedStorage();
+    relock(gate);
+    document.dispatchEvent(new CustomEvent("resume-form:dirty"));
+  };
+
+  // After a successful submit the form's own button would submit again (a
+  // duplicate request) instead of reaching payment. Until any field changes, it
+  // now reads "to payment" and scrolls there. Once edited, it disarms cleanly so
+  // the next submit creates a fresh request and updates the preview.
+  const armSubmitButtons = (gate: HTMLElement) => {
+    const form = formOf(gate);
+    if (!form) return;
+    const buttons = formButtons(form);
+    buttons.forEach((b) => {
+      if (!idleLabels.has(b)) idleLabels.set(b, b.innerHTML);
+    });
+    lastSubmittedSnapshot.set(form, formSnapshot(form));
+    form.dataset.gateArmed = "1";
+
+    const payLabel = () => {
+      const l = document.documentElement.dataset.uiLang;
+      return l === "en" ? "💳 Details sent — continue to payment ↓" : l === "ar" ? "💳 تم إرسال التفاصيل — تابع إلى الدفع ↓" : "💳 הפרטים נשלחו — המשך לתשלום ↓";
+    };
+    const prevTimer = payLabelTimers.get(form);
+    if (prevTimer) window.clearTimeout(prevTimer);
+    const timer = window.setTimeout(() => {
+      if (form.dataset.gateArmed !== "1") return;
+      buttons.forEach((b) => { b.innerHTML = payLabel(); b.disabled = false; });
+    }, 50);
+    payLabelTimers.set(form, timer);
+
+    if (wiredForms.has(form)) return;
+    wiredForms.add(form);
+
+    const shouldIntercept = (): boolean => {
+      if (form.dataset.gateArmed !== "1") return false;
+      const snap = lastSubmittedSnapshot.get(form);
+      if (snap !== undefined && formSnapshot(form) !== snap) {
+        disarmForm(form, gate);
+        return false;
+      }
+      return true;
+    };
+
+    const onClick = (e: Event) => {
+      if (!shouldIntercept()) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      goToPayment(gate);
+    };
+    buttons.forEach((b) => b.addEventListener("click", onClick, true));
+    form.addEventListener("submit", (e) => {
+      if (shouldIntercept()) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        goToPayment(gate);
+      }
+    }, true);
+    const onDirty = () => {
+      if (form.dataset.gateArmed === "1" || gate.classList.contains("is-unlocked")) {
+        disarmForm(form, gate);
+      }
+    };
+    form.addEventListener("input", onDirty);
+    form.addEventListener("change", onDirty);
+  };
+
+  document.addEventListener("resume-form:submitted", () => {
+    gates.forEach(unlock);
+    const first = gates[0];
+    if (first) {
+      armSubmitButtons(first);
+      window.setTimeout(() => goToPayment(first), 350);
+    }
+  });
+</script>

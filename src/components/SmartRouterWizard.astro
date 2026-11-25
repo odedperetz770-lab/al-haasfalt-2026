@@ -1,0 +1,333 @@
+---
+/**
+ * SmartRouterWizard.astro
+ * 3-step decision router for legal and dispute services.
+ * Seamlessly routes users between Small Claims (Plaintiff), Statement of Defense (Defendant),
+ * Flight Compensation, Demand Letters, and GoReady (Trial Prep).
+ */
+interface Props {
+  class?: string;
+  id?: string;
+}
+
+const { class: className = "", id = "smart-router-wizard" } = Astro.props;
+---
+
+<div
+  id={id}
+  class={`smart-router-card w-full max-w-4xl mx-auto rounded-3xl bg-white border-2 border-[#BDBAB2]/70 shadow-lg p-5 sm:p-8 text-right transition-all ${className}`}
+  dir="rtl"
+>
+  <!-- Wizard Header -->
+  <div class="mb-6 border-b border-slate-100 pb-4">
+    <div class="flex items-center justify-between gap-2 flex-wrap mb-2">
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-amber-50 text-amber-900 border border-amber-200">
+        <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+        נתב כלים חכם
+      </span>
+      <span class="text-xs text-slate-500 font-medium" id="router-step-indicator">שלב 1 מתוך 2</span>
+    </div>
+    <h3 class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight" id="router-title">
+      לא בטוחים איזה כלי מתאים לכם? ננתב אתכם תוך 5 שניות
+    </h3>
+    <p class="text-xs sm:text-sm text-slate-600 mt-1 font-normal" id="router-subtitle">
+      בחרו את המצב המשפטי שלכם לקבלת הכלי המדויק, ללא שלבים מיותרים וללא תשלום סרק. מערכת טכנולוגית אוטומטית לשימוש עצמי (Self-Help) — כלי עריכת טקסט ללא הפעלת שיקול דעת משפטי.
+    </p>
+  </div>
+
+  <!-- STEP 1: Main Role Selection -->
+  <div id="router-step-1" class="router-step space-y-3">
+    <span class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+      שאלה 1: מה המהות של הפנייה שלך היום?
+    </span>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+      <!-- Option 1: Defendant -->
+      <button
+        type="button"
+        class="router-choice-btn group flex flex-col justify-between p-4 sm:p-5 rounded-2xl border-2 border-slate-200 hover:border-blue-500 bg-white hover:bg-blue-50/40 text-right transition-all cursor-pointer shadow-xs"
+        data-action="goto-step"
+        data-target="step-2a"
+      >
+        <div>
+          <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-900 border border-blue-200 flex items-center justify-center text-xl mb-3 group-hover:scale-105 transition-transform">
+            🛡️
+          </div>
+          <strong class="block text-sm sm:text-base font-black text-slate-900 group-hover:text-blue-950 mb-1">
+            תבעו אותי / קיבלתי כתב תביעה או מכתב
+          </strong>
+          <p class="text-xs text-slate-500 leading-relaxed font-normal">
+            נדרש מענה להגנה, הדיפת טענות והכחשת חוב (שלום, תביעות קטנות או מכתב התראה).
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-blue-800">
+          <span>להמשך ניתוב הגנה</span>
+          <span class="group-hover:-translate-x-1 transition-transform">←</span>
+        </div>
+      </button>
+
+      <!-- Option 2: Plaintiff -->
+      <button
+        type="button"
+        class="router-choice-btn group flex flex-col justify-between p-4 sm:p-5 rounded-2xl border-2 border-slate-200 hover:border-amber-500 bg-white hover:bg-amber-50/40 text-right transition-all cursor-pointer shadow-xs"
+        data-action="goto-step"
+        data-target="step-2b"
+      >
+        <div>
+          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-900 border border-amber-200 flex items-center justify-center text-xl mb-3 group-hover:scale-105 transition-transform">
+            ⚖️
+          </div>
+          <strong class="block text-sm sm:text-base font-black text-slate-900 group-hover:text-amber-950 mb-1">
+            אני רוצה לתבוע או לדרוש כסף
+          </strong>
+          <p class="text-xs text-slate-500 leading-relaxed font-normal">
+            חייבים לך כסף? סכסוך צרכני, ביטול טיסה, ליקוי בשירות, הפרת חוזה או נזק כספי.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-amber-800">
+          <span>להמשך ניתוב תביעה</span>
+          <span class="group-hover:-translate-x-1 transition-transform">←</span>
+        </div>
+      </button>
+
+      <!-- Option 3: GoReady (Direct) -->
+      <a
+        href="/services/goready"
+        class="router-choice-btn group flex flex-col justify-between p-4 sm:p-5 rounded-2xl border-2 border-slate-200 hover:border-emerald-500 bg-white hover:bg-emerald-50/40 text-right transition-all no-underline shadow-xs"
+      >
+        <div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-200 flex items-center justify-center text-xl mb-3 group-hover:scale-105 transition-transform">
+            📅
+          </div>
+          <strong class="block text-sm sm:text-base font-black text-slate-900 group-hover:text-emerald-950 mb-1">
+            נקבע לי כבר תאריך לדיון בבית המשפט
+          </strong>
+          <p class="text-xs text-slate-500 leading-relaxed font-normal">
+            יש תאריך? ציר זמן כרונולוגי של הראיות, ספר נספחים ממוספר ותרגול שאלות-תשובות לשופט.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-emerald-800">
+          <span>לשירות מגיעים מוכנים</span>
+          <span class="group-hover:-translate-x-1 transition-transform">←</span>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- STEP 2A: Defendant Flow -->
+  <div id="router-step-2a" class="router-step hidden space-y-3">
+    <div class="flex items-center justify-between gap-2 mb-2">
+      <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">
+        שאלה 2: מי הצד שתובע אותך ובאיזו ערכאה?
+      </span>
+      <button
+        type="button"
+        class="router-back-btn text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer flex items-center gap-1"
+        data-back="step-1"
+      >
+        <span>→</span>
+        <span>חזרה</span>
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+      <!-- Choice 1: Shalom / Insurance / Corporate -->
+      <a
+        href="/services/statement-of-defense?venue=shalom"
+        class="router-choice-btn group flex flex-col justify-between p-4 sm:p-5 rounded-2xl border-2 border-blue-200 hover:border-blue-600 bg-blue-50/30 hover:bg-blue-50 text-right transition-all no-underline shadow-xs"
+      >
+        <div>
+          <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-black bg-blue-100 text-blue-900 mb-2">
+            בית משפט השלום
+          </span>
+          <strong class="block text-sm sm:text-base font-black text-slate-900 group-hover:text-blue-950 mb-1">
+            חברת ביטוח / תאגיד / חברה מסחרית
+          </strong>
+          <p class="text-xs text-slate-600 leading-relaxed font-normal">
+            תביעות סדר דין מהיר: דורש מענה תוך <strong>45 יום</strong> והכנת רשימת גילוי מסמכים מוקדמת.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-blue-100 flex items-center justify-between text-xs font-bold text-blue-800">
+          <span>לכתב הגנה בשלום (45 יום)</span>
+          <span class="group-hover:-translate-x-1 transition-transform">←</span>
+        </div>
+      </a>
+
+      <!-- Choice 2: Small Claims Court -->
+      <a
+        href="/services/statement-of-defense?venue=small-claims"
+        class="router-choice-btn group flex flex-col justify-between p-4 sm:p-5 rounded-2xl border-2 border-slate-200 hover:border-blue-500 bg-white hover:bg-blue-50/30 text-right transition-all no-underline shadow-xs"
+      >
+        <div>
+          <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-black bg-slate-100 text-slate-800 mb-2">
+            תביעות קטנות
+          </span>
+          <strong class="block text-sm sm:text-base font-black text-slate-900 group-hover:text-blue-950 mb-1">
+            אדם פרטי / לקוח בתביעות קטנות
+          </strong>
+          <p class="text-xs text-slate-600 leading-relaxed font-normal">
+            תביעה קטנה (עד 39,900 ₪): דורש מענה סעיף מול סעיף תוך <strong>30 יום</strong> לנט המשפט.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-blue-800">
+          <span>לכתב הגנה בתביעות קטנות</span>
+          <span class="group-hover:-translate-x-1 transition-transform">←</span>
+        </div>
+      </a>
+
+      <!-- Choice 3: Demand letter response -->
+      <a
+        href="/services/demand-letter-response"
+        class="router-choice-btn group flex flex-col justify-between p-4 sm:p-5 rounded-2xl border-2 border-slate-200 hover:border-amber-500 bg-white hover:bg-amber-50/30 text-right transition-all no-underline shadow-xs"
+      >
+        <div>
+          <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-black bg-amber-100 text-amber-900 mb-2">
+            מכתב התראה בלבד
+          </span>
+          <strong class="block text-sm sm:text-base font-black text-slate-900 group-hover:text-amber-950 mb-1">
+            מכתב מעו״ד / דרישת תשלום (טרם הוגשה תביעה)
+          </strong>
+          <p class="text-xs text-slate-600 leading-relaxed font-normal">
+            תבנית פנייה מוקדמת / דרישת תשלום עצמית: מענה רשמי הדוחה את הטענות ומונע פתיחת תיק בבית משפט.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-amber-800">
+          <span>למענה למכתב התראה</span>
+          <span class="group-hover:-translate-x-1 transition-transform">←</span>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- STEP 2B: Plaintiff Flow -->
+  <div id="router-step-2b" class="router-step hidden space-y-3">
+    <div class="flex items-center justify-between gap-2 mb-2">
+      <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">
+        שאלה 2: מה נושא הדרישה או התביעה שלך?
+      </span>
+      <button
+        type="button"
+        class="router-back-btn text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer flex items-center gap-1"
+        data-back="step-1"
+      >
+        <span>→</span>
+        <span>חזרה</span>
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+      <!-- Choice 1: Small Claim Filing -->
+      <a
+        href="/services/small-claim-filing/"
+        class="router-choice-btn group flex flex-col justify-between p-4 sm:p-5 rounded-2xl border-2 border-amber-200 hover:border-amber-600 bg-amber-50/30 hover:bg-amber-50 text-right transition-all no-underline shadow-xs"
+      >
+        <div>
+          <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-black bg-amber-100 text-amber-900 mb-2">
+            הגשה לבית המשפט
+          </span>
+          <strong class="block text-sm sm:text-base font-black text-slate-900 group-hover:text-amber-950 mb-1">
+            ניסוח כתב תביעה קטנה לבית המשפט
+          </strong>
+          <p class="text-xs text-slate-600 leading-relaxed font-normal">
+            סכסוכים אזרחיים עד 39,900 ₪: סידור עובדות, ראיות, חישוב אגרה והנחיות הגשה בנט המשפט.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-amber-100 flex items-center justify-between text-xs font-bold text-amber-800">
+          <span>למחולל תביעה קטנה</span>
+          <span class="group-hover:-translate-x-1 transition-transform">←</span>
+        </div>
+      </a>
+
+      <!-- Choice 2: Flight Compensation -->
+      <a
+        href="/services/flight-compensation"
+        class="router-choice-btn group flex flex-col justify-between p-4 sm:p-5 rounded-2xl border-2 border-sky-200 hover:border-sky-600 bg-sky-50/30 hover:bg-sky-50 text-right transition-all no-underline shadow-xs"
+      >
+        <div>
+          <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-black bg-sky-100 text-sky-900 mb-2">
+            חוק שירותי תעופה
+          </span>
+          <strong class="block text-sm sm:text-base font-black text-slate-900 group-hover:text-sky-950 mb-1">
+            פיצוי טיסה (עיכוב או ביטול)
+          </strong>
+          <p class="text-xs text-slate-600 leading-relaxed font-normal">
+            עיכוב מעל 8 שעות או ביטול: פיצוי קבוע בחוק של עד 3,670 ₪ לנוסע ללא הוכחת נזק (חוק טיבי).
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-sky-100 flex items-center justify-between text-xs font-bold text-sky-800">
+          <span>למחשבון פיצוי טיסות</span>
+          <span class="group-hover:-translate-x-1 transition-transform">←</span>
+        </div>
+      </a>
+
+      <!-- Choice 3: Demand Letters -->
+      <a
+        href="/documents/letters/demand/"
+        class="router-choice-btn group flex flex-col justify-between p-4 sm:p-5 rounded-2xl border-2 border-slate-200 hover:border-slate-800 bg-white hover:bg-slate-50 text-right transition-all no-underline shadow-xs"
+      >
+        <div>
+          <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-black bg-slate-100 text-slate-800 mb-2">
+            תבנית פנייה מוקדמת / דרישת תשלום עצמית
+          </span>
+          <strong class="block text-sm sm:text-base font-black text-slate-900 group-hover:text-slate-950 mb-1">
+            מכתב התראה מסחרי / צרכנות / שכירות
+          </strong>
+          <p class="text-xs text-slate-600 leading-relaxed font-normal">
+            דרישת חוב, הפרת חוזה, אי-השבת פיקדון או הודעות ספאם: מכתב רשמי עם אולטימטום מוגדר.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-800">
+          <span>למכתב התראה מנומק</span>
+          <span class="group-hover:-translate-x-1 transition-transform">←</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  function setupSmartRouter() {
+    const wizard = document.getElementById("smart-router-wizard");
+    if (!wizard || wizard.dataset.routerInit === "1") return;
+    wizard.dataset.routerInit = "1";
+
+    const step1 = document.getElementById("router-step-1");
+    const step2a = document.getElementById("router-step-2a");
+    const step2b = document.getElementById("router-step-2b");
+    const stepIndicator = document.getElementById("router-step-indicator");
+
+    const steps: Record<string, HTMLElement | null> = {
+      "step-1": step1,
+      "step-2a": step2a,
+      "step-2b": step2b,
+    };
+
+    function showStep(targetKey: string) {
+      Object.entries(steps).forEach(([k, el]) => {
+        if (!el) return;
+        el.classList.toggle("hidden", k !== targetKey);
+      });
+
+      if (stepIndicator) {
+        stepIndicator.textContent = targetKey === "step-1" ? "שלב 1 מתוך 2" : "שלב 2 מתוך 2";
+      }
+    }
+
+    wizard.querySelectorAll<HTMLButtonElement>("button[data-action='goto-step']").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-target") || "step-1";
+        showStep(target);
+      });
+    });
+
+    wizard.querySelectorAll<HTMLButtonElement>("button[data-back]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const backTarget = btn.getAttribute("data-back") || "step-1";
+        showStep(backTarget);
+      });
+    });
+  }
+
+  setupSmartRouter();
+  document.addEventListener("astro:page-load", setupSmartRouter);
+</script>

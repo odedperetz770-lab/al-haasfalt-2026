@@ -1,0 +1,86 @@
+---
+/**
+ * X3 stage 5: points radar. Shows this ticket's points (the "נקודות בדוח" chip, otherwise the table value for
+ * the offence) against the two marks. Nothing is summed. The table and the marks come only from legal-facts through
+ * verifiedFactValue. It renders NOTHING unless DRIVER_SHIELD_STAGE5_LIVE is true AND both
+ * facts are verified, so today (all unverified) nothing appears.
+ */
+import { DRIVER_SHIELD_STAGE5_LIVE } from "../lib/driver-shield-pending";
+import { LEGAL_FACTS, verifiedFactText, verifiedFactValue } from "../lib/legal-facts";
+import { pointsThresholds, type PointsTable } from "../lib/driver-shield-points";
+
+// All customer-facing strings of this component.
+const COPY = {
+  title: "מד הנקודות",
+  below: "מתחת לסף הראשון",
+  course: "הגעתם לסף הראשון",
+  suspension: "הגעתם לסף השני",
+};
+
+const thresholds = pointsThresholds(LEGAL_FACTS);
+const table = verifiedFactValue<PointsTable>("traffic-points-table", LEGAL_FACTS);
+const render = DRIVER_SHIELD_STAGE5_LIVE && thresholds !== null && table !== null;
+const note = render ? verifiedFactText("traffic-points-thresholds", LEGAL_FACTS) : null;
+---
+
+{render && thresholds && (
+  <div
+    data-ds-radar
+    data-course={thresholds.course}
+    data-suspension={thresholds.suspension}
+    data-table={JSON.stringify(table)}
+    data-copy={JSON.stringify(COPY)}
+    class="hidden rounded-2xl border border-[#E4D7C3] bg-white p-4"
+  >
+    <p class="text-sm font-black text-[#222120] mb-2">{COPY.title}</p>
+    <p data-ds-radar-line class="text-sm font-black text-[#222120] mb-3"></p>
+    <div class="relative h-4 rounded-full bg-[#F2F1EE]" aria-hidden="true">
+      <div data-ds-radar-bar class="absolute inset-y-0 start-0 rounded-full bg-[#5B6B3A]" style="width:0%"></div>
+      <span data-ds-radar-mark-course class="absolute inset-y-[-4px] w-0.5 bg-[#222120]"></span>
+      <span class="absolute inset-y-[-4px] end-0 w-0.5 bg-[#222120]"></span>
+    </div>
+    <div class="mt-1 flex justify-between text-xs font-bold text-[#5E5C57]" aria-hidden="true">
+      <span>0</span>
+      <span>{thresholds.suspension}</span>
+    </div>
+    <p data-ds-radar-band role="status" aria-live="polite" class="mt-2 text-sm font-black text-[#222120]"></p>
+    {note && <p class="mt-2 text-xs text-[#5E5C57]">{note}</p>}
+  </div>
+)}
+
+<script>
+  // Mirror of computePointsRadar (src/lib/driver-shield-points.ts), fed only with verified data from the server.
+  const el = document.querySelector<HTMLElement>("[data-ds-radar]");
+  if (el) {
+    const course = Number(el.dataset.course);
+    const suspension = Number(el.dataset.suspension);
+    const table: Record<string, number | null> = JSON.parse(el.dataset.table || "{}");
+    const copy: Record<string, string> = JSON.parse(el.dataset.copy || "{}");
+    const offenseSel = document.getElementById("ticketTypeHintPolice") as HTMLSelectElement | null;
+    const pointsSel = document.getElementById("demeritPointsHint") as HTMLSelectElement | null;
+    const line = el.querySelector<HTMLElement>("[data-ds-radar-line]");
+    const bar = el.querySelector<HTMLElement>("[data-ds-radar-bar]");
+    const markCourse = el.querySelector<HTMLElement>("[data-ds-radar-mark-course]");
+    const bandEl = el.querySelector<HTMLElement>("[data-ds-radar-band]");
+    if (markCourse) markCourse.style.insetInlineStart = `${Math.round((course / suspension) * 100)}%`;
+
+    function update() {
+      const raw = pointsSel ? pointsSel.value : "";
+      const chip = raw === "" ? NaN : Number(raw);
+      const fromTable = offenseSel ? table[offenseSel.value] : null;
+      const pts = Number.isFinite(chip) && chip >= 0 ? chip : fromTable;
+      if (typeof pts !== "number" || !Number.isFinite(pts)) {
+        el!.classList.add("hidden");
+        return;
+      }
+      const band = pts >= suspension ? "suspension" : pts >= course ? "course" : "below";
+      if (line) { line.textContent = String(pts); line.setAttribute("aria-label", `${copy.title}: ${pts}`); }
+      if (bar) bar.style.width = `${Math.min(100, Math.round((pts / suspension) * 100))}%`;
+      if (bandEl) bandEl.textContent = copy[band] || "";
+      el!.classList.remove("hidden");
+    }
+    offenseSel?.addEventListener("change", update);
+    pointsSel?.addEventListener("change", update);
+    update();
+  }
+</script>

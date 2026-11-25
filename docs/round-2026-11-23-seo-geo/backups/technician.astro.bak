@@ -1,0 +1,156 @@
+---
+import { PRICES, priceLabel } from "../../../config/prices";
+import AnswerFirst from '../../../components/AnswerFirst.astro';
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import SchemaOrg from "../../../components/SchemaOrg.astro";
+import InteractiveTimelineBar from "../../../components/InteractiveTimelineBar.astro";
+import LetterHandoff from "../../../components/LetterHandoff.astro";
+import LegalDisclaimer from "../../../components/LegalDisclaimer.astro";
+
+const title = "דרישת פיצוי על איחור טכנאי (סעיף 18א) — על האספלט";
+const description = "הפקת מכתב דרישה סטטוטורי לפיצוי ללא הוכחת נזק בגין איחור טכנאי מעבר לטווח שתואם מכוח סעיף 18א לחוק הגנת הצרכן.";
+---
+
+<BaseLayout title={title} description={description}>
+  <SchemaOrg
+    slot="head"
+    type="Service"
+    title={title}
+    description={description}
+    url="https://al-haasfalt.com/services/consumer/technician/"
+    price={PRICES.doc_document}
+  />
+  <main class="max-w-4xl mx-auto px-4 py-8 sm:py-12" dir="rtl">
+    <!-- Header -->
+    <div class="mb-8 text-center sm:text-right border-b border-slate-200 pb-6">
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-amber-50 text-amber-900 border border-amber-200 mb-3">
+        סעיף 18א לחוק הגנת הצרכן, תשמ״א-1981
+      </span>
+      <h1 class="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
+        דרישת פיצוי סטטוטורי על איחור טכנאי (עד 600 ₪)
+      </h1>
+      <p class="text-sm sm:text-base text-slate-600 mt-2 max-w-2xl">
+        המתנתם לטכנאי של חברת תקשורת, גז, חשמל או מוצרי חשמל והוא איחר מעבר לשעתיים? החוק הישראלי קובע פיצוי כספי לדוגמה ללא הוכחת נזק.
+      </p>
+    </div>
+
+    <AnswerFirst class="mt-5" />
+
+    <!-- Timeline Bar -->
+    <InteractiveTimelineBar currentStage={1} />
+
+    <!-- Statutory Explanatory Card -->
+    <div class="my-6 p-6 rounded-3xl bg-slate-50 border border-slate-200 space-y-4">
+      <h3 class="text-lg font-black text-slate-900">
+        מדרגות הפיצוי הסטטוטורי לפי חוק הגנת הצרכן:
+      </h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="p-4 rounded-2xl bg-white border border-slate-200">
+          <div class="text-2xl font-black text-amber-700">300 ₪</div>
+          <strong class="block text-sm font-bold text-slate-900 mt-1">
+            איחור של שעתיים מעבר לטווח שתואם
+          </strong>
+          <p class="text-xs text-slate-600 mt-1">
+            חל אם חלפו יותר משעתיים מתום מועד ההמתנה שנקבע מראש (סעיף 18א(ג)(1)).
+          </p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-white border border-slate-200">
+          <div class="text-2xl font-black text-amber-700">600 ₪</div>
+          <strong class="block text-sm font-bold text-slate-900 mt-1">
+            איחור של יותר משלוש שעות
+          </strong>
+          <p class="text-xs text-slate-600 mt-1">
+            חל אם הטכנאי איחר יותר משלוש שעות מעבר לטווח שתואם, או לא הגיע כלל.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Demand Letter Generator Form -->
+    <div class="my-8 p-6 sm:p-8 rounded-3xl bg-white border-2 border-amber-400 shadow-md">
+      <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+        <h3 class="text-xl font-black text-slate-900">
+          יצירת מכתב דרישה רשמי לספק השירות
+        </h3>
+        <span class="text-xs font-bold px-3 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200">
+          עלות הפקה: {priceLabel("doc_document")}
+        </span>
+      </div>
+
+      <form class="space-y-4" action="/documents/letters/demand/" method="GET" data-letter-handoff data-topic="איחור טכנאי (סעיף 18א לחוק הגנת הצרכן)">
+        <input type="hidden" name="type" value="technician_delay" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">
+              שם החברה / נותן השירות
+            </label>
+            <input
+              type="text"
+              name="company"
+              placeholder="למשל: הוט, בזק, פרטנר, ברימאג, אלקטרה..."
+              required
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">
+              תאריך ביקור הטכנאי המתואם
+            </label>
+            <input
+              type="date"
+              name="date"
+              required
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">
+              טווח השעות שנקבע מראש
+            </label>
+            <input
+              type="text"
+              name="window"
+              placeholder="למשל: 10:00 - 12:00"
+              required
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">
+              שעת הגעת הטכנאי בפועל (או שלא הגיע)
+            </label>
+            <input
+              type="text"
+              name="actual_time"
+              placeholder="למשל: 15:30 (איחור של 3.5 שעות) או לא הגיע כלל"
+              required
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+            />
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 flex items-center justify-between flex-wrap gap-3">
+          <p class="text-xs text-slate-500 max-w-md">
+            המכתב יופק כמסמך PDF ו-Word מוכן להדפסה ולשליחה ישירה לספק, הכולל התראה טרם פנייה לערכאות.
+          </p>
+          <button
+            type="submit"
+            class="py-3 px-6 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-black text-sm shadow-sm transition-all cursor-pointer"
+          >
+            הפק מכתב דרישה ב-{priceLabel("doc_document")} ←
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Statutory Disclaimer -->
+    <LegalDisclaimer />
+  </main>
+  <LetterHandoff />
+</BaseLayout>

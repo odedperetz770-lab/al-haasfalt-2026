@@ -1,0 +1,132 @@
+---
+interface Props {
+  serviceId: "before_you_sign" | "driver_shield";
+  formSelector: string;
+  titleHe: string;
+  badgeHe?: string;
+  noteHe: string;
+}
+
+const {
+  serviceId,
+  formSelector,
+  titleHe,
+  badgeHe = "טיוטת מבנה לפני ניתוח",
+  noteHe,
+} = Astro.props;
+---
+
+<div class="slp-shell space-y-4" data-slp-root={serviceId} data-slp-form={formSelector} dir="rtl">
+  <!-- Mobile quick switch (preserves all form field values in DOM) -->
+  <div class="lg:hidden sticky top-2 z-20 flex items-center gap-2 p-1.5 rounded-2xl bg-white/95 backdrop-blur border border-[#D3D1CB] shadow-xs" role="tablist" aria-label="מעבר בין מילוי לתצוגה מקדימה">
+    <button
+      type="button"
+      role="tab"
+      aria-selected="true"
+      data-slp-tab="form"
+      class="flex-1 min-h-[44px] px-3 rounded-xl font-black text-xs sm:text-sm bg-[#222120] text-white cursor-pointer transition-colors"
+    >
+      מילוי פרטים
+    </button>
+    <button
+      type="button"
+      role="tab"
+      aria-selected="false"
+      data-slp-tab="preview"
+      class="flex-1 min-h-[44px] px-3 rounded-xl font-black text-xs sm:text-sm bg-transparent text-[#222120] hover:bg-[#F5F4F1] cursor-pointer transition-colors"
+    >
+      טיוטת תצוגה חיה
+    </button>
+  </div>
+
+  <div class="lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start">
+    <div class="lg:col-span-7" data-slp-pane="form">
+      <slot />
+    </div>
+
+    <aside
+      class="hidden lg:block lg:col-span-5 lg:sticky lg:top-24 rounded-2xl border border-[#D3D1CB] bg-white p-4 shadow-xs space-y-3"
+      data-slp-pane="preview"
+      aria-label={titleHe}
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+        <div class="space-y-0.5">
+          <h3 class="text-sm font-black text-[#222120] m-0">{titleHe}</h3>
+          <p class="text-[11px] text-slate-500 m-0">{noteHe}</p>
+        </div>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 font-bold text-[11px]">
+          {badgeHe}
+        </span>
+      </div>
+
+      <div
+        data-live-doc-preview={serviceId}
+        class="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 text-slate-900 min-h-[260px] max-h-[65vh] overflow-y-auto"
+      >
+        <p class="text-xs text-slate-400">טוען טיוטת תצוגה...</p>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+  function initServiceLivePreviewPanes() {
+    document.querySelectorAll<HTMLElement>("[data-slp-root]").forEach((root) => {
+      if (root.dataset.slpInit === "1") return;
+      root.dataset.slpInit = "1";
+
+      const serviceId = root.dataset.slpRoot || "general";
+      const formSel = root.dataset.slpForm || "form";
+      const box = root.querySelector<HTMLElement>(`[data-live-doc-preview="${serviceId}"]`);
+      const formPane = root.querySelector<HTMLElement>('[data-slp-pane="form"]');
+      const previewPane = root.querySelector<HTMLElement>('[data-slp-pane="preview"]');
+      const tabForm = root.querySelector<HTMLButtonElement>('[data-slp-tab="form"]');
+      const tabPreview = root.querySelector<HTMLButtonElement>('[data-slp-tab="preview"]');
+
+      const refresh = () => {
+        if (!box) return;
+        const fn = (window as unknown as { buildDocPreviewHtml?: (id: string, lang?: string) => string }).buildDocPreviewHtml;
+        if (typeof fn === "function") {
+          box.innerHTML = fn(serviceId);
+        }
+      };
+
+      const setMobileTab = (which: "form" | "preview") => {
+        const showPreview = which === "preview";
+        if (formPane) {
+          formPane.classList.toggle("hidden", showPreview);
+          formPane.classList.add("lg:block");
+        }
+        if (previewPane) {
+          previewPane.classList.toggle("hidden", !showPreview);
+          previewPane.classList.add("lg:block");
+        }
+        if (tabForm) {
+          tabForm.setAttribute("aria-selected", String(!showPreview));
+          tabForm.className = !showPreview
+            ? "flex-1 min-h-[44px] px-3 rounded-xl font-black text-xs sm:text-sm bg-[#222120] text-white cursor-pointer transition-colors"
+            : "flex-1 min-h-[44px] px-3 rounded-xl font-black text-xs sm:text-sm bg-transparent text-[#222120] hover:bg-[#F5F4F1] cursor-pointer transition-colors";
+        }
+        if (tabPreview) {
+          tabPreview.setAttribute("aria-selected", String(showPreview));
+          tabPreview.className = showPreview
+            ? "flex-1 min-h-[44px] px-3 rounded-xl font-black text-xs sm:text-sm bg-[#222120] text-white cursor-pointer transition-colors"
+            : "flex-1 min-h-[44px] px-3 rounded-xl font-black text-xs sm:text-sm bg-transparent text-[#222120] hover:bg-[#F5F4F1] cursor-pointer transition-colors";
+        }
+        if (showPreview) refresh();
+      };
+
+      tabForm?.addEventListener("click", () => setMobileTab("form"));
+      tabPreview?.addEventListener("click", () => setMobileTab("preview"));
+
+      const formEl = document.querySelector(formSel) || root;
+      formEl.addEventListener("input", refresh);
+      formEl.addEventListener("change", refresh);
+      window.addEventListener("doc-lang-change", refresh);
+      setTimeout(refresh, 0);
+    });
+  }
+
+  initServiceLivePreviewPanes();
+  document.addEventListener("astro:page-load", initServiceLivePreviewPanes);
+</script>

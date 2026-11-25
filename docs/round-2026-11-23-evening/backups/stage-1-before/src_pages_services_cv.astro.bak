@@ -1,0 +1,251 @@
+---
+import AnswerFirst from "../../components/AnswerFirst.astro";
+import { PRICES, priceLabel } from "../../config/prices";
+import CvUiLanguage from "../../components/CvUiLanguage.astro";
+import ServiceFaqShort from "../../components/ServiceFaqShort.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import CvPolishForm from "../../components/CvPolishForm.astro";
+import CustomerAccountGate from "../../components/CustomerAccountGate.astro";
+import RelatedArticles from "../../components/RelatedArticles.astro";
+import ServicePaymentBox from "../../components/ServicePaymentBox.astro";
+import PaymentGate from "../../components/PaymentGate.astro";
+import SchemaOrg from "../../components/SchemaOrg.astro";
+import ConversionOffers from "../../components/ConversionOffers.astro";
+import ServicePurposeBox from "../../components/ServicePurposeBox.astro";
+import CvPathNav from "../../components/CvPathNav.astro";
+import FreeCvCheckCta from "../../components/FreeCvCheckCta.astro";
+import ProcessSteps from "../../components/ProcessSteps.astro";
+import KnowledgeBaseWidget from "../../components/KnowledgeBaseWidget.astro";
+import ArabicServiceCta from "../../components/ArabicServiceCta.astro";
+import { SLA_DELIVERY_LINE, SLA_REPLY_SHORT } from "../../lib/sla";
+import ServiceProcessVisualizer from "../../components/ServiceProcessVisualizer.astro";
+import CvBeforeAfterComparison from "../../components/CvBeforeAfterComparison.astro";
+import CvTemplatePicker from "../../components/CvTemplatePicker.astro";
+import NextStepBanner from "../../components/NextStepBanner.astro";
+import ServiceStartShell from "../../components/ServiceStartShell.astro";
+import CvEntryHero from "../../components/CvEntryHero.astro";
+import PilotServiceStrip from "../../components/PilotServiceStrip.astro";
+import "../../styles/pilot-theme.css";
+
+const trackParam = Astro.url.searchParams.get("track");
+const defaultTrack =
+  trackParam === "executive"
+    ? "executive"
+    : trackParam === "field_agent"
+      ? "field_agent"
+      : "general";
+---
+
+<BaseLayout
+  title="כתיבת קורות חיים שמתאימים למשרה | על האספלט"
+  description={`שדרוג קורות חיים לכל מקצוע: מסלול כללי, מסלול סוכני שטח ומסלול בכירים. ניסוח שמבליט תוצאות ומילות המפתח שמערכות סינון (ATS) מחפשות. בדיקות איכות אוטומטיות ומשלוח למייל. החל מ-${priceLabel("cv_polish")}, מסלול בכירים ${priceLabel("cv_executive")}.`}
+>
+  <SchemaOrg
+    slot="head"
+    type="Service"
+    title="קורות חיים למכירות שטח — התאמה ל-ATS ולשטח B2B"
+    description={`שדרוג קורות חיים לסוכני שטח: מילות חיפוש ATS. התוצר נשלח ישירות למייל לאחר בדיקות איכות אוטומטיות. ${priceLabel("cv_polish")}.`}
+    price={PRICES.cv_polish}
+    priceCurrency="ILS"
+    url="https://al-haasfalt.com/services/cv"
+  />
+
+  <main class="cv-entry-page min-h-screen bg-slate-50 py-5 sm:py-8 text-slate-900" dir="rtl" data-pilot-family="cv" data-mobile-tight>
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <CvEntryHero priceIls={PRICES.cv_polish} />
+      {/* TODO: תוכן ממתין לאישור עודד: מסך הפתיחה, שורת המחיר וכותרות האקורדיון (שלב 4, 12.11) */}
+      <ServiceStartShell
+        title="שדרוג קורות חיים"
+        titleTag="h2"
+        gets={[
+          "ניסוח ברור עם מספרים ותוצאות",
+          "מסלול כללי, סוכני שטח או בכירים",
+          "מותאם למערכות סינון (ATS)",
+        ]}
+        price={`החל מ-${priceLabel("cv_polish")}`}
+        flowTitle="שדרוג קורות חיים"
+        storageKey="cv-started"
+      >
+        <span slot="price">
+          תבנית ובדיקת ATS חינם · הפקה מלאה{" "}
+          <span data-live-price={defaultTrack === "executive" ? "cv_executive" : "cv_polish"} data-cv-track-price>
+            {defaultTrack === "executive" ? priceLabel("cv_executive") : priceLabel("cv_polish")}
+          </span>
+        </span>
+        <Fragment slot="intro-extra">
+          <p class="mt-3 mb-0 flex flex-wrap gap-x-4 text-sm font-bold">
+            <a href="/tools/ats-check/" class="text-[#1A52A6] no-underline">
+              רוצים קודם בדיקה חינם?
+            </a>
+            <a
+              href="/tools/resume-builder/"
+              class="text-slate-600 no-underline"
+            >
+              אין לכם קובץ? בונים מאפס
+            </a>
+          </p>
+          <ArabicServiceCta href="/ar/services/cv-polish/" />
+        </Fragment>
+
+        <CustomerAccountGate nextPath="/services/cv/">
+          <CvPathNav />
+          <CvUiLanguage />
+
+          <div
+            id="resume-upload"
+            data-cv-intake-shell
+            class="text-slate-900 scroll-mt-24"
+          >
+            <CvPolishForm defaultTrack={defaultTrack} />
+          </div>
+
+          <div class="mt-6" id="cv-polish-payment-step">
+            <div data-cv-pay-for="field_agent">
+              <PaymentGate
+                gateId="cv-polish"
+                heading={`תשלום מאובטח — ${priceLabel("cv_polish")}`}
+                formAnchor="#cv-polish-form"
+                collapseSelector="[data-cv-intake-shell]"
+                submittedNote="החומרים נקלטו. ממשיכים לתשלום."
+              >
+                <ServicePaymentBox
+                  price={priceLabel("cv_polish")}
+                  priceNote="התאמת קורות חיים + חילוץ טקסט ו-ATS"
+                  amount={String(PRICES.cv_polish)}
+                  itemName="שדרוג קורות חיים למכירות שטח"
+                  ctaLabel="המשך לתשלום"
+                  trackingId="cv_polish_paypal"
+                  serviceId="cv_polish"
+                  activatesServiceRequestFromSessionKey="cv-polish-service-request-id"
+                  disclaimer={[
+                    "חילוץ טקסט מ-PDF/Word, וניסוח בסיוע בינה מלאכותית.",
+                    "עיבוד אוטומטי במערכת ובבינה מלאכותית, עם בדיקות איכות אוטומטיות עד התוצר הסופי.",
+                  ]}
+                />
+              </PaymentGate>
+            </div>
+            <div data-cv-pay-for="executive" class="hidden">
+              <PaymentGate
+                gateId="cv-executive"
+                heading={`תשלום מאובטח — ${priceLabel("cv_executive")}`}
+                formAnchor="#cv-polish-form"
+                collapseSelector="[data-cv-intake-shell]"
+                submittedNote="החומרים נקלטו. ממשיכים לתשלום."
+              >
+                <ServicePaymentBox
+                  price={priceLabel("cv_executive")}
+                  priceNote="תשלום חד-פעמי לשדרוג קורות חיים לבכירים"
+                  amount={String(PRICES.cv_executive)}
+                  itemName="קורות חיים לבכירים"
+                  ctaLabel="המשך לתשלום"
+                  trackingId="cv_executive_paypal"
+                  serviceId="cv_executive"
+                  activatesServiceRequestFromSessionKey="cv-executive-service-request-id"
+                  disclaimer={[
+                    "שדרוג מותאם לתפקידי ניהול בכירים בכל תחום.",
+                    "עדכוני מייל שוטפים בכל שלבי המעבד.",
+                  ]}
+                />
+              </PaymentGate>
+            </div>
+          </div>
+        </CustomerAccountGate>
+
+        <Fragment slot="extras">
+          <section class="mb-6" aria-label="דוגמה לפני ואחרי">
+            <CvBeforeAfterComparison />
+          </section>
+          <details class="svc-acc" open>
+            <summary>שאלות נפוצות</summary>
+            <div class="svc-acc-body">
+              <AnswerFirst />
+              <ServiceFaqShort />
+            </div>
+          </details>
+          <details class="svc-acc">
+            <summary>איך זה עובד</summary>
+            <div class="svc-acc-body">
+              <ServicePurposeBox
+                purpose="קורות החיים שלכם נכתבים מחדש כך שגם מערכת הסינון וגם מנהל הגיוס יראו בבירור את מה שעשיתם בשטח — טריטוריה, פתיחת נקודות, יעדים. (לבכירים יש מסלול נפרד.)"
+                youGet="קליטת הקובץ והשאלון, עיבוד מול מאגר מילות חיפוש, ובדיקות איכות אוטומטיות — לפני שליחת התוצר למייל. המערכת רשאית לשאול שאלות השלמה. אין המצאת הישגים."
+                notThis="עיבוד אוטומטי במערכת ובבינה מלאכותית, עם בדיקות איכות אוטומטיות — ללא הבטחות סרק."
+                price={defaultTrack === "executive" ? priceLabel("cv_executive") : priceLabel("cv_polish")}
+                serviceId={defaultTrack === "executive" ? "cv_executive" : "cv_polish"}
+                prepare={["קובץ קורות החיים הנוכחי (PDF או Word)"]}
+                startHref="#resume-upload"
+              />
+              <FreeCvCheckCta />
+            </div>
+          </details>
+          <details class="svc-acc">
+            <summary>עוד שירותים ומאמרים</summary>
+            <div class="svc-acc-body">
+              <div
+                id="cv-polish-upsell"
+                class="mt-10 hidden"
+                style="display: none !important;"
+              >
+                <h2 class="mb-4 font-bold text-slate-900 text-xl">
+                  שירותים משלימים
+                </h2>
+                <ConversionOffers
+                  serviceSlug="cv-polish"
+                  audience="job_seeker"
+                />
+              </div>
+              <RelatedArticles
+                labels={[
+                  "ראיון עבודה לסוכן שטח",
+                  "השמה של אנשי מכירות שטח",
+                  "גיוס סוכני שטח",
+                ]}
+              />
+            </div>
+          </details>
+        </Fragment>
+      </ServiceStartShell>
+      <div class="mt-8 cv-strip-gap">
+        <PilotServiceStrip activeFamily="cv" />
+      </div>
+    </div>
+  </main>
+</BaseLayout>
+
+<script is:inline define:vars={{ stdPrice: priceLabel("cv_polish"), execPrice: priceLabel("cv_executive") }}>
+  (function () {
+    function syncTrackSummaryPrices() {
+      var execPay = document.querySelector('[data-cv-pay-for="executive"]');
+      var isExec = !!(execPay && !execPay.classList.contains('hidden'));
+      var label = isExec ? execPrice : stdPrice;
+      var serviceId = isExec ? 'cv_executive' : 'cv_polish';
+      document.querySelectorAll('[data-cv-track-price]').forEach(function (el) {
+        el.textContent = label;
+        el.setAttribute('data-live-price', serviceId);
+      });
+      document.querySelectorAll('[data-service-purpose-price]').forEach(function (el) {
+        el.textContent = label;
+      });
+    }
+    document.addEventListener('change', syncTrackSummaryPrices, true);
+    document.addEventListener('click', function () { setTimeout(syncTrackSummaryPrices, 50); }, true);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncTrackSummaryPrices);
+    else syncTrackSummaryPrices();
+  })();
+</script>
+
+<style>
+  /* Hide default ServiceStartShell intro box ONLY on /services/cv/ so CvEntryHero leads cleanly without touching shared ServiceStartShell.astro */
+  .cv-entry-page
+    :global([data-svc-shell][data-state="intro"] [data-svc-intro]) {
+    display: none;
+  }
+  /* 21.11.2026, phones: with the CV hero shown, the shell is empty in the intro state (its intro box is hidden above),
+     but the broad section rule still gave it 28px + 28px, the hero 28px below and the strip wrapper 32px above:
+     116px of nothing. One intended 24px instead. The shell element, its data and listeners stay; once the flow starts
+     (data-state="started") these rules no longer match and the hero hides itself. */
+  @media (max-width: 639px) {
+    .cv-entry-page :global(section[data-cv-entry-hero]) { padding-bottom: 0 !important; }
+    .cv-entry-page :global(section[data-svc-shell][data-state="intro"]) { padding-top: 0 !important; padding-bottom: 0 !important; }
+    .cv-entry-page .cv-strip-gap { margin-top: 24px; }
+  }
+</style>

@@ -1,0 +1,171 @@
+---
+/**
+ * Evidence index (רשימת נספחים): numbered annexes with date, description and pages,
+ * printed as a clean page to put in front of the documents. On the device only; a draft
+ * is kept in this browser (localStorage) so a long list survives a reload.
+ */
+---
+
+<section class="evi" dir="rtl" id="evidence-tool">
+  <div class="evi-card">
+    <h2 class="evi-h">פרטי התיק (לא חובה)</h2>
+    <div class="evi-grid">
+      <label>בעניין / שם התיק<input class="evi-input" data-evi-meta="title" placeholder="ישראלי נ׳ חברת דוגמה בע״מ" /></label>
+      <label>מספר תיק<input class="evi-input" data-evi-meta="caseNo" /></label>
+      <label>בית המשפט / הגוף<input class="evi-input" data-evi-meta="court" placeholder="בית משפט לתביעות קטנות, מודיעין" /></label>
+      <label>מגיש/ה<input class="evi-input" data-evi-meta="party" /></label>
+    </div>
+  </div>
+
+  <div class="evi-card">
+    <h2 class="evi-h">המסמכים</h2>
+    <p class="evi-hint">מסמך לכל שורה, בסדר שבו תרצו שיקראו אותם. המספור מתעדכן לבד.</p>
+    <ol class="evi-rows" data-evi-rows></ol>
+    <button type="button" class="evi-btn evi-btn--ghost" data-evi-add>+ מסמך</button>
+  </div>
+
+  <div class="evi-actions">
+    <button type="button" class="evi-btn" data-evi-print>הדפסה / שמירה כ-PDF</button>
+    <button type="button" class="evi-btn evi-btn--ghost" data-evi-clear>ניקוי הרשימה</button>
+  </div>
+  <p class="evi-status" data-evi-status role="status" aria-live="polite"></p>
+
+  <article class="evi-sheet" id="evi-print" data-evi-sheet aria-label="תצוגת רשימת הנספחים"></article>
+  <p class="evi-note">הכלי מסדר ומספר את המסמכים שבחרתם להגיש. הוא אינו ייעוץ משפטי ואינו בודק אם מסמך קביל או נדרש.</p>
+</section>
+
+<script>
+  const KEY = "evi.draft.v1";
+  type Row = { title: string; date: string; desc: string; pages: string };
+  type Draft = { meta: Record<string, string>; rows: Row[] };
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+  const heDate = (iso: string) => (/^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso.split("-").reverse().join("/") : iso);
+
+  function setup() {
+    const root = document.getElementById("evidence-tool");
+    if (!root || root.dataset.bound) return;
+    root.dataset.bound = "1";
+    const list = root.querySelector<HTMLOListElement>("[data-evi-rows]")!;
+    const sheet = root.querySelector<HTMLElement>("[data-evi-sheet]")!;
+    const status = root.querySelector<HTMLElement>("[data-evi-status]")!;
+    const metaInputs = Array.from(root.querySelectorAll<HTMLInputElement>("[data-evi-meta]"));
+
+    let draft: Draft = { meta: {}, rows: [] };
+    try { draft = JSON.parse(localStorage.getItem(KEY) || "") as Draft; } catch { /* first visit or private mode */ }
+    if (!draft.rows?.length) draft = { meta: draft.meta || {}, rows: [{ title: "", date: "", desc: "", pages: "" }] };
+    metaInputs.forEach((i) => { i.value = draft.meta[i.dataset.eviMeta!] ?? ""; });
+
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(draft)); } catch { /* */ } };
+
+    const renderSheet = () => {
+      const m = draft.meta;
+      const rows = draft.rows.filter((r) => r.title.trim() || r.desc.trim());
+      const head = [m.court, m.caseNo && `תיק ${m.caseNo}`].filter(Boolean).map(esc).join(" · ");
+      sheet.innerHTML = `
+        ${head ? `<p class="evi-s-court">${head}</p>` : ""}
+        ${m.title ? `<p class="evi-s-title">בעניין: ${esc(m.title)}</p>` : ""}
+        <h3 class="evi-s-h">רשימת נספחים${m.party ? ` מטעם ${esc(m.party)}` : ""}</h3>
+        ${rows.length ? `<table><thead><tr><th>נספח</th><th>המסמך</th><th>תאריך</th><th>עמודים</th></tr></thead><tbody>${rows
+          .map((r, i) => `<tr><td class="evi-n">${i + 1}</td><td><b>${esc(r.title)}</b>${r.desc ? `<div class="evi-d">${esc(r.desc)}</div>` : ""}</td><td>${esc(heDate(r.date))}</td><td>${esc(r.pages)}</td></tr>`)
+          .join("")}</tbody></table>` : `<p class="evi-empty">הוסיפו מסמך כדי לראות את הרשימה.</p>`}`;
+    };
+
+    const renderRows = () => {
+      list.replaceChildren();
+      draft.rows.forEach((r, i) => {
+        const li = document.createElement("li");
+        li.className = "evi-row";
+        li.innerHTML = `
+          <div class="evi-row-head"><span class="evi-badge">נספח ${i + 1}</span>
+            <span class="evi-tools">
+              <button type="button" data-act="up" aria-label="הזזת נספח ${i + 1} למעלה" ${i === 0 ? "disabled" : ""}>▲</button>
+              <button type="button" data-act="down" aria-label="הזזת נספח ${i + 1} למטה" ${i === draft.rows.length - 1 ? "disabled" : ""}>▼</button>
+              <button type="button" data-act="del" aria-label="מחיקת נספח ${i + 1}">✕</button>
+            </span></div>
+          <div class="evi-grid">
+            <label>שם המסמך<input class="evi-input" data-f="title"></label>
+            <label>תאריך המסמך<input class="evi-input" type="date" data-f="date"></label>
+            <label class="evi-wide">מה הוא מראה (משפט אחד)<input class="evi-input" data-f="desc"></label>
+            <label>מספר עמודים<input class="evi-input" inputmode="numeric" data-f="pages"></label>
+          </div>`;
+        li.querySelectorAll<HTMLInputElement>("[data-f]").forEach((inp) => {
+          const k = inp.dataset.f as keyof Row;
+          inp.value = r[k];
+          inp.addEventListener("input", () => { r[k] = inp.value; save(); renderSheet(); });
+        });
+        li.querySelector('[data-act="up"]')!.addEventListener("click", () => { [draft.rows[i - 1], draft.rows[i]] = [draft.rows[i], draft.rows[i - 1]]; save(); renderRows(); });
+        li.querySelector('[data-act="down"]')!.addEventListener("click", () => { [draft.rows[i + 1], draft.rows[i]] = [draft.rows[i], draft.rows[i + 1]]; save(); renderRows(); });
+        li.querySelector('[data-act="del"]')!.addEventListener("click", () => { draft.rows.splice(i, 1); if (!draft.rows.length) draft.rows.push({ title: "", date: "", desc: "", pages: "" }); save(); renderRows(); });
+        list.appendChild(li);
+      });
+      renderSheet();
+    };
+
+    metaInputs.forEach((i) => i.addEventListener("input", () => { draft.meta[i.dataset.eviMeta!] = i.value; save(); renderSheet(); }));
+    root.querySelector("[data-evi-add]")!.addEventListener("click", () => {
+      draft.rows.push({ title: "", date: "", desc: "", pages: "" });
+      save();
+      renderRows();
+      list.lastElementChild?.querySelector<HTMLInputElement>('[data-f="title"]')?.focus();
+    });
+    root.querySelector("[data-evi-clear]")!.addEventListener("click", () => {
+      if (!confirm("לנקות את כל הרשימה מהמכשיר?")) return;
+      draft = { meta: {}, rows: [{ title: "", date: "", desc: "", pages: "" }] };
+      metaInputs.forEach((i) => { i.value = ""; });
+      save();
+      renderRows();
+      status.textContent = "הרשימה נוקתה.";
+    });
+    root.querySelector("[data-evi-print]")!.addEventListener("click", () => {
+      if (!draft.rows.some((r) => r.title.trim())) { status.textContent = "הוסיפו לפחות מסמך אחד עם שם."; return; }
+      window.dispatchEvent(new CustomEvent("preview:open", { detail: { tool: "evidence-index" } }));
+      document.body.classList.add("evi-printing");
+      const done = () => { document.body.classList.remove("evi-printing"); removeEventListener("afterprint", done); };
+      addEventListener("afterprint", done);
+      print();
+    });
+    renderRows();
+  }
+  setup();
+  document.addEventListener("astro:page-load", setup);
+</script>
+
+<style is:global>
+  .evi { display: grid; gap: 14px; }
+  .evi-card { background: #fff; border: 1px solid #E5E4E0; border-radius: 16px; padding: 14px; }
+  .evi-h { margin: 0 0 8px; font-size: 1.05rem; font-weight: 900; color: #222120; }
+  .evi-hint { margin: 0 0 10px; font-size: 0.85rem; color: #5E5C57; }
+  .evi-grid { display: grid; gap: 10px; grid-template-columns: 1fr; }
+  @media (min-width: 640px) { .evi-grid { grid-template-columns: 1fr 1fr; } .evi-wide { grid-column: 1 / -1; } }
+  .evi label { display: grid; gap: 4px; font-size: 0.85rem; font-weight: 700; color: #222120; }
+  .evi-input { width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1px solid #D3D1CB; background: #fff; color: #222120; font: inherit; font-size: 0.95rem; }
+  .evi-input:focus-visible { outline: 3px solid #BDBAB2; outline-offset: 1px; }
+  .evi-rows { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 10px; }
+  .evi-row { border: 1px solid #E5E4E0; border-radius: 14px; padding: 10px; background: #FCFCFA; }
+  .evi-row-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .evi-badge { background: #222120; color: #BDBAB2; font-weight: 900; border-radius: 999px; padding: 4px 12px; font-size: 0.85rem; }
+  .evi-tools { display: flex; gap: 6px; }
+  .evi-tools button { min-width: 44px; min-height: 44px; border-radius: 10px; border: 1px solid #D3D1CB; background: #fff; cursor: pointer; }
+  .evi-tools button:disabled { opacity: 0.35; cursor: default; }
+  .evi-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .evi-btn { min-height: 48px; padding: 10px 18px; border-radius: 12px; border: 0; background: #222120; color: #fff; font-weight: 900; cursor: pointer; border-bottom: 3px solid #BDBAB2; }
+  .evi-btn--ghost { background: #fff; color: #222120; border: 1px solid #222120; }
+  .evi-status { margin: 0; min-height: 1.2em; font-weight: 700; color: #8a6d1a; }
+  .evi-sheet { background: #fff; border: 1px solid #E5E4E0; border-radius: 12px; padding: 20px; color: #111827; font-size: 0.92rem; overflow-x: auto; }
+  .evi-sheet table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  .evi-sheet th, .evi-sheet td { border: 1px solid #D3D1CB; padding: 6px 8px; text-align: start; vertical-align: top; }
+  .evi-sheet th { background: #222120; color: #fff; font-weight: 800; }
+  .evi-n { font-weight: 900; text-align: center !important; width: 3.5rem; }
+  .evi-d { color: #5E5C57; font-size: 0.88em; }
+  .evi-s-court { margin: 0; font-weight: 700; }
+  .evi-s-title { margin: 4px 0 0; }
+  .evi-s-h { margin: 12px 0 0; font-size: 1.1rem; font-weight: 900; text-align: center; text-decoration: underline; text-underline-offset: 4px; }
+  .evi-empty { color: #706E68; }
+  .evi-note { margin: 0; font-size: 0.82rem; color: #5E5C57; }
+  @media print {
+    body.evi-printing * { visibility: hidden !important; }
+    body.evi-printing #evi-print, body.evi-printing #evi-print * { visibility: visible !important; }
+    body.evi-printing #evi-print { position: absolute; inset: 0 0 auto 0; border: 0; padding: 16mm; font-size: 11pt; }
+    body.evi-printing #evi-print th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>

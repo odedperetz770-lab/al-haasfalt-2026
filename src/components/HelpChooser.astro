@@ -1,0 +1,557 @@
+---
+/**
+ * "How can we help?" — the first thing a visitor sees: a few large cards in
+ * plain words, each leading straight to the right service. Built for phones and
+ * for people who struggle with technology: big tap areas, one line each.
+ */
+import { DOCS_HUB_HREF, DOCS_SECTION_NAME } from "../lib/documents-hub";
+
+interface Props {
+  heading?: string;
+}
+const { heading = "במה אפשר לעזור?" } = Astro.props;
+
+const cards = [
+  // Core pillars in plain words without agent/employer segregation
+  { icon: "map", accent: "b2b", title: "אני מחפש לקוחות חדשים", line: "מאגר עסקים B2B לפי אזור, מוכן לסבב שטח", href: "/database/" },
+  { icon: "cv", accent: "self-help", title: "אני צריך קורות חיים", line: "חדשים מאפס או שדרוג · עם תמונה · עברית או English", href: "/services/cv/" },
+  { icon: "shield", accent: "self-help", title: "תביעה קטנה: הגשה והגנה", line: "סידור החומר שלכם לטיוטת כתב תביעה או הגנה, עם הנחיות הגשה", href: "/services/small-claim-filing/" },
+  { icon: "compass", accent: "career", title: "אני מתלבט ורוצה עזרה בהחלטה", line: "דוח אישי בשפה פשוטה לצומת הדרכים שלך", href: "/services/right-timing/" },
+  { icon: "car", accent: "self-help", title: "קיבלתי דוח תנועה או חניה", line: "מגן נהג שטח — בדיקה מקצועית וערעור מהיר", href: "/services/driver-shield/" },
+  // TODO: תוכן ממתין לאישור עודד: שורת התיאור של כרטיס המסמכים (הכותרת היא שם הסעיף הקיים באתר)
+  { icon: "pen", accent: "self-help", title: DOCS_SECTION_NAME, line: "חוזה שכירות, מכתבים ליחסי עבודה, הגהה ומאמרים", href: DOCS_HUB_HREF },
+];
+
+/* Direct shortcuts for visitors who already know the service they want. */
+const quick = [
+  { icon: "⚖️", label: "תביעה קטנה: הגשה והגנה", href: "/services/small-claim-filing/" },
+  { icon: "📄", label: "קורות חיים למשרה", href: "/services/cv/" },
+  { icon: "🗺️", label: "מאגר B2B", href: "/database/" },
+];
+const ICON_PATHS: Record<string, string> = {
+  pen: `<path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />`,
+  map: `<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z" /><path d="M9 4v14M15 6v14" />`,
+  cv: `<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z" /><path d="M14 3v6h6" /><circle cx="10" cy="13" r="2" /><path d="M7 18c.6-1.5 1.8-2 3-2s2.4.5 3 2" />`,
+  shield: `<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />`,
+  compass: `<circle cx="12" cy="12" r="9" /><path d="m15.5 8.5-2 5-5 2 2-5Z" />`,
+  target: `<circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" />`,
+  building: `<path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M3 21h18" /><path d="M8 7h4M8 11h4M8 15h4" />`,
+  car: `<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>`,
+};
+
+---
+
+<section class="help-chooser" dir="rtl" aria-labelledby="help-chooser-title">
+  <div class="hc-bar">
+    <div class="hc-head">
+      <h2 id="help-chooser-title" class="hc-title">{heading}</h2>
+      <p class="hc-sub">בחרו מה מתאים לכם. אפשר לחזור אחורה בכל שלב.</p>
+    </div>
+    <div class="hc-grid" style={`--hc-n:${cards.length}`}>
+      {cards.map((c) => (
+        <a
+          class="hc-card"
+          href={c.href}
+          data-accent={c.accent}
+          data-is-cv={c.href.includes("cv-custom") ? "true" : undefined}
+        >
+          <svg class="hc-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICON_PATHS[c.icon] ?? ""} />
+          <span class="hc-card-title">{c.title}</span>
+          <span class="hc-card-line">{c.line}</span>
+        </a>
+      ))}
+    </div>
+    <div class="hc-more-row">
+      <a class="hc-row-btn" href="/services/">לכל השירותים והפתרונות <span aria-hidden="true">←</span></a>
+      <button type="button" class="hc-row-btn" id="hc-open-other"><span aria-hidden="true">✍️</span> אחר — כתיבה חופשית</button>
+    </div>
+    <!-- Hidden for now (not deleted): quick shortcuts row
+    <div class="hc-quick" aria-label="קיצורים לשירותים">
+      <span class="hc-quick-label"><span aria-hidden="true">⚡</span> קיצורים:</span>
+      {quick.map((q) => (
+        <a class="hc-chip" href={q.href}><span aria-hidden="true">{q.icon}</span>{q.label}</a>
+      ))}
+      <a class="hc-card hc-chip hc-chip-other" href="#hc-other" data-is-other="true"><span aria-hidden="true">✍️</span>אחר — כתיבה חופשית</a>
+    </div>
+    -->
+  </div>
+
+  <!-- Free Text Box for 'Other' -->
+  <div id="hc-other-box" class="hc-other-box hidden mt-6 p-6 rounded-2xl border-2 border-dashed border-blue-300 bg-blue-50/70 text-right space-y-4 max-w-2xl mx-auto shadow-sm">
+    <div id="hc-other" class="sr-only"></div>
+    <div class="flex items-center justify-between">
+      <h3 class="font-black text-slate-900 text-base flex items-center gap-2 m-0">
+        <span>✍️</span>
+        <span>פנייה חופשית — אחר / נושא אחר</span>
+      </h3>
+      <button type="button" id="hc-other-close" class="text-xs font-bold text-slate-500 hover:text-slate-800 bg-transparent border-0 cursor-pointer">✕ סגירה</button>
+    </div>
+    <p class="text-xs text-slate-600 m-0 leading-relaxed">
+      לא מצאתם את הצורך שלכם באפשרויות שלמעלה? כתבו כאן בקצרה מה השאלה או הצורך שלכם, ומנוע ה-AI יספק מענה ויכוון אתכם לשירות המתאים:
+    </p>
+    <div>
+      <label for="hc-other-text" class="block text-xs font-bold text-slate-700 mb-1">פירוט הבקשה או השאלה (כתיבה חופשית):</label>
+      <textarea
+        id="hc-other-text"
+        rows="3"
+        maxlength="1000"
+        class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none bg-white text-slate-900 leading-relaxed"
+        placeholder="כתבו כאן בקצרה מה השאלה, הצורך או הנושא שלכם..."
+      ></textarea>
+    </div>
+    <div class="flex items-center gap-3">
+      <button
+        type="button"
+        id="hc-other-submit"
+        class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#1F5FBF] hover:bg-[#174A96] text-white font-black text-sm cursor-pointer transition-all shadow-sm"
+      >
+        <span>איתור מענה ושירות מתאים ב-AI ←</span>
+      </button>
+    </div>
+    <p id="hc-other-err" class="hidden text-xs text-red-600 font-bold m-0" role="alert"></p>
+
+    <!-- Loading indicator -->
+    <div id="hc-other-loading" class="hidden p-4 rounded-xl bg-white border border-blue-200 flex items-center gap-3 text-xs text-slate-700 font-medium">
+      <div class="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+      <span>המערכת מנתחת את הפנייה ומאתרת את המענה המדויק...</span>
+    </div>
+
+    <!-- AI Result Box -->
+    <div id="hc-other-result" class="hidden p-5 rounded-2xl bg-white border border-blue-300 shadow-sm space-y-3.5">
+      <div class="flex items-center justify-between">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-100 text-[#1F5FBF] text-[11px] font-black">
+          <span>✨</span> מענה והכוונה אוטומטית (AI)
+        </span>
+      </div>
+      <p id="hc-other-explanation" class="text-xs sm:text-sm text-slate-800 leading-relaxed m-0 font-medium"></p>
+      <div id="hc-other-clarify" class="hidden" aria-live="polite"></div>
+      <div id="hc-other-action-wrap" class="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+        <a id="hc-other-action" href="/services/" class="inline-flex items-center justify-center gap-2 py-2.5 px-5 rounded-xl bg-[#1F5FBF] hover:bg-[#174A96] text-white font-bold text-xs sm:text-sm shadow-sm transition">
+          <span id="hc-other-action-text">מעבר לשירות המומלץ ←</span>
+        </a>
+      </div>
+      <!-- Fallback: technical support safety net -->
+      <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+        <span>נתקלת בתקלה טכנית או צורך בהחזר כספי?</span>
+        <a id="hc-other-fallback" href="/contact/?category=support" class="text-blue-700 hover:text-blue-900 font-bold underline">
+          פנייה לתמיכה הטכנית ←
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- CV Selection Modal (Two-Step Flow) -->
+  <div id="hc-cv-modal" class="hc-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="hc-cv-modal-title">
+    <div class="hc-modal-card">
+      <!-- Modal Header -->
+      <div class="hc-modal-head">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl" aria-hidden="true">📄</span>
+          <div>
+            <h3 id="hc-cv-modal-title" class="text-xl font-black text-slate-900 m-0">אני צריך קורות חיים</h3>
+            <p class="text-xs text-slate-500 font-semibold mt-0.5 mb-0">בחרו את המסלול המתאים לכם:</p>
+          </div>
+        </div>
+        <button type="button" id="hc-cv-modal-close" class="hc-modal-close-btn" aria-label="סגור חלון">✕</button>
+      </div>
+
+      <!-- Stage 1: 2 Main Options -->
+      <div id="hc-cv-stage-1" class="hc-modal-content space-y-3">
+        <p class="text-xs font-bold text-slate-600 mb-1">מסך בחירה ראשי: מה הצרכים שלכם?</p>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <!-- 1. בניית קורות חיים חדשים מאפס -->
+          <a href="/services/cv-custom/?mode=scratch" class="hc-option-box group">
+            <div class="hc-option-icon">📁</div>
+            <h4 class="hc-option-title group-hover:text-[#1F5FBF]">בניית קורות חיים חדשים מאפס</h4>
+            <p class="hc-option-desc">אין לכם קובץ קיים? בונים מאפס בכמה שאלות קצרות: בחירת עיצוב, תמונה שלכם (לא חובה) ושפה (עברית / English).</p>
+            <span class="hc-option-cta text-[#1F5FBF]">לבנייה מאפס ←</span>
+          </a>
+
+          <!-- 2. שדרוג והתאמת קורות חיים קיימים -->
+          <button type="button" id="hc-btn-goto-stage-2" class="hc-option-box group text-right cursor-pointer">
+            <div class="hc-option-icon">✨</div>
+            <h4 class="hc-option-title group-hover:text-[#1F5FBF]">שדרוג והתאמת קורות חיים קיימים</h4>
+            <p class="hc-option-desc">יש לכם כבר קורות חיים? משדרגים אותם, מתאימים למשרה מסוימת, או מנסחים ברמת בכירים.</p>
+            <span class="hc-option-cta text-[#1F5FBF]">לבחירת אפשרות שדרוג ←</span>
+          </button>
+        </div>
+
+        <!-- Option: אחר / נושא אחר (כתיבה חופשית) -->
+        <div class="pt-2 border-t border-slate-100">
+          <button type="button" id="hc-cv-other-toggle" class="w-full p-2.5 rounded-xl border border-dashed border-slate-300 bg-slate-50 hover:bg-blue-50/50 text-right cursor-pointer flex items-center justify-between text-xs font-bold text-slate-700 transition">
+            <span class="flex items-center gap-1.5">
+              <span>✍️</span>
+              <span>אחר / נושא אחר (כתיבה חופשית)</span>
+            </span>
+            <span class="text-blue-700 font-bold">להכוונה אוטומטית (AI) ←</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Stage 2: Sub-Menu for Upgrade -->
+      <div id="hc-cv-stage-2" class="hc-modal-content space-y-3" hidden>
+        <div class="flex items-center justify-between mb-1">
+          <p class="text-xs font-bold text-slate-600 m-0">שלב המשך: איזה שדרוג מתאים לכם?</p>
+          <button type="button" id="hc-btn-back-stage-1" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition shadow-xs cursor-pointer">
+            <span aria-hidden="true">→</span>
+            <span>חזרה לבחירה ראשית</span>
+          </button>
+        </div>
+        <div class="grid sm:grid-cols-3 gap-3">
+          <!-- Option A: everyone with a CV — no job ad, not senior -->
+          <a href="/services/cv/?mode=file" class="hc-option-box group">
+            <div class="hc-option-icon">✨</div>
+            <h4 class="hc-option-title group-hover:text-[#1F5FBF]">שדרוג קורות חיים</h4>
+            <p class="hc-option-desc">יש קובץ אבל הוא לא מביא ראיונות? ניסוח מחדש, סדר נכון והדגשת הישגים. לא צריך מודעת דרושים.</p>
+            <span class="hc-option-cta text-[#1F5FBF]">לשדרוג קורות חיים ←</span>
+          </a>
+
+          <!-- Option B: a specific job ad / fresh -->
+          <a href="/services/cv-custom/?mode=scratch" class="hc-option-box group">
+            <div class="hc-option-icon">🎯</div>
+            <h4 class="hc-option-title group-hover:text-[#1F5FBF]">בניית קורות חיים מאפס</h4>
+            <p class="hc-option-desc">בנייה מלאה מאפס או התאמה למשרה ספציפית: מעלים קובץ או ממלאים שאלון, כולל עברית/אנגלית ותבניות ATS.</p>
+            <span class="hc-option-cta text-[#1F5FBF]">לבניית קורות חיים ←</span>
+          </a>
+
+          <!-- Option C: managers -->
+          <a href="/services/executive-resume/" class="hc-option-box group">
+            <div class="hc-option-icon">👔</div>
+            <h4 class="hc-option-title group-hover:text-[#047857]">קורות חיים לבכירים</h4>
+            <p class="hc-option-desc">מנהלי מכירות, מנהלי אזור וסמנכ״לים: ניסוח לפי תוצאות, צוותים וטריטוריות.</p>
+            <span class="hc-option-cta text-[#047857]">למסלול בכירים ←</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="hc-help">
+    נתקלת בתקלה טכנית או צורך בהחזר כספי? <a href="/contact/?category=support">פנה לתמיכה הטכנית</a>.
+  </p>
+</section>
+
+<script>
+  // Show the audience tiles of the portal chosen in the header; follow later switches too.
+  {
+    const header = document.querySelector("[data-current-audience]");
+    const sync = () => {
+      const aud = header?.getAttribute("data-current-audience") === "employer" ? "employer" : "agent";
+      document.querySelectorAll<HTMLElement>(".hc-card[data-aud]").forEach((el) => { el.hidden = el.dataset.aud !== aud; });
+    };
+    if (header) new MutationObserver(sync).observe(header, { attributes: true, attributeFilter: ["data-current-audience"] });
+    sync();
+  }
+</script>
+<script>
+  import { renderClarify } from "../lib/concierge-clarify-dom";
+
+  const cvCard = document.querySelector<HTMLAnchorElement>('.hc-card[data-is-cv="true"]');
+  const otherCard = document.querySelector<HTMLAnchorElement>('.hc-card[data-is-other="true"]');
+  const modal = document.getElementById("hc-cv-modal");
+  const closeBtn = document.getElementById("hc-cv-modal-close");
+  const stage1 = document.getElementById("hc-cv-stage-1");
+  const stage2 = document.getElementById("hc-cv-stage-2");
+  const toStage2Btn = document.getElementById("hc-btn-goto-stage-2");
+  const backStage1Btn = document.getElementById("hc-btn-back-stage-1");
+  const otherBox = document.getElementById("hc-other-box");
+  const otherClose = document.getElementById("hc-other-close");
+  const otherSubmit = document.getElementById("hc-other-submit");
+  const otherText = document.getElementById("hc-other-text") as HTMLTextAreaElement | null;
+  const otherErr = document.getElementById("hc-other-err");
+  const otherLoading = document.getElementById("hc-other-loading");
+  const otherResult = document.getElementById("hc-other-result");
+  const otherExplanation = document.getElementById("hc-other-explanation");
+  const otherAction = document.getElementById("hc-other-action") as HTMLAnchorElement | null;
+  const otherActionText = document.getElementById("hc-other-action-text");
+  const otherFallback = document.getElementById("hc-other-fallback") as HTMLAnchorElement | null;
+  const cvOtherToggle = document.getElementById("hc-cv-other-toggle");
+  const openOtherBtn = document.getElementById("hc-open-other");
+  const otherClarify = document.getElementById("hc-other-clarify");
+  const otherActionWrap = document.getElementById("hc-other-action-wrap");
+
+  function openOtherBox() {
+    if (otherBox) {
+      otherBox.classList.remove("hidden");
+      otherBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      otherText?.focus();
+    }
+  }
+
+  openOtherBtn?.addEventListener("click", openOtherBox);
+
+  otherCard?.addEventListener("click", (e) => {
+    e.preventDefault();
+    openOtherBox();
+  });
+
+  cvOtherToggle?.addEventListener("click", () => {
+    closeCvModal();
+    openOtherBox();
+  });
+
+  otherClose?.addEventListener("click", () => {
+    otherBox?.classList.add("hidden");
+    if (otherErr) otherErr.classList.add("hidden");
+    if (otherResult) otherResult.classList.add("hidden");
+    if (otherLoading) otherLoading.classList.add("hidden");
+  });
+
+  otherSubmit?.addEventListener("click", async () => {
+    const val = otherText?.value.trim() ?? "";
+    if (val.length < 4) {
+      if (otherErr) {
+        otherErr.textContent = "אנא כתבו משפט קצר המתאר את השאלה או הצורך שלכם.";
+        otherErr.classList.remove("hidden");
+      }
+      return;
+    }
+    if (otherErr) otherErr.classList.add("hidden");
+    if (otherResult) otherResult.classList.add("hidden");
+    otherLoading?.classList.remove("hidden");
+    if (otherSubmit) (otherSubmit as HTMLButtonElement).disabled = true;
+
+    try {
+      const res = await fetch("/api/concierge/route", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: val, source_page: location.pathname }),
+      });
+      const data = await res.json().catch(() => null);
+      otherLoading?.classList.add("hidden");
+      if (otherSubmit) (otherSubmit as HTMLButtonElement).disabled = false;
+
+      const route = data?.target_service_route || "/services/";
+      const title = data?.target_service_name || "לשירות המתאים ביותר";
+      const explanation = data?.why_he || data?.empathetic_sentence_he || "ניתחנו את בקשתך ומצאנו את השירות המתאים ביותר עבורך:";
+
+      const clarifyOptions = Array.isArray(data?.clarify?.options) ? data.clarify.options : [];
+      if (clarifyOptions.length >= 2 && otherClarify) {
+        // One question: the options are direct links, the single action link is hidden.
+        if (otherExplanation) otherExplanation.textContent = "";
+        renderClarify(otherClarify, String(data.clarify.question || explanation), clarifyOptions);
+        otherClarify.classList.remove("hidden");
+        otherActionWrap?.classList.add("hidden");
+      } else {
+        otherClarify?.classList.add("hidden");
+        otherActionWrap?.classList.remove("hidden");
+        if (otherExplanation) otherExplanation.textContent = explanation;
+        if (otherAction) otherAction.href = route;
+        if (otherActionText) otherActionText.textContent = `מעבר ל${title} ←`;
+      }
+      if (otherFallback) {
+        otherFallback.href = `/contact/?category=support&subject=${encodeURIComponent("פנייה לתמיכה טכנית")}&message=${encodeURIComponent(val)}`;
+      }
+      otherResult?.classList.remove("hidden");
+    } catch {
+      otherLoading?.classList.add("hidden");
+      if (otherSubmit) (otherSubmit as HTMLButtonElement).disabled = false;
+      otherClarify?.classList.add("hidden");
+      otherActionWrap?.classList.remove("hidden");
+      if (otherExplanation) otherExplanation.textContent = "אירעה שגיאה זמנית בחיבור למנוע ה-AI. באפשרותך לעבור לעמוד כלל השירותים או לפנות לתמיכה הטכנית:";
+      if (otherAction) otherAction.href = "/services/";
+      if (otherActionText) otherActionText.textContent = "לכל שירותי האתר ←";
+      if (otherFallback) {
+        otherFallback.href = `/contact/?category=support&subject=${encodeURIComponent("פנייה לתמיכה טכנית")}&message=${encodeURIComponent(val)}`;
+      }
+      otherResult?.classList.remove("hidden");
+    }
+  });
+
+  function openCvModal(e?: Event) {
+    if (e) e.preventDefault();
+    if (!modal) return;
+    modal.hidden = false;
+    showStage(1);
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeCvModal() {
+    if (!modal) return;
+    modal.hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  function showStage(step: 1 | 2) {
+    if (stage1) stage1.hidden = step !== 1;
+    if (stage2) stage2.hidden = step !== 2;
+  }
+
+  cvCard?.addEventListener("click", openCvModal);
+  closeBtn?.addEventListener("click", closeCvModal);
+  toStage2Btn?.addEventListener("click", () => showStage(2));
+  backStage1Btn?.addEventListener("click", () => showStage(1));
+
+  modal?.addEventListener("click", (e) => {
+    if (e.target === modal) closeCvModal();
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && modal && !modal.hidden) closeCvModal();
+  });
+</script>
+
+<style is:global>
+  /* One light bar: intent tiles in a single row, shortcuts underneath.
+     Light on purpose - the navy header above is already the page's dark moment. */
+  .help-chooser { max-width: 76rem; margin: 0 auto; padding: 0.75rem 1rem 0.25rem; }
+  .hc-bar { background: #FCFCFA; border: 1px solid #DEDCD6; border-radius: 1.5rem; padding: 1rem; box-shadow: 0 8px 24px -16px rgba(24, 24, 27, 0.14); }
+  .hc-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; margin-bottom: 0.85rem; }
+  .hc-title { font-size: 1.35rem; font-weight: 900; color: #222120; margin: 0 !important; }
+  .hc-sub { color: #5E5C57; font-size: 0.95rem; margin: 0 !important; }
+  .hc-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.6rem; }
+  @media (min-width: 640px) { .hc-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 1024px) { .hc-grid { grid-template-columns: repeat(var(--hc-n, 5), 1fr); } }
+  .hc-card[hidden] { display: none !important; }
+  .hc-card {
+    --hc-accent: var(--accent-self-help, #1A52A6);
+    --hc-accent-bg: var(--accent-self-help-bg, #F2F1EE);
+    --hc-accent-border: var(--accent-self-help-border, #DEDCD6);
+    display: flex; flex-direction: column; align-items: flex-start; gap: 0.3rem; min-height: 44px; padding: 0.8rem 0.85rem; border-radius: 1rem; border: 1px solid #DEDCD6; background: #FFFFFF; color: #222120; text-decoration: none; transition: border-color 200ms ease-out, transform 200ms ease-out, box-shadow 200ms ease-out;
+  }
+  .hc-card[data-accent="b2b"] {
+    --hc-accent: var(--accent-b2b, #6A3B5A);
+    --hc-accent-bg: var(--accent-b2b-bg, #F5EEF2);
+    --hc-accent-border: var(--accent-b2b-border, #E0CDD8);
+  }
+  .hc-card[data-accent="career"] {
+    --hc-accent: var(--accent-career, #4A5730);
+    --hc-accent-bg: var(--accent-career-bg, #F4F6EE);
+    --hc-accent-border: var(--accent-career-border, #CDD6B3);
+  }
+  .hc-card:hover, .hc-card:focus-visible { border-color: #D3D1CB; transform: translateY(-2px); box-shadow: 0 8px 18px -10px rgba(34, 33, 32, 0.22); outline: none; }
+  .hc-card:focus-visible { box-shadow: 0 0 0 3px #D3D1CB; }
+  .hc-icon { width: 1.95rem; height: 1.95rem; padding: 0.3rem; border-radius: 0.6rem; background: var(--hc-accent); border: 0; color: #FFFFFF; flex: none; }
+  .hc-card-title { font-size: 1rem; font-weight: 900; line-height: 1.3; color: #222120; }
+  .hc-card-line { font-size: 0.82rem; color: #5E5C57; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .hc-more-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.6rem; margin-top: 0.85rem; }
+  .hc-row-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 44px; padding: 0.5rem 1.1rem; border-radius: 1rem; border: 1px solid #DEDCD6; background: #fff; color: #222120; font: inherit; font-size: 0.95rem; font-weight: 800; text-decoration: none; cursor: pointer; transition: border-color 200ms ease-out, box-shadow 200ms ease-out; }
+  .hc-row-btn:hover, .hc-row-btn:focus-visible { border-color: #33312E; box-shadow: 0 6px 16px -10px rgba(24, 24, 27, 0.25); outline: none; }
+  .hc-row-btn:focus-visible { box-shadow: 0 0 0 3px #fcd9a8; }
+  .hc-quick { display: flex; align-items: center; gap: 0.45rem; margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px solid #E5E4E0; overflow-x: auto; }
+  .hc-quick-label { flex: none; font-size: 0.82rem; font-weight: 800; color: #1F5FBF; }
+  .hc-chip, .hc-card.hc-chip { flex: none; display: inline-flex; flex-direction: row; align-items: center; gap: 0.35rem; min-height: 36px; padding: 0.35rem 0.8rem; border-radius: 999px; border: 1px solid #E5E4E0; background: #fff; color: #222120; font-size: 0.85rem; font-weight: 700; text-decoration: none; white-space: nowrap; transform: none; }
+  .hc-chip:hover, .hc-chip:focus-visible { border-color: #BDBAB2; background: #F5F4F1; outline: none; transform: none; box-shadow: none; }
+  .hc-card.hc-chip-other { border-style: dashed; border-color: #A89886; }
+  /* Phones: icon + title on one row, no description - six tiles fit in about
+     one thumb-height instead of a full screen. */
+  @media (max-width: 639px) {
+    .help-chooser { padding: 0.6rem 0.75rem 0; }
+    .hc-bar { padding: 0.7rem; border-radius: 1.1rem; }
+    .hc-head { margin-bottom: 0.6rem; }
+    .hc-title { font-size: 1.15rem; }
+    .hc-sub { display: none; }
+    .hc-grid { gap: 0.45rem; }
+    .hc-card { flex-direction: row; align-items: center; gap: 0.5rem; min-height: 56px; padding: 0.5rem 0.6rem; border-radius: 0.8rem; }
+    .hc-icon { width: 1.35rem; height: 1.35rem; flex: none; }
+    .hc-card-title { font-size: 0.88rem; line-height: 1.25; }
+    .hc-card-line { display: none; }
+    .hc-quick { margin-top: 0.6rem; padding-top: 0.55rem; }
+    .hc-help { font-size: 0.8rem; margin-top: 0.4rem; }
+  }
+  .hc-help { text-align: center; margin-top: 0.6rem; font-size: 0.9rem; color: #5E5C57; }
+  .hc-help a { color: #1F5FBF; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+
+  /* Modal Dialog styles */
+  .hc-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(34, 33, 32, 0.65);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+  .hc-modal-backdrop[hidden] {
+    display: none !important;
+  }
+  .hc-modal-card {
+    background: #fff;
+    border-radius: 1.5rem;
+    max-width: 38rem;
+    width: 100%;
+    border: 1px solid #E5E4E0;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15), 0 10px 10px -5px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    animation: hcModalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes hcModalPop {
+    from { opacity: 0; transform: scale(0.96) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .hc-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.1rem 1.4rem;
+    background: #FCFCFA;
+    border-bottom: 1px solid #E5E4E0;
+  }
+  .hc-modal-close-btn {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 9999px;
+    border: 1px solid #D3D1CB;
+    background: #fff;
+    color: #5E5C57;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+  .hc-modal-close-btn:hover {
+    background: #F2F1EE;
+    color: #222120;
+    border-color: #A89886;
+  }
+  .hc-modal-content {
+    padding: 1.25rem 1.4rem 1.5rem;
+  }
+  .hc-option-box {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1.1rem;
+    border-radius: 1.2rem;
+    border: 2px solid #E5E4E0;
+    background: #fff;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 3px rgba(34, 33, 32, 0.04);
+  }
+  .hc-option-box:hover {
+    border-color: #1A52A6;
+    background: #FCFCFA;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px -2px rgba(26,82,166, 0.1);
+  }
+  .hc-option-icon {
+    font-size: 1.8rem;
+    color: #1A52A6;
+    margin-bottom: 0.5rem;
+  }
+  .hc-option-title {
+    font-size: 1.05rem;
+    font-weight: 900;
+    color: #222120;
+    margin: 0 0 0.4rem 0;
+    line-height: 1.3;
+  }
+  .hc-option-desc {
+    font-size: 0.85rem;
+    color: #5E5C57;
+    line-height: 1.45;
+    margin: 0 0 0.8rem 0;
+    flex: 1;
+  }
+  .hc-option-cta {
+    font-size: 0.85rem;
+    font-weight: 800;
+  }
+</style>

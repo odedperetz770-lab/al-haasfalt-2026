@@ -1,0 +1,215 @@
+---
+import "../../styles/global.css";
+import ServicesPortalModal from "../../components/ServicesPortalModal.astro";
+import Header from '../../components/Header.astro';
+import MobileMenu from '../../components/MobileMenu.astro';
+import SecureDropzone from '../../components/SecureDropzone.astro';
+---
+
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, follow">
+  <title>מגיעים מוכנים Pro - הכנת קובץ ראיות לעורך דין | על האספלט</title>
+  <style>
+    @media print {
+      body * { visibility: hidden; }
+      #briefResult, #briefResult * { visibility: visible; }
+      #briefResult { position: absolute; left: 0; top: 0; width: 100%; border: none; box-shadow: none; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 min-h-screen font-sans text-slate-900">
+  <Header />
+  <ServicesPortalModal />
+  <MobileMenu />
+
+  <main class="container mx-auto px-4 py-10 max-w-4xl">
+    <div class="text-center mb-8">
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-200 mb-3">
+        ⚖️ מערכת Legal-Tech מתקדמת
+      </span>
+      <h1 class="text-3xl md:text-4xl font-bold text-slate-900 mb-2">
+        מגיעים מוכנים Pro: הכנת קובץ ראיות מסודר
+      </h1>
+      <p class="text-slate-600 text-sm md:text-base">
+        הזן את פרטי המקרה, צרף מסמכים באופן מאובטח (עם כיווץ אוטומטי מהיר), וקבל תמצית משפטית מקיפה מוכנה לעיון עורך דין.
+      </p>
+    </div>
+
+    <!-- שלב 1: פרטי הדוח -->
+    <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-6 md:p-8 mb-6">
+      <h2 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+        <span>📝</span> שלב 1: פרטי הדוח והאירוע
+      </h2>
+      <form id="caseForm" class="space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">מספר דוח / אירוע</label>
+            <input type="text" id="docketNumber" name="docketNumber" placeholder="לדוגמה: 2026-987654" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-amber-400 focus:ring-2 focus:ring-amber-100" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">סעיף או סוג עבירה משוער</label>
+            <select id="offenseCode" name="offenseCode" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-amber-400 focus:ring-2 focus:ring-amber-100">
+              <option value="22">תקנה 22 - אי ציות לתמרור / רמזור</option>
+              <option value="54">תקנה 54 - מהירות מופרזת</option>
+              <option value="28">תקנה 28 - שימוש בטלפון נייד</option>
+              <option value="62">סעיף 62 - שכרות / קלות ראש</option>
+              <option value="default">עבירה או מקרה אחר</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">תיאור האירוע וטענות ההגנה שלך</label>
+          <textarea id="caseDescription" rows="4" placeholder="תאר בקצרה מה קרה, תנאי הדרך, מזג האוויר וכל פרט רלוונטי..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-amber-400 focus:ring-2 focus:ring-amber-100"></textarea>
+        </div>
+      </form>
+    </div>
+
+    <!-- שלב 2: העלאת מסמכים מוקשחת עם כיווץ אוטומטי -->
+    <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-6 md:p-8 mb-6">
+      <h2 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+        <span>📁</span> שלב 2: העלאת ראיות ומסמכים (PDF / תמונות)
+      </h2>
+      <SecureDropzone />
+      <p id="errorMsg" class="text-red-500 text-xs mt-2 hidden"></p>
+    </div>
+
+    <div class="text-center mb-8">
+      <button id="generateBtn" class="w-full md:w-auto px-8 py-3.5 bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold text-base rounded-xl transition-all shadow-md cursor-pointer">
+        ⚖️ הפק תמצית משפטית לעורך דין
+      </button>
+    </div>
+
+    <!-- תוצאת התמצית המשפטית -->
+    <div id="briefResult" class="hidden bg-white rounded-2xl border border-slate-200/80 shadow-md p-6 md:p-8 mb-8">
+      <div id="briefContent"></div>
+    </div>
+  </main>
+
+  <script>
+    import { getLegalLinks } from '../../lib/legalResources.js';
+
+    const generateBtn = document.getElementById('generateBtn');
+    const briefResult = document.getElementById('briefResult');
+    const briefContent = document.getElementById('briefContent');
+    const errorMsg = document.getElementById('errorMsg');
+
+    if (generateBtn) {
+      generateBtn.addEventListener('click', async () => {
+        const docket = (document.getElementById('docketNumber')?.value || '').trim() || 'לא צוין';
+        const offense = document.getElementById('offenseCode')?.value || 'default';
+        const desc = (document.getElementById('caseDescription')?.value || '').trim() || 'ללא פירוט';
+
+        generateBtn.disabled = true;
+        generateBtn.textContent = 'מעבד מסמכים ומייצר תמצית מקצועית...';
+
+        const selectedFilesData = window.goreadySelectedFiles || [];
+        let docNames = [];
+
+        // העלאת מסמכים מכווצים לשרת
+        if (selectedFilesData.length > 0) {
+          const formData = new FormData();
+          const caseId = `CASE-${Date.now()}`;
+          formData.append('caseId', caseId);
+
+          selectedFilesData.forEach(item => {
+            formData.append('files', item.file);
+          });
+
+          try {
+            const res = await fetch('/goready/api/upload-document', {
+              method: 'POST',
+              body: formData
+            });
+            const resData = await res.json();
+            if (resData.documents && resData.documents.length > 0) {
+              docNames = resData.documents.map(d => `${d.name} (${d.size})`);
+            } else {
+              docNames = selectedFilesData.map(item => `${item.file.name} (${(item.compressedSize / (1024 * 1024)).toFixed(2)} MB)`);
+            }
+          } catch (err) {
+            console.warn('Document metadata registration error:', err);
+            docNames = selectedFilesData.map(item => `${item.file.name} (${(item.compressedSize / (1024 * 1024)).toFixed(2)} MB)`);
+          }
+        }
+
+        const legalInfo = getLegalLinks(offense);
+
+        // הפקת התמצית המשפטית המעוצבת
+        if (briefContent) {
+          briefContent.innerHTML = `
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
+              <div>
+                <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">קובץ עבודה מוכן לעיון פרקליט</span>
+                <h3 class="text-xl font-bold text-slate-900 mt-2">⚖️ תמצית מובנית של חומרי המקרה</h3>
+              </div>
+              <span class="text-xs text-slate-500">${new Date().toLocaleDateString('he-IL')}</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+              <div class="space-y-3">
+                <div>
+                  <span class="text-xs font-bold text-slate-400 uppercase">מספר דוח:</span>
+                  <p class="font-bold text-slate-900 text-base">${docket}</p>
+                </div>
+                <div>
+                  <span class="text-xs font-bold text-slate-400 uppercase">סעיף עבירה:</span>
+                  <p class="font-bold text-slate-900">${legalInfo.title}</p>
+                </div>
+                <div>
+                  <span class="text-xs font-bold text-slate-400 uppercase">עובדות המקרה (גרסת הנהג):</span>
+                  <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-slate-700 leading-relaxed mt-1 whitespace-pre-line">
+                    ${desc}
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-3">
+                <div>
+                  <span class="text-xs font-bold text-slate-400 uppercase">ראיות ומסמכים מצורפים (${docNames.length}):</span>
+                  <ul class="mt-1 space-y-1">
+                    ${docNames.length ? docNames.map(d => `<li class="p-2 bg-slate-50 rounded-lg border border-slate-200 text-xs">📄 ${d}</li>`).join('') : '<li class="text-xs text-slate-400">לא צורפו מסמכים</li>'}
+                  </ul>
+                </div>
+
+                <div class="p-4 bg-blue-50/70 rounded-xl border border-blue-100">
+                  <h4 class="font-bold text-blue-900 text-xs mb-2">🔗 מקורות חוק ופסיקה רלוונטיים:</h4>
+                  <ul class="space-y-1.5 text-xs">
+                    <li><a href="${legalInfo.regulationLink}" target="_blank" rel="noopener noreferrer" class="text-blue-700 font-semibold hover:underline">📖 תקנות התעבורה הרשמיות (אתר נבו)</a></li>
+                    <li><a href="${legalInfo.generalGuideLink}" target="_blank" rel="noopener noreferrer" class="text-blue-700 font-semibold hover:underline">🏛️ הנחיות אגף התנועה וטבלת נקודות (GOV.IL)</a></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-8 pt-4 border-t border-slate-100 flex flex-col sm:flex-row gap-3 no-print">
+              <button type="button" id="printBriefBtn" class="flex-1 py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm rounded-xl transition-colors cursor-pointer text-center">
+                🖨️ הדפס / שמור כ-PDF לפרקליט
+              </button>
+              <a href="mailto:?subject=${encodeURIComponent('תמצית חומרים לעיון - דוח מס ' + docket)}&body=${encodeURIComponent('שלום רב,\n\nמצורפת תמצית מסמכים שהופקה במגיעים מוכנים Pro לעיונך:\n\nמספר דוח: ' + docket + '\nסעיף עבירה: ' + legalInfo.title + '\n\nעובדות המקרה:\n' + desc + '\n\nמסמכים מצורפים:\n' + docNames.join('\n'))}" class="flex-1 py-3 text-center bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold text-sm rounded-xl transition-colors">
+                📧 שלח במייל ישיר לעורך הדין
+              </a>
+            </div>
+          `;
+
+          const printBtn = document.getElementById('printBriefBtn');
+          if (printBtn) {
+            printBtn.addEventListener('click', () => window.print());
+          }
+        }
+
+        if (briefResult) {
+          briefResult.classList.remove('hidden');
+          briefResult.scrollIntoView({ behavior: 'smooth' });
+        }
+        generateBtn.disabled = false;
+        generateBtn.textContent = '⚖️ הפק תמצית משפטית לעורך דין';
+      });
+    }
+  </script>
+</body>
+</html>

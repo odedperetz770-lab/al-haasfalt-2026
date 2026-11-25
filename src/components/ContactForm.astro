@@ -1,0 +1,408 @@
+---
+import ChoiceHelp from "./ChoiceHelp.astro";
+---
+
+<form
+  id="contact-form-element"
+  class="flex flex-col gap-4 text-right"
+  dir="rtl"
+>
+  <input type="hidden" id="form-subject-hidden" name="_subject" value="" />
+  <input type="hidden" id="contact-category" name="category" value="" required />
+  <input type="hidden" id="service" name="service" value="" required />
+
+  <div>
+    <span class="block font-bold text-sm text-[#1E293B] mb-2">1. בחר קטגוריה *</span>
+    <div id="cf-cat-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2" role="group" aria-label="בחירת קטגוריה">
+      <button type="button" class="cf-cat-card min-h-[48px] rounded-xl border border-slate-200 bg-white hover:border-[#1F5FBF] hover:bg-[#EEF4FC] px-3 py-2 text-xs sm:text-sm font-bold text-[#1E293B] flex items-center gap-2 cursor-pointer transition-colors" data-cat="cv">
+        <span aria-hidden="true">📄</span><span>קורות חיים</span>
+      </button>
+      <button type="button" class="cf-cat-card min-h-[48px] rounded-xl border border-slate-200 bg-white hover:border-[#1F5FBF] hover:bg-[#EEF4FC] px-3 py-2 text-xs sm:text-sm font-bold text-[#1E293B] flex items-center gap-2 cursor-pointer transition-colors" data-cat="jobs">
+        <span aria-hidden="true">🧭</span><span>מציאת עבודה</span>
+      </button>
+      <button type="button" class="cf-cat-card min-h-[48px] rounded-xl border border-slate-200 bg-white hover:border-[#1F5FBF] hover:bg-[#EEF4FC] px-3 py-2 text-xs sm:text-sm font-bold text-[#1E293B] flex items-center gap-2 cursor-pointer transition-colors" data-cat="legal">
+        <span aria-hidden="true">⚖️</span><span>הכנה משפטית</span>
+      </button>
+      <button type="button" class="cf-cat-card min-h-[48px] rounded-xl border border-slate-200 bg-white hover:border-[#1F5FBF] hover:bg-[#EEF4FC] px-3 py-2 text-xs sm:text-sm font-bold text-[#1E293B] flex items-center gap-2 cursor-pointer transition-colors" data-cat="lectures">
+        <span aria-hidden="true">🎤</span><span>הרצאות</span>
+      </button>
+      <button type="button" class="cf-cat-card min-h-[48px] rounded-xl border border-slate-200 bg-white hover:border-[#1F5FBF] hover:bg-[#EEF4FC] px-3 py-2 text-xs sm:text-sm font-bold text-[#1E293B] flex items-center gap-2 cursor-pointer transition-colors" data-cat="general">
+        <span aria-hidden="true">💬</span><span>שאלה כללית</span>
+      </button>
+      <button type="button" class="cf-cat-card min-h-[48px] rounded-xl border border-slate-200 bg-white hover:border-[#1F5FBF] hover:bg-[#EEF4FC] px-3 py-2 text-xs sm:text-sm font-bold text-[#1E293B] flex items-center gap-2 cursor-pointer transition-colors" data-cat="other">
+        <span aria-hidden="true">✍️</span><span>אחר</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="cf-step2-wrap" class="hidden">
+    <span class="block font-bold text-sm text-[#1E293B] mb-2">2. בחר שירות או נושא *</span>
+    <div id="cf-service-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2" role="group" aria-label="בחירת שירות"></div>
+  </div>
+
+  <ChoiceHelp>
+    בחירת הקטגוריה תעדכן מיד את רשימת הנושאים המדויקת לניתוב ישיר לגורם המקצועי המתאים.
+  </ChoiceHelp>
+
+  <!-- תת-טופס מותאם אישית לבקשת החזר כספי -->
+  <div
+    id="refund-subform"
+    class="hidden flex-col gap-4 p-5 rounded-2xl bg-amber-50/80 border border-amber-200 text-slate-800 transition-all"
+  >
+    <div class="flex items-center gap-2 text-amber-950 font-black text-sm border-b border-amber-200/80 pb-2">
+      <span class="text-base" aria-hidden="true">💳</span>
+      <span>פרטי בקשת החזר כספי / ביטול עסקה</span>
+    </div>
+
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div>
+        <label for="refund_order_number" class="block font-bold text-xs text-slate-700 mb-1">מספר הזמנה / מספר קבלה *</label>
+        <input
+          type="text"
+          id="refund_order_number"
+          name="refund_order_number"
+          placeholder="למשל: מספר עסקה / קבלה בפייפאל"
+          class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 bg-white text-slate-900 font-semibold text-xs focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none transition"
+        />
+      </div>
+
+      <div>
+        <label for="refund_reason" class="block font-bold text-xs text-slate-700 mb-1">סיבת הבקשה להחזר כספי *</label>
+        <select
+          id="refund_reason"
+          name="refund_reason"
+          class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 bg-white text-slate-900 font-semibold text-xs focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none transition"
+        >
+          <option value="ביטול תוך 14 יום (חרטה)">ביטול תוך 14 יום (חרטה)</option>
+          <option value="הזמנה כפולה בטעות">הזמנה כפולה בטעות</option>
+          <option value="תקלה טכנית בגישה למאגר/שירות">תקלה טכנית בגישה למאגר/שירות</option>
+          <option value="חוסר התאמה לשירות">חוסר התאמה לשירות</option>
+          <option value="אחר">אחר (מפורט בהודעה)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid sm:grid-cols-2 gap-4">
+    <div>
+      <label for="name" class="block font-bold text-sm text-[#1E293B] mb-1.5">שם מלא *</label>
+      <input
+        type="text"
+        id="name"
+        name="name"
+        required
+        minlength="2"
+        maxlength="100"
+        autocomplete="name"
+        class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#1A52A6] focus:ring-2 focus:ring-[#1A52A6]/20 outline-none transition text-sm font-medium"
+      />
+    </div>
+
+    <div>
+      <label for="phone" class="block font-bold text-sm text-[#222120] mb-1.5">טלפון ליצירת קשר *</label>
+      <input
+        type="tel"
+        id="phone"
+        name="phone"
+        required
+        minlength="9"
+        maxlength="15"
+        pattern="0[0-9\\-]{8,14}"
+        autocomplete="tel"
+        class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#1A52A6] focus:ring-2 focus:ring-[#1A52A6]/20 outline-none transition text-sm font-medium"
+      />
+    </div>
+  </div>
+
+  <div>
+    <label for="email" class="block font-bold text-sm text-[#222120] mb-1.5">כתובת אימייל *</label>
+    <input
+      type="email"
+      id="email"
+      name="email"
+      required
+      maxlength="150"
+      autocomplete="email"
+      class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#1A52A6] focus:ring-2 focus:ring-[#1A52A6]/20 outline-none transition text-sm font-medium"
+    />
+  </div>
+
+  <div>
+    <label for="subject" class="block font-bold text-sm text-[#222120] mb-1.5">נושא הפנייה *</label>
+    <input
+      type="text"
+      id="subject"
+      name="subject"
+      required
+      minlength="2"
+      maxlength="150"
+      class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#1A52A6] focus:ring-2 focus:ring-[#1A52A6]/20 outline-none transition text-sm font-medium"
+    />
+  </div>
+
+  <div>
+    <label for="message" class="block font-bold text-sm text-[#222120] mb-1.5">תוכן ההודעה / פירוט הצורך *</label>
+    <textarea
+      id="message"
+      name="message"
+      rows="4"
+      required
+      minlength="5"
+      maxlength="2000"
+      class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#1A52A6] focus:ring-2 focus:ring-[#1A52A6]/20 outline-none transition resize-y text-sm font-medium"
+    ></textarea>
+  </div>
+
+  <p
+    id="contact-form-status"
+    role="status"
+    aria-live="polite"
+    class="hidden text-sm font-bold rounded-xl px-4 py-3"
+  >
+  </p>
+
+  <p class="text-xs text-slate-600 leading-relaxed">
+    בשליחת הפנייה אתם מסכימים ל<a href="/terms/" class="font-bold underline hover:text-[#1A52A6]">תנאי השימוש</a> ול<a href="/privacy/" class="font-bold underline hover:text-[#1A52A6]">מדיניות הפרטיות</a>.
+  </p>
+
+  <button
+    id="contact-submit"
+    type="submit"
+    data-idle-label="שליחת פנייה"
+    data-loading-label="שולח..."
+    class="btn-lift btn-submit inline-flex items-center justify-center bg-[#1F5FBF] hover:bg-[#174A96] px-8 py-4 font-black text-white rounded-xl shadow-lg transition-all self-start disabled:opacity-50 disabled:cursor-not-allowed"
+  >
+    שליחת פנייה
+  </button>
+</form>
+
+<script>
+  import { showStatus, bindValidityToggle } from "../lib/form-ux";
+  import { SLA_RECEIVED_OK } from "../lib/sla";
+  import { INTERVIEW_PREP_LIVE } from "../lib/interview-prep-availability";
+
+  const form = document.getElementById("contact-form-element") as HTMLFormElement | null;
+  const submitBtn = document.getElementById("contact-submit") as HTMLButtonElement | null;
+  const statusEl = document.getElementById("contact-form-status");
+  const categorySelect = document.getElementById("contact-category") as HTMLInputElement | null;
+  const serviceSelect = document.getElementById("service") as HTMLInputElement | null;
+  const hiddenSubject = document.getElementById("form-subject-hidden") as HTMLInputElement | null;
+  const step2Wrap = document.getElementById("cf-step2-wrap");
+  const serviceList = document.getElementById("cf-service-list");
+  const catCards = Array.from(document.querySelectorAll<HTMLButtonElement>(".cf-cat-card"));
+  const refundSubform = document.getElementById("refund-subform");
+  const refundOrderInput = document.getElementById("refund_order_number") as HTMLInputElement | null;
+
+  const CATEGORY_SUBJECTS: Record<string, Array<{ value: string; label: string }>> = {
+    cv: [
+      { value: "[סוכני שטח] - שדרוג קו\"ח לשטח", label: "שדרוג קורות חיים (ATS)" },
+      { value: "[סוכני שטח] - קו\"ח לבכירים", label: "קורות חיים לבכירים ומנהלי מכירות" },
+      { value: "[קורות חיים] - אחר", label: "אחר" },
+    ],
+    jobs: [
+      // Interview prep is off for now (src/lib/interview-prep-availability.ts).
+      ...(INTERVIEW_PREP_LIVE ? [{ value: "[סוכני שטח] - הכנה לראיון שטח", label: "הכנה מעשית לראיון שטח" }] : []),
+      { value: "[סוכני שטח] - הזמן הנכון", label: "הזמן הנכון (ניתוח מהלך קריירה)" },
+      { value: "[סוכני שטח] - מאגר B2B", label: "מאגר לקוחות B2B לפי אזור" },
+      { value: "[מציאת עבודה] - אחר", label: "אחר" },
+    ],
+    legal: [
+      { value: "[הסכמים ומשפט] - בדיקת חוזה", label: "לפני שחותמים · בדיקת חוזה" },
+      { value: "[הסכמים ומשפט] - תביעות קטנות והגנה", label: "תביעות קטנות וכתב הגנה" },
+      { value: "[הסכמים ומשפט] - מגיעים מוכנים וריכוז ראיות", label: "מגיעים מוכנים (הכנה לדיון)" },
+      { value: "[הסכמים ומשפט] - מגן נהג והשבת פיקדון", label: "מגן נהג והרעת תנאים" },
+      { value: "[הכנה משפטית] - אחר", label: "אחר" },
+    ],
+    lectures: [
+      { value: "[מעסיקים] - ייעוץ והרצאות", label: "הרצאת על האספלט לצוות מכירות" },
+      { value: "[הרצאות] - אחר", label: "אחר" },
+    ],
+    general: [
+      { value: "[שירות לקוחות] - בירור בנושא תשלום/חשבונית", label: "בירור תשלום או חשבונית" },
+      { value: "[בקשת החזר כספי] - ביטול עסקה", label: "ביטול עסקה והחזר כספי (14 יום)" },
+      { value: "[שירות לקוחות] - תמיכה טכנית", label: "תמיכה טכנית" },
+      { value: "[שירות לקוחות] - פנייה כללית", label: "שאלה כללית" },
+    ],
+    other: [
+      { value: "[פנייה חופשית] - אחר / נושא אחר (כתיבה חופשית)", label: "אחר / כתיבה חופשית" },
+    ],
+  };
+
+  function selectServiceValue(val: string) {
+    if (serviceSelect) serviceSelect.value = val;
+    if (hiddenSubject) hiddenSubject.value = val;
+    if (serviceList) {
+      serviceList.querySelectorAll<HTMLButtonElement>(".cf-svc-btn").forEach((btn) => {
+        const active = btn.dataset.val === val;
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+        btn.className = active
+          ? "cf-svc-btn min-h-[44px] rounded-xl border-2 border-[#1F5FBF] bg-[#EEF4FC] px-3.5 py-2 text-xs sm:text-sm font-extrabold text-[#1F5FBF] text-right cursor-pointer"
+          : "cf-svc-btn min-h-[44px] rounded-xl border border-slate-200 bg-white hover:border-[#1F5FBF] px-3.5 py-2 text-xs sm:text-sm font-bold text-[#1E293B] text-right cursor-pointer";
+      });
+    }
+    syncSubforms();
+  }
+
+  function updateServiceOptions(selectedCat: string, targetValue?: string) {
+    if (categorySelect) categorySelect.value = selectedCat;
+    catCards.forEach((c) => {
+      const active = c.dataset.cat === selectedCat;
+      c.setAttribute("aria-pressed", active ? "true" : "false");
+      c.className = active
+        ? "cf-cat-card min-h-[48px] rounded-xl border-2 border-[#1F5FBF] bg-[#EEF4FC] px-3 py-2 text-xs sm:text-sm font-extrabold text-[#1F5FBF] flex items-center gap-2 cursor-pointer transition-colors"
+        : "cf-cat-card min-h-[48px] rounded-xl border border-slate-200 bg-white hover:border-[#1F5FBF] hover:bg-[#EEF4FC] px-3 py-2 text-xs sm:text-sm font-bold text-[#1E293B] flex items-center gap-2 cursor-pointer transition-colors";
+    });
+    const subjects = CATEGORY_SUBJECTS[selectedCat];
+    if (!subjects || !subjects.length || !step2Wrap || !serviceList) {
+      step2Wrap?.classList.add("hidden");
+      selectServiceValue("");
+      return;
+    }
+    step2Wrap.classList.remove("hidden");
+    serviceList.replaceChildren();
+    subjects.forEach((sub) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cf-svc-btn min-h-[44px] rounded-xl border border-slate-200 bg-white hover:border-[#1F5FBF] px-3.5 py-2 text-xs sm:text-sm font-bold text-[#1E293B] text-right cursor-pointer";
+      btn.dataset.val = sub.value;
+      btn.textContent = sub.label;
+      btn.addEventListener("click", () => selectServiceValue(sub.value));
+      serviceList.appendChild(btn);
+    });
+    selectServiceValue(targetValue || subjects[0].value);
+  }
+
+  catCards.forEach((card) => {
+    card.addEventListener("click", () => {
+      const cat = card.dataset.cat || "other";
+      updateServiceOptions(cat);
+    });
+  });
+
+  function syncSubforms() {
+    const isRefund = Boolean(serviceSelect?.value.includes("החזר כספי") || serviceSelect?.value.includes("ביטול עסקה"));
+
+    if (refundSubform) {
+      if (isRefund) {
+        refundSubform.classList.remove("hidden");
+        refundSubform.classList.add("flex");
+        if (refundOrderInput) refundOrderInput.required = true;
+      } else {
+        refundSubform.classList.add("hidden");
+        refundSubform.classList.remove("flex");
+        if (refundOrderInput) refundOrderInput.required = false;
+      }
+    }
+  }
+
+  // בדיקת פרמטרים מכתובת ה-URL (למשל ?service=match או ?service=refund או ?category=other)
+  if (typeof window !== "undefined") {
+    const params = new URLSearchParams(window.location.search);
+    const serviceParam = params.get("service");
+    const categoryParam = params.get("category");
+    const msgParam = params.get("message") || params.get("msg") || params.get("q");
+    const subjParam = params.get("subject");
+
+    if (msgParam) {
+      const msgInput = document.getElementById("message") as HTMLTextAreaElement | null;
+      if (msgInput && !msgInput.value) msgInput.value = msgParam;
+    }
+    if (subjParam) {
+      const subjectInput = document.getElementById("subject") as HTMLInputElement | null;
+      if (subjectInput && !subjectInput.value) subjectInput.value = subjParam;
+    }
+
+    if (serviceParam === "lectures" || categoryParam === "lectures") {
+      updateServiceOptions("lectures", "[מעסיקים] - ייעוץ והרצאות");
+    } else if (serviceParam === "refund" || categoryParam === "refund") {
+      updateServiceOptions("general", "[בקשת החזר כספי] - ביטול עסקה");
+      const subjectInput = document.getElementById("subject") as HTMLInputElement | null;
+      if (subjectInput && !subjectInput.value) {
+        subjectInput.value = "בקשת החזר כספי / ביטול עסקה (14 יום)";
+      }
+    } else if (serviceParam === "support" || categoryParam === "support") {
+      updateServiceOptions("general", "[שירות לקוחות] - תמיכה טכנית");
+      const subjectInput = document.getElementById("subject") as HTMLInputElement | null;
+      if (subjectInput && !subjectInput.value) {
+        subjectInput.value = "פנייה לתמיכה טכנית / דיווח על תקלה";
+      }
+    } else if (serviceParam === "other" || categoryParam === "other") {
+      updateServiceOptions("other", "[פנייה חופשית] - אחר / נושא אחר (כתיבה חופשית)");
+      const subjectInput = document.getElementById("subject") as HTMLInputElement | null;
+      if (subjectInput && !subjectInput.value) {
+        subjectInput.value = "אחר / נושא אחר (כתיבה חופשית)";
+      }
+    } else if (serviceParam === "goready") {
+      updateServiceOptions("legal", "[הסכמים ומשפט] - מגיעים מוכנים וריכוז ראיות");
+    } else if (serviceParam === "small-claim") {
+      updateServiceOptions("legal", "[הסכמים ומשפט] - תביעות קטנות והגנה");
+    } else if (serviceParam === "contracts") {
+      updateServiceOptions("legal", "[הסכמים ומשפט] - בדיקת חוזה");
+    } else if (serviceParam === "driver-shield" || serviceParam === "worsened-terms") {
+      updateServiceOptions("legal", "[הסכמים ומשפט] - מגן נהג והשבת פיקדון");
+    } else if (categoryParam && CATEGORY_SUBJECTS[categoryParam]) {
+      updateServiceOptions(categoryParam);
+    }
+  }
+
+  categorySelect?.addEventListener("change", () => {
+    updateServiceOptions(categorySelect.value);
+  });
+
+  serviceSelect?.addEventListener("change", () => {
+    if (hiddenSubject) hiddenSubject.value = serviceSelect.value;
+    syncSubforms();
+  });
+
+  if (form && submitBtn && statusEl) {
+    const idleLabel = submitBtn.dataset.idleLabel ?? "שליחה";
+    const loadingLabel = submitBtn.dataset.loadingLabel ?? "שולח...";
+
+    const updateDisabledState = bindValidityToggle(form, submitBtn);
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = loadingLabel;
+      statusEl.classList.add("hidden");
+
+      try {
+        const fd = new FormData(form);
+        const payloadObj: Record<string, any> = {};
+        fd.forEach((value, key) => {
+          payloadObj[key] = value;
+        });
+
+        const response = await fetch("/api/submit-contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify(payloadObj),
+        });
+
+        const result = (await response.json().catch(() => null)) as { ok?: boolean } | null;
+        if (response.ok && result?.ok === true) {
+          showStatus(statusEl, SLA_RECEIVED_OK, "success");
+          form.reset();
+          syncSubforms();
+        } else {
+          showStatus(
+            statusEl,
+            "משהו השתבש בשליחת ההודעה. נא לרענן את העמוד ולנסות שוב.",
+            "error",
+          );
+        }
+      } catch {
+        showStatus(
+          statusEl,
+          "משהו השתבש בשליחת ההודעה. נא לרענן את העמוד ולנסות שוב.",
+          "error",
+        );
+      } finally {
+        submitBtn.textContent = idleLabel;
+        updateDisabledState();
+      }
+    });
+  }
+</script>

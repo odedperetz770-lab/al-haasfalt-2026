@@ -1,0 +1,288 @@
+---
+import { PRICES, priceLabel } from "../../config/prices";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PrivacyAgree from "../../components/PrivacyAgree.astro";
+import PaymentGate from "../../components/PaymentGate.astro";
+import ServicePaymentBox from "../../components/ServicePaymentBox.astro";
+import DocUpsells from "../../components/DocUpsells.astro";
+import { IL_PHONE_PATTERN, IL_PHONE_TITLE } from "../../lib/field-dictionary";
+import { AGREEMENT_DOC_CSS, DOC_SERVICE_TYPE } from "../../lib/documents-agreements";
+import { ARTICLE_CSS, ARTICLE_IMAGE_OPTIONS, ARTICLE_LENGTHS, ARTICLE_NICHES, ARTICLE_TONES } from "../../lib/documents-articles";
+import { DOCS_SECTION_LABEL, DOCS_STRIP } from "../../lib/documents-hub";
+
+const label = "מחולל מאמרים לבלוג לפי נישה";
+const sessionKey = "doc-article-service-request-id";
+// Two prices: without image / with a custom image (the server picks the id from the request).
+// Two products: without image (doc_article) and with a custom image (doc_article_image); the server charges the one the request holds.
+const priceText = `${priceLabel("doc_article")}, או ${priceLabel("doc_article_image")} עם תמונה מותאמת`;
+---
+
+<BaseLayout
+  title={`${label} (${priceText}) | ${DOCS_SECTION_LABEL} | על האספלט`}
+  description={`מאמר לבלוג של העסק, לפי התחום ולפי מה שהלקוחות שלכם מחפשים בגוגל, עם 2 תיאורי מטא ופוסט קצר. ${priceText}.`}
+>
+  <Fragment set:html={`<style>${AGREEMENT_DOC_CSS}${ARTICLE_CSS}</style>`} />
+  <main data-pilot-family="documents" class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 text-[#222120]" dir="rtl">
+    <p class="text-sm mb-3"><a href="/documents/#articles" class="font-bold text-[#1F5FBF]">← {DOCS_SECTION_LABEL}</a></p>
+    <h1 class="text-3xl sm:text-4xl font-black tracking-tight mb-2">{label} ({priceText})</h1>
+    <p class="text-slate-700 mb-4 max-w-3xl">מאמר לבלוג של העסק, לפי התחום ולפי מה שהלקוחות שלכם מחפשים בגוגל, עם 2 תיאורי מטא ופוסט קצר.</p>
+    <p class="ag-strip">
+      {DOCS_STRIP.map((s, i) => (
+        <>
+          {i > 0 && <span class="ag-strip-sep" aria-hidden="true">|</span>}
+          <span><span aria-hidden="true">{s.icon}</span> {s.text}</span>
+        </>
+      ))}
+    </p>
+
+    <div class="grid gap-6 lg:grid-cols-2 items-start">
+      <form id="doc-form" class="ag-card space-y-4" autocomplete="off" novalidate>
+        <h2 class="ag-h2">על העסק ועל המאמר</h2>
+        <div>
+          <label for="ar-niche" class="block text-sm font-bold text-slate-800 mb-1">תחום העסק <span class="text-[#8A2E22]">*</span></label>
+          <select id="ar-niche" name="niche" class="ag-input bg-white">
+            <option value="">בחרו</option>
+            {ARTICLE_NICHES.map((n) => <option value={n.value}>{n.label}</option>)}
+          </select>
+        </div>
+        <div id="ar-other-box" class="hidden">
+          <label for="ar-otherNiche" class="block text-sm font-bold text-slate-800 mb-1">איזה תחום? <span class="text-[#8A2E22]">*</span></label>
+          <input id="ar-otherNiche" name="otherNiche" type="text" maxlength="80" class="ag-input" />
+        </div>
+        <div>
+          <label for="ar-business" class="block text-sm font-bold text-slate-800 mb-1">כמה מילים על העסק</label>
+          <textarea id="ar-business" name="business" rows="2" maxlength="300" class="ag-input" placeholder="למשל: חנות כלי עבודה בחולון, 20 שנה, משלוחים לכל הארץ"></textarea>
+        </div>
+        <div>
+          <label for="ar-topic" class="block text-sm font-bold text-slate-800 mb-1">על מה המאמר <span class="text-[#8A2E22]">*</span></label>
+          <input id="ar-topic" name="topic" type="text" maxlength="300" class="ag-input" placeholder="למשל: איך בוחרים מקדחה לעבודה בבית" />
+        </div>
+        <div>
+          <label for="ar-audience" class="block text-sm font-bold text-slate-800 mb-1">למי המאמר מיועד</label>
+          <input id="ar-audience" name="audience" type="text" maxlength="200" class="ag-input" placeholder="למשל: בעלי דירות שעושים תיקונים לבד" />
+        </div>
+        <div>
+          <label for="ar-seoQuery" class="block text-sm font-bold text-slate-800 mb-1">איך היית רוצה שלקוחות ימצאו אותך בגוגל? <span class="text-[#8A2E22]">*</span></label>
+          <textarea id="ar-seoQuery" name="seoQuery" rows="2" maxlength="300" class="ag-input" placeholder="מה הלקוחות מקלידים בגוגל, מופרד בפסיקים. למשל: מקדחה לבית, איזו מקדחה לקנות"></textarea>
+          <p class="text-xs text-slate-500 mt-1">הביטויים האלה ישולבו במאמר ויסומנו בו, כדי שתראו איפה הם מופיעים.</p>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label for="ar-length" class="block text-sm font-bold text-slate-800 mb-1">אורך</label>
+            <select id="ar-length" name="length" class="ag-input bg-white">
+              {ARTICLE_LENGTHS.map((l) => <option value={l.value} selected={l.value === "medium"}>{l.label}</option>)}
+            </select>
+          </div>
+          <div>
+            <label for="ar-tone" class="block text-sm font-bold text-slate-800 mb-1">טון</label>
+            <select id="ar-tone" name="tone" class="ag-input bg-white">
+              {ARTICLE_TONES.map((t) => <option value={t.value} selected={t.value === "business"}>{t.label}</option>)}
+            </select>
+          </div>
+        </div>
+        <fieldset>
+          <legend class="block text-sm font-bold text-slate-800 mb-2">מה לקבל</legend>
+          <div class="grid sm:grid-cols-2 gap-2">
+            {ARTICLE_IMAGE_OPTIONS.map((o, i) => (
+              <label class="ar-opt">
+                <input type="radio" name="withImage" value={o.value} checked={i === 0} />
+                <span>{o.label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <h2 class="ag-h2 pt-2">לאן לשלוח את המאמר</h2>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label for="ag-contactName" class="block text-sm font-bold text-slate-800 mb-1">שם מלא <span class="text-[#8A2E22]">*</span></label>
+            <input id="ag-contactName" data-contact name="contactName" type="text" maxlength="100" required class="ag-input" />
+          </div>
+          <div>
+            <label for="ag-contactPhone" class="block text-sm font-bold text-slate-800 mb-1">טלפון <span class="text-[#8A2E22]">*</span></label>
+            <input id="ag-contactPhone" data-contact name="contactPhone" type="tel" maxlength="15" pattern={IL_PHONE_PATTERN} title={IL_PHONE_TITLE} required placeholder="0501234567" inputmode="tel" class="ag-input" />
+          </div>
+        </div>
+        <div>
+          <label for="ag-contactEmail" class="block text-sm font-bold text-slate-800 mb-1">מייל לקבלת המאמר <span class="text-[#8A2E22]">*</span></label>
+          <input id="ag-contactEmail" data-contact name="contactEmail" type="email" maxlength="150" required placeholder="your@email.com" class="ag-input" />
+        </div>
+        <PrivacyAgree id="ag-privacy" />
+
+        <p id="ag-status" role="status" aria-live="polite" class="hidden text-sm font-bold px-4 py-3 rounded-xl"></p>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button id="ag-submit" type="submit" data-wizard-submit class="flex-1 min-h-[52px] rounded-xl bg-[#1F5FBF] hover:bg-[#174A96] text-white font-black transition-colors cursor-pointer">
+            כתיבת המאמר והמשך לתשלום
+          </button>
+          <button type="button" data-open-doc-preview="doc-agreement-article" data-validate-skip class="min-h-[52px] px-5 rounded-xl border-2 border-[#1F5FBF] text-[#1F5FBF] bg-white hover:bg-[#F5F4F1] font-bold cursor-pointer">
+            👁️ תצוגה מקדימה
+          </button>
+        </div>
+        <p class="text-xs text-slate-500">המאמר נכתב מיד: לפני התשלום רואים את הכותרת ואת הפתיחה. המאמר המלא, תיאורי המטא, הפוסט והתמונה (אם בחרתם) נשלחים אחרי התשלום.</p>
+      </form>
+
+      <div class="lg:sticky lg:top-24">
+        <p class="text-sm font-black mb-2">תצוגה מקדימה</p>
+        <article id="ag-preview" class="ag-card ag-sheet" aria-live="polite" aria-label="תצוגה מקדימה"></article>
+      </div>
+    </div>
+
+    <div class="mt-8">
+      <PaymentGate gateId="doc-article" formAnchor="#doc-form" submittedNote="המאמר נכתב. המאמר המלא יישלח למייל אחרי התשלום.">
+        <ServicePaymentBox
+          price={priceText}
+          priceNote={`${label} — קובצי Word + PDF למייל`}
+          amount={String(PRICES.doc_article)}
+          itemName={`${DOCS_SECTION_LABEL} - ${label}`}
+          ctaLabel="המשך לתשלום"
+          trackingId="doc_article_paypal"
+          serviceId={DOC_SERVICE_TYPE}
+          livePriceId=""
+          activatesServiceRequestFromSessionKey={sessionKey}
+          disclaimer={[
+            "המאמר נכתב במערכת AI לפי מה שמילאתם. הוא לא ממציא נתונים, מחירים או ציטוטים.",
+            "כדאי לקרוא ולהתאים לפני פרסום. התמונה (אם בחרתם) נוצרת ב-AI אחרי התשלום.",
+          ]}
+        />
+      </PaymentGate>
+      <DocUpsells kind="article" />
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .ag-card { background: #fff; border: 1px solid #E5E4E0; border-radius: 1rem; box-shadow: 0 1px 3px rgba(34, 33, 32, .08); padding: 1.25rem; }
+  .ag-sheet { padding: 1.5rem; min-height: 18rem; }
+  .ag-h2 { font-size: 1.05rem; font-weight: 900; color: #222120; margin: 0; }
+  .ag-input { width: 100%; border-radius: .75rem; border: 1px solid #D3D1CB; padding: .6rem .75rem; font-size: 1rem; color: #222120; }
+  .ag-input:focus { outline: 2px solid #1A52A6; outline-offset: 1px; border-color: #1A52A6; }
+  .ag-strip { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .9rem; margin: 0 0 1.25rem; padding: .7rem 1rem; border-radius: 1rem; background: #F2F1EE; border: 1px solid #E5E4E0; font-size: .9rem; font-weight: 800; }
+  .ag-strip-sep { color: #BDBAB2; }
+  .ar-opt { display: flex; align-items: center; gap: .45rem; min-height: 44px; padding: .4rem .7rem; border: 1px solid #D3D1CB; border-radius: .75rem; font-weight: 700; cursor: pointer; background: #fff; }
+  .ar-opt:has(input:checked) { border-color: #1A52A6; background: #F5F4F1; color: #1F5FBF; }
+  .ar-opt input { accent-color: #1F5FBF; }
+  @media (max-width: 639px) { .ag-strip-sep { display: none; } }
+</style>
+
+<script>
+  import { ARTICLE_NICHES, articleContradictionMessage, articleKeywords, detectArticleContradiction, highlightKeywords } from "../../lib/documents-articles";
+
+  const form = document.getElementById("doc-form") as HTMLFormElement | null;
+  const preview = document.getElementById("ag-preview");
+  const statusEl = document.getElementById("ag-status");
+  const submitBtn = document.getElementById("ag-submit") as HTMLButtonElement | null;
+  const otherBox = document.getElementById("ar-other-box");
+  const sessionKey = "doc-article-service-request-id";
+  const draftKey = "doc-article:v1";
+  const FIELDS = ["niche", "otherNiche", "business", "topic", "audience", "seoQuery", "length", "tone", "withImage"];
+  let writtenHtml = "";
+
+  const values = (): Record<string, string> => {
+    const fd = form ? new FormData(form) : new FormData();
+    return Object.fromEntries(FIELDS.map((k) => [k, String(fd.get(k) ?? "")]));
+  };
+
+  /** Before writing: what the article will be about, with the search phrases. After: the title and the opening. */
+  const sheet = (): string => {
+    if (writtenHtml) return writtenHtml;
+    const v = values();
+    const niche = v.niche === "other" ? v.otherNiche : ARTICLE_NICHES.find((n) => n.value === v.niche)?.label ?? "";
+    const kws = articleKeywords(v.seoQuery);
+    return `<div class="ag-doc ar-doc"><h1>${v.topic ? highlightKeywords(v.topic, kws) : '<span class="ag-ph">[על מה המאמר]</span>'}</h1>
+      ${kws.length ? `<div class="ar-kws">${kws.map((k) => `<span>${highlightKeywords(k, [])}</span>`).join("")}</div>` : ""}
+      <p>${niche ? `תחום: ${highlightKeywords(niche, [])}` : '<span class="ag-ph">[תחום העסק]</span>'}</p>
+      <p class="ag-foot">אחרי הכתיבה יופיעו כאן הכותרת והפתיחה של המאמר.${v.withImage === "image" ? " התמונה תיווצר אחרי התשלום." : ""}</p></div>`;
+  };
+  (window as unknown as { docAgreementPreviewHtml?: () => string }).docAgreementPreviewHtml = sheet;
+  const draw = () => {
+    otherBox?.classList.toggle("hidden", values().niche !== "other");
+    if (preview) preview.innerHTML = sheet();
+    try { localStorage.setItem(draftKey, JSON.stringify(values())); } catch { /* private mode */ }
+  };
+  try {
+    const saved = JSON.parse(localStorage.getItem(draftKey) || "{}") as Record<string, string>;
+    for (const el of Array.from(form?.elements ?? []) as HTMLInputElement[]) {
+      if (!el.name || !FIELDS.includes(el.name) || typeof saved[el.name] !== "string") continue;
+      if (el.type === "radio") el.checked = el.value === saved[el.name];
+      else el.value = saved[el.name];
+    }
+  } catch { /* ignore */ }
+  draw();
+  const clearPreviousArticle = () => {
+    writtenHtml = "";
+    draw();
+    statusEl?.classList.add("hidden");
+    try {
+      sessionStorage.removeItem(sessionKey);
+      sessionStorage.removeItem(`resume-submitted:${location.pathname}`);
+    } catch {}
+  };
+  form?.addEventListener("input", clearPreviousArticle);
+  form?.addEventListener("change", clearPreviousArticle);
+
+  const show = (text: string, kindOf: "error" | "ok") => {
+    if (!statusEl) return;
+    statusEl.textContent = text;
+    statusEl.classList.remove("hidden");
+    statusEl.style.background = kindOf === "error" ? "#F5F4F1" : "#EEF1E4";
+    statusEl.style.color = kindOf === "error" ? "#8A2E22" : "#4A5730";
+  };
+
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const v = values();
+    const missing = [
+      !v.niche ? ["niche", "תחום העסק"] : null,
+      v.niche === "other" && !v.otherNiche.trim() ? ["otherNiche", "איזה תחום"] : null,
+      !v.topic.trim() ? ["topic", "על מה המאמר"] : null,
+      !v.seoQuery.trim() ? ["seoQuery", "איך היית רוצה שלקוחות ימצאו אותך בגוגל?"] : null,
+    ].filter(Boolean) as string[][];
+    if (missing.length) {
+      show(`חסרים שדות חובה: ${missing.map((m) => m[1]).join(", ")}`, "error");
+      form.querySelector<HTMLElement>(`[name="${missing[0][0]}"]`)?.focus();
+      return;
+    }
+    const contradiction = detectArticleContradiction({
+      topic: v.topic,
+      business: v.business,
+      audience: v.audience,
+      seoQuery: v.seoQuery,
+    });
+    if (contradiction) {
+      const uiLang = document.documentElement.dataset.uiLang;
+      show(articleContradictionMessage(contradiction, uiLang), "error");
+      form.querySelector<HTMLElement>('[name="topic"]')?.focus();
+      return;
+    }
+    for (const el of Array.from(form.querySelectorAll<HTMLInputElement>("[data-contact]"))) {
+      if (!el.checkValidity()) { show(el.title || el.validationMessage, "error"); el.reportValidity(); return; }
+    }
+    const privacy = document.getElementById("ag-privacy") as HTMLInputElement | null;
+    if (privacy && !privacy.checked) { show("יש לאשר את מדיניות הפרטיות.", "error"); privacy.focus(); return; }
+
+    const fd = new FormData(form);
+    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "כותב את המאמר…"; }
+    try {
+      const res = await fetch("/api/documents/article", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ values: v, contactName: fd.get("contactName"), contactPhone: fd.get("contactPhone"), contactEmail: fd.get("contactEmail") }),
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.ok) {
+        writtenHtml = `${data.previewHtml}${data.moreSections ? `<p class="ag-foot">ועוד ${data.moreSections} פרקים, 2 תיאורי מטא ופוסט קצר, אחרי התשלום.</p>` : ""}`;
+        if (preview) preview.innerHTML = writtenHtml;
+        sessionStorage.setItem(sessionKey, data.requestId);
+        sessionStorage.setItem(`resume-submitted:${location.pathname}`, "1");
+        show(`המאמר נכתב${data.orderNo ? ` (הזמנה ${data.orderNo})` : ""}. ממשיכים לתשלום למטה.`, "ok");
+        document.dispatchEvent(new CustomEvent("resume-form:submitted"));
+      } else {
+        show(data?.error || "משהו השתבש. אפשר לנסות שוב.", "error");
+      }
+    } catch {
+      show("שגיאת רשת. נסו שוב.", "error");
+    } finally {
+      if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "כתיבת המאמר והמשך לתשלום"; }
+    }
+  });
+</script>

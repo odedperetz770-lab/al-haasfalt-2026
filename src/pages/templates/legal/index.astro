@@ -1,0 +1,118 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { LEGAL_CATEGORY_LABELS, LEGAL_TEMPLATE_CATALOG, type LegalCategory } from "../../../data/legal-template-catalog";
+import { priceLabel } from "../../../config/prices";
+
+const categories = Object.entries(LEGAL_CATEGORY_LABELS) as Array<[LegalCategory, string]>;
+---
+
+<BaseLayout
+  title="תבניות מסמכים וחוזים בקליק – תביעה קטנה, מכתב דרישה, חוזה | על האספלט"
+  description="תבניות מסמכים וחוזים בעברית: כתב תביעה קטנה, כתב הגנה, מכתבי דרישה, ביטול עסקה, ערעור על דוח וחוזה עבודה. רואים דוגמה אמיתית של כל מסמך לפני שממלאים."
+>
+  <main class="lg-gal max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-10" dir="rtl">
+    <header class="lg-head">
+      <h1>תבניות מסמכים וחוזים</h1>
+      <p>כל תבנית מוצגת כמסמך אמיתי עם פרטים בדויים. בוחרים, ממלאים את הפרטים שלכם ומקבלים מסמך מסודר, {priceLabel("doc_document")} כולל מע״מ. חלק מהפורמטים חינמיים. לא ייעוץ משפטי.</p>
+    </header>
+
+    <div class="lg-filters" role="group" aria-label="סינון לפי נושא">
+      <button type="button" class="lg-chip" data-filter="all" aria-pressed="true">הכל ({LEGAL_TEMPLATE_CATALOG.length})</button>
+      {categories.map(([id, label]) => <button type="button" class="lg-chip" data-filter={id} aria-pressed="false">{label}</button>)}
+      <button type="button" class="lg-chip" data-filter="free" aria-pressed="false">חינמיים</button>
+    </div>
+
+    <ul class="lg-grid">
+      {LEGAL_TEMPLATE_CATALOG.map((t) => (
+        <li class="lg-card" data-cat={t.category} data-free={t.free ? "1" : "0"}>
+          {t.previewId ? (
+            <a class="lg-thumb" href={`/doc-preview/${t.previewId}`} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+              <iframe src={`/doc-preview/${t.previewId}`} loading="lazy" tabindex="-1" title=""></iframe>
+            </a>
+          ) : (
+            <div class="lg-thumb lg-thumb-free" aria-hidden="true"><span>📄</span><small>מילוי ותצוגה חיה</small></div>
+          )}
+          <div class="lg-body">
+            <div class="lg-row">
+              <h2>{t.title}</h2>
+              <span class:list={["lg-badge", t.free ? "is-free" : "is-paid"]}>{t.free ? "חינם" : priceLabel("doc_document")}</span>
+            </div>
+            <p class="lg-short">{t.short}</p>
+            {t.legalBasis.length ? <p class="lg-basis"><strong>בסיס חוקי:</strong> {t.legalBasis.join(" · ")}</p> : null}
+            <p class="lg-meta">⏱️ כ-{t.minutes} דקות · {t.fields.length} נושאים למילוי</p>
+            <div class="lg-actions">
+              <a class="lg-cta" href={t.href}>{t.free ? "למילוי ←" : "יצירת המסמך ←"}</a>
+              {t.previewId ? <a class="lg-more" href={`/doc-preview/${t.previewId}`} target="_blank" rel="noopener">דוגמה מלאה<span class="sr-only"> (נפתח בלשונית חדשה)</span></a> : null}
+            </div>
+          </div>
+        </li>
+      ))}
+    </ul>
+
+    <p class="lg-note">מחפשים קורות חיים? <a href="/templates/cv/">לגלריית תבניות קורות החיים</a> · <a href="/services/legal-tech/">מחולל מסמכים דיגיטלי</a></p>
+  </main>
+</BaseLayout>
+
+<style>
+  .lg-head h1 { font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 900; color: #222120; margin-bottom: 0.4rem !important; }
+  .lg-head p { color: #5E5C57; max-width: 52rem; line-height: 1.6; }
+  .lg-filters { display: flex; gap: 0.5rem; margin: 1.1rem 0; overflow-x: auto; padding-bottom: 12px; }
+  .lg-chip { flex: none; min-height: 40px; padding: 0.4rem 1rem; border-radius: 999px; border: 1px solid #E5E4E0; background: #fff; color: #222120; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
+  .lg-chip:hover { border-color: #BDBAB2; }
+  .lg-chip[aria-pressed="true"] { background: #1F5FBF; border-color: #1F5FBF; color: #fff; }
+  .lg-chip:focus-visible, .lg-cta:focus-visible, .lg-more:focus-visible { outline: 3px solid #BDBAB2; outline-offset: 2px; }
+  .lg-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: 1fr; }
+  @media (min-width: 640px) { .lg-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .lg-grid { grid-template-columns: repeat(3, 1fr); } }
+  .lg-card { display: flex; flex-direction: column; background: #fff; border: 1px solid #E5E4E0; border-radius: 1.2rem; overflow: hidden; box-shadow: 0 8px 24px -18px rgba(34, 33, 32, 0.4); }
+  .lg-card[hidden] { display: none; }
+  .lg-thumb { position: relative; display: block; height: 16rem; overflow: hidden; background: #e9edf3; border-bottom: 1px solid #E5E4E0; }
+  .lg-thumb iframe { position: absolute; top: 0; inset-inline-start: 0; width: 820px; height: 1160px; border: 0; pointer-events: none; transform-origin: top right; transform: scale(var(--lg-scale, 0.4)); }
+  .lg-thumb-free { display: grid; place-content: center; text-align: center; gap: 0.3rem; background: linear-gradient(180deg, #FCFCFA, #eef2f7); }
+  .lg-thumb-free span { font-size: 2.4rem; }
+  .lg-thumb-free small { font-size: 0.75rem; font-weight: 700; color: #5E5C57; }
+  .lg-body { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.9rem 1rem 1rem; flex: 1; }
+  .lg-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .lg-row h2 { font-size: 1.02rem; font-weight: 900; color: #222120; margin: 0 !important; }
+  .lg-badge { flex: none; font-size: 0.72rem; font-weight: 800; padding: 0.12rem 0.55rem; border-radius: 999px; border: 1px solid; }
+  .lg-badge.is-paid { background: #fffbeb; border-color: #F2F1EE; color: #4A2119; }
+  .lg-badge.is-free { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+  .lg-short { font-size: 0.85rem; color: #4A4844; line-height: 1.5; margin: 0 !important; }
+  .lg-basis { font-size: 0.76rem; color: #5E5C57; line-height: 1.45; margin: 0 !important; }
+  .lg-meta { font-size: 0.76rem; color: #706E68; margin: 0 !important; }
+  .lg-actions { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: auto; padding-top: 0.5rem; }
+  .lg-cta { display: inline-flex; align-items: center; min-height: 44px; padding: 0.45rem 1rem; border-radius: 0.8rem; background: #BDBAB2; color: #222120; font-weight: 900; font-size: 0.9rem; text-decoration: none; white-space: nowrap; transition: transform 200ms ease-out; }
+  .lg-cta:hover { transform: scale(1.03); }
+  .lg-more { min-height: 44px; display: inline-flex; align-items: center; font-size: 0.8rem; font-weight: 700; color: #1F5FBF; text-decoration: underline; white-space: nowrap; }
+  .lg-note { margin-top: 1.4rem !important; text-align: center; color: #5E5C57; font-size: 0.9rem; }
+  .lg-note a { color: #1F5FBF; font-weight: 700; text-decoration: underline; }
+  @media (max-width: 639px) {
+    .lg-card { flex-direction: row; align-items: stretch; }
+    .lg-thumb { flex: none; width: 92px; height: auto; min-height: 130px; border-bottom: 0; border-inline-end: 1px solid #E5E4E0; }
+    .lg-body { padding: 0.7rem 0.75rem; gap: 0.25rem; }
+    .lg-row h2 { font-size: 0.92rem; }
+    .lg-basis, .lg-short { display: none; }
+    .lg-cta { min-height: 40px; padding: 0.35rem 0.8rem; font-size: 0.85rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .lg-cta { transition: none; } .lg-cta:hover { transform: none; } }
+</style>
+
+<script>
+  const thumbs = document.querySelectorAll<HTMLElement>(".lg-thumb");
+  const fit = () => thumbs.forEach((box) => box.style.setProperty("--lg-scale", String(box.clientWidth / 820)));
+  if ("ResizeObserver" in window) { const ro = new ResizeObserver(fit); thumbs.forEach((b) => ro.observe(b)); }
+  fit();
+  const chips = document.querySelectorAll<HTMLButtonElement>(".lg-chip");
+  const cards = document.querySelectorAll<HTMLElement>(".lg-card");
+  const matches = (card: HTMLElement, f: string) => {
+    if (f === "all") return true;
+    if (f === "free") return card.dataset.free === "1";
+    return card.dataset.cat === f;
+  };
+  chips.forEach((chip) => chip.addEventListener("click", () => {
+    const f = chip.dataset.filter ?? "all";
+    chips.forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
+    cards.forEach((card) => { card.hidden = matches(card, f) === false; });
+    fit();
+  }));
+</script>

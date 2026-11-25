@@ -1,0 +1,436 @@
+---
+import AnswerFirst from '../../../components/AnswerFirst.astro';
+import { PRICES, priceLabel } from "../../../config/prices";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import DocumentLanguageSelector from "../../../components/DocumentLanguageSelector.astro";
+import LegalDisclaimer from "../../../components/LegalDisclaimer.astro";
+import PrivacyAgree from "../../../components/PrivacyAgree.astro";
+import PaymentGate from "../../../components/PaymentGate.astro";
+import ServicePaymentBox from "../../../components/ServicePaymentBox.astro";
+import DocUpsells from "../../../components/DocUpsells.astro";
+import SelfHelpAck from "../../../components/SelfHelpAck.astro";
+import DocDraftGuard from "../../../components/DocDraftGuard.astro";
+import DocMilestones from "../../../components/DocMilestones.astro";
+import { IL_PHONE_PATTERN, IL_PHONE_TITLE } from "../../../lib/field-dictionary";
+import { AGREEMENT_DOC_CSS, DOC_SERVICE_TYPE } from "../../../lib/documents-agreements";
+import { LETTERS, LETTER_KINDS, letterFormFields, type LetterKind } from "../../../lib/documents-letters";
+import { advanceNoticeTable } from "../../../lib/advance-notice";
+import { DOCS_SECTION_LABEL, DOCS_STRIP } from "../../../lib/documents-hub";
+
+export function getStaticPaths() {
+  return LETTER_KINDS.map((kind) => ({ params: { kind: LETTERS[kind].slug }, props: { kind } }));
+}
+const { kind } = Astro.props as { kind: LetterKind };
+const spec = LETTERS[kind];
+const sessionKey = `doc-${kind}-service-request-id`;
+// Shown only when the legal-facts "advance-notice-table" is verified:true (null otherwise: nothing is rendered).
+const noticeTable = kind === "termination" ? advanceNoticeTable() : null;
+---
+
+<BaseLayout
+  title={`${spec.label} (${priceLabel("doc_document")}) | ${DOCS_SECTION_LABEL} | על האספלט`}
+  description={`${spec.short} ${priceLabel("doc_document")}, קובצי Word + PDF למייל.`}
+>
+  <Fragment set:html={`<style>${AGREEMENT_DOC_CSS}</style>`} />
+  <main data-pilot-family="documents" class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 text-[#222120]" dir="rtl" data-letter-kind={kind}>
+    <p class="text-sm mb-3"><a href="/documents/#letters" class="font-bold text-[#1F5FBF]">← {DOCS_SECTION_LABEL}</a></p>
+    <h1 class="text-3xl sm:text-4xl font-black tracking-tight mb-2">{spec.label} ({priceLabel("doc_document")})</h1>
+    <p class="text-slate-700 mb-4 max-w-3xl">{spec.short}</p>
+    <AnswerFirst />
+    <p class="ag-strip">
+      {DOCS_STRIP.map((s, i) => (
+        <>
+          {i > 0 && <span class="ag-strip-sep" aria-hidden="true">|</span>}
+          <span><span aria-hidden="true">{s.icon}</span> {s.text}</span>
+        </>
+      ))}
+    </p>
+    <LegalDisclaimer class="mb-6" />
+
+    {(kind === "hearing" || kind === "termination" || kind === "conditions") && (
+      <div class="mb-6 p-4 rounded-2xl bg-amber-50 border-2 border-amber-300 text-right">
+        <div class="flex items-start gap-3">
+          <span class="text-2xl shrink-0 mt-0.5">⚠️</span>
+          <div>
+            <strong class="block text-sm font-black text-amber-950 mb-1">
+              אזהרת דיני עבודה למעסיקים (הליך שימוע ועובדים מוגנים)
+            </strong>
+            <p class="text-xs sm:text-sm text-amber-900 leading-relaxed font-semibold">
+              הפקת מכתב זה אינה מחליפה חובת קיום הליך שימוע כדין בתום לב, מתן זמן התארגנות סביר לעובד, ואינה חלה על עובדים מוגנים (כגון בהריון, טיפולי פוריות או מילואים) שלגביהם נדרש היתר מיוחד.
+            </p>
+          </div>
+        </div>
+      </div>
+    )}
+    <p class="mb-5 lg:hidden"><a href="#ag-preview" class="inline-flex items-center min-h-[44px] font-bold text-[#1F5FBF]">↓ לתצוגה המקדימה של המכתב</a></p>
+
+    <div class="grid gap-6 lg:grid-cols-2 items-start">
+      <form id="doc-form" class="ag-card space-y-4" autocomplete="off" novalidate>
+        <DocumentLanguageSelector defaultLang="he" />
+        <DocMilestones />
+        <h2 class="ag-h2">פרטי המכתב</h2>
+        {letterFormFields(kind).map((f) => (
+          <div data-ag-field={f.name} data-types={f.types?.join(" ")} class:list={[f.types && "hidden"]}>
+            {f.type === "checkbox" ? (
+              <label class="flex items-start gap-3 min-h-[44px] font-bold text-slate-800 cursor-pointer">
+                <input type="checkbox" id={`ag-${f.name}`} name={f.name} checked={f.defaultOn} class="mt-1 w-5 h-5 accent-[#1F5FBF]" />
+                <span>{f.label}</span>
+              </label>
+            ) : (
+              <>
+                <label for={`ag-${f.name}`} class="block text-sm font-bold text-slate-800 mb-1">
+                  {f.label}{f.required && <span class="text-[#8A2E22]"> *</span>}
+                </label>
+                {f.type === "textarea" ? (
+                  <textarea id={`ag-${f.name}`} name={f.name} rows="3" maxlength="2000" placeholder={f.placeholder} class="ag-input"></textarea>
+                ) : f.type === "select" ? (
+                  <select id={`ag-${f.name}`} name={f.name} class="ag-input bg-white">
+                    <option value="">בחרו</option>
+                    {f.options?.map((o) => <option value={o.value}>{o.label}</option>)}
+                  </select>
+                ) : (
+                  <input id={`ag-${f.name}`} name={f.name} type={f.type === "date" ? "date" : f.type === "number" ? "number" : "text"} maxlength="200" placeholder={f.placeholder} class="ag-input" />
+                )}
+                {f.quick?.length ? (
+                  <div class="ag-quick" role="group" aria-label={`בחירה מהירה: ${f.label}`}>
+                    {f.quick!.map((q) => (
+                      <button type="button" data-quick-for={f.name} data-quick={q} data-validate-skip aria-pressed="false" class="ag-quick-btn">{q} ימים</button>
+                    ))}
+                  </div>
+                ) : null}
+                {f.hint && <p class="text-xs text-slate-500 mt-1">{f.hint}</p>}
+              </>
+            )}
+          </div>
+        ))}
+
+        {noticeTable && (
+          <section id="ag-notice-calc" class="ag-notice hidden" data-notice-table={JSON.stringify(noticeTable)} aria-live="polite">
+            <p class="ag-notice-line" id="ag-notice-days"></p>
+            <p class="ag-notice-line" id="ag-notice-last"></p>
+            <p class="text-xs text-slate-600 m-0" id="ag-notice-rule"></p>
+          </section>
+        )}
+
+        <h2 class="ag-h2 pt-2">לאן לשלוח את המכתב</h2>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label for="ag-contactName" class="block text-sm font-bold text-slate-800 mb-1">שם מלא <span class="text-[#8A2E22]">*</span></label>
+            <input id="ag-contactName" data-contact name="contactName" type="text" maxlength="100" required class="ag-input" />
+          </div>
+          <div>
+            <label for="ag-contactPhone" class="block text-sm font-bold text-slate-800 mb-1">טלפון <span class="text-[#8A2E22]">*</span></label>
+            <input id="ag-contactPhone" data-contact name="contactPhone" type="tel" maxlength="15" pattern={IL_PHONE_PATTERN} title={IL_PHONE_TITLE} required placeholder="0501234567" inputmode="tel" class="ag-input" />
+          </div>
+        </div>
+        <div>
+          <label for="ag-contactEmail" class="block text-sm font-bold text-slate-800 mb-1">מייל לקבלת המכתב <span class="text-[#8A2E22]">*</span></label>
+          <input id="ag-contactEmail" data-contact name="contactEmail" type="email" maxlength="150" required placeholder="your@email.com" class="ag-input" />
+        </div>
+
+        <div class="rounded-xl bg-[#F2F1EE] border border-[#E5E4E0] p-3">
+          <SelfHelpAck id="ag-legal-confirm" />
+        </div>
+        <PrivacyAgree id="ag-privacy" />
+
+        <!-- Smart Risk Alert: what is missing, before payment. Never blocks. -->
+        <section id="ag-risk" class="ag-risk hidden" role="alert" aria-labelledby="ag-risk-title">
+          <h3 id="ag-risk-title" class="ag-risk-title">⚠️ כדאי לבדוק לפני התשלום</h3>
+          <ul id="ag-risk-list" class="ag-risk-list"></ul>
+          <div class="flex flex-col sm:flex-row gap-2 mt-3">
+            <button type="button" id="ag-risk-back" data-validate-skip class="min-h-[44px] px-4 rounded-xl bg-[#1F5FBF] hover:bg-[#174A96] text-white font-bold cursor-pointer">חזרה להשלמת הפרטים</button>
+            <button type="button" id="ag-risk-continue" data-validate-skip class="min-h-[44px] px-4 rounded-xl border-2 border-[#1F5FBF] text-[#1F5FBF] bg-white hover:bg-[#F5F4F1] font-bold cursor-pointer">להמשיך בכל זאת</button>
+          </div>
+        </section>
+
+        <p id="ag-status" role="status" aria-live="polite" class="hidden text-sm font-bold px-4 py-3 rounded-xl"></p>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button id="ag-submit" type="submit" data-wizard-submit class="flex-1 min-h-[52px] rounded-xl bg-[#1F5FBF] hover:bg-[#174A96] text-white font-black transition-colors cursor-pointer">
+            שליחת הפרטים והמשך לתשלום
+          </button>
+          <button type="button" data-open-doc-preview={`doc-agreement-${kind}`} data-validate-skip class="min-h-[52px] px-5 rounded-xl border-2 border-[#1F5FBF] text-[#1F5FBF] bg-white hover:bg-[#F5F4F1] font-bold cursor-pointer">
+            👁️ תצוגה מקדימה
+          </button>
+        </div>
+        <p class="text-xs text-slate-500">הפרטים נשמרים גם בדפדפן שלכם, כדי שלא יאבדו אם תסגרו את הדף.</p>
+      </form>
+
+      <div class="lg:sticky lg:top-24">
+        <p class="text-sm font-black mb-2">תצוגה מקדימה</p>
+        <DocDraftGuard>
+          <article id="ag-preview" data-ui-keep class="ag-card ag-sheet scroll-mt-28" aria-live="polite" aria-label="תצוגה מקדימה של המכתב"></article>
+        </DocDraftGuard>
+      </div>
+    </div>
+
+    <div class="mt-8">
+      <PaymentGate gateId={`doc-${kind}`} formAnchor="#doc-form" submittedNote="הפרטים נקלטו. המכתב יישלח למייל אחרי התשלום והבדיקה.">
+        <ServicePaymentBox
+          price={priceLabel("doc_document")}
+          priceNote={`${spec.label} — קובצי Word + PDF למייל`}
+          amount={String(PRICES.doc_document)}
+          itemName={`${DOCS_SECTION_LABEL} - ${spec.label}`}
+          ctaLabel="המשך לתשלום"
+          trackingId={`doc_${kind}_paypal`}
+          serviceId={DOC_SERVICE_TYPE}
+          activatesServiceRequestFromSessionKey={sessionKey}
+          disclaimer={[
+            "המסמך נכתב לפי הפרטים שמילאתם, ורק לפיהם. פרט שלא מילאתם מופיע במסמך כשדה מסומן להשלמה, ולא יומצא.",
+            "המסמך הוא כלי עזר לשירות עצמי ואינו ייעוץ משפטי.",
+          ]}
+        />
+      </PaymentGate>
+      <DocUpsells kind={kind} />
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .ag-quick { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+  .ag-quick-btn { min-height: 44px; padding: 0 1rem; border-radius: .75rem; border: 2px solid #1F5FBF; background: #fff; color: #1F5FBF; font-weight: 800; cursor: pointer; }
+  .ag-quick-btn[aria-pressed="true"] { background: #F5F4F1; }
+  .ag-quick-btn:focus-visible { outline: 2px solid #1A52A6; outline-offset: 2px; }
+  .ag-notice { border: 1px solid #E5E4E0; background: #FCFCFA; border-radius: 1rem; padding: .9rem 1rem; display: grid; gap: .3rem; }
+  .ag-notice-line { margin: 0; font-weight: 800; color: #222120; }
+  .ag-card { background: #fff; border: 1px solid #E5E4E0; border-radius: 1rem; box-shadow: 0 1px 3px rgba(34, 33, 32, .08); padding: 1.25rem; }
+  .ag-sheet { padding: 1.75rem 1.5rem; min-height: 24rem; }
+  .ag-h2 { font-size: 1.05rem; font-weight: 900; color: #222120; margin: 0; }
+  .ag-input { width: 100%; border-radius: .75rem; border: 1px solid #D3D1CB; padding: .6rem .75rem; font-size: 1rem; color: #222120; }
+  .ag-input:focus { outline: 2px solid #1A52A6; outline-offset: 1px; border-color: #1A52A6; }
+  .ag-strip { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .9rem; margin: 0 0 1.25rem; padding: .7rem 1rem; border-radius: 1rem; background: #F2F1EE; border: 1px solid #E5E4E0; font-size: .9rem; font-weight: 800; }
+  .ag-strip-sep { color: #BDBAB2; }
+  .ag-risk { border: 2px solid #8A2E22; background: #F5F4F1; border-radius: 1rem; padding: 1rem 1.1rem; }
+  .ag-risk-title { margin: 0 0 .5rem; font-size: 1rem; font-weight: 900; color: #1F5FBF; }
+  .ag-risk-list { margin: 0; padding-inline-start: 1.2rem; list-style: disc; display: grid; gap: .3rem; font-size: .92rem; color: #222120; }
+  .ag-risk-list button { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: start; cursor: pointer; }
+  .ag-risk-list button:hover, .ag-risk-list button:focus-visible { color: #1A52A6; outline: none; }
+  @media (max-width: 639px) { .ag-strip-sep { display: none; } }
+</style>
+
+<script>
+  import { LETTERS, activeLetterFields, letterFormFields, isLetterKind, renderLetter, riskAlerts } from "../../../lib/documents-letters";
+  import { agreementBodyHtml } from "../../../lib/documents-agreements";
+  import { letterArabicSummaryHtml } from "../../../lib/documents-letters-ar";
+  import { paintMilestones } from "../../../lib/doc-draft-guard";
+  import { advanceNoticeFrom, type NoticeTable } from "../../../lib/advance-notice";
+  import { addDaysIso, addMonthIso, fullMonthsBetween } from "../../../data/document-formats";
+
+  const root = document.querySelector<HTMLElement>("[data-letter-kind]");
+  const kind = root?.dataset.letterKind;
+  const form = document.getElementById("doc-form") as HTMLFormElement | null;
+  const preview = document.getElementById("ag-preview");
+  const statusEl = document.getElementById("ag-status");
+  const submitBtn = document.getElementById("ag-submit") as HTMLButtonElement | null;
+  const riskBox = document.getElementById("ag-risk");
+  const riskList = document.getElementById("ag-risk-list");
+
+  if (isLetterKind(kind) && form && preview) {
+    const spec = LETTERS[kind];
+    const draftKey = `doc-letter:${kind}:v1`;
+    const sessionKey = `doc-${kind}-service-request-id`;
+    const fieldNames = new Set(letterFormFields(kind).map((f) => f.name));
+    let riskAcknowledged = false;
+
+    const values = (): Record<string, string> => {
+      const v: Record<string, string> = {};
+      for (const el of Array.from(form.elements) as HTMLInputElement[]) {
+        if (!el.name || !fieldNames.has(el.name)) continue;
+        v[el.name] = el.type === "checkbox" ? (el.checked ? "1" : "") : el.value;
+      }
+      return v;
+    };
+    const lang = (): string => (window as unknown as { getDocumentLanguage?: () => string }).getDocumentLanguage?.() || "he";
+
+    /** The letter in the chosen language: Hebrew text, Arabic labels with the details, or both. */
+    const sheet = (l: string): string => {
+      const v = values();
+      const he = agreementBodyHtml(renderLetter(kind, v));
+      if (l === "ar") return letterArabicSummaryHtml(kind, v);
+      if (l === "bi") return `${he}<hr style="margin:1.5rem 0;border:0;border-top:1px solid #E5E4E0">${letterArabicSummaryHtml(kind, v)}`;
+      return he;
+    };
+    (window as unknown as { docAgreementPreviewHtml?: (l: string) => string }).docAgreementPreviewHtml = sheet;
+
+    const syncTypes = () => {
+      const active = new Set(activeLetterFields(kind, values()).map((f) => f.name));
+      form.querySelectorAll<HTMLElement>("[data-ag-field][data-types]").forEach((box) => {
+        box.classList.toggle("hidden", !active.has(box.dataset.agField ?? ""));
+      });
+    };
+    /** Milestones bar: details filled, delivery details valid, both ticks given. */
+    const milestones = () => {
+      const v = values();
+      const filled = activeLetterFields(kind, v).filter((f) => f.required).every((f) => !!v[f.name]?.trim());
+      const contactOk = Array.from(form.querySelectorAll<HTMLInputElement>("[data-contact]")).every((el) => el.validity.valid);
+      const ticks = !!(document.getElementById("ag-legal-confirm") as HTMLInputElement | null)?.checked && !!(document.getElementById("ag-privacy") as HTMLInputElement | null)?.checked;
+      paintMilestones([filled, contactOk, ticks]);
+    };
+
+    /** Quick picks (7 / 14 days): set the field, let the normal input handler redraw. */
+    const quickBtns = Array.from(form.querySelectorAll<HTMLButtonElement>("[data-quick-for]"));
+    const syncQuick = () => {
+      for (const b of quickBtns) {
+        const input = form.querySelector<HTMLInputElement>(`[name="${b.dataset.quickFor}"]`);
+        b.setAttribute("aria-pressed", input && input.value === b.dataset.quick ? "true" : "false");
+      }
+    };
+    for (const b of quickBtns) {
+      b.addEventListener("click", () => {
+        const input = form.querySelector<HTMLInputElement>(`[name="${b.dataset.quickFor}"]`);
+        if (!input) return;
+        input.value = b.dataset.quick ?? "";
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+    }
+
+    /** Advance-notice calculator: exists in the page only when the legal fact is verified. */
+    const noticeBox = document.getElementById("ag-notice-calc");
+    const syncNotice = () => {
+      if (!noticeBox) return;
+      let table: NoticeTable | null = null;
+      try { table = JSON.parse(noticeBox.dataset.noticeTable || "null") as NoticeTable | null; } catch { table = null; }
+      const v = values();
+      const iso = /^\d{4}-\d{2}-\d{2}$/;
+      const kindPay = v.payKind === "salary" || v.payKind === "wage" ? v.payKind : null;
+      if (!table || !kindPay || !iso.test(v.start ?? "") || !(v.letterType === "dismissal" || v.letterType === "resignation")) { noticeBox.classList.add("hidden"); return; }
+      const issued = iso.test(v.date ?? "") ? v.date : new Date().toISOString().slice(0, 10);
+      const n = advanceNoticeFrom(table, kindPay, fullMonthsBetween(v.start, issued));
+      const last = n.days === "month" ? addMonthIso(issued) : addDaysIso(issued, n.days);
+      const [y, m, d] = last.split("-");
+      document.getElementById("ag-notice-days")!.textContent = `הודעה מוקדמת לפי החוק: ${n.days === "month" ? "חודש ימים" : `${n.days} ימים`}`;
+      document.getElementById("ag-notice-last")!.textContent = `יום אחרון משוער: ${d}.${m}.${y}`;
+      document.getElementById("ag-notice-rule")!.textContent = n.rule;
+      noticeBox.classList.remove("hidden");
+    };
+
+    const draw = () => {
+      syncTypes();
+      milestones();
+      syncQuick();
+      syncNotice();
+      preview.innerHTML = sheet(lang());
+      try { localStorage.setItem(draftKey, JSON.stringify(values())); } catch { /* private mode */ }
+    };
+    try {
+      const saved = JSON.parse(localStorage.getItem(draftKey) || "{}") as Record<string, string>;
+      for (const el of Array.from(form.elements) as HTMLInputElement[]) {
+        if (!el.name || !fieldNames.has(el.name) || typeof saved[el.name] !== "string") continue;
+        if (el.type === "checkbox") el.checked = saved[el.name] === "1";
+        else el.value = saved[el.name];
+      }
+    } catch { /* ignore */ }
+    // Details passed in the link (e.g. from /services/consumer/spam/) fill the matching fields
+    // and win over an older saved draft, so the visitor never re-types what they just wrote.
+    try {
+      const params = new URLSearchParams(location.search);
+      for (const el of Array.from(form.elements) as HTMLInputElement[]) {
+        const v = el.name && fieldNames.has(el.name) ? params.get(el.name) : null;
+        if (v && el.type !== "checkbox") el.value = v.slice(0, el.tagName === "TEXTAREA" ? 2000 : 200);
+      }
+    } catch { /* ignore */ }
+    draw();
+    const onChange = () => {
+      riskAcknowledged = false;
+      riskBox?.classList.add("hidden");
+      draw();
+    };
+    form.addEventListener("input", onChange);
+    form.addEventListener("change", onChange);
+    window.addEventListener("doc-lang-change", draw);
+
+    const show = (text: string, kindOf: "error" | "ok") => {
+      if (!statusEl) return;
+      statusEl.textContent = text;
+      statusEl.classList.remove("hidden");
+      statusEl.style.background = kindOf === "error" ? "#F5F4F1" : "#EEF1E4";
+      statusEl.style.color = kindOf === "error" ? "#8A2E22" : "#4A5730";
+    };
+    const focusField = (name?: string) => {
+      const el = name ? form.querySelector<HTMLElement>(`[name="${name}"]`) : null;
+      if (!el) return;
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      el.focus({ preventScroll: true });
+    };
+
+    /** Lists what is missing. Returns true when there is something to show. */
+    const showRisks = (): boolean => {
+      const alerts = riskAlerts(kind, values());
+      if (!alerts.length || !riskBox || !riskList) return false;
+      riskList.innerHTML = "";
+      for (const a of alerts) {
+        const li = document.createElement("li");
+        const b = document.createElement("button");
+        b.type = "button";
+        b.setAttribute("data-validate-skip", "");
+        b.textContent = a.message;
+        b.addEventListener("click", () => focusField(a.field));
+        li.appendChild(b);
+        riskList.appendChild(li);
+      }
+      riskBox.classList.remove("hidden");
+      riskBox.scrollIntoView({ behavior: "smooth", block: "center" });
+      document.getElementById("ag-risk-back")?.focus({ preventScroll: true });
+      return true;
+    };
+    document.getElementById("ag-risk-back")?.addEventListener("click", () => {
+      riskBox?.classList.add("hidden");
+      focusField(riskAlerts(kind, values())[0]?.field);
+    });
+    document.getElementById("ag-risk-continue")?.addEventListener("click", () => {
+      riskAcknowledged = true;
+      riskBox?.classList.add("hidden");
+      form.requestSubmit();
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const v = values();
+      const missingReq = activeLetterFields(kind, v).filter((f) => f.required && !v[f.name]?.trim());
+      if (missingReq.length) {
+        show(`חסרים שדות חובה: ${missingReq.map((f) => f.label).join(", ")}`, "error");
+        focusField(missingReq[0].name);
+        return;
+      }
+      for (const el of Array.from(form.querySelectorAll<HTMLInputElement>("[data-contact]"))) {
+        if (!el.checkValidity()) { show(el.title || el.validationMessage, "error"); el.reportValidity(); return; }
+      }
+      const legal = document.getElementById("ag-legal-confirm") as HTMLInputElement | null;
+      if (legal && !legal.checked) { show("יש לאשר שהמסמך אינו ייעוץ משפטי.", "error"); legal.focus(); return; }
+      const privacy = document.getElementById("ag-privacy") as HTMLInputElement | null;
+      if (privacy && !privacy.checked) { show("יש לאשר את מדיניות הפרטיות.", "error"); privacy.focus(); return; }
+      // The risk alert: shown once per version of the details; "continue" goes on as is.
+      if (!riskAcknowledged && showRisks()) return;
+
+      const fd = new FormData(form);
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "שולח…"; }
+      try {
+        const res = await fetch("/api/documents/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            docKind: kind,
+            documentLanguage: fd.get("documentLanguage") || "he",
+            contactName: fd.get("contactName"),
+            contactPhone: fd.get("contactPhone"),
+            contactEmail: fd.get("contactEmail"),
+            values: v,
+            selfHelpAck: true,
+          }),
+        });
+        const data = await res.json().catch(() => null);
+        if (res.ok && data?.ok) {
+          sessionStorage.setItem(sessionKey, data.requestId);
+          sessionStorage.setItem(`resume-submitted:${location.pathname}`, "1");
+          show(`הפרטים נקלטו${data.orderNo ? ` (הזמנה ${data.orderNo})` : ""}. ממשיכים לתשלום למטה.`, "ok");
+          document.dispatchEvent(new CustomEvent("resume-form:submitted"));
+        } else {
+          show(data?.error || "משהו השתבש. אפשר לנסות שוב.", "error");
+        }
+      } catch {
+        show("שגיאת רשת. נסו שוב.", "error");
+      } finally {
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "שליחת הפרטים והמשך לתשלום"; }
+      }
+    });
+  }
+</script>

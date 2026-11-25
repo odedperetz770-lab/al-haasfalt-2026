@@ -1,0 +1,688 @@
+diff --git a/al-haasfalt-cvpolish-rebuild-20261118-1938_backup_s0_20261119-1810/src/lib/retention.ts b/al-haasfalt-cvpolish-rebuild-20261118-1938/src/lib/retention.ts
+index 447cb1e..e4d101e 100644
+--- a/al-haasfalt-cvpolish-rebuild-20261118-1938_backup_s0_20261119-1810/src/lib/retention.ts
++++ b/al-haasfalt-cvpolish-rebuild-20261118-1938/src/lib/retention.ts
+@@ -2,17 +2,39 @@
+  * Data retention (Privacy Protection Law, incl. Amendment 13: keep only what is
+  * needed, for as long as needed). Customer content and files are purged a set
+  * time after delivery; abandoned unpaid submissions sooner. The case row itself
+- * (name, contact, service, dates, status) stays as the financial record.
++ * (service, dates, status, and today also name and contact) stays.
+  *
+- * Periods approved by Oded on 1.10.2026 (90 days after delivery, 30 days unpaid).
++ * Periods: 90 days after delivery, 30 days unpaid. Source: commit 76bfa372
++ * (1.10.2026, "approved 1.10.2026"); no record of Oded's own words was found.
+  * Set RETENTION_ENFORCE to false to go back to report-only.
+  */
+ export const RETENTION_ENFORCE = true;
+ export const DELIVERED_RETENTION_DAYS = 90;
+ export const UNPAID_RETENTION_DAYS = 30;
+ 
+-const DELIVERED = new Set(["COMPLETED", "CLOSED", "DELIVERED"]);
+-const UNPAID = new Set(["NEW", "AWAITING_PAYMENT", "WAITING_MANAGER_APPROVAL"]);
++/**
++ * Changes from the base behaviour that widen deletion. All OFF until Oded approves
++ * (19.11.2026: "בלי להרחיב מחיקה"). With all three off, automatic deletion covers
++ * exactly what it covered before, only applied correctly.
++ */
++export const PENDING_APPROVAL = {
++  /** Delivered cases that wait for the customer (cv_polish WAITING_FOR_CLIENT): today never purged. */
++  purgeDeliveredAwaitingClient: false,
++  /** Unpaid submissions also lose name, email and phone (today they keep them). */
++  clearUnpaidContact: false,
++  /** The customer's revision messages (revision_requests) are deleted with the case. */
++  purgeRevisionMessages: false,
++} as const;
++export type RetentionOptions = { -readonly [K in keyof typeof PENDING_APPROVAL]: boolean };
++
++/** Final statuses: the work is done and delivered. */
++export const DELIVERED_STATUSES = ["COMPLETED", "CLOSED", "DELIVERED"] as const;
++/** Delivered, waiting for the customer (may still ask for a revision). Behind purgeDeliveredAwaitingClient. */
++export const AWAITING_CLIENT_STATUSES = ["WAITING_FOR_CLIENT"] as const;
++/** service_requests statuses that mean "submitted, not paid". */
++export const UNPAID_STATUSES = ["NEW", "AWAITING_PAYMENT", "WAITING_MANAGER_APPROVAL"] as const;
++
++const DAY = 24 * 60 * 60 * 1000;
+ 
+ export interface RetentionCandidate {
+   id: string;
+@@ -22,13 +44,31 @@ export interface RetentionCandidate {
+   payload_json?: string | null;
+ }
+ 
+-/** Why a case's content is due for purging now, or null if it is not. */
+-export function purgeReason(row: RetentionCandidate, nowMs = Date.now()): "delivered" | "unpaid" | null {
+-  if ((row.payload_json ?? "").includes('"purgedAt"')) return null;
+-  const day = 24 * 60 * 60 * 1000;
+-  const since = Date.parse(row.delivered_at || row.updated_at);
+-  if (!Number.isFinite(since)) return null;
+-  if (DELIVERED.has(row.status) && nowMs - since > DELIVERED_RETENTION_DAYS * day) return "delivered";
+-  if (UNPAID.has(row.status) && nowMs - Date.parse(row.updated_at) > UNPAID_RETENTION_DAYS * day) return "unpaid";
++export type PurgeReason = "delivered" | "unpaid";
++
++/**
++ * Why a case's content is due for purging now, or null if it is not.
++ * - Delivered: a final status, and 90 days since the LATER of delivered_at and
++ *   updated_at. delivered_at keeps the first delivery only (COALESCE), so a
++ *   revision delivered later restarts the clock through updated_at.
++ * - Never while work is active: any other status (IN_PROGRESS during a revision,
++ *   PAID before the files exist, partial delivery) or a pending AI job.
++ * - Unpaid: 30 days after the last update, for a pre-payment status never delivered.
++ */
++export function purgeReason(row: RetentionCandidate, nowMs = Date.now(), opts: RetentionOptions = PENDING_APPROVAL): PurgeReason | null {
++  const payload = row.payload_json ?? "";
++  if (payload.includes('"purgedAt"')) return null;
++  if (payload.includes('"aiJob"')) return null; // a job still running for this case
++  const updated = Date.parse(row.updated_at);
++  const delivered = row.delivered_at ? Date.parse(row.delivered_at) : NaN;
++  const finalStatuses: readonly string[] = opts.purgeDeliveredAwaitingClient ? [...DELIVERED_STATUSES, ...AWAITING_CLIENT_STATUSES] : DELIVERED_STATUSES;
++  if (finalStatuses.includes(row.status)) {
++    const since = Math.max(Number.isFinite(delivered) ? delivered : -Infinity, Number.isFinite(updated) ? updated : -Infinity);
++    return Number.isFinite(since) && nowMs - since > DELIVERED_RETENTION_DAYS * DAY ? "delivered" : null;
++  }
++  if (Number.isFinite(delivered)) return null; // delivered once, now active or awaiting: keep
++  if ((UNPAID_STATUSES as readonly string[]).includes(row.status) && Number.isFinite(updated) && nowMs - updated > UNPAID_RETENTION_DAYS * DAY) {
++    return "unpaid";
++  }
+   return null;
+ }
+diff --git a/al-haasfalt-cvpolish-rebuild-20261118-1938_backup_s0_20261119-1810/src/lib/retention.test.ts b/al-haasfalt-cvpolish-rebuild-20261118-1938/src/lib/retention.test.ts
+index b6164d7..96c4c0b 100644
+--- a/al-haasfalt-cvpolish-rebuild-20261118-1938_backup_s0_20261119-1810/src/lib/retention.test.ts
++++ b/al-haasfalt-cvpolish-rebuild-20261118-1938/src/lib/retention.test.ts
+@@ -1,12 +1,53 @@
+ import assert from "node:assert/strict";
+-import { purgeReason, DELIVERED_RETENTION_DAYS, UNPAID_RETENTION_DAYS } from "./retention.ts";
++import { purgeReason, DELIVERED_RETENTION_DAYS, UNPAID_RETENTION_DAYS, PENDING_APPROVAL, type RetentionCandidate } from "./retention.ts";
+ 
+ const now = Date.parse("2026-10-01T00:00:00Z");
+ const daysAgo = (d: number) => new Date(now - d * 86400000).toISOString();
++const ALL_ON = { purgeDeliveredAwaitingClient: true, clearUnpaidContact: true, purgeRevisionMessages: true };
+ 
+-assert.equal(purgeReason({ id: "a", status: "COMPLETED", updated_at: daysAgo(10), delivered_at: daysAgo(DELIVERED_RETENTION_DAYS + 1) }, now), "delivered");
++// Every widening switch is off until Oded approves.
++assert.deepEqual(Object.values(PENDING_APPROVAL), [false, false, false], "no widening switch is on");
++
++// Base cases (unchanged meaning).
++assert.equal(purgeReason({ id: "a", status: "COMPLETED", updated_at: daysAgo(95), delivered_at: daysAgo(DELIVERED_RETENTION_DAYS + 5) }, now), "delivered");
+ assert.equal(purgeReason({ id: "b", status: "COMPLETED", updated_at: daysAgo(10), delivered_at: daysAgo(30) }, now), null, "recent delivery kept");
+ assert.equal(purgeReason({ id: "c", status: "AWAITING_PAYMENT", updated_at: daysAgo(UNPAID_RETENTION_DAYS + 1) }, now), "unpaid");
+ assert.equal(purgeReason({ id: "d", status: "PAID", updated_at: daysAgo(400) }, now), null, "paid, not delivered: never purged automatically");
+ assert.equal(purgeReason({ id: "e", status: "COMPLETED", updated_at: daysAgo(400), payload_json: '{"purgedAt":"x"}' }, now), null, "already purged");
++
++// Revision: delivered_at keeps the FIRST delivery (COALESCE); the new version restarts the clock.
++assert.equal(purgeReason({ id: "r1", status: "IN_PROGRESS", updated_at: daysAgo(5), delivered_at: daysAgo(200) }, now, ALL_ON), null, "revision in progress is never purged");
++assert.equal(purgeReason({ id: "r2", status: "COMPLETED", updated_at: daysAgo(5), delivered_at: daysAgo(200) }, now, ALL_ON), null, "revised version delivered 5 days ago is kept");
++assert.equal(purgeReason({ id: "r3", status: "COMPLETED", updated_at: daysAgo(91), delivered_at: daysAgo(200) }, now), "delivered", "90 days after the revised version");
++// Partial delivery (cv_polish sets delivered_at only when both files exist) and pending AI jobs.
++assert.equal(purgeReason({ id: "p1", status: "PAID", updated_at: daysAgo(300) }, now, ALL_ON), null, "partial delivery stays PAID: kept");
++assert.equal(purgeReason({ id: "j1", status: "COMPLETED", updated_at: daysAgo(300), delivered_at: daysAgo(300), payload_json: '{"aiJob":{"kind":"cv"}}' }, now, ALL_ON), null, "pending AI job: kept");
++// Unpaid status but delivered once: never "unpaid".
++assert.equal(purgeReason({ id: "h", status: "AWAITING_PAYMENT", updated_at: daysAgo(400), delivered_at: daysAgo(20) }, now, ALL_ON), null);
++// WAITING_FOR_CLIENT: only behind its switch.
++const waiting: RetentionCandidate = { id: "w", status: "WAITING_FOR_CLIENT", updated_at: daysAgo(95), delivered_at: daysAgo(95) };
++assert.equal(purgeReason(waiting, now), null, "switch off: kept, as in the base");
++assert.equal(purgeReason(waiting, now, ALL_ON), "delivered", "switch on: purged");
++
++// With every switch off, the new rule never purges a case the base rule (before 19.11.2026) kept.
++function baseRule(row: RetentionCandidate, nowMs: number): "delivered" | "unpaid" | null {
++  if ((row.payload_json ?? "").includes('"purgedAt"')) return null;
++  const day = 24 * 60 * 60 * 1000;
++  const since = Date.parse(row.delivered_at || row.updated_at);
++  if (!Number.isFinite(since)) return null;
++  if (["COMPLETED", "CLOSED", "DELIVERED"].includes(row.status) && nowMs - since > DELIVERED_RETENTION_DAYS * day) return "delivered";
++  if (["NEW", "AWAITING_PAYMENT", "WAITING_MANAGER_APPROVAL"].includes(row.status) && nowMs - Date.parse(row.updated_at) > UNPAID_RETENTION_DAYS * day) return "unpaid";
++  return null;
++}
++const statuses = ["NEW", "AWAITING_PAYMENT", "WAITING_MANAGER_APPROVAL", "PAID", "IN_PROGRESS", "IN_REVIEW", "WAITING_FOR_CLIENT", "COMPLETED", "CLOSED", "DELIVERED"];
++const ages = [null, 1, 29, 31, 60, 89, 91, 120, 400];
++let compared = 0;
++for (const status of statuses) for (const u of ages) for (const d of ages) for (const payload of ["{}", '{"aiJob":{}}']) {
++  if (u === null) continue;
++  const row = { id: "x", status, updated_at: daysAgo(u), delivered_at: d === null ? null : daysAgo(d), payload_json: payload };
++  const mine = purgeReason(row, now);
++  if (mine) assert.equal(baseRule(row, now), mine, `widened deletion: ${JSON.stringify(row)}`);
++  compared++;
++}
++assert.ok(compared > 1000);
+ console.log("retention ok");
+diff --git a/al-haasfalt-cvpolish-rebuild-20261118-1938/src/lib/retention-purge.ts b/al-haasfalt-cvpolish-rebuild-20261118-1938/src/lib/retention-purge.ts
+new file mode 100644
+index 0000000..9753394
+--- /dev/null
++++ b/al-haasfalt-cvpolish-rebuild-20261118-1938/src/lib/retention-purge.ts
+@@ -0,0 +1,245 @@
++/**
++ * Purging customer content: the weekly sweep and the early deletion that the
++ * privacy policy promises on request ("אפשר לבקש מחיקה מוקדמת ... נמחק תוך 30 יום").
++ *
++ * What is deleted: the case's R2 files (cv_files rows + keys kept in the payload),
++ * its cv_files rows, its portal links (secure_links) and the payload (CV text, answers).
++ * What stays (separated from the documents on purpose):
++ * - the service_requests row: service, status, dates, and today also name/email/phone;
++ * - payments, tax_documents and the SELF_HELP_ACK consent rows in audit_logs.
++ * Clearing contact on unpaid cases and deleting revision messages are behind
++ * PENDING_APPROVAL in retention.ts (off until Oded decides).
++ *
++ * Works on any D1-like database, so it is tested on node:sqlite with dummy data.
++ */
++import {
++  AWAITING_CLIENT_STATUSES,
++  DELIVERED_RETENTION_DAYS,
++  DELIVERED_STATUSES,
++  PENDING_APPROVAL,
++  UNPAID_RETENTION_DAYS,
++  UNPAID_STATUSES,
++  purgeReason,
++  type PurgeReason,
++  type RetentionOptions,
++} from "./retention.ts";
++
++export interface DbStatement {
++  bind(...values: unknown[]): DbStatement;
++  run(): Promise<unknown>;
++  all<T = Record<string, unknown>>(): Promise<{ results?: T[] }>;
++  first<T = Record<string, unknown>>(): Promise<T | null>;
++}
++export interface DbLike {
++  prepare(sql: string): DbStatement;
++}
++export interface BucketLike {
++  delete(key: string): Promise<unknown>;
++}
++
++export type PurgeCause = PurgeReason | "request";
++
++export interface CaseRow {
++  id: string;
++  service_type?: string;
++  status: string;
++  updated_at: string;
++  delivered_at?: string | null;
++  payload_json?: string | null;
++}
++
++const DAY = 86_400_000;
++
++/**
++ * Cases due now. The SQL already narrows to rows that can be due, so rows that are
++ * never due (paid, in progress) cannot fill the batch and starve newer due cases.
++ */
++export async function findDueCases(
++  db: DbLike,
++  nowMs = Date.now(),
++  limit = 200,
++  opts: RetentionOptions = PENDING_APPROVAL,
++): Promise<Array<{ row: CaseRow; why: PurgeReason }>> {
++  const deliveredCut = new Date(nowMs - DELIVERED_RETENTION_DAYS * DAY).toISOString();
++  const unpaidCut = new Date(nowMs - UNPAID_RETENTION_DAYS * DAY).toISOString();
++  const finals: string[] = [...DELIVERED_STATUSES, ...(opts.purgeDeliveredAwaitingClient ? AWAITING_CLIENT_STATUSES : [])];
++  const marks = (n: number) => Array.from({ length: n }, () => "?").join(",");
++  const { results } = await db
++    .prepare(
++      `SELECT id, service_type, status, updated_at, delivered_at, payload_json FROM service_requests
++        WHERE payload_json NOT LIKE '%"purgedAt"%'
++          AND ((status IN (${marks(finals.length)}) AND updated_at < ? AND (delivered_at IS NULL OR delivered_at < ?))
++            OR (status IN (${marks(UNPAID_STATUSES.length)}) AND delivered_at IS NULL AND updated_at < ?))
++        ORDER BY updated_at LIMIT ?`,
++    )
++    .bind(...finals, deliveredCut, deliveredCut, ...UNPAID_STATUSES, unpaidCut, limit)
++    .all<CaseRow>();
++  const out: Array<{ row: CaseRow; why: PurgeReason }> = [];
++  for (const row of results ?? []) {
++    const why = purgeReason(row, nowMs, opts);
++    if (why) out.push({ row, why });
++  }
++  return out;
++}
++
++export async function hasCompletedPayment(db: DbLike, id: string): Promise<boolean> {
++  const row = await db
++    .prepare(`SELECT 1 AS ok FROM payments WHERE service_request_id = ? AND status = 'COMPLETED' LIMIT 1`)
++    .bind(id)
++    .first<{ ok: number }>()
++    .catch(() => null);
++  return Boolean(row);
++}
++
++function parse(json: string | null | undefined): Record<string, any> {
++  try {
++    const v = JSON.parse(json || "{}");
++    return v && typeof v === "object" ? v : {};
++  } catch {
++    return {};
++  }
++}
++
++/** Every storage key the case points at: cv_files rows plus the keys kept in the payload. */
++export function payloadFileKeys(payload: Record<string, any>): string[] {
++  const keys: unknown[] = [payload.aiJob?.storageKey, payload.photoKey];
++  for (const f of Array.isArray(payload.cvCustomFiles) ? payload.cvCustomFiles : []) keys.push(f?.key);
++  for (const img of Array.isArray(payload.docImages) ? payload.docImages : []) keys.push(img?.key);
++  let evidence: unknown = payload.evidenceFilesJson;
++  if (typeof evidence === "string") evidence = parse(`{"v":${evidence || "[]"}}`).v;
++  for (const e of Array.isArray(evidence) ? evidence : []) keys.push(e?.storageKey);
++  return [...new Set(keys.filter((k): k is string => typeof k === "string" && k.length > 0))];
++}
++
++export interface PurgePlan {
++  id: string;
++  found: boolean;
++  alreadyPurged: boolean;
++  fileKeys: string[];
++  paid: boolean;
++  /** Contact details are cleared only for an unpaid case, and only once clearUnpaidContact is approved. */
++  clearsContact: boolean;
++  /** Revision messages deleted too (purgeRevisionMessages). */
++  deletesRevisionMessages: boolean;
++}
++
++export async function planCasePurge(db: DbLike, id: string, opts: RetentionOptions = PENDING_APPROVAL): Promise<PurgePlan> {
++  const row = await db
++    .prepare(`SELECT id, status, updated_at, delivered_at, payload_json FROM service_requests WHERE id = ?`)
++    .bind(id)
++    .first<CaseRow>();
++  if (!row) return { id, found: false, alreadyPurged: false, fileKeys: [], paid: false, clearsContact: false, deletesRevisionMessages: false };
++  const payload = parse(row.payload_json);
++  const { results: files } = await db
++    .prepare(`SELECT storage_key FROM cv_files WHERE service_request_id = ?`)
++    .bind(id)
++    .all<{ storage_key: string }>();
++  const fileKeys = [...new Set([...(files ?? []).map((f) => f.storage_key), ...payloadFileKeys(payload)])];
++  const paid = await hasCompletedPayment(db, id);
++  return {
++    id,
++    found: true,
++    alreadyPurged: "purgedAt" in payload,
++    fileKeys,
++    paid,
++    clearsContact: opts.clearUnpaidContact && !paid,
++    deletesRevisionMessages: opts.purgeRevisionMessages,
++  };
++}
++
++export interface PurgeResult extends PurgePlan {
++  purged: boolean;
++  failedKeys: string[];
++}
++
++/**
++ * Deletes one case's content. If any file fails to delete, the row is left as it is
++ * so the next run tries again (the payload still points at the files).
++ */
++export async function purgeCase(
++  db: DbLike,
++  buckets: Array<BucketLike | undefined>,
++  id: string,
++  cause: PurgeCause,
++  nowIso = new Date().toISOString(),
++  opts: RetentionOptions = PENDING_APPROVAL,
++): Promise<PurgeResult> {
++  const plan = await planCasePurge(db, id, opts);
++  if (!plan.found || plan.alreadyPurged) return { ...plan, purged: false, failedKeys: [] };
++  const failedKeys: string[] = [];
++  for (const key of plan.fileKeys) {
++    for (const bucket of buckets) {
++      if (!bucket) continue;
++      const ok = await bucket.delete(key).then(() => true).catch(() => false);
++      if (!ok && !failedKeys.includes(key)) failedKeys.push(key);
++    }
++  }
++  if (failedKeys.length) return { ...plan, purged: false, failedKeys };
++  await db.prepare(`DELETE FROM cv_files WHERE service_request_id = ?`).bind(id).run();
++  await db.prepare(`DELETE FROM secure_links WHERE service_request_id = ?`).bind(id).run().catch(() => null);
++  if (plan.deletesRevisionMessages) {
++    await db.prepare(`DELETE FROM revision_requests WHERE service_request_id = ?`).bind(id).run().catch(() => null);
++  }
++  const marker = JSON.stringify({ purgedAt: nowIso, purgeReason: cause });
++  if (plan.clearsContact) {
++    await db
++      .prepare(`UPDATE service_requests SET payload_json = ?, contact_name = '', contact_email = '', contact_phone = '', updated_at = ? WHERE id = ?`)
++      .bind(marker, nowIso, id)
++      .run();
++  } else {
++    await db.prepare(`UPDATE service_requests SET payload_json = ?, updated_at = ? WHERE id = ?`).bind(marker, nowIso, id).run();
++  }
++  return { ...plan, purged: true, failedKeys };
++}
++
++/**
++ * Tables with personal data that no sweep covers yet. Report-only: counts rows older
++ * than the approved 90 days, deletes nothing, until Oded decides a period per table
++ * (session-1 handoff). The date column is the row's last activity.
++ */
++export const UNCOVERED_TABLES: ReadonlyArray<{ table: string; dateColumn: string; holds: string }> = [
++  { table: "before_sign_requests", dateColumn: "updated_at", holds: "בדיקת חוזה: פרטים וקבצים" },
++  { table: "contract_generation_requests", dateColumn: "updated_at", holds: "בניית חוזה" },
++  { table: "cv_polish_requests", dateColumn: "updated_at", holds: "שדרוג קו״ח (טבלה ישנה)" },
++  { table: "driver_shield_tickets", dateColumn: "updated_at", holds: "מגן נהג: פרטי דוח ונהג" },
++  { table: "goready_documents", dateColumn: "uploaded_at", holds: "מגיעים מוכנים: קבצים" },
++  { table: "legal_cases", dateColumn: "created_at", holds: "תיקים משפטיים" },
++  { table: "legal_evidence", dateColumn: "created_at", holds: "ראיות" },
++  { table: "lt_cases", dateColumn: "updated_at", holds: "תביעות/הגנה: שם, מייל, ת״ז" },
++  { table: "lt_documents", dateColumn: "updated_at", holds: "מסמכים משפטיים" },
++  { table: "lt_ocr_artifacts", dateColumn: "updated_at", holds: "OCR של קבצים" },
++  { table: "lt_case_answers", dateColumn: "updated_at", holds: "תשובות שאלון" },
++  { table: "right_timing_requests", dateColumn: "updated_at", holds: "הזמן הנכון: תאריך לידה ופרטים" },
++  { table: "screening_requests", dateColumn: "updated_at", holds: "סינון מועמדים" },
++  { table: "screening_candidates", dateColumn: "updated_at", holds: "מועמדים: שם וטלפון" },
++  { table: "refund_requests", dateColumn: "updated_at", holds: "בקשות החזר" },
++  { table: "generated_appeals", dateColumn: "created_at", holds: "ערעורים" },
++  { table: "appeal_logs", dateColumn: "updated_at", holds: "מעקב ערעורים" },
++  { table: "follow_ups", dateColumn: "updated_at", holds: "מעקב אחרי מסירה" },
++  { table: "match_candidates", dateColumn: "updated_at", holds: "MATCH: מועמדים" },
++  { table: "match_users", dateColumn: "updated_at", holds: "MATCH: חשבונות" },
++  { table: "concierge_log", dateColumn: "created_at", holds: "שאלות לעוזר באתר (טקסט חופשי)" },
++  { table: "legal_qa_log", dateColumn: "created_at", holds: "שאלות ב'יש לי שאלה' (טקסט חופשי)" },
++  { table: "email_log", dateColumn: "created_at", holds: "יומן מיילים: כתובת ונושא" },
++  { table: "event_log", dateColumn: "created_at", holds: "יומן אירועים לתיק" },
++  { table: "account_codes", dateColumn: "expires_at", holds: "קודי כניסה (מוצפנים) ומייל" },
++];
++
++export async function scanUncoveredTables(
++  db: DbLike,
++  nowMs = Date.now(),
++  days = DELIVERED_RETENTION_DAYS,
++): Promise<Array<{ table: string; holds: string; olderThanDays: number; count: number | null }>> {
++  const cut = new Date(nowMs - days * DAY).toISOString();
++  const out: Array<{ table: string; holds: string; olderThanDays: number; count: number | null }> = [];
++  for (const t of UNCOVERED_TABLES) {
++    // Table and column names come from the constant list above, never from input.
++    const row = await db
++      .prepare(`SELECT COUNT(*) AS n FROM ${t.table} WHERE ${t.dateColumn} < ?`)
++      .bind(cut)
++      .first<{ n: number }>()
++      .catch(() => null);
++    out.push({ table: t.table, holds: t.holds, olderThanDays: days, count: row ? Number(row.n) : null });
++  }
++  return out;
++}
+diff --git a/al-haasfalt-cvpolish-rebuild-20261118-1938/src/lib/retention-purge.test.ts b/al-haasfalt-cvpolish-rebuild-20261118-1938/src/lib/retention-purge.test.ts
+new file mode 100644
+index 0000000..9c055cc
+--- /dev/null
++++ b/al-haasfalt-cvpolish-rebuild-20261118-1938/src/lib/retention-purge.test.ts
+@@ -0,0 +1,163 @@
++// Retention / early-deletion tests. Dummy data only (node:sqlite in memory, R2 as a Map).
++import assert from "node:assert/strict";
++import { DatabaseSync } from "node:sqlite";
++import { findDueCases, payloadFileKeys, planCasePurge, purgeCase, scanUncoveredTables, UNCOVERED_TABLES } from "./retention-purge.ts";
++
++const ALL_ON = { purgeDeliveredAwaitingClient: true, clearUnpaidContact: true, purgeRevisionMessages: true };
++
++function fakeD1(sqlite: DatabaseSync) {
++  return {
++    prepare(sql: string) {
++      let args: unknown[] = [];
++      const stmt = {
++        bind(...values: unknown[]) { args = values; return stmt; },
++        async run() { sqlite.prepare(sql).run(...(args as any[])); return { success: true }; },
++        async all<T>() { return { results: sqlite.prepare(sql).all(...(args as any[])) as T[] }; },
++        async first<T>() { return (sqlite.prepare(sql).get(...(args as any[])) as T) ?? null; },
++      };
++      return stmt;
++    },
++  };
++}
++function fakeBucket(keys: string[], failOn: string[] = []) {
++  const store = new Set(keys);
++  const fail = new Set(failOn);
++  return {
++    store,
++    fail,
++    async delete(key: string) {
++      if (fail.has(key)) throw new Error("R2 down (dummy)");
++      store.delete(key);
++    },
++  };
++}
++
++const NOW = Date.parse("2026-11-19T12:00:00Z");
++const ago = (d: number) => new Date(NOW - d * 86_400_000).toISOString();
++
++function freshDb() {
++  const sqlite = new DatabaseSync(":memory:");
++  sqlite.exec(`
++    CREATE TABLE service_requests (id TEXT PRIMARY KEY, service_type TEXT, status TEXT NOT NULL, contact_name TEXT NOT NULL,
++      contact_email TEXT NOT NULL, contact_phone TEXT NOT NULL, payload_json TEXT NOT NULL, created_at TEXT, updated_at TEXT NOT NULL, delivered_at TEXT);
++    CREATE TABLE cv_files (id TEXT PRIMARY KEY, service_request_id TEXT NOT NULL, storage_key TEXT NOT NULL);
++    CREATE TABLE secure_links (id TEXT PRIMARY KEY, token TEXT, service_request_id TEXT NOT NULL);
++    CREATE TABLE revision_requests (id TEXT PRIMARY KEY, service_request_id TEXT NOT NULL, message TEXT);
++    CREATE TABLE payments (id TEXT PRIMARY KEY, service_request_id TEXT, status TEXT NOT NULL);
++    CREATE TABLE audit_logs (id INTEGER PRIMARY KEY, action_type TEXT, entity_id TEXT, description TEXT);
++    CREATE TABLE concierge_log (id TEXT PRIMARY KEY, created_at TEXT NOT NULL, message TEXT);
++  `);
++  const add = (id: string, status: string, updated: number, delivered: number | null, payload: object = {}) =>
++    sqlite.prepare(`INSERT INTO service_requests VALUES (?, 'cv_polish', ?, 'שם דמה', 'demo@example.test', '050-0000000', ?, ?, ?, ?)`)
++      .run(id, status, JSON.stringify(payload), ago(updated), ago(updated), delivered === null ? null : ago(delivered));
++  return { sqlite, db: fakeD1(sqlite), add };
++}
++const count = (s: DatabaseSync, sql: string) => (s.prepare(sql).get() as any).n as number;
++
++// --- 1. Which cases are due (switches off = base scope) ---
++{
++  const { sqlite, db, add } = freshDb();
++  add("done-old", "COMPLETED", 120, 120, { cvText: "דמה" });
++  add("revision-active", "IN_PROGRESS", 3, 200, { cvText: "דמה" }); // revision requested on an old delivery
++  add("revised-recent", "COMPLETED", 5, 200, { cvText: "דמה" }); // new version delivered 5 days ago
++  add("partial", "PAID", 300, null, { cvText: "דמה" }); // one file failed: no delivered_at
++  add("job-pending", "COMPLETED", 300, 300, { aiJob: { kind: "cv" } });
++  add("waiting", "WAITING_FOR_CLIENT", 100, 100, { cvText: "דמה" });
++  add("unpaid-old", "AWAITING_PAYMENT", 40, null, { freeText: "דמה" });
++  add("unpaid-recent", "AWAITING_PAYMENT", 5, null, {});
++  for (let i = 0; i < 600; i++) add(`in-progress-${i}`, "IN_PROGRESS", 500 + i, null, {}); // used to fill the 500-row window
++  const off = (await findDueCases(db, NOW, 50)).map((d) => `${d.row.id}:${d.why}`).sort();
++  assert.deepEqual(off, ["done-old:delivered", "unpaid-old:unpaid"], "switches off: only the base scope");
++  const on = (await findDueCases(db, NOW, 50, ALL_ON)).map((d) => d.row.id).sort();
++  assert.deepEqual(on, ["done-old", "unpaid-old", "waiting"], "WAITING_FOR_CLIENT only behind its switch");
++  void sqlite;
++}
++
++// --- 2. Keys from every place the payload keeps them ---
++assert.deepEqual(
++  payloadFileKeys({ aiJob: { storageKey: "a" }, photoKey: "b", cvCustomFiles: [{ key: "c" }], docImages: [{ key: "d" }, { key: "" }], evidenceFilesJson: '[{"storageKey":"e"}]' }).sort(),
++  ["a", "b", "c", "d", "e"],
++);
++
++// --- 3. Exact case, references, required records, retry, idempotence ---
++{
++  const { sqlite, db, add } = freshDb();
++  add("case-a", "COMPLETED", 120, 120, { cvText: "דמה", photoKey: "photo/a.jpg", evidenceFilesJson: JSON.stringify([{ storageKey: "ev/a.pdf" }]) });
++  add("case-b", "COMPLETED", 120, 120, { cvText: "דמה ב" }); // a neighbour that must not be touched
++  sqlite.exec(`INSERT INTO cv_files VALUES ('f1','case-a','cv/a-v0.pdf'),('f2','case-a','cv/a-v1.docx'),('f3','case-a','cv/a-v2.docx'),('f9','case-b','cv/b.pdf');
++    INSERT INTO secure_links VALUES ('l1','tok-a','case-a'),('l9','tok-b','case-b');
++    INSERT INTO revision_requests VALUES ('r1','case-a','תיקון דמה');
++    INSERT INTO payments VALUES ('p1','case-a','COMPLETED');
++    INSERT INTO audit_logs (action_type, entity_id, description) VALUES ('SELF_HELP_ACK','order-a','ackVersion=2026-11-05');`);
++  const cv = fakeBucket(["cv/a-v0.pdf", "cv/a-v1.docx", "cv/a-v2.docx", "photo/a.jpg", "cv/b.pdf"], ["cv/a-v2.docx"]);
++  const ev = fakeBucket(["ev/a.pdf"]);
++
++  // dry run = execution plan, and changes nothing
++  const plan = await planCasePurge(db, "case-a");
++  assert.deepEqual(plan.fileKeys.sort(), ["cv/a-v0.pdf", "cv/a-v1.docx", "cv/a-v2.docx", "ev/a.pdf", "photo/a.jpg"], "every version incl. the revised one");
++  assert.equal(plan.clearsContact, false);
++  assert.equal(plan.deletesRevisionMessages, false);
++  assert.equal(count(sqlite, `SELECT COUNT(*) n FROM cv_files`), 4, "dry run deletes nothing");
++
++  // 1st run: one file fails -> row untouched, retried later
++  const r1 = await purgeCase(db, [cv, ev], "case-a", "delivered", "2026-11-19T12:00:00.000Z");
++  assert.equal(r1.purged, false);
++  assert.deepEqual(r1.failedKeys, ["cv/a-v2.docx"]);
++  assert.equal(count(sqlite, `SELECT COUNT(*) n FROM cv_files WHERE service_request_id='case-a'`), 3, "rows kept for the retry");
++  assert.ok((sqlite.prepare(`SELECT payload_json p FROM service_requests WHERE id='case-a'`).get() as any).p.includes("cvText"));
++
++  // 2nd run: R2 back -> purged; files already gone are not an error
++  cv.fail.clear();
++  const r2 = await purgeCase(db, [cv, ev], "case-a", "delivered", "2026-11-19T12:00:00.000Z");
++  assert.equal(r2.purged, true);
++  assert.deepEqual(r2.fileKeys.sort(), plan.fileKeys.sort(), "execution matches the dry run");
++  assert.deepEqual([...cv.store], ["cv/b.pdf"], "only case-a's files");
++  assert.equal(ev.store.size, 0);
++  assert.equal(count(sqlite, `SELECT COUNT(*) n FROM cv_files WHERE service_request_id='case-a'`), 0);
++  assert.equal(count(sqlite, `SELECT COUNT(*) n FROM secure_links WHERE service_request_id='case-a'`), 0);
++  assert.equal(count(sqlite, `SELECT COUNT(*) n FROM cv_files WHERE service_request_id='case-b'`), 1, "neighbour's file row kept");
++  assert.equal(count(sqlite, `SELECT COUNT(*) n FROM secure_links WHERE service_request_id='case-b'`), 1, "neighbour's link kept");
++  assert.equal(count(sqlite, `SELECT COUNT(*) n FROM revision_requests`), 1, "revision message kept (switch off)");
++  assert.equal(count(sqlite, `SELECT COUNT(*) n FROM payments`), 1, "payment kept");
++  assert.equal(count(sqlite, `SELECT COUNT(*) n FROM audit_logs`), 1, "consent record kept");
++  const a = sqlite.prepare(`SELECT * FROM service_requests WHERE id='case-a'`).get() as any;
++  assert.deepEqual(JSON.parse(a.payload_json), { purgedAt: "2026-11-19T12:00:00.000Z", purgeReason: "delivered" });
++  assert.equal(a.contact_email, "demo@example.test", "contact kept (no decision yet)");
++  const b = sqlite.prepare(`SELECT payload_json p FROM service_requests WHERE id='case-b'`).get() as any;
++  assert.ok(b.p.includes("cvText"), "neighbour's content kept");
++
++  // 3rd run: nothing left to do, nothing changes
++  const r3 = await purgeCase(db, [cv, ev], "case-a", "delivered", "2026-11-20T00:00:00.000Z");
++  assert.equal(r3.purged, false);
++  assert.equal(r3.alreadyPurged, true);
++  assert.equal(JSON.parse((sqlite.prepare(`SELECT payload_json p FROM service_requests WHERE id='case-a'`).get() as any).p).purgedAt, "2026-11-19T12:00:00.000Z", "marker not rewritten");
++  assert.equal((await planCasePurge(db, "no-such-id")).found, false);
++}
++
++// --- 4. Switches on (only after approval): unpaid contact and revision messages ---
++{
++  const { sqlite, db, add } = freshDb();
++  add("unpaid", "AWAITING_PAYMENT", 40, null, { freeText: "דמה" });
++  add("paid", "COMPLETED", 120, 120, {});
++  sqlite.exec(`INSERT INTO revision_requests VALUES ('r1','paid','תיקון דמה'); INSERT INTO payments VALUES ('p1','paid','COMPLETED');`);
++  await purgeCase(db, [], "unpaid", "unpaid", undefined, ALL_ON);
++  const u = sqlite.prepare(`SELECT * FROM service_requests WHERE id='unpaid'`).get() as any;
++  assert.equal(u.contact_name + u.contact_email + u.contact_phone, "", "switch on: unpaid contact cleared");
++  await purgeCase(db, [], "paid", "delivered", undefined, ALL_ON);
++  const p = sqlite.prepare(`SELECT * FROM service_requests WHERE id='paid'`).get() as any;
++  assert.equal(p.contact_email, "demo@example.test", "paid case keeps contact even with switches on");
++  assert.equal(count(sqlite, `SELECT COUNT(*) n FROM revision_requests`), 0, "switch on: revision message deleted");
++}
++
++// --- 5. Report-only scan: counts, never deletes; a missing table reports null ---
++{
++  const { sqlite, db } = freshDb();
++  sqlite.prepare(`INSERT INTO concierge_log VALUES ('c1', ?, 'שאלה דמה'), ('c2', ?, 'שאלה דמה')`).run(ago(120), ago(3));
++  const report = await scanUncoveredTables(db, NOW);
++  assert.equal(report.length, UNCOVERED_TABLES.length);
++  assert.equal(report.find((r) => r.table === "concierge_log")?.count, 1);
++  assert.equal(report.find((r) => r.table === "lt_cases")?.count, null);
++  assert.equal(count(sqlite, `SELECT COUNT(*) n FROM concierge_log`), 2, "scan deletes nothing");
++}
++
++console.log("retention-purge tests passed");
+diff --git a/al-haasfalt-cvpolish-rebuild-20261118-1938_backup_s0_20261119-1810/src/lib/cv-ocr-anonymizer.ts b/al-haasfalt-cvpolish-rebuild-20261118-1938/src/lib/cv-ocr-anonymizer.ts
+index efc9278..6534843 100644
+--- a/al-haasfalt-cvpolish-rebuild-20261118-1938_backup_s0_20261119-1810/src/lib/cv-ocr-anonymizer.ts
++++ b/al-haasfalt-cvpolish-rebuild-20261118-1938/src/lib/cv-ocr-anonymizer.ts
+@@ -123,7 +123,8 @@ export async function processCvWithGeminiFlash(
+       const cleanJson = jsonText.replace(/```json/g, "").replace(/```/g, "").trim();
+       parsed = JSON.parse(cleanJson);
+     } catch (_e) {
+-      console.warn("[cv-ocr-anonymizer] Failed to parse JSON response from Gemini", jsonText);
++      // Length only: the raw model text can hold unmasked CV content (privacy).
++      console.warn("[cv-ocr-anonymizer] Failed to parse the model's JSON response", { chars: jsonText.length });
+     }
+   }
+ 
+diff --git a/al-haasfalt-cvpolish-rebuild-20261118-1938_backup_s0_20261119-1810/src/lib/email-service.ts b/al-haasfalt-cvpolish-rebuild-20261118-1938/src/lib/email-service.ts
+index 02c6c15..cfa2bf7 100644
+--- a/al-haasfalt-cvpolish-rebuild-20261118-1938_backup_s0_20261119-1810/src/lib/email-service.ts
++++ b/al-haasfalt-cvpolish-rebuild-20261118-1938/src/lib/email-service.ts
+@@ -132,7 +132,7 @@ export class EmailService {
+     `;
+ 
+     if (!resendApiKey) {
+-      console.log(`[EmailSim] Customer Email to ${payload.customerEmail}: ${customerSubject}`);
++      console.log(`[EmailSim] Customer email: ${customerSubject}`);
+       console.log(`[EmailSim] Admin Alert to ${this.ADMIN_EMAIL}: ${adminSubject}`);
+       return {
+         success: true,
+@@ -211,7 +211,7 @@ export class EmailService {
+     `;
+ 
+     if (!resendApiKey) {
+-      console.log(`[EmailSim] Group notification to ${groupEmail}: ${subject}`);
++      console.log(`[EmailSim] Group notification: ${subject}`);
+       return { success: true, messageId: `sim_grp_${Date.now()}` };
+     }
+ 
+@@ -288,7 +288,7 @@ export class EmailService {
+     `;
+ 
+     if (!resendApiKey) {
+-      console.log(`[EmailSim] Branded Receipt sent to ${payload.customerEmail}: ${subject}`);
++      console.log(`[EmailSim] Branded receipt: ${subject}`);
+       return { success: true, messageId: `sim_receipt_${Date.now()}` };
+     }
+ 
+@@ -360,7 +360,7 @@ export class EmailService {
+     `;
+ 
+     if (!resendApiKey) {
+-      console.log(`[EmailSim] Simulated email to ${recipient}: ${payload.subject}`);
++      console.log(`[EmailSim] Simulated email: ${payload.subject}`);
+       return { success: true, messageId: `sim_${Date.now()}` };
+     }
+ 
+diff --git a/al-haasfalt-cvpolish-rebuild-20261118-1938_backup_s0_20261119-1810/src/pages/privacy.astro b/al-haasfalt-cvpolish-rebuild-20261118-1938/src/pages/privacy.astro
+index 47db4d0..a4fc83c 100644
+--- a/al-haasfalt-cvpolish-rebuild-20261118-1938_backup_s0_20261119-1810/src/pages/privacy.astro
++++ b/al-haasfalt-cvpolish-rebuild-20261118-1938/src/pages/privacy.astro
+@@ -4,7 +4,7 @@ import Hero from "../components/Hero.astro";
+ import { CONTACT, SITE_NAME } from "../consts";
+ 
+ // A fixed date: change it whenever the policy text changes.
+-const lastUpdated = "5 בנובמבר 2026";
++const lastUpdated = "19 בנובמבר 2026";
+ ---
+ 
+ <BaseLayout
+@@ -75,12 +75,17 @@ const lastUpdated = "5 בנובמבר 2026";
+           </div>
+           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+             <h4 class="font-bold text-sm text-slate-950 mb-1">Google Analytics / GTM</h4>
+-            <p class="text-slate-600 leading-relaxed">ניתוח אנונימי של תנועת הגולשים באתר לצורך שיפור ממשק המשתמש והביצועים הטכנולוגיים.</p>
++            <p class="text-slate-600 leading-relaxed">ניתוח סטטיסטי של תנועת הגולשים באתר לצורך שיפור הממשק והביצועים. נטען רק אחרי אישור בבאנר העוגיות, ולא מקבל שם, מייל, טלפון או תוכן שמילאתם.</p>
+           </div>
+           <!-- Added 2026-11-05: processors the code actually uses (section 11, Amendment 13). -->
+           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+-            <h4 class="font-bold text-sm text-slate-950 mb-1">Anthropic (Claude) / Google (Gemini) / Cloudflare Workers AI</h4>
+-            <p class="text-slate-600 leading-relaxed">שירותי בינה מלאכותית שמעבדים את הטקסט והקבצים שהזנתם, רק לצורך הפקת המסמך המבוקש. המידע לא משמש לאימון מודלים.</p>
++            <h4 class="font-bold text-sm text-slate-950 mb-1">Anthropic (Claude) / Cloudflare Workers AI</h4>
++            <p class="text-slate-600 leading-relaxed">שירותי בינה מלאכותית שמעבדים את הטקסט והקבצים שהזנתם, רק לצורך הפקת המסמך המבוקש. לפי התנאים המסחריים של שני הספקים, תוכן שנשלח דרך ה-API שלהם לא משמש לאימון מודלים. על תקופת השמירה אצלם ראו סעיף 6.</p>
++          </div>
++          <!-- Added 2026-11-19: notifications about orders and contact-form messages reach the operator's mailbox. -->
++          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
++            <h4 class="font-bold text-sm text-slate-950 mb-1">Google (Gmail)</h4>
++            <p class="text-slate-600 leading-relaxed">תיבת הדואר של המפעיל, שמקבלת הודעות על הזמנות ועל פניות בטופס, כולל שם ופרטי קשר.</p>
+           </div>
+           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+             <h4 class="font-bold text-sm text-slate-950 mb-1">Resend</h4>
+@@ -96,10 +101,13 @@ const lastUpdated = "5 בנובמבר 2026";
+       <div>
+         <h2 class="text-2xl font-black text-slate-900 mb-3">3. עוגיות (Cookies) וכלי ניטור מקומיים</h2>
+         <p class="text-base leading-relaxed text-slate-700 mb-3">
+-          האתר משתמש בעוגיות חיוניות (Essential Cookies) לצורך תפקוד שוטף ושמירת העדפות גלישה (כגון אימות גישה למאגר שנרכש באמצעות localStorage), וכן בעוגיות סטטיסטיות אנונימיות של Google Analytics.
++          האתר משתמש בעוגיות חיוניות (Essential Cookies) לצורך תפקוד שוטף ושמירת העדפות גלישה (כגון אימות גישה למאגר שנרכש באמצעות localStorage), וכן בעוגיות סטטיסטיות של Google Analytics, רק אם אישרתם אותן בבאנר.
++        </p>
++        <p class="text-base leading-relaxed text-slate-700 mb-3">
++          טופס שהתחלתם למלא נשמר בדפדפן שלכם, כדי שלא תאבדו אותו ברענון, ונמחק ממנו אחרי השליחה. הוא לא נשלח אלינו לפני שלחצתם על שליחה.
+         </p>
+         <p class="text-base leading-relaxed text-slate-700">
+-          כדי לשפר את הטפסים אנחנו סופרים באופן אנונימי באיזה שלב בטופס מפסיקים למלא: צפייה בשירות, התחלת מילוי, מעבר שלב ותשלום. נשמר רק מזהה אקראי של הדפדפן, הכתובת בעמוד והתאריך, בלי שם, מייל, טלפון או תוכן שמילאתם. הנתונים נמחקים אחרי 12 חודשים.
++          כדי לשפר את הטפסים אנחנו סופרים, בלי פרטים מזהים, באיזה שלב בטופס מפסיקים למלא: צפייה בשירות, התחלת מילוי, מעבר שלב ותשלום. נשמר רק מזהה אקראי של הדפדפן, הכתובת בעמוד והתאריך, בלי שם, מייל, טלפון או תוכן שמילאתם. הנתונים נמחקים אחרי 12 חודשים.
+         </p>
+         <p class="text-base leading-relaxed text-slate-700">
+           באנר העוגיות באתר מאפשר לך לאשר את השימוש בעוגיות ניתוח. באפשרותך בכל עת לחסום או למחוק עוגיות דרך הגדרות הדפדפן שברשותך.
+@@ -129,7 +137,14 @@ const lastUpdated = "5 בנובמבר 2026";
+       <div>
+         <h2 class="text-2xl font-black text-slate-900 mb-3">6. כמה זמן נשמר המידע</h2>
+         <p class="text-base leading-relaxed text-slate-700">
+-          הקבצים והפרטים שמסרתם משמשים רק כדי לתת לכם את השירות שהזמנתם. קבצים ותוכן נמחקים אוטומטית 90 יום אחרי שהשירות נמסר. הגשה שלא שולמה נמחקת אחרי 30 יום. טיוטה ששמרתם בעצמכם כדי "להמשיך אחר כך" (בלי קבצים, סיסמאות או מספרי זהות וכרטיס) נשמרת 14 יום ונמחקת. קוד כניסה לאזור האישי תקף 10 דקות. בשירות קורות חיים מותאמים למשרה: אם בחרתם לצרף תמונה, היא נשמרת רק לצורך הפקת קורות החיים ונמחקת 30 יום אחרי המסירה. התמונה לא נשלחת לשום ספק חיצוני ולא משמשת לאימון מערכות. אפשר גם לבקש מחיקה מוקדמת בכל זמן דרך <a href="/contact/" class="font-bold text-slate-900 underline">טופס יצירת קשר</a>, ונמחק תוך 30 יום. פרטי תשלום וחשבונית נשמרים לפי החובה בדין לשמור מסמכים חשבונאיים.
++          הקבצים והפרטים שמסרתם משמשים רק כדי לתת לכם את השירות שהזמנתם. קבצים ותוכן נמחקים אוטומטית 90 יום אחרי שהשירות נמסר. הגשה שלא שולמה נמחקת אחרי 30 יום. טיוטה ששמרתם בעצמכם כדי "להמשיך אחר כך" (בלי קבצים, סיסמאות או מספרי זהות וכרטיס) נשמרת 14 יום ונמחקת. קוד כניסה לאזור האישי תקף 10 דקות. בשירות קורות חיים מותאמים למשרה: אם בחרתם לצרף תמונה, היא נשמרת רק לצורך הפקת קורות החיים ונמחקת 30 יום אחרי המסירה. התמונה לא נשלחת לשירותי בינה מלאכותית ולא משמשת לאימון מערכות. אפשר גם לבקש מחיקה מוקדמת בכל זמן דרך <a href="/contact/" class="font-bold text-slate-900 underline">טופס יצירת קשר</a>, ונמחק תוך 30 יום.
++        </p>
++        <!-- TODO: תוכן ממתין לאישור עודד: שתי הפסקאות הבאות (19.11.2026) מתארות את המצב לפי המימוש ותנאי הספקים. מקורות: docs/round-2026-11-19/session-1/package. -->
++        <p class="text-base leading-relaxed text-slate-700">
++          <strong>מה נשאר אחרי המחיקה האוטומטית:</strong> רשומת ההזמנה (סוג השירות, תאריכים, סטטוס, שם ופרטי קשר), פרטי התשלום והחשבונית, ותיעוד האישור שסימנתם לפני התשלום. הקבצים, הטקסטים והמסמכים עצמם נמחקים.
++        </p>
++        <p class="text-base leading-relaxed text-slate-700">
++          <strong>עותקים אצל ספקים:</strong> מסד הנתונים (Cloudflare D1) מאפשר שחזור לנקודת זמן אחורה, עד 30 יום במסלול בתשלום ועד 7 ימים במסלול החינמי, ולכן מידע שנמחק נשאר בו עד תום התקופה הזו. זה לא חל על אחסון הקבצים (Cloudflare R2) או על גיבויים אחרים. לפי מדיניות Anthropic, קלט ופלט שנשלחים דרך ה-API נמחקים אצלה תוך 30 יום, אלא אם נדרש לשמור אותם יותר זמן לאכיפת מדיניות השימוש או לפי דין. ב-Cloudflare Workers AI, בהרצה רגילה הקלט והפלט לא נשמרים אחרי התשובה. מיילים שנשלחו אליכם או אלינו נשמרים בתיבות הדואר ובשירות שליחת המיילים (Resend) לפי מדיניות הספק, שאינה מציינת תקופה.
+         </p>
+       </div>
+ 

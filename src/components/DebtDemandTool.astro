@@ -1,0 +1,208 @@
+---
+/**
+ * Debt calculator + the creditor's own demand letter. Runs on the device; nothing is sent.
+ * Calculation: src/lib/debt-calc.ts (pluggable rate sources; the chosen basis is printed).
+ */
+import { RATE_SOURCES } from "../lib/debt-calc";
+const sources = Object.values(RATE_SOURCES);
+---
+
+<section class="ddt" dir="rtl" id="debt-tool">
+  <form class="ddt-form" data-ddt-form novalidate>
+    <fieldset>
+      <legend>הנושה (מי שמגיע לו הכסף)</legend>
+      <div class="ddt-grid">
+        <label>שם / שם העסק<input name="cName" class="ddt-input" autocomplete="organization" /></label>
+        <label>ח.פ / ע.מ / ת.ז<input name="cId" class="ddt-input" inputmode="numeric" /></label>
+        <label class="ddt-wide">כתובת<input name="cAddress" class="ddt-input" /></label>
+        <label>טלפון<input name="cPhone" class="ddt-input" type="tel" inputmode="tel" /></label>
+        <label>אימייל<input name="cEmail" class="ddt-input" type="email" /></label>
+        <label class="ddt-wide">איך לשלם (חשבון בנק, ביט, העברה)<input name="cPay" class="ddt-input" /></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>החייב</legend>
+      <div class="ddt-grid">
+        <label>שם / שם העסק<input name="dName" class="ddt-input" /></label>
+        <label>ח.פ / ת.ז (לא חובה)<input name="dId" class="ddt-input" inputmode="numeric" /></label>
+        <label class="ddt-wide">כתובת<input name="dAddress" class="ddt-input" /></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>החוב</legend>
+      <div class="ddt-grid">
+        <label class="ddt-wide">על מה החוב (חשבונית, הזמנה, הסכם)<input name="desc" class="ddt-input" placeholder="חשבונית מס׳ 1043 מיום 01/02/2026 עבור אספקת סחורה" /></label>
+        <label>סכום החוב (₪)<input name="principal" class="ddt-input" type="number" min="0" step="0.01" inputmode="decimal" /></label>
+        <label>מועד הפירעון<input name="dueDate" class="ddt-input" type="date" /></label>
+        <label>מועד החישוב<input name="calcDate" class="ddt-input" type="date" /></label>
+        <label>תוך כמה ימים לשלם<select name="days" class="ddt-input"><option>7</option><option selected>14</option><option>30</option></select></label>
+        <label class="ddt-wide">בסיס החישוב
+          <select name="source" class="ddt-input">
+            {sources.map((s) => <option value={s.id}>{s.label}</option>)}
+          </select>
+        </label>
+        <label data-ddt-rate hidden>ריבית שנתית (%)<input name="rate" class="ddt-input" type="number" min="0" max="100" step="0.01" inputmode="decimal" /></label>
+      </div>
+      <div class="ddt-pays">
+        <p class="ddt-sub">תשלומים חלקיים שכבר התקבלו</p>
+        <div data-ddt-pays></div>
+        <button type="button" class="ddt-btn ddt-btn--ghost" data-ddt-addpay>+ תשלום חלקי</button>
+      </div>
+    </fieldset>
+    <button type="button" class="ddt-btn" data-ddt-calc>חישוב ומכתב</button>
+    <p class="ddt-err" data-ddt-err role="alert" hidden></p>
+  </form>
+
+  <div class="ddt-out" data-ddt-out hidden>
+    <div class="ddt-sum" data-ddt-sum aria-live="polite"></div>
+    <div class="ddt-actions">
+      <button type="button" class="ddt-btn" data-ddt-print>הדפסה / שמירה כ-PDF</button>
+      <button type="button" class="ddt-btn ddt-btn--ghost" data-ddt-copy>העתקת המכתב</button>
+    </div>
+    <article class="ddt-letter" data-ddt-letter id="ddt-print"></article>
+  </div>
+  <p class="ddt-note">מכתב שהנושה שולח בשמו. הכלי מסדר את הנתונים שהזנתם ומחשב לפי הבסיס שבחרתם, ואינו ייעוץ משפטי. בחוב גדול או כשיש מחלוקת על החוב, כדאי להתייעץ עם עורך דין.</p>
+</section>
+
+<script>
+  import { computeDebt, formatIls } from "../lib/debt-calc";
+
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+  const heDate = (iso: string) => (iso ? iso.split("-").reverse().join("/") : "");
+  const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+  function setup() {
+    const root = document.getElementById("debt-tool");
+    if (!root || root.dataset.bound) return;
+    root.dataset.bound = "1";
+    const form = root.querySelector<HTMLFormElement>("[data-ddt-form]")!;
+    const v = (n: string) => ((form.elements.namedItem(n) as HTMLInputElement | null)?.value ?? "").trim();
+    (form.elements.namedItem("calcDate") as HTMLInputElement).value = today();
+    const rateBox = root.querySelector<HTMLElement>("[data-ddt-rate]")!;
+    const syncRate = () => { rateBox.hidden = v("source") !== "contract"; };
+    form.elements.namedItem("source")!.addEventListener("change", syncRate);
+    syncRate();
+
+    const pays = root.querySelector<HTMLElement>("[data-ddt-pays]")!;
+    root.querySelector("[data-ddt-addpay]")!.addEventListener("click", () => {
+      const row = document.createElement("div");
+      row.className = "ddt-payrow";
+      row.innerHTML = `<label>תאריך<input type="date" class="ddt-input" data-pay-date></label><label>סכום (₪)<input type="number" min="0" step="0.01" inputmode="decimal" class="ddt-input" data-pay-amount></label><button type="button" class="ddt-x" aria-label="הסרת התשלום">✕</button>`;
+      row.querySelector("button")!.addEventListener("click", () => row.remove());
+      pays.appendChild(row);
+    });
+
+    const out = root.querySelector<HTMLElement>("[data-ddt-out]")!;
+    const err = root.querySelector<HTMLElement>("[data-ddt-err]")!;
+    const letter = root.querySelector<HTMLElement>("[data-ddt-letter]")!;
+    let plainLetter = "";
+
+    root.querySelector("[data-ddt-calc]")!.addEventListener("click", () => {
+      const payments = Array.from(pays.querySelectorAll<HTMLElement>(".ddt-payrow")).map((r) => ({
+        date: r.querySelector<HTMLInputElement>("[data-pay-date]")!.value,
+        amount: Number(r.querySelector<HTMLInputElement>("[data-pay-amount]")!.value) || 0,
+      }));
+      const res = computeDebt({
+        principal: Number(v("principal")) || 0, dueDate: v("dueDate"), calcDate: v("calcDate"),
+        payments, sourceId: v("source"), ratePct: Number(v("rate")) || 0,
+      });
+      const missing = [!v("cName") && "שם הנושה", !v("dName") && "שם החייב"].filter(Boolean) as string[];
+      const problems = [...res.errors, ...(missing.length ? [`חסר: ${missing.join(", ")}.`] : [])];
+      if (problems.length) {
+        err.textContent = problems.join(" ");
+        err.hidden = false;
+        out.hidden = true;
+        return;
+      }
+      err.hidden = true;
+      root.querySelector<HTMLElement>("[data-ddt-sum]")!.innerHTML = `
+        <dl>
+          <div><dt>קרן</dt><dd>${formatIls(res.principal)}</dd></div>
+          <div><dt>ימי איחור</dt><dd>${res.daysLate}</dd></div>
+          <div><dt>ריבית שנצברה</dt><dd>${formatIls(res.interest)}</dd></div>
+          <div><dt>שולם</dt><dd>${formatIls(res.paid)}</dd></div>
+          <div class="ddt-total"><dt>יתרה לתשלום</dt><dd>${formatIls(res.total)}</dd></div>
+        </dl>
+        <p class="ddt-basis"><b>בסיס החישוב:</b> ${esc(res.basis)} ${payments.some((p) => p.amount > 0) ? esc(res.allocation) : ""}</p>`;
+
+      const paysTxt = payments.filter((p) => p.amount > 0 && p.date).map((p) => `${heDate(p.date)}: ${formatIls(p.amount)}`);
+      const sender = [v("cName"), v("cId") && `(${v("cId")})`].filter(Boolean).join(" ");
+      const contact = [v("cPhone"), v("cEmail")].filter(Boolean).join(" · ");
+      const items = [
+        `${v("desc") ? `לפי ${v("desc")}, ` : ""}היה עליכם לשלם לנו ${formatIls(res.principal)} עד ${heDate(v("dueDate"))}.`,
+        res.paid > 0 ? `עד היום התקבלו מכם ${formatIls(res.paid)}.` : "עד היום הסכום לא שולם.",
+        `היתרה לתשלום נכון ל-${heDate(v("calcDate"))} היא ${formatIls(res.total)}. פירוט החישוב מצורף למכתב זה.`,
+        `נבקש לשלם את מלוא היתרה תוך ${v("days")} ימים מקבלת מכתב זה${v("cPay") ? `, ל: ${v("cPay")}` : ""}.`,
+        "אם התשלום לא יתקבל עד מועד זה, נשקול את הצעדים העומדים לרשותנו לגביית החוב, לרבות פנייה לערכאות.",
+        "אם לדעתכם החוב שולם או שנפלה טעות בחישוב, נשמח לקבל פירוט ומסמכים.",
+      ];
+      letter.innerHTML = `
+        <p class="ddt-l-date">${heDate(today())}</p>
+        <p>לכבוד<br>${esc(v("dName"))}${v("dId") ? ` (${esc(v("dId"))})` : ""}${v("dAddress") ? `<br>${esc(v("dAddress"))}` : ""}</p>
+        <p class="ddt-l-subj">הנדון: דרישה לתשלום חוב${v("desc") ? ` — ${esc(v("desc"))}` : ""}</p>
+        <ol>${items.map((i) => `<li>${esc(i)}</li>`).join("")}</ol>
+        <p class="ddt-l-sign">בכבוד רב,<br>${esc(sender)}${v("cAddress") ? `<br>${esc(v("cAddress"))}` : ""}${contact ? `<br>${esc(contact)}` : ""}</p>
+        <section class="ddt-l-annex">
+          <h3>נספח: פירוט החישוב</h3>
+          <p>קרן: ${formatIls(res.principal)} · מועד פירעון: ${heDate(v("dueDate"))} · מועד חישוב: ${heDate(v("calcDate"))} · ימי איחור: ${res.daysLate}</p>
+          <p>ריבית שנצברה: ${formatIls(res.interest)} · שולם: ${formatIls(res.paid)} · <b>יתרה: ${formatIls(res.total)}</b> (קרן ${formatIls(res.balancePrincipal)}, ריבית ${formatIls(res.balanceInterest)})</p>
+          ${paysTxt.length ? `<p>תשלומים שהתקבלו: ${esc(paysTxt.join(" · "))}</p>` : ""}
+          <p><b>בסיס החישוב:</b> ${esc(res.basis)}${paysTxt.length ? ` ${esc(res.allocation)}` : ""}</p>
+        </section>`;
+      plainLetter = letter.innerText;
+      out.hidden = false;
+      out.scrollIntoView({ behavior: "smooth", block: "start" });
+      window.dispatchEvent(new CustomEvent("preview:open", { detail: { tool: "debt-calculator" } }));
+    });
+
+    root.querySelector("[data-ddt-print]")!.addEventListener("click", () => {
+      document.body.classList.add("ddt-printing");
+      const done = () => { document.body.classList.remove("ddt-printing"); removeEventListener("afterprint", done); };
+      addEventListener("afterprint", done);
+      print();
+    });
+    root.querySelector("[data-ddt-copy]")!.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(plainLetter); } catch { /* the letter stays selectable on screen */ }
+    });
+  }
+  setup();
+  document.addEventListener("astro:page-load", setup);
+</script>
+
+<style is:global>
+  .ddt { display: grid; gap: 16px; }
+  .ddt-form { display: grid; gap: 14px; }
+  .ddt fieldset { border: 1px solid #E5E4E0; border-radius: 16px; padding: 14px; margin: 0; background: #fff; }
+  .ddt legend { font-weight: 900; color: #222120; padding: 0 6px; }
+  .ddt-grid { display: grid; gap: 10px; grid-template-columns: 1fr; }
+  @media (min-width: 640px) { .ddt-grid { grid-template-columns: 1fr 1fr; } .ddt-wide { grid-column: 1 / -1; } }
+  .ddt label { display: grid; gap: 4px; font-size: 0.85rem; font-weight: 700; color: #222120; }
+  .ddt-input { width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1px solid #D3D1CB; background: #fff; color: #222120; font: inherit; font-size: 0.95rem; }
+  .ddt-input:focus-visible { outline: 3px solid #BDBAB2; outline-offset: 1px; }
+  .ddt-sub { margin: 12px 0 6px; font-weight: 800; color: #222120; font-size: 0.9rem; }
+  .ddt-payrow { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; margin-bottom: 8px; }
+  .ddt-x { min-width: 44px; min-height: 44px; border-radius: 10px; border: 1px solid #D3D1CB; background: #fff; cursor: pointer; }
+  .ddt-btn { min-height: 48px; padding: 10px 18px; border-radius: 12px; border: 0; background: #222120; color: #fff; font-weight: 900; cursor: pointer; border-bottom: 3px solid #BDBAB2; }
+  .ddt-btn--ghost { background: #fff; color: #222120; border: 1px solid #222120; }
+  .ddt-err { margin: 0; padding: 10px 12px; border-radius: 10px; background: #fff1f2; border: 1px solid #fb7185; color: #9f1239; font-weight: 700; }
+  .ddt-out { display: grid; gap: 12px; }
+  .ddt-sum { background: #222120; color: #fff; border-radius: 16px; padding: 14px; }
+  .ddt-sum dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 0; }
+  .ddt-sum dt { font-size: 0.8rem; color: #c2ccd6; }
+  .ddt-sum dd { margin: 0; font-weight: 900; font-size: 1.05rem; }
+  .ddt-total dd { color: #BDBAB2; font-size: 1.25rem; }
+  .ddt-basis { margin: 10px 0 0; font-size: 0.85rem; color: #d6dee6; line-height: 1.5; }
+  .ddt-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ddt-letter { background: #fff; border: 1px solid #E5E4E0; border-radius: 12px; padding: 22px; color: #111827; line-height: 1.75; font-size: 0.95rem; }
+  .ddt-letter ol { padding-inline-start: 1.3rem; display: grid; gap: 6px; }
+  .ddt-l-date { text-align: left; }
+  .ddt-l-subj { font-weight: 900; text-decoration: underline; text-underline-offset: 4px; }
+  .ddt-l-annex { margin-top: 18px; padding-top: 12px; border-top: 1px solid #E5E4E0; font-size: 0.88rem; }
+  .ddt-l-annex h3 { margin: 0 0 6px; font-size: 0.95rem; }
+  .ddt-note { margin: 0; font-size: 0.82rem; color: #5E5C57; line-height: 1.6; }
+  @media print {
+    body.ddt-printing * { visibility: hidden !important; }
+    body.ddt-printing #ddt-print, body.ddt-printing #ddt-print * { visibility: visible !important; }
+    body.ddt-printing #ddt-print { position: absolute; inset: 0 0 auto 0; border: 0; padding: 18mm; font-size: 12pt; }
+  }
+</style>

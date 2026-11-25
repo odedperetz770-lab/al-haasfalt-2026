@@ -1,0 +1,650 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { QA_TOPICS } from "../lib/legal-qa";
+import SelfRepresentationNote from "../components/SelfRepresentationNote.astro";
+---
+
+<BaseLayout
+  title="יש לי שאלה | על האספלט"
+  description="שאלה משפטית? בוחרים נושא, עונים על שתי שאלות קצרות וכותבים את השאלה. התשובה נכתבת רק מתוך לשון החוק, פסקי דין ומקורות רשמיים שבמאגר — עם הפניה לכל מקור."
+>
+  <main class="max-w-3xl mx-auto px-4 pt-8 pb-6 sm:pb-10" dir="rtl">
+    <header class="mb-6">
+      <h1 class="text-2xl sm:text-3xl font-black text-slate-900">❓ יש לי שאלה</h1>
+      <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">
+        בחרו נושא, ונקבל תשובה מדויקת המבוססת אך ורק על מאגר המקורות המוסמך של על האספלט — לשון החוק, פסקי דין ומקורות רשמיים. מענה מנומק, דיסקרטי ומותאם לדיני העבודה והמסחר בישראל.
+      </p>
+      <a href="/services/small-claim-filing/#claim-strength" class="mt-3 inline-flex items-center min-h-11 text-sm font-bold text-blue-700 underline">📊 רוצים לדעת כמה המקרה שלכם מתועד? בדיקה של 30 שניות</a>
+    </header>
+
+    <ol class="ask-steps" aria-label="שלבים">
+      <li data-step-dot="1" class="on">נושא</li>
+      <li data-step-dot="2">פרטים</li>
+      <li data-step-dot="3">השאלה</li>
+      <li data-step-dot="4">תשובה</li>
+    </ol>
+
+    <section id="ask-step-1" aria-labelledby="ask-t1">
+      <h2 id="ask-t1" class="ask-h">על מה השאלה?</h2>
+      <div class="ask-grid">
+        {QA_TOPICS.map((t) => (
+          <button type="button" class="ask-card" data-topic={t.id}>
+            <span class="ask-ic" aria-hidden="true">{t.icon}</span>
+            <span>{t.label}</span>
+          </button>
+        ))}
+        <!-- כרטיסיית "אחר / נושא אחר (כתיבה חופשית)" -->
+        <button type="button" class="ask-card ask-card-other border-dashed border-blue-400 bg-blue-50/50 hover:bg-blue-100/70" id="ask-btn-other">
+          <span class="ask-ic" aria-hidden="true">✍️</span>
+          <span class="text-blue-900 font-black">אחר / נושא אחר (כתיבה חופשית)</span>
+        </button>
+      </div>
+
+      <!-- תיבת טקסט חופשי דינמית הנפתחת בלחיצה על "אחר" -->
+      <div id="ask-other-box" class="hidden mt-6 p-6 rounded-2xl border-2 border-dashed border-blue-300 bg-blue-50/60 text-right space-y-4 shadow-xs">
+        <div class="flex items-center justify-between">
+          <h3 class="font-black text-slate-900 text-base flex items-center gap-2 m-0">
+            <span>✍️</span>
+            <span>פנייה חופשית — אחר / נושא אחר</span>
+          </h3>
+          <button type="button" id="ask-other-close" class="text-xs font-bold text-slate-500 hover:text-slate-800 bg-transparent border-0 cursor-pointer">✕ סגירה</button>
+        </div>
+        <p class="text-xs text-slate-600 m-0 leading-relaxed">
+          לא מצאתם את הנושא שלכם ברשימה? כתבו כאן בקצרה מה השאלה או הצורך שלכם, ומנוע ה-AI יספק מענה ויכוון אתכם לשירות המדויק:
+        </p>
+        <div>
+          <label for="ask-other-text" class="block text-xs font-bold text-slate-700 mb-1">פירוט השאלה / הנושא (כתיבה חופשית):</label>
+          <textarea
+            id="ask-other-text"
+            rows="3"
+            maxlength="1000"
+            class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none bg-white text-slate-900 leading-relaxed"
+            placeholder="כתבו כאן בקצרה את הנושא, השאלה או מה שתרצו לבדוק..."
+          ></textarea>
+          <!-- TODO: תוכן ממתין לאישור עודד: הודעת פרטיות ליד טקסט חופשי (21.11.2026) -->
+          <p id="ask-other-privacy" class="text-xs text-slate-600 m-0">מה שתכתבו נשלח לשרת שלנו ונשמר אצלנו, ולצורך המענה עשוי לעבור לשירות בינה מלאכותית חיצוני. אל תכתבו שם מלא, מספר זהות, פרטי קשר או פרטים רגישים שלא נחוצים לשאלה. פרטים: <a href="/privacy/" class="font-bold underline">מדיניות הפרטיות</a>.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            id="ask-other-submit"
+            class="ask-primary inline-flex items-center justify-center gap-2 py-3 px-6 rounded-xl bg-[#1F5FBF] hover:bg-[#174A96] text-white font-bold text-sm transition-all shadow-sm cursor-pointer"
+          >
+            <span>איתור מענה ושירות מתאים ב-AI ←</span>
+          </button>
+        </div>
+        <p id="ask-other-err" class="hidden text-xs text-red-600 font-bold m-0" role="alert"></p>
+
+        <!-- Loading indicator -->
+        <div id="ask-other-loading" class="hidden p-4 rounded-xl bg-white border border-blue-200 flex items-center gap-3 text-xs text-slate-700 font-medium">
+          <div class="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+          <span>המערכת מנתחת את הפנייה ומאתרת את המענה המדויק...</span>
+        </div>
+
+        <!-- AI Result Box -->
+        <div id="ask-other-result" class="hidden p-5 rounded-2xl bg-white border border-blue-300 shadow-sm space-y-3.5">
+          <div class="flex items-center justify-between">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-100 text-[#1F5FBF] text-[11px] font-black">
+              <span>✨</span> מענה וניתוב אוטומטי (AI)
+            </span>
+          </div>
+          <p id="ask-other-explanation" class="text-xs sm:text-sm text-slate-800 leading-relaxed m-0 font-medium"></p>
+          <nav class="ask-next" aria-label="השלב המעשי הבא">
+            <ol id="ask-other-steps" class="ask-next-list"></ol>
+          </nav>
+        </div>
+      </div>
+    </section>
+
+    <section id="ask-step-2" class="hidden" aria-labelledby="ask-t2">
+      <div class="flex items-center justify-between mb-4">
+        <h2 id="ask-t2" class="ask-h mb-0">כמה פרטים קצרים</h2>
+        <button type="button" class="ask-back inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition shadow-xs cursor-pointer" data-back="1">
+          <span aria-hidden="true">→</span>
+          <span>חזרה לנושא</span>
+        </button>
+      </div>
+      <div id="ask-clarify" class="space-y-5"></div>
+      <div class="mt-5 flex gap-3">
+        <button type="button" class="ask-back" data-back="1">→ חזרה</button>
+        <button type="button" id="ask-to-3" class="ask-primary">המשך ←</button>
+      </div>
+    </section>
+
+    <section id="ask-step-3" class="hidden" aria-labelledby="ask-t3">
+      <div class="flex items-center justify-between mb-4">
+        <h2 id="ask-t3" class="ask-h mb-0">תיאור השאלה או המקרה</h2>
+        <button type="button" class="ask-back inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition shadow-xs cursor-pointer" data-back="2">
+          <span aria-hidden="true">→</span>
+          <span>חזרה לשלב הקודם</span>
+        </button>
+      </div>
+      <p id="ask-sensitive" class="hidden mb-3 rounded-xl bg-amber-50 border border-amber-200 p-3 text-sm text-amber-900">
+        בנושא הזה נענה רק על זכויות כלליות, ונפנה אותך לייצוג משפטי. אל תכתבו כאן פרטים מזהים או פרטים על החשד עצמו.
+      </p>
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <label for="ask-q" class="block text-sm font-bold text-slate-800">תארו את המקרה והשאלה שלכם:</label>
+          <span id="ask-q-count" class="text-xs text-slate-400 font-mono">0 / 1200</span>
+        </div>
+        <textarea
+          id="ask-q"
+          rows="5"
+          maxlength="1200"
+          class="w-full rounded-xl border border-slate-300 p-3.5 text-sm focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none leading-relaxed transition shadow-inner bg-white text-slate-900"
+          placeholder="למשל: סיימתי לעבוד לפני חודשיים והמעסיק טרם העביר לי את יתרת דמי ההבראה ופדיון ימי החופשה, וטוען שקיזז אותם כי לא הודעתי מראש. האם מותר לו לעשות זאת ואיך לתבוע?"
+        ></textarea>
+        <!-- TODO: תוכן ממתין לאישור עודד: הודעת פרטיות ליד טקסט חופשי (21.11.2026) -->
+        <p id="ask-q-privacy" class="text-xs text-slate-600 m-0">מה שתכתבו נשלח לשרת שלנו ונשמר אצלנו, ולצורך המענה עשוי לעבור לשירות בינה מלאכותית חיצוני. אל תכתבו שם מלא, מספר זהות, פרטי קשר או פרטים רגישים שלא נחוצים לשאלה. פרטים: <a href="/privacy/" class="font-bold underline">מדיניות הפרטיות</a>.</p>
+        <p class="text-xs text-slate-500 flex flex-wrap items-center justify-between gap-1">
+          <span>💡 ככל שתפרטו עובדות, זמנים וסכומים — התשובה תהיה מדויקת ומועילה יותר. ללא פרטים מזהים.</span>
+          <span class="font-bold text-slate-600">עד 5 שאלות ביום</span>
+        </p>
+      </div>
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex gap-3">
+          <button type="button" class="ask-back" data-back="2">→ חזרה</button>
+          <button type="button" id="ask-send" class="ask-primary inline-flex items-center justify-center gap-2">
+            <span>קבלת מידע משפטי כללי</span>
+            <span aria-hidden="true">←</span>
+          </button>
+        </div>
+        <div class="flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+          <span aria-hidden="true">🔒</span>
+          <span>בדיקה דיסקרטית לחלוטין · ניתוח מבוסס מקורות רשמיים בלבד</span>
+        </div>
+      </div>
+      <p class="mt-3 text-xs text-slate-700 m-0">המידע כאן כללי, לא ייעוץ משפטי.</p>
+      <p id="ask-err" class="hidden mt-3 text-sm text-red-700 font-semibold" role="alert"></p>
+    </section>
+
+    <section id="ask-step-4" class="hidden" aria-live="polite">
+      <div id="ask-loading" class="hidden rounded-2xl border border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-50 p-6 text-sm text-blue-900 font-semibold shadow-xs">
+        <div class="flex items-center gap-3">
+          <div class="w-5 h-5 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+          <div>
+            <div class="font-bold text-base">מבצעים אחזור מעמיק בחוקים, בפסיקה ובמקורות המשפטיים...</div>
+            <div class="text-xs text-blue-700 font-normal mt-0.5">ניתוח מקצועי ומבוסס מקורות באמצעות מנוע AI מתקדם (עד חצי דקה)</div>
+          </div>
+        </div>
+      </div>
+      <div id="ask-result" class="hidden space-y-5">
+        <!-- Answer Box -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 shadow-xs">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-black bg-blue-50 text-blue-700 border border-blue-100">
+                ⚖️ מידע משפטי כללי מבוסס מקורות
+              </span>
+              <span id="ask-counts" class="text-xs text-slate-500 hidden sm:inline font-medium"></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                id="ask-copy-btn"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition shadow-2xs cursor-pointer"
+                title="העתק את כל התשובה ללוח"
+              >
+                <span>📋</span>
+                <span id="ask-copy-label">העתק ניתוח</span>
+              </button>
+              <button
+                type="button"
+                id="ask-print-btn"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition shadow-2xs cursor-pointer"
+                title="הדפסה או שמירה כקובץ PDF"
+              >
+                <span>🖨️</span>
+                <span>הדפסה / PDF</span>
+              </button>
+            </div>
+          </div>
+          <div id="ask-answer" class="text-slate-800 text-sm sm:text-base leading-relaxed"></div>
+          <p id="ask-asof" class="text-xs text-slate-500 m-0 mt-3 hidden"></p>
+        </div>
+
+        <!-- When to see a lawyer: shown under every answer. Wording approved by Oded 14.11.2026.
+             The small-claims line rests on the verified fact small-claims-representation-s63 (s.63(a) Courts Law). -->
+        <aside id="ask-lawyer" class="rounded-2xl border border-[#E5D9C8] bg-white p-5 sm:p-6 text-sm text-slate-700 leading-relaxed" aria-labelledby="ask-lawyer-title">
+          <h3 id="ask-lawyer-title" class="font-black text-slate-900 text-sm sm:text-base m-0 mb-2">מתי כדאי לפנות לעורך דין?</h3>
+          <p class="m-0 mb-2">התשובה כאן היא מידע כללי, והיא לא מחליפה ייעוץ משפטי. כדאי לפנות לעורך דין כש:</p>
+          <ul class="m-0 mb-2 pr-5 list-disc space-y-1">
+            <li>כבר נפתח נגדכם הליך, או שאתם צד בתיק בבית משפט או בבית דין.</li>
+            <li>יש מועד קרוב להגשה, לתגובה או לדיון.</li>
+            <li>ההשלכות משמעותיות: סכום גבוה, פיטורים, דיור, ירושה או רישום פלילי.</li>
+            <li>המקרה תלוי בפרטים אישיים שצריך לבדוק לעומק.</li>
+          </ul>
+          <p class="m-0">בתביעה קטנה אפשר להתנהל בלי עורך דין. בהליכים אחרים כדאי לבדוק עם עורך דין לפני שמגישים.</p>
+        </aside>
+
+        <!-- Sources Section -->
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-black text-slate-900 text-sm sm:text-base flex items-center gap-2 m-0">
+              <span>📚</span>
+              <span>המקורות המשפטיים שהניתוח נשען עליהם</span>
+            </h3>
+            <span class="text-xs text-slate-500 font-medium">לחיצה על [1] בטקסט מקפיצה למקור</span>
+          </div>
+          <!-- Wording approved by Oded 14.11.2026 — the three verification lines are filled into ask-verify by renderResult. -->
+          <p id="ask-verify" class="hidden text-xs font-semibold rounded-lg px-3 py-2 mb-3 m-0 leading-snug" role="note"></p>
+          <ol id="ask-sources" class="space-y-2.5 text-sm m-0 p-0 list-none"></ol>
+        </div>
+
+        <!-- Next steps: every answer ends with 2–3 concrete actions (src/lib/next-steps.ts). -->
+        <nav class="ask-next" aria-labelledby="ask-next-title">
+          <h3 id="ask-next-title" class="ask-next-title">השלב המעשי הבא</h3>
+          <ol id="ask-referrals" class="ask-next-list"></ol>
+        </nav>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <button type="button" id="ask-again" class="ask-back cursor-pointer inline-flex items-center gap-2">
+            <span>→</span>
+            <span>שאלה משפטית נוספת</span>
+          </button>
+          <p class="text-[11px] text-slate-400 m-0 max-w-sm text-left">
+            מידע כללי בלבד ממקורות מוסמכים ופתוחים, אינו מהווה ייעוץ משפטי פרטני.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <SelfRepresentationNote class="mt-6" />
+  </main>
+</BaseLayout>
+
+<style is:global>
+  .ask-steps { display: flex; gap: 0.4rem; margin-bottom: 1.5rem; list-style: none; padding: 0; }
+  .ask-steps li { flex: 1; text-align: center; font-size: 0.8rem; font-weight: 700; color: #1E293B; padding-top: 0.5rem; border-top: 4px solid #CBD5E1; }
+  .ask-steps li.on { color: #1F5FBF; font-weight: 900; border-top-color: #1F5FBF; }
+  .ask-h { font-size: 1.1rem; font-weight: 900; color: #1E293B; margin-bottom: 0.75rem; }
+  .ask-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.65rem; }
+  .ask-card, .ask-opt { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.45rem; min-height: 5.5rem; padding: 0.8rem 0.6rem; border-radius: 1rem; border: 1.5px solid #E2E8F0; background: #fff; font-weight: 800; font-size: 0.85rem; color: #1E293B; text-align: center; cursor: pointer; transition: border-color 0.15s, background 0.15s, transform 0.15s; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); }
+  .ask-card:nth-child(5n+1) { --ask-h: #1F5FBF; --ask-bg: #EEF4FC; }
+  .ask-card:nth-child(5n+2) { --ask-h: #1D6B73; --ask-bg: #EDF6F7; }
+  .ask-card:nth-child(5n+3) { --ask-h: #2E7D4F; --ask-bg: #EEF7F1; }
+  .ask-card:nth-child(5n+4) { --ask-h: #6A4BA3; --ask-bg: #F3EFFB; }
+  .ask-card:nth-child(5n+5) { --ask-h: #A3305F; --ask-bg: #FBF0F5; }
+  .ask-card .ask-ic { display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border-radius: 0.75rem; background: var(--ask-bg, #EEF4FC); color: var(--ask-h, #1F5FBF); font-size: 1.35rem; }
+  .ask-opt { min-height: 3rem; font-size: 0.8rem; }
+  .ask-card:hover, .ask-opt:hover { border-color: var(--ask-h, #1F5FBF); background: var(--ask-bg, #F8FAFC); transform: translateY(-2px); }
+  .ask-opt[aria-pressed="true"], .ask-card[aria-pressed="true"] { border-color: #1F5FBF; background: #EEF4FC; color: #1F5FBF; }
+  .ask-ic { font-size: 1.8rem; }
+  .ask-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 0.5rem; }
+  .ask-primary { flex: 1; padding: 0.9rem 1rem; border-radius: 0.9rem; background: #1F5FBF; color: #fff; font-weight: 900; }
+  .ask-primary:disabled { opacity: 0.6; }
+  .ask-back { padding: 0.9rem 1rem; border-radius: 0.9rem; border: 2px solid #CBD5E1; background: #fff; font-weight: 800; color: #1E293B; }
+
+  /* Next steps after an answer: light blue accent, numbered, phone-first. */
+  .ask-next { border: 1px solid #C6D8F3; border-top: 4px solid #1F5FBF; border-radius: 12px; background: #F8FAFC; padding: 1rem; }
+  .ask-next-title { margin: 0 0 0.6rem; font-size: 1rem; font-weight: 800; color: #1E293B; }
+  .ask-next-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; counter-reset: step; }
+  .ask-next-list a { counter-increment: step; display: flex; align-items: center; gap: 0.75rem; min-height: 48px; padding: 0.65rem 0.85rem; border-radius: 8px; border: 1px solid #C6D8F3; background: #fff; color: #1E293B; font-weight: 700; font-size: 0.92rem; text-decoration: none; }
+  .ask-next-list a::before { content: counter(step); flex: none; width: 1.6rem; height: 1.6rem; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; background: #EEF4FC; color: #1F5FBF; font-size: 0.8rem; font-weight: 800; }
+  .ask-next-list a::after { content: "←"; margin-inline-start: auto; color: #1F5FBF; }
+  .ask-next-list li:first-child a { background: #1F5FBF; color: #fff; border-color: #1F5FBF; }
+  .ask-next-list li:first-child a::before { background: #fff; color: #1F5FBF; }
+  .ask-next-list li:first-child a::after { color: #fff; }
+  .ask-next-list a:hover { border-color: #1F5FBF; }
+  .ask-next-list a:focus-visible { outline: 2px solid #1F5FBF; outline-offset: 2px; }
+
+  /* Citations and markdown legal formatting */
+  .qa-cite-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: #1F5FBF;
+    background-color: #F5F4F1;
+    border: 1px solid #DAD8D2;
+    padding: 0.1rem 0.4rem;
+    border-radius: 0.375rem;
+    margin: 0 0.15rem;
+    text-decoration: none;
+    transition: all 0.15s ease;
+    vertical-align: baseline;
+  }
+  .qa-cite-badge:hover {
+    background-color: #ECEBE7;
+    border-color: #DAD8D2;
+    transform: translateY(-1px);
+  }
+  :target {
+    animation: qa-highlight 2.5s ease-out;
+  }
+  @keyframes qa-highlight {
+    0% { background-color: #fef08a !important; border-color: #BDBAB2 !important; }
+    100% { background-color: inherit; }
+  }
+</style>
+
+<script>
+  import { nextSteps, isPausedRoute, type NextStep } from "../lib/next-steps";
+  import { bindEnterToSend } from "../lib/enter-to-send";
+
+  function renderSteps(list: HTMLElement, steps: NextStep[]) {
+    list.replaceChildren();
+    for (const st of nextSteps(steps)) {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = st.href;
+      a.textContent = st.label;
+      li.appendChild(a);
+      list.appendChild(li);
+    }
+  }
+
+  interface Topic { id: string; label: string; icon: string; clarify: Array<{ q: string; options: string[] }>; sensitive: boolean; referrals?: NextStep[] }
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  let topics: Topic[] = [];
+  let topic: Topic | null = null;
+  let picks: string[] = [];
+
+  function show(step: number) {
+    for (let i = 1; i <= 4; i++) {
+      $(`ask-step-${i}`).classList.toggle("hidden", i !== step);
+      document.querySelector(`[data-step-dot="${i}"]`)?.classList.toggle("on", i <= step);
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function renderClarify() {
+    const box = $("ask-clarify");
+    box.replaceChildren();
+    picks = topic!.clarify.map(() => "");
+    topic!.clarify.forEach((c, qi) => {
+      const wrap = document.createElement("div");
+      const h = document.createElement("p");
+      h.className = "font-bold text-slate-800 mb-2 text-sm";
+      h.textContent = c.q;
+      const grid = document.createElement("div");
+      grid.className = "ask-opts";
+      c.options.forEach((o) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "ask-opt";
+        b.textContent = o;
+        b.setAttribute("aria-pressed", "false");
+        b.addEventListener("click", () => {
+          picks[qi] = o;
+          grid.querySelectorAll(".ask-opt").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        });
+        grid.appendChild(b);
+      });
+      wrap.append(h, grid);
+      box.appendChild(wrap);
+    });
+  }
+
+  fetch("/api/ask/topics").then((r) => r.json()).then((d) => { topics = d.topics ?? []; }).catch(() => undefined);
+
+  // אופציית אחר / נושא אחר (כתיבה חופשית) המחוברת למנוע ה-Claude AI
+  const otherBtn = $("ask-btn-other");
+  const otherBox = $("ask-other-box");
+  const otherClose = $("ask-other-close");
+  const otherSubmit = $("ask-other-submit");
+  const otherText = $<HTMLTextAreaElement>("ask-other-text");
+  const otherErr = $("ask-other-err");
+  const otherLoading = $("ask-other-loading");
+  const otherResult = $("ask-other-result");
+  const otherExplanation = $("ask-other-explanation");
+  const otherSteps = $("ask-other-steps");
+
+  otherBtn?.addEventListener("click", () => {
+    otherBox?.classList.remove("hidden");
+    otherBox?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    otherText?.focus();
+  });
+
+  otherClose?.addEventListener("click", () => {
+    otherBox?.classList.add("hidden");
+    if (otherErr) otherErr.classList.add("hidden");
+    if (otherResult) otherResult.classList.add("hidden");
+    if (otherLoading) otherLoading.classList.add("hidden");
+  });
+
+  // Enter sends (Shift+Enter = newline). Not applied to #ask-q (long description).
+  if (otherText) bindEnterToSend(otherText, () => (otherSubmit as HTMLButtonElement | null)?.click());
+
+  otherSubmit?.addEventListener("click", async () => {
+    const val = otherText?.value.trim() ?? "";
+    if (val.length < 4) {
+      if (otherErr) {
+        otherErr.textContent = "אנא כתבו משפט קצר המתאר את השאלה או הנושא.";
+        otherErr.classList.remove("hidden");
+      }
+      return;
+    }
+    if (otherErr) otherErr.classList.add("hidden");
+    if (otherResult) otherResult.classList.add("hidden");
+    otherLoading?.classList.remove("hidden");
+    if (otherSubmit) (otherSubmit as HTMLButtonElement).disabled = true;
+
+    try {
+      const res = await fetch("/api/concierge/route", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: val, audience: "legal", source_page: location.pathname }),
+      });
+      const data = await res.json().catch(() => null);
+      otherLoading?.classList.add("hidden");
+      if (otherSubmit) (otherSubmit as HTMLButtonElement).disabled = false;
+
+      let route: string = data?.target_service_route || "/services/legal-tech/";
+      let title: string = data?.target_service_name || "השירות המתאים";
+      if (isPausedRoute(route)) { route = "/services/legal-tech/"; title = "כל הכלים לשירות עצמי"; }
+      const explanation = data?.why_he || data?.empathetic_sentence_he || "ניתחנו את פנייתך ומצאנו את השירות המתאים ביותר עבורך:";
+
+      if (otherExplanation) otherExplanation.textContent = explanation;
+      renderSteps(otherSteps, [{ label: title, href: route }]);
+      otherResult?.classList.remove("hidden");
+    } catch {
+      otherLoading?.classList.add("hidden");
+      if (otherSubmit) (otherSubmit as HTMLButtonElement).disabled = false;
+      if (otherExplanation) otherExplanation.textContent = "אירעה שגיאה זמנית בחיבור למנוע ה-AI. באפשרותך לגשת לכל השירותים המשפטיים או לפנות לתמיכה הטכנית:";
+      renderSteps(otherSteps, []);
+      otherResult?.classList.remove("hidden");
+    }
+  });
+
+  document.querySelectorAll<HTMLButtonElement>(".ask-card").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (btn.id === "ask-btn-other") return;
+      topic = topics.find((t) => t.id === btn.dataset.topic) ?? null;
+      if (!topic) return;
+      renderClarify();
+      $("ask-sensitive").classList.toggle("hidden", !topic.sensitive);
+      show(2);
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>("[data-back]").forEach((b) => b.addEventListener("click", () => show(Number(b.dataset.back))));
+  $("ask-to-3").addEventListener("click", () => { show(3); $<HTMLTextAreaElement>("ask-q").focus(); });
+  $("ask-again").addEventListener("click", () => {
+    $<HTMLTextAreaElement>("ask-q").value = "";
+    const counter = $("ask-q-count");
+    if (counter) counter.textContent = "0 / 1200";
+    show(1);
+  });
+
+  $<HTMLTextAreaElement>("ask-q")?.addEventListener("input", (e) => {
+    const len = (e.target as HTMLTextAreaElement).value.length;
+    const counter = $("ask-q-count");
+    if (counter) counter.textContent = `${len} / 1200`;
+  });
+
+  $("ask-copy-btn")?.addEventListener("click", async () => {
+    const txt = $("ask-answer")?.innerText;
+    if (!txt) return;
+    await navigator.clipboard.writeText(txt);
+    const lbl = $("ask-copy-label");
+    if (lbl) {
+      lbl.textContent = "הועתק בהצלחה! ✓";
+      setTimeout(() => { lbl.textContent = "העתק ניתוח"; }, 2500);
+    }
+  });
+
+  $("ask-print-btn")?.addEventListener("click", () => {
+    window.print();
+  });
+
+  function renderMarkdown(md: string): string {
+    if (!md) return "";
+    let html = md
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+
+    // Headers
+    html = html.replace(/^###\s+(.+)$/gm, (_m, title) => {
+      return `<h3 class="text-base sm:text-lg font-black text-slate-900 mt-6 mb-2.5 pb-1 border-b border-slate-100 flex items-center gap-2">${title}</h3>`;
+    });
+    html = html.replace(/^##\s+(.+)$/gm, (_m, title) => {
+      return `<h2 class="text-lg sm:text-xl font-black text-slate-900 mt-7 mb-3 pb-1.5 border-b border-slate-200 flex items-center gap-2">${title}</h2>`;
+    });
+
+    // Citations [1], [2] -> link to anchor #qa-source-X
+    html = html.replace(/\[(\d+)\]/g, (_m, num) => {
+      return `<a href="#qa-source-${num}" class="qa-cite-badge" title="קפיצה למקור [${num}]">[${num}]</a>`;
+    });
+
+    // Bold text **text**
+    html = html.replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold text-slate-950">$1</strong>');
+
+    // Bullet and numbered lists
+    const lines = html.split("\n");
+    const outLines: string[] = [];
+    let inUl = false;
+    let inOl = false;
+
+    for (const line of lines) {
+      const trimmed = line.trim();
+      const ulMatch = trimmed.match(/^[-*•]\s+(.+)$/);
+      const olMatch = trimmed.match(/^(\d+)\.\s+(.+)$/);
+
+      if (ulMatch) {
+        if (inOl) { outLines.push("</ol>"); inOl = false; }
+        if (!inUl) { outLines.push('<ul class="my-2.5 space-y-1.5 pr-4 list-disc text-slate-700">'); inUl = true; }
+        outLines.push(`<li>${ulMatch[1]}</li>`);
+      } else if (olMatch) {
+        if (inUl) { outLines.push("</ul>"); inUl = false; }
+        if (!inOl) { outLines.push('<ol class="my-2.5 space-y-1.5 pr-4 list-decimal text-slate-700">'); inOl = true; }
+        outLines.push(`<li>${olMatch[2]}</li>`);
+      } else {
+        if (inUl) { outLines.push("</ul>"); inUl = false; }
+        if (inOl) { outLines.push("</ol>"); inOl = false; }
+        if (trimmed.startsWith("<h3") || trimmed.startsWith("<h2")) {
+          outLines.push(trimmed);
+        } else if (trimmed.length > 0) {
+          outLines.push(`<p class="my-2.5 leading-relaxed text-slate-800">${trimmed}</p>`);
+        }
+      }
+    }
+    if (inUl) outLines.push("</ul>");
+    if (inOl) outLines.push("</ol>");
+
+    return outLines.join("\n");
+  }
+
+  function renderResult(d: any) {
+    const rawAnswer = d.answer || d.error || "";
+    $("ask-answer").innerHTML = renderMarkdown(rawAnswer);
+    const asOfEl = $("ask-asof");
+    const asOfDate = d.asOf ? new Date(d.asOf) : null;
+    if (asOfDate && !Number.isNaN(asOfDate.getTime())) {
+      const dd = String(asOfDate.getDate()).padStart(2, "0");
+      const mm = String(asOfDate.getMonth() + 1).padStart(2, "0");
+      asOfEl.textContent = `המקורות לתשובה נכונים ל-${dd}.${mm}.${asOfDate.getFullYear()}`;
+      asOfEl.classList.remove("hidden");
+    } else {
+      asOfEl.textContent = "";
+      asOfEl.classList.add("hidden");
+    }
+    const c = d.counts;
+    $("ask-counts").textContent = c ? `נמצאו: ${c.laws} קטעי חוק · ${c.verdicts} פסקי דין · ${c.guides} מקורות הסבר` : "";
+    // Wording approved by Oded 14.11.2026 — the three verification strings below.
+    const VERIFY_TEXT: Record<string, { text: string; cls: string }> = {
+      verified: { text: "✅ כל הטענות עם מספרים בתשובה נבדקו מול המקורות למטה.", cls: "bg-emerald-100 text-emerald-800" },
+      partial: { text: "⚠️ חלק מהתשובה לא נבדק מול מקור. בדקו את המקורות לפני שמסתמכים.", cls: "bg-amber-100 text-amber-800" },
+      unverified: { text: "⚠️ התשובה לא נבדקה מול מקור. אל תסתמכו עליה בלי לבדוק.", cls: "bg-amber-100 text-amber-800" },
+    };
+    const verifyEl = $("ask-verify");
+    const vInfo = d.verification ? VERIFY_TEXT[d.verification.level] : undefined;
+    verifyEl.className = "text-xs font-semibold rounded-lg px-3 py-2 mb-3 m-0 leading-snug " + (vInfo ? vInfo.cls : "hidden");
+    verifyEl.textContent = vInfo ? vInfo.text : "";
+    const ol = $("ask-sources");
+    ol.replaceChildren();
+    for (const s of d.sources ?? []) {
+      const li = document.createElement("li");
+      li.id = `qa-source-${s.n}`;
+      li.className = "p-3 rounded-xl bg-white border border-slate-200 transition scroll-mt-6 flex flex-col sm:flex-row sm:items-start justify-between gap-2 shadow-2xs";
+
+      const left = document.createElement("div");
+      left.className = "flex items-start gap-2";
+
+      const tagClass = s.kind === "law" ? "bg-blue-100 text-blue-800" : s.kind === "verdict" ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800";
+      const tag = s.kind === "law" ? "📘 חוק" : s.kind === "verdict" ? "⚖️ פסיקה" : s.kind === "fact" ? "✅ עובדה מאומתת" : "📰 הסבר";
+
+      const badge = document.createElement("span");
+      badge.className = `inline-flex items-center px-2 py-0.5 rounded text-xs font-bold shrink-0 ${tagClass}`;
+      badge.textContent = `[${s.n}] ${tag}`;
+      left.appendChild(badge);
+
+      const titleSpan = document.createElement("span");
+      titleSpan.className = "font-medium text-slate-800 text-sm leading-snug";
+      titleSpan.textContent = s.title;
+      left.appendChild(titleSpan);
+      li.appendChild(left);
+
+      if (s.url) {
+        const a = document.createElement("a");
+        a.href = s.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.className = "inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:text-blue-900 shrink-0 hover:underline self-end sm:self-auto";
+        a.innerHTML = `צפייה במקור <span>↗</span>`;
+        li.appendChild(a);
+      }
+      ol.appendChild(li);
+    }
+    if (!ol.children.length) {
+      const li = document.createElement("li");
+      li.className = "p-3 rounded-xl bg-white border border-slate-200 text-slate-500 text-sm";
+      li.textContent = "לא נמצאו מקורות רשמיים ספציפיים לשאלה זו.";
+      ol.appendChild(li);
+    }
+    renderSteps($("ask-referrals"), d.referrals?.length ? d.referrals : (topic?.referrals ?? []));
+  }
+
+  $("ask-send").addEventListener("click", async () => {
+    const q = $<HTMLTextAreaElement>("ask-q").value.trim();
+    const err = $("ask-err");
+    err.classList.add("hidden");
+    if (!topic) return show(1);
+    if (q.length < 8) {
+      err.textContent = "כתבו את השאלה במשפט אחד לפחות.";
+      err.classList.remove("hidden");
+      return;
+    }
+    const send = $<HTMLButtonElement>("ask-send");
+    send.disabled = true;
+    show(4);
+    $("ask-loading").classList.remove("hidden");
+    $("ask-result").classList.add("hidden");
+    try {
+      const res = await fetch("/api/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ topic: topic.id, question: q, clarifications: picks.filter(Boolean) }),
+      });
+      const d = await res.json().catch(() => ({ ok: false, error: "שגיאה בקבלת התשובה" }));
+      renderResult(d);
+    } catch {
+      renderResult({ ok: false, error: "אין חיבור כרגע. נסו שוב בעוד רגע." });
+    } finally {
+      send.disabled = false;
+      $("ask-loading").classList.add("hidden");
+      $("ask-result").classList.remove("hidden");
+    }
+  });
+</script>

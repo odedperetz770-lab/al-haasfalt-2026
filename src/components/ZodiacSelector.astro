@@ -1,0 +1,288 @@
+---
+import { ZODIAC_CAREER_MATRIX } from '../lib/zodiac-career-matrix';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className = "" } = Astro.props;
+
+const ZODIAC_SIGNS = [
+  { name: "טלה", latin: "Aries", symbol: "♈", range: "21.03 - 19.04" },
+  { name: "שור", latin: "Taurus", symbol: "♉", range: "20.04 - 20.05" },
+  { name: "תאומים", latin: "Gemini", symbol: "♊", range: "21.05 - 20.06" },
+  { name: "סרטן", latin: "Cancer", symbol: "♋", range: "21.06 - 22.07" },
+  { name: "אריה", latin: "Leo", symbol: "♌", range: "23.07 - 22.08" },
+  { name: "בתולה", latin: "Virgo", symbol: "♍", range: "23.08 - 22.09" },
+  { name: "מאזניים", latin: "Libra", symbol: "♎", range: "23.09 - 22.10" },
+  { name: "עקרב", latin: "Scorpio", symbol: "♏", range: "23.10 - 21.11" },
+  { name: "קשת", latin: "Sagittarius", symbol: "♐", range: "22.11 - 21.12" },
+  { name: "גדי", latin: "Capricorn", symbol: "♑", range: "22.12 - 19.01" },
+  { name: "דלי", latin: "Aquarius", symbol: "♒", range: "20.01 - 18.02" },
+  { name: "דגים", latin: "Pisces", symbol: "♓", range: "19.02 - 20.03" },
+];
+---
+
+<div class={`zodiac-selector-container my-4 ${className}`} data-zodiac-selector dir="rtl">
+  <div class="flex items-center justify-between mb-1.5 flex-wrap gap-2">
+    <label class="block text-xs font-bold text-gray-700">
+      בחירת מזל אסטרולוגי
+      <span class="font-normal text-gray-500 mr-1">(מזוהה אוטומטית לפי תאריך הלידה, או לבחירה ידנית)</span>
+    </label>
+    <span id="zodiac-selected-badge" class="hidden text-xs font-bold text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200"></span>
+  </div>
+
+  <div class="grid grid-cols-4 sm:grid-cols-6 gap-2 my-4" role="radiogroup" aria-label="בחירת מזל אסטרולוגי">
+    {ZODIAC_SIGNS.map((sign) => (
+      <button
+        type="button"
+        class="zodiac-btn bg-slate-50 border border-slate-200 rounded-xl p-2 text-center cursor-pointer transition-all hover:border-amber-400 hover:bg-amber-50/50 text-slate-800 flex flex-col items-center justify-center gap-1 select-none focus:outline-none focus:ring-2 focus:ring-amber-400/50 shadow-xs"
+        data-zodiac-sign={sign.name}
+        data-zodiac-latin={sign.latin}
+        data-zodiac-range={sign.range}
+        title={`${sign.name} (${sign.latin}): ${sign.range}`}
+        aria-label={`${sign.name} (${sign.latin})`}
+        aria-checked="false"
+      >
+        <span class="text-2xl leading-none text-slate-800" aria-hidden="true">{sign.symbol}</span>
+        <span class="text-xs font-semibold leading-tight text-slate-800">{sign.name}</span>
+      </button>
+    ))}
+  </div>
+
+  <input type="hidden" name="zodiac_sign" id="selected-zodiac-input" value="" />
+
+  <p id="zodiac-prompt-hint" class="text-xs min-h-[1.25rem] mt-1 font-medium text-gray-500 transition-colors" role="status" aria-live="polite"></p>
+
+  <!-- Live Zodiac Career Matrix Preview -->
+  <div id="zodiac-career-preview" class="hidden mt-3 p-4 bg-amber-50/50 border border-amber-200/90 rounded-2xl text-right transition-all">
+    <div class="flex items-center justify-between flex-wrap gap-2 pb-2.5 border-b border-amber-200/70">
+      <div class="flex items-center gap-2">
+        <span id="zodiac-preview-archetype" class="text-sm font-black text-slate-900"></span>
+      </div>
+      <span id="zodiac-preview-element" class="text-xs font-bold text-amber-800 bg-amber-100/80 px-2.5 py-0.5 rounded-full border border-amber-200"></span>
+    </div>
+
+    <p id="zodiac-preview-style" class="text-xs text-slate-700 mt-2.5 leading-relaxed font-medium"></p>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 pt-2.5 border-t border-amber-200/50">
+      <div>
+        <h4 class="text-[11px] font-bold text-emerald-800 mb-1 flex items-center gap-1">
+          <span>✓</span> חוזקות שטח מובילות:
+        </h4>
+        <ul id="zodiac-preview-strengths" class="text-[11px] text-slate-700 space-y-1 pr-3 list-disc"></ul>
+      </div>
+      <div>
+        <h4 class="text-[11px] font-bold text-amber-900 mb-1 flex items-center gap-1">
+          <span>⚡</span> נקודות עיוורון מסחריות:
+        </h4>
+        <ul id="zodiac-preview-blindspots" class="text-[11px] text-slate-700 space-y-1 pr-3 list-disc"></ul>
+      </div>
+    </div>
+
+    <div class="mt-3 pt-2 text-[11px] text-slate-600 border-t border-amber-200/50 flex flex-wrap gap-x-4 gap-y-1">
+      <div><strong>ענפים אידיאליים:</strong> <span id="zodiac-preview-sectors"></span></div>
+      <div><strong>מבנה תגמול מועדף:</strong> <span id="zodiac-preview-comp"></span></div>
+    </div>
+
+    <div id="zodiac-preview-action-row" class="hidden mt-2.5 pt-2 border-t border-amber-200/70 bg-amber-100/60 p-2.5 rounded-xl text-[11px] text-amber-950 font-medium">
+      <strong>המלצה ממוקדת למהלך:</strong> <span id="zodiac-preview-action-guidance"></span>
+    </div>
+  </div>
+</div>
+
+<script define:vars={{ matrix: ZODIAC_CAREER_MATRIX }}>
+  function setupZodiacSelector() {
+    const root = document.querySelector('[data-zodiac-selector]');
+    if (!root || root.dataset.initialized === '1') return;
+    root.dataset.initialized = '1';
+
+    const input = root.querySelector('#selected-zodiac-input');
+    const hint = root.querySelector('#zodiac-prompt-hint');
+    const badge = root.querySelector('#zodiac-selected-badge');
+    const buttons = root.querySelectorAll('.zodiac-btn');
+
+    const previewBox = root.querySelector('#zodiac-career-preview');
+    const previewArchetype = root.querySelector('#zodiac-preview-archetype');
+    const previewElement = root.querySelector('#zodiac-preview-element');
+    const previewStyle = root.querySelector('#zodiac-preview-style');
+    const previewStrengths = root.querySelector('#zodiac-preview-strengths');
+    const previewBlindspots = root.querySelector('#zodiac-preview-blindspots');
+    const previewSectors = root.querySelector('#zodiac-preview-sectors');
+    const previewComp = root.querySelector('#zodiac-preview-comp');
+    const previewActionRow = root.querySelector('#zodiac-preview-action-row');
+    const previewActionGuidance = root.querySelector('#zodiac-preview-action-guidance');
+
+    const form = root.closest('form') || document.querySelector('form');
+    const daySelect = form?.querySelector('select[data-day]');
+    const monthSelect = form?.querySelector('select[data-month]');
+    const yearSelect = form?.querySelector('select[data-year]');
+    const targetActionSelect = form?.querySelector('#targetAction');
+
+    const BASE_CLASSES = ['bg-slate-50', 'border-slate-200', 'text-slate-800'];
+    const SELECTED_CLASSES = ['bg-amber-50', 'border-amber-500', 'text-amber-950', 'shadow-sm', 'ring-1', 'ring-amber-400/50'];
+
+    const matrixMap = new Map();
+    if (Array.isArray(matrix)) {
+      for (const item of matrix) {
+        matrixMap.set(item.sign_he, item);
+        matrixMap.set(item.sign_en.toLowerCase(), item);
+      }
+    }
+
+    function calculateSignFromDate(dStr, mStr) {
+      const d = parseInt(dStr, 10);
+      const m = parseInt(mStr, 10);
+      if (!d || !m || isNaN(d) || isNaN(m)) return null;
+
+      if ((m === 3 && d >= 21) || (m === 4 && d <= 19)) return "טלה";
+      if ((m === 4 && d >= 20) || (m === 5 && d <= 20)) return "שור";
+      if ((m === 5 && d >= 21) || (m === 6 && d <= 20)) return "תאומים";
+      if ((m === 6 && d >= 21) || (m === 7 && d <= 22)) return "סרטן";
+      if ((m === 7 && d >= 23) || (m === 8 && d <= 22)) return "אריה";
+      if ((m === 8 && d >= 23) || (m === 9 && d <= 22)) return "בתולה";
+      if ((m === 9 && d >= 23) || (m === 10 && d <= 22)) return "מאזניים";
+      if ((m === 10 && d >= 23) || (m === 11 && d <= 21)) return "עקרב";
+      if ((m === 11 && d >= 22) || (m === 12 && d <= 21)) return "קשת";
+      if ((m === 12 && d >= 22) || (m === 1 && d <= 19)) return "גדי";
+      if ((m === 1 && d >= 20) || (m === 2 && d <= 18)) return "דלי";
+      if ((m === 2 && d >= 19) || (m === 3 && d <= 20)) return "דגים";
+      return null;
+    }
+
+    function updateActionGuidance(profile) {
+      if (!previewActionRow || !previewActionGuidance) return;
+      const action = targetActionSelect ? targetActionSelect.value : '';
+      if (!action || !profile || !profile.dilemma_guidance) {
+        previewActionRow.classList.add('hidden');
+        return;
+      }
+      let key = 'job_change';
+      if (action === 'sign_contract') key = 'contract_signing';
+      else if (action === 'job_change') key = 'job_change';
+      else if (action === 'raise' || action === 'negotiation') key = 'salary_negotiation';
+      else if (action === 'new_route') key = 'new_venture';
+
+      const text = profile.dilemma_guidance[key];
+      if (text) {
+        previewActionGuidance.textContent = text;
+        previewActionRow.classList.remove('hidden');
+      } else {
+        previewActionRow.classList.add('hidden');
+      }
+    }
+
+    function updatePreview(signName) {
+      const profile = matrixMap.get(signName);
+      if (!profile || !previewBox) {
+        previewBox?.classList.add('hidden');
+        return;
+      }
+
+      if (previewArchetype) previewArchetype.textContent = `${profile.sign_he} (${profile.sign_en}) – ${profile.sales_archetype}`;
+      if (previewElement) previewElement.textContent = `יסוד ה${profile.element}`;
+      if (previewStyle) previewStyle.textContent = profile.sales_style;
+
+      if (previewStrengths) {
+        previewStrengths.innerHTML = profile.strengths.map((s) => `<li>${s}</li>`).join('');
+      }
+      if (previewBlindspots) {
+        previewBlindspots.innerHTML = profile.blindspots.map((b) => `<li>${b}</li>`).join('');
+      }
+      if (previewSectors) previewSectors.textContent = profile.ideal_sectors;
+      if (previewComp) previewComp.textContent = profile.compensation_preference;
+
+      updateActionGuidance(profile);
+      previewBox.classList.remove('hidden');
+    }
+
+    function applySelection(signName, source) {
+      if (input) input.value = signName;
+
+      buttons.forEach((btn) => {
+        const isSelected = btn.dataset.zodiacSign === signName;
+        if (isSelected) {
+          btn.classList.remove(...BASE_CLASSES);
+          btn.classList.add(...SELECTED_CLASSES);
+          btn.setAttribute('aria-checked', 'true');
+        } else {
+          btn.classList.remove(...SELECTED_CLASSES);
+          btn.classList.add(...BASE_CLASSES);
+          btn.setAttribute('aria-checked', 'false');
+        }
+      });
+
+      if (badge) {
+        badge.textContent = `מזל ${signName}`;
+        badge.classList.remove('hidden');
+      }
+
+      if (hint) {
+        if (source === 'date') {
+          hint.textContent = `מזל ${signName} זוהה אוטומטית לפי תאריך הלידה.`;
+          hint.className = 'text-xs min-h-[1.25rem] mt-1 font-medium text-emerald-700 transition-colors';
+        } else {
+          const isDateComplete = Boolean(daySelect?.value && monthSelect?.value && yearSelect?.value);
+          if (!isDateComplete) {
+            hint.textContent = `נבחר מזל ${signName} - אנא השלימו יום ושנת לידה.`;
+            hint.className = 'text-xs min-h-[1.25rem] mt-1 font-medium text-amber-800 transition-colors';
+          } else {
+            hint.textContent = `נבחר מזל ${signName}.`;
+            hint.className = 'text-xs min-h-[1.25rem] mt-1 font-medium text-slate-700 transition-colors';
+          }
+        }
+      }
+
+      updatePreview(signName);
+    }
+
+    function onDateInputsChange() {
+      if (!daySelect || !monthSelect) return;
+      const detected = calculateSignFromDate(daySelect.value, monthSelect.value);
+      if (detected) {
+        applySelection(detected, 'date');
+      }
+    }
+
+    daySelect?.addEventListener('change', onDateInputsChange);
+    monthSelect?.addEventListener('change', onDateInputsChange);
+    yearSelect?.addEventListener('change', () => {
+      if (input?.value && daySelect && monthSelect) {
+        const detected = calculateSignFromDate(daySelect.value, monthSelect.value);
+        if (!detected) {
+          applySelection(input.value, 'manual');
+        }
+      }
+    });
+
+    targetActionSelect?.addEventListener('change', () => {
+      if (input?.value) {
+        const profile = matrixMap.get(input.value);
+        if (profile) updateActionGuidance(profile);
+      }
+    });
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sign = btn.dataset.zodiacSign;
+        if (sign) {
+          applySelection(sign, 'manual');
+        }
+      });
+    });
+
+    // Check on init in case dates are pre-filled or sign is already selected
+    if (daySelect?.value && monthSelect?.value) {
+      onDateInputsChange();
+    } else if (input?.value) {
+      applySelection(input.value, 'manual');
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupZodiacSelector);
+  } else {
+    setupZodiacSelector();
+  }
+  document.addEventListener('astro:page-load', setupZodiacSelector);
+</script>

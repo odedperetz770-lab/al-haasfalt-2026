@@ -1,0 +1,84 @@
+---
+/**
+ * One collapsed "שאלות ותשובות" bar at the bottom of a service page. Opens to
+ * the questions of that service (src/data/service-faq.ts); each answer can link
+ * to the page that decides (refund policy, fee calculator, gov.il).
+ * Placed by BaseLayout for every path that has questions.
+ */
+import type { ServiceFaq } from "../data/service-faq";
+
+interface Props { items: ServiceFaq[] }
+const { items } = Astro.props;
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: items.map((i) => ({ "@type": "Question", name: i.q, acceptedAnswer: { "@type": "Answer", text: i.a } })),
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />
+
+<section id="sfaq" class="sfaq compact-block scroll-mt-28 mx-auto max-w-3xl px-4 sm:px-6 mt-0 mb-8" dir="rtl" aria-label="שאלות ותשובות על השירות">
+  <details class="sfaq-bar">
+    <summary>
+      <span aria-hidden="true">❓</span>
+      <span class="flex-1">שאלות ותשובות על השירות</span>
+      <span class="sfaq-count">{items.length}</span>
+      <svg class="sfaq-chev" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" /></svg>
+    </summary>
+    <div class="sfaq-list">
+      {items.map((i) => (
+        <details class="sfaq-item">
+          <summary>{i.q}</summary>
+          <div class="sfaq-answer">
+            <p>{i.a}</p>
+            {i.links?.length ? (
+              <p class="sfaq-links">
+                {i.links.map((l) => (
+                  <a href={l.href} {...(l.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}>{l.label} ←</a>
+                ))}
+              </p>
+            ) : null}
+          </div>
+        </details>
+      ))}
+      <p class="sfaq-more"><a href="/faq/">לכל השאלות והתשובות הנפוצות</a> · <a href="/contact/?category=support">תמיכה טכנית והחזרים</a></p>
+    </div>
+  </details>
+</section>
+
+<script>
+  // Opens the bar when someone arrives through the "שאלות ותשובות" shortcut (#sfaq).
+  const openFaq = () => {
+    if (location.hash !== "#sfaq") return;
+    const bar = document.querySelector<HTMLDetailsElement>("#sfaq .sfaq-bar");
+    if (bar) bar.open = true;
+  };
+  openFaq();
+  window.addEventListener("hashchange", openFaq);
+  document.addEventListener("click", (e) => {
+    if ((e.target as Element | null)?.closest?.("[data-open-faq]")) {
+      const bar = document.querySelector<HTMLDetailsElement>("#sfaq .sfaq-bar");
+      if (bar) bar.open = true;
+    }
+  });
+</script>
+
+<style>
+  .sfaq-bar { border: 2px solid #1F5FBF; border-radius: 1rem; background: #fff; }
+  .sfaq-bar > summary { display: flex; align-items: center; gap: 0.6rem; min-height: 56px; padding: 0.75rem 1rem; cursor: pointer; list-style: none; font-weight: 900; font-size: 1.1rem; color: #1F5FBF; }
+  .sfaq-bar > summary::-webkit-details-marker, .sfaq-item > summary::-webkit-details-marker { display: none; }
+  .sfaq-count { font-size: 0.85rem; font-weight: 800; background: #1F5FBF; color: #fff; border-radius: 999px; padding: 0.1rem 0.6rem; }
+  .sfaq-chev { width: 1.4rem; height: 1.4rem; transition: transform 0.2s; }
+  .sfaq-bar[open] .sfaq-chev { transform: rotate(180deg); }
+  .sfaq-list { border-top: 1px solid #E5E4E0; padding: 0.5rem 1rem 1rem; }
+  .sfaq-item { border-bottom: 1px solid #F2F1EE; }
+  .sfaq-item > summary { cursor: pointer; list-style: none; min-height: 48px; display: flex; align-items: center; padding: 0.6rem 0; font-weight: 800; color: #222120; font-size: 1rem; }
+  .sfaq-item > summary::before { content: "+"; display: inline-block; width: 1.4rem; color: #1F5FBF; font-weight: 900; }
+  .sfaq-item[open] > summary::before { content: "−"; }
+  .sfaq-answer { padding: 0 1.4rem 0.8rem 0; color: #4A4844; font-size: 1rem; line-height: 1.7; }
+  .sfaq-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin-top: 0.4rem; }
+  .sfaq-links a, .sfaq-more a { color: #1F5FBF; font-weight: 800; text-decoration: underline; min-height: 44px; display: inline-flex; align-items: center; }
+  .sfaq-more { margin-top: 0.8rem; font-size: 0.95rem; color: #5E5C57; }
+</style>

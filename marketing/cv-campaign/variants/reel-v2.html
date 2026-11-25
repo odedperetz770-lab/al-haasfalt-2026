@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<!-- VARIANT of ../reel.html for Facebook Reels + TikTok: same scenes, text and timing; theme by query.
+     Safe zone: Meta recommends keeping the top 14% (269 px), bottom 35% (672 px) and 6% (65 px) each side free of text.
+     All text here sits between y=269 and y=1248 (measured per frame by measure-safe.mjs; caption moved 1090 -> 1050 on 21.11 because the two-line caption reached y=1264). Right margin 160 px: a conservative reserve for the TikTok / Reels
+     button column (TikTok publishes no pixel values in its help pages; assumption, check with the platform overlay).
+     Vertical reel 1080x1920, 15 s, frames rendered by setTime(t). Captions sit above the bottom 360 px
+     (platform buttons and caption overlay) and away from the right edge (like/share column).
+     Approved text: "קורות חיים בקליק", "חדשים מאפס או מותאמים למשרה", "PDF מעוצב, גרסת ATS ו-Word" (share cards).
+     TODO: תוכן ממתין לאישור עודד: "מעלים קובץ קיים, או מתחילים מאפס" ו"דוגמה עם נתוני דמה, לא לקוח אמיתי". -->
+<style>
+  @font-face { font-family: Heebo; src: url(/fonts/heebo/heebo-hebrew.woff2) format("woff2"); font-weight: 100 900; unicode-range: U+0590-05FF, U+FB1D-FB4F; }
+  @font-face { font-family: Heebo; src: url(/fonts/heebo/heebo-latin.woff2) format("woff2"); font-weight: 100 900; }
+  :root { --cream:#FFFBF4; --ink:#2E2118; --blue:#1F5FBF; --brown:#5E2A20; --line:#E8DFD2; }
+  html,body { margin:0; width:1080px; height:1920px; background:var(--cream); color:var(--ink); font-family:Heebo,system-ui,sans-serif; overflow:hidden; }
+  .scene { position:absolute; inset:0; opacity:0; overflow:hidden; contain:paint; } /* the moving strip must not widen the page (RTL capture offset) */
+  .brand { position:absolute; top:290px; right:160px; font-size:40px; font-weight:800; color:var(--brown); }
+  h1 { position:absolute; top:470px; right:160px; left:80px; margin:0; font-size:124px; line-height:1.02; font-weight:900; }
+  .sub { position:absolute; top:790px; right:160px; left:80px; font-size:58px; font-weight:700; color:var(--blue); }
+  .doc { position:absolute; width:580px; left:220px; top:300px; background:#fff; border-radius:16px; overflow:hidden; border:1px solid var(--line); box-shadow:0 30px 70px rgba(46,33,24,.22); }
+  .doc img { display:block; width:100%; }
+  .badge { position:absolute; top:18px; left:18px; background:var(--ink); color:var(--cream); font-size:32px; font-weight:800; padding:6px 18px; border-radius:999px; }
+  .cap { position:absolute; right:160px; left:80px; top:1050px; background:var(--ink); color:var(--cream); font-size:50px; line-height:1.3; font-weight:800; padding:22px 30px; border-radius:20px; text-align:right; }
+  .strip { position:absolute; top:300px; height:760px; right:0; display:flex; gap:40px; direction:ltr; }
+  .strip .doc { position:relative; left:auto; top:auto; width:500px; flex:none; }
+  .end-url { position:absolute; top:640px; left:0; right:0; text-align:center; direction:ltr; font-size:84px; font-weight:900; color:var(--blue); }
+  .end-note { position:absolute; top:820px; left:80px; right:160px; text-align:center; font-size:44px; font-weight:600; color:var(--brown); }
+</style>
+<script>
+  // Theme by query: ?theme=original (the approved 14.11 colours the current assets use) | proposed (design PROPOSAL 20.11, not approved).
+  const T = { original: { bg:"#FFFBF4", ink:"#2E2118", accent:"#1F5FBF", brand:"#5E2A20", line:"#E8DFD2" },
+              proposed: { bg:"#FCFCFA", ink:"#222120", accent:"#2E7D4F", brand:"#4A4844", line:"#E5E4E0" } };
+  const th = T[new URLSearchParams(location.search).get("theme")] || T.original;
+  for (const [k, v] of Object.entries({ cream: th.bg, ink: th.ink, blue: th.accent, brown: th.brand, line: th.line })) document.documentElement.style.setProperty("--" + k, v);
+</script>
+</head>
+<body>
+  <section class="scene" id="s1">
+    <div class="brand">על האספלט</div>
+    <h1>קורות חיים בקליק</h1>
+    <div class="sub">חדשים מאפס או מותאמים למשרה</div>
+  </section>
+  <section class="scene" id="s2">
+    <div class="doc" id="s2doc"><img src="/_campaign/tpl-clean.png" alt=""><span class="badge">דוגמה</span></div>
+    <div class="cap">מעלים קובץ קיים, או מתחילים מאפס</div>
+  </section>
+  <section class="scene" id="s3">
+    <div class="strip" id="strip">
+      <div class="doc"><img src="/_campaign/tpl-executive.png" alt=""><span class="badge">דוגמה</span></div>
+      <div class="doc"><img src="/_campaign/tpl-field.png" alt=""><span class="badge">דוגמה</span></div>
+      <div class="doc"><img src="/_campaign/tpl-clean.png" alt=""><span class="badge">דוגמה</span></div>
+    </div>
+    <div class="cap">PDF מעוצב · ATS · Word</div>
+  </section>
+  <section class="scene" id="s4">
+    <div class="brand">על האספלט</div>
+    <div class="end-url">al-haasfalt.com</div>
+    <div class="end-note">דוגמה עם נתוני דמה, לא לקוח אמיתי</div>
+  </section>
+<script>
+  const clamp = (x) => Math.max(0, Math.min(1, x));
+  const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
+  // scene windows [start, end] in seconds, 0.4 s cross-fade
+  const S = { s1: [0, 3.5], s2: [3.5, 7.5], s3: [7.5, 11.5], s4: [11.5, 15] };
+  const vis = (t, [a, b]) => Math.min(clamp((t - a) / 0.4 + (a === 0 ? 1 : 0)), clamp((b - t) / 0.4 + (b === 15 ? 1 : 0)));
+  window.setTime = (t) => {
+    for (const [id, w] of Object.entries(S)) document.getElementById(id).style.opacity = String(vis(t, w));
+    document.querySelector("#s1 h1").style.transform = `translateY(${(1 - ease((t - 0) / 0.9)) * 60}px)`;
+    const k2 = ease((t - 3.5) / 1.2);
+    document.getElementById("s2doc").style.transform = `translateY(${(1 - k2) * 220}px) rotate(${(1 - k2) * 4}deg)`;
+    // gallery slides from right to left across the three templates
+    const k3 = clamp((t - 7.5) / 4);
+    document.getElementById("strip").style.transform = `translateX(${-80 + k3 * 1260}px)`;
+  };
+  window.setTime(0);
+</script>
+</body>
+</html>

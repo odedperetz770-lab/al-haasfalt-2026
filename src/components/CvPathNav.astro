@@ -1,0 +1,47 @@
+---
+/** One row that lets a visitor move between every CV path without going back to the menu. */
+const paths = [
+  { href: "/tools/ats-check/", label: "בדיקה חינם", en: "Free check", ar: "فحص مجاني", icon: "✅" },
+  { href: "/services/cv/", label: "שדרוג קורות חיים", en: "Upgrade your CV", ar: "ترقية السيرة الذاتية", icon: "✨" },
+  { href: "/services/cv-custom/", label: "בניית קורות חיים מאפס", en: "Build a CV from scratch", ar: "بناء سيرة ذاتية من الصفر", icon: "📝" },
+  { href: "/services/executive-resume/", label: "קורות חיים לבכירים", en: "CVs for senior roles", ar: "سيرة ذاتية للمناصب العليا", icon: "💼" },
+  { href: "/templates/cv/", label: "כל התבניות", en: "All templates", ar: "كل القوالب", icon: "🎨" },
+];
+const here = Astro.url.pathname.replace(/\/+$/, "") + "/";
+---
+
+<nav class="cvpath" aria-label="מסלולי קורות חיים" data-en="CV paths" data-ar="مسارات السيرة الذاتية">
+  {paths.map((p) => (
+    <a href={p.href} aria-current={p.href === here ? "page" : undefined}>
+      <span aria-hidden="true">{p.icon}</span> <span data-l10n data-he={p.label} data-en={p.en} data-ar={p.ar}>{p.label}</span>
+    </a>
+  ))}
+</nav>
+
+<script>
+  /** Language hook: a page that translates its UI sets <html data-ui-lang="en|ar"> and fires "ui-lang-change"; other pages stay Hebrew. */
+  function paint() {
+    const l = document.documentElement.dataset.uiLang;
+    const key = l === "en" ? "en" : l === "ar" ? "ar" : "he";
+    document.querySelectorAll<HTMLElement>("nav.cvpath [data-l10n]").forEach((el) => {
+      el.textContent = el.dataset[key] ?? el.dataset.he ?? "";
+    });
+    const nav = document.querySelector<HTMLElement>("nav.cvpath");
+    if (nav) nav.setAttribute("aria-label", key === "he" ? "מסלולי קורות חיים" : nav.dataset[key] ?? "");
+  }
+  document.addEventListener("ui-lang-change", paint);
+  if (document.documentElement.dataset.uiLang) paint();
+</script>
+
+<style>
+  .cvpath { display: flex; gap: 0.5rem; overflow-x: auto; padding: 0.25rem 0.1rem 0.6rem; margin: 0 0 0.75rem; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+  .cvpath a { flex: none; display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; padding: 0 1rem; border-radius: 999px; border: 1.5px solid #D3D1CB; background: #fff; color: #222120; font-weight: 700; font-size: 0.9rem; text-decoration: none; white-space: nowrap; }
+  .cvpath a:hover { border-color: #222120; }
+  .cvpath a[aria-current="page"] { background: #1F5FBF; border-color: #1F5FBF; color: #FFFFFF; }
+  /* Phones: every option visible in rows (a hidden sideways scroll cut some off with no hint). Desktop unchanged. */
+  @media (max-width: 767px) {
+    .cvpath { flex-wrap: wrap; overflow-x: visible; }
+    .cvpath a { flex: 1 1 calc(50% - 0.5rem); justify-content: center; white-space: normal; text-align: center; line-height: 1.25; padding: 0.4rem 0.75rem; }
+  }
+  .cvpath a:focus-visible { outline: 3px solid #BDBAB2; outline-offset: 2px; }
+</style>

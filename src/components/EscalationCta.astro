@@ -1,0 +1,86 @@
+---
+/**
+ * EscalationCta.astro
+ * Funnel Data Handoff CTA — שכבה ב' → שכבה ג'
+ *
+ * Props:
+ *  - mode: "small-claim" (default) | "goready"
+ *  - prefillData: Record<string, string> — נתונים להעברה ב-SessionStorage
+ *  - claimantName?: string — שם התובע (מאכלס שלב 1)
+ *  - respondentName?: string — שם הנתבע (מאכלס שלב 2)
+ *  - amountIls?: number — סכום התביעה (מאכלס שלב 4)
+ *  - storyText?: string — תיאור הבעיה (מאכלס שלב 3)
+ */
+export interface Props {
+  mode?: "small-claim" | "goready";
+  claimantName?: string;
+  respondentName?: string;
+  amountIls?: number;
+  storyText?: string;
+  /** שדות נוספים גמישים להעברה */
+  extra?: Record<string, string>;
+}
+
+const {
+  mode = "small-claim",
+  claimantName = "",
+  respondentName = "",
+  amountIls = 0,
+  storyText = "",
+  extra = {},
+} = Astro.props;
+
+const isGoReady = mode === "goready";
+const targetHref = isGoReady ? "/goready/" : "/services/small-claim-filing/";
+const sessionKey = isGoReady ? "gr-prefill-data" : "sc-prefill-data";
+
+const prefillPayload = {
+  claimantName,
+  respondentName,
+  amountIls: String(amountIls),
+  storyText,
+  ...extra,
+};
+---
+
+<div class="mt-8 p-5 sm:p-6 rounded-2xl border-2 border-dashed border-amber-300 bg-amber-50/60" dir="rtl">
+  <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+    <div class="flex-1">
+      <div class="flex items-center gap-2 mb-1.5">
+        <span class="text-xl">{isGoReady ? "📊" : "⚖️"}</span>
+        <h3 class="text-sm font-black text-amber-950">
+          {isGoReady
+            ? "פערי עמלות מורכבים? הצלבה אנליטית עם מגיעים מוכנים"
+            : "החוב לא שולם? המשך ישירות לתביעה קטנה"}
+        </h3>
+      </div>
+      <p class="text-xs text-amber-800 leading-relaxed">
+        {isGoReady
+          ? "הנתונים שהזנתם (שמות, סכומים, תאריכים) יועברו אוטומטית למנוע ההצלבה B2B — ללא הקלדה חוזרת."
+          : "הנתונים שהזנתם (שמות הצדדים, סכום, תיאור) יועברו אוטומטית לאשף מחולל התביעות הקטנות — ללא הקלדה חוזרת."}
+      </p>
+    </div>
+
+    <a
+      id="escalation-cta-btn"
+      href={targetHref}
+      class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-black text-sm shadow-md transition-colors whitespace-nowrap flex-shrink-0"
+    >
+      <span>{isGoReady ? "🔍 עבור לשירות מגיעים מוכנים" : "📋 עבור לתביעה קטנה"}</span>
+      <span>←</span>
+    </a>
+  </div>
+</div>
+
+<script define:vars={{ sessionKey, prefillPayload, targetHref }}>
+  const btn = document.getElementById("escalation-cta-btn");
+  if (btn) {
+    btn.addEventListener("click", (e) => {
+      try {
+        sessionStorage.setItem(sessionKey, JSON.stringify(prefillPayload));
+      } catch (_) {
+        // SessionStorage unavailable — navigation still proceeds
+      }
+    });
+  }
+</script>

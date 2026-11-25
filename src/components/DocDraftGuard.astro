@@ -1,0 +1,48 @@
+---
+/**
+ * Free-draft guard around the inline preview of an agreement / letter (X3 stage 4, README §5-6):
+ * a diagonal watermark (3 times down the sheet) and a blurred cover over the lower 70%.
+ * The delivered document (after payment and release) is a separate page and is not guarded.
+ * The full text is in the browser by design; this is a visual guard, not DRM.
+ */
+import { DRAFT_WATERMARK_TEXT } from "../lib/draft-pdf";
+import { DRAFT_GUARD_NOTE } from "../lib/doc-draft-guard";
+---
+
+<div class="dg-wrap">
+  <slot />
+  <div class="dg-marks" aria-hidden="true">
+    {[15, 50, 85].map((top) => <span class="dg-mark" aria-hidden="true" lang="he" style={`top:${top}%`}>{DRAFT_WATERMARK_TEXT}</span>)}
+  </div>
+  <div class="dg-cover" aria-hidden="true">
+    <span class="dg-pill" lang="he">{DRAFT_GUARD_NOTE}</span>
+  </div>
+</div>
+
+<style>
+  .dg-wrap { position: relative; }
+  .dg-marks { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; border-radius: 1rem; }
+  .dg-mark {
+    position: absolute; left: 50%; width: 140%;
+    transform: translate(-50%, -50%) rotate(-30deg);
+    text-align: center; white-space: nowrap; font-weight: 900; font-size: 40pt;
+    color: rgba(34, 33, 32, .10); user-select: none;
+  }
+  .dg-cover {
+    position: absolute; left: 0; right: 0; top: 30%; bottom: 0; z-index: 1;
+    pointer-events: none; border-radius: 0 0 1rem 1rem;
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    background: linear-gradient(to bottom, rgba(252, 252, 250, .35), rgba(252, 252, 250, .78));
+    display: flex; justify-content: center; align-items: flex-start; padding-top: .9rem;
+  }
+  .dg-pill {
+    background: #FCFCFA; color: #1F5FBF; border: 1px solid #E5E4E0; border-radius: 999px;
+    padding: .35rem .9rem; font-size: .8rem; font-weight: 800; box-shadow: 0 1px 3px rgba(34, 33, 32, .12);
+    text-align: center;
+  }
+  @media (max-width: 480px) { .dg-mark { font-size: 26pt; } }
+  @media print {
+    .dg-cover { background: rgba(252, 252, 250, .94); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .dg-marks, .dg-cover { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>

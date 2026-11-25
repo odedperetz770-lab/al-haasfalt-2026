@@ -1,0 +1,207 @@
+---
+import PasswordRevealField from "./PasswordRevealField.astro";
+import PrivacyAgree from "./PrivacyAgree.astro";
+import GoogleSignInButton from "./GoogleSignInButton.astro";
+import HashScroll from "./HashScroll.astro";
+
+interface Props {
+  nextPath?: string;
+  class?: string;
+  heading?: string;
+  blurb?: string;
+}
+
+const nextPath = Astro.props.nextPath ?? Astro.url.pathname;
+const extraClass = Astro.props.class ?? "";
+const heading = Astro.props.heading ?? "כניסה לחשבון";
+const blurb =
+  Astro.props.blurb ??
+  "האימייל הוא שם המשתמש. אותו חשבון לכל השירותים. סיסמה: 8 תווים לפחות, אות וספרה.";
+---
+
+<div id="customer-account-gate" class:list={["customer-account-gate", "scroll-mt-28", extraClass]} data-next={nextPath} dir="rtl">
+  <p data-cag-wait class="mb-3 hidden text-sm text-primary-dark">בודקים הרשאה…</p>
+  <div
+    data-cag-auth
+    class="mb-4 hidden space-y-2 border border-primary-dark/15 bg-white p-3 text-primary-dark"
+  >
+    <h2 class="text-base font-extrabold text-primary-dark">{heading}</h2>
+    <p class="text-xs text-primary-dark/70">{blurb}</p>
+    <form data-cag-form class="grid gap-2">
+      <label for="cag-email" class="text-sm font-semibold"
+        >אימייל
+        <input
+          id="cag-email"
+          name="email"
+          type="email"
+          required
+          autocomplete="username"
+          class="mt-1 w-full min-h-[44px] rounded-lg border border-primary-dark/15 px-3 py-1.5 text-sm"
+        />
+      </label>
+      <label for="cag-password" class="text-sm font-semibold">סיסמה</label>
+      <PasswordRevealField id="cag-password" wrapClass="mt-1 flex min-h-[44px] items-stretch overflow-hidden rounded-xl border border-primary-dark/15 bg-white" />
+      <p class="text-xs text-primary-dark/80">אפשר להירשם באימייל וסיסמה בלי גוגל.</p>
+      <PrivacyAgree id="cag-terms" checkboxName="acceptedTerms" variant="register" />
+      <div data-cag-actions class="flex flex-wrap items-center gap-2">
+        <button type="submit" formnovalidate class="inline-flex min-h-[44px] cursor-pointer items-center rounded-lg bg-accent-gold px-2.5 py-1 text-xs font-extrabold text-primary-dark">כניסה</button>
+        <button type="button" data-cag-register class="inline-flex min-h-[44px] cursor-pointer items-center rounded-lg border border-primary-dark/15 bg-white px-2.5 py-1 text-xs font-bold text-primary-dark">הרשמה</button>
+        <GoogleSignInButton
+          data-cag-google
+          class="hidden"
+          href={`/api/match/auth/google/start?next=${encodeURIComponent(nextPath)}`}
+        />
+      </div>
+    </form>
+    <p data-cag-google-off class="hidden text-xs text-primary-dark/60">כניסה עם גוגל לא זמינה כרגע. אפשר להירשם באימייל וסיסמה.</p>
+    <p data-cag-msg class="text-sm text-secondary-blue"></p>
+  </div>
+  <div data-cag-content>
+    <slot />
+  </div>
+</div>
+<HashScroll />
+
+<script is:inline>
+  (function () {
+    var gate = document.getElementById("customer-account-gate");
+    if (!gate) return;
+    var next = gate.getAttribute("data-next") || "/account/";
+    var qNext = new URLSearchParams(location.search).get("next");
+    if (qNext && qNext.charAt(0) === "/" && qNext.charAt(1) !== "/") next = qNext.slice(0, 200);
+    var wait = gate.querySelector("[data-cag-wait]");
+    var auth = gate.querySelector("[data-cag-auth]");
+    var content = gate.querySelector("[data-cag-content]");
+    var msg = gate.querySelector("[data-cag-msg]");
+    var form = gate.querySelector("[data-cag-form]");
+    var google = gate.querySelector("[data-cag-google]");
+    var googleOff = gate.querySelector("[data-cag-google-off]");
+    var terms = gate.querySelector("#cag-terms");
+    var reg = gate.querySelector("[data-cag-register]");
+
+    function termsAccepted() {
+      return !!(terms && terms.checked);
+    }
+
+    function rememberTermsCookie() {
+      if (!termsAccepted()) return;
+      document.cookie = "match_accepted_terms=1; Path=/; Max-Age=600; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
+    }
+
+    if (terms) {
+      terms.addEventListener("change", function () {
+        rememberTermsCookie();
+      });
+    }
+
+    function api(path, opts) {
+      opts = opts || {};
+      return fetch(path, {
+        credentials: "include",
+        headers: Object.assign({ "Content-Type": "application/json" }, opts.headers || {}),
+        method: opts.method,
+        body: opts.body,
+      }).then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (data) {
+          return { ok: res.ok, status: res.status, data: data };
+        });
+      });
+    }
+
+    function showLoggedIn() {
+      if (wait) wait.classList.add("hidden");
+      if (auth) auth.classList.add("hidden");
+      if (content) content.classList.remove("hidden");
+      document.dispatchEvent(new CustomEvent("asphalt:logged-in"));
+    }
+
+    function showAuth() {
+      if (wait) wait.classList.add("hidden");
+      if (auth) auth.classList.remove("hidden");
+      if (content) content.classList.add("hidden");
+      api("/api/match/auth/google/status").then(function (st) {
+        var configured = !!(st.ok && st.data && st.data.configured);
+        if (google) {
+          google.classList.toggle("hidden", !configured);
+          google.setAttribute("href", "/api/match/auth/google/start?next=" + encodeURIComponent(next));
+        }
+        if (googleOff) googleOff.classList.toggle("hidden", configured);
+      });
+    }
+
+    if (form) {
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var fd = new FormData(form);
+        var body = JSON.stringify({ email: fd.get("email"), password: fd.get("password") });
+        api("/api/match/auth/login", { method: "POST", body: body }).then(function (r) {
+          if (msg) msg.textContent = r.ok ? "" : "אימייל או סיסמה שגויים.";
+          if (r.ok) showLoggedIn();
+        });
+      });
+    }
+
+    if (reg) {
+      reg.addEventListener("click", function () {
+        if (terms) terms.setAttribute("required", "required");
+        if (!termsAccepted()) {
+          if (form && form.reportValidity) form.reportValidity();
+          if (msg) msg.textContent = "יש לאשר את תנאי השימוש ומדיניות הפרטיות.";
+          return;
+        }
+        rememberTermsCookie();
+        var fd = new FormData(form);
+        api("/api/match/auth/register", {
+          method: "POST",
+          body: JSON.stringify({
+            email: fd.get("email"),
+            password: fd.get("password"),
+            role: "candidate",
+            acceptedTerms: true,
+          }),
+        }).then(function (r) {
+          if (r.ok) {
+            if (msg) msg.textContent = "נרשמת.";
+            showLoggedIn();
+          } else if (r.status === 409) {
+            if (msg) msg.textContent = "האימייל כבר רשום — אפשר להתחבר.";
+          } else if (r.data && r.data.error === "weak_password") {
+            if (msg) msg.textContent = "סיסמה חלשה — 8 תווים, אות וספרה.";
+          } else if (r.data && r.data.error === "terms_required") {
+            if (msg) msg.textContent = "יש לאשר את תנאי השימוש ומדיניות הפרטיות.";
+          } else if (msg) msg.textContent = "לא ניתן להירשם כרגע.";
+        });
+      });
+    }
+
+    if (new URLSearchParams(location.search).get("error") === "terms_required" && msg) {
+      msg.textContent = "יש לאשר את תנאי השימוש ומדיניות הפרטיות לפני הרשמה.";
+    }
+
+    /* Account is optional everywhere except /account and /register, so other pages skip the probe (it only produced a 401 in the console for guests). */
+    var probePath = location.pathname.replace(/\/$/, "") || "/";
+    if (probePath !== "/account" && probePath !== "/register") { showLoggedIn(); return; }
+    if (probePath === "/register") {
+      /* /register: a guest must see the form, so wait for the answer instead of showing the logged-in content. */
+      if (content) content.classList.add("hidden");
+      if (wait) wait.classList.remove("hidden");
+    }
+    api("/api/match/me").then(function (me) {
+      var path = location.pathname.replace(/\/$/, "") || "/";
+      if (me.ok) {
+        if (next && path === "/account" && next !== "/account/" && next !== "/account") {
+          location.assign(next);
+          return;
+        }
+        showLoggedIn();
+      } else if (path === "/register") {
+        showAuth();
+      } else {
+        /* חובת הרשמה כבויה: הטופס גלוי. חשבון נשאר אופציונלי ב-/account */
+        showLoggedIn();
+      }
+    }).catch(function () {
+      if (probePath === "/register") showAuth();
+    });
+  })();
+</script>

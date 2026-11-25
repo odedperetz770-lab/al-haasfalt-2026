@@ -1,0 +1,988 @@
+---
+import { MATCH_ENABLED, dropMatch } from "../lib/match-visibility";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import BlogCard from "../components/BlogCard.astro";
+import MatchLiveFeed from "../components/MatchLiveFeed.astro";
+import {
+  getAllPosts,
+  getExcerpt,
+  getCoverImage,
+  getPostSlug,
+  getUniqueCoverImages,
+} from "../lib/posts";
+import { DATABASE_TERRITORIES } from "../lib/database-access";
+import databaseCounts from "../data/database_counts.json";
+import SemanticSearchInput from "../components/SemanticSearchInput.astro";
+import SmartRouterWizard from "../components/SmartRouterWizard.astro";
+import PilotServiceStrip from "../components/PilotServiceStrip.astro";
+import ServiceListIcon from "../components/ServiceListIcon.astro";
+import { INTERVIEW_PREP_LIVE } from "../lib/interview-prep-availability";
+import "../styles/pilot-theme.css";
+
+const allPosts = await getAllPosts();
+const latestPosts = allPosts.slice(0, 3);
+const latestCovers = getUniqueCoverImages(latestPosts);
+const estimateReadingMinutes = (body?: string) => {
+  const words = (body ?? "").trim().split(/\s+/).filter(Boolean).length;
+  return words > 0 ? Math.max(1, Math.round(words / 180)) : undefined;
+};
+
+const homeGraphSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ProfessionalService",
+      "@id": "https://al-haasfalt.com/#organization",
+      name: "על האספלט - הבית של סוכני השטח בישראל",
+      alternateName: "על האספלט | עודד פרץ",
+      description:
+        "על האספלט — מרכז כלים, מסמכים והסכמים משפטיים, ליווי שטח ומאגרים מקצועיים לסוכני שטח ולעסקים בישראל. עודד פרץ.",
+      url: "https://al-haasfalt.com",
+      logo: "https://al-haasfalt.com/favicon.svg",
+      image: "https://al-haasfalt.com/images/hero/og-default.jpg",
+      priceRange: "₪₪",
+      address: {
+        "@type": "PostalAddress",
+        addressCountry: "IL",
+        addressRegion: "ישראל (פריסה ארצית)",
+      },
+      areaServed: [
+        { "@type": "Country", name: "Israel" },
+        { "@type": "AdministrativeArea", name: "גוש דן והמרכז" },
+        { "@type": "AdministrativeArea", name: "צפון הארץ" },
+        { "@type": "AdministrativeArea", name: "דרום הארץ והשפלה" },
+      ],
+      sameAs: [
+        "https://www.facebook.com/profile.php?id=61568478185680",
+        "https://www.linkedin.com/in/oded-peretz-535610257/",
+      ],
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://al-haasfalt.com/#website",
+      url: "https://al-haasfalt.com/",
+      name: "על האספלט",
+      inLanguage: "he-IL",
+      publisher: { "@id": "https://al-haasfalt.com/#organization" },
+    },
+    {
+      "@type": "Person",
+      "@id": "https://al-haasfalt.com/#founder",
+      name: "עודד פרץ",
+      jobTitle: "מנהל מכירות, יועץ ארגוני ומייסד 'על האספלט'",
+      description:
+        "מנהל מכירות ומנהל מסחרי עם למעלה מ-25 שנות ניסיון בהובלת צוותי מכירות שטח, גיוס סוכנים וייעוץ ארגוני.",
+      knowsAbout: [
+        "מכירות שטח B2B",
+        "סוכני שטח",
+        "גיוס סוכני שטח",
+        "הסכמים מסחריים",
+      ],
+      worksFor: { "@id": "https://al-haasfalt.com/#organization" },
+      sameAs: ["https://www.linkedin.com/in/oded-peretz-535610257/"],
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://al-haasfalt.com/#faq",
+      mainEntity: [
+        {
+          "@type": "Question",
+          name: "מה זה שירות התאמת סוכנים (MATCH)?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "MATCH מחבר סוכני מכירות שטח B2B בישראל למעסיקים שמחפשים סוכן שטח. ההתאמה לפי אזור, ענף וניסיון. כשיש התאמה — עודד מודיע קודם למעסיק. שמות מטושטשים עד אישור. זה לא לוח דרושים פתוח.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "מה זה מגיעים מוכנים?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "מגיעים מוכנים מיועד למי שמרגיש חוסר ודאות לפני דיון משפטי ורוצה להגיע מוכן. מעלים מסמכים, צילומים והקלטות — תמונת מצב מול מאגרי ידע. נוצר אוטומטית (מערכת ובינה מלאכותית). לא ייעוץ משפטי ולא הבטחת תוצאה.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "באילו אזורים בארץ ניתנים השירותים הדיגיטליים והמאגר?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "השירותים והמאגרים באתר פועלים בפריסה ארצית מלאה בכל רחבי ישראל, כולל אזור המרכז, גוש דן, הצפון, הדרום והשפלה.",
+          },
+        },
+      ],
+    },
+  ],
+};
+// Structured data follows the same MATCH flag as the visible page (Google can show FAQ answers).
+for (const node of homeGraphSchema["@graph"] as Array<{
+  "@type"?: string;
+  mainEntity?: Array<{ name?: string; acceptedAnswer?: { text?: string } }>;
+}>) {
+  if (node["@type"] === "FAQPage" && node.mainEntity)
+    dropMatch(node.mainEntity, (q) => [null, q.name, q.acceptedAnswer?.text]);
+}
+---
+
+<BaseLayout
+  title="מכירות שטח – ייעוץ, גיוס וקריירה | עודד פרץ – על האספלט"
+  titleExact
+  description="הבית המקצועי של אנשי מכירות השטח בישראל: ליווי מערכי מכירות, גיוס ואבחון סוכני שטח וקורות חיים. עודד פרץ – למעלה מ-25 שנות ניסיון בשטח."
+>
+  <script
+    type="application/ld+json"
+    slot="head"
+    set:html={JSON.stringify(homeGraphSchema)}
+  />
+  <div class="home-canvas bg-[#F8FAFC] text-[#1E293B] min-h-screen" dir="rtl">
+    <!-- SECTION 1: COMPACT ASYMMETRIC OPENING + LEAD CV FEATURE -->
+    <section class="border-b border-[#D8E4E0] bg-white pt-6 pb-8 sm:pt-10 sm:pb-12">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div class="lg:col-span-7 flex flex-col gap-3.5 items-start text-right">
+            <p class="text-xs sm:text-sm font-bold tracking-wide text-slate-600 m-0">
+              על האספלט · עודד פרץ · למעלה מ-25 שנות ניסיון בניהול מכירות שטח
+              B2B
+            </p>
+            <h1
+              class="font-black tracking-tight text-[#1E293B] text-[1.85rem] sm:text-4xl lg:text-[2.65rem] leading-[1.15] m-0"
+              style="text-wrap: balance;"
+            >
+              הבית המקצועי של אנשי מכירות השטח בישראל
+            </h1>
+            <p class="text-sm sm:text-base text-slate-700 max-w-2xl leading-relaxed m-0">
+              על האספלט הוא מרכז כלים ומסמכים בשירות עצמי לסוכני מכירות שטח B2B, עובדים ומעסיקים בישראל: שדרוג קורות חיים, מאגר לקוחות לפי אזור, והכנת מסמכים והסכמים.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <a
+                href="#home-services-groups"
+                class="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#1F5FBF] hover:bg-[#174A96] px-6 py-3 text-sm sm:text-base font-bold text-white whitespace-nowrap no-underline transition-colors"
+              >
+                לכל קבוצות השירותים
+              </a>
+              <a
+                href="/services/cv/"
+                class="inline-flex min-h-12 items-center justify-center rounded-xl border-2 border-[#A7D7B8] bg-[#EDF7F0] hover:bg-white px-5 py-3 text-sm sm:text-base font-bold text-[#1E293B] whitespace-nowrap no-underline transition-colors"
+              >
+                לכלי קורות החיים ←
+              </a>
+            </div>
+            <p class="text-xs text-slate-500 m-0 pt-1">
+              השירותים הדיגיטליים באתר פועלים כמערכת טכנולוגית אוטומטית לשימוש
+              עצמי (Self-Help).
+            </p>
+          </div>
+
+          <div class="lg:col-span-5">
+            <!-- Live menu order: 7 cards with subtle family tint, 2px border, icon & single action; Lecture in 7th card -->
+            <ul class="home-fams" aria-label="קבוצות השירותים באתר">
+              <li style="--h:#2E7D4F;--t:#EDF7F0;--b:#A7D7B8">
+                <a href="/services/cv/">
+                  <span class="fam-head"><span class="fam-ic" aria-hidden="true">📄</span><span class="fam-name">קורות חיים</span></span>
+                  <span class="fam-sample fam-img" aria-hidden="true">
+                    <img src="/cv-entry/cv-clean-specimen.png" alt="" loading="eager" />
+                  </span>
+                </a>
+              </li>
+              <li style="--h:#475569;--t:#F1F5F9;--b:#B8C7D9">
+                <a href="/database/">
+                  <span class="fam-head"><span class="fam-ic" aria-hidden="true">📊</span><span class="fam-name">מאגר עסקים B2B</span></span>
+                  <span class="fam-sample fam-rows" aria-hidden="true">
+                    <i>חומרי בניין · צפון</i>
+                    <i>כלי עבודה · מרכז</i>
+                  </span>
+                </a>
+              </li>
+              <li style="--h:#6D4AAF;--t:#F4F0FA;--b:#CFC0EC">
+                <a href="/services/right-timing/">
+                  <span class="fam-head"><span class="fam-ic" aria-hidden="true">🧭</span><span class="fam-name">הזמן הנכון</span></span>
+                  <span class="fam-sample fam-gauge" aria-hidden="true">
+                    <i>להישאר</i>
+                    <span class="bar"><span></span></span>
+                    <i>לעבור</i>
+                  </span>
+                </a>
+              </li>
+              <li style="--h:#A16207;--t:#FEF9EC;--b:#E7C973">
+                <a href="/services/driver-shield/">
+                  <span class="fam-head"><span class="fam-ic" aria-hidden="true">🛡️</span><span class="fam-name">מגן נהג</span></span>
+                  <span class="fam-sample fam-letter" aria-hidden="true">
+                    <i>ערעור / המרה לאזהרה</i>
+                    <i class="line"></i>
+                  </span>
+                </a>
+              </li>
+              <li style="--h:#4F46E5;--t:#EEF2FF;--b:#BFC8F8">
+                <a href="/services/small-claim-filing/">
+                  <span class="fam-head"><span class="fam-ic" aria-hidden="true">⚖️</span><span class="fam-name">תביעה קטנה</span></span>
+                  <span class="fam-sample fam-cmp" aria-hidden="true">
+                    <i>טיוטה</i><b>✓ לפי סעיפים</b>
+                  </span>
+                </a>
+              </li>
+              <li style="--h:#C2410C;--t:#FFF4EE;--b:#F5BFA6">
+                <a href="/goready/">
+                  <span class="fam-head"><span class="fam-ic" aria-hidden="true">🎯</span><span class="fam-name">מגיעים מוכנים</span></span>
+                  <span class="fam-sample fam-letter" aria-hidden="true">
+                    <i>סדר ראיות לדיון</i>
+                    <i class="line s"></i>
+                  </span>
+                </a>
+              </li>
+              <li class="home-fam-7th" style="--h:#B45309;--t:#FFF8EB;--b:#ECC782">
+                <a href="/services/lectures/">
+                  <span class="fam-head"><span class="fam-ic" aria-hidden="true">🎤</span><span class="fam-name">הרצאה: על האספלט — מכירות שטח שעובדות</span></span>
+                </a>
+              </li>
+            </ul>
+            <p class="home-fams-note">דוגמאות עם נתוני דמה</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUBTLE TOP LECTURE BANNER (RIGHT UNDER HERO, LIGHT #1F5FBF, NO IMAGE, NO PRICE, HEBREW ONLY) -->
+    <div
+      id="home-lecture-banner"
+      class="w-full bg-[#EEF3FB] border-b border-[#1F5FBF]/20"
+    >
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+        <p class="text-xs sm:text-sm font-bold text-[#0F172A] m-0">
+          הרצאה חדשה: על האספלט, מכירות שטח שעובדות
+        </p>
+        <a
+          href="/services/lectures/"
+          class="inline-flex min-h-9 sm:min-h-10 items-center gap-1.5 rounded-lg bg-[#1F5FBF] hover:bg-[#1A52A6] text-white px-3.5 py-1.5 text-xs sm:text-sm font-bold no-underline transition-colors shrink-0"
+        >
+          <span>לפרטים</span>
+          <span aria-hidden="true">←</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- CALM MOVING SERVICE STRIP (WITH PAUSE + STATIC COMPARISON) -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-5">
+      <PilotServiceStrip />
+    </div>
+
+    <!-- SECTION 2: SERVICE GROUPS (OPEN HAIRLINE ROWS, NO DUPLICATES) -->
+    <section
+      id="home-services-groups"
+      class="py-10 sm:py-14 border-b border-stone-200"
+    >
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        <div class="flex flex-wrap items-baseline justify-between gap-3">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-black text-[#111827] m-0">
+              שירותים וכלים לפי צורך
+            </h2>
+            <p class="text-sm text-stone-600 mt-1 m-0">
+              בחרו את המסלול המתאים ישירות, ללא שאלונים מיותרים.
+            </p>
+          </div>
+          <a
+            href="/services/"
+            class="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-[#1D4ED8] hover:text-[#1E40AF] underline underline-offset-4"
+          >
+            <span>לכל השירותים והכלים באתר</span>
+            <span aria-hidden="true">←</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12">
+          <!-- Group 1: Documents & Procedure Prep -->
+          <div>
+            <h3 class="text-base sm:text-lg font-black text-[#111827] mb-4 pb-2 border-b-2 border-[#1F5FBF]">
+              מסמכים והכנה להליך (שימוש עצמי)
+            </h3>
+            <ul
+              class="space-y-2.5 list-none p-0 m-0"
+              aria-label="מסמכים והכנה להליך"
+            >
+              <li>
+                <a
+                  href="/services/small-claim-filing/"
+                  style="--h:#1F5FBF"
+                  class="svc-list-card group"
+                >
+                  <div class="flex items-center gap-3 min-w-0">
+                    <ServiceListIcon name="gavel" size="sm" color="#1F5FBF" />
+                    <div class="min-w-0">
+                      <p class="svc-card-heading font-bold text-[#111827] text-sm sm:text-base m-0">
+                        הגשת תביעה קטנה (תובע)
+                      </p>
+                      <p class="text-xs sm:text-sm text-slate-600 mt-0.5 m-0">
+                        עריכת טיוטת כתב תביעה ממוספרת לנט המשפט
+                      </p>
+                    </div>
+                  </div>
+                  <span class="svc-list-card-arrow text-sm" aria-hidden="true">
+                    ←
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/services/statement-of-defense"
+                  style="--h:#1F5FBF"
+                  class="svc-list-card group"
+                >
+                  <div class="flex items-center gap-3 min-w-0">
+                    <ServiceListIcon name="shield" size="sm" color="#1F5FBF" />
+                    <div class="min-w-0">
+                      <p class="svc-card-heading font-bold text-[#111827] text-sm sm:text-base m-0">
+                        כתב הגנה ומענה לתביעה כספית (נתבע)
+                      </p>
+                      <p class="text-xs sm:text-sm text-slate-600 mt-0.5 m-0">
+                        בית משפט השלום (סדר דין מהיר) ותביעות קטנות
+                      </p>
+                    </div>
+                  </div>
+                  <span class="svc-list-card-arrow text-sm" aria-hidden="true">
+                    ←
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/services/goready"
+                  style="--h:#1F5FBF"
+                  class="svc-list-card group"
+                >
+                  <div class="flex items-center gap-3 min-w-0">
+                    <ServiceListIcon name="scale" size="sm" color="#1F5FBF" />
+                    <div class="min-w-0">
+                      <p class="svc-card-heading font-bold text-[#111827] text-sm sm:text-base m-0">
+                        מגיעים מוכנים — הכנה וארגון ראיות לדיון
+                      </p>
+                      <p class="text-xs sm:text-sm text-slate-600 mt-0.5 m-0">
+                        סדר ראיות כרונולוגי ותרגול שאלות-תשובות לדיון
+                      </p>
+                    </div>
+                  </div>
+                  <span class="svc-list-card-arrow text-sm" aria-hidden="true">
+                    ←
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/services/before-you-sign/"
+                  style="--h:#1F5FBF"
+                  class="svc-list-card group"
+                >
+                  <div class="flex items-center gap-3 min-w-0">
+                    <ServiceListIcon
+                      name="contract"
+                      size="sm"
+                      color="#1F5FBF"
+                    />
+                    <div class="min-w-0">
+                      <p class="svc-card-heading font-bold text-[#111827] text-sm sm:text-base m-0">
+                        לפני שחותמים · בדיקת חוזה
+                      </p>
+                      <p class="text-xs sm:text-sm text-slate-600 mt-0.5 m-0">
+                        סקירה ממוקדת של תנאים והתחייבויות לפני חתימה
+                      </p>
+                    </div>
+                  </div>
+                  <span class="svc-list-card-arrow text-sm" aria-hidden="true">
+                    ←
+                  </span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Group 2: Work, Field Sales & B2B Database -->
+          <div>
+            <h3 class="text-base sm:text-lg font-black text-[#111827] mb-4 pb-2 border-b-2 border-[#A3305F]">
+              עבודה, מכירות ומאגר עסקים B2B
+            </h3>
+            <ul
+              class="space-y-2.5 list-none p-0 m-0"
+              aria-label="עבודה ומכירות"
+            >
+              <li>
+                <a
+                  href="/database/"
+                  style="--h:#A3305F"
+                  class="svc-list-card group"
+                >
+                  <div class="flex items-center gap-3 min-w-0">
+                    <ServiceListIcon
+                      name="database"
+                      size="sm"
+                      color="#A3305F"
+                    />
+                    <div class="min-w-0">
+                      <p class="svc-card-heading font-bold text-[#111827] text-sm sm:text-base m-0">
+                        מאגר עסקים B2B לפי אזור
+                      </p>
+                      <p class="text-xs sm:text-sm text-slate-600 mt-0.5 m-0">
+                        <strong class="text-[#111827]" data-home-db-total>
+                          {databaseCounts.total.toLocaleString("he-IL")}
+                        </strong>{" "}
+                        נקודות מכירה ב־16 קטגוריות ו־5 טריטוריות (גישה ל־30 יום)
+                      </p>
+                    </div>
+                  </div>
+                  <span class="svc-list-card-arrow text-sm" aria-hidden="true">
+                    ←
+                  </span>
+                </a>
+              </li>
+              {INTERVIEW_PREP_LIVE && (
+                <li>
+                  <a
+                    href="/services/interview-prep/"
+                    style="--h:#2E7D4F"
+                    class="svc-list-card group"
+                  >
+                    <div class="flex items-center gap-3 min-w-0">
+                      <ServiceListIcon name="chat" size="sm" color="#2E7D4F" />
+                      <div class="min-w-0">
+                        <p class="svc-card-heading font-bold text-[#111827] text-sm sm:text-base m-0">
+                          הכנה לראיון עבודה
+                        </p>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-0.5 m-0">
+                          מיקוד תשובות ודגשים לקראת ראיון מכירות
+                        </p>
+                      </div>
+                    </div>
+                    <span
+                      class="svc-list-card-arrow text-sm"
+                      aria-hidden="true"
+                    >
+                      ←
+                    </span>
+                  </a>
+                </li>
+              )}
+            </ul>
+
+            <!-- Territory quick jump links -->
+            <div
+              class="mt-4 flex flex-wrap items-center gap-2"
+              aria-label="טריטוריות במאגר"
+            >
+              <span class="text-xs font-bold text-stone-600">
+                טריטוריות במאגר:
+              </span>
+              {DATABASE_TERRITORIES.map((territory) => (
+                <a
+                  href={`/database/?region=${territory.id}#agent-unlock`}
+                  class="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-stone-300 bg-white hover:border-[#0F766E] px-3 py-1.5 text-xs font-bold text-[#18181B] no-underline transition-colors"
+                >
+                  <span
+                    class="inline-block h-2 w-2 rounded-full"
+                    style={`background:${territory.color}`}
+                    aria-hidden="true"
+                  ></span>
+                  <span>{territory.label}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact Secondary Access: Mobile/Inline Assistant + Collapsible Existing Search & Router -->
+        <div class="pt-4 border-t border-stone-200 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              id="home-open-concierge"
+              onclick="window.openLegalConcierge && window.openLegalConcierge()"
+              class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-stone-300 bg-white hover:border-[#1D4ED8] hover:text-[#1D4ED8] px-4 py-2 text-sm font-bold text-[#18181B] cursor-pointer transition-colors"
+            >
+              <span>שאל את העוזר — הכוונה מהירה לשירות המתאים</span>
+            </button>
+          </div>
+
+          <details
+            id="home-guided-tools"
+            class="border border-stone-200 rounded-xl bg-white"
+          >
+            <summary class="min-h-11 px-4 py-2.5 flex items-center justify-between gap-3 cursor-pointer text-sm font-bold text-[#18181B] list-none select-none hover:bg-stone-50 rounded-xl transition-colors">
+              <span>חיפוש חופשי ואשף התאמת שירות (פתיחה מתוך הבית)</span>
+              <span class="text-xs font-bold text-[#1D4ED8] shrink-0">
+                פתיחה / סגירה ▾
+              </span>
+            </summary>
+            <div class="p-4 pt-3 border-t border-stone-200 space-y-6">
+              <SemanticSearchInput />
+              <SmartRouterWizard />
+            </div>
+          </details>
+        </div>
+      </div>
+      <script is:inline>
+        fetch("/api/database-stats", { cache: "no-store" })
+          .then((r) => r.json())
+          .then((d) => {
+            const n = Number(d && d.total);
+            if (!d || !d.ok || !Number.isFinite(n) || n <= 0) return;
+            const formatted = Math.round(n).toLocaleString("he-IL");
+            const els = document.querySelectorAll("[data-home-db-total]");
+            els.forEach((el) => {
+              if (el.textContent.trim() !== formatted) {
+                el.textContent = formatted;
+              }
+            });
+          })
+          .catch(() => {});
+      </script>
+    </section>
+
+    <!-- SUBTLE BETWEEN-SECTION BANNERS (CV & CONTRACT CHECK, FAMILY HUES, NO IMAGES) -->
+    <section
+      class="py-4 bg-white border-b border-slate-200 space-y-3"
+      aria-label="מעבר מהיר לשירותים"
+    >
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
+        <div
+          id="home-cv-banner"
+          class="home-subtle-banner w-full rounded-xl border border-[#2E7D4F]/25 bg-[#EEF7F1] px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3"
+        >
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span
+              class="banner-ico inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#2E7D4F] border border-[#2E7D4F]/20"
+              aria-hidden="true"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                class="w-4 h-4"
+              >
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <path d="M14 2v6h6M8 13h8M8 17h5" />
+              </svg>
+            </span>
+            <p class="text-sm sm:text-base font-bold text-[#0F172A] m-0">
+              מגישים מועמדות לתפקיד שטח? קורות חיים בקריאות גבוהה, מבנה ברור והתאמה למשרה
+            </p>
+          </div>
+          <a
+            href="/services/cv/"
+            class="svc-cta-pill inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#2E7D4F] text-white px-4 py-2 text-xs sm:text-sm font-bold no-underline shrink-0"
+          >
+            <span>לכלי קורות החיים ←</span>
+          </a>
+        </div>
+
+        <div
+          id="home-contract-banner"
+          class="home-subtle-banner w-full rounded-xl border border-[#1D6B73]/25 bg-[#EDF6F7] px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3"
+        >
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span
+              class="banner-ico inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#1D6B73] border border-[#1D6B73]/20"
+              aria-hidden="true"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                class="w-4 h-4"
+              >
+                <path d="M9 11l3 3L22 4" />
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+              </svg>
+            </span>
+            <p class="text-sm sm:text-base font-bold text-[#0F172A] m-0">
+              לפני שחותמים על חוזה עבודה, עמלות או שכירות — בדיקת תנאים לפני
+              חתימה
+            </p>
+          </div>
+          <a
+            href="/services/before-you-sign/"
+            class="svc-cta-pill inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#1D6B73] text-white px-4 py-2 text-xs sm:text-sm font-bold no-underline shrink-0"
+          >
+            <span>לבדיקת חוזה ←</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: LECTURE HIGHLIGHT (HEBREW ONLY, LIGHT DESIGN, NO PHOTO) -->
+    <section
+      id="home-lectures-section"
+      class="py-10 sm:py-14 bg-white border-b border-slate-200"
+    >
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="rounded-3xl border border-[#1F5FBF]/20 bg-[#EEF3FB]/60 p-6 sm:p-8 shadow-xs">
+          <div class="border-r-4 border-[#1F5FBF] pr-5 sm:pr-7 py-1 max-w-3xl">
+            <h2 class="text-2xl sm:text-3xl font-black text-[#0F172A] m-0 mb-3">
+              על האספלט: מכירות שטח שעובדות
+            </h2>
+            <p class="text-sm sm:text-base text-slate-700 leading-relaxed m-0 mb-5">
+              הרצאה של 90 דקות לחברות שמעסיקות סוכני מכירות שטח — סיפורים
+              ותובנות מלמעלה מ-25 שנה בשטח ובניהול.
+            </p>
+            <a
+              href="/services/lectures/"
+              class="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#1F5FBF] hover:bg-[#1A52A6] text-white px-6 py-3 text-sm font-bold no-underline transition-colors shadow-xs"
+            >
+              <span>לפרטים על ההרצאה</span>
+              <span aria-hidden="true">←</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: USEFUL TOOLS & BLOG KNOWLEDGE (LOWER DOWN) -->
+    <section
+      id="home-useful-tools"
+      class="bg-white border-b border-stone-200 py-8 sm:py-10"
+      aria-label="כלים שימושיים"
+    >
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-end justify-between mb-4">
+          <div>
+            <p class="text-xs font-bold text-[#1F5FBF] m-0 mb-1">גישה מהירה</p>
+            <h2 class="section-heading heading-display text-xl sm:text-2xl font-black text-[#111827] m-0">
+              כלים שימושיים
+            </h2>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <a
+            href="/tools/ats-check/"
+            class="home-tool-pill flex items-center justify-between gap-3 rounded-xl border border-stone-200 bg-[#FAF9F6] hover:bg-white hover:border-[#2E7D4F] px-4 py-3 text-sm font-bold text-[#111827] no-underline transition-colors"
+          >
+            <span class="flex items-center gap-2.5 min-w-0">
+              <span
+                class="tool-ico inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF7F1] text-[#2E7D4F]"
+                aria-hidden="true"
+              >
+                ✓
+              </span>
+              <span class="truncate">בדיקת ATS לקורות חיים</span>
+            </span>
+            <span class="text-[#2E7D4F] shrink-0" aria-hidden="true">
+              ←
+            </span>
+          </a>
+          <a
+            href="/tools/deadlines/"
+            class="home-tool-pill flex items-center justify-between gap-3 rounded-xl border border-stone-200 bg-[#FAF9F6] hover:bg-white hover:border-[#1F5FBF] px-4 py-3 text-sm font-bold text-[#111827] no-underline transition-colors"
+          >
+            <span class="flex items-center gap-2.5 min-w-0">
+              <span
+                class="tool-ico inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF3FB] text-[#1F5FBF]"
+                aria-hidden="true"
+              >
+                ⏱
+              </span>
+              <span class="truncate">מחשבון מועדים משפטיים</span>
+            </span>
+            <span class="text-[#1F5FBF] shrink-0" aria-hidden="true">
+              ←
+            </span>
+          </a>
+          <a
+            href="/tools/debt-calculator/"
+            class="home-tool-pill flex items-center justify-between gap-3 rounded-xl border border-stone-200 bg-[#FAF9F6] hover:bg-white hover:border-[#1D6B73] px-4 py-3 text-sm font-bold text-[#111827] no-underline transition-colors"
+          >
+            <span class="flex items-center gap-2.5 min-w-0">
+              <span
+                class="tool-ico inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EDF6F7] text-[#1D6B73]"
+                aria-hidden="true"
+              >
+                ₪
+              </span>
+              <span class="truncate">מחשבון חוב וריבית</span>
+            </span>
+            <span class="text-[#1D6B73] shrink-0" aria-hidden="true">
+              ←
+            </span>
+          </a>
+          <a
+            href="/tools/resume-builder/"
+            class="home-tool-pill flex items-center justify-between gap-3 rounded-xl border border-stone-200 bg-[#FAF9F6] hover:bg-white hover:border-[#6A4BA3] px-4 py-3 text-sm font-bold text-[#111827] no-underline transition-colors"
+          >
+            <span class="flex items-center gap-2.5 min-w-0">
+              <span
+                class="tool-ico inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F3EFFB] text-[#6A4BA3]"
+                aria-hidden="true"
+              >
+                ✎
+              </span>
+              <span class="truncate">מחולל קורות חיים</span>
+            </span>
+            <span class="text-[#6A4BA3] shrink-0" aria-hidden="true">
+              ←
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="home-section--blog bg-[#FAF9F6] border-b border-stone-200 py-10 sm:py-14">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-end justify-between mb-6">
+          <div>
+            <p class="text-xs font-bold text-stone-500 m-0 mb-1">
+              ישר מהשטח, בלי פילטרים
+            </p>
+            <h2 class="section-heading heading-display text-2xl sm:text-3xl font-black text-[#111827] m-0">
+              מהבלוג ומרכז הידע
+            </h2>
+          </div>
+          <a
+            href="/blog/"
+            class="inline-flex min-h-[46px] items-center gap-1.5 border border-stone-300 bg-white px-4 py-2 text-sm font-bold text-[#18181B] hover:bg-stone-100 transition-colors rounded-xl no-underline"
+          >
+            <span>מרכז הידע</span>
+            <span aria-hidden="true">←</span>
+          </a>
+        </div>
+        <div class="home-blog-row flex gap-3 overflow-x-auto snap-x snap-mandatory -mx-4 px-4 pb-2 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:gap-4 sm:grid-cols-2 lg:grid-cols-3 sm:overflow-visible">
+          {latestPosts.map((post) => (
+            <div class="snap-start shrink-0 w-[78%] sm:w-auto">
+              <BlogCard
+                slug={getPostSlug(post)}
+                title={post.data.title}
+                date={post.data.date}
+                excerpt={getExcerpt(post.body ?? "", 80, post.data.title)}
+                image={
+                  latestCovers.get(getPostSlug(post)) ?? getCoverImage(post)
+                }
+                readingMinutes={estimateReadingMinutes(post.body)}
+                compact
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: ABOUT & DIRECT CONTACT -->
+    <section id="home-about" class="home-section--about bg-white py-8 sm:py-12">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          <div class="lg:col-span-5 lg:order-2">
+            <img
+              src="/images/about/summit-vista.webp"
+              alt="עודד פרץ מביט אל האופק בשקיעה - הראייה לטווח ארוך שמנחה את העבודה בשטח"
+              class="home-about-photo block w-full h-[260px] sm:h-[340px] lg:h-[400px] object-cover rounded-2xl border border-stone-200"
+              loading="lazy"
+            />
+          </div>
+          <div class="lg:col-span-7 lg:order-1">
+            <p class="text-xs font-bold text-stone-500 m-0 mb-1">
+              למה "על האספלט"
+            </p>
+            <h2 class="section-heading heading-display text-2xl sm:text-3xl font-black text-[#111827] mb-5">
+              קצת עליי
+            </h2>
+            <p class="text-lg sm:text-xl leading-snug font-medium text-[#111827] mb-4">
+              ״אני רוצה מערכת עם איכות הייטקיסטית ויעילות גרמנית״ — משפט אחד
+              ממנהל צעיר שחקוק בי עד היום, כי הוא שיקף בדיוק את מה שחסר לרוב
+              הארגונים שמפעילים אנשי מכירות שטח.
+            </p>
+            <p class="text-stone-700 leading-relaxed text-sm sm:text-base mb-4">
+              למעלה מ-25 שנה בניהול מכירות ובניית צוותים — בהיי-טק הבינלאומי,
+              ובשנים האחרונות בתעשייה ובבנייה. הניסיון הזה יודע לזהות איש מכירות
+              שטח אמיתי, איך הוא מתמודד עם דחייה ואיך הוא בונה אמון מול לקוח זר
+              תוך דקות.
+            </p>
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <a
+                href="/about/"
+                class="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 px-5 py-2.5 text-sm font-bold text-[#18181B] no-underline transition-colors"
+              >
+                קרא את הסיפור המלא ←
+              </a>
+              <a
+                href="/contact/"
+                class="inline-flex min-h-[46px] items-center justify-center rounded-xl bg-[#18181B] hover:bg-stone-800 px-5 py-2.5 text-sm font-bold text-white no-underline transition-colors"
+              >
+                מעבר לדף צור קשר
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <style>
+    /* Same on every screen size: the sections stay open and the summary row is a plain heading. */
+    .m-acc > summary {
+      list-style: none;
+      pointer-events: none;
+    }
+    .m-acc > summary::-webkit-details-marker {
+      display: none;
+    }
+  </style>
+  <style>
+    /* Family gallery (design proposal 20.11.2026). 2 columns on phones, 2 on desktop beside the heading. */
+    .home-fams {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .home-fams li {
+      margin: 0;
+    }
+    .home-fams a {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      height: 100%;
+      min-height: 112px;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--t, #F8FAFC);
+      border: 2px solid var(--b, #D8E4E0);
+      text-decoration: none;
+      color: #1E293B;
+      transition:
+        background 0.15s,
+        border-color 0.15s,
+        transform 0.15s;
+    }
+    .home-fams li.home-fam-7th {
+      grid-column: 1 / -1;
+    }
+    .home-fams li.home-fam-7th a {
+      min-height: 54px;
+      justify-content: center;
+    }
+    .fam-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fam-ic {
+      font-size: 16px;
+      line-height: 1;
+      flex: none;
+    }
+    .home-fams a:hover,
+    .home-fams a:focus-visible {
+      background: #ffffff;
+      border-color: var(--h);
+      transform: translateY(-1px);
+    }
+    .home-fams a:focus-visible {
+      outline: 2px solid var(--h);
+      outline-offset: 2px;
+    }
+    .fam-name {
+      font-weight: 900;
+      font-size: 15px;
+      line-height: 1.3;
+      color: #222120;
+    }
+    .fam-name::after {
+      content: "\00a0←";
+      color: var(--h);
+    }
+    .fam-sample {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: auto;
+      padding: 8px;
+      border-radius: 10px;
+      background: var(--t);
+      font-size: 11.5px;
+      line-height: 1.35;
+      color: #33312e;
+      font-style: normal;
+    }
+    .fam-sample i {
+      font-style: normal;
+      display: block;
+    }
+    .fam-sample .line {
+      height: 6px;
+      border-radius: 3px;
+      background: color-mix(in srgb, var(--h) 28%, #fff);
+    }
+    .fam-sample .line.s {
+      width: 62%;
+    }
+    .fam-cmp {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      column-gap: 6px;
+      row-gap: 3px;
+    }
+    .fam-cmp b {
+      font-weight: 700;
+      color: var(--h);
+    }
+    .fam-cmp b.warn {
+      color: #b42318;
+    }
+    .fam-letter i:first-child {
+      font-weight: 700;
+    }
+    .fam-img {
+      padding: 0;
+      overflow: hidden;
+      height: 74px;
+      background: #fff;
+      border: 1px solid #e5e4e0;
+    }
+    .fam-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top;
+      display: block;
+    }
+    .fam-gauge {
+      flex-direction: row;
+      align-items: center;
+      gap: 6px;
+    }
+    .fam-gauge .bar {
+      flex: 1;
+      height: 8px;
+      border-radius: 4px;
+      background: #fff;
+      overflow: hidden;
+    }
+    .fam-gauge .bar span {
+      display: block;
+      width: 64%;
+      height: 100%;
+      background: var(--h);
+    }
+    .fam-rows i {
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: #fff;
+    }
+    .fam-article i:first-child {
+      font-family: "Frank Ruhl Libre", "David", serif;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .home-fams-note {
+      margin: 8px 0 0;
+      font-size: 12px;
+      color: #5e5c57;
+    }
+    @media (min-width: 640px) {
+      .fam-name {
+        font-size: 16px;
+      }
+      .fam-sample {
+        font-size: 12.5px;
+      }
+    }
+  </style>
+</BaseLayout>

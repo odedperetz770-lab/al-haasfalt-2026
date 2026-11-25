@@ -1,0 +1,150 @@
+---
+import { Image } from "astro:assets";
+import { CONTACT } from "../consts";
+
+
+interface CtaLink {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  title: string;
+  subtitle?: string;
+  eyebrow?: string;
+  backgroundImage?: string;
+  textureClass?: string;
+  primaryCta?: CtaLink;
+  secondaryCta?: CtaLink;
+  showPhone?: boolean;
+  size?: "large" | "compact";
+  /** Framed editorial two-column hero image (not a full-bleed darkened
+   * background) - see ASPHALT_IMAGE_INTEGRATION_REPORT.md. Additive: pages
+   * that don't pass `image` render exactly as before. Kept deliberately
+   * separate from `backgroundImage` (unused by any page, and its
+   * .hero-overlay dark gradient would fight the un-darkened service
+   * imagery this prop exists for). */
+  image?: ImageMetadata;
+  imageAlt?: string;
+}
+
+const {
+  title,
+  subtitle,
+  eyebrow,
+  backgroundImage,
+  textureClass,
+  primaryCta,
+  secondaryCta,
+  showPhone = false,
+  size = "large",
+  image,
+  imageAlt = "",
+} = Astro.props;
+
+const hasAside = await Astro.slots.has("aside");
+const splitLayout = Boolean(image) || hasAside;
+---
+
+<section
+  class:list={[
+    "relative hero-light-surface text-[#222120] overflow-hidden",
+    size === "large" ? "py-10 sm:py-12" : "py-8 sm:py-10",
+  ]}
+  style="border-bottom: 1px solid #E5E4E0;"
+>
+  <div class:list={["relative mx-auto px-4 sm:px-6 lg:px-8", splitLayout ? "max-w-7xl" : "max-w-5xl"]}>
+    <div class:list={splitLayout ? ["grid lg:grid-cols-12 gap-8 lg:gap-10 items-center"] : []}>
+      <div
+        class:list={[
+          "hero-text-container gap-4",
+          image
+            ? "lg:col-span-6 items-center text-center lg:items-start lg:text-right"
+            : hasAside
+              ? "lg:col-span-7 items-center text-center lg:items-start lg:text-right"
+              : "items-center text-center",
+        ]}
+      >
+        {
+          eyebrow && (
+            <p class:list={["inline-flex items-center gap-2.5 text-[#1F5FBF] text-xs uppercase tracking-[0.16em] font-bold", image && "lg:justify-start"]}>
+              <span class="h-px w-6 bg-[#1F5FBF]/50" aria-hidden="true" />
+              {eyebrow}
+            </p>
+          )
+        }
+        {
+          !eyebrow && (
+            <div class:list={["h-px w-14 bg-accent-gold/60", image && "lg:mr-0"]} aria-hidden="true" />
+          )
+        }
+        <h1 class="hero-title font-bold max-w-3xl text-[#222120]">
+          {title}
+        </h1>
+        {
+          subtitle && (
+            <p class="hero-subtitle-match text-[#4A4844] max-w-2xl font-normal">
+              {subtitle}
+            </p>
+          )
+        }
+
+        {
+          (primaryCta || secondaryCta) && (
+            <div class:list={["flex w-full max-w-2xl flex-col flex-wrap items-center gap-4 sm:flex-row", image ? "lg:justify-start justify-center" : "justify-center"]}>
+              {primaryCta && (
+                <a
+                  href={primaryCta.href}
+                  data-gated-cta={primaryCta.href.startsWith("#") ? "" : undefined}
+                  class="btn-lift inline-flex w-full sm:w-auto cursor-pointer items-center justify-center gap-3 rounded-xl bg-[#1F5FBF] hover:bg-[#174A96] px-8 py-3.5 font-semibold text-white shadow-sm"
+                >
+                  {primaryCta.label}
+                </a>
+              )}
+              {secondaryCta && (
+                <a
+                  href={secondaryCta.href}
+                  class="btn-lift inline-flex items-center gap-2 rounded-xl px-2 py-2 font-bold text-[#222120] hover:text-blue-900 border-b-2 border-transparent hover:border-blue-600 transition-colors"
+                >
+                  {secondaryCta.label}
+                </a>
+              )}
+            </div>
+          )
+        }
+
+        {
+          showPhone && (
+            <p>
+              <a
+                href="/contact/"
+                class="inline-flex items-center gap-2 text-base font-semibold text-slate-700 hover:text-amber-600 transition-colors"
+              >
+                <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                פנייה בטופס יצירת קשר
+              </a>
+            </p>
+          )
+        }
+      </div>
+
+      {
+        image && (
+          <div class="lg:col-span-6">
+            <div class="corner-cut relative aspect-[16/9] overflow-hidden">
+              <Image src={image} alt={imageAlt} class="w-full h-full object-cover" loading="eager" widths={[480, 840, 1200]} sizes="(min-width: 1024px) 48vw, 100vw" />
+              <div class="absolute inset-0 border border-[#222120]/10" aria-hidden="true"></div>
+            </div>
+          </div>
+        )
+      }
+      {
+        hasAside && !image && (
+          <div class="hidden lg:block lg:col-span-5 w-full text-right">
+            <slot name="aside" />
+          </div>
+        )
+      }
+    </div>
+  </div>
+</section>

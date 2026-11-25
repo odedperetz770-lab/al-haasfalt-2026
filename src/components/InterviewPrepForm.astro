@@ -1,0 +1,135 @@
+---
+import FormField from "./ui/FormField.astro";
+import FieldHint from "./FieldHint.astro";
+import ChoiceHelp from "./ChoiceHelp.astro";
+import PrivacyAgree from "./PrivacyAgree.astro";
+import {
+  IL_PHONE_PATTERN,
+  IL_PHONE_TITLE,
+  INDUSTRY_VERTICALS,
+  TARGET_ROLES,
+  EXPERIENCE_BANDS,
+  WEAK_SPOTS,
+} from "../lib/field-dictionary";
+---
+
+<form id="interview-prep-form" class="flex flex-col gap-5 bg-white border-t-2 border-accent-gold p-6 sm:p-8 shadow-sm" dir="rtl">
+  <h3 class="font-bold text-text-dark text-lg">פרטי הסימולציה</h3>
+  <div class="grid sm:grid-cols-2 gap-5">
+    <FormField id="ip-name" name="candidate_name" label="שם מלא" required minlength="2" autocomplete="name" placeholder="שם פרטי ומשפחה" />
+    <div>
+      <label for="ip-phone" class="block font-semibold text-text-dark mb-1.5">מספר טלפון</label>
+      <input id="ip-phone" name="candidate_phone" type="tel" required minlength="9" maxlength="15" pattern={IL_PHONE_PATTERN} title={IL_PHONE_TITLE} placeholder="0XXXXXXXXX" autocomplete="tel" class="w-full rounded-lg border border-primary-dark/20 px-4 py-2.5" />
+      <FieldHint kind="write" text={IL_PHONE_TITLE} />
+    </div>
+  </div>
+  <FormField id="ip-company" name="target_company_name" label="שם החברה שאליה אתה מתראיין" required minlength="2" placeholder='למשל: טמבור, נירלט, שניידר, חמת' />
+  <div>
+    <label for="ip-role" class="block font-semibold text-text-dark mb-1.5">התפקיד המבוקש בראיון</label>
+    <select id="ip-role" name="target_role" required class="w-full rounded-lg border border-primary-dark/20 px-4 py-2.5 bg-white">
+      <option value="">בחרו</option>
+      {TARGET_ROLES.map(([v, l]) => <option value={v}>{l}</option>)}
+      <option value="other">אחר / נושא אחר (כתיבה חופשית)</option>
+    </select>
+    <ChoiceHelp>
+      התפקיד שאתם מתראיינים אליו עכשיו — לא בהכרח התפקיד הנוכחי. KAM = ניהול תיק לקוחות קיימים, לא פתיחת נקודות מאפס.
+    </ChoiceHelp>
+  </div>
+  <div>
+    <label for="ip-industry" class="block font-semibold text-text-dark mb-1.5">ענף הפעילות של החברה המגייסת</label>
+    <select id="ip-industry" name="industry_vertical" required class="w-full rounded-lg border border-primary-dark/20 px-4 py-2.5 bg-white">
+      <option value="">בחרו</option>
+      {INDUSTRY_VERTICALS.map(([v, l]) => <option value={v}>{l}</option>)}
+      <option value="other">אחר / נושא אחר (כתיבה חופשית)</option>
+    </select>
+    <ChoiceHelp>
+      הענף של החברה שאליה אתם מתראיינים, לא הענף של המעסיק הנוכחי. HORECA = מסעדות, בתי מלון וקפה.
+    </ChoiceHelp>
+  </div>
+  <fieldset>
+    <legend class="font-semibold text-text-dark mb-2">שנות הניסיון שלך במכירות שטח</legend>
+    <div class="flex flex-col gap-2">
+      {EXPERIENCE_BANDS.map(([v, l]) => (
+        <label class="flex items-center gap-2 text-sm"><input type="radio" name="current_experience_level" value={v} required /> {l}</label>
+      ))}
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend class="font-semibold text-text-dark mb-2">באיזה נושא הסימולטור יאתגר אותך (לפחות אחד)</legend>
+    <div class="flex flex-col gap-2">
+      {WEAK_SPOTS.map(([v, l]) => (
+        <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="weak_spot_focus" value={v} /> {l}</label>
+      ))}
+      <label class="flex items-center gap-2 text-sm">
+        <input type="checkbox" name="weak_spot_focus" value="other" id="ip-weak-other-chk" /> אחר / נושא אחר (כתיבה חופשית)
+      </label>
+      <div id="ip-weak-other-wrap" class="hidden mt-1 pr-6">
+        <input type="text" name="weak_spot_other" id="ip-weak-other-text" placeholder="פרטו כאן את הנושא או האתגר..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-slate-50 focus:bg-white outline-none" />
+      </div>
+    </div>
+    <FieldHint kind="choose" text="חובה לבחור לפחות נושא אחד. בלי בחירה השליחה נחסמת בצד הלקוח." />
+  </fieldset>
+  <fieldset>
+    <legend class="font-semibold text-text-dark mb-2">מצב סימולציה</legend>
+    <label class="flex items-center gap-2 text-sm mb-1"><input type="radio" name="simulation_mode" value="text" checked /> ראיון בטקסט (צ׳אט / מפגש חי)</label>
+    <label class="flex items-center gap-2 text-sm"><input type="radio" name="simulation_mode" value="audio" /> סימולציה קולית — יתואם במפגש (אין בוט קולי אוטומטי באתר)</label>
+    <ChoiceHelp>טקסט הוא ברירת המחדל. קולי = תיאום במפגש, לא הקלטה אוטומטית באתר.</ChoiceHelp>
+  </fieldset>
+  <PrivacyAgree id="ip-privacy" />
+  <p id="ip-status" class="hidden text-sm font-medium px-4 py-3 rounded-xl" role="status"></p>
+  <button id="ip-submit" type="submit" class="btn-lift inline-flex items-center justify-center bg-primary-dark hover:bg-black px-8 py-3 font-bold text-white hover:text-white transition-colors self-start cursor-pointer disabled:opacity-60 disabled:text-gray-200">שליחת בקשה לסימולציה</button>
+</form>
+
+<script is:inline>
+  const form = document.getElementById("interview-prep-form");
+  const statusEl = document.getElementById("ip-status");
+  const btn = document.getElementById("ip-submit");
+  function show(text, kind) {
+    statusEl.classList.remove("hidden", "bg-red-50", "text-red-700", "bg-green-50", "text-green-700");
+    statusEl.classList.add(kind === "error" ? "bg-red-50" : "bg-green-50", kind === "error" ? "text-red-700" : "text-green-700");
+    statusEl.textContent = text;
+  }
+  const weakOtherChk = document.getElementById("ip-weak-other-chk");
+  const weakOtherWrap = document.getElementById("ip-weak-other-wrap");
+  weakOtherChk?.addEventListener("change", (e) => {
+    weakOtherWrap?.classList.toggle("hidden", !e.target.checked);
+  });
+
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    const data = new FormData(form);
+    const spots = data.getAll("weak_spot_focus");
+    const otherVal = data.get("weak_spot_other");
+    if (otherVal && typeof otherVal === "string" && otherVal.trim()) {
+      spots.push("אחר: " + otherVal.trim());
+    }
+    if (!spots.length) { show("יש לבחור לפחות נושא אחד לתרגול.", "error"); return; }
+    btn.disabled = true;
+    try {
+      const res = await fetch("/api/submit-interview-prep", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          candidate_name: data.get("candidate_name"),
+          candidate_phone: data.get("candidate_phone"),
+          target_company_name: data.get("target_company_name"),
+          target_role: data.get("target_role"),
+          industry_vertical: data.get("industry_vertical"),
+          current_experience_level: data.get("current_experience_level"),
+          weak_spot_focus: spots,
+          simulation_mode: data.get("simulation_mode"),
+        }),
+      });
+      const body = await res.json().catch(() => null);
+      if (res.ok) {
+        show("הפרטים נקלטו. נחזור אליכם לתיאום מועד לסימולציה.", "ok");
+        sessionStorage.setItem("resume-submitted:" + location.pathname, "1");
+        if (body && body.requestId) sessionStorage.setItem("interview-prep-service-request-id", body.requestId);
+        document.dispatchEvent(new CustomEvent("resume-form:submitted"));
+      } else show((body && body.error) || "שגיאה בשליחה.", "error");
+    } catch {
+      show("שגיאה בשליחה.", "error");
+    } finally { btn.disabled = false; }
+  });
+</script>

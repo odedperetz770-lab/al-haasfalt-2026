@@ -1,0 +1,125 @@
+---
+/**
+ * Small-claims helper tools (claim + defense pages): court-fee calculator,
+ * where to file, and a hearing-day checklist. Procedural guidance only —
+ * every box sends the reader to the official gov.il page to confirm.
+ */
+import {
+  SMALL_CLAIMS_CEILING_ILS,
+  SMALL_CLAIMS_CEILING_AS_OF_YEAR,
+  SMALL_CLAIMS_CEILING_SOURCE_URL,
+} from "../lib/small-claims-ceiling";
+import { SMALL_CLAIM_RULES } from "../lib/small-claim-rules";
+
+interface Props {
+  role?: "plaintiff" | "defendant";
+}
+const { role = "plaintiff" } = Astro.props;
+const ceiling = SMALL_CLAIMS_CEILING_ILS.toLocaleString("he-IL");
+---
+
+<section data-no-price-swap class="sct mt-10 rounded-3xl border border-slate-200 bg-white p-5 sm:p-7 shadow-sm" dir="rtl" aria-labelledby="sct-title">
+  <h2 id="sct-title" class="text-xl sm:text-2xl font-black text-[#222120] mb-1">כלים לתביעה קטנה</h2>
+  <p class="text-sm text-slate-500 mb-5">מידע כללי לעזרה עצמית — לא ייעוץ משפטי. לפני הגשה מאמתים באתר הרשות השופטת.</p>
+
+  <div class="grid gap-4 md:grid-cols-3">
+    {role === "plaintiff" && (
+      <div class="rounded-2xl border border-sky-200 bg-sky-50/60 p-4 space-y-3">
+        <h3 class="font-black text-[#1F5FBF]">🧮 מחשבון אגרה</h3>
+        <div>
+          <label for="sct-amount" class="block text-sm font-bold text-slate-700 mb-1">סכום התביעה (₪)</label>
+          <input id="sct-amount" type="number" inputmode="numeric" min="1" max={SMALL_CLAIMS_CEILING_ILS} data-fee-pct={SMALL_CLAIM_RULES.feePercent} data-fee-min={SMALL_CLAIM_RULES.feeMinIls} data-fee-round={SMALL_CLAIM_RULES.feeRoundTo} placeholder="לדוגמה 12,000"
+            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base" />
+        </div>
+
+        <div class="space-y-1">
+          <span class="block text-[11px] font-bold text-slate-600">בחירה מהירה:</span>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" class="sct-quick-btn px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 text-xs font-semibold cursor-pointer" data-amount="29000">
+              29,000 ₪ <span class="text-[10px] text-slate-500 font-normal">(המוכר)</span>
+            </button>
+            <button type="button" class="sct-quick-btn px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 text-xs font-semibold cursor-pointer" data-amount="35000">
+              35,000 ₪
+            </button>
+            <button type="button" class="sct-quick-btn px-2 py-1 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold cursor-pointer" data-amount={SMALL_CLAIMS_CEILING_ILS}>
+              {ceiling} ₪ <span class="text-[10px] text-amber-700 font-normal">(התקרה)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="p-2.5 rounded-xl bg-blue-100/70 border border-blue-200 text-[11px] text-blue-950 leading-relaxed">
+          <strong>הבהרה לגבי תקרת הסכום:</strong> בעבר התקרה המוכרת עמדה על 29,000–30,000 ₪ (רפורמת סעיף 60 והליך מהיר). כיום, בהתאם לצו שר המשפטים, התקרה המרבית המעודכנת עלתה ל-<strong>{ceiling} ₪</strong>.
+        </div>
+
+        <p id="sct-fee" class="text-sm text-slate-700" aria-live="polite">אגרה: 1% מסכום התביעה, ולא פחות מ-50 ₪.</p>
+        <p class="text-xs text-slate-500">תקרת התביעה נכון ל-{SMALL_CLAIMS_CEILING_AS_OF_YEAR}: {ceiling} ₪.</p>
+      </div>
+    )}
+
+    <div class="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4">
+      <h3 class="font-black text-[#065f46] mb-2">📍 איפה מגישים?</h3>
+      <p class="text-sm text-slate-700 leading-relaxed">
+        {role === "plaintiff"
+          ? "בדרך כלל בבית המשפט לתביעות קטנות באזור שבו גר או עובד הנתבע, או באזור שבו נוצרה ההתחייבות, היה אמור להתקיים החוזה, או קרה האירוע."
+          : "את כתב ההגנה מגישים לאותו בית משפט שבו הוגשה התביעה — מספר התיק ושם בית המשפט מופיעים בכתב התביעה שקיבלתם."}
+      </p>
+      <a href={SMALL_CLAIMS_CEILING_SOURCE_URL} target="_blank" rel="noopener" class="mt-3 inline-block text-sm font-bold text-[#1A52A6] underline">
+        לדף הרשמי בגוב.איל ←
+      </a>
+    </div>
+
+    <div class="rounded-2xl border border-amber-200 bg-amber-50/60 p-4">
+      <h3 class="font-black text-[#4A2119] mb-2">✅ לקראת הדיון</h3>
+      <ul class="text-sm text-slate-700 space-y-1.5 leading-relaxed">
+        <li>• מביאים את כל המסמכים והנספחים — מקור ועותקים.</li>
+        <li>• מכינים סיכום של 2–3 דקות: מה קרה, מה הנזק, מה מבקשים.</li>
+        <li>• עדים? מוודאים שיגיעו, או מבקשים זימון מבעוד מועד.</li>
+        <li>• מגיעים מוקדם, עם תעודה מזהה.</li>
+        <li>• שוקלים מראש אם תסכימו לפשרה, ובאיזה סכום.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="mt-4 p-3.5 rounded-2xl bg-sky-50 border border-sky-200 text-xs text-sky-950 flex items-center justify-between gap-3 flex-wrap">
+    <div class="flex items-center gap-2">
+      <span class="text-base">✈️</span>
+      <span><strong>התביעה נוגעת לטיסה שבוטלה או התעכבה?</strong> חוק שירותי תעופה מעניק פיצוי סטטוטורי קבוע של עד 3,670 ₪ לנוסע ללא הוכחת נזק.</span>
+    </div>
+    <a href="/services/flight-compensation/" class="font-bold text-sky-800 hover:text-sky-900 underline whitespace-nowrap">
+      לכלי פיצוי טיסות &larr;
+    </a>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    var input = document.getElementById("sct-amount");
+    var out = document.getElementById("sct-fee");
+    if (!input || !out) return;
+    var cap = Number(input.getAttribute("max")) || 0;
+    input.addEventListener("input", function () {
+      var amount = Math.round(Number(input.value) || 0);
+      if (amount <= 0) {
+        out.textContent = "אגרה: 1% מסכום התביעה, ולא פחות מ-50 ₪.";
+        return;
+      }
+      if (cap && amount > cap) {
+        out.textContent = "הסכום מעל תקרת התביעות הקטנות (" + cap.toLocaleString("he-IL") + " ₪). אפשר להפחית את הסכום לתקרה או לפנות לבית משפט השלום.";
+        return;
+      }
+      var step = Number(input.dataset.feeRound) || 5;
+      var fee = Math.max(Number(input.dataset.feeMin) || 50, Math.ceil((amount * (Number(input.dataset.feePct) || 1)) / 100 / step - 1e-9) * step);
+      out.innerHTML = "אגרה משוערת: <strong>" + fee.toLocaleString("he-IL") + " ₪</strong> (1%, מינימום 50 ₪). הסכום המדויק מחושב בנט המשפט.";
+    });
+
+    document.querySelectorAll(".sct-quick-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var val = btn.getAttribute("data-amount");
+        if (input && val) {
+          input.value = val;
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+      });
+    });
+  })();
+</script>

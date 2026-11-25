@@ -1,0 +1,140 @@
+import { MATCH_CATEGORIES } from "./field-dictionary.ts";
+import { BLOG_DUPLICATE_CANONICAL } from "./blog-duplicates.ts";
+import { orgServices, candidateServices } from "../data/services.ts";
+import { MATCH_ENABLED, isMatchHref, dropMatch } from "./match-visibility.ts";
+import { isDraftFormat } from "../data/document-formats.ts";
+import { interviewPrepOfferAllowed } from "./interview-prep-availability.ts";
+
+export type IndexableLink = { href: string; title: string };
+
+export const INDEX_ALIASES_TO_DROP = [
+  "/match",
+  // Redirect stubs and noindex pages: a sitemap lists only pages that should be indexed.
+  "/small-claims",
+  "/services/evidence-transcript",
+  "/tools/new-client",
+  "/tools/debt-calculator",
+  "/services/consulting",
+  "/services/circle",
+  "/services/onboarding",
+  "/services/legal-tech/driver-shield",
+  "/trainings/b2b-field-agents",
+  "/trainings/ceramics",
+  "/services/cv-executive",
+  "/services/contract-review",
+  "/services/timing-analysis",
+  "/services/tviat-maavid",
+  "/database/ceramics",
+  "/database/cnc-machining",
+  "/database/technical-supplies",
+  "/ar/goready",
+  "/ar/privacy",
+  "/ar/services/contract-construction",
+  "/ar/services/small-claim-filing",
+  "/ar/services/statement-of-defense",
+  "/ar/services/employer-claim",
+  "/ar/services/driver-shield",
+  "/ar/services/before-you-sign",
+  "/ar/services/cv-polish",
+  "/404",
+  "/match/portal",
+  // Alias pages: noindex + canonical to the real service page (Search Console 2026-09-25)
+  "/refund",
+  "/services/circles",
+  "/services/employer-circles",
+  "/services/cv-polish",
+  "/services/cv-senior",
+  "/services/screening",
+  "/services/course",
+  "/services/contract-employee",
+  "/services/contract-employer",
+  "/services/labor-claim",
+  "/services/small-claims",
+  "/services/small-claims-defense",
+  "/services/goready",
+  "/services/candidate-assessment",
+  // Appeal aliases: same department as the main page, canonical points there
+  "/appeal/supervision",
+  "/appeal/business_licensing",
+  "/appeal/building_inspection",
+  // Private / in-app pages
+  "/match/dashboard",
+  "/goready/secure-upload",
+  "/services/contract-construction/ai-review",
+  ...Object.keys(BLOG_DUPLICATE_CANONICAL).map((id) => `/blog/${id}`),
+] as const;
+
+export function pathShouldNotBeInXmlSitemap(path: string): boolean {
+  const normalized = path.replace(/\/$/, "") || "/";
+  if (normalized.endsWith(".json")) return true;
+  if (normalized === "/admin" || normalized.startsWith("/admin/")) return true;
+  if (!MATCH_ENABLED && isMatchHref(normalized)) return true;
+  // Interview prep is off for now: its notice page stays out of the sitemap (it is noindex too).
+  if (!interviewPrepOfferAllowed(normalized)) return true;
+  // Template generators waiting for Oded's text (DRAFT_FORMATS) stay out of the sitemap.
+  const tmpl = normalized.match(/^\/templates\/([^/]+)$/);
+  if (tmpl && isDraftFormat(tmpl[1])) return true;
+  return (INDEX_ALIASES_TO_DROP as readonly string[]).includes(normalized);
+}
+
+export const SITE_SECTION: IndexableLink[] = [
+  { href: "/", title: "דף הבית" },
+  { href: "/about/", title: "אודות עודד פרץ" },
+  { href: "/contact/", title: "צור קשר" },
+  { href: "/privacy/", title: "מדיניות פרטיות" },
+  { href: "/terms/", title: "תנאי שימוש" },
+  { href: "/accessibility/", title: "הצהרת נגישות" },
+  { href: "/discretion/", title: "מדיניות דיסקרטיות" },
+  { href: "/sitemap/", title: "מפת אתר (HTML)" },
+];
+
+function uniqueByHref(items: IndexableLink[]): IndexableLink[] {
+  const seen = new Set<string>();
+  const out: IndexableLink[] = [];
+  for (const item of items) {
+    if (seen.has(item.href)) continue;
+    seen.add(item.href);
+    out.push(item);
+  }
+  return out;
+}
+
+export const SERVICE_SECTION: IndexableLink[] = uniqueByHref([
+  { href: "/services/", title: "מרכז השירותים" },
+  { href: "/trainings/", title: "הדרכות מקצועיות" },
+  { href: "/services/match/", title: "MATCH" },
+  { href: "/goready/", title: "מגיעים מוכנים לדיון" },
+  ...orgServices.map((s) => ({ href: s.href, title: s.title })),
+  ...candidateServices
+    .filter((s) => s.href !== "/database")
+    .map((s) => ({ href: s.href, title: s.title })),
+  { href: "/documents/", title: "מסמכים וחוזים" },
+  { href: "/services/driver-shield/", title: "מגן נהג" },
+]);
+
+export const DATABASE_SECTION: IndexableLink[] = [
+  { href: "/database/", title: "מאגר עסקים לפי אזור וקטגוריה" },
+  ...MATCH_CATEGORIES.map(([id, label]) => ({ href: `/database/${id}/`, title: `מאגר: ${label}` })),
+];
+
+export const TOOL_SECTION: IndexableLink[] = [
+  { href: "/tools/interview-questions/", title: "10 שאלות לראיון סוכן שטח" },
+  { href: "/tools/onboarding-checklist/", title: "צ׳קליסט חפיפה" },
+];
+
+export const BLOG_HUB_SECTION: IndexableLink[] = [
+  { href: "/blog/", title: "ארכיון הידע" },
+  { href: "/blog/family-company-pros-cons/", title: "יתרונות וחסרונות בחברה משפחתית" },
+];
+
+export function sitemapFilterPath(pageUrl: string): boolean {
+  try {
+    const path = new URL(pageUrl).pathname;
+    return !pathShouldNotBeInXmlSitemap(path);
+  } catch {
+    return true;
+  }
+}
+
+// MATCH hidden until relaunch (src/lib/match-visibility.ts).
+for (const section of [SITE_SECTION, SERVICE_SECTION, DATABASE_SECTION, TOOL_SECTION, BLOG_HUB_SECTION]) dropMatch(section, (l) => [l.href, l.title]);

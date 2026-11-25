@@ -1,0 +1,139 @@
+---
+interface Props {
+  serviceName: string;
+  servicePath: string;
+  isArabic?: boolean;
+}
+const { serviceName, servicePath, isArabic = false } = Astro.props;
+const cleanTitle = serviceName.split("|")[0].trim();
+---
+
+<section
+  class="max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-4 pb-5 no-print"
+  aria-label={isArabic ? "ملاحظات حول الخدمة" : "משוב על השירות"}
+  dir="rtl"
+  lang={isArabic ? "ar" : "he"}
+  data-service-feedback
+  data-service-name={cleanTitle}
+  data-service-path={servicePath}
+>
+  <div class="rounded-2xl border-2 border-dashed border-[#94B8E8] bg-[#F8FAFC] p-4 sm:p-5 shadow-2xs">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <h2 class="text-sm sm:text-base font-black text-[#1E293B] m-0">
+        {isArabic ? "ما رأيك؟ ساعدنا على التحسين" : "מה דעתך? עזור לנו להשתפר"}
+      </h2>
+      <span class="text-xs font-semibold text-[#475569]">
+        {isArabic ? "بدون تسجيل دخول · مجهول" : "ללא התחברות · אנונימי"}
+      </span>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2 mb-3" role="radiogroup" aria-label="דירוג מ-1 עד 5 כוכבים">
+      {[1, 2, 3, 4, 5].map((star) => (
+        <button
+          type="button"
+          class="sf-star min-h-[44px] min-w-[44px] rounded-xl border border-slate-200 bg-[#F8FAFC] text-slate-400 hover:border-[#1F5FBF] hover:text-[#F59E0B] text-xl font-bold inline-flex items-center justify-center cursor-pointer transition-colors"
+          data-star={star}
+          aria-label={`דירוג ${star} מתוך 5`}
+          aria-checked="false"
+          role="radio"
+        >
+          ★
+        </button>
+      ))}
+      <span class="sf-rating-label text-xs font-bold text-[#475569] mr-1" aria-live="polite"></span>
+    </div>
+
+    <div class="flex flex-col sm:flex-row gap-2.5">
+      <label for="sf-comment-input" class="sr-only">הערה קצרה אופציונלית</label>
+      <input
+        id="sf-comment-input"
+        type="text"
+        maxlength="300"
+        placeholder="רוצים להוסיף מילה? (אופציונלי)"
+        class="sf-comment flex-1 min-h-[44px] rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-[#1E293B] focus:border-[#1F5FBF] focus:ring-2 focus:ring-[#1F5FBF]/20 outline-none"
+      />
+      <button
+        type="button"
+        class="sf-submit min-h-[44px] px-5 py-2 rounded-xl bg-[#1F5FBF] hover:bg-[#174A96] text-white font-bold text-sm cursor-pointer disabled:opacity-50 transition-colors shrink-0"
+        disabled
+      >
+        שליחת משוב
+      </button>
+    </div>
+    <p class="sf-status hidden text-xs font-bold mt-2.5 m-0" role="status" aria-live="polite"></p>
+  </div>
+</section>
+
+<script is:inline>
+  document.querySelectorAll("[data-service-feedback]").forEach(function (root) {
+    if (root.dataset.bound === "1") return;
+    root.dataset.bound = "1";
+    var stars = Array.from(root.querySelectorAll(".sf-star"));
+    var label = root.querySelector(".sf-rating-label");
+    var comment = root.querySelector(".sf-comment");
+    var submit = root.querySelector(".sf-submit");
+    var status = root.querySelector(".sf-status");
+    var selected = 0;
+
+    function paint(n) {
+      stars.forEach(function (btn) {
+        var v = Number(btn.getAttribute("data-star"));
+        var active = v <= n;
+        btn.style.color = active ? "#F59E0B" : "";
+        btn.style.background = active ? "#FFFBEB" : "";
+        btn.style.borderColor = active ? "#F59E0B" : "";
+        btn.setAttribute("aria-checked", v === selected ? "true" : "false");
+      });
+    }
+
+    stars.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        selected = Number(btn.getAttribute("data-star"));
+        paint(selected);
+        if (label) label.textContent = selected + " מתוך 5";
+        if (submit) submit.disabled = false;
+      });
+    });
+
+    if (submit) {
+      submit.addEventListener("click", async function () {
+        if (!selected) return;
+        submit.disabled = true;
+        var prev = submit.textContent;
+        submit.textContent = "שולח...";
+        var payload = {
+          serviceName: root.getAttribute("data-service-name") || document.title,
+          servicePath: root.getAttribute("data-service-path") || window.location.pathname,
+          rating: selected,
+          comment: comment ? comment.value.trim() : "",
+          submittedAt: new Date().toISOString()
+        };
+        try {
+          localStorage.setItem("alh_feedback_" + payload.servicePath, JSON.stringify(payload));
+        } catch (_e) {}
+        try {
+          var res = await fetch("/api/service-feedback", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (status) {
+            status.classList.remove("hidden", "text-red-700", "text-emerald-700");
+            status.classList.add(res.ok ? "text-emerald-700" : "text-red-700");
+            status.textContent = res.ok ? "תודה! המשוב נשמר ונשלח." : "המשוב נשמר מקומית (שליחה נכשלה).";
+          }
+          if (res.ok && comment) comment.value = "";
+        } catch (_e) {
+          if (status) {
+            status.classList.remove("hidden", "text-emerald-700");
+            status.classList.add("text-red-700");
+            status.textContent = "המשוב נשמר מקומית.";
+          }
+        } finally {
+          submit.textContent = prev;
+          submit.disabled = false;
+        }
+      });
+    }
+  });
+</script>

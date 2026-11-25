@@ -1,0 +1,261 @@
+---
+/**
+ * Three animated steps of a service's lifecycle (input -> AI processing ->
+ * delivery). Pure CSS/SVG, no JS for the animation itself. Desktop: three
+ * cards in a row. Phones: the same cards, one per row. Animations stop under
+ * prefers-reduced-motion.
+ */
+interface Step {
+  title: string;
+  text: string;
+}
+interface Props {
+  steps?: [Step, Step, Step];
+  /** Small note under the cards (e.g. billing terms). */
+  note?: string;
+  heading?: string;
+}
+
+const {
+  heading = "איך זה עובד — 3 שלבים",
+  note,
+  steps = [
+    { title: "הזנת נתונים והעלאת קבצים", text: "טופס קצר, העלאה בלחיצה מהטלפון. הפרטים נשמרים אוטומטית ומאובטחים." },
+    { title: "עיבוד והצלבה במערכות AI מתקדמות", text: "הצלבת הנתונים מול לשון החוק ממאגרים רשמיים, פסיקה ותקנות — מסודר ומנומק." },
+    { title: "הדו״ח במייל + צעדים הבאים", text: "מסמך מוכן עם צ׳ק-ליסט מעשי לאן ואיך מגישים. מענה מהיר – עד 2 ימי עסקים (לרוב מהיר יותר)." },
+  ],
+} = Astro.props;
+const uid = `spv-${Math.random().toString(36).slice(2, 8)}`;
+import MobileCollapse from "./MobileCollapse.astro";
+---
+
+<MobileCollapse title="התהליך במבט אחד">
+<section class="spv" aria-label={heading} dir="rtl" data-spv={uid}>
+  <h2 class="spv-heading">{heading}</h2>
+  <ol class="spv-track" data-spv-track>
+    <li class="spv-card">
+      <div class="spv-visual" aria-hidden="true">
+        <svg viewBox="0 0 120 80" class="spv-svg">
+          <rect x="18" y="8" width="84" height="64" rx="8" class="spv-paper" />
+          <rect x="30" y="22" width="0" height="6" rx="3" class="spv-fill spv-fill-1" />
+          <rect x="30" y="36" width="0" height="6" rx="3" class="spv-fill spv-fill-2" />
+          <rect x="30" y="50" width="0" height="6" rx="3" class="spv-fill spv-fill-3" />
+          <g class="spv-lock">
+            <rect x="84" y="46" width="16" height="13" rx="3" />
+            <path d="M87 46v-4a5 5 0 0 1 10 0v4" fill="none" stroke-width="2.5" />
+          </g>
+        </svg>
+      </div>
+      <span class="spv-num">1</span>
+      <h3 class="spv-title">{steps[0].title}</h3>
+      <p class="spv-text">{steps[0].text}</p>
+    </li>
+    <li class="spv-card">
+      <div class="spv-visual" aria-hidden="true">
+        <svg viewBox="0 0 120 80" class="spv-svg">
+          <rect x="18" y="8" width="84" height="64" rx="8" class="spv-paper" />
+          <g class="spv-lines">
+            <rect x="30" y="20" width="60" height="4" rx="2" />
+            <rect x="30" y="30" width="48" height="4" rx="2" />
+            <rect x="30" y="40" width="56" height="4" rx="2" />
+            <rect x="30" y="50" width="40" height="4" rx="2" />
+          </g>
+          <rect x="18" y="8" width="84" height="6" class="spv-scan" />
+          <circle cx="98" cy="18" r="4" class="spv-node spv-node-1" />
+          <circle cx="104" cy="40" r="4" class="spv-node spv-node-2" />
+          <circle cx="98" cy="62" r="4" class="spv-node spv-node-3" />
+        </svg>
+      </div>
+      <span class="spv-num">2</span>
+      <h3 class="spv-title">{steps[1].title}</h3>
+      <p class="spv-text">{steps[1].text}</p>
+    </li>
+    <li class="spv-card">
+      <div class="spv-visual" aria-hidden="true">
+        <svg viewBox="0 0 120 80" class="spv-svg">
+          <g class="spv-doc">
+            <rect x="44" y="6" width="32" height="40" rx="4" class="spv-paper" />
+            <path d="M51 20l4 4 8-8" class="spv-check" fill="none" stroke-width="3" />
+            <rect x="50" y="32" width="20" height="3" rx="1.5" class="spv-docline" />
+          </g>
+          <rect x="26" y="44" width="68" height="30" rx="5" class="spv-envelope" />
+          <path d="M26 46l34 18 34-18" class="spv-flap" fill="none" stroke-width="2.5" />
+        </svg>
+      </div>
+      <span class="spv-num">3</span>
+      <h3 class="spv-title">{steps[2].title}</h3>
+      <p class="spv-text">{steps[2].text}</p>
+    </li>
+  </ol>
+  <div class="spv-dots" data-spv-dots aria-hidden="true">
+    <span class="is-active"></span><span></span><span></span>
+  </div>
+  {note && <p class="spv-note">{note}</p>}
+</section>
+</MobileCollapse>
+
+<script>
+  // Dot indicators follow the swipe position on mobile.
+  document.querySelectorAll<HTMLElement>("[data-spv]").forEach((root) => {
+    const track = root.querySelector<HTMLElement>("[data-spv-track]");
+    const dots = root.querySelectorAll<HTMLElement>("[data-spv-dots] span");
+    if (!track || !dots.length) return;
+    const update = () => {
+      const cards = Array.from(track.children) as HTMLElement[];
+      const center = track.getBoundingClientRect().left + track.clientWidth / 2;
+      let best = 0;
+      let bestDist = Infinity;
+      cards.forEach((c, i) => {
+        const r = c.getBoundingClientRect();
+        const d = Math.abs(r.left + r.width / 2 - center);
+        if (d < bestDist) {
+          bestDist = d;
+          best = i;
+        }
+      });
+      dots.forEach((d, i) => d.classList.toggle("is-active", i === best));
+    };
+    track.addEventListener("scroll", () => requestAnimationFrame(update), { passive: true });
+  });
+</script>
+
+<style>
+  .spv {
+    margin: 2rem 0;
+  }
+  .spv-heading {
+    font-size: 1.25rem;
+    font-weight: 900;
+    color: #222120;
+    margin: 0 0 1rem;
+  }
+  .spv-track {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .spv-card {
+    position: relative;
+    background: #fff;
+    border: 1px solid rgba(34, 33, 32, 0.12);
+    border-radius: 1.25rem;
+    padding: 1.25rem;
+    box-shadow: 0 1px 2px rgba(34, 33, 32, 0.06);
+  }
+  .spv-visual {
+    background: #f8f9fa;
+    border-radius: 0.9rem;
+    padding: 0.5rem;
+    margin-bottom: 0.9rem;
+  }
+  .spv-svg {
+    display: block;
+    width: 100%;
+    height: 84px;
+  }
+  .spv-num {
+    position: absolute;
+    top: 0.9rem;
+    left: 0.9rem;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 999px;
+    background: #BDBAB2;
+    color: #222120;
+    font-weight: 900;
+    font-size: 0.85rem;
+    display: grid;
+    place-items: center;
+  }
+  .spv-title {
+    font-size: 1rem;
+    font-weight: 800;
+    color: #222120;
+    margin: 0 0 0.35rem;
+  }
+  .spv-text {
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: #5E5C57;
+    margin: 0;
+  }
+  .spv-note {
+    margin: 0.9rem 0 0;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #222120;
+  }
+  .spv-dots {
+    display: none;
+  }
+
+  /* SVG parts */
+  .spv-paper {
+    fill: #fff;
+    stroke: #222120;
+    stroke-opacity: 0.18;
+    stroke-width: 1.5;
+  }
+  .spv-fill {
+    fill: #1A52A6;
+    animation: spv-type 3.6s ease-in-out infinite;
+  }
+  .spv-fill-2 { animation-delay: 0.4s; }
+  .spv-fill-3 { animation-delay: 0.8s; }
+  .spv-lock rect { fill: #BDBAB2; }
+  .spv-lock path { stroke: #BDBAB2; }
+  .spv-lock { animation: spv-pop 3.6s ease-in-out infinite; transform-origin: 92px 52px; }
+  .spv-lines rect { fill: #222120; fill-opacity: 0.18; }
+  .spv-scan {
+    fill: #1A52A6;
+    fill-opacity: 0.35;
+    animation: spv-scan 2.4s ease-in-out infinite;
+  }
+  .spv-node { fill: #BDBAB2; animation: spv-blink 2.4s ease-in-out infinite; }
+  .spv-node-2 { animation-delay: 0.6s; }
+  .spv-node-3 { animation-delay: 1.2s; }
+  .spv-check { stroke: #16a34a; stroke-linecap: round; stroke-linejoin: round; }
+  .spv-docline { fill: #222120; fill-opacity: 0.2; }
+  .spv-doc { animation: spv-send 3.2s ease-in-out infinite; }
+  .spv-envelope { fill: #222120; }
+  .spv-flap { stroke: #BDBAB2; }
+
+  @keyframes spv-type {
+    0% { width: 0; }
+    35%, 80% { width: 60px; }
+    100% { width: 0; }
+  }
+  @keyframes spv-pop {
+    0%, 60% { transform: scale(0.9); opacity: 0.4; }
+    75%, 90% { transform: scale(1.08); opacity: 1; }
+    100% { transform: scale(0.9); opacity: 0.4; }
+  }
+  @keyframes spv-scan {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(58px); }
+    100% { transform: translateY(0); }
+  }
+  @keyframes spv-blink {
+    0%, 100% { opacity: 0.25; }
+    50% { opacity: 1; }
+  }
+  @keyframes spv-send {
+    0%, 20% { transform: translateY(0); opacity: 1; }
+    60% { transform: translateY(24px); opacity: 1; }
+    75% { transform: translateY(28px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .spv-fill, .spv-lock, .spv-scan, .spv-node, .spv-doc { animation: none; }
+    .spv-fill { width: 60px; }
+  }
+
+  /* Phones: the same cards as desktop, one per row (CLAUDE.md fixed rule 2: no separate mobile design). */
+  @media (max-width: 767px) {
+    .spv-track { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

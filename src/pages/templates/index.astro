@@ -1,0 +1,415 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { DOCUMENT_FORMATS, SAMPLE_NOTE } from "../../data/document-formats";
+
+const getIcon = (id: string) => {
+  if (id === "b2b-field-agent-agreement") return "🚗";
+  if (id === "b2b-freelance-sales-agreement") return "🤝";
+  if (id === "b2b-sales-nda-agreement") return "🔒";
+  if (id === "work-conditions-notice") return "📋";
+  if (id === "resignation-letter") return "✉️";
+  if (id === "pay-documents-request") return "💰";
+  if (id === "memorandum-of-understanding") return "✍️";
+  if (id === "residential-lease-agreement") return "🏠";
+  return "📄";
+};
+---
+
+<BaseLayout
+  title="תבניות הסכמים וחוזים לשטח ולמעסיקים | על האספלט"
+  description="תבניות הסכמים וחוזים מותאמים אישית לשטח ולעסקים: הסכם סוכן שטח B2B, הסכם פרילנסר, הסכם סודיות NDA, הודעה לעובד ומכתב התפטרות. מילוי אונליין והורדה מיידית."
+>
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14 text-slate-900" dir="rtl">
+    <div class="mb-8 text-center sm:text-right">
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200 mb-3">
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+        חינם · מילוי ישיר בדפדפן · שמירה מקומית ללא הרשמה
+      </span>
+      <h1 class="text-3xl sm:text-4xl font-black text-slate-900 mb-3">תבניות הסכמים וחוזים מקצועיים</h1>
+      <p class="mb-3">
+        <a href="/templates/cv/" class="inline-flex items-center min-h-[44px] font-bold text-[#1F5FBF] underline">מחפשים תבנית לקורות חיים? לגלריית תבניות קורות החיים ←</a> · 
+        <a href="/templates/legal/" class="inline-flex items-center min-h-[44px] font-bold text-[#1F5FBF] underline">לקטלוג תבניות ומסמכים ←</a>
+      </p>
+      <p class="text-slate-600 text-base leading-relaxed max-w-3xl">
+        ממלאים את הפרטים הבסיסיים, צופים במסמך המעוצב בזמן אמת, ומורידים קובץ Word/PDF או מדפיסים ישירות למכשיר. כל פורמט נבנה באופן מקורי ומותאם לכללי העבודה בישראל ולעולם המכירות והשטח.
+      </p>
+    </div>
+
+    <!-- TAB FILTER: [ לסוכנים ועובדים ] | [ למעסיקים ומנהלים ] | [ הכל ] -->
+    <div class="flex items-center justify-center sm:justify-start mb-8 w-full">
+      <div class="w-full grid grid-cols-3 gap-1 p-1 bg-[#222120] rounded-xl border border-slate-700 shadow-xl md:inline-flex md:w-auto md:rounded-full md:p-1.5" role="tablist" aria-label="סינון תבניות ומסמכים">
+        <button
+          type="button"
+          id="tmpl-tab-agent"
+          data-filter-tab="agent"
+          class="tmpl-tab-btn text-xs font-medium py-2 px-1 text-center truncate rounded-lg transition-all cursor-pointer bg-[#BDBAB2] text-[#222120] shadow-md md:rounded-full md:px-6 md:py-2.5 md:font-black md:text-sm md:whitespace-nowrap"
+          role="tab"
+          aria-selected="true"
+        >
+          <span class="md:hidden">🎯 סוכנים</span>
+          <span class="hidden md:inline-flex items-center gap-1.5">
+            <span>🎯</span>
+            <span>לסוכנים ועובדים</span>
+          </span>
+        </button>
+        <button
+          type="button"
+          id="tmpl-tab-employer"
+          data-filter-tab="employer"
+          class="tmpl-tab-btn text-xs font-medium py-2 px-1 text-center truncate rounded-lg transition-all cursor-pointer text-slate-300 hover:text-white md:rounded-full md:px-6 md:py-2.5 md:font-black md:text-sm md:whitespace-nowrap"
+          role="tab"
+          aria-selected="false"
+        >
+          <span class="md:hidden">💼 מעסיקים</span>
+          <span class="hidden md:inline-flex items-center gap-1.5">
+            <span>💼</span>
+            <span>למעסיקים ומנהלים</span>
+          </span>
+        </button>
+        <button
+          type="button"
+          id="tmpl-tab-all"
+          data-filter-tab="all"
+          class="tmpl-tab-btn text-xs font-medium py-2 px-1 text-center truncate rounded-lg transition-all cursor-pointer text-slate-300 hover:text-white md:rounded-full md:px-6 md:py-2.5 md:font-black md:text-sm md:whitespace-nowrap"
+          role="tab"
+          aria-selected="false"
+        >
+          <span class="md:hidden">📄 הכל</span>
+          <span class="hidden md:inline-flex items-center gap-1.5">
+            <span>📄</span>
+            <span>הכל</span>
+          </span>
+        </button>
+      </div>
+    </div>
+
+
+    <!-- TEMPLATES GRID -->
+    <div id="templates-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      
+      <!-- 1. מכתב התפטרות (סוכנים ועובדים) -->
+      <a href="/templates/resignation-letter/" data-template-aud="agent" class="tmpl-card group flex flex-col justify-between rounded-2xl border-2 border-slate-200 bg-white p-6 shadow-sm hover:border-[#BDBAB2] hover:shadow-xl transition-all no-underline">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <span class="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+              ✉️
+            </span>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              שירות עצמי
+            </span>
+          </div>
+          <h2 class="text-lg font-black text-slate-900 group-hover:text-[#222120] transition-colors mb-2">
+            מכתב התפטרות
+          </h2>
+          <p class="text-xs text-slate-600 leading-relaxed mb-4">
+            מכתב מסודר עם תאריך המסירה ותאריך הכניסה לתוקף, ומחשבון הודעה מוקדמת לפי החוק.
+          </p>
+        </div>
+        <div class="pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-blue-600 group-hover:text-slate-900">
+          <span class="text-slate-500 font-medium">לעובדים ולסוכני שטח שעוזבים</span>
+          <span class="flex items-center gap-1">
+            <span>מילוי והורדה</span>
+            <span class="group-hover:translate-x-[-3px] transition-transform">←</span>
+          </span>
+        </div>
+      </a>
+
+      <!-- 2. בקשה לתלושים (סוכנים ועובדים) -->
+      <a href="/templates/pay-documents-request/" data-template-aud="agent" class="tmpl-card group flex flex-col justify-between rounded-2xl border-2 border-slate-200 bg-white p-6 shadow-sm hover:border-[#BDBAB2] hover:shadow-xl transition-all no-underline">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <span class="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+              💰
+            </span>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              שירות עצמי
+            </span>
+          </div>
+          <h2 class="text-lg font-black text-slate-900 group-hover:text-[#222120] transition-colors mb-2">
+            בקשה לתלושי שכר ופירוט עמלות
+          </h2>
+          <p class="text-xs text-slate-600 leading-relaxed mb-4">
+            מכתב מסודר למעסיק לקבלת תלושים, פירוט עמלות ודוחות שעות. הצעד הראשון לפני כל בירור.
+          </p>
+        </div>
+        <div class="pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-blue-600 group-hover:text-slate-900">
+          <span class="text-slate-500 font-medium">לעובדים ולסוכני שטח</span>
+          <span class="flex items-center gap-1">
+            <span>מילוי והורדה</span>
+            <span class="group-hover:translate-x-[-3px] transition-transform">←</span>
+          </span>
+        </div>
+      </a>
+
+      <!-- 3. גמר חשבון (סוכנים ועובדים) -->
+      <a href="/templates/pay-documents-request/" data-template-aud="agent" class="tmpl-card group flex flex-col justify-between rounded-2xl border-2 border-slate-200 bg-white p-6 shadow-sm hover:border-[#BDBAB2] hover:shadow-xl transition-all no-underline">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <span class="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+              📊
+            </span>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              שירות עצמי
+            </span>
+          </div>
+          <h2 class="text-lg font-black text-slate-900 group-hover:text-[#222120] transition-colors mb-2">
+            גמר חשבון ושחרור כספים
+          </h2>
+          <p class="text-xs text-slate-600 leading-relaxed mb-4">
+            דרישה מסודרת לקבלת פירוט גמר חשבון סופי, פדיון ימי חופשה, הבראה ומכתבי שחרור פנסיה ופיצויים.
+          </p>
+        </div>
+        <div class="pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-blue-600 group-hover:text-slate-900">
+          <span class="text-slate-500 font-medium">לסוכני שטח ועובדים מסיימים</span>
+          <span class="flex items-center gap-1">
+            <span>מילוי והורדה</span>
+            <span class="group-hover:translate-x-[-3px] transition-transform">←</span>
+          </span>
+        </div>
+      </a>
+
+      <!-- 4. הודעה על תנאי עבודה (מעסיקים ומנהלים) -->
+      <a href="/templates/work-conditions-notice/" data-template-aud="employer" class="tmpl-card group flex flex-col justify-between rounded-2xl border-2 border-slate-200 bg-white p-6 shadow-sm hover:border-[#BDBAB2] hover:shadow-xl transition-all no-underline">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <span class="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+              📋
+            </span>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              שירות עצמי
+            </span>
+          </div>
+          <h2 class="text-lg font-black text-slate-900 group-hover:text-[#222120] transition-colors mb-2">
+            הודעה לעובד על תנאי עבודה
+          </h2>
+          <p class="text-xs text-slate-600 leading-relaxed mb-4">
+            כל הפרטים שהחוק דורש למסור לעובד בכתב, בתוך 30 יום מתחילת העבודה לפי חוק הודעה לעובד.
+          </p>
+        </div>
+        <div class="pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-blue-600 group-hover:text-slate-900">
+          <span class="text-slate-500 font-medium">למעסיקים ומנהלי משאבי אנוש</span>
+          <span class="flex items-center gap-1">
+            <span>מילוי והורדה</span>
+            <span class="group-hover:translate-x-[-3px] transition-transform">←</span>
+          </span>
+        </div>
+      </a>
+
+      <!-- 5. הסכם העסקה (מעסיקים ומנהלים) -->
+      <a href="/templates/b2b-field-agent-agreement/" data-template-aud="employer" class="tmpl-card group flex flex-col justify-between rounded-2xl border-2 border-slate-200 bg-white p-6 shadow-sm hover:border-[#BDBAB2] hover:shadow-xl transition-all no-underline">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <span class="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+              🚗
+            </span>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              שירות עצמי
+            </span>
+          </div>
+          <h2 class="text-lg font-black text-slate-900 group-hover:text-[#222120] transition-colors mb-2">
+            הסכם העסקת סוכן שטח ומנהל מכירות B2B
+          </h2>
+          <p class="text-xs text-slate-600 leading-relaxed mb-4">
+            הסכם עבודה מלא ומותאם אישית: שכר בסיס + מדרגות עמלה, רכב חברה, טריטוריה, יעדים וסעיף 14.
+          </p>
+        </div>
+        <div class="pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-blue-600 group-hover:text-slate-900">
+          <span class="text-slate-500 font-medium">למעסיקים ולסוכני שטח B2B</span>
+          <span class="flex items-center gap-1">
+            <span>מילוי והורדה</span>
+            <span class="group-hover:translate-x-[-3px] transition-transform">←</span>
+          </span>
+        </div>
+      </a>
+
+      <!-- 6. מכתב שימוע (מעסיקים ומנהלים) -->
+      <a href="/services/contract-construction/?requestedBy=employer" data-template-aud="employer" class="tmpl-card group flex flex-col justify-between rounded-2xl border-2 border-slate-200 bg-white p-6 shadow-sm hover:border-[#BDBAB2] hover:shadow-xl transition-all no-underline">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <span class="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+              ⚖️
+            </span>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+              הליך מקדים
+            </span>
+          </div>
+          <h2 class="text-lg font-black text-slate-900 group-hover:text-[#222120] transition-colors mb-2">
+            מכתב זימון לשימוע לפני פיטורין
+          </h2>
+          <p class="text-xs text-slate-600 leading-relaxed mb-4">
+            זימון פורמלי ותקני לפי כללי הפסיקה: פירוט עובדתי של הנימוקים, מועד ומיקום השימוע וזכות העובד לייצוג.
+          </p>
+        </div>
+        <div class="pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-blue-600 group-hover:text-slate-900">
+          <span class="text-slate-500 font-medium">למעסיקים ומנהלי צוותים</span>
+          <span class="flex items-center gap-1">
+            <span>למסמך המובנה</span>
+            <span class="group-hover:translate-x-[-3px] transition-transform">←</span>
+          </span>
+        </div>
+      </a>
+
+      <!-- 7. הסכם סוכן עצמאי (הכל) -->
+      <a href="/templates/b2b-freelance-sales-agreement/" data-template-aud="both" class="tmpl-card group flex flex-col justify-between rounded-2xl border-2 border-slate-200 bg-white p-6 shadow-sm hover:border-[#BDBAB2] hover:shadow-xl transition-all no-underline">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <span class="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+              🤝
+            </span>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              שירות עצמי
+            </span>
+          </div>
+          <h2 class="text-lg font-black text-slate-900 group-hover:text-[#222120] transition-colors mb-2">
+            הסכם התקשרות עם סוכן עצמאי / יועץ מסחרי (B2B)
+          </h2>
+          <p class="text-xs text-slate-600 leading-relaxed mb-4">
+            הסכם פרילנסר כנגד חשבונית מס: עמלות בלבד או ריטיינר, ללא יחסי עובד-מעביד עם גידור הדדי.
+          </p>
+        </div>
+        <div class="pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-blue-600 group-hover:text-slate-900">
+          <span class="text-slate-500 font-medium">לחברות ולסוכנים עצמאיים / יועצים</span>
+          <span class="flex items-center gap-1">
+            <span>מילוי והורדה</span>
+            <span class="group-hover:translate-x-[-3px] transition-transform">←</span>
+          </span>
+        </div>
+      </a>
+
+      <!-- 8. הסכם סודיות NDA (הכל) -->
+      <a href="/templates/b2b-sales-nda-agreement/" data-template-aud="both" class="tmpl-card group flex flex-col justify-between rounded-2xl border-2 border-slate-200 bg-white p-6 shadow-sm hover:border-[#BDBAB2] hover:shadow-xl transition-all no-underline">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <span class="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+              🔒
+            </span>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              שירות עצמי
+            </span>
+          </div>
+          <h2 class="text-lg font-black text-slate-900 group-hover:text-[#222120] transition-colors mb-2">
+            הסכם סודיות והגנה על מאגר לקוחות מסחרי (NDA לשטח)
+          </h2>
+          <p class="text-xs text-slate-600 leading-relaxed mb-4">
+            הסכם סודיות ואי-שידול מידתי המגן על רשימות קניינים, מחירונים וספקים, לפי הדין הישראלי.
+          </p>
+        </div>
+        <div class="pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-blue-600 group-hover:text-slate-900">
+          <span class="text-slate-500 font-medium">למעסיקים, סוכני שטח ושותפים מסחריים</span>
+          <span class="flex items-center gap-1">
+            <span>מילוי והורדה</span>
+            <span class="group-hover:translate-x-[-3px] transition-transform">←</span>
+          </span>
+        </div>
+      </a>
+
+      <!-- 9. זיכרון דברים (MOU) -->
+      <a href="/templates/memorandum-of-understanding/" data-template-aud="both" class="tmpl-card group flex flex-col justify-between rounded-2xl border-2 border-slate-200 bg-white p-6 shadow-sm hover:border-[#BDBAB2] hover:shadow-xl transition-all no-underline">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <span class="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+              ✍️
+            </span>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              שירות עצמי
+            </span>
+          </div>
+          <h2 class="text-lg font-black text-slate-900 group-hover:text-[#222120] transition-colors mb-2">
+            זיכרון דברים והבנות מסחריות (MOU)
+          </h2>
+          <p class="text-xs text-slate-600 leading-relaxed mb-4">
+            מסמך עקרונות מחייב לעסקאות מסחריות, שיתופי פעולה והסכמות שטח מקדימות לפי דיני החוזים.
+          </p>
+        </div>
+        <div class="pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-blue-600 group-hover:text-slate-900">
+          <span class="text-slate-500 font-medium">לסוכנים, פרילנסרים ועסקים</span>
+          <span class="flex items-center gap-1">
+            <span>מילוי והורדה</span>
+            <span class="group-hover:translate-x-[-3px] transition-transform">←</span>
+          </span>
+        </div>
+      </a>
+
+      <!-- 10. חוזה שכירות למגורים -->
+      <a href="/templates/residential-lease-agreement/" data-template-aud="both" class="tmpl-card group flex flex-col justify-between rounded-2xl border-2 border-slate-200 bg-white p-6 shadow-sm hover:border-[#BDBAB2] hover:shadow-xl transition-all no-underline">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <span class="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+              🏠
+            </span>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              שירות עצמי
+            </span>
+          </div>
+          <h2 class="text-lg font-black text-slate-900 group-hover:text-[#222120] transition-colors mb-2">
+            חוזה שכירות בלתי מוגנת למגורים
+          </h2>
+          <p class="text-xs text-slate-600 leading-relaxed mb-4">
+            הסכם שכירות דירה מלא ומאוזן לפי חוק השכירות והשאילה (שכירות הוגנת), כולל בטחונות ותיקונים.
+          </p>
+        </div>
+        <div class="pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-blue-600 group-hover:text-slate-900">
+          <span class="text-slate-500 font-medium">לשוכרים ולמשכירים פרטיים</span>
+          <span class="flex items-center gap-1">
+            <span>מילוי והורדה</span>
+            <span class="group-hover:translate-x-[-3px] transition-transform">←</span>
+          </span>
+        </div>
+      </a>
+
+    </div>
+
+    <div class="mt-10 p-5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600 leading-relaxed">
+      <strong>הבהרה:</strong> {SAMPLE_NOTE}
+    </div>
+  </main>
+</BaseLayout>
+
+<script is:inline>
+  (function initTemplateFilters() {
+    const tabBtns = document.querySelectorAll('.tmpl-tab-btn');
+    const cards = document.querySelectorAll('.tmpl-card');
+
+    function applyFilter(tabAudience) {
+      cards.forEach((card) => {
+        const aud = card.getAttribute('data-template-aud');
+        if (tabAudience === 'all') {
+          card.classList.remove('hidden');
+        } else if (tabAudience === 'agent') {
+          if (aud === 'agent' || aud === 'both') {
+            card.classList.remove('hidden');
+          } else {
+            card.classList.add('hidden');
+          }
+        } else if (tabAudience === 'employer') {
+          if (aud === 'employer' || aud === 'both') {
+            card.classList.remove('hidden');
+          } else {
+            card.classList.add('hidden');
+          }
+        }
+      });
+
+      tabBtns.forEach((btn) => {
+        const isCurrent = btn.getAttribute('data-filter-tab') === tabAudience;
+        if (isCurrent) {
+          btn.className = 'tmpl-tab-btn text-xs font-medium py-2 px-1 text-center truncate rounded-lg transition-all cursor-pointer bg-[#BDBAB2] text-[#222120] shadow-md md:rounded-full md:px-6 md:py-2.5 md:font-black md:text-sm md:whitespace-nowrap';
+          btn.setAttribute('aria-selected', 'true');
+        } else {
+          btn.className = 'tmpl-tab-btn text-xs font-medium py-2 px-1 text-center truncate rounded-lg transition-all cursor-pointer text-slate-300 hover:text-white md:rounded-full md:px-6 md:py-2.5 md:font-black md:text-sm md:whitespace-nowrap';
+          btn.setAttribute('aria-selected', 'false');
+        }
+      });
+    }
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const filterAudience = btn.getAttribute('data-filter-tab') || 'all';
+        applyFilter(filterAudience);
+      });
+    });
+
+    // Default active: agent
+    applyFilter('agent');
+  })();
+</script>

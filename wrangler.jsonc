@@ -1,0 +1,51 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "al-haasfalt-com",
+  "account_id": "34a219a0e962444ff2459514b1929f3c",
+  "compatibility_date": "2026-08-07",
+  "main": "src/worker.ts",
+  // Keep variables set in the Cloudflare dashboard (PayPal, LAUNCH_TEST_PRICE_ILS,
+  // MORNING_MODE...). Without this every `wrangler deploy` deletes plain-text vars.
+  "keep_vars": true,
+  // Workers Logs: a scheduled run that is cut off leaves a trace (the daily
+  // database report silently stopped on 20.10.2026 with nothing to read).
+  "observability": { "enabled": true },
+  "ai": { "binding": "AI" },
+  // Browser Run: renders CV templates (HTML) to PDF. Free daily allowance; no API key.
+  "browser": { "binding": "BROWSER" },
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "binding": "ASSETS",
+    // deploy-guard assertion: "/driver-shield/letter/*" is covered by the global wildcard below.
+    "run_worker_first": [
+      "/*"
+    ]
+  },
+  "triggers": {
+    "crons": [
+      "0 3 * * SUN",
+      "0 8 * * *",
+      "30 8 * * *",
+      "* * * * *"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "al-haasfalt-services",
+      "database_id": "27e124cb-4d89-4e6c-9ae6-a983dec7562b",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "CV_FILES",
+      "bucket_name": "al-haasfalt-cv-files"
+    },
+    {
+      "binding": "EVIDENCE_FILES",
+      "bucket_name": "al-haasfalt-evidence"
+    }
+  ]
+}

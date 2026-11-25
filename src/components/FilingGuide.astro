@@ -1,0 +1,44 @@
+---
+import { FILING_GUIDES, type FilingGuideId } from "../lib/filing-guides";
+import { guideFor, submissionGuideHtml } from "../data/submission-guides";
+
+interface Props {
+  guide: FilingGuideId;
+}
+
+const { guide } = Astro.props;
+const item = FILING_GUIDES[guide];
+/** The same detailed guide the customer gets with the finished document. */
+const SERVICE_OF: Record<FilingGuideId, string> = {
+  "driver-police": "driver_shield",
+  "driver-municipal": "", // same guide as police — shown once on the page
+  "small-claims": "small_claim_filing",
+  "statement-of-defense": "statement_of_defense",
+  goready: "goready",
+  labor: "employer_claim",
+};
+const full = guideFor(SERVICE_OF[guide]);
+---
+
+<section class="mt-8 rounded-2xl border border-primary-dark/15 bg-[#f8f9fa] p-5 text-right" dir="rtl">
+  <h2 class="text-lg font-bold text-primary-dark">{item.title}</h2>
+  <p class="mt-2 text-sm text-text-dark/80">{item.where}</p>
+  <ol class="mt-3 list-decimal pr-5 text-sm text-text-dark/80 space-y-1">
+    {item.steps.map((step) => <li>{step}</li>)}
+  </ol>
+  <a
+    href={item.portalHref}
+    class="mt-4 inline-flex min-h-[44px] items-center font-bold text-secondary-blue hover:underline"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    {item.portalLabel} ←
+  </a>
+  <p class="mt-3 text-xs text-text-dark/75">{item.notThis}</p>
+  {full && (
+    <details class="mt-4">
+      <summary class="cursor-pointer min-h-[44px] flex items-center font-bold text-primary-dark">📮 המדריך המלא: שלב אחר שלב, מועדים ואיך שומרים הוכחה</summary>
+      <div set:html={submissionGuideHtml(full)} />
+    </details>
+  )}
+</section>

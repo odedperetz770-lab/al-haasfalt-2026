@@ -1,0 +1,33 @@
+# Local admin purge test, 2026-11-19T18:50:59+02:00. Throwaway local D1/R2, dummy data, local test key (not the real one).
+## 1. no key
+{"error":"Unauthorized"} [HTTP 401]
+## 2. wrong key
+{"error":"Unauthorized"} [HTTP 401]
+## 3. dry run demo-paid
+{"ok":true,"dryRun":true,"found":true,"alreadyPurged":false,"files":3,"paid":true,"clearsContact":false} [HTTP 200]
+## 4. dry run unknown id
+{"ok":true,"dryRun":true,"found":false,"alreadyPurged":false,"files":0,"paid":false,"clearsContact":false} [HTTP 200]
+## 5. confirm demo-paid
+{"ok":true,"dryRun":false,"found":true,"alreadyPurged":false,"files":3,"failed":0,"clearsContact":false} [HTTP 200]
+## 6. confirm again (idempotent)
+{"ok":false,"dryRun":false,"found":true,"alreadyPurged":true,"files":0,"failed":0,"clearsContact":false} [HTTP 200]
+## 7. missing id
+{"error":"id required"} [HTTP 400]
+## 8. state after (D1)
+service_requests:
+[{"id":"demo-neighbour","status":"COMPLETED","contact_email":"demo-c@example.test","payload_json":"{\"cvText\":\"דמה ג\"}"},{"id":"demo-old-done","status":"COMPLETED","contact_email":"demo-d@example.test","payload_json":"{\"cvText\":\"דמה ד\"}"},{"id":"demo-paid","status":"COMPLETED","contact_email":"demo-a@example.test","payload_json":"{\"purgedAt\":\"2026-11-19T16:51:00.798Z\",\"purgeReason\":\"request\"}"},{"id":"demo-revision","status":"IN_PROGRESS","contact_email":"demo-e@example.test","payload_json":"{\"cvText\":\"דמה ה\"}"},{"id":"demo-unpaid","status":"AWAITING_PAYMENT","contact_email":"demo-b@example.test","payload_json":"{\"freeText\":\"דמה\"}"}]
+cv_files:
+[{"service_request_id":"demo-neighbour","storage_key":"demo/c-v1.pdf"},{"service_request_id":"demo-old-done","storage_key":"demo/d-v1.pdf"},{"service_request_id":"demo-revision","storage_key":"demo/e-v1.pdf"}]
+secure_links:
+[{"service_request_id":"demo-neighbour"}]
+payments:
+[{"service_request_id":"demo-paid","status":"COMPLETED"}]
+audit_logs (PRIVACY_PURGE):
+[{"user_email":"ADMIN","action_type":"PRIVACY_PURGE","entity_id":"demo-paid","description":"files=3; contactCleared=false","ip_address":null}]
+## 9. state after (R2)
+demo/a-v0.pdf: deleted
+demo/a-v1.docx: deleted
+demo/photo-a.jpg: deleted
+demo/c-v1.pdf: exists
+demo/d-v1.pdf: exists
+demo/e-v1.pdf: exists

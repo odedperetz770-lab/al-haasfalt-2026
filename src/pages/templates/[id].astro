@@ -1,0 +1,213 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import DocumentLanguageSelector from "../../components/DocumentLanguageSelector.astro";
+import DocumentExtras from "../../components/DocumentExtras.astro";
+import { DOCUMENT_FORMATS, DRAFT_FORMATS, SAMPLE_NOTE, isDraftFormat, type DocumentFormat } from "../../data/document-formats";
+
+export function getStaticPaths() {
+  return [...DOCUMENT_FORMATS, ...DRAFT_FORMATS].map((f) => ({ params: { id: f.id }, props: { format: f } }));
+}
+const { format } = Astro.props as { format: DocumentFormat };
+// Drafts (the car / apartment memoranda): reachable by URL only, not indexed.
+const draft = isDraftFormat(format.id);
+---
+
+<BaseLayout noIndex={draft} title={`${format.title} – פורמט חינמי | על האספלט`} description={`${format.short} חינם, בלי הרשמה: ממלאים, רואים ומורידים Word או PDF.`}>
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12" dir="rtl" data-format-id={format.id}>
+    <p class="text-sm mb-2"><a href="/templates/" class="font-bold text-[#1F5FBF] underline">← כל הפורמטים</a></p>
+    <h1 class="text-3xl font-black text-[#222120] mb-2">{format.title}</h1>
+    <p class="text-slate-700 mb-3">{format.short}</p>
+    <p class="mb-5 lg:hidden"><a href="#fmt-preview" class="inline-flex items-center min-h-[44px] font-bold text-[#1F5FBF] underline">↓ לתצוגת המסמך ולהורדה</a></p>
+
+    <div class="grid gap-6 lg:grid-cols-2">
+      <div class="space-y-6">
+      <form id="fmt-form" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4" autocomplete="off">
+        <DocumentLanguageSelector defaultLang="he" />
+        {format.fields.map((f) => (
+          f.type === "checkbox" ? (
+            <label class="flex items-center gap-3 min-h-[44px] font-bold text-slate-800 cursor-pointer">
+              <input type="checkbox" name={f.name} class="w-5 h-5 accent-[#1F5FBF]" />
+              <span>{f.label}</span>
+            </label>
+          ) : (
+            <div>
+              <label for={`f-${f.name}`} class="block text-sm font-bold text-slate-800 mb-1">{f.label}</label>
+              {f.type === "textarea" ? (
+                <textarea id={`f-${f.name}`} name={f.name} rows="3" placeholder={f.placeholder} class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-base"></textarea>
+              ) : f.type === "select" ? (
+                <select id={`f-${f.name}`} name={f.name} class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-base bg-white">
+                  <option value="">בחרו</option>
+                  {f.options?.map((o) => <option value={o.value}>{o.label}</option>)}
+                </select>
+              ) : (
+                <input id={`f-${f.name}`} name={f.name} type={f.type === "date" ? "date" : f.type === "number" ? "number" : "text"} placeholder={f.placeholder} class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-base" />
+              )}
+              {f.hint && <p class="text-xs text-slate-500 mt-1">{f.hint}</p>}
+            </div>
+          )
+        ))}
+        <p class="text-xs text-slate-500">הפרטים נשמרים רק בדפדפן שלכם, כדי שלא יאבדו אם תסגרו את הדף.</p>
+      </form>
+      <DocumentExtras attachments={true} />
+      </div>
+
+      <div>
+        <div class="fmt-actions flex flex-wrap gap-2 mb-3">
+          <button type="button" id="fmt-word" class="min-h-[44px] px-4 rounded-xl bg-[#1F5FBF] hover:bg-[#174A96] text-white hover:text-white font-bold transition-all cursor-pointer">הורדת Word</button>
+          <button type="button" id="fmt-print" class="min-h-[44px] px-4 rounded-xl border border-slate-300 bg-white font-bold">הדפסה / PDF</button>
+          <button type="button" id="fmt-copy" class="min-h-[44px] px-4 rounded-xl border border-slate-300 bg-white font-bold">העתקת הטקסט</button>
+          <button
+            type="button"
+            data-open-doc-preview={format.id}
+            class="min-h-[44px] px-4 rounded-xl border-2 border-[#1F5FBF] text-[#1F5FBF] bg-blue-50/70 hover:bg-blue-100 font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs"
+          >
+            <span>👁️</span>
+            <span>תצוגה מקדימה</span>
+          </button>
+          <span id="fmt-status" class="self-center text-sm text-emerald-700 font-bold" role="status" aria-live="polite"></span>
+        </div>
+        <article id="fmt-preview" data-ui-keep class="doc-preview scroll-mt-28" aria-label="תצוגת המסמך"></article>
+        <div class="mt-4 text-sm text-slate-600 space-y-1">
+          <p><strong>מקור:</strong> {format.sources.map((s) => <a href={s.url} target="_blank" rel="noopener" class="underline">{s.label}</a>)}</p>
+          <p>{SAMPLE_NOTE} גרסה {format.version}.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+</BaseLayout>
+
+<style is:global>
+  .doc-preview { background: #fff; border: 1px solid #E5E4E0; border-radius: 1rem; box-shadow: 0 1px 3px rgba(34, 33, 32,.08); padding: 2.2rem 2rem; font-family: "Heebo", Arial, sans-serif; color: #222120; line-height: 1.8; min-height: 28rem; }
+  .doc-preview .d-head { display: flex; justify-content: space-between; gap: 1rem; font-size: .95rem; color: #4A4844; border-bottom: 2px solid #1F5FBF; padding-bottom: .6rem; margin-bottom: 1rem; }
+  .doc-preview .d-to { font-weight: 700; }
+  .doc-preview .d-subject { font-weight: 900; text-decoration: underline; text-underline-offset: 4px; margin: 1rem 0; text-align: center; }
+  .doc-preview ol { list-style: decimal; padding-right: 1.5rem; margin: .4rem 0 1rem; }
+  .doc-preview li { margin-bottom: .35rem; }
+  .doc-preview .d-sign { margin-top: 1.5rem; }
+  .doc-preview .d-foot { margin-top: 1.5rem; font-size: .82rem; color: #5E5C57; border-top: 1px solid #E5E4E0; padding-top: .6rem; }
+  .doc-preview .ph { color: #b91c1c; background: #fef2f2; border-radius: 4px; padding: 0 .2rem; }
+  @media print {
+    body * { visibility: hidden !important; }
+    .doc-preview, .doc-preview * { visibility: visible !important; }
+    .doc-preview { position: absolute; inset: 0; border: 0; box-shadow: none; padding: 1.5cm; }
+    .doc-preview .ph { background: none; }
+  }
+</style>
+
+<script>
+  import { formatById, docToText, SAMPLE_NOTE, type RenderedDoc } from "../../data/document-formats";
+  import { appendixLines, extrasToText } from "../../lib/doc-extras";
+
+  const root = document.querySelector<HTMLElement>("[data-format-id]");
+  const fmt = root ? formatById(root.dataset.formatId ?? "") : undefined;
+  const form = document.getElementById("fmt-form") as HTMLFormElement | null;
+  const preview = document.getElementById("fmt-preview");
+  const status = document.getElementById("fmt-status");
+  const key = `fmt:${fmt?.id}:v${fmt?.version}`;
+
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+  const mark = (s: string) => esc(s).replace(/\[להשלים[^\]]*\]/g, (m) => `<span class="ph">${m}</span>`);
+
+  function values(): Record<string, string> {
+    const v: Record<string, string> = {};
+    if (!form) return v;
+    for (const el of Array.from(form.elements) as Array<HTMLInputElement>) {
+      if (!el.name) continue;
+      v[el.name] = el.type === "checkbox" ? (el.checked ? "1" : "") : el.value;
+    }
+    return v;
+  }
+
+  function current(): RenderedDoc | null {
+    return fmt ? fmt.render(values()) : null;
+  }
+
+  type DxApi = { get: () => { attachments: { name: string; note: string }[]; coverLetter: string }; onChange: (fn: () => void) => void };
+  const dx = () => (window as unknown as { docExtras?: DxApi }).docExtras?.get() ?? { attachments: [], coverLetter: "" };
+
+  function draw() {
+    const d = current();
+    if (!d || !preview) return;
+    const extras = dx();
+    const appendix = extras.attachments.length
+      ? `<div class="d-appendix"><p class="d-subject">נספחים</p>${appendixLines(extras.attachments).map((l) => `<p>${esc(l)}</p>`).join("")}</div>`
+      : "";
+    preview.innerHTML = `
+      <div class="d-head"><span class="d-to">${d.to ? `לכבוד: ${mark(d.to)}` : ""}${d.from ? `<br>מאת: ${mark(d.from)}` : ""}</span><span>${d.date ? `תאריך: ${esc(d.date)}` : ""}</span></div>
+      ${d.subject ? `<p class="d-subject">הנדון: ${mark(d.subject)}</p>` : ""}
+      ${d.paragraphs.map((p) => `<p>${mark(p)}</p>`).join("")}
+      ${d.list?.length ? `<ol>${d.list.map((l) => `<li>${mark(l)}</li>`).join("")}</ol>` : ""}
+      <div class="d-sign">${d.signature.map((s) => `<p>${mark(s)}</p>`).join("")}</div>
+      ${appendix}
+      ${d.footnote ? `<p class="d-foot">${esc(d.footnote)}</p>` : ""}`;
+    try { localStorage.setItem(key, JSON.stringify(values())); } catch { /* private mode */ }
+  }
+
+  function restore() {
+    if (!form) return;
+    let saved: Record<string, string> = {};
+    try { saved = JSON.parse(localStorage.getItem(key) || "{}"); } catch { /* ignore */ }
+    for (const el of Array.from(form.elements) as Array<HTMLInputElement>) {
+      if (!el.name || !(el.name in saved)) continue;
+      if (el.type === "checkbox") el.checked = saved[el.name] === "1";
+      else el.value = saved[el.name];
+    }
+  }
+
+  function say(text: string) {
+    if (status) { status.textContent = text; setTimeout(() => { status.textContent = ""; }, 3000); }
+  }
+
+  restore();
+  draw();
+  window.addEventListener("load", () => { draw(); });
+  (window as unknown as { docExtras?: DxApi }).docExtras?.onChange(draw);
+  (window as unknown as { __docExtrasSource?: () => { title: string; text: string } | null }).__docExtrasSource = () => {
+    const d = current();
+    return d ? { title: d.title, text: docToText(d) } : null;
+  };
+  form?.addEventListener("input", draw);
+  form?.addEventListener("change", draw);
+
+  document.getElementById("fmt-copy")?.addEventListener("click", async () => {
+    const d = current();
+    if (!d) return;
+    try { await navigator.clipboard.writeText([docToText(d), extrasToText(dx())].filter(Boolean).join("\n\n")); say("הטקסט הועתק"); } catch { say("לא הצלחנו להעתיק. סמנו את הטקסט ידנית."); }
+  });
+  document.getElementById("fmt-print")?.addEventListener("click", () => window.print());
+  document.getElementById("fmt-word")?.addEventListener("click", async () => {
+    const d = current();
+    if (!d || !fmt) return;
+    say("מכין קובץ…");
+    const { Document, Packer, Paragraph, TextRun, AlignmentType } = await import("docx");
+    const font = { ascii: "Arial", cs: "Arial", hAnsi: "Arial" };
+    const p = (text: string, o: { bold?: boolean; center?: boolean; size?: number; underline?: boolean } = {}) =>
+      new Paragraph({
+        bidirectional: true,
+        alignment: o.center ? AlignmentType.CENTER : AlignmentType.RIGHT,
+        spacing: { after: 120 },
+        children: [new TextRun({ text, font, rightToLeft: true, bold: o.bold, boldComplexScript: o.bold, size: o.size ?? 24, sizeComplexScript: o.size ?? 24, underline: o.underline ? {} : undefined })],
+      });
+    const children = [
+      ...(d.date ? [p(`תאריך: ${d.date}`)] : []),
+      ...(d.to ? [p(`לכבוד: ${d.to}`, { bold: true })] : []),
+      ...(d.from ? [p(`מאת: ${d.from}`)] : []),
+      ...(d.subject ? [p(`הנדון: ${d.subject}`, { bold: true, center: true, underline: true, size: 26 })] : []),
+      ...d.paragraphs.map((t) => p(t)),
+      ...(d.list ?? []).map((l, i) => p(`${i + 1}. ${l}`)),
+      p(""),
+      ...d.signature.map((s) => p(s)),
+      ...(dx().attachments.length ? [p(""), p("נספחים", { bold: true, underline: true }), ...appendixLines(dx().attachments).map((l) => p(l))] : []),
+      ...(d.footnote ? [p(d.footnote, { size: 18 })] : []),
+      p(SAMPLE_NOTE, { size: 16 }),
+    ];
+    const doc = new Document({ creator: "al-haasfalt.com", title: d.title, sections: [{ properties: { page: { margin: { top: 1100, bottom: 1100, left: 1100, right: 1100 } } }, children }] });
+    const blob = await Packer.toBlob(doc);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${fmt.id}.docx`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    say("הקובץ ירד");
+  });
+</script>

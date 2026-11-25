@@ -1,0 +1,38 @@
+---
+/**
+ * "See a sample of the document you'll get": a small A4 thumbnail of the
+ * real generator's output with fictional details (/doc-preview/{id}), placed
+ * before the form so the result is visible before anything is filled or paid.
+ */
+interface Props {
+  id: string;
+  label: string;
+}
+const { id, label } = Astro.props;
+const href = `/doc-preview/${id}`;
+---
+
+<aside class="doc-sample-card" aria-label={`דוגמה: ${label}`}>
+  <a class="doc-sample-thumb" href={href} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+    <iframe src={href} loading="lazy" tabindex="-1" title=""></iframe>
+  </a>
+  <div class="doc-sample-copy">
+    <p class="doc-sample-kicker">לפני שמתחילים</p>
+    <p class="doc-sample-title">כך ייראה {label} שתקבלו</p>
+    <p class="doc-sample-text">דוגמה עם פרטים בדויים, מאותה מערכת שתפיק את המסמך שלכם.</p>
+    <a class="doc-sample-cta" href={href} target="_blank" rel="noopener">👁 צפייה בדוגמה<span class="sr-only"> (נפתח בלשונית חדשה)</span></a>
+  </div>
+</aside>
+
+<style>
+  .doc-sample-card { display: flex; align-items: center; gap: 1rem; margin: 0 0 1.25rem; padding: 0.75rem; border: 1px solid #E5E4E0; border-radius: 1rem; background: #fff; box-shadow: 0 8px 22px -18px rgba(34, 33, 32, 0.45); }
+  .doc-sample-thumb { position: relative; flex: none; width: 96px; aspect-ratio: 210 / 297; overflow: hidden; border-radius: 0.5rem; border: 1px solid #E5E4E0; background: #e9edf3; }
+  .doc-sample-thumb iframe { position: absolute; top: 0; inset-inline-start: 0; width: 820px; height: 1160px; border: 0; pointer-events: none; transform-origin: top right; transform: scale(calc(96 / 820)); }
+  .doc-sample-copy { min-width: 0; }
+  .doc-sample-kicker { margin: 0 !important; font-size: 0.72rem; font-weight: 800; color: #1F5FBF; }
+  .doc-sample-title { margin: 0.1rem 0 0.2rem !important; font-size: 1rem; font-weight: 900; color: #222120; }
+  .doc-sample-text { margin: 0 0 0.5rem !important; font-size: 0.82rem; color: #5E5C57; line-height: 1.45; }
+  .doc-sample-cta { display: inline-flex; align-items: center; min-height: 40px; padding: 0.35rem 0.9rem; border-radius: 0.7rem; background: #222120; color: #fff; font-weight: 800; font-size: 0.85rem; text-decoration: none; }
+  .doc-sample-cta:focus-visible { outline: 3px solid #BDBAB2; outline-offset: 2px; }
+  @media (max-width: 639px) { .doc-sample-thumb { width: 72px; } .doc-sample-thumb iframe { transform: scale(calc(72 / 820)); } .doc-sample-title { font-size: 0.92rem; } }
+</style>

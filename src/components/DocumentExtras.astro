@@ -1,0 +1,168 @@
+---
+// Attachments (each with the user's own note), an optional cover letter, and
+// "send by email / WhatsApp" for a document generated in the browser.
+// Files stay on the user's device: only names and notes go into the document;
+// the files themselves travel via the phone's share sheet when available.
+interface Props {
+  /** Show the optional cover-letter block (CV-type documents). */
+  coverLetter?: boolean;
+  /** Show the attachments block (documents that need appendices). */
+  attachments?: boolean;
+}
+const { coverLetter = false, attachments = true } = Astro.props;
+---
+
+<section id="doc-extras" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4" aria-label="נספחים, מכתב מקדים ושליחה">
+  {attachments && (
+    <div>
+      <h2 class="text-base font-black text-[#222120] mb-1">נספחים</h2>
+      <p class="text-xs text-slate-600 mb-2">אפשר לצרף קבצים (תמונות, PDF) ולכתוב ליד כל נספח הערה משלכם. הקבצים נשארים במכשיר שלכם.</p>
+      <label class="inline-flex items-center min-h-[44px] px-4 rounded-full bg-[#222120] text-white font-bold text-sm cursor-pointer">
+        + הוספת נספח
+        <input id="dx-file" data-file-preview="off" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.heic,.doc,.docx" class="sr-only" />
+      </label>
+      <ul id="dx-list" class="mt-3 space-y-3"></ul>
+    </div>
+  )}
+
+  {coverLetter && (
+    <div>
+      <label class="flex items-center gap-3 min-h-[44px] font-bold text-slate-800 cursor-pointer">
+        <input id="dx-cover-on" type="checkbox" class="w-5 h-5 accent-[#222120]" />
+        <span>הוספת מכתב מקדים (אופציונלי)</span>
+      </label>
+      <textarea id="dx-cover" rows="5" hidden placeholder="כתבו כאן את המכתב המקדים. נשמר רק במכשיר שלכם." class="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-base"></textarea>
+    </div>
+  )}
+
+  <div>
+    <h2 class="text-base font-black text-[#222120] mb-2">שליחת המסמך</h2>
+    <div class="flex flex-wrap gap-2">
+      <button type="button" id="dx-email" class="min-h-[44px] px-4 rounded-full bg-[#222120] text-white font-bold text-sm">שליחה במייל</button>
+      <button type="button" id="dx-wa" class="min-h-[44px] px-4 rounded-full bg-[#BDBAB2] text-[#222120] font-bold text-sm">שליחה בוואטסאפ</button>
+      <button type="button" id="dx-share" hidden class="min-h-[44px] px-4 rounded-full border border-[#222120] text-[#222120] bg-white font-bold text-sm">שיתוף עם הקבצים</button>
+    </div>
+    <p id="dx-status" class="mt-2 text-sm font-bold text-[#222120]" role="status" aria-live="polite"></p>
+  </div>
+</section>
+
+<script>
+  import { appendixLabel, extrasToText, buildMailtoUrl, buildWhatsAppUrl, type ExtraAttachment } from "../lib/doc-extras";
+
+  interface Source { title: string; text: string }
+  type DxWindow = Window & {
+    __docExtrasSource?: () => Source | null;
+    docExtras?: { get: () => { attachments: ExtraAttachment[]; coverLetter: string }; onChange: (fn: () => void) => void };
+  };
+  const w = window as DxWindow;
+
+  const root = document.getElementById("doc-extras");
+  if (root) {
+    const list = document.getElementById("dx-list");
+    const fileInput = document.getElementById("dx-file") as HTMLInputElement | null;
+    const coverOn = document.getElementById("dx-cover-on") as HTMLInputElement | null;
+    const cover = document.getElementById("dx-cover") as HTMLTextAreaElement | null;
+    const status = document.getElementById("dx-status");
+    const shareBtn = document.getElementById("dx-share");
+    const items: { file: File; note: string }[] = [];
+    const listeners: Array<() => void> = [];
+    const notify = () => listeners.forEach((fn) => fn());
+    const say = (t: string) => {
+      if (status) { status.textContent = t; setTimeout(() => { status.textContent = ""; }, 4000); }
+    };
+
+    function get() {
+      return {
+        attachments: items.map((i) => ({ name: i.file.name, note: i.note })),
+        coverLetter: coverOn?.checked && cover ? cover.value.trim() : "",
+      };
+    }
+    w.docExtras = { get, onChange: (fn) => listeners.push(fn) };
+
+    function render() {
+      if (!list) return;
+      list.innerHTML = "";
+      items.forEach((it, idx) => {
+        const li = document.createElement("li");
+        li.className = "rounded-xl border border-slate-200 p-3";
+        const head = document.createElement("div");
+        head.className = "flex items-center justify-between gap-2 mb-2";
+        const label = document.createElement("span");
+        label.className = "font-bold text-sm text-[#222120] min-w-0 break-words";
+        label.textContent = appendixLabel(idx) + ": " + it.file.name;
+        const rm = document.createElement("button");
+        rm.type = "button";
+        rm.className = "shrink-0 min-h-[44px] px-3 text-sm font-bold text-[#222120] underline";
+        rm.textContent = "הסרה";
+        rm.addEventListener("click", () => { items.splice(idx, 1); render(); notify(); });
+        head.append(label, rm);
+        const note = document.createElement("input");
+        note.type = "text";
+        note.maxLength = 200;
+        note.value = it.note;
+        note.placeholder = "הערות שלכם לנספח זה";
+        note.setAttribute("aria-label", "הערות ל" + appendixLabel(idx));
+        note.className = "w-full rounded-xl border border-slate-300 px-3 py-2.5 text-base";
+        note.addEventListener("input", () => { it.note = note.value; notify(); });
+        li.append(head, note);
+        list.append(li);
+      });
+      if (shareBtn) shareBtn.hidden = !(items.length && typeof navigator.canShare === "function");
+    }
+
+    fileInput?.addEventListener("change", () => {
+      for (const f of Array.from(fileInput.files ?? [])) {
+        if (f.size > 15 * 1024 * 1024) { say(f.name + " גדול מ-15MB ולא נוסף."); continue; }
+        if (items.length >= 20) { say("אפשר לצרף עד 20 נספחים."); break; }
+        items.push({ file: f, note: "" });
+      }
+      fileInput.value = "";
+      render();
+      notify();
+    });
+    coverOn?.addEventListener("change", () => { if (cover) cover.hidden = !coverOn.checked; notify(); });
+    cover?.addEventListener("input", notify);
+
+    function message(): { title: string; body: string } | null {
+      const src = w.__docExtrasSource?.();
+      if (!src) { say("אין עדיין מסמך לשליחה."); return null; }
+      const extra = extrasToText(get());
+      return { title: src.title, body: [src.text, extra].filter(Boolean).join("\n\n") };
+    }
+
+    document.getElementById("dx-email")?.addEventListener("click", () => {
+      const m = message();
+      if (!m) return;
+      // Mail clients cap very long mailto URLs: long documents are copied and pasted instead.
+      const url = buildMailtoUrl(m.title, m.body);
+      if (url.length > 1900) {
+        navigator.clipboard?.writeText(m.body).catch(() => null);
+        say("המסמך ארוך מדי לקישור מייל ישיר. הטקסט הועתק, הדביקו אותו במייל.");
+        window.location.href = buildMailtoUrl(m.title, "[הדביקו כאן את המסמך שהועתק]");
+        return;
+      }
+      window.location.href = url;
+    });
+    document.getElementById("dx-wa")?.addEventListener("click", () => {
+      const m = message();
+      if (!m) return;
+      const url = buildWhatsAppUrl(m.body);
+      if (url.length > 7000) {
+        navigator.clipboard?.writeText(m.body).catch(() => null);
+        say("המסמך ארוך. הטקסט הועתק, הדביקו אותו בשיחה בוואטסאפ.");
+        window.open(buildWhatsAppUrl(m.title), "_blank", "noopener");
+        return;
+      }
+      window.open(url, "_blank", "noopener");
+    });
+    shareBtn?.addEventListener("click", async () => {
+      const m = message();
+      if (!m) return;
+      const files = items.map((i) => i.file);
+      try {
+        if (navigator.canShare?.({ files })) await navigator.share({ title: m.title, text: m.body, files });
+        else say("המכשיר לא תומך בשיתוף קבצים. אפשר לשלוח במייל או בוואטסאפ ולצרף ידנית.");
+      } catch { /* user cancelled */ }
+    });
+  }
+</script>

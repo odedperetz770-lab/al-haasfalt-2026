@@ -1,0 +1,272 @@
+---
+import { PRICES, priceLabel } from "../../../config/prices";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import SchemaOrg from "../../../components/SchemaOrg.astro";
+import ServiceStartShell from "../../../components/ServiceStartShell.astro";
+import "../../../styles/pilot-theme.css";
+import LegalDisclaimer from "../../../components/LegalDisclaimer.astro";
+import ServicePaymentBox from "../../../components/ServicePaymentBox.astro";
+import RelatedArticles from "../../../components/RelatedArticles.astro";
+import { verifiedFactText } from "../../../lib/legal-facts";
+
+// Hidden while the fact is unverified (legal-facts.json: wage-protection-amendment-24-fuel-claim).
+const amendment24 = verifiedFactText("wage-protection-amendment-24-fuel-claim");
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "האם מעסיק רשאי לשלול עמלות מכירה לאחר סיום עבודתי?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "לא! הפסיקה בבתי הדין לעבודה קובעת כי עמלה היא חלק בלתי נפרד משכר היסוד. עסקה שהובאה ונסגרה בתקופת העסקתך מזכה אותך במלוא העמלה גם אם התשלום מהלקוח התקבל לאחר עזיבתך."
+      }
+    },
+    ...(amendment24
+      ? [
+          {
+            "@type": "Question",
+            "name": "האם מותר למעסיק לקזז חריגות דלק וקילומטראז' משכר סוכן שטח?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": amendment24
+            }
+          }
+        ]
+      : [])
+  ]
+};
+---
+
+<BaseLayout
+  title="חוזה עבודה סוכן שטח והסכם הפצה בלעדיות | בדיקת חוזה וסעיף 25 – על האספלט"
+  description={`בדיקת חוזה עבודה סוכן שטח, הסכם הפצה בלעדיות, קיזוז דלק ממשכורת סוכן ועמלות. איתור מלכודות שכר לפי סעיף 25 לחוק הגנת השכר ב-${priceLabel("contract_check")}.`}
+  canonicalPath="/services/legal-tech/contract-check/"
+>
+  <SchemaOrg
+    slot="head"
+    type="Service"
+    title="בדיקת חוזה עבודה והסכם הפצה לסוכן שטח"
+    description="בדיקת חוזה עבודה והסכם הפצה לסוכני שטח: סעיף 25 לחוק הגנת השכר, קיזוז דלק, עמלות בלעדיות ומלכודות שכר."
+    price={PRICES.contract_check}
+    priceCurrency="ILS"
+    url="https://al-haasfalt.com/services/legal-tech/contract-check"
+  />
+
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+
+
+  <main class="min-h-screen bg-slate-50 py-5 sm:py-10 text-slate-900" dir="rtl" data-pilot-family="legal">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+
+      <!-- Breadcrumbs -->
+      <nav class="text-xs text-slate-500 flex items-center gap-1.5" aria-label="Breadcrumb">
+        <a href="/" class="inline-flex items-center min-h-11 hover:text-blue-700">דף הבית</a>
+        <span>/</span>
+        <a href="/services/legal-tech/" class="inline-flex items-center min-h-11 hover:text-blue-700">חוזים, זכויות ותביעות</a>
+        <span>/</span>
+        <span class="text-blue-800 font-bold">בדיקת חוזה עבודה והסכם הפצה</span>
+      </nav>
+
+
+
+
+
+
+      {/* TODO: תוכן ממתין לאישור עודד: מסך הפתיחה, שורת המחיר וכותרות האקורדיון (שלב 4, 12.11) */}
+      <ServiceStartShell
+        title="בדיקת חוזה עבודה והסכם הפצה לסוכן שטח"
+        pilotTheme="legal"
+        gets={[
+          "איתור מלכודות שכר וקיזוזי דלק אסורים",
+          "אימות מודל עמלות מול הפסיקה העדכנית בבתי הדין לעבודה",
+          "בדיקה לפני שחותמים",
+        ]}
+        price={`${priceLabel("contract_check")}`}
+        note="הבדיקה אינה מהווה ייעוץ משפטי חלף עורך דין."
+        flowTitle="בדיקת חוזים"
+        storageKey="contract-check-started"
+      >
+        <aside slot="intro-preview" class="rounded-2xl border border-blue-200 bg-white p-5 shadow-sm text-right space-y-3 h-full flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center rounded-md bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-[11px] font-bold text-blue-800">
+                המחשה לדוגמה — לא חוות דעת משפטית
+              </span>
+              <span class="text-[11px] font-semibold text-slate-500">מבנה הבדיקה</span>
+            </div>
+            <h2 class="text-sm font-black text-slate-900 mb-2">דוגמת בדיקה: חוזה שטח והסכם הפצה</h2>
+            <div class="space-y-2 text-xs">
+              <div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+                <p class="font-bold text-slate-900">1. סעיפי שכר, עמלות וקיזוזים</p>
+                <p class="text-slate-600 mt-0.5">הבלטת סעיפי קיזוז דלק, שעות גלובליות ותנאי זכאות לעמלות.</p>
+              </div>
+              <div class="rounded-xl border border-blue-200 bg-blue-50/70 p-2.5">
+                <p class="font-bold text-blue-950">2. נקודות לבירור לפני חתימה</p>
+                <p class="text-blue-900 mt-0.5">רשימת שאלות ממוקדת לשיחה מול המעסיק או עורך דין מטעמכם.</p>
+              </div>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-600 border-t border-slate-100 pt-2.5 leading-relaxed">
+            הדרכה לפי שלב: 1) מצרפים חוזה · 2) מריצים סריקה ממוקדת לסוכני שטח · 3) מקבלים דוח קריא. ללא הבטחת תוצאה.
+          </p>
+        </aside>
+      <!-- Direct Payment Box (5 ILS) -->
+      <div id="payment-section" class="max-w-2xl mx-auto w-full scroll-mt-24">
+        <ServicePaymentBox
+          price={priceLabel("contract_check")}
+          priceNote={`בדיקה יסודית של חוזה עבודה, נספחי עמלות וקיזוז דלק — ${priceLabel("contract_check")}`}
+          amount={String(PRICES.contract_check)}
+          itemName="בדיקת חוזה עבודה והסכם הפצה לסוכן שטח"
+          ctaLabel={`המשך לתשלום מקוון (${priceLabel("contract_check")})`}
+          trackingId="contract_check_5_paypal"
+          serviceId="contract_check"
+          disclaimer={[
+            "בדיקה טכנולוגית מקיפה לאיתור מלכודות שכר וסעיפי ניכוי לא חוקיים.",
+            "איתור פערי שכר ואי-התאמות לסעיף 25 לחוק הגנת השכר.",
+            "הבדיקה אינה מהווה ייעוץ משפטי חלף עורך דין."
+          ]}
+        />
+      </div>
+
+        <Fragment slot="extras">
+        <details class="svc-acc">
+          <summary>לפני שמתחילים</summary>
+          <div class="svc-acc-body">
+      <LegalDisclaimer />
+          </div>
+        </details>
+        <details class="svc-acc">
+          <summary>סעיף 25 לחוק הגנת השכר: מה מותר ומה אסור למעסיק לקזז מסוכן שטח?</summary>
+          <div class="svc-acc-body">
+      <!-- Section: Section 25 Wage Protection Law -->
+      <section class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-4">
+        {amendment24 && (
+          <>
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200">
+              חוק הגנת השכר · תיקון 24
+            </span>
+            <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+              {amendment24}
+            </p>
+          </>
+        )}
+
+        <!-- Featured Snippet Table: Allowed vs Forbidden Deductions -->
+        <div class="mt-6 overflow-hidden rounded-2xl border border-slate-200">
+          <div class="bg-slate-100 px-4 py-3 font-bold text-xs sm:text-sm text-slate-900 border-b border-slate-200">
+            📊 טבלת השוואה: ניכויי שכר מותרים מול ניכויים אסורים לסוכן שטח
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-xs sm:text-sm border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-slate-700 border-b border-slate-200">
+                  <th class="p-3.5 font-bold w-1/2 text-emerald-800">✅ ניכוי מותר (בכפוף לדין והסכמה כתובה)</th>
+                  <th class="p-3.5 font-bold w-1/2 text-rose-800">❌ ניכוי אסור בהחלט (עבירה על סעיף 25)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="p-3.5">ניכויי חובה סטטוטוריים: מס הכנסה, ביטוח לאומי ומס בריאות.</td>
+                  <td class="p-3.5 bg-rose-50/30">קיזוז חריגות דלק או קילומטראז' ללא נספח רכב חתום ומפורט מראש.</td>
+                </tr>
+                <tr>
+                  <td class="p-3.5">הפרשות פנסיוניות וקרן השתלמות המועברות בפועל לקופת הגמל.</td>
+                  <td class="p-3.5 bg-rose-50/30">חיוב אוטומטי בכבישי אגרה (כביש 6, מנהרות הכרמל) בימי עבודה בשטח.</td>
+                </tr>
+                <tr>
+                  <td class="p-3.5">מקדמות שכר ששולמו על פי בקשת העובד בכתב.</td>
+                  <td class="p-3.5 bg-rose-50/30">השתתפות עצמית בנזקי רכב או תאונות ללא פסק דין או הסכמה לאחר המקרה.</td>
+                </tr>
+                <tr>
+                  <td class="p-3.5">חוב קצוב שהעובד התחייב עליו במפורש בכתב כהלוואה מוגדרת.</td>
+                  <td class="p-3.5 bg-rose-50/30">שלילת או גילוח עמלות בגין חובות אבודים של לקוחות או סחורה שלא שולמה.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+          </div>
+        </details>
+        <details class="svc-acc">
+          <summary>שאלות נפוצות</summary>
+          <div class="svc-acc-body">
+      <!-- FAQ Section: Google Rich Result -->
+      <section class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-4">
+        <h3 class="font-black text-lg sm:text-xl text-[#222120] mb-2">
+          שאלות ותשובות נפוצות: עמלות ושכר בסיום העסקה
+        </h3>
+
+        <div class="border-t border-slate-100 pt-4 space-y-2">
+          <h4 class="font-bold text-sm sm:text-base text-slate-900">
+            שאלה: האם מעסיק רשאי לשלול עמלות מכירה לאחר סיום עבודתי?
+          </h4>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+            <strong>תשובה:</strong> לא! הפסיקה בבתי הדין לעבודה קובעת כי עמלה היא חלק בלתי נפרד משכר היסוד. עסקה שהובאה ונסגרה בתקופת העסקתך מזכה אותך במלוא העמלה גם אם התשלום מהלקוח התקבל לאחר עזיבתך.
+          </p>
+        </div>
+
+        <div class="border-t border-slate-100 pt-4 space-y-2">
+          <h4 class="font-bold text-sm sm:text-base text-slate-900">
+            שאלה: מה קורה אם החוזה שלי כולל סעיף אי-תחרות דרקוני?
+          </h4>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+            <strong>תשובה:</strong> לפי הלכת צ'ק פוינט (ע"ע 164/99), סעיפי אי-תחרות כלליים שאינם מגנים על סוד מסחרי אמיתי אינם נאכפים בבתי הדין לעבודה ופוגעים בחופש העיסוק. המערכת מסמנת עבורכם סעיפים אלו בחוזה.
+          </p>
+        </div>
+      </section>
+          </div>
+        </details>
+        <details class="svc-acc">
+          <summary>עוד שירותים ומאמרים</summary>
+          <div class="svc-acc-body">
+      <!-- Direct WhatsApp CTA to Oded Peretz (29 ILS) -->
+      <section id="contract-doubt-cta" class="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-emerald-50 to-teal-50/70 border border-emerald-200 text-emerald-950 shadow-xs">
+        <div class="flex items-start gap-4">
+          <span class="text-3xl shrink-0">💬</span>
+          <div class="space-y-3">
+            <h3 class="font-black text-lg sm:text-xl text-emerald-900">
+              יש לך ספק לגבי סעיף עמלות או קיזוז דלק בחוזה?
+            </h3>
+            <div class="pt-2 flex flex-wrap items-center gap-3">
+              <a
+                href="/services/before-you-sign/"
+                class="inline-flex items-center gap-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold px-5 py-3 text-sm transition-colors"
+              >
+                מעבר למחולל בדיקת החוזה באתר ({priceLabel("contract_check")})
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- Bidirectional Internal Cross-Links -->
+      <section class="p-6 rounded-3xl bg-slate-100 border border-slate-200 text-xs sm:text-sm space-y-3">
+        <h4 class="font-bold text-slate-900 text-sm">🔗 שירותים משלימים להגנה על הזכויות והשכר:</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <a
+            href="/services/legal-tech/goready/"
+            class="block p-3.5 rounded-xl bg-white border border-slate-200 hover:border-amber-400 hover:shadow-xs transition-all no-underline"
+          >
+            <span class="font-bold text-slate-900 block mb-1">מגיעים מוכנים 2.0 – הצלבת מסמכים ודוח פערים</span>
+            <span class="text-slate-500 text-xs">השוואה שורה מול סעיף בין דוחות מכירה לנספח העמלות החתום.</span>
+          </a>
+          <a
+            href="/services/small-claim-filing/"
+            class="block p-3.5 rounded-xl bg-white border border-slate-200 hover:border-amber-400 hover:shadow-xs transition-all no-underline"
+          >
+            <span class="font-bold text-slate-900 block mb-1">מחולל תביעות קטנות (עד 39,900 ₪)</span>
+            <span class="text-slate-500 text-xs">סידור החומר שלכם לטיוטת כתב תביעה בסכסוכי עמלות ושכר, בכלי AI. אתם מגישים.</span>
+          </a>
+        </div>
+      </section>
+      <RelatedArticles pageHref="/services/before-you-sign" labels={["חוזה", "סוכני שטח", "זכויות עובדים"]} />
+          </div>
+        </details>
+        </Fragment>
+      </ServiceStartShell>
+    </div>
+  </main>
+</BaseLayout>

@@ -1,0 +1,202 @@
+---
+/**
+ * Subtle family-tinted service banner with a miniature product illustration and
+ * calm ~6s floating motion (no flashing; paused under prefers-reduced-motion).
+ * Rendered across service, tool, template, and document pages in all languages.
+ */
+interface Props {
+  pathname: string;
+  isArabic?: boolean;
+}
+
+const { pathname, isArabic = false } = Astro.props;
+const p = pathname.toLowerCase();
+
+interface FamilyBannerMeta {
+  id: string;
+  tint: string;
+  border: string;
+  hue: string;
+  labelHe: string;
+  labelAr: string;
+  captionHe: string;
+  captionAr: string;
+  svg: string;
+}
+
+function resolveBanner(path: string): FamilyBannerMeta {
+  if (/\/(cv|resume|executive-resume)/.test(path)) {
+    return {
+      id: "cv",
+      tint: "#EDF7F0",
+      border: "#A7D7B8",
+      hue: "#2E7D4F",
+      labelHe: "קריירה וקורות חיים",
+      labelAr: "السيرة الذاتية والمسار المهني",
+      captionHe: "עימוד נקי וברור · מותאם לקריאה מהירה",
+      captionAr: "تنسيق واضح ونظيف · مهيأ للقراءة السريعة",
+      svg: '<rect x="10" y="6" width="44" height="52" rx="6" fill="#fff" stroke="currentColor" stroke-width="2"/><circle cx="24" cy="20" r="5" fill="currentColor" opacity="0.22"/><path d="M33 17h14M33 23h10M18 34h28M18 41h24M18 48h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    };
+  }
+  if (/\/statement-of-defense|\/demand-letter-response/.test(path)) {
+    return {
+      id: "defense",
+      tint: "#FDF2F8",
+      border: "#F3B7D2",
+      hue: "#BE185D",
+      labelHe: "כתב הגנה ומענה",
+      labelAr: "لائحة الدفاع والرد",
+      captionHe: "מענה מסודר לפי סעיפים ונספחים",
+      captionAr: "رد منظم حسب البنود والمرفقات",
+      svg: '<path d="M32 8l20 7v14c0 12.5-8.5 22.5-20 26-11.5-3.5-20-13.5-20-26V15l20-7z" fill="#fff" stroke="currentColor" stroke-width="2"/><path d="M24 31l5 5 11-11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+    };
+  }
+  if (/\/driver-shield|\/appeal|\/traffic/.test(path)) {
+    return {
+      id: "driver",
+      tint: "#FEF9EC",
+      border: "#E7C973",
+      hue: "#A16207",
+      labelHe: "מגן נהג וערעורים",
+      labelAr: "حماية السائق والطعون",
+      captionHe: "בדיקת פרטים והכנת בקשה מסודרת",
+      captionAr: "مراجعة التفاصيل وتجهيز طلب منظم",
+      svg: '<path d="M32 8l19 6v14c0 12-8 21.5-19 25-11-3.5-19-13-19-25V14l19-6z" fill="#fff" stroke="currentColor" stroke-width="2"/><circle cx="32" cy="29" r="8" fill="currentColor" opacity="0.16"/><path d="M29 29l2.5 2.5L36 27" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+    };
+  }
+  if (/\/right-timing|\/timing/.test(path)) {
+    return {
+      id: "timing",
+      tint: "#F4F0FA",
+      border: "#CFC0EC",
+      hue: "#6D4AAF",
+      labelHe: "הזמן הנכון · ניתוח החלטה",
+      labelAr: "التوقيت المناسب · تحليل القرار",
+      captionHe: "השוואת אפשרויות ותוכנית פעולה ל-14 יום",
+      captionAr: "مقارنة الخيارات وخطة عمل لمدة 14 يوماً",
+      svg: '<circle cx="32" cy="32" r="22" fill="#fff" stroke="currentColor" stroke-width="2"/><path d="M32 18v14l9 6" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="32" r="3" fill="currentColor"/>',
+    };
+  }
+  if (/\/goready/.test(path)) {
+    return {
+      id: "goready",
+      tint: "#FFF4EE",
+      border: "#F5BFA6",
+      hue: "#C2410C",
+      labelHe: "מגיעים מוכנים (GoReady)",
+      labelAr: "الاستعداد للجلسة (GoReady)",
+      captionHe: "ציר זמן כרונולוגי, ספר נספחים ותרגול לדיון",
+      captionAr: "تسلسل زمني منظم وملف أدلة للجلسة",
+      svg: '<rect x="10" y="10" width="44" height="44" rx="8" fill="#fff" stroke="currentColor" stroke-width="2"/><path d="M20 24l4 4 8-8M36 24h10M20 38l4 4 8-8M36 38h10" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>',
+    };
+  }
+  if (/\/database/.test(path)) {
+    return {
+      id: "database",
+      tint: "#F1F5F9",
+      border: "#B8C7D9",
+      hue: "#475569",
+      labelHe: "מאגר עסקים B2B לפי אזור",
+      labelAr: "دليل الأعمال B2B حسب المنطقة",
+      captionHe: "חלוקה לפי טריטוריה, ענף ונקודות מכירה",
+      captionAr: "تصنيف حسب المنطقة والقطاع ونقاط البيع",
+      svg: '<ellipse cx="32" cy="17" rx="18" ry="6" fill="#fff" stroke="currentColor" stroke-width="2"/><path d="M14 17v15c0 3.3 8 6 18 6s18-2.7 18-6V17M14 32v15c0 3.3 8 6 18 6s18-2.7 18-6V32" fill="none" stroke="currentColor" stroke-width="2"/>',
+    };
+  }
+  if (/\/lectures|\/trainings/.test(path)) {
+    return {
+      id: "lectures",
+      tint: "#FFF8EB",
+      border: "#ECC782",
+      hue: "#B45309",
+      labelHe: "הרצאות והדרכות שטח",
+      labelAr: "محاضرات وتدريبات ميدانية",
+      captionHe: "כלים מהשטח לצוותי מכירות ומנהלים",
+      captionAr: "أدوات عملية من الميدان لفرق المبيعات",
+      svg: '<rect x="24" y="10" width="16" height="24" rx="8" fill="#fff" stroke="currentColor" stroke-width="2"/><path d="M18 30a14 14 0 0 0 28 0M32 44v10M24 54h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    };
+  }
+  if (/\/documents|\/templates|\/tools|\/submission-guides/.test(path)) {
+    return {
+      id: "documents",
+      tint: "#EFF6FA",
+      border: "#BDD6E6",
+      hue: "#33658A",
+      labelHe: "כלים, תבניות ומסמכים",
+      labelAr: "أدوات وقوالب ومستندات",
+      captionHe: "תבניות ברורות ומסמכים מסודרים לשימוש עצמי",
+      captionAr: "قوالب واضحة ومستندات منظمة للاستخدام الذاتي",
+      svg: '<path d="M16 10h22l10 10v34a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4z" fill="#fff" stroke="currentColor" stroke-width="2"/><path d="M38 10v10h10M20 30h24M20 38h20M20 46h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    };
+  }
+  return {
+    id: "legal",
+    tint: "#EEF2FF",
+    border: "#BFC8F8",
+    hue: "#4F46E5",
+    labelHe: "תביעה קטנה, חוזים וזכויות",
+    labelAr: "الدعاوى الصغيرة والعقود والحقوق",
+    captionHe: "סידור מסמכים ועובדות בשירות עצמי",
+    captionAr: "تنظيم المستندات والوقائع بالخدمة الذاتية",
+    svg: '<path d="M32 10v42M16 52h32M16 20h32" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16 20l-6 13a6 6 0 0 0 12 0l-6-13zM48 20l-6 13a6 6 0 0 0 12 0l-6-13z" fill="#fff" stroke="currentColor" stroke-width="2"/>',
+  };
+}
+
+const meta = resolveBanner(p);
+---
+
+<div
+  class="svc-family-banner-wrap max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-1 no-print"
+  dir="rtl"
+  data-service-banner={meta.id}
+>
+  <div
+    class="svc-family-banner flex items-center justify-between gap-3 rounded-2xl px-4 py-2.5"
+    style={`--fb-tint:${meta.tint};--fb-border:${meta.border};--fb-hue:${meta.hue}`}
+  >
+    <div class="min-w-0">
+      <span class="svc-fb-kicker block text-[12px] font-black leading-snug">
+        {isArabic ? meta.labelAr : meta.labelHe}
+      </span>
+      <span class="block text-[12.5px] sm:text-[13px] font-medium text-[#334155] leading-snug mt-0.5">
+        {isArabic ? meta.captionAr : meta.captionHe}
+      </span>
+    </div>
+    <span class="svc-fb-art shrink-0" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="44" height="44" fill="none" set:html={meta.svg} />
+    </span>
+  </div>
+</div>
+
+<style>
+  .svc-family-banner {
+    background: var(--fb-tint);
+    border: 2px solid var(--fb-border);
+    color: var(--fb-hue);
+  }
+  .svc-fb-kicker {
+    color: var(--fb-hue);
+  }
+  .svc-fb-art {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid var(--fb-border);
+    animation: svcBannerFloat 6s ease-in-out infinite;
+    will-change: transform;
+  }
+  @keyframes svcBannerFloat {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-4px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .svc-fb-art {
+      animation: none !important;
+      transform: none !important;
+    }
+  }
+</style>

@@ -1,0 +1,140 @@
+---
+import LegalDisclaimer from './LegalDisclaimer.astro';
+---
+
+<div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-6 md:p-8 text-right" dir="rtl">
+  <h2 class="text-xl md:text-2xl font-bold text-slate-900 mb-2">
+    🔍 מנתח הסעיפים החכם (AI Legal Assistant)
+  </h2>
+  <p class="text-slate-600 text-sm mb-6 leading-relaxed">
+    הדבק כאן את הסעיף בחוזה שמדאיג אותך. המערכת תבדוק האם הוא חוקי, מה רמת הסיכון, ואיך לתקן אותו.
+  </p>
+
+  <!-- כפתורי סעיפים נפוצים בלחיצה אחת -->
+  <div class="mb-5">
+    <p class="text-xs font-bold text-slate-500 mb-2">דוגמאות לסעיפים נפוצים לבדיקה מהירה:</p>
+    <div class="flex flex-wrap gap-2">
+      <button type="button" class="preset-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-800 text-xs font-semibold border border-slate-200 transition-colors cursor-pointer" data-preset="העובד מסכים כי שכרו החודשי כולל בתוכו גמול מלא עבור שעות נוספות, עבודה במנוחה שבועית ודמי הבראה, ולא יהיה זכאי לכל תשלום נוסף בגינם.">
+        ⏳ שעות נוספות גלובליות
+      </button>
+      <button type="button" class="preset-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-800 text-xs font-semibold border border-slate-200 transition-colors cursor-pointer" data-preset="במידה והעובד יסיים את עבודתו בטרם חלפו 12 חודשים מיום תחילת העבודה, ינוכה משכרו האחרון סך של 5,000 ש״ח בגין עלויות הכשרה וגיוס.">
+        💰 קנס עזיבה מוקדמת
+      </button>
+      <button type="button" class="preset-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-800 text-xs font-semibold border border-slate-200 transition-colors cursor-pointer" data-preset="העובד יישא באחריות כספית מלאה לכל נזק, אובדן כלי עבודה או קלקול ציוד באתר הבנייה, והמעסיק רשאי לקזז סכומים אלו ישירות משכרו.">
+        🔨 גלגול אחריות לנזקי אתר
+      </button>
+    </div>
+  </div>
+
+  <form id="analysisForm" class="space-y-4">
+    <div>
+      <textarea 
+        id="clauseText" 
+        rows="4" 
+        class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:border-amber-400 focus:ring-2 focus:ring-amber-100 transition-all leading-relaxed" 
+        placeholder='הדבק כאן את נוסח הסעיף מהחוזה... (לדוגמה: "העובד מוותר על כל תביעה עתידית...")'
+      ></textarea>
+    </div>
+
+    <button 
+      type="submit" 
+      id="analyzeBtn"
+      class="w-full bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold py-3.5 rounded-xl transition-all shadow-md shadow-amber-200/50 flex items-center justify-center gap-2 text-sm md:text-base cursor-pointer"
+    >
+      <span>⚖️ נתח את הסעיף מול החוק הישראלי</span>
+    </button>
+  </form>
+
+  <div id="resultArea" class="hidden mt-6 space-y-4"></div>
+
+  <div class="mt-8">
+    <LegalDisclaimer variant="construction" />
+  </div>
+</div>
+
+<script>
+  const form = document.getElementById('analysisForm');
+  const textarea = document.getElementById('clauseText');
+  const analyzeBtn = document.getElementById('analyzeBtn');
+  const resultArea = document.getElementById('resultArea');
+
+  // כפתורי מילוי מהיר
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (textarea && btn.dataset.preset) {
+        textarea.value = btn.dataset.preset;
+        textarea.focus();
+      }
+    });
+  });
+
+  if (form && textarea && analyzeBtn && resultArea) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const clause = textarea.value.trim();
+
+      if (!clause) {
+        alert('נא להדביק או להקליד את סעיף החוזה לבדיקה.');
+        return;
+      }
+
+      analyzeBtn.disabled = true;
+      analyzeBtn.innerHTML = '<span class="animate-spin">⏳</span> מנתח מול חוקי המגן והפסיקה...';
+      resultArea.classList.add('hidden');
+
+      try {
+        const res = await fetch('/services/contract-construction/api/analyze-clause', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ clauseText: clause })
+        });
+
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+
+        const riskConfig = {
+          high: { label: 'סיכון גבוה - חשש לסעיף מקפח / בלתי חוקי', border: 'border-red-500', badge: 'bg-red-100 text-red-800 border-red-200' },
+          medium: { label: 'סיכון בינוני - מומלץ לדרוש הבהרה', border: 'border-yellow-500', badge: 'bg-yellow-100 text-yellow-800 border-yellow-200' },
+          low: { label: 'תקין / סיכון נמוך', border: 'border-green-500', badge: 'bg-green-100 text-green-800 border-green-200' }
+        };
+
+        const currentRisk = riskConfig[data.risk_level] || riskConfig.medium;
+
+        resultArea.innerHTML = `
+          <div class="border-r-4 ${currentRisk.border} bg-slate-50 p-5 rounded-l-xl border border-slate-200 text-right space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+              <h3 class="font-bold text-slate-900 text-sm md:text-base">תוצאות בדיקת הסעיפים</h3>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${currentRisk.badge}">${currentRisk.label}</span>
+            </div>
+
+            <div>
+              <h4 class="text-xs font-bold text-slate-500">משמעות הסעיף:</h4>
+              <p class="text-sm text-slate-800 mt-0.5 leading-relaxed">${data.explanation}</p>
+            </div>
+
+            <div>
+              <h4 class="text-xs font-bold text-slate-500">אסמכתה בדין הישראלי:</h4>
+              <p class="text-xs font-bold text-blue-700 mt-0.5">📚 ${data.legal_reference}</p>
+            </div>
+
+            <div class="bg-amber-50 p-3 rounded-lg border border-amber-200 text-xs">
+              <h4 class="font-bold text-amber-900 mb-1">💡 נוסח חלופי מומלץ למעסיק:</h4>
+              <p class="text-amber-800 leading-relaxed font-medium">${data.suggested_revision}</p>
+              <p class="text-amber-900 font-bold mt-2">👣 צעד מומלץ: ${data.next_steps}</p>
+            </div>
+          </div>
+        `;
+
+        resultArea.classList.remove('hidden');
+        resultArea.scrollIntoView({ behavior: 'smooth' });
+
+      } catch (err) {
+        resultArea.innerHTML = `<div class="p-3 bg-red-50 text-red-700 text-xs rounded-xl border border-red-200">${err.message}</div>`;
+        resultArea.classList.remove('hidden');
+      } finally {
+        analyzeBtn.disabled = false;
+        analyzeBtn.innerHTML = '<span>⚖️ נתח את הסעיף מול החוק הישראלי</span>';
+      }
+    });
+  }
+</script>
