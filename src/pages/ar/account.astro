@@ -1,0 +1,59 @@
+---
+import { MATCH_ENABLED } from "../../lib/match-visibility";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import CustomerAccountGate from "../../components/CustomerAccountGate.astro";
+---
+
+<BaseLayout
+  title="حسابي — على الأسفلت"
+  description="المنطقة الشخصية وإدارة الحساب في على الأسفلت — الدخول بالبريد الإلكتروني لمتابعة الطلبات والمستندات."
+  noIndex
+>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12" lang="ar" dir="rtl">
+    <h1 class="text-2xl font-black text-primary-dark mb-3">حسابي</h1>
+    <p class="text-sm leading-relaxed text-slate-700 mb-6">
+      هنا يمكنكم متابعة جميع طلباتكم وتنزيل المستندات وطلب التعديلات. أدخلوا البريد الإلكتروني الذي استخدمتموه عند الطلب — وسنرسل لكم رمز تحقق من 6 أرقام للدخول الفوري والآمن بدون كلمة مرور.
+    </p>
+    <section class="mb-8" aria-labelledby="my-requests-title">
+      <h2 id="my-requests-title" class="text-lg font-black text-[#222120] mb-1">طلباتي</h2>
+      <div class="flex flex-wrap gap-2 text-[11px] font-bold mb-4" aria-label="دليل الحالات">
+        <span class="req-badge req-amber">قيد الانتظار</span>
+        <span class="req-badge req-blue">قيد المعالجة</span>
+        <span class="req-badge req-green">تم الإصدار والإرسال</span>
+      </div>
+      <div id="my-requests" class="grid gap-3" aria-live="polite">
+        <p class="text-sm text-slate-500">جاري تحميل طلباتك…</p>
+      </div>
+      <form id="code-login" class="acct-code hidden" novalidate>
+        <h3 class="text-lg font-black text-[#222120]">دخول بدون كلمة مرور</h3>
+        <p class="text-base text-slate-700">سنرسل رمزاً من 6 أرقام إلى البريد الإلكتروني الذي طلبتم به.</p>
+        <div data-step="email">
+          <label for="code-email" class="acct-label">البريد الإلكتروني</label>
+          <input id="code-email" name="email" type="email" inputmode="email" autocomplete="email" dir="ltr" required class="acct-input" placeholder="name@gmail.com" />
+          <button type="submit" class="acct-btn">أرسلوا لي الرمز</button>
+        </div>
+        <div data-step="code" hidden>
+          <label for="code-digits" class="acct-label">الرمز من البريد (6 أرقام)</label>
+          <input id="code-digits" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" dir="ltr" class="acct-input acct-digits" />
+          <button type="submit" class="acct-btn">دخول</button>
+          <button type="button" data-restart class="acct-link">لم يصلني الرمز / بريد آخر</button>
+        </div>
+        <p data-msg role="status" aria-live="polite" class="acct-msg"></p>
+      </form>
+    </section>
+    <CustomerAccountGate nextPath={Astro.url.searchParams.get("next") || "/ar/account/"} heading="الدخول إلى المنطقة الشخصية (الطلبات وقاعدة البيانات)">
+      <p class="text-sm text-primary-dark mb-4">روابط سريعة:</p>
+      <ul class="space-y-3 text-sm">
+        <li>
+          {MATCH_ENABLED && (<a href="/match/portal/" class="font-bold text-secondary-blue underline">مستنداتي وطلباتي</a>)}
+        </li>
+        <li>
+          <a href="/database/" class="font-bold text-secondary-blue underline">قاعدة بيانات الأعمال B2B</a>
+        </li>
+        <li>
+          <a href="/contact/?category=support" class="font-bold text-secondary-blue underline">الدعم الفني والاسترداد</a>
+        </li>
+      </ul>
+    </CustomerAccountGate>
+  </section>
+</BaseLayout>

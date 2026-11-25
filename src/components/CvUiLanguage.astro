@@ -89,6 +89,18 @@ const dict = withEmojiFreeKeys({ ...chromeDict, ...cvDict });
     }
     function paint(lang) {
       document.querySelectorAll(".cvui-btn").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-ui-lang") === lang)); });
+      var box = document.querySelector(".cvui");
+      var lbl = document.querySelector(".cvui-label");
+      var note = document.querySelector(".cvui-note");
+      if (lang === "ar") {
+        if (box) box.setAttribute("aria-label", "لغة الواجهة");
+        if (lbl) lbl.textContent = "لغة الواجهة:";
+        if (note) note.textContent = "يغيّر لغة الصفحة والنموذج فقط. لغة المستند تُختار داخل النموذج.";
+      } else {
+        if (box) box.setAttribute("aria-label", "שפת הממשק · لغة الواجهة");
+        if (lbl) lbl.textContent = "שפת הממשק · لغة الواجهة:";
+        if (note) note.textContent = "משנה את שפת הדף והטופס. את שפת המסמך בוחרים בטופס. · يغيّر لغة الصفحة والنموذج فقط.";
+      }
     }
     function apply(lang) {
       if (lang === current) { paint(lang); return; }
@@ -117,9 +129,11 @@ const dict = withEmojiFreeKeys({ ...chromeDict, ...cvDict });
     document.querySelectorAll(".cvui-btn").forEach(function (b) {
       b.addEventListener("click", function () { apply(b.getAttribute("data-ui-lang") === "ar" ? "ar" : "he"); });
     });
+    var urlLang = null;
+    try { urlLang = new URLSearchParams(location.search).get("lang"); } catch (e) {}
     var saved = null;
     try { saved = localStorage.getItem(KEY); } catch (e) {}
-    if (saved === "ar") {
+    if (urlLang === "ar" || saved === "ar") {
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { apply("ar"); });
       else apply("ar");
     }
