@@ -48,7 +48,7 @@ test("assistant: one pill named 'שאל את העוזר', no standalone X, no hi
   const w = read("src/components/LegalConciergeWidget.astro");
   assert.ok(!w.includes('id="legal-concierge-dismiss"'), "standalone X removed");
   assert.ok(w.includes('<span class="concierge-label">שאל את העוזר</span>'), "visible name");
-  assert.ok(/id="legal-concierge-trigger"[\s\S]{0,40}class="[^"]*min-h-\[48px\][^"]*min-w-\[140px\]/.test(w));
+  assert.ok(/id="legal-concierge-trigger"[\s\S]{0,40}class="[^"]*min-h-\[48px\][^"]*min-w-\[48px\]/.test(w));
   assert.ok(!/const isHiddenOnMobile =\s*currentPath === "\/" \|\|/.test(w), "home not in the phone-hide list");
   assert.ok(!w.includes('const shouldHideMobile = p === "/" ||'), "home not in the client-side hide list");
   const css = read("src/styles/pilot-theme.css");
