@@ -184,11 +184,16 @@ const items = [
 
     function setPaused(next) {
       root.setAttribute("data-paused", next ? "true" : "false");
+      document.documentElement.classList.toggle("ah-stop-motion", !!next);
+      try { sessionStorage.setItem("ah-stop-motion", next ? "1" : "0"); } catch (e) {}
       if (pauseBtn) {
         pauseBtn.setAttribute("aria-pressed", next ? "true" : "false");
         pauseBtn.textContent = next ? "המשך תנועה" : "עצירת תנועה";
       }
     }
+    try {
+      if (sessionStorage.getItem("ah-stop-motion") === "1") setPaused(true);
+    } catch (e) {}
 
     pauseBtn?.addEventListener("click", () => {
       const paused = root.getAttribute("data-paused") === "true";

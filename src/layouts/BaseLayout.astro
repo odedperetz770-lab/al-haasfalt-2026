@@ -438,7 +438,9 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex ? {
     <script>
       function initPageInteractions() {
         // Shared scroll-reveal for .reveal and below-the-fold cards/banners (Hebrew pages)
-        const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const prefersReducedMotion =
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+          document.documentElement.classList.contains("ah-stop-motion");
         const revealTargets = Array.from(document.querySelectorAll<HTMLElement>(".reveal"));
         const autoSelectors = ".svc-list-card, .portal-grid-card, .doc-card, .blog-card, .next-step-banner, .home-subtle-banner, .home-tool-pill";
         const autoTargets = document.documentElement.lang === "he"
@@ -480,7 +482,9 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex ? {
         // Count-up animation for stat numbers
         const countTargets = Array.from(document.querySelectorAll<HTMLElement>("[data-countup]"));
         if (countTargets.length > 0) {
-          const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          const prefersReducedMotion =
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+          document.documentElement.classList.contains("ah-stop-motion");
           const animateCount = (el: HTMLElement) => {
             const raw = el.dataset.countup ?? el.textContent ?? "";
             const match = raw.match(/^(\D*)(\d+)(\D*)$/);
