@@ -244,12 +244,14 @@ const serviceIconSvg = (() => {
   }
   .svc-back {
     display: inline-flex; align-items: center; gap: 0.4rem;
-    min-height: 44px; padding: 0 0.9rem;
-    border: 1px solid #1A52A6; border-radius: 0.75rem;
-    background: #FFFFFF; color: #222120;
+    min-height: 44px; padding: 0 1rem;
+    border: 2px solid var(--fam, #1A52A6); border-radius: 0.75rem;
+    background: #FFFFFF; color: var(--fam, #1A52A6);
     font-size: 0.9rem; font-weight: 800; cursor: pointer; flex: none;
+    transition: background-color 160ms ease, transform 140ms ease, box-shadow 160ms ease;
   }
-  .svc-back:hover { background: #F2F1EE; }
+  .svc-back:hover { background: var(--fam-tint, #EEF3FB); transform: translateY(-1px); box-shadow: 0 4px 12px -6px rgba(17, 24, 39, 0.2); }
+  .svc-back:active { transform: translateY(0) scale(0.985); }
   .svc-bar-title { font-size: 0.9rem; font-weight: 800; color: #222120; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   .svc-flow { padding-top: 1rem; }
@@ -286,6 +288,16 @@ const serviceIconSvg = (() => {
   }
   .svc-step-btn[aria-selected="true"] .svc-step-num { background: #FFFFFF; }
   .svc-shell [data-svc-step].svc-step-off { display: none !important; }
+  @keyframes svcStepIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .svc-shell [data-svc-step].svc-step-enter {
+    animation: svcStepIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .svc-shell [data-svc-step].svc-step-enter { animation: none !important; }
+  }
   /* Jump targets land below the sticky bars (top bar + step bar), not under them. */
   .svc-shell[data-state="started"] [id] { scroll-margin-top: calc(var(--svc-bar-h, 0px) + var(--svc-steps-h, 0px) + 12px); }
   .svc-extras { margin-top: 2rem; display: grid; gap: 0.75rem; }
@@ -319,12 +331,18 @@ const serviceIconSvg = (() => {
     padding-block: 0.5rem;
   }
 
-  /* Phones: the flow takes the whole screen, so the site shell steps aside. Colours unchanged. */
-  @media (max-width: 767px) {
-    html.svc-focus #main-site-header,
-    html.svc-focus footer,
-    html.svc-focus .site-crumbs-strip { display: none !important; }
-  }
+  /* Focused service mode (all viewports): once a service starts, the entire screen belongs to the service flow. */
+  html.svc-focus #main-site-header,
+  html.svc-focus #mobile-bottom-bar,
+  html.svc-focus footer,
+  html.svc-focus .site-crumbs-strip,
+  html.svc-focus [data-service-feedback],
+  html.svc-focus [data-recommended-badges],
+  html.svc-focus .service-family-banner,
+  html.svc-focus .cv-entry-hero > .cv-lang-bar,
+  html.svc-focus .cv-entry-hero > .cv-editorial-grid,
+  html.svc-focus .cv-entry-hero > .cv-faq-strip { display: none !important; }
+  html.svc-focus .svc-bar { top: 0; }
 </style>
 
 <script>
@@ -365,8 +383,17 @@ const serviceIconSvg = (() => {
 
     function setStep(i: number, scroll: boolean) {
       if (steps.length < 2) return;
+      const prev = current;
       current = Math.max(0, Math.min(steps.length - 1, i));
-      steps.forEach((s, n) => s.classList.toggle("svc-step-off", n !== current));
+      steps.forEach((s, n) => {
+        const off = n !== current;
+        s.classList.toggle("svc-step-off", off);
+        if (!off && current !== prev) {
+          s.classList.remove("svc-step-enter");
+          void s.offsetWidth;
+          s.classList.add("svc-step-enter");
+        }
+      });
       stepsNav?.querySelectorAll<HTMLButtonElement>("[data-svc-step-btn]").forEach((b, n) => {
         b.setAttribute("aria-selected", n === current ? "true" : "false");
         b.tabIndex = n === current ? 0 : -1;
