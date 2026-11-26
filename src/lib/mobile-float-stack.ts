@@ -125,7 +125,8 @@ export function installMobileFloatStack(doc: Document = document): void {
   doc.addEventListener("focusin", onFocusIn, { passive: true });
   doc.addEventListener("focusout", onFocusOut, { passive: true });
 
-  // Mobile scroll behavior: tuck secondary floating buttons (never #legal-concierge-trigger-wrap, which stays permanently visible).
+  // Mobile scroll behavior: tuck secondary floating buttons, and on narrow screens (<= 600px)
+  // hide #legal-concierge-trigger-wrap on scroll down and restore it on scroll up so it never covers clickable options.
   const win = doc.defaultView || (typeof window !== "undefined" ? window : null);
   let lastScrollY = win ? win.scrollY : 0;
   let scrollStopTimer: ReturnType<typeof setTimeout> | null = null;
@@ -139,22 +140,25 @@ export function installMobileFloatStack(doc: Document = document): void {
     const floatBtns = doc.querySelectorAll<HTMLElement>(
       "[data-a11y-root], #whatsapp-floating-wrap, #a11y-floating-wrap"
     );
+    const conciergeWrap = win.innerWidth <= 600 ? doc.getElementById("legal-concierge-trigger-wrap") : null;
 
     if (delta > 8 && currentY > 100) {
       // Actively scrolling down: tuck floating buttons down
       floatBtns.forEach((btn) => {
         btn.classList.add("translate-y-24", "opacity-0", "pointer-events-none");
       });
+      conciergeWrap?.classList.add("translate-y-24", "opacity-0", "pointer-events-none");
     } else if (delta < -8 || currentY <= 80) {
       // Scrolling up or near page top: restore floating buttons
       floatBtns.forEach((btn) => {
         btn.classList.remove("translate-y-24", "opacity-0", "pointer-events-none");
       });
+      conciergeWrap?.classList.remove("translate-y-24", "opacity-0", "pointer-events-none");
     }
 
     if (scrollStopTimer) clearTimeout(scrollStopTimer);
     scrollStopTimer = setTimeout(() => {
-      // Restore buttons after user finishes scrolling
+      // Restore secondary buttons after user finishes scrolling (concierge stays hidden until scroll up)
       floatBtns.forEach((btn) => {
         btn.classList.remove("translate-y-24", "opacity-0", "pointer-events-none");
       });
