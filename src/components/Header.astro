@@ -332,37 +332,37 @@ const FLAGSHIP_MENU_CARDS = [
         <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
           <span class="font-bold" style="color:#222120">גישה מהירה:</span>
           <!-- 21.11.2026: the two home families that were missing from the desktop menu (approved names). -->
-          <a href="/services/before-you-sign/" class="fc-quick-link">לפני שחותמים · בדיקת חוזה</a>
+          <a href="/services/before-you-sign/" class="fc-quick-link" data-cat="legal">לפני שחותמים · בדיקת חוזה</a>
           <span style="color:#D3D1CB">·</span>
-          <a href="/documents/" class="fc-quick-link">כל מסמך ומסמך: מכתבים והסכמים</a>
+          <a href="/documents/" class="fc-quick-link" data-cat="docs">כל מסמך ומסמך: מכתבים והסכמים</a>
           <span style="color:#D3D1CB">·</span>
-          <a href="/services/small-claim-filing/" class="fc-quick-link">תביעה קטנה: הגשה והגנה</a>
+          <a href="/services/small-claim-filing/" class="fc-quick-link" data-cat="legal">תביעה קטנה: הגשה והגנה</a>
           <span style="color:#D3D1CB">·</span>
-          <a href="/services/driver-shield/" class="fc-quick-link">מגן נהג ודוחות</a>
+          <a href="/services/driver-shield/" class="fc-quick-link" data-cat="driver">מגן נהג ודוחות</a>
           <span style="color:#D3D1CB">·</span>
-          <a href="/tools/ats-check/" class="fc-quick-link">בדיקת קו״ח חינם</a>
+          <a href="/tools/ats-check/" class="fc-quick-link" data-cat="cv">בדיקת קו״ח חינם</a>
           <span style="color:#D3D1CB">·</span>
-          <a href="/tools/deadlines/" class="fc-quick-link">מחשבון מועדים</a>
+          <a href="/tools/deadlines/" class="fc-quick-link" data-cat="legal">מחשבון מועדים</a>
           <span style="color:#D3D1CB">·</span>
-          <a href="/documents/proofreading/" class="fc-quick-link">הגהה וליטוש ניסוחים</a>
+          <a href="/documents/proofreading/" class="fc-quick-link" data-cat="docs">הגהה וליטוש ניסוחים</a>
           <span style="color:#D3D1CB">·</span>
-          <a href="/documents/articles/" class="fc-quick-link">מחולל מאמרים לבלוג</a>
+          <a href="/documents/articles/" class="fc-quick-link" data-cat="docs">מחולל מאמרים לבלוג</a>
           <span style="color:#D3D1CB">·</span>
-          {!isArabic && <a href="/services/lectures/" class="fc-quick-link">הרצאות וסדנאות</a>}
+          {!isArabic && <a href="/services/lectures/" class="fc-quick-link" data-cat="b2b">הרצאות וסדנאות</a>}
         </div>
         <div class="flex items-center gap-2 sm:gap-3 flex-wrap basis-full order-last">
           <span class="font-bold" style="color:#222120">זכויות ופיצויים:</span>
-          <a href="/services/flight-compensation/" class="fc-quick-link">פיצוי על טיסה</a>
+          <a href="/services/flight-compensation/" class="fc-quick-link" data-cat="legal">פיצוי על טיסה</a>
           <span style="color:#D3D1CB">·</span>
-          <a href="/services/consumer/spam/" class="fc-quick-link">פיצוי על ספאם</a>
+          <a href="/services/consumer/spam/" class="fc-quick-link" data-cat="legal">פיצוי על ספאם</a>
           <span style="color:#D3D1CB">·</span>
-          <a href="/services/consumer/technician/" class="fc-quick-link">איחור טכנאי</a>
+          <a href="/services/consumer/technician/" class="fc-quick-link" data-cat="legal">איחור טכנאי</a>
           <span style="color:#D3D1CB">·</span>
-          <a href="/services/labor/" class="fc-quick-link">מכתבים לעובדים</a>
+          <a href="/services/labor/" class="fc-quick-link" data-cat="b2b">מכתבים לעובדים</a>
           <span style="color:#D3D1CB">·</span>
-          <a href="/services/demand-letter-response/" class="fc-quick-link">מענה למכתב התראה</a>
+          <a href="/services/demand-letter-response/" class="fc-quick-link" data-cat="legal">מענה למכתב התראה</a>
           <span style="color:#D3D1CB">·</span>
-          <a href="/services/deposit-recovery/" class="fc-quick-link">השבת פיקדון</a>
+          <a href="/services/deposit-recovery/" class="fc-quick-link" data-cat="docs">השבת פיקדון</a>
         </div>
         <a
           href="/services/"
@@ -424,57 +424,87 @@ const FLAGSHIP_MENU_CARDS = [
   /* Chip borders in the palette (the Tailwind 500/40 borders read as pink, mint and light blue). */
   #flagship-portal-dropdown .flagship-card [class*="rounded-full"][class*="border-"] { border-color: #DAD8D2 !important; }
 
-  /* Flagship card themes, approved warm palette only (fixed rule 3; were blue/sky/amber/rose/teal until 2026-11-05):
-     CV and defense burgundy-brown, B2B dark brown, GoReady and career olive. */
+  /* Flagship card themes: category colors (CV green, B2B burgundy, legal blue, docs teal) + distinct hues for right_timing, driver_shield, goready. */
   #flagship-portal-dropdown .flagship-card {
-    background: #FFFFFF !important;
-    border: 1px solid #DEDCD6 !important;
+    background: linear-gradient(180deg, var(--theme-tint, #F8FAFC) 0%, #FFFFFF 75%) !important;
+    border: 1.5px solid var(--theme-border, #DEDCD6) !important;
     border-top: 4px solid var(--theme-primary, #1A52A6) !important;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease !important;
     --theme-primary: #1A52A6;
-    --theme-hover: #222120;
-    --theme-badge-text: #222120;
-    --theme-badge-bg: #F5F4F1;
-    --theme-badge-border: #E8D5CC;
+    --theme-hover: #143F82;
+    --theme-tint: #EEF4FC;
+    --theme-border: #B5CCF0;
+    --theme-badge-text: #1A52A6;
+    --theme-badge-bg: #EEF4FC;
+    --theme-badge-border: #B5CCF0;
   }
-  #flagship-portal-dropdown .flagship-card[data-theme="cv"] {
+  #flagship-portal-dropdown .flagship-card[data-service-key="cv"] {
+    --theme-primary: #2E7D4F;
+    --theme-hover: #225E3B;
+    --theme-tint: #EDF7F0;
+    --theme-border: #A7D7B8;
+    --theme-badge-text: #1E5A37;
+    --theme-badge-bg: #EDF7F0;
+    --theme-badge-border: #A7D7B8;
+  }
+  #flagship-portal-dropdown .flagship-card[data-service-key="database"] {
+    --theme-primary: #6E3226;
+    --theme-hover: #53241B;
+    --theme-tint: #FBF2F0;
+    --theme-border: #DFBEB7;
+    --theme-badge-text: #6E3226;
+    --theme-badge-bg: #FBF2F0;
+    --theme-badge-border: #DFBEB7;
+  }
+  #flagship-portal-dropdown .flagship-card[data-service-key="right_timing"] {
+    --theme-primary: #6D4AAF;
+    --theme-hover: #55388C;
+    --theme-tint: #F4F0FA;
+    --theme-border: #CFC0EC;
+    --theme-badge-text: #55388C;
+    --theme-badge-bg: #F4F0FA;
+    --theme-badge-border: #CFC0EC;
+  }
+  #flagship-portal-dropdown .flagship-card[data-service-key="driver_shield"] {
+    --theme-primary: #A16207;
+    --theme-hover: #7C4B05;
+    --theme-tint: #FEF9EC;
+    --theme-border: #E7C973;
+    --theme-badge-text: #7C4B05;
+    --theme-badge-bg: #FEF9EC;
+    --theme-badge-border: #E7C973;
+  }
+  #flagship-portal-dropdown .flagship-card[data-service-key="small_claims"] {
     --theme-primary: #1A52A6;
-    --theme-hover: #1F5FBF;
-    --theme-badge-text: #1F5FBF;
-    --theme-badge-bg: #F5F4F1;
-    --theme-badge-border: #E8D5CC;
+    --theme-hover: #143F82;
+    --theme-tint: #EEF4FC;
+    --theme-border: #B5CCF0;
+    --theme-badge-text: #1A52A6;
+    --theme-badge-bg: #EEF4FC;
+    --theme-badge-border: #B5CCF0;
   }
-  #flagship-portal-dropdown .flagship-card[data-theme="b2b"] {
-    --theme-primary: #222120;
-    --theme-hover: #1A52A6;
-    --theme-badge-text: #222120;
-    --theme-badge-bg: #F2F1EE;
-    --theme-badge-border: #E5E4E0;
-  }
-  #flagship-portal-dropdown .flagship-card[data-theme="defense"] {
-    --theme-primary: #1A52A6;
-    --theme-hover: #222120;
-    --theme-badge-text: #222120;
-    --theme-badge-bg: #F5F4F1;
-    --theme-badge-border: #E8D5CC;
-  }
-  #flagship-portal-dropdown .flagship-card[data-theme="goready"] {
-    --theme-primary: #5B6B3A;
-    --theme-hover: #4A5730;
-    --theme-badge-text: #4A5730;
-    --theme-badge-bg: #EEF1E4;
-    --theme-badge-border: #D5DCC0;
-  }
-  #flagship-portal-dropdown .flagship-card[data-theme="career"] {
-    --theme-primary: #5B6B3A;
-    --theme-hover: #4A5730;
-    --theme-badge-text: #4A5730;
-    --theme-badge-bg: #EEF1E4;
-    --theme-badge-border: #D5DCC0;
+  #flagship-portal-dropdown .flagship-card[data-service-key="goready"] {
+    --theme-primary: #C2410C;
+    --theme-hover: #9A3412;
+    --theme-tint: #FFF4EE;
+    --theme-border: #F5BFA6;
+    --theme-badge-text: #9A3412;
+    --theme-badge-bg: #FFF4EE;
+    --theme-badge-border: #F5BFA6;
   }
   #flagship-portal-dropdown .flagship-card:hover {
-    background: #FAFAFA !important;
-    border-color: #A8977F !important;
+    background: #FFFFFF !important;
+    border-color: var(--theme-primary) !important;
     border-top-color: var(--theme-hover) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -10px color-mix(in srgb, var(--theme-primary) 36%, transparent);
+  }
+  #flagship-portal-dropdown .flagship-card:active {
+    transform: translateY(0) scale(0.98);
+  }
+  #flagship-portal-dropdown .flagship-card:focus-visible {
+    outline: 3px solid var(--theme-primary);
+    outline-offset: 2px;
   }
   #flagship-portal-dropdown .flagship-card .fc-title,
   #flagship-portal-dropdown .flagship-card:hover .fc-title { color: #222120 !important; }
@@ -488,7 +518,7 @@ const FLAGSHIP_MENU_CARDS = [
   #flagship-portal-dropdown .flagship-card .fc-action {
     color: var(--theme-primary) !important;
     font-weight: 700 !important;
-    border-top-color: #DEDCD6 !important;
+    border-top-color: var(--theme-border) !important;
   }
   #flagship-portal-dropdown .flagship-card:hover .fc-action {
     color: var(--theme-hover) !important;
@@ -496,8 +526,9 @@ const FLAGSHIP_MENU_CARDS = [
   #flagship-portal-dropdown .flagship-card .fc-action * { color: inherit !important; }
   #flagship-portal-dropdown .flagship-card .fc-icon {
     display: inline-flex; align-items: center; justify-content: center;
-    width: 1.75rem; height: 1.75rem; border-radius: 0.5rem;
-    background: var(--theme-badge-bg); border: 1px solid var(--theme-badge-border);
+    width: 1.85rem; height: 1.85rem; border-radius: 0.55rem;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--theme-primary) 18%, #FFFFFF), color-mix(in srgb, var(--theme-primary) 6%, #FFFFFF));
+    border: 1px solid var(--theme-border);
     color: var(--theme-primary) !important;
   }
   #flagship-portal-dropdown .flagship-card .fc-icon svg {
@@ -506,15 +537,34 @@ const FLAGSHIP_MENU_CARDS = [
   #flagship-portal-dropdown .flagship-card:hover .fc-icon svg {
     stroke: var(--theme-hover);
   }
-  #flagship-portal-dropdown .fc-quick-link { color: #222120 !important; font-weight: 700; text-decoration: none; }
-  #flagship-portal-dropdown .fc-quick-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+  #flagship-portal-dropdown .fc-quick-link {
+    color: var(--ql-hue, #222120) !important;
+    font-weight: 800;
+    text-decoration: none;
+    padding: 0.15rem 0.45rem;
+    border-radius: 0.45rem;
+    transition: background-color 0.15s ease, transform 0.15s ease;
+  }
+  #flagship-portal-dropdown .fc-quick-link[data-cat="legal"] { --ql-hue: #1A52A6; }
+  #flagship-portal-dropdown .fc-quick-link[data-cat="docs"] { --ql-hue: #0E7C86; }
+  #flagship-portal-dropdown .fc-quick-link[data-cat="cv"] { --ql-hue: #2E7D4F; }
+  #flagship-portal-dropdown .fc-quick-link[data-cat="b2b"] { --ql-hue: #6E3226; }
+  #flagship-portal-dropdown .fc-quick-link[data-cat="driver"] { --ql-hue: #A16207; }
+  #flagship-portal-dropdown .fc-quick-link:hover {
+    background: color-mix(in srgb, var(--ql-hue, #1A52A6) 10%, #FFFFFF);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
   #flagship-portal-dropdown .fc-all-btn,
   #flagship-portal-dropdown .fc-all-btn * { background-color: transparent; color: #FFFFFF !important; }
   #flagship-portal-dropdown .fc-all-btn { background-color: #222120 !important; }
   #flagship-portal-dropdown .fc-all-btn:hover { background-color: #33312E !important; }
   #flagship-portal-dropdown .fc-rec-badge {
-    font-size: 10px; font-weight: 700; color: #222120; background: #F7EFE4;
-    border: 1px solid #D3D1CB; border-radius: 999px; padding: 1px 7px; margin-top: 6px; display: inline-block;
+    font-size: 10px; font-weight: 800;
+    color: var(--theme-badge-text, #222120);
+    background: var(--theme-badge-bg, #F7EFE4);
+    border: 1px solid var(--theme-badge-border, #D3D1CB);
+    border-radius: 999px; padding: 1px 8px; margin-top: 6px; display: inline-block;
   }
   #flagship-portal-dropdown .fc-rec-badge[hidden] { display: none !important; }
 

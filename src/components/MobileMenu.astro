@@ -47,6 +47,15 @@ const navBottom = [
   { href: "/contact/", label: "צור קשר" },
 ];
 const isHome = current === "/";
+const hueOf = (href: string): string => {
+  if (/\/(cv|ats-check)/.test(href)) return "#2E7D4F";
+  if (/\/right-timing/.test(href)) return "#6D4AAF";
+  if (/\/driver-shield/.test(href)) return "#A16207";
+  if (/\/goready/.test(href)) return "#C2410C";
+  if (/\/(database|lectures|labor)/.test(href)) return "#6E3226";
+  if (/\/(documents|deposit-recovery)/.test(href)) return "#0E7C86";
+  return "#1A52A6";
+};
 ---
 
 <!-- The word "תפריט" next to the icon for non-technical users -->
@@ -108,7 +117,7 @@ const isHome = current === "/";
       <nav class="mm-list" aria-labelledby="mm-services-heading">
         <h3 id="mm-services-heading" class="mm-heading">השירותים</h3>
         {services.map((item) => (
-          <a href={item.href} data-astro-prefetch="hover" class="mobile-menu-link mm-row" aria-current={isCurrent(item.href) ? "page" : undefined}>
+          <a href={item.href} data-astro-prefetch="hover" class="mobile-menu-link mm-row" style={`--mm-h:${hueOf(item.href)}`} aria-current={isCurrent(item.href) ? "page" : undefined}>
             <span>{item.label}</span><span class="mm-arrow" aria-hidden="true">←</span>
           </a>
         ))}
@@ -260,11 +269,17 @@ const isHome = current === "/";
   .mm-list { display: grid; gap: 0.5rem; }
   .mm-row {
     display: flex; align-items: center; justify-content: space-between; min-height: 48px;
-    padding: 0 1rem; border-radius: 0.9rem; background: #fff; border: 1px solid #E5E4E0;
+    padding: 0 1rem; border-radius: 0.9rem;
+    background: linear-gradient(90deg, #fff 0%, color-mix(in srgb, var(--mm-h, #1A52A6) 6%, #fff) 100%);
+    border: 1px solid color-mix(in srgb, var(--mm-h, #1A52A6) 24%, #fff);
+    border-inline-start: 4px solid var(--mm-h, #1A52A6);
     color: #222120; font-weight: 800; font-size: 0.95rem; text-decoration: none;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
   }
-  .mm-row[aria-current="page"] { border-color: #1A52A6; box-shadow: inset -3px 0 0 #1A52A6; }
-  .mm-arrow { color: #1A52A6; font-size: 0.8rem; }
+  .mm-row:hover { transform: translateY(-2px); box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--mm-h, #1A52A6) 36%, transparent); }
+  .mm-row:active { transform: scale(0.98); }
+  .mm-row[aria-current="page"] { border-color: var(--mm-h, #1A52A6); box-shadow: inset -3px 0 0 var(--mm-h, #1A52A6); }
+  .mm-arrow { color: var(--mm-h, #1A52A6); font-size: 0.8rem; }
   .mm-heading { margin: 0 0 0.25rem; padding: 0 0.25rem; font-size: 0.8rem; font-weight: 900; color: #1A52A6; }
   .mm-all {
     margin-top: 0.6rem; display: flex; align-items: center; justify-content: center; gap: 0.35rem; min-height: 46px;
