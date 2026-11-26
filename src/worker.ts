@@ -13088,12 +13088,13 @@ const worker = {
         if (!Number.isFinite(rating) || rating < 1 || rating > 5) {
           return Response.json({ ok: false, error: "invalid_rating" }, { status: 400 });
         }
-        const serviceName = String(body?.serviceName || "שירות באתר").slice(0, 120);
-        const servicePath = String(body?.servicePath || "/").slice(0, 160);
-        const comment = String(body?.comment || "").trim().slice(0, 300);
-        const submittedAt = String(body?.submittedAt || new Date().toISOString()).slice(0, 40);
+        const escFb = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+        const serviceName = escFb(String(body?.serviceName || "שירות באתר").slice(0, 120));
+        const servicePath = escFb(String(body?.servicePath || "/").slice(0, 160));
+        const comment = escFb(String(body?.comment || "").trim().slice(0, 300));
+        const submittedAt = escFb(String(body?.submittedAt || new Date().toISOString()).slice(0, 40));
         const html = `<div dir="rtl" style="font-family:sans-serif;line-height:1.6;">
-                  <h2>משוב חדש על שירות באתר</h2>
+                  <h2>משוב חדש על שירות באתר (פרטי, לא לפרסום)</h2>
                   <p><strong>שירות:</strong> ${serviceName} (${servicePath})</p>
                   <p><strong>דירוג:</strong> ${rating} מתוך 5 כוכבים</p>
                   <p><strong>תאריך:</strong> ${submittedAt}</p>
@@ -13101,7 +13102,7 @@ const worker = {
                 </div>`;
         await sendEmail(env, {
           to: TO_EMAIL,
-          subject: `משוב שירות (${rating}/5): ${serviceName}`,
+          subject: `משוב שירות (${rating}/5): ${String(body?.serviceName || "שירות באתר").slice(0, 80)}`,
           html,
         }).catch(() => null);
         return Response.json({ ok: true });
