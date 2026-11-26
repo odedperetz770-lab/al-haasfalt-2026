@@ -1,0 +1,34 @@
+import { chromium } from 'playwright-core';
+const D = 'docs/design/2026-11-26-fixes/shots/';
+const b = await chromium.launch({ channel: 'chrome', headless: true });
+const m = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })).newPage();
+await m.goto('http://localhost:4399/', { waitUntil: 'networkidle' });
+console.log('home sw', await m.evaluate(() => [document.documentElement.scrollWidth, innerWidth, getComputedStyle(document.body).overflowX]));
+await m.goto('http://localhost:4399/services/cv-custom/', { waitUntil: 'networkidle' });
+const vis = (s) => m.evaluate((s) => { const e = document.querySelector(s); return !!e && e.offsetHeight > 0; }, s);
+const snap = async () => ({ h1: await vis('#cv-page-title'), crumbs: await vis('.site-crumbs-strip'), banner: await vis('.svc-family-banner-wrap'), bar: await vis('#cvf-bar'), switchBtn: await vis('#cv-mode-switch'), fieldsetLang: await m.evaluate(() => !!document.querySelector('input[name="lang"], [name="cvLang"], [name="language"]')) });
+console.log('intro', JSON.stringify(await snap()));
+await m.screenshot({ path: D + 'cv-after-intro.png' });
+await m.click('#cv-start-scratch'); await m.waitForTimeout(1200); await m.evaluate(() => scrollTo(0, 0)); await m.waitForTimeout(300);
+console.log('chosen', JSON.stringify(await snap()), await m.textContent('#cvf-label'));
+await m.screenshot({ path: D + 'cv-after-chosen.png' });
+await m.evaluate(() => scrollTo(0, 900)); await m.waitForTimeout(400);
+console.log('scrolled', JSON.stringify(await snap()), await m.textContent('#cvf-label'), await m.evaluate(() => Math.round(document.getElementById('cvf-bar').getBoundingClientRect().top)));
+await m.screenshot({ path: D + 'cv-after-chosen-scrolled.png' });
+await m.evaluate(() => scrollTo(0, 0)); await m.click('#cvf-back'); await m.waitForTimeout(500);
+console.log('after back', JSON.stringify(await snap()));
+await m.screenshot({ path: D + 'cv-after-back.png' });
+const d = await (await b.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 })).newPage();
+for (const [name, path, sel] of [['small-claim', '/services/small-claim-filing/', '.doc-entry-cta'], ['defense', '/services/statement-of-defense/', '.def-entry-cta'], ['proofreading', '/documents/proofreading/', '#ag-submit'], ['articles', '/documents/articles/', '#ag-submit']]) {
+  await d.goto('http://localhost:4399' + path, { waitUntil: 'networkidle' });
+  const el = d.locator(sel).first(); await el.scrollIntoViewIfNeeded();
+  const st = () => el.evaluate((e) => { const c = getComputedStyle(e); return c.transform + ' | ' + c.boxShadow.slice(0, 30) + ' | ' + c.backgroundColor; });
+  const base = await st();
+  await el.hover(); await d.waitForTimeout(350); const hov = await st();
+  await d.screenshot({ path: D + `btn-${name}-hover.png` });
+  await d.mouse.down(); await d.waitForTimeout(250); const act = await st();
+  await d.screenshot({ path: D + `btn-${name}-active.png` });
+  await d.mouse.up();
+  console.log(name, '\n base', base, '\n hover', hov, '\n press', act);
+}
+await b.close();

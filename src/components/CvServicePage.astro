@@ -123,6 +123,75 @@ const pageDesc = isSenior
         {/* Stage 3: the CV-language chips on the opening screen now switch the interface too, so the separate he/ar UI switch is not shown here. */}
       </div>
 
+      <!-- Focus mode bar: shown only after a path is chosen (title, breadcrumb and top banner are hidden then). -->
+      <div id="cvf-bar" class="cvf-bar" hidden>
+        <div class="cvf-row">
+          <button type="button" id="cvf-back" class="cvf-back">
+            <span aria-hidden="true">→</span>
+            <span>חזרה לבחירת מסלול</span>
+          </button>
+          <span id="cvf-label" class="cvf-label" aria-live="polite">שלב 1 מתוך 3</span>
+        </div>
+        <div
+          class="cvf-track"
+          role="progressbar"
+          aria-label="התקדמות בתהליך"
+          aria-valuemin="1"
+          aria-valuemax="3"
+          aria-valuenow="1"
+          id="cvf-progress"
+        >
+          <span id="cvf-fill" class="cvf-fill"></span>
+        </div>
+      </div>
+      <script is:inline>
+        (function () {
+          var main = document.getElementById("cv-main");
+          var bar = document.getElementById("cvf-bar");
+          if (!main || !bar) return;
+          var root = document.documentElement;
+          var label = document.getElementById("cvf-label");
+          var fill = document.getElementById("cvf-fill");
+          var prog = document.getElementById("cvf-progress");
+          var he = function () { return (root.lang || "he").indexOf("he") === 0; };
+          function step() {
+            var vh = window.innerHeight;
+            var s = 1;
+            [["cv-match-preview", 2], ["cv-payment-step", 3]].forEach(function (p) {
+              var el = document.getElementById(p[0]);
+              if (el && el.offsetHeight > 0 && el.getBoundingClientRect().top < vh * 0.6) s = p[1];
+            });
+            if (label) label.textContent = he() ? "שלב " + s + " מתוך 3" : "Step " + s + " of 3";
+            if (fill) fill.style.width = Math.round((s / 3) * 100) + "%";
+            if (prog) prog.setAttribute("aria-valuenow", String(s));
+          }
+          function sync() {
+            var focus = main.getAttribute("data-cv-start") !== "start";
+            bar.hidden = !focus;
+            root.classList.toggle("cvf-on", focus);
+            var h = document.getElementById("main-site-header");
+            var sticky = h && /sticky|fixed/.test(getComputedStyle(h).position);
+            root.style.setProperty("--cvf-top", sticky ? Math.round(h.getBoundingClientRect().height) + "px" : "0px");
+            if (focus) step();
+          }
+          new MutationObserver(sync).observe(main, { attributes: true, attributeFilter: ["data-cv-start"] });
+          window.addEventListener("scroll", function () { if (!bar.hidden) step(); }, { passive: true });
+          window.addEventListener("resize", sync);
+          document.getElementById("cvf-back").addEventListener("click", function () {
+            main.setAttribute("data-cv-start", "start");
+            try {
+              var u = new URL(location.href);
+              u.searchParams.delete("mode");
+              history.replaceState(null, "", u.toString());
+            } catch (e) {}
+            window.scrollTo(0, 0);
+            var b = document.getElementById("cv-start-file");
+            if (b) b.focus({ preventScroll: true });
+          });
+          sync();
+        })();
+      </script>
+
       <!-- 1. Opening screen: editorial masthead, H1, price line and the two ways in -->
       <header
         id="cv-start"
@@ -1517,6 +1586,84 @@ const pageDesc = isSenior
   }
   #cv-main:not([data-cv-start="start"]) #cv-start-actions {
     display: none;
+  }
+  /* Focus mode (a path was chosen): no H1 / masthead, no breadcrumb, no top banner, no side path nav.
+     Every option stays reachable: "החלפת מסלול" in the mode bar, the language radios in the form, and Back. */
+  #cv-main:not([data-cv-start="start"]) #cv-start,
+  #cv-main:not([data-cv-start="start"]) .cvc-path-wrap,
+  html.cvf-on .site-crumbs-strip,
+  html.cvf-on .svc-family-banner-wrap {
+    display: none !important;
+  }
+  .cvf-bar {
+    position: sticky;
+    top: var(--cvf-top, 0px);
+    z-index: 30;
+    margin: 0 auto 1rem;
+    max-width: 64rem;
+    padding: 0.5rem 0.75rem 0.6rem;
+    background: #fffbf4;
+    border-bottom: 1px solid #dfe4e0;
+  }
+  .cvf-bar[hidden] {
+    display: none;
+  }
+  .cvf-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .cvf-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 48px;
+    padding: 0 1.1rem;
+    border-radius: 0.75rem;
+    border: 2px solid #0f4c3a;
+    background: #0f4c3a;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 900;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.12s ease;
+  }
+  .cvf-back:hover {
+    background: #0b3a2d;
+  }
+  .cvf-back:active {
+    transform: scale(0.98);
+  }
+  .cvf-back:focus-visible {
+    outline: 3px solid #1a52a6;
+    outline-offset: 2px;
+  }
+  .cvf-label {
+    font-size: 0.95rem;
+    font-weight: 900;
+    color: #111c18;
+  }
+  .cvf-track {
+    margin-top: 0.5rem;
+    height: 10px;
+    border-radius: 9999px;
+    background: #e5e4e0;
+    overflow: hidden;
+  }
+  .cvf-fill {
+    display: block;
+    height: 100%;
+    width: 33%;
+    background: #0f4c3a;
+    border-radius: 9999px;
+    transition: width 0.3s ease;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cvf-fill,
+    .cvf-back {
+      transition: none;
+    }
   }
   #cv-main .cv-start-btn {
     display: flex;

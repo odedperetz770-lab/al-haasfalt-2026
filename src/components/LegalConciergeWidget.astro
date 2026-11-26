@@ -81,6 +81,27 @@ const conciergeFixedJson = JSON.stringify(FIXED_CONFIG).replace(
       bottom: calc(var(--mobile-float-bottom, 0px) + 84px);
     }
   }
+  /* Narrow screens: a small button pinned to the bottom corner, above the cookie banner / bottom bar /
+     fixed action bars (--mobile-float-bottom is the tallest of them). The page gets matching bottom
+     padding so the button never rests on content at the end of the page. */
+  @media (max-width: 600px) {
+    #legal-concierge-trigger-wrap,
+    #legal-concierge-trigger-wrap.is-dragged {
+      left: 10px !important;
+      right: auto !important;
+      bottom: calc(var(--mobile-float-bottom, 0px) + 10px) !important;
+    }
+    #legal-concierge-trigger {
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      min-height: 40px;
+      font-size: 1rem;
+    }
+    body {
+      padding-bottom: calc(var(--mobile-float-bottom, 0px) + 56px);
+    }
+  }
   #legal-concierge-trigger-wrap.is-dragged {
     transition: none;
   }
@@ -938,6 +959,8 @@ const conciergeFixedJson = JSON.stringify(FIXED_CONFIG).replace(
     let raf = 0;
     const check = () => {
       raf = 0;
+      // Narrow screens use the fixed corner from CSS (no dodging).
+      if (window.matchMedia("(max-width: 600px)").matches) return;
       // Reset to default corner before measuring to prevent oscillation
       wrap.style.removeProperty("bottom");
       wrap.style.removeProperty("left");
