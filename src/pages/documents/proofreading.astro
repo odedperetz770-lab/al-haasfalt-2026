@@ -6,6 +6,7 @@ import PrivacyAgree from "../../components/PrivacyAgree.astro";
 import PaymentGate from "../../components/PaymentGate.astro";
 import ServicePaymentBox from "../../components/ServicePaymentBox.astro";
 import DocUpsells from "../../components/DocUpsells.astro";
+import ServiceStartShell from "../../components/ServiceStartShell.astro";
 import { IL_PHONE_PATTERN, IL_PHONE_TITLE } from "../../lib/field-dictionary";
 import { AGREEMENT_DOC_CSS, DOC_SERVICE_TYPE } from "../../lib/documents-agreements";
 import { PROOFREAD_CSS, PROOFREAD_MAX_CHARS, PROOFREAD_TONES } from "../../lib/documents-proofread";
@@ -21,9 +22,22 @@ const sessionKey = "doc-proofread-service-request-id";
 >
   <Fragment set:html={`<style>${AGREEMENT_DOC_CSS}${PROOFREAD_CSS}</style>`} />
   <main data-pilot-family="documents" class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 text-[#222120]" dir="rtl">
-    <p class="text-sm mb-3"><a href="/documents/#proofreading" class="font-bold text-[#1F5FBF]">← {DOCS_SECTION_LABEL}</a></p>
-    <h1 class="text-3xl sm:text-4xl font-black tracking-tight mb-2">{label} ({priceLabel("doc_proofread")})</h1>
-    <p class="text-slate-700 mb-4 max-w-3xl">מדביקים טקסט או מעלים קובץ, בוחרים טון, ומקבלים טקסט מתוקן עם פירוט של כל תיקון.</p>
+    <ServiceStartShell
+      title={`${label} (${priceLabel("doc_proofread")})`}
+      gets={[
+        "בדיקה ותיקון של פיסוק, דקדוק, איות ומשלב לפי הטון שבחרתם",
+        "פירוט והסבר לכל תיקון, בלי להוסיף או למחוק עובדות",
+        "קובצי Word + PDF למייל אחרי התשלום",
+      ]}
+      price={`${priceLabel("doc_proofread")} · בדיקה ראשונית חינם לפני התשלום`}
+      flowTitle={label}
+      storageKey="svc-doc-proofread"
+      pilotTheme="legal"
+    >
+      <p slot="intro-extra" class="mt-3 mb-0 text-sm">
+        <a href="/documents/#proofreading" class="font-bold text-[#1F5FBF]">← {DOCS_SECTION_LABEL}</a>
+      </p>
+
     <p class="ag-strip">
       {DOCS_STRIP.map((s, i) => (
         <>
@@ -114,6 +128,7 @@ const sessionKey = "doc-proofread-service-request-id";
       </PaymentGate>
       <DocUpsells kind="proofread" />
     </div>
+    </ServiceStartShell>
   </main>
 </BaseLayout>
 

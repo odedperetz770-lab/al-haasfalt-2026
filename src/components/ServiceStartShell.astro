@@ -111,11 +111,17 @@ const serviceIconSvg = (() => {
   </div>
 
   <div class="svc-bar" data-svc-bar>
-    <button type="button" class="svc-back" data-svc-back>
-      <span aria-hidden="true">→</span>
-      <span>{backLabel}</span>
-    </button>
-    <span class="svc-bar-title" role="heading" aria-level="1">{flowTitle}</span>
+    <div class="svc-bar-row">
+      <button type="button" class="svc-back" data-svc-back>
+        <span aria-hidden="true">→</span>
+        <span>{backLabel}</span>
+      </button>
+      <span class="svc-bar-title" role="heading" aria-level="1">{flowTitle}</span>
+      <span class="svc-progress-label" data-svc-progress-label aria-live="polite"></span>
+    </div>
+    <div class="svc-progress-track" role="progressbar" aria-label="התקדמות בתהליך" aria-valuemin="1" aria-valuemax="2" aria-valuenow="1" data-svc-progress>
+      <span class="svc-progress-fill" data-svc-progress-fill></span>
+    </div>
   </div>
 
   <div class="svc-flow" data-svc-flow>
@@ -237,11 +243,15 @@ const serviceIconSvg = (() => {
     position: sticky;
     top: var(--svc-top, 0px);
     z-index: 30;
-    display: flex; align-items: center; gap: 0.75rem;
-    padding: 0.35rem 0.25rem;
+    display: flex; flex-direction: column; gap: 0.4rem;
+    padding: 0.45rem 0.25rem 0.55rem;
     background: #FCFCFA;
     border-bottom: 1px solid #E5E4E0;
   }
+  .svc-bar-row { display: flex; align-items: center; gap: 0.75rem; }
+  .svc-progress-label { font-size: 0.85rem; font-weight: 800; color: #5E5C57; margin-inline-start: auto; white-space: nowrap; }
+  .svc-progress-track { height: 6px; width: 100%; border-radius: 9999px; background: #E5E4E0; overflow: hidden; }
+  .svc-progress-fill { display: block; height: 100%; width: 50%; border-radius: 9999px; background: var(--fam, #1A52A6); transition: width 0.25s ease; }
   .svc-back {
     display: inline-flex; align-items: center; gap: 0.4rem;
     min-height: 44px; padding: 0 1rem;
@@ -339,6 +349,7 @@ const serviceIconSvg = (() => {
   html.svc-focus [data-service-feedback],
   html.svc-focus [data-recommended-badges],
   html.svc-focus .service-family-banner,
+  html.svc-focus .svc-family-banner-wrap,
   html.svc-focus .cv-entry-hero > .cv-lang-bar,
   html.svc-focus .cv-entry-hero > .cv-editorial-grid,
   html.svc-focus .cv-entry-hero > .cv-faq-strip { display: none !important; }
@@ -377,9 +388,31 @@ const serviceIconSvg = (() => {
 
     // Steps: parts of the flow marked data-svc-step, shown one at a time.
     const stepsNav = shell.querySelector<HTMLElement>("[data-svc-steps]");
+    const progLabel = shell.querySelector<HTMLElement>("[data-svc-progress-label]");
+    const progTrack = shell.querySelector<HTMLElement>("[data-svc-progress]");
+    const progFill = shell.querySelector<HTMLElement>("[data-svc-progress-fill]");
     const steps = flow ? [...flow.querySelectorAll<HTMLElement>("[data-svc-step]")] : [];
     const stepKey = key + "-step";
     let current = 0;
+
+    function updateProgress() {
+      const he = (shell.getAttribute("lang") || root.lang || "he").indexOf("he") === 0;
+      let cur = 1;
+      let total = 2;
+      if (steps.length > 1) {
+        cur = current + 1;
+        total = steps.length;
+      } else {
+        const pay = shell.querySelector<HTMLElement>("[data-payment-gate], #payment-step, .doc-upsells");
+        if (pay && pay.offsetHeight > 0 && pay.getBoundingClientRect().top < window.innerHeight * 0.65) cur = 2;
+      }
+      if (progLabel) progLabel.textContent = he ? `שלב ${cur} מתוך ${total}` : `Step ${cur} of ${total}`;
+      if (progFill) progFill.style.width = `${Math.round((cur / total) * 100)}%`;
+      if (progTrack) {
+        progTrack.setAttribute("aria-valuemax", String(total));
+        progTrack.setAttribute("aria-valuenow", String(cur));
+      }
+    }
 
     function setStep(i: number, scroll: boolean) {
       if (steps.length < 2) return;
@@ -399,6 +432,7 @@ const serviceIconSvg = (() => {
         b.tabIndex = n === current ? 0 : -1;
       });
       try { sessionStorage.setItem(stepKey, String(current)); } catch { /* storage blocked */ }
+      updateProgress();
       if (scroll && shell.dataset.state === "started") scrollToFlowTop();
     }
 
@@ -467,6 +501,7 @@ const serviceIconSvg = (() => {
       shell.dataset.state = "started";
       root.classList.add("svc-focus");
       store.set("1");
+      updateProgress();
       measure();
       if (scroll) scrollToFlowTop();
       // The start button just disappeared: keep keyboard and screen-reader focus on the flow.
@@ -546,6 +581,7 @@ const serviceIconSvg = (() => {
     });
 
     window.addEventListener("resize", () => { if (shell.dataset.state === "started") measure(); });
+    window.addEventListener("scroll", () => { if (shell.dataset.state === "started" && steps.length <= 1) updateProgress(); }, { passive: true });
 
     // Auto start: a hash that points into the flow or extras, a query string that is not only
     // ad tracking (back from payment, a link from an email), or a reload in the middle of the flow.
