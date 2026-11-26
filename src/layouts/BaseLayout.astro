@@ -487,24 +487,39 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex ? {
           document.documentElement.classList.contains("ah-stop-motion");
           const animateCount = (el: HTMLElement) => {
             if (el.dataset.counted === "1") return;
-            const raw = (el.dataset.countup || el.textContent || "").trim();
-            const match = raw.match(/^([^\d]*)([\d,]+)(.*)$/);
-            if (!match || prefersReducedMotion) return;
+            const getRaw = () => (el.getAttribute("data-live-target") || el.getAttribute("data-countup") || el.textContent || "").trim();
+            const initial = getRaw();
+            const match0 = initial.match(/^([^\d]*)([\d,]+)(.*)$/);
+            if (!match0 || prefersReducedMotion) {
+              const live = el.getAttribute("data-live-target");
+              if (live) el.textContent = live;
+              return;
+            }
             el.dataset.counted = "1";
-            const [, prefix, numStr, suffix] = match;
-            const target = parseInt(numStr.replace(/,/g, ""), 10);
-            if (!Number.isFinite(target) || target <= 0) return;
-            const useCommas = numStr.includes(",");
-            const duration = 1100;
+            el.setAttribute("data-counting", "1");
+            const duration = 750;
             const start = performance.now();
             const tick = (now: number) => {
+              const raw = getRaw();
+              const match = raw.match(/^([^\d]*)([\d,]+)(.*)$/);
+              if (!match) {
+                el.removeAttribute("data-counting");
+                return;
+              }
+              const [, prefix, numStr, suffix] = match;
+              const target = parseInt(numStr.replace(/,/g, ""), 10);
+              const useCommas = numStr.includes(",");
               const progress = Math.min((now - start) / duration, 1);
               const eased = 1 - Math.pow(1 - progress, 3);
               const val = Math.round(target * eased);
               const fmt = useCommas ? val.toLocaleString("he-IL") : String(val);
-              el.textContent = `${prefix}${fmt}${suffix}`;
-              if (progress < 1) requestAnimationFrame(tick);
-              else el.textContent = raw;
+              if (progress < 1) {
+                el.textContent = `${prefix}${fmt}${suffix}`;
+                requestAnimationFrame(tick);
+              } else {
+                el.removeAttribute("data-counting");
+                el.textContent = raw;
+              }
             };
             requestAnimationFrame(tick);
           };
@@ -625,16 +640,23 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex ? {
       <script is:inline>
       // Business counts written as text (menus, cards, badges) follow the live database: data-db-count="full" | "short".
       (function () {
-        var els = document.querySelectorAll("[data-db-count]");
+        var els = document.querySelectorAll("[data-db-count], [data-home-db-total]");
         if (!els.length) return;
         fetch("/api/database-stats", { cache: "no-store" })
           .then(function (r) { return r.json(); })
           .then(function (d) {
             var n = Number(d && d.total);
             if (!d || !d.ok || !isFinite(n) || n <= 0) return;
-            var full = n.toLocaleString("he-IL");
+            var full = Math.round(n).toLocaleString("he-IL");
             var short = (Math.floor(n / 100) / 10).toFixed(1).replace(/\.0$/, "") + "k";
-            els.forEach(function (el) { el.textContent = el.getAttribute("data-db-count") === "short" ? short : full; });
+            els.forEach(function (el) {
+              var val = el.getAttribute("data-db-count") === "short" ? short : full;
+              el.setAttribute("data-live-target", val);
+              if (el.hasAttribute("data-countup")) el.setAttribute("data-countup", val);
+              if (el.getAttribute("data-counting") !== "1") {
+                el.textContent = val;
+              }
+            });
           })
           .catch(function () {});
       })();
