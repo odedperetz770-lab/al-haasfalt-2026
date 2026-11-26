@@ -31,7 +31,7 @@ export const WIZARD_SERVICES: Record<WizardServiceId, WizardServiceConfig> = {
       {
         id: 'ats-clean',
         name: 'קלאסי ATS נקי',
-        description: 'עיצוב מינימליסטי חד-עמודי בעל קריאות מקסימלית למערכות סינון',
+        description: 'עיצוב נקי בעמוד אחד, ברור ומסודר למערכות סינון',
         badge: 'קריאה מרבית',
         accentColor: '#2C3E50',
       },
