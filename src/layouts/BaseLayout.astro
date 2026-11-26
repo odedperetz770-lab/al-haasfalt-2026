@@ -442,7 +442,7 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex ? {
           window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
           document.documentElement.classList.contains("ah-stop-motion");
         const revealTargets = Array.from(document.querySelectorAll<HTMLElement>(".reveal"));
-        const autoSelectors = ".svc-list-card, .portal-grid-card, .doc-card, .blog-card, .next-step-banner, .home-subtle-banner, .home-tool-pill";
+        const autoSelectors = ".svc-list-card, .portal-grid-card, .doc-card, .blog-card, .next-step-banner, .home-subtle-banner, .home-tool-pill, .home-fams li";
         const autoTargets = document.documentElement.lang === "he"
           ? Array.from(document.querySelectorAll<HTMLElement>(autoSelectors)).filter((el) => {
               if (el.classList.contains("reveal") || el.closest("#hero-section")) return false;
@@ -486,17 +486,23 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex ? {
           window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
           document.documentElement.classList.contains("ah-stop-motion");
           const animateCount = (el: HTMLElement) => {
-            const raw = el.dataset.countup ?? el.textContent ?? "";
-            const match = raw.match(/^(\D*)(\d+)(\D*)$/);
+            if (el.dataset.counted === "1") return;
+            const raw = (el.dataset.countup || el.textContent || "").trim();
+            const match = raw.match(/^([^\d]*)([\d,]+)(.*)$/);
             if (!match || prefersReducedMotion) return;
+            el.dataset.counted = "1";
             const [, prefix, numStr, suffix] = match;
-            const target = parseInt(numStr, 10);
-            const duration = 1200;
+            const target = parseInt(numStr.replace(/,/g, ""), 10);
+            if (!Number.isFinite(target) || target <= 0) return;
+            const useCommas = numStr.includes(",");
+            const duration = 1100;
             const start = performance.now();
             const tick = (now: number) => {
               const progress = Math.min((now - start) / duration, 1);
               const eased = 1 - Math.pow(1 - progress, 3);
-              el.textContent = `${prefix}${Math.round(target * eased)}${suffix}`;
+              const val = Math.round(target * eased);
+              const fmt = useCommas ? val.toLocaleString("he-IL") : String(val);
+              el.textContent = `${prefix}${fmt}${suffix}`;
               if (progress < 1) requestAnimationFrame(tick);
               else el.textContent = raw;
             };
