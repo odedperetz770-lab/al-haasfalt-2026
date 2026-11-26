@@ -118,7 +118,7 @@ const items = [
 <style>
   .pilot-marquee-viewport {
     contain: layout paint;
-    padding: 2px 0;
+    padding: 4px 0;
     -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 20px, #000 calc(100% - 20px), transparent 100%);
     mask-image: linear-gradient(to right, transparent 0%, #000 20px, #000 calc(100% - 20px), transparent 100%);
   }
@@ -128,12 +128,14 @@ const items = [
     }
   }
   .pilot-marquee-track {
+    padding-right: 0.75rem;
     animation: pilot-strip-scroll 38s linear infinite;
     will-change: transform;
   }
   .pilot-marquee-viewport:hover .pilot-marquee-track,
-  .pilot-marquee-viewport:focus-within .pilot-marquee-track {
-    animation-play-state: paused;
+  .pilot-marquee-viewport:focus-within .pilot-marquee-track,
+  .pilot-marquee-viewport.is-touching .pilot-marquee-track {
+    animation-play-state: paused !important;
   }
   .pilot-chip {
     border: 2px solid var(--chip-border, #D8E4E0);
@@ -169,8 +171,9 @@ const items = [
     100% { transform: translate3d(-50%, 0, 0); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .pilot-marquee-track {
-      animation-duration: 95s;
+    [data-pilot-strip][data-paused="false"] .pilot-marquee-track {
+      animation-duration: 95s !important;
+      animation-iteration-count: infinite !important;
     }
   }
 </style>
@@ -185,6 +188,13 @@ const items = [
     const stat = root.querySelector("[data-strip-static]");
     const viewport = root.querySelector(".pilot-marquee-viewport");
     const stepBtns = root.querySelectorAll("[data-strip-step]");
+
+    viewport?.addEventListener("touchstart", () => viewport.classList.add("is-touching"), { passive: true });
+    viewport?.addEventListener("touchend", () => viewport.classList.remove("is-touching"), { passive: true });
+    viewport?.addEventListener("touchcancel", () => viewport.classList.remove("is-touching"), { passive: true });
+    viewport?.addEventListener("pointerdown", () => viewport.classList.add("is-touching"));
+    viewport?.addEventListener("pointerup", () => viewport.classList.remove("is-touching"));
+    viewport?.addEventListener("pointercancel", () => viewport.classList.remove("is-touching"));
 
     function setPaused(next) {
       root.setAttribute("data-paused", next ? "true" : "false");
