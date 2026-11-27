@@ -20,7 +20,7 @@ test("spacing: on phones every pilot family wrapper ends with 16px (no bar-sized
   const css = read("src/styles/pilot-theme.css");
   assert.match(css, /border-top: 4px solid var\(--fam\);[\s\S]{0,400}padding-bottom: 16px;\s*\}/);
   assert.ok(!css.includes("padding-bottom: calc(var(--mobile-bar-h, 56px) + 5.5rem);"), "the bar-sized reserve is gone");
-  assert.match(css, /@media \(min-width: 768px\) \{\s*\[data-pilot-family\] \{ padding-bottom: 4\.5rem; \}/);
+  assert.match(css, /@media \(min-width: 768px\) \{[\s\S]{0,400}\[data-pilot-family\] \{ padding-bottom: 1\.5rem; \}/);
   assert.match(css, /@media \(max-width: 639px\) \{[\s\S]{0,200}\[data-pilot-family\] section\.pilot-strip-wrap\[data-pilot-strip\] \{ padding-top: 10px !important; padding-bottom: 10px !important; \}/);
   // the broad section rule itself is not touched
   assert.ok(read("src/styles/global.css").includes(":is(section, .section, .container):not(.compact-block)"));

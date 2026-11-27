@@ -6,6 +6,7 @@
  */
 import { CASE_KINDS, DONT_SAY, HEARING_DAY } from "../lib/hearing-prep";
 import LegalHeaderNotice from "./LegalHeaderNotice.astro";
+import HelpTip from "./HelpTip.astro";
 const kinds = Object.entries(CASE_KINDS);
 ---
 
@@ -22,7 +23,10 @@ const kinds = Object.entries(CASE_KINDS);
     <label class="hp-wide">מי אתם (משפט אחד)<input class="hp-input" data-hp="who" placeholder="שמי דנה, יש לי עסק לאספקת מוצרי ניקיון" /></label>
     <label class="hp-wide">מה קרה (שניים-שלושה משפטים)<textarea class="hp-input" rows="3" data-hp="happened" placeholder="סיפקתי סחורה ב-01/02 בסך 12,400 ₪, החשבונית לא שולמה למרות שתי תזכורות"></textarea></label>
     <label>מה אתם מבקשים<input class="hp-input" data-hp="ask" placeholder="לחייב את הנתבעת לשלם 12,400 ₪" /></label>
-    <label>המסמך המרכזי<input class="hp-input" data-hp="keyDoc" placeholder="נספח 1, החשבונית" /></label>
+    <div class="hp-fld">
+      <span class="ht-row"><label for="hp-keydoc">המסמך המרכזי</label><HelpTip name="key-document" label="המסמך המרכזי" /></span>
+      <input id="hp-keydoc" class="hp-input" data-hp="keyDoc" placeholder="נספח 1, החשבונית" />
+    </div>
   </div>
 
   <div class="hp-tl">
@@ -50,6 +54,10 @@ const kinds = Object.entries(CASE_KINDS);
 
 <script>
   import { buildOpening, hardQuestions, type CaseKind, type StoryInput } from "../lib/hearing-prep";
+  import { helpTipHtml } from "../lib/help-tip";
+  import { FIELD_HELP } from "../data/field-help";
+  const ANNEX_LABEL = "מספר הנספח (אם יש)";
+  let rowSeq = 0;
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
   const heDate = (iso: string) => (/^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso.split("-").reverse().join("/") : iso);
   const STORAGE_KEY = "goready_hearing_prep_draft";
@@ -87,10 +95,11 @@ const kinds = Object.entries(CASE_KINDS);
     const addRow = (saved?: { date?: string; event?: string; doc?: string }) => {
       const currentCount = tl.querySelectorAll(".hp-tlrow").length;
       const defaultDocPlaceholder = `נספח ${currentCount + 2}`;
+      const docId = `hp-doc-${++rowSeq}`;
       const row = document.createElement("div");
       row.className = "hp-tlrow";
-      row.innerHTML = `<label>תאריך<input type="date" class="hp-input" data-tl="date" value="${esc(saved?.date || "")}"></label><label>מה קרה<input class="hp-input" data-tl="event" value="${esc(saved?.event || "")}"></label><label>נספח<input class="hp-input" data-tl="doc" placeholder="${defaultDocPlaceholder}" value="${esc(saved?.doc || "")}"></label><button type="button" class="hp-x" aria-label="הסרת האירוע">✕</button>`;
-      row.querySelector("button")!.addEventListener("click", () => {
+      row.innerHTML = `<label>תאריך<input type="date" class="hp-input" data-tl="date" value="${esc(saved?.date || "")}"></label><label>מה קרה<input class="hp-input" data-tl="event" value="${esc(saved?.event || "")}"></label><div class="hp-fld"><span class="ht-row"><label for="${docId}">${ANNEX_LABEL}</label>${helpTipHtml({ label: ANNEX_LABEL, text: FIELD_HELP["annex-number"].he, lang: "he" })}</span><input id="${docId}" class="hp-input" data-tl="doc" placeholder="${defaultDocPlaceholder}" value="${esc(saved?.doc || "")}"></div><button type="button" class="hp-x" aria-label="הסרת האירוע והנספח שלו" title="הסרת האירוע והנספח שלו">✕</button>`;
+      row.querySelector(".hp-x")!.addEventListener("click", () => {
         row.remove();
         saveDraft();
       });
@@ -193,8 +202,10 @@ const kinds = Object.entries(CASE_KINDS);
   .hp-input { width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1px solid #D3D1CB; background: #fff; color: #222120; font: inherit; font-size: 0.95rem; }
   .hp-input:focus-visible { outline: 3px solid #BDBAB2; outline-offset: 1px; }
   .hp-sub { margin: 0 0 6px; font-weight: 800; color: #222120; font-size: 0.9rem; }
+  .hp-fld { display: grid; gap: 4px; }
+  .hp .ht-row label { display: block; }
   .hp-tlrow { display: grid; grid-template-columns: 1fr; gap: 8px; align-items: end; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px dashed #E5E4E0; }
-  @media (min-width: 640px) { .hp-tlrow { grid-template-columns: 9rem 1fr 7rem auto; border-bottom: 0; padding-bottom: 0; } }
+  @media (min-width: 640px) { .hp-tlrow { grid-template-columns: 9rem 1fr 10.5rem auto; border-bottom: 0; padding-bottom: 0; } }
   /* Small round remove button. On mobile the row is one column, so without justify-self it stretched full width and looked like an empty input. */
   .hp-x { justify-self: end; width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; border: 1px solid #DEDCD6; background: #F6EFE5; color: #6E3226; font-size: 1rem; font-weight: 700; line-height: 1; cursor: pointer; }
   .hp-x:hover, .hp-x:focus-visible { background: #EADFCF; border-color: #6E3226; }

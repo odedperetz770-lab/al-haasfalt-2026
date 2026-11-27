@@ -2299,7 +2299,7 @@ a.bg-accent-gold:hover::after {
    another section keep their own padding - forcing 40px on them stacked
    80px+ of empty space inside blog cards and payment boxes on phones. */
 /* .compact-block opts a strip (share bar, FAQ bar) out so it sets its own spacing. */
-:is(section, .section, .container):not(.compact-block):not(:is(section, .section, article, form, details, aside, nav, footer, header) *) {
+:is(section, .section, .container):not(.compact-block):not([class*="rounded-"]):not(:is(section, .section, article, form, details, aside, nav, footer, header) *) {
   padding-top: 40px !important;
   padding-bottom: 40px !important;
   margin-top: 0px !important;
@@ -2308,17 +2308,17 @@ a.bg-accent-gold:hover::after {
 
 /* Two page-level blocks in a row: the second needs only half its top
    padding, otherwise every boundary reads as an 80px hole. */
-:is(section, .section, .container):not(.compact-block):not(:is(section, .section, article, form, details, aside, nav, footer, header) *)+ :is(section, .section, .container):not(.compact-block):not(:is(section, .section, article, form, details, aside, nav, footer, header) *) {
+:is(section, .section, .container):not(.compact-block):not([class*="rounded-"]):not(:is(section, .section, article, form, details, aside, nav, footer, header) *)+ :is(section, .section, .container):not(.compact-block):not([class*="rounded-"]):not(:is(section, .section, article, form, details, aside, nav, footer, header) *) {
   padding-top: 20px !important;
 }
 
 @media (max-width: 639px) {
-  :is(section, .section, .container):not(.compact-block):not(:is(section, .section, article, form, details, aside, nav, footer, header) *) {
+  :is(section, .section, .container):not(.compact-block):not([class*="rounded-"]):not(:is(section, .section, article, form, details, aside, nav, footer, header) *) {
     padding-top: 28px !important;
     padding-bottom: 28px !important;
   }
 
-  :is(section, .section, .container):not(.compact-block):not(:is(section, .section, article, form, details, aside, nav, footer, header) *)+ :is(section, .section, .container):not(.compact-block):not(:is(section, .section, article, form, details, aside, nav, footer, header) *) {
+  :is(section, .section, .container):not(.compact-block):not([class*="rounded-"]):not(:is(section, .section, article, form, details, aside, nav, footer, header) *)+ :is(section, .section, .container):not(.compact-block):not([class*="rounded-"]):not(:is(section, .section, article, form, details, aside, nav, footer, header) *) {
     padding-top: 14px !important;
   }
 }
@@ -2326,9 +2326,8 @@ a.bg-accent-gold:hover::after {
 /* 27.11.2026, phones: a page wrapper with min-height:100vh (Tailwind min-h-screen) directly under #main-content pushed the
    byline row, the feedback card and the footer down by the missing height on short pages (a ~300px empty band under the
    service intro card). The body is already a flex column with the main area flex-1, so the footer still sits at the bottom. */
-@media (max-width: 767px) {
-  #main-content > :is(main, div, article, section).min-h-screen { min-height: 0; }
-}
+/* 27.11.2026, later: the same empty band (300-400px) showed on desktop on short service pages, so it applies at every width. */
+#main-content > :is(main, div, article, section).min-h-screen { min-height: 0; }
 
 p,
 h1,
@@ -3767,4 +3766,81 @@ html.ah-stop-motion .hub-jump:focus-visible,
 html.ah-stop-motion .svc-flag-card:hover,
 html.ah-stop-motion .svc-flag-card:focus-visible {
   transform: none !important;
+}
+
+/* ------------------------------------------------------------------
+   27.11.2026 — one action-button system across the site.
+   Measured before: primary/secondary CTAs ran 44-62px tall, 12-16.5px text, weight 700/800/900, radius 8/12/14px/pill,
+   and three different hover lifts (1, 2 and 3px). Every main action button (filled or outlined) now shares one size,
+   one type style, one radius and one hover/press. Colours stay per page/family (category colours are untouched).
+   Not included: chips/filters, tabs, option cards, list pills, icon-only buttons, header/footer/menus.
+   ------------------------------------------------------------------ */
+#main-content :is(a, button, span.svc-cta-pill):is(.btn-lift, .sf-submit, .btn-submit, .btn-call, .btn-orange-buy, .hp-btn, .doc-entry-cta, .svc-start, .svc-cta-pill, .min-h-12, [class*="min-h-[46px]"], [class*="min-h-[48px]"]):not(.cf-cat-card):not(.cv-tab-btn):not(.home-tool-pill):not([role="tab"]):not([class*="w-1"]):not([class*="w-8"]):not([class*="w-9"]) {
+  min-height: 48px !important;
+  padding-top: 12px !important;
+  padding-bottom: 12px !important;
+  padding-inline: 22px !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  border-radius: 12px !important;
+  transition: background-color 180ms ease-out, border-color 180ms ease-out, color 180ms ease-out, box-shadow 180ms ease-out, transform 180ms ease-out !important;
+}
+@media (max-width: 639px) {
+  #main-content :is(a, button, span.svc-cta-pill):is(.btn-lift, .sf-submit, .btn-submit, .btn-call, .btn-orange-buy, .hp-btn, .doc-entry-cta, .svc-start, .svc-cta-pill, .min-h-12, [class*="min-h-[46px]"], [class*="min-h-[48px]"]):not(.cf-cat-card):not(.cv-tab-btn):not(.home-tool-pill):not([role="tab"]):not([class*="w-1"]):not([class*="w-8"]):not([class*="w-9"]) {
+    font-size: 15px !important;
+    padding-inline: 18px !important;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  #main-content :is(a, button, span.svc-cta-pill):is(.btn-lift, .sf-submit, .btn-submit, .btn-call, .btn-orange-buy, .hp-btn, .doc-entry-cta, .svc-start, .svc-cta-pill, .min-h-12, [class*="min-h-[46px]"], [class*="min-h-[48px]"]):not(.cf-cat-card):not(.cv-tab-btn):not(.home-tool-pill):not([role="tab"]):not([class*="w-1"]):not([class*="w-8"]):not([class*="w-9"]):not(:disabled):hover {
+    transform: translateY(-3px) !important;
+    box-shadow: 0 10px 22px -8px rgba(36, 40, 44, 0.4) !important;
+  }
+}
+#main-content :is(a, button, span.svc-cta-pill):is(.btn-lift, .sf-submit, .btn-submit, .btn-call, .btn-orange-buy, .hp-btn, .doc-entry-cta, .svc-start, .svc-cta-pill, .min-h-12, [class*="min-h-[46px]"], [class*="min-h-[48px]"]):not(.cf-cat-card):not(.cv-tab-btn):not(.home-tool-pill):not([role="tab"]):not([class*="w-1"]):not([class*="w-8"]):not([class*="w-9"]):not(:disabled):active {
+  transform: translateY(0) scale(0.98) !important;
+  box-shadow: none !important;
+}
+/* Reduced motion and the site's own stop-motion switch: no lift or press. html + the same chain outranks the hover rules. */
+@media (prefers-reduced-motion: reduce) {
+  html #main-content :is(a, button, span.svc-cta-pill):is(.btn-lift, .sf-submit, .btn-submit, .btn-call, .btn-orange-buy, .hp-btn, .doc-entry-cta, .svc-start, .svc-cta-pill, .min-h-12, [class*="min-h-[46px]"], [class*="min-h-[48px]"]):not(.cf-cat-card):not(.cv-tab-btn):not(.home-tool-pill):not([role="tab"]):not([class*="w-1"]):not([class*="w-8"]):not([class*="w-9"]):not(:disabled):is(:hover, :active) { transform: none !important; }
+}
+html.ah-stop-motion #main-content :is(a, button, span.svc-cta-pill):is(.btn-lift, .sf-submit, .btn-submit, .btn-call, .btn-orange-buy, .hp-btn, .doc-entry-cta, .svc-start, .svc-cta-pill, .min-h-12, [class*="min-h-[46px]"], [class*="min-h-[48px]"]):not(.cf-cat-card):not(.cv-tab-btn):not(.home-tool-pill):not([role="tab"]):not([class*="w-1"]):not([class*="w-8"]):not([class*="w-9"]):is(:hover, :active) { transform: none !important; }
+
+/* Compact actions (share buttons, the service strip's motion controls): one size and radius site-wide, 44px touch target. */
+#main-content :is(.share-btn, [data-strip-pause], [data-strip-compare]) {
+  min-height: 44px !important;
+  border-radius: 12px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+
+/* Phones: action buttons that share a wrapping row take the full width, one per line, so a pair never wraps into two
+   unequal widths. */
+@media (max-width: 639px) {
+  #main-content .flex-wrap > :is(a, button):is(.btn-lift, .btn-submit, .hp-btn, .doc-entry-cta, .svc-start, .sf-submit, .min-h-12, [class*="min-h-[46px]"], [class*="min-h-[48px]"]):not(.cf-cat-card):not(.cv-tab-btn):not(.home-tool-pill):not([role="tab"]):not([class*="w-1"]):not([class*="w-8"]):not([class*="w-9"]) {
+    flex: 1 1 100%;
+  }
+}
+
+/* 27.11.2026: the last page-level block before the byline row keeps a short bottom padding, so section padding + wrapper
+   padding + byline padding no longer stack into a 130-180px empty band at the end of a page. Trailing <script>/<style>
+   siblings are ignored when finding the last block. */
+:is(section, .section, .container):not(.compact-block):not([class*="rounded-"]):not(:is(section, .section, article, form, details, aside, nav, footer, header) *):nth-last-child(1 of :not(script, style, template, link)) {
+  padding-bottom: 24px !important;
+}
+@media (max-width: 639px) {
+  :is(section, .section, .container):not(.compact-block):not([class*="rounded-"]):not(:is(section, .section, article, form, details, aside, nav, footer, header) *):nth-last-child(1 of :not(script, style, template, link)) {
+    padding-bottom: 16px !important;
+  }
+}
+
+/* 27.11.2026: every service shell (ServiceStartShell and the pages that render their own .svc-shell) ends short, so
+   section 40px + intro 24-32px + wrapper + byline no longer stack into ~90-110px under the intro card. */
+#main-content section.svc-shell { padding-bottom: 8px !important; }
+#main-content section.svc-shell .svc-intro { padding-bottom: 1rem !important; }
+@media (max-width: 767px) {
+  #main-content section.svc-shell { padding-bottom: 0 !important; }
+  #main-content section.svc-shell .svc-intro { padding-bottom: 0 !important; }
 }

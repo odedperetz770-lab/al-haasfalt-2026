@@ -8,8 +8,9 @@ permalink: "https://oded-ceramics.blogspot.com/2025/11/blog-post.html"
 category: "אריחי פורצלן"
 labels: ["אריחי פורצלן","קרמיקה","אדריכלים","בלדוסר","טאו","מעצבים","עיצוב הבית","פורצלן"]
 topics: ["אריחי פורצלן וקרמיקה", "עיצוב ואדריכלות", "מדריכים טכניים"]
-images: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh5RLZ5R_ocxC8pzjjSGpkwGc43CTui0wrXS_RnIBSpcYa0De3QFwaoDXjj3OUWVrrI-OhZSKMDD6rP1CnULlLYwtr34MfrXyaPCVoBM_erLPJ3XxqUvZKCo4v_Vsjg229JZPLfz8E-ugjc90iultIGB26YT-Z93UstIWSgLk7ToL641Vly7phetbXOBaJv/w1200-h630-p-k-no-nu/oded_baldicer_Split_image_comparison_of_two_porcelain_tile_fl_dac2f14d-c0be-4229-a137-e8672554cc82_0.png"]
-heroImage: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh5RLZ5R_ocxC8pzjjSGpkwGc43CTui0wrXS_RnIBSpcYa0De3QFwaoDXjj3OUWVrrI-OhZSKMDD6rP1CnULlLYwtr34MfrXyaPCVoBM_erLPJ3XxqUvZKCo4v_Vsjg229JZPLfz8E-ugjc90iultIGB26YT-Z93UstIWSgLk7ToL641Vly7phetbXOBaJv/w1200-h630-p-k-no-nu/oded_baldicer_Split_image_comparison_of_two_porcelain_tile_fl_dac2f14d-c0be-4229-a137-e8672554cc82_0.png"
+images: ["/images/blog/ceramics/baldocer-quios-1.webp"]
+heroImage: "/images/blog/ceramics/baldocer-quios-1.webp"
+imageAlt: "סלון וחלל אוכל עם רצפת פורצלן מבריקה בגוון בהיר בפורמט גדול, סדרת QUIOS של Baldocer"
 ---
 **מאת עודד פרץ**
 

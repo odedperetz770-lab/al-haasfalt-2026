@@ -8,8 +8,9 @@ permalink: "https://oded-ceramics.blogspot.com/2026/02/blog-post.html"
 category: "אריחי פורצלן"
 labels: ["אריחי פורצלן","קרמיקה"]
 topics: ["אריחי פורצלן וקרמיקה", "עיצוב ואדריכלות", "מדריכים טכניים"]
-images: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgdMUKpbNo-ETroNCqTQ0VCaFyoxZJtjHkLQWFIUHbyl77-S_2pHMq8hlyDGFL9ixDalDvn4NISMpHDaWdSjO95MHnFmClmV-q7lOX-RQdsX329GzpwKovEOmB_z2-c7o0YZUYRjvPZzmfcA6FTWyI2k7kyFt-I8e8ExsD1znQybtjNm6mF04GNUtpho4oA/w1200-h630-p-k-no-nu/ChatGPT%20Image%20Nov%2013,%202025,%2011_47_22%20PM.png"]
-heroImage: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgdMUKpbNo-ETroNCqTQ0VCaFyoxZJtjHkLQWFIUHbyl77-S_2pHMq8hlyDGFL9ixDalDvn4NISMpHDaWdSjO95MHnFmClmV-q7lOX-RQdsX329GzpwKovEOmB_z2-c7o0YZUYRjvPZzmfcA6FTWyI2k7kyFt-I8e8ExsD1znQybtjNm6mF04GNUtpho4oA/w1200-h630-p-k-no-nu/ChatGPT%20Image%20Nov%2013,%202025,%2011_47_22%20PM.png"
+images: ["/images/blog/ceramics/baldocer-taj-mahal-1.webp"]
+heroImage: "/images/blog/ceramics/baldocer-taj-mahal-1.webp"
+imageAlt: "חלל אוכל פתוח עם רצפת פורצלן בגוון קרם בפורמט גדול, סדרת TAJ MAHAL של Baldocer"
 ---
 ## למה הרצפה שלי נראית ככה? המדריך המלא
 

@@ -1,5 +1,5 @@
 ---
-heroImage: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhSJBTVBQhNAWv7heiJOISwtslsCYXwvWuWzBiXRAteGiqbhhaeFEgDWU3JiabNpbElvEJk9zncrh7Fv0wDhzVFffLFpgra72QfdLeq2ktTbVkKtbP07ImlU3o0C5QNUb_4Zjg82iLuC1Ky2zkr2RnlY05IpsAUhbzj0PdMm0RAj3xY43855AzJmLBImNJ6/w1200-h630-p-k-no-nu/A_high-resolution_photograph_showcases_a_spacious__ONE_BRAND.png"
+heroImage: "/images/blog/ceramics/baldocer-slate-2.webp"
 title: "הנדסת הטבע: למה אריחי פורצלן דמויי אבן הם המבחן האמיתי של איכות הייצור"
 date: "2026-06-23"
 pubDate: "2026-06-23"
@@ -9,7 +9,8 @@ permalink: "https://oded-ceramics.blogspot.com/2026/03/blog-post.html"
 category: "אריחי פורצלן"
 labels: ["אריחי פורצלן","קרמיקה"]
 topics: ["אריחי פורצלן וקרמיקה", "עיצוב ואדריכלות", "מדריכים טכניים"]
-images: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhSJBTVBQhNAWv7heiJOISwtslsCYXwvWuWzBiXRAteGiqbhhaeFEgDWU3JiabNpbElvEJk9zncrh7Fv0wDhzVFffLFpgra72QfdLeq2ktTbVkKtbP07ImlU3o0C5QNUb_4Zjg82iLuC1Ky2zkr2RnlY05IpsAUhbzj0PdMm0RAj3xY43855AzJmLBImNJ6/w1200-h630-p-k-no-nu/A_high-resolution_photograph_showcases_a_spacious__ONE_BRAND.png"]
+images: ["/images/blog/ceramics/baldocer-slate-2.webp"]
+imageAlt: "תקריב של אריח פורצלן בדוגמת אבן בגוון בז׳ אפרפר עם מרקם טבעי, סדרת SLATE של Baldocer"
 ---
 מי שחושב שריצוף "דמוי אבן" הוא רק הדפסה יפה על חרסינה, טועה ומטעה. בעולם המקצועי, אריח פורצלן הוא "סלע מהונדס". כשלקוח מבקש **Travertino** (טרוורטין) של **Ragno** איטליה או **Asphalt** של **Baldocer** ספרד, הוא לא קונה צבע – הוא קונה טכנולוגיה של דחיסות, עומק זיגוג ועמידות מיקרוסקופית.
 

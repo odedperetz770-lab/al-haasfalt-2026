@@ -1,0 +1,30 @@
+---
+/**
+ * "?" help tip placed NEXT TO a field label (never inside the <label>, so the control's accessible
+ * name stays clean). Click / Enter / Space opens a small bubble; Escape or an outside click closes it.
+ * Behaviour lives in lib/help-tip-runtime.ts (delegated, once per page); markup in lib/help-tip.ts so
+ * forms built in JS can render the identical markup with helpTipHtml().
+ *
+ * Usage:  <HelpTip name="annex-number" label="מספר הנספח (אם יש)" />      (text from data/field-help.ts)
+ *         <HelpTip text="..." label="..." lang="en" />
+ */
+import { FIELD_HELP, isHelpKey, type HelpLang } from "../data/field-help";
+import { helpTipHtml } from "../lib/help-tip";
+import HelpTipAssets from "./HelpTipAssets.astro";
+
+interface Props {
+  /** Key in FIELD_HELP. */
+  name?: string;
+  /** Explicit bubble text (overrides `name`). */
+  text?: string;
+  /** Visible label of the field; used in the button's aria-label. */
+  label: string;
+  lang?: HelpLang;
+}
+const { name, text, label, lang = "he" } = Astro.props;
+const body = text ?? (name && isHelpKey(name) ? FIELD_HELP[name][lang] : "");
+const html = body ? helpTipHtml({ label, text: body, lang }) : "";
+---
+
+<HelpTipAssets />
+<Fragment set:html={html} />

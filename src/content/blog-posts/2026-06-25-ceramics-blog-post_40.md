@@ -8,8 +8,9 @@ permalink: "https://oded-ceramics.blogspot.com/2025/11/blog-post_40.html"
 category: "אריחי פורצלן"
 labels: ["אריחי פורצלן","קרמיקה","אריחי קרמיקה כיצד רוכשים","כך רוכשים אריחי קרמיקה","להבין את עולם הקרמיקה"]
 topics: ["אריחי פורצלן וקרמיקה", "עיצוב ואדריכלות", "מדריכים טכניים"]
-images: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjXhJke9EF5mB46PXsL3qhvNUEaUnjqNrzqAFByu9LKkmFY2QpRQLHeFhAKRiKi7TPze1gL881AEQmKVwdQXkIm3ZvDMupl5mnm1db9Ratr41dZmaoy-OhcXwV2fzJcKGXrTt9fbOju0TBTm0RqgZA2X9X3XM3J9O1ZHkJbg8Dr5fRvwjbg5hzJtEeZIkm3/w1200-h630-p-k-no-nu/ChatGPT%20Image%20Dec%207,%202025,%2011_13_38%20PM.png"]
-heroImage: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjXhJke9EF5mB46PXsL3qhvNUEaUnjqNrzqAFByu9LKkmFY2QpRQLHeFhAKRiKi7TPze1gL881AEQmKVwdQXkIm3ZvDMupl5mnm1db9Ratr41dZmaoy-OhcXwV2fzJcKGXrTt9fbOju0TBTm0RqgZA2X9X3XM3J9O1ZHkJbg8Dr5fRvwjbg5hzJtEeZIkm3/w1200-h630-p-k-no-nu/ChatGPT%20Image%20Dec%207,%202025,%2011_13_38%20PM.png"
+images: ["/images/blog/ceramics/baldocer-statuario-1.webp"]
+heroImage: "/images/blog/ceramics/baldocer-statuario-1.webp"
+imageAlt: "לוח פורצלן לבן בדוגמת שיש קלקטה עם עורקים אפורים, סדרת STATUARIO של Baldocer"
 ---
 מי שמסתובב מספיק שנים בעולם הקרמיקה יודע:
 

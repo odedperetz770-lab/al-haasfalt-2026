@@ -214,10 +214,19 @@ const items = [
       clearTimeout(touchTimer);
       viewport?.classList.remove("is-touching");
     }
+    // 27.11.2026 (owner's spec): a touch pauses the strip and it resumes a few seconds after the finger lifts,
+    // so the chip the customer looked at stays put long enough to read. Never a permanent freeze: scroll or leaving
+    // the tab still release at once, nothing is stored.
+    const RESUME_AFTER_MS = 2500;
+    function releaseSoon() {
+      if (!viewport?.classList.contains("is-touching")) return;
+      clearTimeout(touchTimer);
+      touchTimer = setTimeout(endTouch, RESUME_AFTER_MS);
+    }
     viewport?.addEventListener("touchstart", startTouch, { passive: true });
     viewport?.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") startTouch(); });
     ["touchend", "touchcancel", "pointerup", "pointercancel"].forEach((ev) =>
-      document.addEventListener(ev, endTouch, { passive: true })
+      document.addEventListener(ev, releaseSoon, { passive: true })
     );
     window.addEventListener("scroll", () => { if (viewport?.classList.contains("is-touching")) endTouch(); }, { passive: true });
     document.addEventListener("visibilitychange", endTouch);

@@ -8,8 +8,9 @@ permalink: "https://oded-ceramics.blogspot.com/2025/11/blog-post_36.html"
 category: "אריחי פורצלן"
 labels: ["אריחי פורצלן","קרמיקה","בלדוסר","כך רוכשים אריחי קרמיקה","להבין את עולם הקרמיקה","עודד פרץ  בלדוסר","עודד פרץ."]
 topics: ["אריחי פורצלן וקרמיקה", "עיצוב ואדריכלות", "מדריכים טכניים"]
-images: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjm_ivE5vLvkShesxe5uMjcibGiBA1meNU4RSK43ZTqVu1cTBloX5Y-mlex8LPxHKYiqG7jUx2x2w-_NobBTmPxE2_BdaBk8Oz034jA69z900IX321iYiERbOcE80_YstEaCtKeJlvqD6IJpMOQpiAlWXsaTSyAfA4ZWZ8jmk3UcfXCwtVWz9JVP6Bizjk3/w1200-h630-p-k-no-nu/ChatGPT%20Image%20Nov%2011,%202025,%2010_02_18%20PM.png"]
-heroImage: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjm_ivE5vLvkShesxe5uMjcibGiBA1meNU4RSK43ZTqVu1cTBloX5Y-mlex8LPxHKYiqG7jUx2x2w-_NobBTmPxE2_BdaBk8Oz034jA69z900IX321iYiERbOcE80_YstEaCtKeJlvqD6IJpMOQpiAlWXsaTSyAfA4ZWZ8jmk3UcfXCwtVWz9JVP6Bizjk3/w1200-h630-p-k-no-nu/ChatGPT%20Image%20Nov%2011,%202025,%2010_02_18%20PM.png"
+images: ["/images/blog/ceramics/baldocer-ravello-1.webp"]
+heroImage: "/images/blog/ceramics/baldocer-ravello-1.webp"
+imageAlt: "סלון שטוף אור שמש עם ריצוף פורצלן בגוון בז׳ ובמרקם אבן, סדרת RAVELLO של Baldocer"
 ---
 ### Visualize the Art of Color Variation
 

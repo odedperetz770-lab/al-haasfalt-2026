@@ -1,5 +1,5 @@
 ---
-heroImage: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgJmqNDSD7rPs-WMAvuQtU8QKMJBSmOC_Vus1GFbkUAXvEwNki0VeqA3ggTS-qu6T3ZrU1x1vRILAj9Mz6dVkSevDIPsrRwa1aMlEQSC_p6-FESUyJjgSSlZdjeyyMlQfCYZbsYUBB-K6iaRoHuK3dFvTClBQcHtc3utzUoJJgKKtaThQ5hzgEGYiryK6X1/w1200-h630-p-k-no-nu/branding_overlay_dark_2048x2048.png"
+heroImage: "/images/blog/ceramics/baldocer-iceland-1.webp"
 title: "אריחי פורצלן: הסוד הנסתר של 'גוף לבן' וכיצד הוא קובע איכות"
 date: "2026-06-28"
 pubDate: "2026-06-28"
@@ -9,7 +9,8 @@ permalink: "https://oded-ceramics.blogspot.com/2025/11/blog-post_22.html"
 category: "אריחי פורצלן"
 labels: ["אריחי פורצלן","קרמיקה"]
 topics: ["אריחי פורצלן וקרמיקה", "עיצוב ואדריכלות", "מדריכים טכניים"]
-images: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgJmqNDSD7rPs-WMAvuQtU8QKMJBSmOC_Vus1GFbkUAXvEwNki0VeqA3ggTS-qu6T3ZrU1x1vRILAj9Mz6dVkSevDIPsrRwa1aMlEQSC_p6-FESUyJjgSSlZdjeyyMlQfCYZbsYUBB-K6iaRoHuK3dFvTClBQcHtc3utzUoJJgKKtaThQ5hzgEGYiryK6X1/w1200-h630-p-k-no-nu/branding_overlay_dark_2048x2048.png"]
+images: ["/images/blog/ceramics/baldocer-iceland-1.webp"]
+imageAlt: "חדר רחצה לבן ומואר עם חיפוי פורצלן לבן בדוגמת שיש, סדרת ICELAND של Baldocer"
 ---
 ## הקדמה: מעבר למראה – מה מסתתר מתחת לפני השטח?
 

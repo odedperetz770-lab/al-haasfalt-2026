@@ -8,8 +8,9 @@ permalink: "https://oded-ceramics.blogspot.com/2025/11/blog-post_16.html"
 category: "אריחי פורצלן"
 labels: ["אריחי פורצלן","קרמיקה","בלדוסר","כידצ רוכשים אריחי פורצלו","מעצבים","עודד פרץ.","עודד פרץ. בלדוסר","שונות באריחי פורצלן"]
 topics: ["אריחי פורצלן וקרמיקה", "עיצוב ואדריכלות", "מדריכים טכניים"]
-images: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjO625zuLV4Koie5OibdJId5X7j66-wwRijVnLUwxmfE7g526Q0mv4l-LbWRnyNd_wtg89qP5_n7AfRivvogcsopMpJ6AAUmItXLYNACNeJxMZbYtBlrDGONoPnIHtL8RWFkVc6pXLFKTl86vRUUi_Kg1Sf8B7QFbltJu9r0vIlSH7DWlLsS5yAMZNDPOJq/w1200-h630-p-k-no-nu/ChatGPT%20Image%20Nov%2012,%202025,%2009_40_09%20PM.png"]
-heroImage: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjO625zuLV4Koie5OibdJId5X7j66-wwRijVnLUwxmfE7g526Q0mv4l-LbWRnyNd_wtg89qP5_n7AfRivvogcsopMpJ6AAUmItXLYNACNeJxMZbYtBlrDGONoPnIHtL8RWFkVc6pXLFKTl86vRUUi_Kg1Sf8B7QFbltJu9r0vIlSH7DWlLsS5yAMZNDPOJq/w1200-h630-p-k-no-nu/ChatGPT%20Image%20Nov%2012,%202025,%2009_40_09%20PM.png"
+images: ["/images/blog/ceramics/baldocer-ural-1.webp"]
+heroImage: "/images/blog/ceramics/baldocer-ural-1.webp"
+imageAlt: "מטבח וסלון עם ריצוף פורצלן בגוון אבן בז׳ אפרפר, סדרת URAL של Baldocer"
 ---
 ## No Repetitive, Faces ו-Variation: המדריך המלא לריצוף שנראה טבעי ולא “מודפס”
 

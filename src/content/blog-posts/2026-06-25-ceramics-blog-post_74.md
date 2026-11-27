@@ -8,8 +8,9 @@ permalink: "https://oded-ceramics.blogspot.com/2025/11/blog-post_74.html"
 category: "אריחי פורצלן"
 labels: ["אריחי פורצלן","קרמיקה","בלדוסר","כיצד רוכשים אריחי פורצלן","להבין את עולם הקרמיקה","פורצלן"]
 topics: ["אריחי פורצלן וקרמיקה", "עיצוב ואדריכלות", "מדריכים טכניים"]
-images: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg1IF1dx08jy4-adrRj2FQfB67sTLB8ISc7EmDjd3rl_NxvQrjqIQki0rJ79RE9pZyBG-8Kqj37aRhGJlSTU15q4ywSBJr-dnjnfe3icCK50vx9cDGyDP6EulikboonQ_adLoV9tyj6Is41l5iumdPI1T-_OVmEgW6Ezb_XtrOeE3E5pkgmPsJvsNkvxDUV/w1200-h630-p-k-no-nu/BALDOCER_world_01.png"]
-heroImage: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg1IF1dx08jy4-adrRj2FQfB67sTLB8ISc7EmDjd3rl_NxvQrjqIQki0rJ79RE9pZyBG-8Kqj37aRhGJlSTU15q4ywSBJr-dnjnfe3icCK50vx9cDGyDP6EulikboonQ_adLoV9tyj6Is41l5iumdPI1T-_OVmEgW6Ezb_XtrOeE3E5pkgmPsJvsNkvxDUV/w1200-h630-p-k-no-nu/BALDOCER_world_01.png"
+images: ["/images/blog/ceramics/baldocer-kronos-1.webp"]
+heroImage: "/images/blog/ceramics/baldocer-kronos-1.webp"
+imageAlt: "חדר רחצה עם חיפוי וריצוף פורצלן בגוון אפור אבן, סדרת KRONOS של Baldocer"
 ---
 ### מה בעצם יש בתוך האריח?
 

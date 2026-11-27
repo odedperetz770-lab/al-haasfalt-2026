@@ -8,8 +8,9 @@ permalink: "https://oded-ceramics.blogspot.com/2025/11/blog-post_89.html"
 category: "אריחי פורצלן"
 labels: ["אריחי פורצלן","קרמיקה","בלדוסר","כיצד רוכשים אריחי פורצלן","להבין את עולם הקרמיקה"]
 topics: ["אריחי פורצלן וקרמיקה", "עיצוב ואדריכלות", "מדריכים טכניים"]
-images: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjs8Pvn7XRf7jPwCh1q2OoACJps1DuT1Xz-tHYwwW1VndTlk9cNTezAbW_jXszSLInGS7bAE4Hi0vq_8-y7OJ-a2tdW_7wDwBMzQbO20IOFd4nrIZeg3_hyphenhyphenterV-Fi5PvZBjqHG0T8hHvC1hIQp58oFCL8L4CG_3egv3nr3JhZ9Yozr0-flru5Vlpw5_Xbd/w1200-h630-p-k-no-nu/BALDOCER_world_01.png"]
-heroImage: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjs8Pvn7XRf7jPwCh1q2OoACJps1DuT1Xz-tHYwwW1VndTlk9cNTezAbW_jXszSLInGS7bAE4Hi0vq_8-y7OJ-a2tdW_7wDwBMzQbO20IOFd4nrIZeg3_hyphenhyphenterV-Fi5PvZBjqHG0T8hHvC1hIQp58oFCL8L4CG_3egv3nr3JhZ9Yozr0-flru5Vlpw5_Xbd/w1200-h630-p-k-no-nu/BALDOCER_world_01.png"
+images: ["/images/blog/ceramics/baldocer-manaos-1.webp"]
+heroImage: "/images/blog/ceramics/baldocer-manaos-1.webp"
+imageAlt: "סלון עם ריצוף וחיפוי קיר מפורצלן בדוגמת שיש ירוק כהה עם עורקים, סדרת MANAOS של Baldocer"
 ---
 כשמדברים היום על ריצוף וחיפוי, אחד הנושאים שפחות מתעכבים עליו – אבל משפיע מאוד על איך החלל ייראה בסוף – הוא **שונות הגוון**.
 

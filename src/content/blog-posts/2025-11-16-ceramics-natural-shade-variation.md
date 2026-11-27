@@ -8,8 +8,9 @@ permalink: "https://oded-ceramics.blogspot.com/2025/11/natural-shade-variation.h
 category: "אריחי פורצלן"
 labels: ["אריחי פורצלן","קרמיקה","אדריכלים","אריחי קרמיקה כיצד רוכשים","בלדוסר","כידצ רוכשים אריחי פורצלו","כך רוכשים אריחי קרמיקה"]
 topics: ["אריחי פורצלן וקרמיקה", "עיצוב ואדריכלות", "מדריכים טכניים"]
-images: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgU9g_fCkoq1eB3ehXWT1MCrfiXnseW6FICTet22ECYmn2X-2VZm1QK75T9SlaY7ukvoYdg0xtAz28dkplk5kXdcF3WWlTguJT1ms5Oeyk-KyR8UXYR83jl99_FQ0Rh7MdB8EDK0mi0MAPrIglqVh89sVi4wefov1IvYP3ReNTC4ep0HuQhtLSnBXDDutFW/w1200-h630-p-k-no-nu/Gemini_Generated_Image_agy0d5agy0d5agy0.png"]
-heroImage: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgU9g_fCkoq1eB3ehXWT1MCrfiXnseW6FICTet22ECYmn2X-2VZm1QK75T9SlaY7ukvoYdg0xtAz28dkplk5kXdcF3WWlTguJT1ms5Oeyk-KyR8UXYR83jl99_FQ0Rh7MdB8EDK0mi0MAPrIglqVh89sVi4wefov1IvYP3ReNTC4ep0HuQhtLSnBXDDutFW/w1200-h630-p-k-no-nu/Gemini_Generated_Image_agy0d5agy0d5agy0.png"
+images: ["/images/blog/ceramics/baldocer-mineral-1.webp"]
+heroImage: "/images/blog/ceramics/baldocer-mineral-1.webp"
+imageAlt: "לוח פורצלן בדוגמת שיש עם עורקים כהים וגוונים משתנים, סדרת MINERAL של Baldocer"
 ---
 אבן טבעית – שיש, גרניט, אבן גיר או אוניקס – היא לא מוצר תעשייתי שיוצא מפס ייצור זהה.
 מדובר בחומר שנוצר במשך אלפי ואף מיליוני שנים, בשכבות, בלחצים, בחום, במפגש בין מינרלים שונים. התוצאה היא שלכל לוח אבן טבעית יש “אישיות” משלו.

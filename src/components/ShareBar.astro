@@ -8,9 +8,11 @@ interface Props {
   compact?: boolean;
   /** Recommendation sent before the link (service pages pass their own). */
   message?: string;
+  /** Large WhatsApp share (full width on phones, 52px+), sharing "title + url" via wa.me without a number. */
+  prominent?: boolean;
 }
 
-const { title, url, class: className = "", compact = false, message } = Astro.props;
+const { title, url, class: className = "", compact = false, message, prominent = false } = Astro.props;
 
 const pageTitle = title || "על האספלט";
 const pageUrl = url
@@ -19,19 +21,21 @@ const pageUrl = url
 
 // WhatsApp builds the preview card (image, title) from the page og tags; the text is the recommendation.
 const whatsappText = `${message || pageTitle}\n${pageUrl}`;
-const whatsappHref = `https://api.whatsapp.com/send?text=${encodeURIComponent(whatsappText)}`;
+const whatsappHref = prominent
+  ? `https://wa.me/?text=${encodeURIComponent(`${message || pageTitle} ${pageUrl}`)}`
+  : `https://api.whatsapp.com/send?text=${encodeURIComponent(whatsappText)}`;
 const facebookShareHref = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`;
 const facebookPageHref = "https://www.facebook.com/profile.php?id=61568478185680";
 ---
 
 {compact ? (
-  <div class={`inline-flex items-center gap-2 ${className}`} aria-label="שיתוף ברשתות חברתיות">
+  <div class={`inline-flex items-center gap-2 ${prominent ? "share-compact--prominent" : ""} ${className}`} aria-label="שיתוף ברשתות חברתיות">
     <a
       href={whatsappHref}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="שתפו עם חברים בוואטסאפ"
-      class="share-btn share-btn--wa inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-lg text-white text-xs font-bold shadow-xs no-underline"
+      class={`share-btn share-btn--wa inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-lg text-white text-xs font-bold shadow-xs no-underline ${prominent ? "share-btn--wa-prominent" : ""}`}
     >
       <svg class="w-3.5 h-3.5 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
@@ -61,7 +65,7 @@ const facebookPageHref = "https://www.facebook.com/profile.php?id=61568478185680
     </button>
   </div>
 ) : (
-  <div class={`share-bar flex flex-wrap items-center justify-between gap-3 p-4 bg-slate-50 border border-slate-200/80 rounded-2xl ${className}`} aria-label="שיתוף והצטרפות">
+  <div class={`share-bar ${prominent ? "share-bar--prominent" : ""} flex flex-wrap items-center justify-between gap-3 p-4 bg-slate-50 border border-slate-200/80 rounded-2xl ${className}`} aria-label="שיתוף והצטרפות">
     <div class="flex items-center gap-2.5 text-slate-700 font-bold text-xs sm:text-sm">
       <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 text-sm">
         📢
@@ -76,7 +80,7 @@ const facebookPageHref = "https://www.facebook.com/profile.php?id=61568478185680
         target="_blank"
         rel="noopener noreferrer"
         aria-label="שתפו עם חברים בוואטסאפ"
-        class="share-btn share-btn--wa inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl text-white text-xs sm:text-sm font-bold shadow-xs no-underline"
+        class={`share-btn share-btn--wa inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl text-white text-xs sm:text-sm font-bold shadow-xs no-underline ${prominent ? "share-btn--wa-prominent" : ""}`}
       >
         <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
@@ -127,6 +131,18 @@ const facebookPageHref = "https://www.facebook.com/profile.php?id=61568478185680
   .share-btn--copy { background-color: #1F5FBF !important; }
   .share-btn--copy:hover { background-color: #1A52A6 !important; transform: translateY(-1.5px); box-shadow: 0 6px 14px -4px rgba(31, 95, 191, 0.45); }
   .share-btn--copy:focus-visible { outline: 3px solid #1F5FBF !important; outline-offset: 2px; }
+
+
+  /* Prominent WhatsApp share (ceramics blog posts): 52px+ and full width on phones, same colours everywhere.
+     The #main-content prefix outranks the site-wide compact-action rule (44px / 13px) in global.css. */
+  #main-content .share-btn.share-btn--wa-prominent { min-height: 52px !important; font-size: 16px !important; line-height: 1.2; justify-content: center; padding-inline: 1.25rem !important; }
+  .share-btn--wa-prominent svg { width: 1.375rem !important; height: 1.375rem !important; }
+  @media (max-width: 639px) {
+    .share-compact--prominent { display: flex; width: 100%; flex-wrap: wrap; }
+    .share-compact--prominent .share-btn--wa-prominent, .share-bar--prominent .share-btn--wa-prominent { width: 100%; flex: 0 0 100%; }
+    #main-content .share-compact--prominent .share-btn--fb, #main-content .share-compact--prominent .share-btn--copy,
+    #main-content .share-bar--prominent .share-btn--fb, #main-content .share-bar--prominent .share-btn--copy { flex: 1 1 0; justify-content: center; min-height: 48px !important; }
+  }
 
   .share-btn:active { transform: translateY(0) scale(0.98); }
   @media (prefers-reduced-motion: reduce) {

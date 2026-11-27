@@ -8,8 +8,9 @@ permalink: "https://oded-ceramics.blogspot.com/2025/11/anti-slip-outdoor-porcela
 category: "אריחי פורצלן"
 labels: ["אריחי פורצלן","קרמיקה","עודד פרץ.","עיצוב הבית","פורצלן"]
 topics: ["אריחי פורצלן וקרמיקה", "עיצוב ואדריכלות", "מדריכים טכניים"]
-images: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjNlOwE3Za7gAkZnMLw2Xdoq-6A-6w3a8Ko050qKu3gKf2BgAaPZQTgnxKt_ON0yLA-xqg4_dJNutDn02eqVQHtaqXXucNzuVJmwnAYK_MYO3zjgeZCXfcNDvIbmY3kTzO54807KRWEHhz6glnzgfD6uYg8YJxxULZxO8iBrw6G2f2mqeHgigLkjFAaiKBz/w1200-h630-p-k-no-nu/ChatGPT%20Image%20Nov%2012,%202025,%2009_40_22%20PM.png"]
-heroImage: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjNlOwE3Za7gAkZnMLw2Xdoq-6A-6w3a8Ko050qKu3gKf2BgAaPZQTgnxKt_ON0yLA-xqg4_dJNutDn02eqVQHtaqXXucNzuVJmwnAYK_MYO3zjgeZCXfcNDvIbmY3kTzO54807KRWEHhz6glnzgfD6uYg8YJxxULZxO8iBrw6G2f2mqeHgigLkjFAaiKBz/w1200-h630-p-k-no-nu/ChatGPT%20Image%20Nov%2012,%202025,%2009_40_22%20PM.png"
+images: ["/images/blog/ceramics/baldocer-salerno-1.webp"]
+heroImage: "/images/blog/ceramics/baldocer-salerno-1.webp"
+imageAlt: "מרפסת מקורה עם פינת אוכל חיצונית מרוצפת בפורצלן בגוון אבן בהיר, סדרת SALERNO של Baldocer"
 ---
 ## אריחי פורצלן לחוץ: איך בוחרים Anti-Slip נכון?
 

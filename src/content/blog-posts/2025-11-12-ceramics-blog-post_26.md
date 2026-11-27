@@ -8,8 +8,9 @@ permalink: "https://oded-ceramics.blogspot.com/2025/11/blog-post_26.html"
 category: "אריחי פורצלן"
 labels: ["אריחי פורצלן","קרמיקה","בלדוסר","טאו","מעצבים","עודד פרץ.","עיצוב הבית"]
 topics: ["אריחי פורצלן וקרמיקה", "עיצוב ואדריכלות", "מדריכים טכניים"]
-images: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjiuljHyNsqTpRTVva8myVpq0mkYlOGiq-a7DpHOg03s0_QVdA9HmZZA9eb0jyQL6GK4aNLms4SUiqlJLNQkMuBtUXiMD6ycxxKhYI4NuMJicabl2dtf8tCxqKX0mUdcp24NjiNpHcGnNuPZeA1rVYDOjVBQN62HAZbMRpxxHDKPHu5Whd5iJy8O0C4cd73/w1200-h630-p-k-no-nu/ChatGPT%20Image%20Oct%2030,%202025,%2004_23_08%20PM.png"]
-heroImage: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjiuljHyNsqTpRTVva8myVpq0mkYlOGiq-a7DpHOg03s0_QVdA9HmZZA9eb0jyQL6GK4aNLms4SUiqlJLNQkMuBtUXiMD6ycxxKhYI4NuMJicabl2dtf8tCxqKX0mUdcp24NjiNpHcGnNuPZeA1rVYDOjVBQN62HAZbMRpxxHDKPHu5Whd5iJy8O0C4cd73/w1200-h630-p-k-no-nu/ChatGPT%20Image%20Oct%2030,%202025,%2004_23_08%20PM.png"
+images: ["/images/blog/ceramics/baldocer-sorrento-1.webp"]
+heroImage: "/images/blog/ceramics/baldocer-sorrento-1.webp"
+imageAlt: "סלון מרווח עם רצפת פורצלן בגוון בז׳ בהיר בפורמט גדול, סדרת SORRENTO של Baldocer"
 ---
 **מאת עודד פרץ**
 

@@ -8,8 +8,9 @@ permalink: "https://oded-ceramics.blogspot.com/2025/11/blog-post_72.html"
 category: "אריחי פורצלן"
 labels: ["אריחי פורצלן","קרמיקה","אדריכלים","אריחי קרמיקה כיצד רוכשים","כידצ רוכשים אריחי פורצלו","כך רוכשים אריחי קרמיקה"]
 topics: ["אריחי פורצלן וקרמיקה", "עיצוב ואדריכלות", "מדריכים טכניים"]
-images: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhZixvD7RPxpKOOlunHUgMHF-ROWQV6k3LEOwCmCw7yeNAdRRKH5JOW1SMaY_qBf6dVAKHZAdd5AV9zHL1_0Ku9ZsEt9LfvM_21u1tJcEOvUlsbZ5F3gjQlutSKJHbHoChAbCRiZJYrYHhyXF3sV44nTS731sZtwj4u-tA1ggJbNnl89IiiFiedirqbFwTR/w1200-h630-p-k-no-nu/ChatGPT%20Image%20Nov%2012,%202025,%2008_36_54%20PM.png"]
-heroImage: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhZixvD7RPxpKOOlunHUgMHF-ROWQV6k3LEOwCmCw7yeNAdRRKH5JOW1SMaY_qBf6dVAKHZAdd5AV9zHL1_0Ku9ZsEt9LfvM_21u1tJcEOvUlsbZ5F3gjQlutSKJHbHoChAbCRiZJYrYHhyXF3sV44nTS731sZtwj4u-tA1ggJbNnl89IiiFiedirqbFwTR/w1200-h630-p-k-no-nu/ChatGPT%20Image%20Nov%2012,%202025,%2008_36_54%20PM.png"
+images: ["/images/blog/ceramics/baldocer-onyx-1.webp"]
+heroImage: "/images/blog/ceramics/baldocer-onyx-1.webp"
+imageAlt: "חדר רחצה עם חיפוי ורצפת פורצלן בדוגמת אוניקס ירקרק, סדרת ONYX של Baldocer"
 ---
 מי שמכיר קצת אריחים יודע את זה מהשטח: פותחים קופסה של פורצלן או קרמיקה, ומגלים ש… לא כל האריחים בדיוק אותו גוון. פעם קצת כהה יותר, פעם מעט בהיר, פה ורידים חזקים יותר, שם שקטים יותר.
 חשוב להבין – ברוב המקרים **זו לא תקלה**, אלא חלק מתכנון האריח ותהליך הייצור שלו.

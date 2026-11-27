@@ -8,8 +8,9 @@ permalink: "https://oded-ceramics.blogspot.com/2026/02/blog-post_89.html"
 category: "אריחי פורצלן"
 labels: ["אריחי פורצלן","קרמיקה"]
 topics: ["אריחי פורצלן וקרמיקה", "עיצוב ואדריכלות", "מדריכים טכניים"]
-images: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh5RLZ5R_ocxC8pzjjSGpkwGc43CTui0wrXS_RnIBSpcYa0De3QFwaoDXjj3OUWVrrI-OhZSKMDD6rP1CnULlLYwtr34MfrXyaPCVoBM_erLPJ3XxqUvZKCo4v_Vsjg229JZPLfz8E-ugjc90iultIGB26YT-Z93UstIWSgLk7ToL641Vly7phetbXOBaJv/w1200-h630-p-k-no-nu/oded_baldicer_Split_image_comparison_of_two_porcelain_tile_fl_dac2f14d-c0be-4229-a137-e8672554cc82_0.png"]
-heroImage: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh5RLZ5R_ocxC8pzjjSGpkwGc43CTui0wrXS_RnIBSpcYa0De3QFwaoDXjj3OUWVrrI-OhZSKMDD6rP1CnULlLYwtr34MfrXyaPCVoBM_erLPJ3XxqUvZKCo4v_Vsjg229JZPLfz8E-ugjc90iultIGB26YT-Z93UstIWSgLk7ToL641Vly7phetbXOBaJv/w1200-h630-p-k-no-nu/oded_baldicer_Split_image_comparison_of_two_porcelain_tile_fl_dac2f14d-c0be-4229-a137-e8672554cc82_0.png"
+images: ["/images/blog/ceramics/baldocer-concept-1.webp"]
+heroImage: "/images/blog/ceramics/baldocer-concept-1.webp"
+imageAlt: "חדר רחצה עם חיפוי פורצלן אפור בדוגמת שיש, סדרת CONCEPT של Baldocer (תמונה כללית, אין תמונה ייעודית לנושא הכשרת מוכרנים)"
 ---
 בעולם עיצוב הבית, אולם התצוגה הוא המקום שבו חלומות פוגשים מציאות. אך לעיתים קרובות מדי, הפער בין האריח המרהיב שמוצג על הקיר לבין התוצאה הסופית בבית הלקוח נובע מגורם אחד שאינו קשור לאיכות הפורצלן: **רמת ההכשרה המקצועית של המוכרן.**
 

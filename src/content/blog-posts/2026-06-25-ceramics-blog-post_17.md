@@ -8,8 +8,9 @@ permalink: "https://oded-ceramics.blogspot.com/2026/02/blog-post_17.html"
 category: "אריחי פורצלן"
 labels: ["אריחי פורצלן","קרמיקה"]
 topics: ["אריחי פורצלן וקרמיקה", "עיצוב ואדריכלות", "מדריכים טכניים"]
-images: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgnJLbghJ_YHQu9Nk2mcZfOeg36O8Q66NT3QbA2cuWAjgLvICy9rTJQNn4ANim-VNakGiV0zZzSfyIg5iXxor_dRcmvPr4oMpXnVN5Csrlo7YaghFwKhgtKPzHZxP0igfmrxkZ6cgVPOf_t9cYawNweloxLfMj-0o43KROLhuSaTyU-6PK98hSsnZpZ0Sru/w1200-h630-p-k-no-nu/A_high-resolution_advertisement_showcases_Baldocer_base_4x5.jpg"]
-heroImage: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgnJLbghJ_YHQu9Nk2mcZfOeg36O8Q66NT3QbA2cuWAjgLvICy9rTJQNn4ANim-VNakGiV0zZzSfyIg5iXxor_dRcmvPr4oMpXnVN5Csrlo7YaghFwKhgtKPzHZxP0igfmrxkZ6cgVPOf_t9cYawNweloxLfMj-0o43KROLhuSaTyU-6PK98hSsnZpZ0Sru/w1200-h630-p-k-no-nu/A_high-resolution_advertisement_showcases_Baldocer_base_4x5.jpg"
+images: ["/images/blog/ceramics/baldocer-asphalt-1.webp"]
+heroImage: "/images/blog/ceramics/baldocer-asphalt-1.webp"
+imageAlt: "לובי עם ריצוף וקיר מפורצלן בגוון בטון אפור בהיר, סדרת ASPHALT של Baldocer"
 ---
 יש רגעים באולם תצוגה שבהם אני עומד מול קיר אריחים ומרגיש שהשיחה האמיתית כלל לא התחילה.
 

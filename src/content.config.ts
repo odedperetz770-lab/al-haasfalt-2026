@@ -27,6 +27,8 @@ const blogPosts = defineCollection({
     images: z.array(z.string()).optional().default([]),
     image: z.string().optional(),
     heroImage: z.string().optional(),
+    /** Hebrew alt text describing the actual cover photo (used instead of the title when set). */
+    imageAlt: z.string().optional(),
     description: z.string().optional(),
     draft: z.boolean().optional().default(false),
     /** Manual "related articles": entry ids (file names without .md). Shown first, before computed matches. */

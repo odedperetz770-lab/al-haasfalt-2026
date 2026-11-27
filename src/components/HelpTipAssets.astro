@@ -1,0 +1,56 @@
+---
+/**
+ * Styles + the one delegated script for every "?" help tip on the page. Rendered once in
+ * BaseLayout (Astro dedupes it if a page also imports <HelpTip />).
+ * Colours: asphalt ink #24282C on white, border #D8E4E0. The "?" takes the current family accent
+ * (var(--fam)) and falls back to #1F5FBF. Same in light/mobile/desktop: no dark mode.
+ */
+---
+
+<script>
+  import { initHelpTips } from "../lib/help-tip-runtime";
+  initHelpTips();
+</script>
+
+<style is:global>
+  .ht-row { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; min-height: 44px; }
+  .ht-abs { position: relative; padding-top: 24px; }
+  .ht-wrap--abs { position: absolute; z-index: 2; }
+  .ht-row > label, .ht-row > .ht-lbltext { flex: 0 1 auto; min-width: 0; }
+  .ht-wrap { display: inline-flex; align-items: center; vertical-align: middle; }
+  /* 44x44 hit area, ~24px visible circle; row min-height 44px, only horizontal negative margin: never covers the field below. */
+  .ht-btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; min-width: 44px; min-height: 44px; margin: 0 -10px;
+    padding: 0; border: 0; background: transparent; cursor: pointer; --ht-c: var(--fam, #1F5FBF); color: var(--ht-c);
+    font: inherit; -webkit-tap-highlight-color: transparent;
+  }
+  .ht-dot {
+    display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px;
+    border-radius: 999px; border: 1.5px solid var(--ht-c, #1F5FBF); background: #fff; color: var(--ht-c, #1F5FBF);
+    font-size: 14px; font-weight: 800; line-height: 1;
+  }
+  .ht-btn:hover .ht-dot, .ht-btn[aria-expanded="true"] .ht-dot { background: var(--ht-c, #1F5FBF); color: #fff; }
+  .ht-btn:focus-visible { outline: none; }
+  .ht-btn:focus-visible .ht-dot { outline: 3px solid #24282C; outline-offset: 2px; }
+  .ht-bubble {
+    position: fixed; left: 0; top: 0; z-index: 100000; box-sizing: border-box;
+    width: max-content; max-width: min(320px, calc(100vw - 16px)); padding: 10px 14px;
+    background: #fff; color: #24282C; border: 1px solid #D8E4E0; border-radius: 12px;
+    box-shadow: 0 6px 22px rgba(36, 40, 44, 0.14); font-family: inherit; font-size: 14px;
+    line-height: 1.55; text-align: start; text-decoration: none; text-transform: none; letter-spacing: normal;
+  }
+  .ht-bubble[hidden] { display: none; }
+  .ht-text { display: block; font-weight: 700; color: #24282C; }
+  .ht-arrow {
+    position: absolute; left: var(--ht-ax, 20px); width: 12px; height: 12px; background: #fff;
+    transform: translateX(-50%) rotate(45deg); pointer-events: none;
+  }
+  .ht-bubble[data-side="below"] .ht-arrow { top: -7px; border-top: 1px solid #D8E4E0; border-left: 1px solid #D8E4E0; }
+  .ht-bubble[data-side="above"] .ht-arrow { bottom: -7px; border-bottom: 1px solid #D8E4E0; border-right: 1px solid #D8E4E0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ht-bubble:not([hidden]) { animation: ht-in 0.12s ease-out; }
+    @keyframes ht-in { from { opacity: 0; } to { opacity: 1; } }
+  }
+  @media print { .ht-wrap, .ht-bubble { display: none !important; } }
+</style>

@@ -8,8 +8,9 @@ permalink: "https://oded-ceramics.blogspot.com/2025/11/blog-post_15.html"
 category: "אריחי פורצלן"
 labels: ["אריחי פורצלן","קרמיקה","אדריכלים","בלדוסר","טאו","עודד פרץ.","פורצלן"]
 topics: ["אריחי פורצלן וקרמיקה", "עיצוב ואדריכלות", "מדריכים טכניים"]
-images: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiHweuLVaM7W01AJNgkKjac97EIEbsgSPSRjSuIeXX9Q8zVcSG9jRCRvTq-XqEhrcYlz3JgybD_aF4Aa5PoUK3q1WhtXINx8g8axILB6xSmTKilI4XZIFxxu8Gj9hjiPWlOBDGX3M1LmElPbvsrbeMPbXEjoSHaL31srnIh_zXFAIhLTPcyglHpoV971Ndp/w1200-h630-p-k-no-nu/ChatGPT%20Image%20Nov%2011,%202025,%2012_26_33%20AM.png"]
-heroImage: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiHweuLVaM7W01AJNgkKjac97EIEbsgSPSRjSuIeXX9Q8zVcSG9jRCRvTq-XqEhrcYlz3JgybD_aF4Aa5PoUK3q1WhtXINx8g8axILB6xSmTKilI4XZIFxxu8Gj9hjiPWlOBDGX3M1LmElPbvsrbeMPbXEjoSHaL31srnIh_zXFAIhLTPcyglHpoV971Ndp/w1200-h630-p-k-no-nu/ChatGPT%20Image%20Nov%2011,%202025,%2012_26_33%20AM.png"
+images: ["/images/blog/ceramics/baldocer-village-1.webp"]
+heroImage: "/images/blog/ceramics/baldocer-village-1.webp"
+imageAlt: "חדר רחצה וסלון עם ריצוף פורצלן אפרפר בהיר בפורמט גדול, סדרת VILLAGE של Baldocer"
 ---
 ### מה זה גרניט פורצלן – ולמה זה לא “עוד קרמיקה רגילה”?
 

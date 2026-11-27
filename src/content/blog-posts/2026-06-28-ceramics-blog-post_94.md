@@ -8,8 +8,9 @@ permalink: "https://oded-ceramics.blogspot.com/2025/11/blog-post_94.html"
 category: "אריחי פורצלן"
 labels: ["אריחי פורצלן","קרמיקה","אדריכלים","טאו","כיצד רוכשים אריחי פורצלן","כך רוכשים אריחי קרמיקה","להבין את עולם הקרמיקה","מעצבים"]
 topics: ["אריחי פורצלן וקרמיקה", "עיצוב ואדריכלות", "מדריכים טכניים"]
-images: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgh9Cea-eHDvfN42oG-AkLMmCsqwh8fCnboWe442rNLX2BCu-y25Uyyx6gRlePuKa5Er_m_yIiBExl_qFwG4SM7qrTN7zTUOkJsKyhPly2sGIWnpsVptCXWcTI1edlFo41KKCS_g5n3SeODWmdBa3udMbw2nCSA3IQBW2iqihU6wDhQsnNj_Vwx4HdOdu1a/w1200-h630-p-k-no-nu/ChatGPT%20Image%20Nov%204,%202025,%2010_01_16%20PM.png"]
-heroImage: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgh9Cea-eHDvfN42oG-AkLMmCsqwh8fCnboWe442rNLX2BCu-y25Uyyx6gRlePuKa5Er_m_yIiBExl_qFwG4SM7qrTN7zTUOkJsKyhPly2sGIWnpsVptCXWcTI1edlFo41KKCS_g5n3SeODWmdBa3udMbw2nCSA3IQBW2iqihU6wDhQsnNj_Vwx4HdOdu1a/w1200-h630-p-k-no-nu/ChatGPT%20Image%20Nov%204,%202025,%2010_01_16%20PM.png"
+images: ["/images/blog/ceramics/baldocer-cream-chamber-1.webp"]
+heroImage: "/images/blog/ceramics/baldocer-cream-chamber-1.webp"
+imageAlt: "מטבח וחלל אוכל עם ריצוף פורצלן בגוון קרם, סדרת CREAM CHAMBER של Baldocer"
 ---
 נתחיל ישר בעניין, בלי דיפלומטיה מיותרת – אבל גם בלי הכללות מסוכנות 😊
 

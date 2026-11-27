@@ -8,8 +8,9 @@ permalink: "https://oded-ceramics.blogspot.com/2026/02/blog-post_24.html"
 category: "אריחי פורצלן"
 labels: ["אריחי פורצלן","קרמיקה"]
 topics: ["אריחי פורצלן וקרמיקה", "עיצוב ואדריכלות", "מדריכים טכניים"]
-images: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg9HZEA_NzoESsbMx5bNKDTIYYNHPp0qQYN51PWbzUDKb1eFp-Vusg5FzxfIDyV_gus0TvgL_aZTaR4MNxwSQ04wec7ZS00VPJy_ouINQ_4v_JASqg4AhchENwm8naypsBASUoOx9r-tjj72_cOSg5HDhAH_ro_N_uDRRZpIcyyCEGxsnT66WTnvFS65AlE/w1200-h630-p-k-no-nu/ChatGPT%20Image%20Nov%203,%202025,%2009_03_44%20PM.png"]
-heroImage: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg9HZEA_NzoESsbMx5bNKDTIYYNHPp0qQYN51PWbzUDKb1eFp-Vusg5FzxfIDyV_gus0TvgL_aZTaR4MNxwSQ04wec7ZS00VPJy_ouINQ_4v_JASqg4AhchENwm8naypsBASUoOx9r-tjj72_cOSg5HDhAH_ro_N_uDRRZpIcyyCEGxsnT66WTnvFS65AlE/w1200-h630-p-k-no-nu/ChatGPT%20Image%20Nov%203,%202025,%2009_03_44%20PM.png"
+images: ["/images/blog/ceramics/baldocer-crystallo-1.webp"]
+heroImage: "/images/blog/ceramics/baldocer-crystallo-1.webp"
+imageAlt: "סלון עם כורסאות על רצפת פורצלן בהירה בדוגמת שיש, סדרת CRYSTALLO של Baldocer"
 ---
 בתעשיית הבנייה והעיצוב, אריח יפה באולם התצוגה הוא רק תחילת הסיפור. עבור איש המקצוע או הלקוח המעודכן, הבחירה בריצוף היא החלטה הנדסית לכל דבר. כדי להבטיח תוצאה שתיראה יוקרתית לאורך עשורים ולא רק ביום הצילומים, עלינו לצלול למפרטים הטכניים שמעבר למחיר.
 
