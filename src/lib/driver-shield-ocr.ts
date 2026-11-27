@@ -34,10 +34,6 @@ export interface DriverShieldTicketAnalysis {
   procedural_flaws: string[];
 }
 
-import { getKnowledgeBrief } from "./knowledge-bases/packs";
-
-const GEMINI_FLASH_MODEL = "gemini-flash-latest"; // gemini-1.5-flash is retired
-
 function arrayBufferToBase64(buffer: ArrayBuffer): string {
   const bytes = new Uint8Array(buffer);
   let binary = "";
@@ -49,18 +45,11 @@ function arrayBufferToBase64(buffer: ArrayBuffer): string {
 }
 
 /**
- * Applies Zero Typos Rule to string fields per project specification.
+ * Normalizes whitespace in OCR string fields. No wording is rewritten.
  */
 export function applyZeroTyposRule(text: string): string {
   if (!text) return "";
-  return text
-    .replace(/שלא'|שלא בשטח/g, "ש'לא' בשטח")
-    .replace(/פי עדיפויות|חלוקת לקוחות פי עדיפויות/g, "חלוקת לקוחות לפי עדיפויות")
-    .replace(/משפטלי GoReady/g, "ומשפטי GoReady")
-    .replace(/ספר על עפקה/g, "ספר על עסקה")
-    .replace(/\bמעבידים\b/g, "מעסיקים")
-    .replace(/\bשנ\]יק\b/g, "נפיק")
-    .replace(/\bלםי\b/g, "לפי");
+  return text.replace(/[ 	]+/g, " ").trim();
 }
 
 export async function processDriverShieldTicket(

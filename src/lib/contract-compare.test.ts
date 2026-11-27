@@ -21,3 +21,22 @@ const html = renderComparisonBody(c, { title: "<x>", legalNoticeHtml: "" });
 assert.ok(html.includes("לא חוות דעת") && html.includes("בחוזה 5%, כתבתם 6%.") && html.includes("&lt;x&gt;"));
 assert.ok(!/סיכון|מומלץ לחתום|בעייתי/.test(html), "no opinion words");
 console.log("contract-compare ok");
+
+// The before-you-sign knowledge brief is injected as background; the no-opinion rules stay.
+{
+  const { comparePrompt } = await import("./contract-compare.ts");
+  const prompt = comparePrompt("חוזה", {});
+  if (!prompt.includes("רקע על מבנה ומונחים")) throw new Error("knowledge background missing");
+  if (!prompt.includes("אסור: חוות דעת")) throw new Error("no-opinion rule missing");
+}
+
+// No contract text: topics are "not_checked" (never "not_in_contract") and rendered as "לא נבדק".
+{
+  const { compareContract } = await import("./contract-compare.ts");
+  const res = await compareContract({} as never, "", { "שכר בסיס": "9,000" });
+  assert.equal(res.source, "none");
+  assert.ok(res.rows.length === CONTRACT_TOPICS.length && res.rows.every((r) => r.status === "not_checked"));
+  assert.equal(res.rows.find((r) => r.topic === "שכר בסיס")?.youWrote, "9,000");
+  const out = renderComparisonBody(res, { title: "t", legalNoticeHtml: "" });
+  assert.ok(out.includes("לא נבדק") && !out.includes("לא מופיע בחוזה") && !out.includes("נושאים שלא מצאנו בחוזה"));
+}

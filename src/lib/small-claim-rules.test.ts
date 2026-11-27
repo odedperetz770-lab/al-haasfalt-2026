@@ -54,3 +54,9 @@ assert.ok(line && line.includes("50 ₪") && !line.includes("פחות מ-5 ₪")
 assert.ok(line && line.includes("נפרדת") && line.includes("בית המשפט"), "fee line separates the court fee from the service price");
 
 console.log("small-claim-rules tests passed");
+
+// Values come from verified legal facts only (no literal fallbacks).
+assert.equal(SMALL_CLAIM_RULES.ceilingVerified, true);
+assert.equal(SMALL_CLAIM_RULES.maxPerYear, 5, "maxPerYear from the small-claims-form1-declaration fact");
+assert.equal(SMALL_CLAIM_RULES.defenseDays, 30, "defenseDays from the small-claims-defense-days fact");
+assert.equal(SMALL_CLAIM_RULES.maxPerYearVerified && SMALL_CLAIM_RULES.defenseDaysVerified && SMALL_CLAIM_RULES.feeVerified, true);

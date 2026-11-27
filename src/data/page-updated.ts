@@ -12,6 +12,7 @@
  */
 export const PAGE_UPDATED: Record<string, string> = {
   // Resumes
+  "/services/lectures": "2026-11-26",
   "/services/cv": "2026-11-06",
   "/services/cv-custom": "2026-11-06",
   "/services/executive-resume": "2026-11-06",

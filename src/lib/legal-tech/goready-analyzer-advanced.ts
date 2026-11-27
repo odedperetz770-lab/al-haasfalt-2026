@@ -12,7 +12,14 @@
  */
 
 import { matchContractWithActuals, parseCsvData, type DisputeType, type DiscrepancyItem } from "../goready-matcher";
+import { verifiedFactText } from "../legal-facts";
 import { queryRelevantSections, formatSectionsForPrompt } from "../statutory-rag";
+
+/** Legal basis line from verified facts only; unverified -> no section reference, "בבדיקה". */
+export function legalBasisHe(): string {
+  const parts = [verifiedFactText("contracts-law-s39-good-faith"), verifiedFactText("unjust-enrichment-law-s1")].filter((x): x is string => !!x);
+  return parts.length ? parts.join(" ") : "הבסיס החוקי בבדיקה";
+}
 
 export const DEFAULT_PRIVACY_TTL_HOURS = 72;
 
@@ -52,6 +59,9 @@ export interface GoReadyAdvancedOutput {
     auto_delete_enabled: boolean;
   };
   statutory_context: string[];
+  /** "needs_manual_review" when the automatic analysis did not complete (no findings are invented). */
+  status?: "ok" | "needs_manual_review";
+  status_message?: string;
 }
 
 export async function processGoReadyMultiDocAdvanced(
@@ -117,7 +127,7 @@ export async function processGoReadyMultiDocAdvanced(
     actual_execution: d.actualValue || "לפי דוחות הביצוע",
     discrepancy_ils: d.differenceIls || 0,
     evidence_source: d.evidenceLineRef || "גיליון נתונים מצורף",
-    legal_basis_he: "סעיף 39 לחוק החוזים (תום לב בביצוע חוזה) וסעיף 1 לחוק עשיית עושר ולא במשפט",
+    legal_basis_he: legalBasisHe(),
     confidence_level: d.impactSeverity || "high",
   }));
 
@@ -136,6 +146,8 @@ export async function processGoReadyMultiDocAdvanced(
       auto_delete_enabled: true,
     },
     statutory_context: statutoryCitations,
+    status: matcherResult.status ?? "ok",
+    ...(matcherResult.statusMessage ? { status_message: matcherResult.statusMessage } : {}),
   };
 }
 

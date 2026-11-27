@@ -14,19 +14,22 @@ test("spacing: only the three pages carry data-mobile-tight on their family wrap
   assert.ok(read("src/pages/services/right-timing.astro").includes('data-pilot-family="timing" data-mobile-tight>'));
 });
 
-test("spacing: the 24px family end and the 10px strip are phone-only and scoped to data-mobile-tight; desktop rule unchanged", () => {
+test("spacing: on phones every pilot family wrapper ends with 16px (no bar-sized reserve); desktop rule unchanged", () => {
+  // 27.11.2026: the 151px bar reserve was applied to every [data-pilot-family] page except the three data-mobile-tight ones, and
+  // read as a ~300px empty band before the byline row. The footer clears the fixed bar, so the wrapper itself ends with 16px.
   const css = read("src/styles/pilot-theme.css");
-  assert.match(css, /@media \(max-width: 767px\) \{\s*\[data-pilot-family\]\[data-mobile-tight\] \{ padding-bottom: 24px; \}/);
-  assert.match(css, /@media \(max-width: 639px\) \{\s*\[data-mobile-tight\] section\.pilot-strip-wrap\[data-pilot-strip\] \{ padding-top: 10px !important; padding-bottom: 10px !important; \}/);
-  assert.ok(css.includes("padding-bottom: calc(var(--mobile-bar-h, 56px) + 5.5rem);"), "the general family reserve stays for other pages");
+  assert.match(css, /border-top: 4px solid var\(--fam\);[\s\S]{0,400}padding-bottom: 16px;\s*\}/);
+  assert.ok(!css.includes("padding-bottom: calc(var(--mobile-bar-h, 56px) + 5.5rem);"), "the bar-sized reserve is gone");
   assert.match(css, /@media \(min-width: 768px\) \{\s*\[data-pilot-family\] \{ padding-bottom: 4\.5rem; \}/);
+  assert.match(css, /@media \(max-width: 639px\) \{[\s\S]{0,200}\[data-pilot-family\] section\.pilot-strip-wrap\[data-pilot-strip\] \{ padding-top: 10px !important; padding-bottom: 10px !important; \}/);
   // the broad section rule itself is not touched
   assert.ok(read("src/styles/global.css").includes(":is(section, .section, .container):not(.compact-block)"));
 });
 
 test("spacing: in the active flow on a phone (footer hidden) the bar clearance is kept once, after the last content", () => {
   const css = read("src/styles/pilot-theme.css");
-  assert.ok(css.includes("html.svc-focus:has([data-mobile-tight]) body { padding-bottom: calc(var(--mobile-bar-h, 56px) + 12px); }"));
+  // 27.11.2026: room for the floating a11y/assistant buttons + cookie banner (the bottom bar itself is hidden in focus mode).
+  assert.ok(css.includes("html.svc-focus:has([data-pilot-family]) body { padding-bottom: calc(var(--mobile-float-bottom, 0px) + 80px); }"));
   // ServiceStartShell hides the footer in focus mode on phones; the FAQ bar renders after #main-content
   assert.ok(read("src/components/ServiceStartShell.astro").includes("html.svc-focus footer,"));
   const layout = read("src/layouts/BaseLayout.astro");
@@ -94,4 +97,13 @@ test("documents menu strip: no 'from 5 ₪' / full-scan promise in the shared st
   const sources = [read("src/lib/documents-hub.ts"), read("src/components/Header.astro"), read("src/components/MobileMenu.astro")].join("\n");
   assert.ok(!/סריקה מלאה/.test(sources));
   assert.ok(!/(החל\s*מ[-־]?\s*5\s*₪|מ[-־]5\s*₪)/.test(sources));
+});
+
+test("spacing: the shell, the empty next-step wrapper and the feedback card reserve no extra space before the byline row on phones", () => {
+  const shell = read("src/components/ServiceStartShell.astro");
+  assert.match(shell, /@media \(max-width: 767px\) \{\s*section\.svc-shell\[data-svc-shell\]\[data-state\] \{\s*padding-top: 0 !important;\s*padding-bottom: 0 !important;/);
+  const layout = read("src/layouts/BaseLayout.astro");
+  assert.ok(layout.includes("getRecommendationsForService(nextStepService).length > 0"), "wrapper only when the banner has items");
+  assert.ok(layout.includes("{hasNextStep && ("));
+  assert.ok(read("src/components/ServiceFeedback.astro").includes('class="compact-block max-w-4xl'));
 });

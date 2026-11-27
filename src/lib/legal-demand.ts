@@ -250,7 +250,7 @@ export function renderLegalDemandLetterHtml(args: {
   .closing { margin-top: 34px; white-space: pre-line; font-weight: 700; }
   .disclaimer { margin-top: 36px; padding-top: 14px; border-top: 1px solid #d7dde6; font-size: 12px; color: #5a6475; }
   .actions { max-width: 780px; margin: 0 auto 16px; text-align: center; }
-  .actions button { font: inherit; font-weight: 800; background: #f4a236; color: #1a2a4a; border: 0; border-radius: 8px; padding: 10px 18px; cursor: pointer; }
+  .actions button { font: inherit; font-weight: 800; background: #1F5FBF; color: #ffffff; border: 0; border-radius: 8px; padding: 10px 18px; cursor: pointer; }
   @media print {
     body { background: #fff; padding: 0; }
     .sheet { box-shadow: none; max-width: none; padding: 0; }

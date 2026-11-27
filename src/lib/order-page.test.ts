@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { accessState, documentPathFor, renderOrderPage } from "./order-page.ts";
+import { accessState, documentPathFor, portalDownloadAllowed, renderOrderPage, withQuery } from "./order-page.ts";
 
 const now = Date.parse("2026-10-01T12:00:00Z");
 assert.equal(accessState(null, now).delivered, false);
@@ -8,6 +8,16 @@ assert.ok(fresh.open && fresh.daysLeft === 25, "5 days after delivery: 25 days l
 assert.equal(accessState("2026-08-31T11:00:00Z", now).open, false, "closed after 30 days");
 assert.equal(documentPathFor("driver_shield", "t"), "/driver-shield/letter/t");
 assert.equal(documentPathFor("unknown", "t"), null);
+assert.equal(documentPathFor("flight_compensation", "t"), "/api/services/flight-compensation/download?token=t");
 const html = renderOrderPage({ orderNo: "AS-123456", serviceName: "מגן נהג", statusLabel: "נמסר", createdAt: "2026-09-20T00:00:00Z", access: fresh, documentUrl: "/driver-shield/letter/t", footer: "x" });
 assert.ok(html.includes("?format=pdf") && html.includes("?format=docx") && html.includes("AS-123456"));
+assert.equal(withQuery("/a/b", "format=pdf"), "/a/b?format=pdf");
+assert.equal(withQuery("/api/x?token=t", "format=pdf"), "/api/x?token=t&format=pdf");
+const flightHtml = renderOrderPage({ orderNo: "AS-1", serviceName: "פיצוי טיסה", statusLabel: "נמסר", createdAt: "2026-09-20T00:00:00Z", access: fresh, documentUrl: "/api/services/flight-compensation/download?token=t", footer: "x" });
+assert.ok(flightHtml.includes("token=t&amp;format=pdf") && flightHtml.includes("token=t&amp;format=docx"));
+assert.ok(!flightHtml.includes("?token=t?format"));
+assert.equal(portalDownloadAllowed(1, "2026-09-26T12:00:00Z", now), true, "inside 30 days");
+assert.equal(portalDownloadAllowed(1, "2026-08-31T11:00:00Z", now), false, "produced CV closed after 30 days");
+assert.equal(portalDownloadAllowed(0, "2026-08-31T11:00:00Z", now), true, "the customer's own upload is never blocked");
+assert.equal(portalDownloadAllowed(2, null, now), true, "no delivery date yet: open");
 console.log("order-page ok");

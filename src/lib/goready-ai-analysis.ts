@@ -83,7 +83,13 @@ export async function analyzeGoReadySubmission(
   }
   if (includedFiles.length === 0 && !freeText) return null;
 
-  void statutesBlock; // general information is shown to the customer separately, never used to argue
+  // Background reference only (organize-only rules below still apply).
+  const brief = getKnowledgeBrief(/עבודה|מעסיק|employer/i.test(legalDomain || "") ? "employer-claim" : "goready");
+  const referenceBlock = `
+רקע לעיון בלבד (לא ייעוץ, לא להשתמש כדי לטעון או להמליץ):
+${brief}
+${statutesBlock && statutesBlock.trim() ? "\nמקורות לעיון (טקסט מקור, לידיעה בלבד — אין להסיק מהם עילות או סיכויים):\n" + statutesBlock : ""}
+`;
   const prompt = `את/ה מסדר/ת ראיות: מסמכים, צילומי מסך, הקלטות והערות של לקוח. לא עורך דין ולא יועץ משפטי.
 תחום שציין הלקוח: ${legalDomain || "לא צוין — הסק מהמסמכים בזהירות, בלי להמציא"}.
 אם התחום פלילי: רק סדר את החומר, וב-missingEvidence ציין שבתחום פלילי כדאי לפנות מיד לעורך דין פלילי או לסניגוריה הציבורית.
@@ -106,6 +112,7 @@ STRICT OPERATIONAL BOUNDARIES (SELF-HELP ONLY):
 מה שלא נמצא בחומר — לא משלימים ולא מעריכים. כותבים אותו ב-missingEvidence.
 אסור: הערכה משפטית, סיכויים, חוזקות או סיכונים, עילות, הפניה לחוק או לפסיקה, המלצה מה לטעון. strengths ו-risks נשארים רשימות ריקות.
 
+${referenceBlock}
 הערות חופשיות מהלקוח: ${freeText || "(אין)"}
 
 החזר אך ורק JSON תקין בפורמט:

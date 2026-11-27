@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { ANSWER_FIRST_PATHS, answerFirstFor } from "./answer-first.ts";
-import { PAGE_UPDATED } from "./page-updated.ts";
+import { PAGE_UPDATED, pageUpdatedFor } from "./page-updated.ts";
 import { PRICES, type PriceId } from "../config/prices.ts";
 
-assert.equal(ANSWER_FIRST_PATHS.length, 33);
+assert.equal(ANSWER_FIRST_PATHS.length, 34);
 for (const p of ANSWER_FIRST_PATHS) {
   const t = answerFirstFor(p)!;
   assert.ok(t, p);
@@ -54,5 +54,8 @@ assert.ok(answerFirstFor("/appeal/arnona")!.includes("למנהל הארנונה 
 assert.ok(answerFirstFor("/appeal/building_violations")!.includes("חוק התכנון והבנייה"));
 assert.ok(answerFirstFor("/appeal/noise")!.includes("30 יום") && !answerFirstFor("/appeal/noise")!.includes("חנייה"));
 assert.equal(answerFirstFor("/appeal/tracker"), undefined);
+assert.ok(answerFirstFor("/services/lectures")!.includes("כ-90 דקות") && answerFirstFor("/services/lectures")!.includes("למעלה מ-25 שנה"));
+assert.ok(!answerFirstFor("/services/lectures")!.includes("מלמעלה"));
+assert.equal(pageUpdatedFor("/services/lectures/"), "2026-11-26", "lectures lastmod feeds the sitemap");
 assert.equal(answerFirstFor("/services/no-such-page"), undefined);
 console.log("answer-first ok");

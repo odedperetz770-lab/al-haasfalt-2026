@@ -5,6 +5,35 @@
  * preventing data loss during network hiccups or multi-step wizard abandonment.
  */
 
+import { signToken } from "../quick-approve";
+import { constantTimeEqual } from "../constant-time";
+import { linkSigningKey } from "../signing-key";
+import { exceedsTextCaps } from "../input-limits";
+
+/**
+ * Session ids are issued by the server: 32 random hex chars followed by a
+ * 16-char tag signed with the link-signing key (48 hex in all). A client cannot
+ * pick its own id, and an id can never look like a case id ("lt_case_...").
+ * Without a signing key (local dev) any 32+ hex id the server could have issued is accepted.
+ */
+export async function issueSessionId(secret: string): Promise<string> {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  const random = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  if (!secret) return random;
+  return random + (await signToken(secret, "lt-session", random)).slice(0, 16);
+}
+
+export async function isValidSessionId(id: unknown, secret: string): Promise<boolean> {
+  if (typeof id !== "string" || id.startsWith("lt_case_")) return false;
+  if (!/^[a-f0-9]{32,64}$/.test(id)) return false;
+  if (!secret) return true;
+  if (id.length !== 48) return false;
+  const random = id.slice(0, 32);
+  const tag = (await signToken(secret, "lt-session", random)).slice(0, 16);
+  return constantTimeEqual(tag, id.slice(32));
+}
+
 export interface WizardProgressPayload {
   session_id: string;
   wizard_type: "small_claim" | "statement_of_defense" | "goready" | "driver_shield" | "insolvency";
@@ -42,6 +71,9 @@ export async function saveWizardState(
 ): Promise<{ ok: boolean; session_id: string; step: number }> {
   if (!payload || !payload.session_id) {
     throw new Error("Missing required session_id");
+  }
+  if (String(payload.session_id).startsWith("lt_case_")) {
+    throw new Error("Invalid session_id");
   }
 
   const now = Date.now();
@@ -139,9 +171,20 @@ export async function handleSessionCacheApi(
   const method = request.method;
   const url = new URL(request.url);
 
+  const secret = linkSigningKey(env || {});
+
   if (method === "POST") {
     try {
       const body = (await request.json().catch(() => ({}))) as WizardProgressPayload;
+      if (!body || typeof body !== "object" || exceedsTextCaps(body.form_data, 20_000, 60_000)) {
+        return Response.json({ ok: false, error: "הטקסט ארוך מדי." }, { status: 413 });
+      }
+      // No id yet: the server issues one and returns it; the client keeps it for later saves and reads.
+      if (!body.session_id) {
+        body.session_id = await issueSessionId(secret);
+      } else if (!(await isValidSessionId(body.session_id, secret))) {
+        return Response.json({ ok: false, error: "Invalid session" }, { status: 403 });
+      }
       const res = await saveWizardState(body, env?.DB);
       return Response.json(res, { status: 200 });
     } catch (err: any) {
@@ -151,6 +194,9 @@ export async function handleSessionCacheApi(
 
   if (method === "GET") {
     const sessionId = url.searchParams.get("session_id") || url.pathname.split("/").pop() || "";
+    if (!(await isValidSessionId(sessionId, secret))) {
+      return Response.json({ ok: false, error: "Session not found" }, { status: 404 });
+    }
     const state = await getWizardState(sessionId, env?.DB);
     if (!state) {
       return Response.json({ ok: false, error: "Session not found" }, { status: 404 });

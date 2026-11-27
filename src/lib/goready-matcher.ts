@@ -56,6 +56,67 @@ export interface MatcherAnalysisResult {
   timeline: TimelineEvent[];
   totalPotentialGapIls: number;
   modelUsed: string;
+  /** "needs_manual_review" when the automatic analysis did not complete. */
+  status?: "ok" | "needs_manual_review";
+  statusMessage?: string;
+}
+
+export const GOREADY_MANUAL_REVIEW_MESSAGE =
+  "הניתוח האוטומטי לא הושלם. הבקשה תעבור לבדיקה ידנית.";
+
+/** Escapes a value for safe interpolation into HTML text or attribute values. */
+export function escapeHtml(value: unknown): string {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+export const GOREADY_PARTIAL_REVIEW_MESSAGE =
+  "חלק מהממצאים דורשים בדיקה ידנית לפני מסירה.";
+
+function extractNumbers(text: string): number[] {
+  const out: number[] = [];
+  for (const m of text.matchAll(/\d[\d,]*(?:\.\d+)?/g)) {
+    const n = Number(m[0].replace(/,/g, ""));
+    if (Number.isFinite(n)) out.push(n);
+  }
+  return out;
+}
+
+/**
+ * Keeps only discrepancies whose amount is grounded in the user's input: it
+ * appears there, or equals (within 1 ILS rounding) a sum, difference, product
+ * or percentage (integer or one-decimal percent) of up to two input numbers,
+ * optionally plus or minus a third input number (rate x quantity - paid).
+ * Anything else is a number the model invented.
+ */
+export function filterDiscrepanciesByInputAmounts<T extends { differenceIls: number }>(
+  items: T[],
+  inputText: string
+): { kept: T[]; dropped: number } {
+  const nums = Array.from(new Set(extractNumbers(inputText))).slice(0, 150);
+  const TOL = 1;
+  const near = (x: number, y: number) => Math.abs(x - y) <= TOL;
+  const pairValues: number[] = [];
+  for (const x of nums) {
+    pairValues.push(x);
+    for (const y of nums) {
+      pairValues.push(x + y, Math.abs(x - y), x * y);
+      // y as a percent: integer or one decimal place
+      if (Math.abs(y * 10 - Math.round(y * 10)) < 1e-9 && y <= 1000) pairValues.push((x * y) / 100);
+    }
+  }
+  const grounded = (n: number): boolean => {
+    const abs = Math.abs(n);
+    if (!abs) return true;
+    if (pairValues.some((v) => near(v, abs))) return true;
+    return pairValues.some((v) => nums.some((c) => near(v - c, abs) || near(v + c, abs)));
+  };
+  const kept = items.filter((d) => grounded(Number(d.differenceIls) || 0));
+  return { kept, dropped: items.length - kept.length };
 }
 
 export interface GoReadyFinalReport {
@@ -239,12 +300,12 @@ ${statutoryContext}
     }
   }
 
-  // Deterministic fallback if offline/no-key/test
+  // No AI result (offline / no key / failure): never fabricate findings.
   if (!analysis || !Array.isArray(analysis.discrepancies)) {
-    analysis = generateDeterministicMatch(contractText, actualsData, disputeType);
+    return generateDeterministicMatch(disputeType);
   }
 
-  const discrepancies: DiscrepancyItem[] = (analysis.discrepancies || []).map((d: any, idx: number) => ({
+  const mapped: DiscrepancyItem[] = (analysis.discrepancies || []).map((d: any, idx: number) => ({
     id: d.id || `disc-${idx + 1}`,
     title: d.title || "פער בחישוב תמורה",
     category: d.category || "commission_gap",
@@ -257,81 +318,42 @@ ${statutoryContext}
     impactSeverity: d.impactSeverity || "medium",
   }));
 
+  // Drop rows whose amount does not appear in the user's own input.
+  const { kept: discrepancies, dropped } = filterDiscrepanciesByInputAmounts(
+    mapped,
+    `${contractText}\n${actualsFormatted}`
+  );
+
   const totalPotentialGapIls = discrepancies.reduce((sum, d) => sum + (d.differenceIls || 0), 0);
+  const allDropped = mapped.length > 0 && discrepancies.length === 0 && dropped > 0;
+  const needsReview = dropped > 0;
 
   return {
     disputeType,
-    contractTerms: analysis.contractTerms || {
-      keyClauses: [{ clauseNum: "כללי", topic: "התקשרות", summary: "הסכם מסחרי" }],
-    },
-    timeline: analysis.timeline || [
-      { date: new Date().toLocaleDateString("he-IL"), event: "הצלבת מסמכים ונתונים במערכת" },
-    ],
+    contractTerms: analysis.contractTerms || { keyClauses: [] },
+    timeline: Array.isArray(analysis.timeline) ? analysis.timeline : [],
     discrepancies,
     totalPotentialGapIls,
     modelUsed,
+    status: needsReview ? "needs_manual_review" : "ok",
+    ...(needsReview ? { statusMessage: allDropped ? GOREADY_MANUAL_REVIEW_MESSAGE : GOREADY_PARTIAL_REVIEW_MESSAGE } : {}),
   };
 }
 
 /**
- * Deterministic rule-based matcher for testing and offline fallback.
+ * Offline / AI-failed result. Never invents findings: zero discrepancies and a
+ * manual-review status.
  */
-function generateDeterministicMatch(
-  contractText: string,
-  actualsData: string | Array<Record<string, any>>,
-  disputeType: DisputeType
-): any {
-  let parsedRows: Array<Record<string, any>> = [];
-  if (typeof actualsData === "string") {
-    parsedRows = parseCsvData(actualsData);
-  } else if (Array.isArray(actualsData)) {
-    parsedRows = actualsData;
-  }
-
-  const sampleDiff = parsedRows.length > 0 ? parsedRows.length * 1500 : 4500;
-
+function generateDeterministicMatch(disputeType: DisputeType): MatcherAnalysisResult {
   return {
-    contractTerms: {
-      agreementTitle: "הסכם התקשרות מסחרי / סוכנות",
-      commissionTiers: "עמלות בסיס + בונוס עמידה ביעדים",
-      paymentTermsDays: 30,
-      offsetConditions: "קיזוז אך ורק בהסכמה מראש ובכתב",
-      keyClauses: [
-        { clauseNum: "סעיף 4", topic: "עמלות ותגמולים", summary: "תשלום עמלות בשוטף+30 על בסיס גבייה בפועל" },
-        { clauseNum: "סעיף 8", topic: "איסור קיזוז חד-צדדי", summary: "נאסר על המזמין לקזז חובות שנויים במחלוקת" },
-      ],
-    },
-    timeline: [
-      { date: "01/01/2026", event: "תחילת ביצוע ההתקשרות", documentRef: "הסכם" },
-      { date: "15/02/2026", event: "הפקת דיווח מכירות וחשבונית ראשונה", documentRef: "חשבונית #101" },
-      { date: "01/03/2026", event: "אי התאמה בדיווחי עמלות ואי-תשלום", documentRef: "דוח גבייה" },
-    ],
-    discrepancies: [
-      {
-        id: "disc-1",
-        title: "אי תשלום עמלות מכירה מוסכמות",
-        category: "commission_gap",
-        contractClauseRef: "סעיף 4 להסכם",
-        expectedValue: "עמלה מלאה בשיעור המוסכם",
-        actualValue: "הופחת סכום משמעותי בדיווח",
-        differenceIls: sampleDiff,
-        evidenceLineRef: "שורות דיווחי מכירות בפועל",
-        description: "קיימת אי-התאמה בין היקף המכירות המוכח לבין הסכום שהועבר בפועל.",
-        impactSeverity: "high",
-      },
-      {
-        id: "disc-2",
-        title: "קיזוז שרירותי בניגוד להסכם",
-        category: "unauthorized_offset",
-        contractClauseRef: "סעיף 8 להסכם (איסור קיזוז)",
-        expectedValue: "0 ₪ קיזוז ללא אישור בכתב",
-        actualValue: "קוזז סכום ללא אסמכתה מוסכמת",
-        differenceIls: 2200,
-        evidenceLineRef: "סעיף הערות בחשבונית הנתבע",
-        description: "בוצע קיזוז חד צדדי בניגוד לתנאי החוזה המפורשים.",
-        impactSeverity: "medium",
-      },
-    ],
+    disputeType,
+    contractTerms: { keyClauses: [] },
+    timeline: [],
+    discrepancies: [],
+    totalPotentialGapIls: 0,
+    modelUsed: "none",
+    status: "needs_manual_review",
+    statusMessage: GOREADY_MANUAL_REVIEW_MESSAGE,
   };
 }
 
@@ -399,9 +421,9 @@ export function buildGoReadyReportHtml(report: GoReadyFinalReport): string {
     .map(
       (t) => `
       <tr style="border-bottom: 1px solid #e2e8f0;">
-        <td style="padding: 8px; font-weight: bold; width: 110px;">${t.date}</td>
-        <td style="padding: 8px;">${t.event}</td>
-        <td style="padding: 8px; color: #475569; font-size: 10pt;">${t.documentRef || "ריכוז ראיות"}</td>
+        <td style="padding: 8px; font-weight: bold; width: 110px;">${escapeHtml(t.date)}</td>
+        <td style="padding: 8px;">${escapeHtml(t.event)}</td>
+        <td style="padding: 8px; color: #475569; font-size: 10pt;">${escapeHtml(t.documentRef || "ריכוז ראיות")}</td>
       </tr>
     `
     )
@@ -412,15 +434,15 @@ export function buildGoReadyReportHtml(report: GoReadyFinalReport): string {
       (arg, idx) => `
       <div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; margin-bottom: 16px; background: #fff;">
         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 10px;">
-          <h4 style="margin: 0; font-size: 11pt; color: #0f172a;">${idx + 1}. ${arg.title}</h4>
-          <span style="font-weight: bold; color: #b91c1c; font-size: 11pt;">פער כספי: ₪${arg.differenceIls.toLocaleString("he-IL")}</span>
+          <h4 style="margin: 0; font-size: 11pt; color: #0f172a;">${idx + 1}. ${escapeHtml(arg.title)}</h4>
+          <span style="font-weight: bold; color: #b91c1c; font-size: 11pt;">פער כספי: ₪${(Number(arg.differenceIls) || 0).toLocaleString("he-IL")}</span>
         </div>
         <div style="font-size: 10pt; color: #334155; line-height: 1.6;">
-          <p style="margin: 0 0 6px 0;"><strong>סעיף ההסכם המחייב:</strong> ${arg.contractClauseRef}</p>
-          <p style="margin: 0 0 6px 0;"><strong>תחשיב לפי החוזה (מצופה):</strong> ${arg.expectedValue}</p>
-          <p style="margin: 0 0 6px 0;"><strong>הביצוע בפועל (סופק/שולם):</strong> ${arg.actualValue}</p>
-          <p style="margin: 0 0 6px 0;"><strong>אסמכתה בריכוז הראיות:</strong> ${arg.evidenceLineRef}</p>
-          <p style="margin: 6px 0 0 0; background: #f8fafc; padding: 8px; border-radius: 4px; font-size: 9.5pt;">${arg.description}</p>
+          <p style="margin: 0 0 6px 0;"><strong>סעיף ההסכם המחייב:</strong> ${escapeHtml(arg.contractClauseRef)}</p>
+          <p style="margin: 0 0 6px 0;"><strong>תחשיב לפי החוזה (מצופה):</strong> ${escapeHtml(arg.expectedValue)}</p>
+          <p style="margin: 0 0 6px 0;"><strong>הביצוע בפועל (סופק/שולם):</strong> ${escapeHtml(arg.actualValue)}</p>
+          <p style="margin: 0 0 6px 0;"><strong>אסמכתה בריכוז הראיות:</strong> ${escapeHtml(arg.evidenceLineRef)}</p>
+          <p style="margin: 6px 0 0 0; background: #f8fafc; padding: 8px; border-radius: 4px; font-size: 9.5pt;">${escapeHtml(arg.description)}</p>
         </div>
       </div>
     `
@@ -432,7 +454,7 @@ export function buildGoReadyReportHtml(report: GoReadyFinalReport): string {
 <html lang="he" dir="rtl">
 <head>
   <meta charset="utf-8"/>
-  <title>ריכוז ראיות ותחשיב מגיעים מוכנים - ${report.parties.claimant} נגד ${report.parties.respondent}</title>
+  <title>ריכוז ראיות ותחשיב מגיעים מוכנים - ${escapeHtml(report.parties.claimant)} נגד ${escapeHtml(report.parties.respondent)}</title>
   <style>
     @page {
       size: A4;
@@ -519,23 +541,23 @@ export function buildGoReadyReportHtml(report: GoReadyFinalReport): string {
     <div style="display: flex; justify-content: space-between; align-items: flex-start;">
       <div>
         <h1 style="margin: 0 0 4px 0; font-size: 16pt;">מגיעים מוכנים 2.0 – דוח מצב לפני דיון</h1>
-        <div style="font-size: 10pt; color: #475569;">ענף: ${disputeLabels[report.disputeType] || report.disputeType}</div>
+        <div style="font-size: 10pt; color: #475569;">ענף: ${escapeHtml(disputeLabels[report.disputeType] || report.disputeType)}</div>
       </div>
       <div style="text-align: left; font-size: 9pt; color: #64748b;">
         תאריך הפקה: ${new Date().toLocaleDateString("he-IL")}
       </div>
     </div>
     <div style="margin-top: 10px; font-size: 10.5pt; font-weight: bold;">
-      הצדדים: ${report.parties.claimant} (תובע/מגיש) נגד ${report.parties.respondent} (צד שכנגד)
+      הצדדים: ${escapeHtml(report.parties.claimant)} (תובע/מגיש) נגד ${escapeHtml(report.parties.respondent)} (צד שכנגד)
     </div>
   </div>
 
   <div class="section-title">א. תמצית הממצאים ושווי התביעה</div>
-  <p style="margin: 0 0 12px 0; text-align: justify;">${report.summary}</p>
+  <p style="margin: 0 0 12px 0; text-align: justify;">${escapeHtml(report.summary)}</p>
 
   <div class="total-box">
     <span>סך הפער הכספי המוכח מתוך הטיעונים שנבחרו:</span>
-    <span style="font-size: 13pt; color: #b91c1c;">₪${report.totalClaimValueIls.toLocaleString("he-IL")}</span>
+    <span style="font-size: 13pt; color: #b91c1c;">₪${(Number(report.totalClaimValueIls) || 0).toLocaleString("he-IL")}</span>
   </div>
 
   <div class="section-title">ב. ציר זמן כרונולוגי (Timeline)</div>
@@ -557,7 +579,7 @@ export function buildGoReadyReportHtml(report: GoReadyFinalReport): string {
 
   <div class="section-title">ד. ריכוז נספחי ראיות להגשה</div>
   <ul style="margin: 0 0 20px 0; padding-right: 20px; font-size: 9.5pt; color: #334155;">
-    ${report.annexes.map((a) => `<li><strong>${a.label}:</strong> ${a.name}</li>`).join("")}
+    ${report.annexes.map((a) => `<li><strong>${escapeHtml(a.label)}:</strong> ${escapeHtml(a.name)}</li>`).join("")}
   </ul>
 
   <div class="footer-disclaimer">

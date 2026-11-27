@@ -2,24 +2,34 @@ import { verifiedFactValue } from "./legal-facts.ts";
 
 /**
  * Small-claims rules the free "can I file / when is my defense due" check uses. One place, so a change
- * in the law is a one-line edit. Ceiling and fee come from src/content/legal-facts.json (verified entries
- * only), the literals below are the fallback if an entry is ever unverified.
+ * in the law is a one-line edit. Ceiling, fee, yearly limit and defense days come from src/content/legal-facts.json
+ * (verified entries only); an unverified entry gives no number.
  * Primary sources: ceiling 39,900 ₪ from 1.1.2026 - Director of Courts notice of 22.12.2025 under s. 2(ג)
  * of the Courts Order (change of the small-claims amount), 2008. Fee - Small Claims Regulations (Procedure),
  * 1976, reg. 6(א): 1% of the claim, at least 50 ₪, rounded up to a multiple of 5 ₪.
- * Up to 5 small claims a year and defense within 30 days of service follow public guides; the page tells
- * people to confirm on the Judiciary site before filing.
+
+ * The page tells people to confirm on the Judiciary site before filing.
  */
 const ceilingFact = verifiedFactValue<number>("small-claims-ceiling-2026");
 const feeFact = verifiedFactValue<{ percent: number; min: number; roundTo: number }>("small-claims-fee-formula");
+const form1Fact = verifiedFactValue<{ maxClaimsPerYearPerCourt?: number }>("small-claims-form1-declaration");
+const defenseFact = verifiedFactValue<{ days: number }>("small-claims-defense-days");
 
+/**
+ * No literal fallbacks: a value whose fact is not verified is 0 here and the matching *Verified flag is false.
+ * Callers show "בבדיקה" (see smallClaimsCeilingText in small-claims-ceiling.ts) instead of a number.
+ */
 export const SMALL_CLAIM_RULES = {
-  ceilingIls: ceilingFact ?? 39900,
-  feePercent: feeFact?.percent ?? 1,
-  feeMinIls: feeFact?.min ?? 50,
-  feeRoundTo: feeFact?.roundTo ?? 5,
-  maxPerYear: 5,
-  defenseDays: 30,
+  ceilingIls: ceilingFact ?? 0,
+  ceilingVerified: ceilingFact != null,
+  feePercent: feeFact?.percent ?? 0,
+  feeMinIls: feeFact?.min ?? 0,
+  feeRoundTo: feeFact?.roundTo ?? 1,
+  feeVerified: feeFact != null,
+  maxPerYear: form1Fact?.maxClaimsPerYearPerCourt ?? 0,
+  maxPerYearVerified: form1Fact?.maxClaimsPerYearPerCourt != null,
+  defenseDays: defenseFact?.days ?? 0,
+  defenseDaysVerified: defenseFact != null,
   asOf: "2026-01-01",
   officialUrl: "https://www.gov.il/he/service/filing_a_small_claim",
 };
@@ -43,8 +53,8 @@ export interface ClaimNote {
 
 /** Court fee: percentage of the amount (capped at the ceiling), rounded up to a multiple of feeRoundTo, with a minimum. */
 export function smallClaimFee(amountIls: number): number {
-  if (!Number.isFinite(amountIls) || amountIls <= 0) return 0;
-  const capped = Math.min(amountIls, SMALL_CLAIM_RULES.ceilingIls);
+  if (!Number.isFinite(amountIls) || amountIls <= 0 || !feeFact) return 0;
+  const capped = ceilingFact != null ? Math.min(amountIls, ceilingFact) : amountIls;
   const R = SMALL_CLAIM_RULES;
   // Reg. 6(א)(3): rounded up to a multiple of feeRoundTo; the epsilon absorbs float noise.
   const raw = (capped * R.feePercent) / 100;
@@ -67,12 +77,16 @@ export function assessClaim(i: ClaimInput): { notes: ClaimNote[]; canProceed: bo
   }
   if (!Number.isFinite(i.amountIls) || i.amountIls <= 0) {
     notes.push({ tone: "warn", text: "כתבו את סכום התביעה כדי לחשב אגרה." });
+  } else if (!R.ceilingVerified) {
+    notes.push({ tone: "warn", text: "תקרת הסכום לתביעה קטנה בבדיקה. בדקו באתר הרשות השופטת לפני ההגשה." });
   } else if (i.amountIls > R.ceilingIls) {
     notes.push({ tone: "warn", text: `הסכום גבוה מהתקרה (${R.ceilingIls.toLocaleString("he-IL")} ₪). אפשר לוותר על היתרה ולתבוע עד התקרה, או לפנות לבית משפט השלום, שם בדרך כלל צריך עורך דין.` });
   } else {
     notes.push({ tone: "ok", text: `הסכום בתוך התקרה (${R.ceilingIls.toLocaleString("he-IL")} ₪).` });
   }
-  if (i.claimsThisYear >= R.maxPerYear) {
+  if (!R.maxPerYearVerified) {
+    notes.push({ tone: "warn", text: "מגבלת מספר התביעות בשנה בבדיקה. בדקו באתר הרשות השופטת." });
+  } else if (i.claimsThisYear >= R.maxPerYear) {
     canProceed = false;
     notes.push({ tone: "stop", text: `מוגבל ל-${R.maxPerYear} תביעות קטנות בשנה. אם כבר הגשתם ${R.maxPerYear} השנה, הבאה תצטרך לחכות לשנה הבאה.` });
   } else if (i.claimsThisYear === R.maxPerYear - 1) {
@@ -92,6 +106,7 @@ export function assessClaim(i: ClaimInput): { notes: ClaimNote[]; canProceed: bo
 
 /** Last day for a statement of defense: defenseDays after the day the claim was received (local date, no time zones). */
 export function defenseDeadline(receivedIso: string, todayIso: string): { deadlineIso: string; daysLeft: number } | null {
+  if (!SMALL_CLAIM_RULES.defenseDaysVerified) return null;
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(receivedIso);
   const t = /^(\d{4})-(\d{2})-(\d{2})$/.exec(todayIso);
   if (!m || !t) return null;

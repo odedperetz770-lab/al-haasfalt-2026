@@ -24,6 +24,18 @@ export interface FormSubmissionPayload {
 export class EmailService {
   private static RESEND_API_URL = 'https://api.resend.com/emails';
   public static ADMIN_EMAIL = 'odedperetz770@gmail.com';
+  private static opsOverride = '';
+
+  /** Reads the ops mailbox from the Worker env (OPS_EMAIL); when unset the built-in default stays. */
+  public static useEnv(env?: { OPS_EMAIL?: string } | null): void {
+    const v = String(env?.OPS_EMAIL ?? '').trim();
+    this.opsOverride = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? v : '';
+  }
+
+  /** The ops mailbox: env.OPS_EMAIL first, then the default. */
+  public static adminEmail(): string {
+    return this.opsOverride || this.ADMIN_EMAIL;
+  }
 
   /**
    * Universal Double-Notification Dispatcher:
@@ -91,14 +103,14 @@ export class EmailService {
           </div>
           ${detailsHtml ? `<div style="background-color: #fff7ed; border-right: 4px solid #f97316; padding: 15px; margin: 20px 0; font-size: 13px; border-radius: 8px;">${detailsHtml}</div>` : ''}
           <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin: 25px 0; color: #0f172a;">
-            <h4 style="color: #ea580c; margin: 0 0 10px 0; font-size: 15px;">🌟 שירותים מומלצים נוספים עבורך:</h4>
+            <h4 style="color: #1F5FBF; margin: 0 0 10px 0; font-size: 15px;">🌟 שירותים מומלצים נוספים עבורך:</h4>
             <div style="font-size: 13px; line-height: 1.6; color: #334155;">
               <p style="margin: 6px 0;">• <strong>שדרוג קורות חיים ל-ATS:</strong> <a href="https://al-haasfalt.com/services/cv-polish?utm_source=email_cross_sell" style="color: #0284c7; text-decoration: underline;">התאמת קו״ח למערכות סינון שטח (${priceLabel('cv_polish')})</a></p>
               <p style="margin: 6px 0;">• <strong>מגיעים מוכנים - הכנה לדיון:</strong> <a href="https://al-haasfalt.com/goready?utm_source=email_cross_sell" style="color: #0284c7; text-decoration: underline;">סידור טענות ומסמכים ותרגול לפני הדיון</a></p>
               <p style="margin: 6px 0;">• <strong>MATCH:</strong> <a href="https://al-haasfalt.com/match?utm_source=email_cross_sell" style="color: #0284c7; text-decoration: underline;">חיבור ישיר ודיסקרטי בין מעסיקים לסוכנים</a></p>
             </div>
             <div style="margin-top: 15px; padding-top: 10px; border-top: 1px solid #e2e8f0; font-size: 12px; color: #64748b;">
-              🔑 <strong>אזור אישי ומעקב פניות:</strong> <a href="https://al-haasfalt.com/account/login?utm_source=email_account_link" style="color: #ea580c; text-decoration: underline;">כניסה לפורטל ניהול הבקשות והחשבון שלך</a>
+              🔑 <strong>אזור אישי ומעקב פניות:</strong> <a href="https://al-haasfalt.com/account/?utm_source=email_account_link" style="color: #1F5FBF; text-decoration: underline;">כניסה לפורטל ניהול הבקשות והחשבון שלך</a>
             </div>
           </div>
           <hr style="border: 0; border-top: 1px solid #eeeeee; margin: 25px 0;" />
@@ -134,7 +146,7 @@ export class EmailService {
 
     if (!resendApiKey) {
       console.log(`[EmailSim] Customer email: ${customerSubject}`);
-      console.log(`[EmailSim] Admin Alert to ${this.ADMIN_EMAIL}: ${adminSubject}`);
+      console.log(`[EmailSim] Admin Alert to ${this.adminEmail()}: ${adminSubject}`);
       return {
         success: true,
         customerMessageId: `sim_cust_${Date.now()}`,
@@ -159,7 +171,7 @@ export class EmailService {
           headers: { Authorization: `Bearer ${resendApiKey}`, 'Content-Type': 'application/json; charset=utf-8' },
           body: JSON.stringify({
             from: 'על האספלט התראות <alerts@al-haasfalt.com>',
-            to: [this.ADMIN_EMAIL],
+            to: [this.adminEmail()],
             subject: adminSubject,
             html: adminHtml,
           }),
@@ -225,7 +237,7 @@ export class EmailService {
         },
         body: JSON.stringify({
           from: 'על האספלט חוזים <contracts@al-haasfalt.com>',
-          to: [groupEmail, this.ADMIN_EMAIL],
+          to: [groupEmail, this.adminEmail()],
           subject: subject,
           html: htmlContent
         })
@@ -302,7 +314,7 @@ export class EmailService {
         },
         body: JSON.stringify({
           from: 'על האספלט קבלות <receipts@al-haasfalt.com>',
-          to: [payload.customerEmail, this.ADMIN_EMAIL],
+          to: [payload.customerEmail, this.adminEmail()],
           subject: subject,
           html: htmlContent
         })
@@ -324,7 +336,7 @@ export class EmailService {
     payload: EmailNotificationPayload,
     resendApiKey?: string
   ): Promise<{ success: boolean; messageId?: string; error?: string }> {
-    const recipient = payload.adminCopy ? this.ADMIN_EMAIL : payload.to;
+    const recipient = payload.adminCopy ? this.adminEmail() : payload.to;
     const sla = calculateSlaDeadline();
 
     let statusText = '';

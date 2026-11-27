@@ -45,7 +45,7 @@ const items = [
 >
   <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 text-xs">
     <span class="font-bold text-slate-800 text-[13.5px]">מעבר מהיר בין השירותים:</span>
-    <div class="flex items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2">
       <button
         type="button"
         data-strip-pause
@@ -132,24 +132,32 @@ const items = [
     animation: pilot-strip-scroll 38s linear infinite;
     will-change: transform;
   }
-  .pilot-marquee-viewport:hover .pilot-marquee-track,
-  .pilot-marquee-viewport:focus-within .pilot-marquee-track,
+  /* Hover/focus pause only on real mouse devices: on Android a tap leaves :hover/:focus
+     "stuck", which froze the strip until the user tapped elsewhere. On touch, the strip
+     pauses only while a finger is actually on it (.is-touching). */
+  @media (hover: hover) and (pointer: fine) {
+    .pilot-marquee-viewport:hover .pilot-marquee-track,
+    .pilot-marquee-viewport:focus-within .pilot-marquee-track {
+      animation-play-state: paused !important;
+    }
+  }
+  .pilot-marquee-viewport:has(:focus-visible) .pilot-marquee-track,
   .pilot-marquee-viewport.is-touching .pilot-marquee-track {
     animation-play-state: paused !important;
   }
   .pilot-chip {
-    border: 2px solid var(--chip-border, #D8E4E0);
-    background: var(--chip-tint, #F8FAFC);
-    color: #1E293B;
+    border: 1px solid #DEE0E2;
+    background: #FFFFFF;
+    color: #24282C;
   }
   .pilot-chip:hover {
-    border-color: var(--chip);
+    border-color: #8E949A;
     background: #FFFFFF;
   }
   .pilot-chip.is-active {
-    border-color: var(--chip);
+    border-color: #33383D;
     background: #FFFFFF;
-    box-shadow: 0 2px 8px color-mix(in srgb, var(--chip) 18%, transparent);
+    box-shadow: 0 2px 8px rgba(36, 40, 44, 0.12);
   }
   .pilot-dot {
     width: 9px;
@@ -161,7 +169,7 @@ const items = [
   .pilot-badge {
     background: #FFFFFF;
     color: #334155;
-    border: 1px solid var(--chip-border, #D8E4E0);
+    border: 1px solid #DEE0E2;
   }
   [data-pilot-strip][data-paused="true"] .pilot-marquee-track {
     animation-play-state: paused;
@@ -170,6 +178,10 @@ const items = [
     0%   { transform: translate3d(0, 0, 0); }
     100% { transform: translate3d(-50%, 0, 0); }
   }
+  /* Reduced motion (Oded, 27.11.2026): keep a slow, gentle drift instead of stopping.
+     The global reduced-motion rule (global.css) sets every animation to 0.001ms x1; this
+     more specific rule keeps the strip moving slowly. The explicit "עצירת תנועה" button
+     and the accessibility widget's stop-motion still stop it. */
   @media (prefers-reduced-motion: reduce) {
     [data-pilot-strip][data-paused="false"] .pilot-marquee-track {
       animation-duration: 95s !important;
@@ -189,34 +201,73 @@ const items = [
     const viewport = root.querySelector(".pilot-marquee-viewport");
     const stepBtns = root.querySelectorAll("[data-strip-step]");
 
-    viewport?.addEventListener("touchstart", () => viewport.classList.add("is-touching"), { passive: true });
-    viewport?.addEventListener("touchend", () => viewport.classList.remove("is-touching"), { passive: true });
-    viewport?.addEventListener("touchcancel", () => viewport.classList.remove("is-touching"), { passive: true });
-    viewport?.addEventListener("pointerdown", () => viewport.classList.add("is-touching"));
-    viewport?.addEventListener("pointerup", () => viewport.classList.remove("is-touching"));
-    viewport?.addEventListener("pointercancel", () => viewport.classList.remove("is-touching"));
+    // Touch: pause only while a finger is really on the strip, and always resume after
+    // release (touchend / touchcancel / pointerup / pointercancel), with a safety timeout
+    // and a document-level release in case the finger leaves the strip before lifting.
+    let touchTimer = 0;
+    function startTouch() {
+      viewport?.classList.add("is-touching");
+      clearTimeout(touchTimer);
+      touchTimer = setTimeout(endTouch, 6000);
+    }
+    function endTouch() {
+      clearTimeout(touchTimer);
+      viewport?.classList.remove("is-touching");
+    }
+    viewport?.addEventListener("touchstart", startTouch, { passive: true });
+    viewport?.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") startTouch(); });
+    ["touchend", "touchcancel", "pointerup", "pointercancel"].forEach((ev) =>
+      document.addEventListener(ev, endTouch, { passive: true })
+    );
+    window.addEventListener("scroll", () => { if (viewport?.classList.contains("is-touching")) endTouch(); }, { passive: true });
+    document.addEventListener("visibilitychange", endTouch);
 
-    function setPaused(next) {
+    // Explicit stop is the only state that survives navigation (this tab only).
+    // Arrow steps pause just this strip for a moment and never write to storage.
+    const STOP_KEY = "ah-stop-motion";
+    function applyPaused(next) {
       root.setAttribute("data-paused", next ? "true" : "false");
-      document.documentElement.classList.toggle("ah-stop-motion", !!next);
-      try { sessionStorage.setItem("ah-stop-motion", next ? "1" : "0"); } catch (e) {}
       if (pauseBtn) {
+        pauseBtn.hidden = false;
         pauseBtn.setAttribute("aria-pressed", next ? "true" : "false");
         pauseBtn.textContent = next ? "המשך תנועה" : "עצירת תנועה";
       }
     }
+    let stepTimer = 0;
+    function setExplicitStop(next) {
+      clearTimeout(stepTimer);
+      applyPaused(next);
+      document.documentElement.classList.toggle("ah-stop-motion", !!next);
+      try {
+        if (next) sessionStorage.setItem(STOP_KEY, "1");
+        else sessionStorage.removeItem(STOP_KEY);
+      } catch (e) {}
+    }
     try {
-      if (sessionStorage.getItem("ah-stop-motion") === "1") setPaused(true);
-    } catch (e) {}
+      if (sessionStorage.getItem(STOP_KEY) === "1") setExplicitStop(true);
+      else applyPaused(false);
+    } catch (e) { applyPaused(false); }
 
+    // The button reflects the explicit stop only: during a short arrow-step pause it still
+    // reads "עצירת תנועה", so one press always stops (and a second press resumes).
     pauseBtn?.addEventListener("click", () => {
-      const paused = root.getAttribute("data-paused") === "true";
-      setPaused(!paused);
+      const explicit = (() => { try { return sessionStorage.getItem(STOP_KEY) === "1"; } catch (e) { return root.getAttribute("data-paused") === "true"; } })();
+      setExplicitStop(!explicit);
     });
 
     stepBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
-        setPaused(true);
+        const explicit = (() => { try { return sessionStorage.getItem(STOP_KEY) === "1"; } catch (e) { return false; } })();
+        if (!explicit) {
+          // Pause only the animation for a moment; leave the button label on "עצירת תנועה".
+          root.setAttribute("data-paused", "true");
+          clearTimeout(stepTimer);
+          stepTimer = setTimeout(() => {
+            let stillExplicit = false;
+            try { stillExplicit = sessionStorage.getItem(STOP_KEY) === "1"; } catch (e) {}
+            if (!stillExplicit) root.setAttribute("data-paused", "false");
+          }, 4000);
+        }
         if (!viewport) return;
         const dir = btn.getAttribute("data-strip-step") === "next" ? 220 : -220;
         viewport.scrollBy({ left: dir, behavior: "smooth" });

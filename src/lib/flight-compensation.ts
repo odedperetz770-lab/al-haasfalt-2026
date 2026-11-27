@@ -8,6 +8,11 @@
 
 import { LEGAL_SHIELD_FOOTER_NOTICE } from "../content/disclaimers";
 
+/** Local HTML escape (tiny on purpose: keeps admin-shell / design tokens out of the client bundle). */
+function escapeHtml(value: string): string {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
 export type FlightDistanceBracket = "up_to_2000km" | "up_to_4500km" | "above_4500km";
 
 export type FlightEventType = "cancellation" | "delay_8h" | "early_departure" | "denied_boarding";
@@ -338,10 +343,12 @@ export function buildFlightDocument(
   return { title, subject, text: fullText, htmlContent, calculation: calc };
 }
 
-function wrapHtmlDocument(title: string, subject: string, bodyText: string, isPreview: boolean): string {
+function wrapHtmlDocument(rawTitle: string, subject: string, bodyText: string, isPreview: boolean): string {
+  // Every user-supplied string reaches this builder as plain text: escape before it becomes HTML.
+  const title = escapeHtml(rawTitle);
   const paragraphs = bodyText
     .split("\n\n")
-    .map((p) => `<p style="margin-bottom: 12px; line-height: 1.7; text-align: justify;">${p.replace(/\n/g, "<br/>")}</p>`)
+    .map((p) => `<p style="margin-bottom: 12px; line-height: 1.7; text-align: justify;">${escapeHtml(p).replace(/\n/g, "<br/>")}</p>`)
     .join("");
 
   const watermarkBanner = isPreview
@@ -396,4 +403,31 @@ function wrapHtmlDocument(title: string, subject: string, bodyText: string, isPr
   </div>
 </body>
 </html>`.trim();
+}
+
+export const FLIGHT_PREVIEW_CUT_LINE = "המשך המסמך ייפתח אחרי התשלום";
+
+/**
+ * Pre-payment preview: title, subject, the amount summary and only the first numbered
+ * paragraph of the body. The rest of the document is cut here and never leaves the server.
+ */
+export function buildFlightPreview(input: FlightCompensationInput): {
+  title: string;
+  subject: string;
+  text: string;
+  htmlContent: string;
+  calculation: FlightCompensationCalculation;
+} {
+  const full = buildFlightDocument(input, { isPreview: true });
+  const calc = full.calculation;
+  const first = full.text.split("\n").find((l) => /^1\./.test(l)) ?? "";
+  const summary = `סה״כ דרישה לתשלום: ${calc.totalDemandAmount.toLocaleString("he-IL")} ₪ (פיצוי סטטוטורי: ${calc.totalStatutoryCompensation.toLocaleString("he-IL")} ₪, הוצאות: ${calc.totalExpenses.toLocaleString("he-IL")} ₪).`;
+  const text = [full.subject, first, summary, FLIGHT_PREVIEW_CUT_LINE].filter(Boolean).join("\n\n");
+  return {
+    title: full.title,
+    subject: full.subject,
+    text,
+    htmlContent: wrapHtmlDocument(full.title, full.subject, text, true),
+    calculation: calc,
+  };
 }

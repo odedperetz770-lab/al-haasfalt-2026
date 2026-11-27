@@ -7,6 +7,7 @@ import { ensureMatchPlatformSchema } from "./schema-bootstrap";
 import { matchGoogleClientId } from "../google-oauth-client";
 import { canonicalSiteOrigin, matchGoogleRedirectUri } from "../public-site-origin";
 import { recordCustomerAccountSignup } from "../customer-account-signup";
+import { fetchOrderDetails } from "../paypal";
 
 export type MatchMailer = (args: { to: string; subject: string; html: string }) => Promise<{ ok: boolean }>;
 
@@ -901,7 +902,7 @@ async function handleLegalCreate(db: D1Database, request: Request): Promise<Resp
   return json({ ok: true, reviewId: id, amount_ils: LEGAL_FEE, existingCheckout: "/services/before-you-sign/" });
 }
 
-async function handleLegalPay(db: D1Database, mail: MatchMailer, request: Request, reviewId: string): Promise<Response> {
+async function handleLegalPay(db: D1Database, env: unknown, mail: MatchMailer, request: Request, reviewId: string): Promise<Response> {
   const user = await sessionUser(db, request);
   if (!user) return json({ error: "unauthorized" }, 401);
   const review = await db
@@ -910,6 +911,21 @@ async function handleLegalPay(db: D1Database, mail: MatchMailer, request: Reques
     .first<{ id: string; status: string }>();
   if (!review) return json({ error: "not_found" }, 404);
   const body = await readJson(request);
+  // The order id comes from the browser: confirm it with PayPal (captured, ILS, enough money, not used
+  // before) before anything is recorded or emailed to the bookkeeper.
+  const orderId = asString(body?.paypal_order_id);
+  if (!orderId) return json({ error: "payment_not_verified" }, 402);
+  try {
+    const order = await fetchOrderDetails(env as never, orderId);
+    const paid = Number(order.amount?.value);
+    if (order.status !== "COMPLETED" || order.amount?.currencyCode !== "ILS" || !Number.isFinite(paid) || paid < LEGAL_FEE) {
+      return json({ error: "payment_not_verified" }, 402);
+    }
+  } catch {
+    return json({ error: "payment_not_verified" }, 402);
+  }
+  const used = await db.prepare(`SELECT 1 AS x FROM match_payments WHERE paypal_order_id = ? LIMIT 1`).bind(orderId).first();
+  if (used) return json({ error: "payment_already_used" }, 409);
   const ts = nowIso();
   const payId = await recordMatchPlatformPayment(db, mail, {
     kind: "legal_29",
@@ -1032,7 +1048,7 @@ export async function handleMatchPlatformRequest(
       return json({ reviews: await listLegalReviewsForUser(env.DB, user.id) });
     }
     const legalPay = path.match(/^\/api\/match\/legal\/reviews\/([a-f0-9-]{36})\/pay$/);
-    if (legalPay && method === "POST") return await handleLegalPay(env.DB, mail, request, legalPay[1]);
+    if (legalPay && method === "POST") return await handleLegalPay(env.DB, env, mail, request, legalPay[1]);
     const legalDone = path.match(/^\/api\/match\/legal\/reviews\/([a-f0-9-]{36})\/complete$/);
     if (legalDone && method === "POST") return await handleLegalComplete(env.DB, request, isAdmin, legalDone[1]);
     if (path === "/api/match/admin/finance" && (method === "GET" || method === "POST")) {

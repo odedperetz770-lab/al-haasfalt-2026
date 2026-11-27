@@ -38,6 +38,15 @@ async function extractTextFromR2(r2Bucket: any, key: string): Promise<string> {
   return text || "";
 }
 
+export const GOREADY_EMPTY_INPUT_MESSAGE = "נא לספק את מסמך היסוד ואת נתוני הביצוע לניתוח.";
+
+export class GoReadyEmptyInputError extends Error {
+  constructor() {
+    super(GOREADY_EMPTY_INPUT_MESSAGE);
+    this.name = "GoReadyEmptyInputError";
+  }
+}
+
 /**
  * Executes full GoReady 2.0 multi-document cross-referencing analysis.
  */
@@ -67,12 +76,9 @@ export async function runGoReadyMultiDocAnalysis(
     }
   }
 
-  // Fallback defaults if empty
-  if (!contractText.trim()) {
-    contractText = "הסכם הפצה ושירותי שטח מסחריים: עמלת מכירות 5% מכל הזמנה, תשלום בשוטף+30, איסור קיזוז ללא אסמכתה בכתב.";
-  }
-  if (!actualsData.trim()) {
-    actualsData = "חודש,מחזור מדווח,עמלה שהובטחה,עמלה ששולמה בפועל,הפרש\nינואר,100000,5000,3000,2000\nפברואר,120000,6000,4000,2000";
+  // No sample defaults: empty input is an error, never invented content.
+  if (!contractText.trim() || !actualsData.trim()) {
+    throw new GoReadyEmptyInputError();
   }
 
   const disputeType = payload.disputeType || "agent_distribution";
@@ -116,7 +122,10 @@ export async function handleGoReadyR2AnalyzeRequest(
   env: any
 ): Promise<Response> {
   try {
-    const body = (await request.json().catch(() => ({}))) as GoReadyR2AnalyzePayload;
+    const raw = (await request.json().catch(() => ({}))) as GoReadyR2AnalyzePayload;
+    // The public route accepts inline content only. R2 object keys are never read from a request body
+    // (they would let a visitor read any stored file), so both key fields are dropped here.
+    const { contractFileKey: _contractKey, actualsFileKey: _actualsKey, ...body } = raw || ({} as GoReadyR2AnalyzePayload);
     const result = await runGoReadyMultiDocAnalysis(body, env);
 
     return Response.json({
@@ -128,7 +137,7 @@ export async function handleGoReadyR2AnalyzeRequest(
     console.error("[GoReadyR2] analysis error:", err);
     return Response.json(
       { ok: false, error: err?.message || "Failed to analyze multi-document case" },
-      { status: 500 }
+      { status: err instanceof GoReadyEmptyInputError ? 400 : 500 }
     );
   }
 }

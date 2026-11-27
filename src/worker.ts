@@ -8,9 +8,10 @@
  * previously broke the build; this keeps the static build untouched).
  */
 
-import { MATCH_ENABLED, MATCH_FALLBACK_PATH, isMatchHref } from "./lib/match-visibility";
+import { MATCH_ENABLED, MATCH_FALLBACK_PATH, isMatchHref, matchApiAllowed } from "./lib/match-visibility";
 import { ATS_KEYWORDS, matchKeywords, type TargetDomain } from "./lib/ats-keywords";
 import { ocrCvWithGemini } from "./lib/cv-ocr-fallback";
+import { mergeJobPayload, parsePayloadJson, CV_POLISH_FINAL_FAILURE_EMAIL_TEXT, CV_CUSTOM_FAILURE_VIEW_TEXT, articleImageFailureStep, imageExtForMime, sniffImageMime } from "./lib/cv-job-payload";
 import { processCvWithGeminiFlash } from "./lib/cv-ocr-anonymizer";
 import { askQuestionAboutDocuments } from "./lib/before-sign-ai-qa";
 import {
@@ -95,8 +96,7 @@ import {
   generateLetterStorageKey,
 } from "./lib/legal-cases-db";
 import { handleLegalTechApi, activatePaidLegalTechCase, buildLegalTechDraft } from "./lib/legal-tech/api-handlers";
-import { handleSmallClaimGenerate, parseVenueBasis, venueBasisLine } from "./lib/small-claim-generator";
-import { handleLaborDocumentGenerateApi } from "./lib/labor-engine";
+import { parseVenueBasis, venueBasisLine } from "./lib/small-claim-generator";
 import { handleConciergeRouteEndpoint } from "./lib/ai-agents/concierge-agent";
 import { handleSmallClaimProcessEndpoint } from "./lib/legal-tech/small-claim-dual-engine";
 import { handleInsolvencyTriageRequest } from "./lib/legal-tech/insolvency-triage";
@@ -110,10 +110,13 @@ import {
   calculateFlightCompensation,
   validateFlightCompensationInput,
   buildFlightDocument,
+  buildFlightPreview,
   FLIGHT_DISTANCE_BRACKETS,
   FLIGHT_EVENT_TYPES,
   type FlightCompensationInput,
 } from "./lib/flight-compensation";
+import { gateFlightDocument, flightDownloadFilename, renderFlightGatePage, FLIGHT_DOC_HEADERS } from "./lib/flight-document-gate";
+import { isGoReadyPaymentRow } from "./lib/goready-payment";
 import { FILE_FOOTER_NOTICE, LEGAL_SHIELD_FOOTER_NOTICE } from "./content/disclaimers";
 import { LEGAL } from "./consts";
 import { DOC_SERVICE_TYPE, isAgreementKind } from "./lib/documents-agreements";
@@ -193,6 +196,7 @@ import { suggestCvPolishRewrite } from "./lib/cv-polish-ai-draft";
 import { buildCvDataFromPolish, mockCvPolishSuggestion, mockTranslateCvDataForFixture, verifyCvLanguageIntegrity } from "./lib/cv-polish-delivery";
 import { collectCvPolishExtraPayload, cvIntakeExtraHtml } from "./lib/cv-intake-fields";
 import { upsertPayment, findPaymentByOrderId, listRecentPayments } from "./lib/payments-db";
+import { buildBookkeeperPaymentNotice, bookkeeperNoticeKey, shouldNotifyBookkeeper, type InvoiceNoticeStatus, type PaymentNoticeChannel } from "./lib/payment-notice";
 import { renderBitConfirmPage, bitPaymentRef, parseBitAmount, waNumber, bitServiceLabel, type BitCandidate } from "./lib/bit-confirm";
 import {
   verifyCapturedPayment,
@@ -223,7 +227,13 @@ import {
 import { sanitizeOptionalMediaUrl, mediaUrlEmailRow } from "./lib/optional-media-url";
 import { parseLinks, readLink, extraMaterialBlock, type LinkResult } from "./lib/goready-links";
 import { logEvent, listEventsForRequest } from "./lib/event-log";
-import { createAdminSession, adminSessionCookieHeader, isAdminAuthorized, ADMIN_SESSION_CLEAR_COOKIE } from "./lib/admin-session";
+import { createAdminSession, adminSessionCookieHeader, isAdminAuthorized, ADMIN_SESSION_CLEAR_COOKIE, revokeAdminSession, revokeAllAdminSessions } from "./lib/admin-session";
+import { secretMatches, constantTimeEqual } from "./lib/constant-time";
+import { linkSigningKey } from "./lib/signing-key";
+import { capText, TEXT_TOO_LONG_MESSAGE } from "./lib/input-limits";
+import { validateJoinRequest } from "./lib/database-join";
+import { classifyGate, violatesTextCaps, MAX_GATED_JSON_BYTES } from "./lib/public-gate";
+import { checkRateLimit, checkRateLimits, peekRateLimit, clearRateLimit, purgeOldRateLimits, clientIp, RATE_LIMIT_MESSAGE, LOGIN_RATE_LIMIT_MESSAGE } from "./lib/rate-limit-d1";
 import { isAcceptedAdminLoginSecret } from "./lib/admin-login-secret";
 import { verifyAdminPassword, setAdminPassword } from "./lib/admin-credentials";
 import { renderPortalPage, renderAdminLoginPage, renderAdminDashboard, renderAdminRequestDetail, renderFollowUpResponsePage, renderAdminPaymentsPage, renderAdminGmailInbox, renderAdminPricesPage } from "./lib/cv-polish-html";
@@ -300,11 +310,11 @@ import { INTERVIEW_PREP_LIVE, INTERVIEW_PREP_UNAVAILABLE_TEXT } from "./lib/inte
 import { articleFixtureFromOutline, articleFromOutlinePrompt, imagePromptFrom, outlineFixture, outlinePrompt, parseOutline, parseStudioArticle, sanitizeOutline, sanitizeStudioInput } from "./lib/article-studio";
 import { cleanDraft, draftToken, isDraftToken, DRAFT_TTL_MS, DRAFTS_PER_HOUR } from "./lib/form-drafts";
 import { normalizeEmail, generateCode, hashCode, sessionCookieValue, sessionCookieHeader, emailFromSessionCookie, CODE_TTL_MS, CODE_MAX_TRIES, CODES_PER_WINDOW, CODE_WINDOW_MS } from "./lib/account-code";
-import { accessState, documentPathFor, renderOrderPage, renderAccessEndedPage, ACCESS_REMINDER_DAY } from "./lib/order-page";
+import { accessState, documentPathFor, portalDownloadAllowed, renderOrderPage, renderAccessEndedPage, ACCESS_REMINDER_DAY } from "./lib/order-page";
 import { guideFor, submissionGuideHtml } from "./data/submission-guides";
 import { RETENTION_ENFORCE, DELIVERED_RETENTION_DAYS, UNPAID_RETENTION_DAYS, PENDING_APPROVAL } from "./lib/retention";
 import { findDueCases, planCasePurge, purgeCase, retryPendingFileDeletes, scanUncoveredTables } from "./lib/retention-purge";
-import { signQuickApprovePath, verifyQuickApprove, isQuickApprovable, signToken, verifyToken } from "./lib/quick-approve";
+import { signQuickApprovePath, verifyQuickApprove, isQuickApprovable, signToken, verifyToken, signExpiringToken, verifyExpiringToken, LT_APPROVE_TTL_MS, LT_DOWNLOAD_TTL_MS } from "./lib/quick-approve";
 import { shell as renderQuickApproveShellBase, formatScalarPayloadRows } from "./lib/admin-shell";
 import { backupCrm, countCrmTables, countsDiffer, deleteCrm, latestBackupId, readManifest, renderCrmResetBody } from "./lib/crm-reset";
 import type { ServiceRequestRow } from "./lib/cv-polish-db";
@@ -393,6 +403,8 @@ import { generateContractHtml } from "./lib/contract-generation-template";
 import { renderContractGenerationAdminDetail, renderContractGenerationPendingPage, renderContractGenerationDeliveryPage } from "./lib/contract-generation-html";
 import { analyzeRightTimingWithAi, validateRightTimingDiagnosis } from "./lib/right-timing-ai-analysis";
 import { computeTimingReport, parseTimingAsk, timingReportForPrompt } from "./lib/timing-report-view";
+import { chartForRow, prepareRightTimingAstro } from "./lib/right-timing-astro";
+import { computeNatalChart } from "./lib/natal-chart";
 import { skyTableEnd } from "./lib/timing-sky-table";
 import { isShabbatInIsrael } from "./lib/shabbat";
 import {
@@ -443,6 +455,10 @@ export interface Env {
   EVIDENCE_FILES?: R2Bucket;
   /** READY FOR PROVISIONING - Cloudflare secret, the password for /admin/login. Never invent a value for this. */
   ADMIN_SECRET?: string;
+  /** Worker secret (32+ random bytes) that signs links and codes. Falls back to ADMIN_SECRET while unset. */
+  LINK_SIGNING_KEY?: string;
+  /** Optional ops mailbox override. */
+  OPS_EMAIL?: string;
   /** READY FOR PROVISIONING - PayPal REST app client ID (sandbox). Never invent a value for this. */
   PAYPAL_CLIENT_ID?: string;
   /** READY FOR PROVISIONING - PayPal REST app secret. */
@@ -535,6 +551,40 @@ function isRateLimited(ip: string): boolean {
   return timestamps.length > RATE_LIMIT_MAX_REQUESTS;
 }
 
+/**
+ * Shared D1-backed limits (key = route + client IP from CF-Connecting-IP).
+ * Returns a 429 Response when any limit is exceeded, else null. Falls back to
+ * the in-memory limiter when the DB is missing or unreachable.
+ */
+async function d1RateLimited(
+  env: Env,
+  request: Request,
+  route: string,
+  limits: Array<{ limit: number; windowSec: number; tag?: string }>,
+  message: string = RATE_LIMIT_MESSAGE,
+  asHtml?: (message: string) => Response,
+): Promise<Response | null> {
+  const ip = clientIp(request);
+  const hit = await checkRateLimits(env.DB, route, ip, limits, () => isRateLimited(ip));
+  if (!hit) return null;
+  if (asHtml) {
+    const res = asHtml(message);
+    res.headers.set("Retry-After", String(hit.retryAfterSec));
+    return res;
+  }
+  return Response.json({ ok: false, error: message }, { status: 429, headers: { "Retry-After": String(hit.retryAfterSec) } });
+}
+
+const REJECTED_FILE_MESSAGE = "אחד הקבצים לא התקבל (סוג או גודל לא נתמכים).";
+/** Appended to a success message when some uploads were dropped, so the customer is never left guessing. */
+function rejectedFilesNote(rejected: string[]): string {
+  return rejected.length ? ` ${REJECTED_FILE_MESSAGE}` : "";
+}
+
+const SCREENING_VIDEO_MAX_BYTES = 50 * 1024 * 1024;
+const SCREENING_VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
+
+const HOURLY_10 = [{ limit: 10, windowSec: 3600, tag: "h" }];
 // Independent rate limiter for marketing-event ingestion (Phase 3A.2) - its
 // own Map, deliberately never sharing state or a function with
 // isRateLimited()/requestLog above. That budget (3 requests/60s) is sized
@@ -605,6 +655,8 @@ async function runRetentionSweep(env: Env): Promise<void> {
   if (!env.DB) return;
   await ensureFormDraftsTable(env.DB);
   await env.DB.prepare(`DELETE FROM form_drafts WHERE expires_at < ?`).bind(new Date().toISOString()).run();
+  // Keep rows for longer than the longest window in use (goready-unlock: 30 days).
+  await purgeOldRateLimits(env.DB, 31 * 86400);
   // Job-tailored CV: the customer's photo is deleted 30 days after delivery (privacy policy).
   const photoCut = new Date(Date.now() - 30 * 86400_000).toISOString();
   const { results: photos } = await env.DB.prepare(
@@ -2025,10 +2077,7 @@ ${freeText}` : "",
         aiFailureReason: failReason,
         aiFailureAt: new Date().toISOString(),
       };
-      await env.DB.prepare("UPDATE service_requests SET payload_json = ?, updated_at = ? WHERE id = ?")
-        .bind(JSON.stringify(flaggedPayload), new Date().toISOString(), serviceRequestId)
-        .run()
-        .catch(() => undefined);
+      await persistJobPayload(env, serviceRequestId, flaggedPayload, false).catch(() => undefined);
       await logEvent(env.DB, {
         requestId: serviceRequestId,
         customerId,
@@ -2065,9 +2114,8 @@ ${freeText}` : "",
         aiJobFailed: reason,
         retryAiJob: job,
       };
-      await env.DB.prepare("UPDATE service_requests SET payload_json = ?, updated_at = ? WHERE id = ?")
-        .bind(JSON.stringify(nextPayload), new Date().toISOString(), serviceRequestId)
-        .run();
+      // Merged into the stored row so aiJob.attempts / startedAt survive: the runner counts attempts and alerts after 3.
+      await persistJobPayload(env, serviceRequestId, nextPayload, false);
       throw new Error(reason);
     };
 
@@ -2191,10 +2239,11 @@ ${freeText}` : "",
     const nowFilesDone = new Date().toISOString();
     currentPayload = { ...currentPayload, filesReadyAt: currentPayload.filesReadyAt || nowFilesDone };
     await env.DB.prepare(
-      "UPDATE service_requests SET payload_json = ?, status = CASE WHEN status IN ('WAITING_FOR_CLIENT', 'COMPLETED') THEN status ELSE 'WAITING_FOR_CLIENT' END, delivered_at = COALESCE(delivered_at, ?), updated_at = ? WHERE id = ?",
+      "UPDATE service_requests SET status = CASE WHEN status IN ('WAITING_FOR_CLIENT', 'COMPLETED') THEN status ELSE 'WAITING_FOR_CLIENT' END, delivered_at = COALESCE(delivered_at, ?), updated_at = ? WHERE id = ?",
     )
-      .bind(JSON.stringify(currentPayload), nowFilesDone, nowFilesDone, serviceRequestId)
+      .bind(nowFilesDone, nowFilesDone, serviceRequestId)
       .run();
+    await persistJobPayload(env, serviceRequestId, { filesReadyAt: currentPayload.filesReadyAt }, false);
   }
 
   // Send customer link email separately from file generation, checking return value (.ok)
@@ -2208,22 +2257,23 @@ ${freeText}` : "",
     if (!mailRes.ok) {
       const errMsg = mailRes.error || "שליחת מייל המסירה נכשלה";
       currentPayload = { ...currentPayload, deliveryEmailError: errMsg };
-      await env.DB.prepare("UPDATE service_requests SET payload_json = ?, updated_at = ? WHERE id = ?")
-        .bind(JSON.stringify(currentPayload), new Date().toISOString(), serviceRequestId)
-        .run();
+      await persistJobPayload(env, serviceRequestId, { deliveryEmailError: errMsg }, false);
       throw new Error(`cv_polish: delivery email failed (${errMsg})`);
     }
     currentPayload = { ...currentPayload, deliveryEmailSentAt: new Date().toISOString() };
     delete currentPayload.deliveryEmailError;
   }
 
-  delete currentPayload.translationError;
-  delete currentPayload.aiJobFailed;
-  delete currentPayload.retryAiJob;
-  const { aiJob: _drop, ...finalRest } = currentPayload;
-  await env.DB.prepare("UPDATE service_requests SET payload_json = ?, updated_at = ? WHERE id = ?")
-    .bind(JSON.stringify(finalRest), new Date().toISOString(), serviceRequestId)
-    .run();
+  await persistJobPayload(
+    env,
+    serviceRequestId,
+    {
+      filesReadyAt: currentPayload.filesReadyAt,
+      ...(currentPayload.deliveryEmailSentAt ? { deliveryEmailSentAt: currentPayload.deliveryEmailSentAt } : {}),
+    },
+    true,
+    ["translationError", "aiJobFailed", "retryAiJob", "deliveryEmailError", "customerFailureNoticeAt"],
+  );
 
   await logEvent(env.DB, {
     requestId: serviceRequestId,
@@ -2441,6 +2491,10 @@ async function handlePortalDownload(token: string, request: Request, env: Env): 
     targetFile = allFiles.filter((f) => f.version_number >= 1 && f.mime_type === wantedMime).pop() ?? null;
   }
   if (!targetFile) return new Response("לא נמצא קובץ.", { status: 404 });
+  // Same 30-day window as the custom CV files.
+  if (!portalDownloadAllowed(targetFile.version_number, serviceRequest.delivered_at)) {
+    return new Response("תקופת ההורדה (30 יום מהמסירה) הסתיימה.", { status: 410 });
+  }
   const object = await getCvFile(env.CV_FILES, targetFile.storage_key);
   if (!object) return new Response("הקובץ לא נמצא באחסון.", { status: 404 });
   return new Response(object.body, {
@@ -2544,6 +2598,21 @@ function handleAdminLoginPage(errorMessage?: string): Response {
 
 async function handleAdminLoginSubmit(request: Request, env: Env): Promise<Response> {
   const form = await request.formData();
+  // Only FAILED attempts count: 5 per 15 min per IP. A request already carrying a valid admin session skips the limit.
+  const loginIp = clientIp(request);
+  const loginFailKey = `admin-login-fail:${loginIp}`;
+  const hasAdminSession = env.DB ? await isAdminAuthorized(env.DB, request).catch(() => false) : false;
+  const loginLocked = hasAdminSession
+    ? false
+    : env.DB
+      ? await peekRateLimit(env.DB, loginFailKey, 5, 900)
+      : isRateLimited(loginIp);
+  if (loginLocked) {
+    return new Response(renderAdminLoginPage(LOGIN_RATE_LIMIT_MESSAGE), {
+      status: 429,
+      headers: { ...HTML_HEADERS, "Retry-After": "900" },
+    });
+  }
   const raw = form.get("secret");
   const secret = typeof raw === "string" ? raw.trim() : "";
   // A self-service D1 password (set via /admin/change-password) always wins
@@ -2558,6 +2627,7 @@ async function handleAdminLoginSubmit(request: Request, env: Env): Promise<Respo
         headers: HTML_HEADERS,
       });
     }
+    if (env.DB && !hasAdminSession) await checkRateLimit(env.DB, loginFailKey, 5, 900);
     return new Response(renderAdminLoginPage("קוד גישה שגוי."), { status: 401, headers: HTML_HEADERS });
   }
   const sessionToken = await createAdminSession(env.DB);
@@ -2567,7 +2637,8 @@ async function handleAdminLoginSubmit(request: Request, env: Env): Promise<Respo
   });
 }
 
-function handleAdminLogout(): Response {
+async function handleAdminLogout(request: Request, env: Env): Promise<Response> {
+  await revokeAdminSession(env.DB, request);
   return new Response(null, {
     status: 302,
     headers: { Location: "/admin/login", "Set-Cookie": ADMIN_SESSION_CLEAR_COOKIE },
@@ -2605,6 +2676,15 @@ async function handleAdminChangePasswordPage(request: Request, env: Env): Promis
 }
 
 async function handleAdminChangePasswordSubmit(request: Request, env: Env): Promise<Response> {
+  try {
+    return await adminChangePasswordSubmitInner(request, env);
+  } catch (e) {
+    console.error("[admin] change-password failed", e);
+    return new Response(renderAdminChangePasswordPage({ text: "עדכון הסיסמה נכשל. נסו שוב בעוד רגע.", kind: "error" }), { status: 500, headers: HTML_HEADERS });
+  }
+}
+
+async function adminChangePasswordSubmitInner(request: Request, env: Env): Promise<Response> {
   const denied = await requireAdmin(request, env);
   if (denied) return denied;
   if (!env.DB) return new Response("DB not configured", { status: 503 });
@@ -2639,8 +2719,11 @@ async function handleAdminChangePasswordSubmit(request: Request, env: Env): Prom
   }
 
   await setAdminPassword(env.DB, newPassword);
-  return new Response(renderAdminChangePasswordPage({ text: "הסיסמה עודכנה בהצלחה. השתמשו בה בכניסה הבאה.", kind: "success" }), {
-    headers: HTML_HEADERS,
+  // Every existing session dies with the old password; the current browser is
+  // sent back to the login page with a cleared cookie.
+  await revokeAllAdminSessions(env.DB);
+  return new Response(renderAdminChangePasswordPage({ text: "הסיסמה עודכנה בהצלחה. היכנסו מחדש עם הסיסמה החדשה.", kind: "success" }), {
+    headers: { ...HTML_HEADERS, "Set-Cookie": ADMIN_SESSION_CLEAR_COOKIE },
   });
 }
 
@@ -3074,8 +3157,10 @@ async function handlePaymentQuote(request: Request, env: Env): Promise<Response>
 }
 
 async function handleCouponCheck(request: Request, env: Env): Promise<Response> {
-  const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
-  if (isBypassRateLimited(ip)) return Response.json({ valid: false, error: "יותר מדי ניסיונות. נסו שוב בעוד דקה." }, { status: 429 });
+  const ip = clientIp(request);
+  if ((await checkRateLimit(env.DB, `coupon-check:${ip}`, 8, 60, () => isBypassRateLimited(ip))).limited) {
+    return Response.json({ valid: false, error: "יותר מדי ניסיונות. נסו שוב בעוד דקה." }, { status: 429 });
+  }
   let body: CheckoutQuote;
   try {
     body = (await request.json()) as CheckoutQuote;
@@ -3273,7 +3358,8 @@ async function handleAdminLaunchCheck(request: Request, env: Env): Promise<Respo
       add("תשתית", `אחסון קבצים ${name}`, "fail", "הדלי לא מחובר — העלאות קבצים ייכשלו.");
     }
   }
-  add("תשתית", "סוד ניהול ADMIN_SECRET", has(env.ADMIN_SECRET) ? "ok" : "fail", has(env.ADMIN_SECRET) ? "מוגדר (אישור בקליק ממייל פעיל)." : "חסר — קישורי אישור מהיר לא ייחתמו.");
+  add("תשתית", "סוד ניהול ADMIN_SECRET", has(env.ADMIN_SECRET) ? "ok" : "fail", has(env.ADMIN_SECRET) ? "מוגדר (אישור בקליק ממייל פעיל)." : "חסר — קישורי אישור מהיר לא ייחתמו."); 
+  add("תשתית", "מפתח חתימת קישורים LINK_SIGNING_KEY", has(env.LINK_SIGNING_KEY) ? "ok" : "warn", has(env.LINK_SIGNING_KEY) ? "מוגדר." : "לא מוגדר — קישורים וקודים נחתמים עם ADMIN_SECRET. מומלץ להגדיר סוד נפרד (32 בתים אקראיים).");
 
   // Payments
   let mode: "live" | "sandbox" | "unavailable" = "unavailable";
@@ -3446,6 +3532,19 @@ async function handleAdminBitConfirm(request: Request, env: Env): Promise<Respon
     await logEvent(env.DB, { requestId: id, serviceType, eventType: "ADMIN_ACTION", actorType: "admin", metadata: { action: "confirm_bit_payment", amount, ref } });
   }
   await activatePaidServiceRequest(env, request, id, "bit");
+  // Bit money is real: Shelly issues the invoice by hand (Morning issues only PayPal captures automatically).
+  await notifyBookkeeperOfPayment(env, {
+    channel: "bit",
+    orderRef: payRef,
+    amount: amount.toFixed(2),
+    currency: "ILS",
+    serviceName: label,
+    customerName: name || null,
+    customerEmail: email || null,
+    invoice: "manual",
+    caseRef: id,
+    note: "תשלום ב-Bit שעודד אישר ידנית.",
+  });
 
   const wa = phone ? waNumber(phone) : "";
   const text = `התשלום ב-Bit אושר והשירות "${label}" של ${name || "הלקוח"} שוחרר (${amount.toFixed(2)} ₪).${email ? " נשלח ללקוח מייל אישור." : " אין ללקוח מייל: כדאי לעדכן אותו בוואטסאפ."}`;
@@ -4099,7 +4198,7 @@ async function runAccessEndingReminders(env: Env): Promise<void> {
       subject: `תזכורת: הגישה למסמך בהזמנה ${orderNo ?? ""} נסגרת בעוד 5 ימים | על האספלט`,
       html: `<div dir="rtl" style="font-family:Arial,sans-serif;max-width:600px"><p>שלום ${escapeHtml(r.contact_name)},</p>
         <p>המסמכים שלך פתוחים להורדה 30 יום מהמסירה. נשארו 5 ימים. כדאי להוריד עותק (PDF או Word) ולשמור אצלכם.</p>
-        <p style="margin:20px 0"><a href="${url}" style="background:#f4a236;color:#1a2a4a;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:800">לאזור האישי והורדה</a></p></div>`,
+        <p style="margin:20px 0"><a href="${url}" style="background:#1F5FBF;color:#ffffff;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:800">לאזור האישי והורדה</a></p></div>`,
     }).catch(() => null);
   }
 }
@@ -4112,7 +4211,7 @@ async function ensureAccountCodeTable(db: D1Database): Promise<void> {
 }
 
 async function handleAccountCodeRequest(request: Request, env: Env): Promise<Response> {
-  if (!env.DB || !env.ADMIN_SECRET) return Response.json({ ok: false, error: "השירות לא זמין כרגע." }, { status: 503 });
+  if (!env.DB || !linkSigningKey(env)) return Response.json({ ok: false, error: "השירות לא זמין כרגע." }, { status: 503 });
   const body = (await request.json().catch(() => ({}))) as { email?: unknown };
   const email = normalizeEmail(body.email);
   if (!email) return Response.json({ ok: false, error: "כתבו כתובת מייל מלאה, למשל name@gmail.com" }, { status: 400 });
@@ -4124,8 +4223,10 @@ async function handleAccountCodeRequest(request: Request, env: Env): Promise<Res
   }
   const code = generateCode();
   const now = new Date();
+  // A fresh code ends any wrong-code lock for this email from this IP.
+  await clearRateLimit(env.DB, `acct-verify-fail:${email}:${clientIp(request)}`);
   await env.DB.prepare(`INSERT INTO account_codes (email, code_hash, created_at, expires_at) VALUES (?, ?, ?, ?)`)
-    .bind(email, await hashCode(env.ADMIN_SECRET, email, code), now.toISOString(), new Date(now.getTime() + CODE_TTL_MS).toISOString()).run();
+    .bind(email, await hashCode(linkSigningKey(env), email, code), now.toISOString(), new Date(now.getTime() + CODE_TTL_MS).toISOString()).run();
   await sendEmail(env, {
     to: email,
     subject: `קוד הכניסה שלך: ${code} | על האספלט`,
@@ -4138,24 +4239,30 @@ async function handleAccountCodeRequest(request: Request, env: Env): Promise<Res
 }
 
 async function handleAccountCodeVerify(request: Request, env: Env): Promise<Response> {
-  if (!env.DB || !env.ADMIN_SECRET) return Response.json({ ok: false, error: "השירות לא זמין כרגע." }, { status: 503 });
+  if (!env.DB || !linkSigningKey(env)) return Response.json({ ok: false, error: "השירות לא זמין כרגע." }, { status: 503 });
   const body = (await request.json().catch(() => ({}))) as { email?: unknown; code?: unknown };
   const email = normalizeEmail(body.email);
   const code = String(body.code ?? "").replace(/\D/g, "");
   if (!email || code.length !== 6) return Response.json({ ok: false, error: "הקוד הוא 6 ספרות מהמייל." }, { status: 400 });
   await ensureAccountCodeTable(env.DB);
+  // 10 wrong codes per email per day locks that email until the window passes.
+  const failKey = `acct-verify-fail:${email}:${clientIp(request)}`;
+  if (await peekRateLimit(env.DB, failKey, 10, 86400)) {
+    return Response.json({ ok: false, error: "יותר מדי ניסיונות. נסו שוב מאוחר יותר." }, { status: 429 });
+  }
   const row = await env.DB.prepare(
     `SELECT id, code_hash, tries FROM account_codes WHERE email = ? AND used_at IS NULL AND expires_at > ? ORDER BY id DESC LIMIT 1`,
   ).bind(email, new Date().toISOString()).first<{ id: number; code_hash: string; tries: number }>();
   if (!row || row.tries >= CODE_MAX_TRIES) {
     return Response.json({ ok: false, error: "הקוד פג או נוצל. בקשו קוד חדש." }, { status: 400 });
   }
-  if (row.code_hash !== (await hashCode(env.ADMIN_SECRET, email, code))) {
+  if (!constantTimeEqual(row.code_hash, await hashCode(linkSigningKey(env), email, code))) {
+    await checkRateLimit(env.DB, failKey, 10, 86400);
     await env.DB.prepare(`UPDATE account_codes SET tries = tries + 1 WHERE id = ?`).bind(row.id).run();
     return Response.json({ ok: false, error: "הקוד לא נכון. בדקו שוב את 6 הספרות במייל." }, { status: 400 });
   }
   await env.DB.prepare(`UPDATE account_codes SET used_at = ? WHERE id = ?`).bind(new Date().toISOString(), row.id).run();
-  const cookie = sessionCookieHeader(await sessionCookieValue(env.ADMIN_SECRET, email));
+  const cookie = sessionCookieHeader(await sessionCookieValue(linkSigningKey(env), email));
   return new Response(JSON.stringify({ ok: true }), { headers: { "Content-Type": "application/json", "Set-Cookie": cookie, "Cache-Control": "no-store" } });
 }
 
@@ -4221,8 +4328,10 @@ const CV_CUSTOM_MAX_REVISIONS = 2;
 const CV_PHOTO_MAX_BYTES = 400_000;
 
 async function handleSubmitCvCustom(request: Request, env: Env): Promise<Response> {
-  const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
-  if (isRateLimited(ip)) return Response.json({ error: "יותר מדי בקשות. נסו שוב בעוד כמה דקות." }, { status: 429 });
+  const ip = clientIp(request);
+  if ((await checkRateLimit(env.DB, `cv-custom:${ip}`, 12, 60, () => isRateLimited(ip))).limited) {
+    return Response.json({ error: "יותר מדי בקשות. נסו שוב בעוד כמה דקות." }, { status: 429 });
+  }
   if (!env.DB) return Response.json({ error: "השירות לא זמין כרגע." }, { status: 503 });
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   const name = sanitizeHeaderField(body.name, 100);
@@ -4313,10 +4422,10 @@ async function finishCvCustomJob(env: Env, sr: ServiceRequestRow, p: Record<stri
       html: `<div dir="rtl">ההזמנה תופק בעברית בלבד. אם צריך, אפשר להשלים ידנית.</div>`,
     });
   }
-  const { aiJob: _drop, ...rest } = p;
-  const next = { ...rest, cvBase: base, cvTailored: tailored, report, removedLines: removed, bilingualConfirmed: bilingual, reviewReadyAt: new Date().toISOString() };
-  await env.DB.prepare("UPDATE service_requests SET payload_json = ?, status = 'WAITING_FOR_CLIENT', updated_at = ? WHERE id = ?")
-    .bind(JSON.stringify(next), new Date().toISOString(), sr.id).run();
+  await persistJobPayload(env, sr.id, { cvBase: base, cvTailored: tailored, report, removedLines: removed, bilingualConfirmed: bilingual, reviewReadyAt: new Date().toISOString() }, true,
+    ["generationFailed", "generationFailedAt", "aiJobFailed", "customerFailureNoticeAt"]);
+  await env.DB.prepare("UPDATE service_requests SET status = 'WAITING_FOR_CLIENT', updated_at = ? WHERE id = ?")
+    .bind(new Date().toISOString(), sr.id).run();
   const token = job.portalToken ?? (await getPortalTokenForRequest(env.DB, sr.id));
   const orderNo = await ensureOrderNo(env.DB, sr.id);
   const link = `${PUBLIC_SITE_ORIGIN}/cv-custom/view/${token}`;
@@ -4462,11 +4571,14 @@ async function handleCvAchievementVariants(request: Request, env: Env): Promise<
 /** Draft sheets before payment (small claim / defense) as a PDF file instead of the print dialog. */
 const draftPdfLog = new Map<string, number[]>();
 async function handleDraftPdf(request: Request, env: Env): Promise<Response> {
-  const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
-  const now = Date.now();
-  const recent = (draftPdfLog.get(ip) ?? []).filter((t) => now - t < 60_000);
-  if (recent.length >= 6) return Response.json({ error: "יותר מדי בקשות. נסו שוב בעוד דקה." }, { status: 429 });
-  draftPdfLog.set(ip, [...recent, now]);
+  const pdfIp = clientIp(request);
+  const pdfHit = await checkRateLimit(env.DB, `draft-pdf:${pdfIp}`, 6, 60, () => {
+    const now = Date.now();
+    const recent = (draftPdfLog.get(pdfIp) ?? []).filter((t) => now - t < 60_000);
+    draftPdfLog.set(pdfIp, [...recent, now]);
+    return recent.length >= 6;
+  });
+  if (pdfHit.limited) return Response.json({ error: "יותר מדי בקשות. נסו שוב בעוד דקה." }, { status: 429 });
   let body: { html?: unknown; title?: unknown; lang?: unknown; stylesheets?: unknown };
   try {
     body = await request.json();
@@ -4524,26 +4636,38 @@ async function handleCvCustomDecision(request: Request, env: Env): Promise<Respo
     const used = Number(p.revisionsUsed ?? 0);
     if (used >= CV_CUSTOM_MAX_REVISIONS) return Response.json({ ok: false, error: "נוצלו כל סבבי התיקון. אפשר לאשר, או לכתוב לנו." }, { status: 400 });
     if (!notes) return Response.json({ ok: false, error: "כתבו מה לתקן." }, { status: 400 });
-    const next = {
-      ...p, customerNotes: [p.customerNotes, notes].filter(Boolean).join("\n"), revisionsUsed: used + 1,
-      aiJob: { kind: "cv_custom", requirePaid: true, origin: new URL(request.url).origin, portalToken: token }
-    };
-    await env.DB.prepare("UPDATE service_requests SET payload_json = ?, status = 'PAID', updated_at = ? WHERE id = ?").bind(JSON.stringify(next), new Date().toISOString(), sr.id).run();
+    // Merged into the stored payload (not a stale copy of it), so concurrent writers keep their keys.
+    await persistJobPayload(env, sr.id, {
+      customerNotes: [p.customerNotes, notes].filter(Boolean).join("\n"), revisionsUsed: used + 1,
+      aiJob: { kind: "cv_custom", requirePaid: true, origin: new URL(request.url).origin, portalToken: token },
+    }, false);
+    await env.DB.prepare("UPDATE service_requests SET status = 'PAID', updated_at = ? WHERE id = ?").bind(new Date().toISOString(), sr.id).run();
     return Response.json({ ok: true, message: "קיבלנו. מעדכנים — מייל יגיע תוך כמה דקות." });
   }
   if (body.action !== "approve") return Response.json({ ok: false, error: "פעולה לא מוכרת." }, { status: 400 });
   if (notes) {
     // A note at approval time: apply it with one more tailoring round instead of ignoring it.
-    const next = { ...p, customerNotes: [p.customerNotes, notes].filter(Boolean).join("\n"), aiJob: { kind: "cv_custom", requirePaid: true, origin: new URL(request.url).origin, portalToken: token } };
-    await env.DB.prepare("UPDATE service_requests SET payload_json = ?, status = 'PAID', updated_at = ? WHERE id = ?").bind(JSON.stringify(next), new Date().toISOString(), sr.id).run();
+    await persistJobPayload(env, sr.id, {
+      customerNotes: [p.customerNotes, notes].filter(Boolean).join("\n"),
+      aiJob: { kind: "cv_custom", requirePaid: true, origin: new URL(request.url).origin, portalToken: token },
+    }, false);
+    await env.DB.prepare("UPDATE service_requests SET status = 'PAID', updated_at = ? WHERE id = ?").bind(new Date().toISOString(), sr.id).run();
     return Response.json({ ok: true, message: "קיבלנו את ההערה. נעדכן ונשלח שוב לאישור." });
   }
-  await env.DB.prepare("UPDATE service_requests SET status = 'IN_PROGRESS', updated_at = ? WHERE id = ?").bind(new Date().toISOString(), sr.id).run();
+  // Atomic: only one concurrent approve moves WAITING_FOR_CLIENT -> IN_PROGRESS (a double click must not produce the files twice).
+  // The claim also stamps approveStartedAt; the stuck-order sweep keys on that marker, never on status + updated_at.
+  const claimNow = new Date().toISOString();
+  const claimApprove = await env.DB.prepare("UPDATE service_requests SET status = 'IN_PROGRESS', payload_json = json_set(COALESCE(payload_json, '{}'), '$.approveStartedAt', ?), updated_at = ? WHERE id = ? AND status = 'WAITING_FOR_CLIENT'")
+    .bind(claimNow, claimNow, sr.id).run();
+  if (claimApprove.meta && Number(claimApprove.meta.changes ?? 1) === 0) {
+    return Response.json({ ok: false, error: "ההזמנה כבר טופלה." }, { status: 409 });
+  }
   try {
     const files = await produceCvCustomFiles(env, sr, p);
     const now = new Date().toISOString();
-    await env.DB.prepare("UPDATE service_requests SET payload_json = ?, status = 'COMPLETED', delivered_at = ?, updated_at = ? WHERE id = ?")
-      .bind(JSON.stringify({ ...p, cvCustomFiles: files, approvedAt: now }), now, now, sr.id).run();
+    await persistJobPayload(env, sr.id, { cvCustomFiles: files, approvedAt: now }, false, ["approveStartedAt"]);
+    await env.DB.prepare("UPDATE service_requests SET status = 'COMPLETED', delivered_at = ?, updated_at = ? WHERE id = ?")
+      .bind(now, now, sr.id).run();
     const orderUrl = await orderPageUrl(env, sr.id);
     if (sr.contact_email) {
       await sendEmail(env, {
@@ -4558,7 +4682,7 @@ async function handleCvCustomDecision(request: Request, env: Env): Promise<Respo
     return Response.json({ ok: true, message: "הקבצים מוכנים." });
   } catch (e) {
     console.error("[cv_custom] production failed", e);
-    await env.DB.prepare("UPDATE service_requests SET status = 'WAITING_FOR_CLIENT', updated_at = ? WHERE id = ?").bind(new Date().toISOString(), sr.id).run();
+    await env.DB.prepare("UPDATE service_requests SET status = 'WAITING_FOR_CLIENT', payload_json = json_remove(COALESCE(payload_json, '{}'), '$.approveStartedAt'), updated_at = ? WHERE id = ?").bind(new Date().toISOString(), sr.id).run();
     await notifyOpsRecipients(env, { subject: `⚠️ קורות חיים מותאמים — הפקת הקבצים נכשלה — ${sr.contact_name}`, html: `<div dir="rtl">${escapeHtml(String(e).slice(0, 300))}</div>` });
     return Response.json({ ok: false, error: "הפקת הקבצים נכשלה. קיבלנו התראה ונטפל. אפשר לנסות שוב בעוד כמה דקות." }, { status: 500 });
   }
@@ -4571,6 +4695,9 @@ const CV_FILE_LABELS: Record<string, [string, string]> = {
   "cv-en-designed.pdf": ["CV in English — PDF", "designed"],
   "cv-en-ats.pdf": ["CV in English — ATS PDF", "for job sites"],
   "cv-en.docx": ["CV in English — Word", "editable"],
+  "cv-ar-designed.pdf": ["קורות חיים בערבית מעוצבים — PDF", "לשליחה לאדם"],
+  "cv-ar-ats.pdf": ["קורות חיים בערבית, גרסת ATS — PDF", "לאתרי משרות"],
+  "cv-ar.docx": ["קורות חיים בערבית — Word", "לעריכה"],
 };
 
 async function handleCvCustomView(token: string, env: Env): Promise<Response> {
@@ -4594,13 +4721,15 @@ async function handleCvCustomView(token: string, env: Env): Promise<Response> {
     }), { headers });
   }
   const text = sr.status === "AWAITING_PAYMENT" || sr.status === "NEW" ? "ההזמנה ממתינה לתשלום."
+    : p.generationFailed ? CV_CUSTOM_FAILURE_VIEW_TEXT
     : sr.status === "IN_PROGRESS" ? "מפיקים את הקבצים. זה לוקח עד דקה."
       : "מתאימים את קורות החיים למשרה. זה לוקח כמה דקות, ונשלח מייל כשמוכן לאישורך.";
   return new Response(renderCvCustomWaiting(orderNo, text), { headers });
 }
 
 async function handleCvCustomFile(token: string, name: string, env: Env): Promise<Response> {
-  if (!env.DB || !CV_FILE_LABELS[name]) return new Response("לא נמצא.", { status: 404 });
+  // The file must be one of the order's own stored files (not a fixed label list), so every language the order produced downloads.
+  if (!env.DB) return new Response("לא נמצא.", { status: 404 });
   const id = await resolveSecureLink(env.DB, token);
   const sr = id ? await getServiceRequest(env.DB, id) : null;
   if (!sr || sr.status !== "COMPLETED" || !accessState(sr.delivered_at).open) return new Response("הקובץ לא זמין.", { status: 404 });
@@ -5619,6 +5748,7 @@ async function handleSubmitSmallClaims(request: Request, env: Env, role: "plaint
   });
 
   let versionNumber = 0;
+  const rejectedFiles: string[] = [];
   const filesForAnalysis: GoReadyAnalysisFile[] = [];
   for (const file of files) {
     const buffer = await file.arrayBuffer();
@@ -5628,7 +5758,10 @@ async function handleSubmitSmallClaims(request: Request, env: Env, role: "plaint
       bytes: new Uint8Array(buffer),
       maxBytes: GOREADY_MAX_FILE_BYTES,
     });
-    if (uploadCheck.decision === "REJECT") continue;
+    if (uploadCheck.decision === "REJECT") {
+      rejectedFiles.push(sanitizeHeaderField(file.name, 120));
+      continue;
+    }
     const storageKey = generateStorageKey(file.name);
     await putCvFile(env.CV_FILES, storageKey, buffer, file.type);
     await insertCvFile(env.DB, {
@@ -5650,28 +5783,28 @@ async function handleSubmitSmallClaims(request: Request, env: Env, role: "plaint
 
   const facts: SmallClaimsCaseFacts = { myCity, opposingPartyName, opposingPartyCity, claimAmount, serviceDate: serviceDate || undefined, fileCategories };
   // Drafting runs only after payment (runDeferredAiJobs).
-  await env.DB.prepare("UPDATE service_requests SET payload_json = ?, updated_at = ? WHERE id = ?")
-    .bind(JSON.stringify({
-      freeText: fullStory,
-      rawFreeText: freeText,
-      transcriptText: transcriptText || undefined,
-      links: links.length ? links : undefined,
-      myCity, opposingPartyName, opposingPartyCity,
-      claimAmount: claimAmount != null ? String(claimAmount) : "",
-      serviceDate, mediaUrl: mediaUrl || undefined,
-      courtLocation: courtLocationEntry?.id, courtLocationLabel: courtLocationEntry?.label, courtVenueBasis,
-      // Kept outside aiJob (dropped after drafting): the exhibits book titles each file by it.
-      fileCategories: fileCategories?.length ? fileCategories : undefined,
-      aiJob: { kind: "small_claims", requirePaid: true, role, facts, docxExtracted, origin: new URL(request.url).origin, customerId },
-    }), new Date().toISOString(), serviceRequestId)
-    .run();
+  // Merged into the payload stored at creation (documentLanguage, selfHelpAckAt, tosAcceptedAt, rawInput ...), never replacing it.
+  await persistJobPayload(env, serviceRequestId, {
+    freeText: fullStory,
+    rawFreeText: freeText,
+    transcriptText: transcriptText || undefined,
+    links: links.length ? links : undefined,
+    myCity, opposingPartyName, opposingPartyCity,
+    claimAmount: claimAmount != null ? String(claimAmount) : "",
+    serviceDate, mediaUrl: mediaUrl || undefined,
+    courtLocation: courtLocationEntry?.id, courtLocationLabel: courtLocationEntry?.label, courtVenueBasis,
+    // Kept outside aiJob (dropped after drafting): the exhibits book titles each file by it.
+    fileCategories: fileCategories?.length ? fileCategories : undefined,
+    aiJob: { kind: "small_claims", requirePaid: true, role, facts, docxExtracted, origin: new URL(request.url).origin, customerId },
+  }, false);
 
   return Response.json({
     ok: true,
     requestId: serviceRequestId,
-    message: role === "plaintiff"
+    message: (role === "plaintiff"
       ? "החומרים נקלטו. אחרי התשלום תנוסח טיוטת כתב התביעה, תיבדק ותישלח אליך למייל."
-      : "החומרים נקלטו. אחרי התשלום תנוסח טיוטת כתב ההגנה, תיבדק ותישלח אליך למייל.",
+      : "החומרים נקלטו. אחרי התשלום תנוסח טיוטת כתב ההגנה, תיבדק ותישלח אליך למייל.") + rejectedFilesNote(rejectedFiles),
+    ...(rejectedFiles.length ? { rejectedFiles } : {}),
   });
 }
 
@@ -5796,6 +5929,7 @@ async function handleSubmitLegalDemand(request: Request, env: Env, kind: LegalDe
 
   // Evidence first, so exhibit numbers exist before the letter references them.
   const exhibits: LegalDemandExhibit[] = [];
+  const rejectedDemandFiles: string[] = [];
   let exhibitNumber = 1;
   for (const [index, file] of files.entries()) {
     const buffer = await file.arrayBuffer();
@@ -5805,7 +5939,10 @@ async function handleSubmitLegalDemand(request: Request, env: Env, kind: LegalDe
       bytes: new Uint8Array(buffer),
       maxBytes: LEGAL_DEMAND_MAX_FILE_BYTES,
     });
-    if (check.decision === "REJECT") continue;
+    if (check.decision === "REJECT") {
+      rejectedDemandFiles.push(sanitizeHeaderField(file.name, 120));
+      continue;
+    }
     const storageKey = generateEvidenceStorageKey(file.name);
     if (env.EVIDENCE_FILES) {
       await env.EVIDENCE_FILES.put(storageKey, buffer, { httpMetadata: { contentType: file.type } });
@@ -5905,7 +6042,8 @@ async function handleSubmitLegalDemand(request: Request, env: Env, kind: LegalDe
     ok: true,
     requestId: serviceRequestId,
     caseNumber,
-    message: "החומרים התקבלו. לאחר התשלום והבדיקה המקצועית, מכתב הדרישה יישלח למייל שלכם מוכן לשליחה.",
+    message: "החומרים התקבלו. לאחר התשלום והבדיקה המקצועית, מכתב הדרישה יישלח למייל שלכם מוכן לשליחה." + rejectedFilesNote(rejectedDemandFiles),
+    ...(rejectedDemandFiles.length ? { rejectedFiles: rejectedDemandFiles } : {}),
   });
 }
 
@@ -5916,7 +6054,8 @@ async function handleLegalDemandLetterPage(token: string, env: Env): Promise<Res
   if (!serviceRequestId) return new Response("קישור לא תקין או שפג תוקפו.", { status: 404 });
   const req = await getServiceRequest(env.DB, serviceRequestId);
   if (!req) return new Response("הפנייה המבוקשת לא נמצאה.", { status: 404 });
-  if (req.status !== "PAID" && req.status !== "COMPLETED" && req.status !== "WAITING_FOR_CLIENT") {
+  // Opens only at COMPLETED: that is set when Oded approves and sends it. PAID means paid but not yet checked.
+  if (req.status !== "COMPLETED") {
     return new Response(
       `<!doctype html><html dir="rtl" lang="he"><head><meta charset="utf-8"><title>ממתין</title></head>
        <body style="font-family:Heebo,sans-serif;max-width:520px;margin:60px auto;padding:0 20px;text-align:center">
@@ -5983,7 +6122,7 @@ async function handleAdminLegalDemandApprove(id: string, request: Request, env: 
     html: `<div dir="rtl" style="font-family: sans-serif;">
       <h2>שלום ${escapeHtml(serviceRequest.contact_name)},</h2>
       <p>מכתב הדרישה בהזמנה ${escapeHtml(orderNo ?? legalCase.case_number)} מוכן.</p>
-      <p><a href="${letterUrl}" style="display:inline-block;background:#f4a236;color:#1a2a4a;padding:10px 20px;text-decoration:none;border-radius:8px;font-weight:bold">לצפייה והורדה (PDF / Word)</a></p>
+      <p><a href="${letterUrl}" style="display:inline-block;background:#1F5FBF;color:#ffffff;padding:10px 20px;text-decoration:none;border-radius:8px;font-weight:bold">לצפייה והורדה (PDF / Word)</a></p>
       <p>את המכתב שולחים אתם לצד השני. אנחנו לא שולחים אותו במקומכם, וזה לא ייעוץ משפטי.</p>
       ${revision?.html ?? ""}
     </div>`,
@@ -6347,6 +6486,16 @@ interface DeferredAiJob {
   attempts?: number;
 }
 
+/** Re-reads the CURRENT payload and merges the job result into it (see mergeJobPayload). done=true removes aiJob. */
+async function persistJobPayload(env: Env, serviceRequestId: string, updates: Record<string, any>, done: boolean, remove?: string[]): Promise<Record<string, any>> {
+  const row = await env.DB.prepare("SELECT payload_json FROM service_requests WHERE id = ?").bind(serviceRequestId).first<{ payload_json: string | null }>();
+  const merged = mergeJobPayload(parsePayloadJson(row?.payload_json), updates, { done, remove });
+  await env.DB.prepare("UPDATE service_requests SET payload_json = ?, updated_at = ? WHERE id = ?")
+    .bind(JSON.stringify(merged), new Date().toISOString(), serviceRequestId)
+    .run();
+  return merged;
+}
+
 /** Rebuilds the AI inputs from the stored uploads (R2), the same way the submit path did. */
 async function loadDeferredAnalysisFiles(
   env: Env,
@@ -6480,9 +6629,7 @@ async function finishGoReadyJob(env: Env, sr: ServiceRequestRow, p: Record<strin
   // if payment already landed) until the admin reviews this analysis and
   // clicks "approve and send" (handleAdminGoReadyApprove below). Nothing
   // past this point may email the client the analysis itself.
-  await env.DB.prepare("UPDATE service_requests SET payload_json = ?, updated_at = ? WHERE id = ?")
-    .bind(JSON.stringify(updatedPayload), new Date().toISOString(), serviceRequestId)
-    .run();
+  await persistJobPayload(env, serviceRequestId, updatedPayload, true);
 
   const reportUrl = new URL(`/goready/report/${portalToken}`, origin).toString();
   const adminUrl = new URL(`/admin/requests/${serviceRequestId}`, origin).toString();
@@ -6601,9 +6748,7 @@ async function finishSmallClaimsJob(env: Env, sr: ServiceRequestRow, p: Record<s
   // Status intentionally NOT touched here - stays AWAITING_PAYMENT (or PAID)
   // until the admin reviews and clicks "approve and send" below. Nothing
   // past this point may email the client the draft itself.
-  await env.DB.prepare("UPDATE service_requests SET payload_json = ?, updated_at = ? WHERE id = ?")
-    .bind(JSON.stringify(updatedPayload), new Date().toISOString(), serviceRequestId)
-    .run();
+  await persistJobPayload(env, serviceRequestId, updatedPayload, true);
 
   const adminUrl = new URL(`/admin/requests/${serviceRequestId}`, origin).toString();
   const subject = role === "plaintiff"
@@ -6745,9 +6890,7 @@ async function finishEmployerClaimJob(env: Env, sr: ServiceRequestRow, p: Record
     reportGeneratedAt: new Date().toISOString(),
   };
   // Stays PAID until Oded approves (handleAdminGoReadyApprove handles employer_claim too).
-  await env.DB.prepare("UPDATE service_requests SET payload_json = ?, updated_at = ? WHERE id = ?")
-    .bind(JSON.stringify(updatedPayload), new Date().toISOString(), serviceRequestId)
-    .run();
+  await persistJobPayload(env, serviceRequestId, updatedPayload, true);
 
   const reportUrl = new URL(`/goready/report/${portalToken}`, origin).toString();
   const adminUrl = new URL(`/admin/requests/${serviceRequestId}`, origin).toString();
@@ -6768,8 +6911,8 @@ async function finishEmployerClaimJob(env: Env, sr: ServiceRequestRow, p: Record
       ${mediaUrlEmailRow(mediaUrl)}
       <p><a href="${adminUrl}">ניהול</a> | <a href="${reportUrl}">כתב תביעה</a></p>
     </div>`;
-  const quickApprove = env.ADMIN_SECRET
-    ? new URL(await signQuickApprovePath(env.ADMIN_SECRET, serviceRequestId), origin).toString()
+  const quickApprove = linkSigningKey(env)
+    ? new URL(await signQuickApprovePath(linkSigningKey(env), serviceRequestId), origin).toString()
     : adminUrl;
   await notifyOpsRecipients(env, {
     subject: `${subject} — ממתין לאישורך`,
@@ -6784,6 +6927,9 @@ async function finishRightTimingJob(env: Env, sr: ServiceRequestRow, p: Record<s
   const row = await getRightTimingByServiceRequestId(env.DB, sr.id);
   if (!row) throw new Error("right timing row missing");
   const { out } = await autoDeliverRightTiming(env, job.origin || PUBLIC_SITE_ORIGIN, row);
+  // Keep the job alive until the report is ready: a temporary fallback / unverified astrology text is retried
+  // (the runner stops after DEFERRED_JOB_MAX_ATTEMPTS and alerts Oded).
+  if (out.reportStatus !== "ready") throw new Error(`right-timing report not ready (${out.reportStatus ?? "unknown"})`);
   const { aiJob: _drop, ...rest } = p;
   await env.DB.prepare("UPDATE service_requests SET payload_json = ?, updated_at = ? WHERE id = ?")
     .bind(JSON.stringify(rest), new Date().toISOString(), sr.id).run();
@@ -6795,12 +6941,28 @@ async function finishRightTimingJob(env: Env, sr: ServiceRequestRow, p: Record<s
   });
 }
 
+const CV_CUSTOM_STUCK_MS = 30 * 60 * 1000;
+
+/**
+ * A cv_custom approve that died mid-production (Worker killed, browser rendering hung) leaves the order
+ * IN_PROGRESS with no way back. After 30 minutes it returns to WAITING_FOR_CLIENT so the customer can approve again.
+ * Orders with a queued aiJob (a revision in progress is PAID, not IN_PROGRESS) are not touched.
+ */
+async function resetStuckCvCustomOrders(env: Env): Promise<number> {
+  const cutoff = new Date(Date.now() - CV_CUSTOM_STUCK_MS).toISOString();
+  const res = await env.DB.prepare(
+    "UPDATE service_requests SET status = 'WAITING_FOR_CLIENT', payload_json = json_remove(payload_json, '$.approveStartedAt'), updated_at = ? WHERE service_type LIKE 'cv_custom%' AND status = 'IN_PROGRESS' AND json_extract(payload_json, '$.approveStartedAt') IS NOT NULL AND json_extract(payload_json, '$.approveStartedAt') < ? AND json_extract(payload_json, '$.aiJob.kind') IS NULL",
+  ).bind(new Date().toISOString(), cutoff).run();
+  return Number(res.meta?.changes ?? 0);
+}
+
 const DEFERRED_JOB_STALE_MS = 10 * 60 * 1000;
 const DEFERRED_JOB_MAX_ATTEMPTS = 3;
 
 /** Every minute: run pending AI jobs (paid ones, or ones without a payment gate). */
 async function runDeferredAiJobs(env: Env): Promise<void> {
   if (!env.DB) return;
+  await resetStuckCvCustomOrders(env).catch((e) => console.warn("[cv_custom] stuck sweep failed", e));
   const { results } = await env.DB.prepare(
     // Unpaid gated jobs are filtered here, not in the loop: otherwise 20 old unpaid previews
     // (articles are written before payment) would fill the window and starve paid jobs.
@@ -6852,12 +7014,31 @@ async function runDeferredAiJobs(env: Env): Promise<void> {
         // Re-read: the job may have stored a newer text before it failed; do not overwrite it with the stale snapshot.
         let base: Record<string, any> = p;
         try { base = JSON.parse((await getServiceRequest(env.DB, sr.id))?.payload_json || "{}"); } catch { }
+        const isCvKind = job.kind === "cv_polish" || job.kind === "cv_custom";
+        const failedAt = new Date().toISOString();
         const { aiJob: _drop, ...rest } = base;
         await env.DB.prepare("UPDATE service_requests SET payload_json = ?, updated_at = ? WHERE id = ?")
-          .bind(JSON.stringify({ ...rest, aiJobFailed: String(e).slice(0, 300) }), new Date().toISOString(), sr.id).run();
+          .bind(JSON.stringify({
+            ...rest,
+            aiJobFailed: String(e).slice(0, 300),
+            // The view page of a custom CV shows CV_CUSTOM_FAILURE_VIEW_TEXT while this flag is set.
+            ...(job.kind === "cv_custom" ? { generationFailed: true, generationFailedAt: failedAt } : {}),
+          }), failedAt, sr.id).run();
+        // The customer is told once that the CV could not be produced (a failed job must not stay silent).
+        if (isCvKind && sr.contact_email && !base.customerFailureNoticeAt) {
+          const mailRes = await sendEmail(env, {
+            to: sr.contact_email,
+            subject: "עדכון לגבי קורות החיים שלך | על האספלט",
+            html: `<div dir="rtl" style="font-family:Arial,sans-serif;max-width:600px"><p>שלום ${escapeHtml(sr.contact_name ?? "")},</p><p>${escapeHtml(CV_POLISH_FINAL_FAILURE_EMAIL_TEXT)}</p></div>`,
+          }).catch(() => ({ ok: false }) as { ok: boolean });
+          if (mailRes.ok) {
+            await env.DB.prepare("UPDATE service_requests SET payload_json = json_set(payload_json, '$.customerFailureNoticeAt', ?) WHERE id = ?")
+              .bind(failedAt, sr.id).run().catch(() => undefined);
+          }
+        }
         // A failed free revision: the stored text can be sent with Oded's one-tap link (aiJob is gone now).
-        const approve = job.kind === "doc_revision" && env.ADMIN_SECRET
-          ? new URL(await signQuickApprovePath(env.ADMIN_SECRET, sr.id), job.origin || PUBLIC_SITE_ORIGIN).toString()
+        const approve = job.kind === "doc_revision" && linkSigningKey(env)
+          ? new URL(await signQuickApprovePath(linkSigningKey(env), sr.id), job.origin || PUBLIC_SITE_ORIGIN).toString()
           : "";
         await notifyOpsRecipients(env, {
           subject: `עיבוד AI נכשל 3 פעמים — ${job.kind} — ${sr.contact_name ?? sr.id}`,
@@ -7008,8 +7189,7 @@ async function finishDriverShieldJob(env: Env, sr: ServiceRequestRow, p: Record<
     requestType,
   });
   const letterUrl = new URL(`/driver-shield/letter/${letterToken}`, request.url).toString();
-  await env.DB.prepare("UPDATE service_requests SET payload_json = ? WHERE id = ?")
-    .bind(JSON.stringify({
+  await persistJobPayload(env, serviceRequestId, {
       notes, fileName, ticketTypeHint, ticketTypeOther: ticketTypeOther || undefined, authorityHint, incidentContext, driverLicenseYears,
       evidenceFilesJson: evidenceFiles.length ? JSON.stringify(evidenceFiles) : undefined,
       ticketNumberHint,
@@ -7029,8 +7209,7 @@ async function finishDriverShieldJob(env: Env, sr: ServiceRequestRow, p: Record<
       appealDraft,
       letterToken,
       mediaUrl: mediaUrl || undefined,
-    }), serviceRequestId)
-    .run();
+  }, true);
 
   const adminSubject = `מגן נהג — שולם, טיוטה מוכנה לאישור - ${name} (${analysis.issuing_authority})`;
   const emailHtml = `
@@ -7364,12 +7543,21 @@ async function handleSubmitDriverShield(request: Request, env: Env): Promise<Res
     return Response.json({ error: "חסרים שדות חובה." }, { status: 400 });
   }
 
+  // The main ticket file is checked by content (signature, type, 8MB) before anything is stored.
+  if (fileBase64.length > Math.ceil((8 * 1024 * 1024 * 4) / 3) + 8) {
+    return Response.json({ error: REJECTED_FILE_MESSAGE }, { status: 413 });
+  }
   const fileBytes = base64ToArrayBuffer(fileBase64);
+  const ticketCheck = inspectUpload({ filename: fileName, declaredType: fileType, bytes: new Uint8Array(fileBytes), maxBytes: 8 * 1024 * 1024 });
+  if (ticketCheck.decision === "REJECT") {
+    return Response.json({ error: REJECTED_FILE_MESSAGE, rejectedFiles: [sanitizeHeaderField(fileName, 120)] }, { status: 400 });
+  }
 
   // Evidence cards 2-4 (photos, dashcam video, supporting documents): at most
   // 8 files / 20MB, each checked by content, stored in the evidence bucket.
   const rawExtra = Array.isArray(body.extraFiles) ? (body.extraFiles as Array<Record<string, unknown>>).slice(0, 8) : [];
   const evidenceFiles: Array<{ category: string; fileName: string; storageKey: string; size: number }> = [];
+  const rejectedEvidence: string[] = [];
   let evidenceBytes = 0;
   for (const item of rawExtra) {
     const category = ["photos", "video", "documents"].includes(String(item.category)) ? String(item.category) : "documents";
@@ -7381,7 +7569,10 @@ async function handleSubmitDriverShield(request: Request, env: Env): Promise<Res
     evidenceBytes += bytes.byteLength;
     if (evidenceBytes > 20 * 1024 * 1024) break;
     const check = inspectUpload({ filename: extraName, declaredType: extraType, bytes, maxBytes: 15 * 1024 * 1024 });
-    if (check.decision === "REJECT") continue;
+    if (check.decision === "REJECT") {
+      rejectedEvidence.push(extraName);
+      continue;
+    }
     const key = `driver_shield/evidence/${crypto.randomUUID()}-${category}${extraName.includes(".") ? extraName.slice(extraName.lastIndexOf(".")) : ""}`;
     if (env.EVIDENCE_FILES) {
       await env.EVIDENCE_FILES.put(key, bytes, { httpMetadata: { contentType: extraType || "application/octet-stream" } });
@@ -7453,7 +7644,8 @@ async function handleSubmitDriverShield(request: Request, env: Env): Promise<Res
   return Response.json({
     ok: true,
     requestId: serviceRequestId,
-    message: "הדוח נקלט. לאחר התשלום והבדיקה המקצועית, תקבל את הדוח למייל.",
+    message: "הדוח נקלט. לאחר התשלום והבדיקה המקצועית, תקבל את הדוח למייל." + rejectedFilesNote(rejectedEvidence),
+    ...(rejectedEvidence.length ? { rejectedFiles: rejectedEvidence } : {}),
   });
 }
 
@@ -7541,7 +7733,7 @@ async function handleSendAppeal(request: Request, env: Env): Promise<Response> {
     // or by registered mail.
 
     // 2. הפקת מספר סימוכין ייחודי למעקב
-    const sessionId = `APP-${Date.now().toString(36).toUpperCase()}-${Math.floor(Math.random() * 1000)}`;
+    const sessionId = generateAppealSessionId();
 
     // 3. בניית תוכן המכתב המשפטי
     const legalInfo = LEGAL_DATABASE[LEGAL_KEY_ALIASES[department] || department];
@@ -7620,49 +7812,42 @@ ${full_name}
 }
 
 async function handleGetAppealStatus(request: Request, env: Env): Promise<Response> {
+  const headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
   try {
+    const ip = clientIp(request);
+    // Appeal lookups: 20 per 10 minutes per IP (shared D1 limiter) so session ids cannot be enumerated.
+    if ((await checkRateLimit(env.DB, `appeal-lookup:${ip}`, 20, 600, () => isRateLimited(ip))).limited) {
+      return new Response(JSON.stringify({ error: 'יותר מדי בקשות. נסו שוב בעוד כמה דקות.' }), { status: 429, headers });
+    }
     const url = new URL(request.url);
-    const sessionId = url.searchParams.get('sessionId');
-    const dohNumber = url.searchParams.get('dohNumber') || url.searchParams.get('doh');
-
-    if (!sessionId && !dohNumber) {
-      return new Response(JSON.stringify({ error: 'נדרש מזהה פנייה או מספר דוח' }), {
-        status: 400,
-        headers: { 'Content-Type': 'application/json' },
-      });
+    const lookup = validateAppealLookup(
+      url.searchParams.get('sessionId'),
+      url.searchParams.get('dohNumber') || url.searchParams.get('doh'),
+    );
+    if (!lookup.ok) {
+      return new Response(JSON.stringify({ error: lookup.error }), { status: 400, headers });
     }
 
     const db = env.DB;
     if (!db) {
-      return new Response(JSON.stringify({ error: 'חיבור למסד הנתונים D1 אינו זמין' }), {
-        status: 500,
-        headers: { 'Content-Type': 'application/json' },
-      });
+      return new Response(JSON.stringify({ error: 'חיבור למסד הנתונים D1 אינו זמין' }), { status: 500, headers });
     }
 
     const record = await db.prepare(`
       SELECT session_id, city, department, doh_number, user_name, email_sent, email_subject, email_body, status, created_at
       FROM appeal_logs
-      WHERE session_id = ? OR doh_number = ?
+      WHERE session_id = ? AND doh_number = ?
       ORDER BY id DESC
       LIMIT 1
-    `).bind(sessionId || '', dohNumber || '').first();
+    `).bind(lookup.sessionId, lookup.doh).first();
 
     if (!record) {
-      return new Response(JSON.stringify({ error: 'לא נמצאה פנייה תואמת במערכת' }), {
-        status: 404,
-        headers: { 'Content-Type': 'application/json' },
-      });
+      return new Response(JSON.stringify({ error: 'לא נמצאה פנייה תואמת במערכת' }), { status: 404, headers });
     }
 
-    return new Response(JSON.stringify({ success: true, appeal: record }), {
-      headers: { 'Content-Type': 'application/json' },
-    });
+    return new Response(JSON.stringify({ success: true, appeal: record }), { headers });
   } catch (error: any) {
-    return new Response(JSON.stringify({ error: error.message || 'שגיאה באיתור הפנייה' }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' },
-    });
+    return new Response(JSON.stringify({ error: error.message || 'שגיאה באיתור הפנייה' }), { status: 500, headers });
   }
 }
 
@@ -7841,6 +8026,10 @@ async function handleSubmitBeforeSign(request: Request, env: Env): Promise<Respo
 
   if (!contactName || !contactPhone || !employerName || !roleTitle) {
     return Response.json({ error: "חסרים שדות חובה." }, { status: 400 });
+  }
+  // The report is delivered by email, so the address is required (not optional) at submit.
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) {
+    return Response.json({ error: "יש להזין כתובת אימייל כדי שנוכל לשלוח את הדוח." }, { status: 400 });
   }
 
   const documentsRaw = Array.isArray(body.documents) ? (body.documents as unknown[]) : [];
@@ -8548,7 +8737,7 @@ async function resolveMatchConnectToken(
 ): Promise<{ pairId: string; side: MatchSide } | null> {
   for (const pair of await listIntroducedMatchPairs(db)) {
     for (const side of ["agent", "employer"] as const) {
-      if ((await matchConnectToken(pair.id, side)) === token) return { pairId: pair.id, side };
+      if (constantTimeEqual(await matchConnectToken(pair.id, side), token)) return { pairId: pair.id, side };
     }
   }
   return null;
@@ -8705,11 +8894,11 @@ async function resolveMatchStatusToken(
   // MATCH volume is small enough that this is cheap; avoids a new column.
   const agents = await db.prepare(`SELECT * FROM match_agent_profiles WHERE status = 'ACTIVE'`).all<MatchAgentProfileRow>();
   for (const a of agents.results ?? []) {
-    if ((await matchStatusToken(a.id)) === token) return { kind: "agent", record: a };
+    if (constantTimeEqual(await matchStatusToken(a.id), token)) return { kind: "agent", record: a };
   }
   const jobs = await db.prepare(`SELECT * FROM match_employer_jobs WHERE status = 'ACTIVE'`).all<MatchEmployerJobRow>();
   for (const j of jobs.results ?? []) {
-    if ((await matchStatusToken(j.id)) === token) return { kind: "job", record: j };
+    if (constantTimeEqual(await matchStatusToken(j.id), token)) return { kind: "job", record: j };
   }
   return { kind: null, record: null };
 }
@@ -9296,10 +9485,27 @@ async function runRightTimingAnalysis(env: Env, row: RightTimingRow): Promise<Re
       console.warn("[right-timing] timing rules failed", e);
     }
   }
+  // Natal chart (always, from the birth date and city), transit-to-natal aspects, the aspect-based verdict and the
+  // single computed-data block for the AI: real astronomy, no AI.
+  let astro: ReturnType<typeof prepareRightTimingAstro> | null = null;
+  try {
+    const chart = chartForRow(row, out.natalChart, out.birthTimeKnown === true || Boolean(out.natal?.angles));
+    if (chart) {
+      astro = prepareRightTimingAstro({ chart, timingReport: out.timingReport ?? null, ask: out.timingAsk ?? null, mercuryRetrogradeNow: currentTransitSnapshot().mercuryRetrograde });
+      out.natalChart = chart;
+      out.transitAspects = astro.transitAspects;
+      out.timingVerdict = astro.verdict;
+      out.rankedWindows = astro.windows;
+    }
+  } catch (e) {
+    console.warn("[right-timing] natal chart / transit aspects failed", e);
+  }
   let aiDiagnosis = null;
   let rightTimingAiErr: unknown = null;
   try {
     aiDiagnosis = await analyzeRightTimingWithAi(env, {
+      computedAstro: astro?.computed,
+      deterministicAstroSummary: astro?.deterministicSummary,
       customerName: row.customer_full_name,
       dilemmaContext: String(row.dilemma_context || ""),
       natal: out.natal ?? null,
@@ -9318,7 +9524,9 @@ async function runRightTimingAnalysis(env: Env, row: RightTimingRow): Promise<Re
   out.aiDiagnosis = aiDiagnosis;
   out.aiSource = aiDiagnosis?.source ?? "season-fallback";
   const valid = validateRightTimingDiagnosis(aiDiagnosis);
-  const isFallback = aiDiagnosis?.source === "rule-based" || aiDiagnosis?.source === "season-fallback";
+  // astroCheck "failed" = the AI text mentioned data that is not in the computed block, twice: the report stays
+  // pending (temporary_fallback) for review and is never emailed with unverified or generic text.
+  const isFallback = aiDiagnosis?.source === "rule-based" || aiDiagnosis?.source === "season-fallback" || aiDiagnosis?.astroCheck === "failed";
   out.aiDiagnosis = valid ? aiDiagnosis : null;
   out.aiSource = valid ? (aiDiagnosis?.source ?? "rule-based") : "failed";
   out.reportStatus = valid ? (isFallback ? "temporary_fallback" : "ready") : "failed";
@@ -9333,7 +9541,7 @@ async function runRightTimingAnalysis(env: Env, row: RightTimingRow): Promise<Re
       serviceType: "right_timing",
       eventType: "AI_FALLBACK_USED",
       actorType: "system",
-      metadata: { rightTimingId: row.id, aiSource: out.aiSource, valid },
+      metadata: { rightTimingId: row.id, aiSource: out.aiSource, valid, astroCheck: aiDiagnosis?.astroCheck, astroProblems: aiDiagnosis?.astroProblems },
     }).catch(() => undefined);
     await noteGeminiFailure(
       env,
@@ -9462,7 +9670,7 @@ async function autoDeliverRightTiming(
       para("צעד ראשון", ai.firstStep),
       stepsHtml || para("צעדים לביצוע", ai.practicalRecommendation),
       para("נקודת בדיקה", ai.checkpoint),
-      out.natal?.sunSign ? para("נספח פרשני אישי (אופציונלי)", ai.astrologicalAnalysis) : "",
+      ai.astrologicalAnalysis ? para("מפת הלידה והמעברים שלכם", ai.astrologicalAnalysis) : "",
     ].join("");
     const delivery = buildBrandedDeliveryEmail({
       clientName: row.customer_full_name,
@@ -9604,7 +9812,8 @@ async function handleSubmitRightTiming(request: Request, env: Env, ctx?: Executi
   const birthCityId = sanitizeHeaderField(body.birthCityId, 40);
   const motherName = sanitizeHeaderField(body.motherName, 60);
   const zodiacSign = sanitizeHeaderField(body.zodiac_sign, 50);
-  const wantAppendix = body.wantPersonalAppendix === true || body.wantPersonalAppendix === "true" || body.wantPersonalAppendix === "1";
+  // The personal natal chart is a core section of the report: birth date and birth city are always required.
+  const wantAppendix = true;
   const effectiveDob = gregorianDob;
   if (!customerFullName) {
     return Response.json({ error: "נא להזין שם מלא.", field: "customerFullName" }, { status: 400 });
@@ -9616,10 +9825,10 @@ async function handleSubmitRightTiming(request: Request, env: Env, ctx?: Executi
 
   if (wantAppendix) {
     if (!gregorianDob || !/^\d{4}-\d{2}-\d{2}$/.test(gregorianDob)) {
-      return Response.json({ error: "נא להזין תאריך לידה מלא עבור הנספח האישי.", field: "gregorianDob" }, { status: 400 });
+      return Response.json({ error: "נא להזין תאריך לידה מלא.", field: "gregorianDob" }, { status: 400 });
     }
     if (!birthCityId || !findIsraeliCityById(birthCityId)) {
-      return Response.json({ error: "יש לבחור עיר לידה מהרשימה עבור הנספח האישי.", field: "birthCityId" }, { status: 400 });
+      return Response.json({ error: "יש לבחור עיר לידה מהרשימה.", field: "birthCityId" }, { status: 400 });
     }
   }
 
@@ -9632,6 +9841,7 @@ async function handleSubmitRightTiming(request: Request, env: Env, ctx?: Executi
   let timing: any = { verdictLabel: "תזמון מעשי מבוסס מועדים ויעדים" };
   let transits: any = null;
   let hebrewLayer: any = null;
+  let natalChart: any = null;
   if (wantAppendix && city) {
     try {
       const birthUtc = localIsraeliTimeToUtc(effectiveDob, birthTime);
@@ -9646,6 +9856,7 @@ async function handleSubmitRightTiming(request: Request, env: Env, ctx?: Executi
         lon: city.lon,
         birthTimeKnown: Boolean(birthTimeRaw),
       });
+      natalChart = computeNatalChart({ dob: effectiveDob, birthTime: birthTimeRaw, city: { name: city.name, lat: city.lat, lon: city.lon } });
     } catch (e) {
       console.warn("[right-timing] natal engine failed", e);
     }
@@ -9664,6 +9875,8 @@ async function handleSubmitRightTiming(request: Request, env: Env, ctx?: Executi
     birthCityName: city?.name,
     transits,
     hebrewLayer,
+    natalChart,
+    birthTimeKnown: Boolean(birthTimeRaw),
     aiDiagnosis,
     aiSource: "pending",
     reportStatus: "pending",
@@ -10351,7 +10564,7 @@ interface DocImage { key: string; mime: string; role: "article" | "selfie" | "si
 async function storeDocImage(env: Env, serviceRequestId: string, payload: Record<string, unknown>, bytes: Uint8Array, mime: string, role: DocImage["role"], caption?: string): Promise<Record<string, unknown>> {
   if (!env.CV_FILES) throw new Error("R2 not configured");
   const images = Array.isArray(payload.docImages) ? (payload.docImages as DocImage[]) : [];
-  const ext = mime === "image/png" ? "png" : "jpg";
+  const ext = imageExtForMime(mime);
   const key = `doc-images/${serviceRequestId}/${images.length}-${role}.${ext}`;
   await env.CV_FILES.put(key, bytes, { httpMetadata: { contentType: mime } });
   let evidence: Array<{ storageKey: string }> = [];
@@ -10380,7 +10593,7 @@ async function docImageBytes(env: Env, token: string, n: number): Promise<{ byte
 async function handleDocumentImage(token: string, n: number, env: Env): Promise<Response> {
   const img = await docImageBytes(env, token, n);
   if (!img) return new Response("לא נמצא.", { status: 404 });
-  const name = `al-haasfalt-${img.role}.${img.mime === "image/png" ? "png" : "jpg"}`;
+  const name = `al-haasfalt-${img.role}.${imageExtForMime(img.mime)}`;
   return new Response(img.bytes as unknown as BodyInit, {
     headers: { "Content-Type": img.mime, "Content-Disposition": `inline; filename="${name}"`, "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex" },
   });
@@ -10392,12 +10605,15 @@ async function handleDocumentImage(token: string, n: number, env: Env): Promise<
  * flux-1-schnell), never before payment. Best effort: if it fails, the article
  * goes out without it, the failure is kept on the order and ops get an alert.
  */
-async function ensureArticleImage(env: Env, sr: ServiceRequestRow): Promise<void> {
-  if (!env.DB) return;
+async function ensureArticleImage(env: Env, sr: ServiceRequestRow): Promise<"ready" | "pending"> {
+  if (!env.DB) return "ready";
   let payload: Record<string, any> = {};
-  try { payload = JSON.parse(sr.payload_json || "{}"); } catch { return; }
-  if (payload.docKind !== "article" || payload.values?.withImage !== "image") return;
-  if ((payload.docImages ?? []).some((i: DocImage) => i.role === "article")) return;
+  try { payload = JSON.parse(sr.payload_json || "{}"); } catch { return "ready"; }
+  if (payload.docKind !== "article" || payload.values?.withImage !== "image") return "ready";
+  if ((payload.docImages ?? []).some((i: DocImage) => i.role === "article")) return "ready";
+  // After the third failed run the article goes out without the image (see below).
+  if (payload.articleImageGaveUpAt) return "ready";
+  let outcome: "ready" | "pending" = "ready";
   try {
     let bytes: Uint8Array;
     let mime = "image/jpeg";
@@ -10424,14 +10640,32 @@ async function ensureArticleImage(env: Env, sr: ServiceRequestRow): Promise<void
       }
     }
     // FLUX.2 may answer PNG or WebP; store the real type, not an assumed JPEG.
-    if (bytes[0] === 0x89 && bytes[1] === 0x50) mime = "image/png";
-    else if (bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50) mime = "image/webp";
+    mime = sniffImageMime(bytes);
     payload = await storeDocImage(env, sr.id, payload, bytes, mime, "article");
+    delete payload.articleImageError;
   } catch (e) {
     console.error("[documents] article image failed", sr.id, e);
     payload.articleImageError = String(e).slice(0, 200);
+    // Paid for an image: do not deliver without it on the first failures. The delivery stays pending and the
+    // next run tries again; only after 3 failed runs does the article go out without the image, with a refund task for ops.
+    const step = articleImageFailureStep(Number(payload.articleImageAttempts ?? 0));
+    payload.articleImageAttempts = step.attempts;
+    if (step.action === "retry") {
+      outcome = "pending";
+    } else {
+      const refundIls = PRICES.doc_article_image - PRICES.doc_article;
+      const gaveUpAt = new Date().toISOString();
+      payload.articleImageGaveUpAt = gaveUpAt;
+      payload.articleImageRefundDue = { amountIls: refundIls, createdAt: gaveUpAt, status: "open" };
+      await notifyOpsRecipients(env, {
+        subject: `החזר חלקי נדרש: מאמר נמסר בלי תמונה — ${sr.contact_name ?? sr.id}`,
+        html: `<div dir="rtl">הזמנה ${escapeHtml(sr.id)}: יצירת התמונה נכשלה ${step.attempts} פעמים והמאמר נמסר בלי תמונה.<br>יש להחזיר ללקוח את ההפרש: ${refundIls} ₪ (מחיר מאמר עם תמונה פחות מאמר בלי תמונה).<br>ההחזר ידני בלבד, אין קריאה אוטומטית ל-PayPal.</div>`,
+      }).catch(() => null);
+      await logEvent(env.DB, { requestId: sr.id, serviceType: sr.service_type, eventType: "PARTIAL_REFUND_DUE", actorType: "system", metadata: { amountIls: refundIls, reason: "article_image_failed" } }).catch(() => undefined);
+    }
   }
-  await env.DB.prepare("UPDATE service_requests SET payload_json = ? WHERE id = ?").bind(JSON.stringify(payload), sr.id).run();
+  await persistJobPayload(env, sr.id, payload, false);
+  return outcome;
 }
 
 /**
@@ -10552,11 +10786,17 @@ async function deliverDocument(env: Env, sr: ServiceRequestRow, request: Request
     .bind(new Date().toISOString(), id).run();
   if ((claim.meta?.changes ?? 0) !== 1) return { ok: false, error: "ההזמנה כבר בטיפול או נשלחה." };
   const releaseClaim = () => updateServiceRequestStatus(env.DB!, id, "PAID");
+  let imageState: "ready" | "pending";
   try {
-    await ensureArticleImage(env, sr);
+    imageState = await ensureArticleImage(env, sr);
   } catch (e) {
     await releaseClaim();
     throw e;
+  }
+  if (imageState === "pending") {
+    // The image could not be made yet: nothing is sent, the order stays PAID and the job runs again.
+    await releaseClaim();
+    return { ok: false, error: "תמונת המאמר עדיין בהכנה. ננסה שוב בקרוב." };
   }
   if (actorType === "system") {
     const after = JSON.parse((await getServiceRequest(env.DB, id))?.payload_json || "{}");
@@ -10976,6 +11216,7 @@ import {
 } from './lib/goready-ai-analysis';
 import { renderGoReadyReportPage } from './lib/goready-report-html';
 import { generateRuleBasedSmallClaimsDraft, type SmallClaimsCaseFacts } from './lib/small-claims-ai-draft';
+import { generateAppealSessionId, validateAppealLookup } from "./lib/appeal-lookup";
 import { compareContract, renderComparisonBody, CONTRACT_COMPARE_CSS, type ContractComparison } from "./lib/contract-compare";
 import { generateSelfAuthoredDraft, renderSelfAuthoredBody, ruleBasedSelfAuthoredDraft, SELF_AUTHORED_CSS, type SelfAuthoredDraft } from "./lib/self-authored-claim";
 
@@ -11006,7 +11247,7 @@ async function activatePaidLegalTechCaseWithNotices(
       <p><strong>אמצעי תשלום:</strong> ${channel === "test_bypass" ? "בדיקת מערכת" : channel === "bit" ? "Bit (אושר ידנית על ידי עודד)" : "כרטיס אשראי או PayPal"}</p>
       <p>המסמך נכתב עכשיו ויישלח ללקוח אוטומטית.</p></div>`,
     replyTo: before.customer_email || undefined,
-  }, OPS_PAYMENT_RECIPIENTS).catch(() => null);
+  }, OPS_ALERT_RECIPIENTS).catch(() => null);
   if (before.customer_email) {
     await sendEmail(env, {
       to: String(before.customer_email),
@@ -11023,7 +11264,7 @@ async function activatePaidLegalTechCaseWithNotices(
 
 /** GET: Oded reads the written legal-tech document. POST: release it to the customer. */
 async function handleLegalTechApprove(caseId: string, token: string, request: Request, env: Env): Promise<Response> {
-  if (!env.DB || !(await verifyToken(env.ADMIN_SECRET ?? "", "lt-approve", caseId, token))) {
+  if (!env.DB || !(await verifyExpiringToken(linkSigningKey(env), "lt-approve", caseId, token))) {
     return new Response("קישור לא תקין.", { status: 403 });
   }
   const c = await env.DB.prepare("SELECT * FROM lt_cases WHERE id = ?").bind(caseId).first<Record<string, any>>();
@@ -11035,8 +11276,8 @@ async function handleLegalTechApprove(caseId: string, token: string, request: Re
     }
     await env.DB.prepare(`UPDATE lt_documents SET is_final = 1 WHERE id = ?`).bind(doc.id).run();
     await env.DB.prepare(`UPDATE lt_cases SET status = 'READY', updated_at = datetime('now') WHERE id = ?`).bind(caseId).run();
-    const dl = await signToken(env.ADMIN_SECRET ?? "", "lt-download", caseId);
-    const downloadUrl = `${PUBLIC_SITE_ORIGIN}/api/legal-tech/download?case_id=${encodeURIComponent(caseId)}&t=${dl}`;
+    const dl = await signExpiringToken(linkSigningKey(env), "lt-download", caseId, LT_DOWNLOAD_TTL_MS);
+    const downloadUrl = `${PUBLIC_SITE_ORIGIN}/api/legal-tech/download?case_id=${encodeURIComponent(caseId)}&t=${encodeURIComponent(dl)}`;
     if (c.customer_email) {
       await sendEmail(env, {
         to: String(c.customer_email),
@@ -11044,10 +11285,10 @@ async function handleLegalTechApprove(caseId: string, token: string, request: Re
         html: `<div dir="rtl" style="font-family:sans-serif;max-width:600px">
           <p>שלום ${escapeHtml(String(c.customer_name || ""))},</p>
           <p>המסמך מוכן. כדאי לקרוא אותו בעיון לפני ההגשה, ולהשלים כל שדה שמסומן "להשלים".</p>
-          <p style="text-align:center;margin:24px 0"><a href="${downloadUrl}" style="background:#f4a236;color:#1a2a4a;padding:12px 24px;border-radius:10px;text-decoration:none;font-weight:800">להורדת המסמך</a></p>
+          <p style="text-align:center;margin:24px 0"><a href="${downloadUrl}" style="background:#1F5FBF;color:#ffffff;padding:12px 24px;border-radius:10px;text-decoration:none;font-weight:800">להורדת המסמך</a></p>
           <p>הקישור אישי. אל תעבירו אותו לאחרים.</p>
           <p><strong>איך מגישים:</strong> נכנסים לנט המשפט עם הזדהות לאומית, בוחרים את סוג ההליך ומעלים את הקובץ כמסמך הראשי.</p>
-          <p style="font-size:12px;color:#64748b">המסמך נכתב בעזרת מערכת אוטומטית ואינו ייעוץ משפטי. לא מרוצים? <a href="${PUBLIC_SITE_ORIGIN}/refund-policy">מדיניות ההחזרים</a>. על האספלט · contact@al-haasfalt.com</p>
+          <p style="font-size:12px;color:#64748b">המסמך נכתב בעזרת מערכת אוטומטית ואינו ייעוץ משפטי. לא מרוצים? <a href="${PUBLIC_SITE_ORIGIN}/refund-policy">מדיניות ההחזרים</a>. על האספלט · <a href="${PUBLIC_SITE_ORIGIN}/contact/">al-haasfalt.com/contact/</a></p>
         </div>`,
       });
     }
@@ -11082,7 +11323,7 @@ async function runPaidLegalTechDrafts(env: Env): Promise<void> {
         `INSERT INTO lt_documents (id, case_id, document_type, title, file_format, html_content, version, is_final) VALUES (?, ?, ?, ?, 'html', ?, 1, 0)`,
       ).bind(`lt_doc_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`, caseId, c.case_type, draft.title, draft.html).run();
       await env.DB.prepare(`UPDATE lt_cases SET status = 'AWAITING_APPROVAL', updated_at = datetime('now') WHERE id = ?`).bind(caseId).run();
-      const token = await signToken(env.ADMIN_SECRET ?? "", "lt-approve", caseId);
+      const token = await signExpiringToken(linkSigningKey(env), "lt-approve", caseId, LT_APPROVE_TTL_MS);
       const approveUrl = `${PUBLIC_SITE_ORIGIN}/admin/legal-tech/approve/${encodeURIComponent(caseId)}/${token}`;
       await notifyOpsRecipients(env, {
         subject: `מסמך משפטי ממתין לאישורך — ${String(c.customer_name || caseId)}`,
@@ -11142,7 +11383,7 @@ async function activatePaidServiceRequest(
       const rightTimingPaidResult = await notifyOpsRecipients(env, {
         subject: rightTimingPaidSubject,
         html: `<div dir="rtl" style="font-family: sans-serif;"><h2>תשלום אומת - הזמן הנכון</h2><p>${escapeHtml(rightTiming.customer_full_name)} שילם/ה והפקת הדוח הופעלה אוטומטית.</p><p><a href="${adminUrl}">פתיחת התיק</a></p></div>`,
-      }, OPS_PAYMENT_RECIPIENTS);
+      }, OPS_ALERT_RECIPIENTS);
       if (rightTimingPaidResult.ok) await applyServiceGmailLabel(env, "right_timing", rightTimingPaidSubject);
       specialNotice = true;
     }
@@ -11153,6 +11394,10 @@ async function activatePaidServiceRequest(
   const skipStatusFlip = sr.status === "PAID" || sr.status === "COMPLETED" || sr.status === "CLOSED" || sr.status === "IN_PROGRESS" || sr.status === "WAITING_FOR_CLIENT";
   if (!skipStatusFlip) {
     await updateServiceRequestStatus(env.DB, serviceRequestId, "PAID");
+  }
+  if (sr.service_type === "flight_compensation") {
+    // The document is available right after payment, so the order page can show it at once.
+    await markServiceRequestDelivered(env.DB, serviceRequestId).catch((e) => console.warn("[flight] mark delivered failed", e));
   }
   if (sr.service_type === "cv_polish" || sr.service_type === "cv_executive") {
     const jobTask = runDeferredAiJobs(env).catch((e) => console.warn("[cv_polish] immediate run failed (cron will retry)", e));
@@ -11198,15 +11443,15 @@ async function activatePaidServiceRequest(
       fileLinks,
       crmUrl,
       quickApproveUrl:
-        env.ADMIN_SECRET && isQuickApprovable(sr.service_type)
-          ? new URL(await signQuickApprovePath(env.ADMIN_SECRET, serviceRequestId), origin).toString()
+        linkSigningKey(env) && isQuickApprovable(sr.service_type)
+          ? new URL(await signQuickApprovePath(linkSigningKey(env), serviceRequestId), origin).toString()
           : undefined,
     });
     await notifyOpsRecipients(env, {
       subject: alert.subject,
       html: alert.html,
       replyTo: sr.contact_email || undefined,
-    }, OPS_PAYMENT_RECIPIENTS);
+    }, OPS_ALERT_RECIPIENTS);
     if (sr.contact_email) {
       const revision = channel === "free" ? undefined : await issueRevisionLink(env, request, serviceRequestId, "payment");
       const branded = buildBrandedCaseEmail({
@@ -11404,8 +11649,8 @@ async function submitRevision(
       ${fileName ? `<p><strong>קובץ ראיה:</strong> ${escapeHtml(fileName)} (R2: ${escapeHtml(storageKey ?? "")})</p>` : ""}
       <p>${auto ? "התיקון רץ אוטומטית ויישלח ללקוח." : reopen ? `התיק חזר לסטטוס ${reopenStatus} וממתין לאישורך.` : "סטטוס התיק לא שונה."}</p>
       <p><a href="${crmUrl}">פתיחת התיק</a></p>
-      ${!auto && env.ADMIN_SECRET && isQuickApprovable(sr.service_type)
-        ? `<p><a href="${new URL(await signQuickApprovePath(env.ADMIN_SECRET, sr.id), new URL(request.url).origin).toString()}" style="background:#f4a236;color:#1a2a4a;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:800;">[ אשר ושגר ללקוח בקליק אחד ]</a></p>`
+      ${!auto && linkSigningKey(env) && isQuickApprovable(sr.service_type)
+        ? `<p><a href="${new URL(await signQuickApprovePath(linkSigningKey(env), sr.id), new URL(request.url).origin).toString()}" style="background:#1F5FBF;color:#ffffff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:800;">[ אשר ושגר ללקוח בקליק אחד ]</a></p>`
         : ""
       }</div>`,
     replyTo: sr.contact_email || undefined,
@@ -11420,16 +11665,19 @@ async function submitRevision(
   });
 }
 
-/** Issues the Morning invoice-receipt for a verified capture; never throws into the payment path. */
+/**
+ * Issues the Morning invoice-receipt for a verified capture; never throws into the payment path.
+ * Returns "issued" when the invoice exists, "manual" when Shelly still has to issue it.
+ */
 async function issueInvoiceForCapturedOrder(
   env: Env,
   order: PayPalOrderDetails,
   serviceRequestId: string | null,
   itemName: string | null,
-): Promise<void> {
-  if (!env.DB || order.status !== "COMPLETED") return;
+): Promise<InvoiceNoticeStatus> {
+  if (!env.DB || order.status !== "COMPLETED") return "manual";
   const amount = Number(order.amount?.value);
-  if (!Number.isFinite(amount) || amount <= 0) return;
+  if (!Number.isFinite(amount) || amount <= 0) return "manual";
   try {
     const sr = serviceRequestId ? await getServiceRequest(env.DB, serviceRequestId) : null;
     const serviceId = (order.customId ?? "").split(":")[0] ?? "";
@@ -11448,10 +11696,120 @@ async function issueInvoiceForCapturedOrder(
         subject: `חשבונית לא הופקה - הזמנת PayPal ${order.id}`,
         html: `<div dir="rtl" style="font-family:sans-serif"><p>התשלום אומת (${escapeHtml(String(amount))} ₪) אבל Morning החזיר שגיאה. להפיק ידנית.</p><p>${escapeHtml(result.error)}</p></div>`,
       }, OPS_PAYMENT_RECIPIENTS).catch(() => null);
+      return "manual";
     }
+    return result.status === "not_configured" ? "manual" : "issued";
   } catch (e) {
     console.error("[tax-invoice] issue failed", e);
+    return "manual";
   }
+}
+
+/**
+ * Business rule (Oded, 27.11.2026): every successful real payment emails Shelly once so she can issue the
+ * customer invoice. A claim row in app_flags makes it once per capture across confirm-capture, the PayPal
+ * webhook, the /order/success return and Bit; a failed send releases the claim so the next path retries.
+ * Test bypass and free joins are refused by shouldNotifyBookkeeper. Never throws into the payment path.
+ */
+async function notifyBookkeeperOfPayment(
+  env: Env,
+  args: {
+    channel: PaymentNoticeChannel;
+    orderRef: string;
+    amount: string | number | null | undefined;
+    currency: string | null | undefined;
+    serviceName: string;
+    captureId?: string | null;
+    customerName?: string | null;
+    customerEmail?: string | null;
+    invoice: InvoiceNoticeStatus;
+    caseRef?: string | null;
+    note?: string | null;
+  },
+): Promise<boolean> {
+  try {
+    if (!shouldNotifyBookkeeper({ channel: args.channel, status: "COMPLETED", amount: args.amount, orderRef: args.orderRef })) return false;
+    const key = bookkeeperNoticeKey(args.orderRef);
+    let claimed = false;
+    if (env.DB) {
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS app_flags (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL)").run();
+      const claim = await env.DB.prepare("INSERT OR IGNORE INTO app_flags (key, value, updated_at) VALUES (?, 'sent', ?)").bind(key, new Date().toISOString()).run();
+      if (!claim.meta?.changes) return false;
+      claimed = true;
+    }
+    const notice = buildBookkeeperPaymentNotice({ ...args, paidAt: new Date() });
+    const result = await notifyOpsRecipients(env, { subject: notice.subject, html: notice.html }, OPS_PAYMENT_RECIPIENTS);
+    if (!result.ok) {
+      if (claimed && env.DB) await env.DB.prepare("DELETE FROM app_flags WHERE key = ?").bind(key).run().catch(() => null);
+      console.error("[payment-notice] bookkeeper email failed", args.orderRef, result.error);
+      return false;
+    }
+    return true;
+  } catch (e) {
+    console.error("[payment-notice] failed", e);
+    return false;
+  }
+}
+
+/** Re-sends a missed bookkeeper notice for a recent real capture (webhook redelivery). No-op when already sent. */
+async function recoverBookkeeperNotice(env: Env, orderId: string): Promise<void> {
+  if (!env.DB) return;
+  try {
+    const row = await env.DB
+      .prepare("SELECT service_request_id, paypal_capture_id, status, amount, currency, item_name, raw_event_json, created_at FROM payments WHERE paypal_order_id = ?")
+      .bind(orderId)
+      .first<Record<string, any>>();
+    if (!row || row.status !== "COMPLETED") return;
+    const created = Date.parse(String(row.created_at ?? ""));
+    if (!Number.isFinite(created) || Date.now() - created > 48 * 3600_000) return;
+    let raw: Record<string, any> = {};
+    try { raw = JSON.parse(String(row.raw_event_json ?? "{}")); } catch { raw = {}; }
+    if (raw.kind === "test_bypass") return;
+    const linked = row.service_request_id ? String(row.service_request_id) : null;
+    const asOrder = { id: orderId, status: "COMPLETED", customId: raw.customId, payerName: raw.payerName, payerEmail: raw.payerEmail } as PayPalOrderDetails;
+    const who = await paymentNoticeCustomer(env, asOrder, linked);
+    const doc = await env.DB.prepare("SELECT status FROM tax_documents WHERE paypal_order_id = ?").bind(orderId).first<{ status: string }>().catch(() => null);
+    await notifyBookkeeperOfPayment(env, {
+      channel: "paypal",
+      orderRef: orderId,
+      amount: row.amount,
+      currency: row.currency,
+      serviceName: who.serviceName ?? (row.item_name ? String(row.item_name) : "שירות"),
+      captureId: row.paypal_capture_id ? String(row.paypal_capture_id) : null,
+      customerName: who.name,
+      customerEmail: who.email,
+      invoice: doc?.status === "ISSUED" ? "issued" : "manual",
+      caseRef: linked,
+    });
+  } catch (e) {
+    console.error("[payment-notice] recovery failed", e);
+  }
+}
+
+/** Customer shown in the bookkeeper notice: the site's own request first, PayPal's payer second. */
+async function paymentNoticeCustomer(
+  env: Env,
+  order: PayPalOrderDetails,
+  linkedRequestId: string | null,
+): Promise<{ name: string | null; email: string | null; serviceName: string | null }> {
+  let sr: ServiceRequestRow | null = null;
+  let ltName: string | null = null;
+  let ltEmail: string | null = null;
+  if (env.DB && linkedRequestId) {
+    if (linkedRequestId.startsWith("lt_case_")) {
+      const c = await env.DB.prepare("SELECT customer_name, customer_email FROM lt_cases WHERE id = ?").bind(linkedRequestId).first<Record<string, any>>().catch(() => null);
+      ltName = c?.customer_name ? String(c.customer_name) : null;
+      ltEmail = c?.customer_email ? String(c.customer_email) : null;
+    } else {
+      sr = await getServiceRequest(env.DB, linkedRequestId).catch(() => null);
+    }
+  }
+  const serviceId = (order.customId ?? "").split(":")[0] ?? "";
+  return {
+    name: sr?.contact_name || ltName || order.payerName || null,
+    email: sr?.contact_email || ltEmail || order.payerEmail || null,
+    serviceName: (sr ? SERVICE_DISPLAY_NAMES[serviceKeyFromType(sr.service_type)] : null) ?? serviceLabelHe(serviceId) ?? null,
+  };
 }
 
 /** Requests already authorized by a verified quick-approve signature (see quick-approve.ts). */
@@ -11463,8 +11821,8 @@ async function loadQuickApprove(
   sig: string,
   env: Env,
 ): Promise<{ error: string } | { sr: ServiceRequestRow }> {
-  if (!env.DB || !env.ADMIN_SECRET) return { error: "אזור הניהול לא מוגדר." };
-  const check = await verifyQuickApprove(env.ADMIN_SECRET, id, exp, sig);
+  if (!env.DB || !linkSigningKey(env)) return { error: "אזור הניהול לא מוגדר." };
+  const check = await verifyQuickApprove(linkSigningKey(env), id, exp, sig);
   if (check === "invalid") return { error: "קישור לא תקין." };
   if (check === "expired") return { error: "הקישור פג תוקף. אשר מתוך אזור הניהול." };
   const sr = await getServiceRequest(env.DB, id);
@@ -11555,11 +11913,15 @@ async function hasVerifiedGoReadyPayment(request: Request, env: Env): Promise<bo
   }
   if (!ref) return false;
   const row = await env.DB
-    .prepare(`SELECT status, item_name FROM payments WHERE paypal_order_id = ?`)
+    .prepare(`SELECT status, item_name, raw_event_json FROM payments WHERE paypal_order_id = ?`)
     .bind(ref)
-    .first<{ status: string; item_name: string | null }>()
+    .first<{ status: string; item_name: string | null; raw_event_json: string | null }>()
     .catch(() => null);
-  return Boolean(row && row.status === "COMPLETED" && /goready/i.test(row.item_name ?? ""));
+  if (!isGoReadyPaymentRow(row)) return false;
+  // The report request carries no case id the payment could be bound to, so one verified payment can only be
+  // redeemed a few times (5 per 30 days) instead of unlocking unlimited reports for anyone who learns the ref.
+  const use = await checkRateLimit(env.DB, `goready-unlock:${ref}`, 5, 30 * 86400);
+  return !use.limited;
 }
 
 /** Candidate screening's own expected total (payload), minus the order's coupon. */
@@ -11675,8 +12037,24 @@ async function handleOrderReturn(request: Request, env: Env): Promise<Response> 
        <div class="pt-4"><a href="/contact/" class="inline-block bg-[#0A192F] text-white font-bold px-6 py-3 rounded-xl text-sm">טופס יצירת קשר &larr;</a></div>`,
     );
 
+  const successPage = (orderRef: string) =>
+    page(
+      "תשלום הושלם בהצלחה",
+      `<div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-2xl font-bold">✓</div>
+     <h1 class="text-2xl font-black text-slate-900">התשלום התקבל בהצלחה!</h1>
+     <p class="text-slate-600 text-sm leading-relaxed">אישור התשלום נשלח למייל שלך מ-PayPal. נחזור אליך בהקדם, ואפשר גם לכתוב לנו בטופס יצירת קשר.</p>
+     <p class="text-slate-500 text-xs">מספר אסמכתא: ${escapeHtml(orderRef)}</p>
+     <div class="pt-4"><a href="/contact/" class="inline-block bg-[#0A192F] text-white font-bold px-6 py-3 rounded-xl text-sm">טופס יצירת קשר &larr;</a></div>`,
+    );
+
   const orderId = (new URL(request.url).searchParams.get("token") ?? "").trim();
   if (!/^[A-Z0-9]{8,40}$/.test(orderId)) return failed("לא נמצא תשלום לאישור.");
+  // Idempotent: a refresh or a second visit to the same return link renders the success page and
+  // touches nothing (no second capture call, no second payment record, invoice or ops email).
+  if (env.DB) {
+    const already = await findPaymentByOrderId(env.DB, orderId).catch(() => null);
+    if (already?.status === "COMPLETED") return successPage(orderId);
+  }
   const secret = (env.PAYPAL_CLIENT_SECRET ?? env.PAYPAL_SECRET ?? "").trim();
   if (!env.PAYPAL_CLIENT_ID || !secret) return failed("מערכת התשלומים אינה זמינה כרגע.");
 
@@ -11714,26 +12092,22 @@ async function handleOrderReturn(request: Request, env: Env): Promise<Response> 
       "order_return_capture",
       order,
     );
-    await issueInvoiceForCapturedOrder(env, order, null, label);
-    await notifyOpsRecipients(env, {
-      subject: `💳 תשלום התקבל — ${label} · ${order.amount?.value ?? "?"} ₪`,
-      html: `<div dir="rtl" style="font-family:sans-serif">
-        <p>התקבל תשלום ב-PayPal על <strong>${escapeHtml(label)}</strong>.</p>
-        <p>סכום: <strong>${escapeHtml(String(order.amount?.value ?? "?"))} ${escapeHtml(String(order.amount?.currencyCode ?? ""))}</strong></p>
-        <p>משלם: ${escapeHtml(order.payerName ?? "—")} · ${escapeHtml(order.payerEmail ?? "—")}</p>
-        <p>הזמנת PayPal: ${escapeHtml(order.id)} · custom_id: ${escapeHtml(order.customId ?? "—")}</p>
-        <p>הלקוח לא מילא טופס באתר: לחזור אליו לפי פרטי ה-PayPal או לפי הודעת הוואטסאפ שלו.</p></div>`,
-    }, OPS_PAYMENT_RECIPIENTS).catch(() => null);
+    const invoice = await issueInvoiceForCapturedOrder(env, order, null, label);
+    await notifyBookkeeperOfPayment(env, {
+      channel: "paypal",
+      orderRef: order.id,
+      amount: order.amount?.value,
+      currency: order.amount?.currencyCode,
+      serviceName: label,
+      captureId: order.captureId ?? null,
+      customerName: order.payerName ?? null,
+      customerEmail: order.payerEmail ?? null,
+      invoice,
+      note: `custom_id: ${order.customId ?? "—"}. הלקוח לא מילא טופס באתר: לחזור אליו לפי פרטי ה-PayPal.`,
+    });
   }
 
-  return page(
-    "תשלום הושלם בהצלחה",
-    `<div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-2xl font-bold">✓</div>
-     <h1 class="text-2xl font-black text-slate-900">התשלום התקבל בהצלחה!</h1>
-     <p class="text-slate-600 text-sm leading-relaxed">אישור התשלום נשלח למייל שלך מ-PayPal. נחזור אליך בהקדם, ואפשר גם לכתוב לנו בטופס יצירת קשר.</p>
-     <p class="text-slate-500 text-xs">מספר אסמכתא: ${escapeHtml(order.id)}</p>
-     <div class="pt-4"><a href="/contact/" class="inline-block bg-[#0A192F] text-white font-bold px-6 py-3 rounded-xl text-sm">טופס יצירת קשר &larr;</a></div>`,
-  );
+  return successPage(order.id);
 }
 
 async function handleConfirmPayPalCapture(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
@@ -11821,7 +12195,21 @@ async function handleConfirmPayPalCapture(request: Request, env: Env, ctx?: Exec
     order,
   );
   if (verifiedCompleted) {
-    await issueInvoiceForCapturedOrder(env, order, linkedRequestId, typeof body.itemName === "string" ? body.itemName : null);
+    const invoice = await issueInvoiceForCapturedOrder(env, order, linkedRequestId, typeof body.itemName === "string" ? body.itemName : null);
+    // Every real capture tells Shelly once (database access, legal-tech, GoReady, match and plain orders alike).
+    const who = await paymentNoticeCustomer(env, order, linkedRequestId);
+    await notifyBookkeeperOfPayment(env, {
+      channel: "paypal",
+      orderRef: order.id,
+      amount: order.amount?.value,
+      currency: order.amount?.currencyCode,
+      serviceName: who.serviceName ?? (typeof body.itemName === "string" && body.itemName ? body.itemName.slice(0, 120) : "שירות"),
+      captureId: order.captureId ?? null,
+      customerName: who.name,
+      customerEmail: who.email,
+      invoice,
+      caseRef: linkedRequestId,
+    });
   }
 
   const headers = new Headers({ "Content-Type": "application/json" });
@@ -11854,7 +12242,9 @@ async function handleConfirmPayPalCapture(request: Request, env: Env, ctx?: Exec
     try {
       const sr = await getServiceRequest(env.DB, linkedRequestId);
       if (sr?.service_type === "match_candidate") {
-        await recordMatchPlatformPayment(env.DB, (args) => sendEmail(env, args), {
+        // The ledger row is kept; its own Shelly email is skipped because notifyBookkeeperOfPayment above
+        // already sent the one notice for this capture (exactly once per payment).
+        await recordMatchPlatformPayment(env.DB, async () => ({ ok: true }), {
           kind: "candidate_card",
           amountIls: Number(order.amount?.value) || CANDIDATE_FEE,
           serviceRequestId: linkedRequestId,
@@ -11890,8 +12280,8 @@ async function payPalModeForBypass(env: Env): Promise<PayPalModeForBypass> {
 }
 
 async function handlePaymentTestBypass(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
-  const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
-  if (isBypassRateLimited(ip)) {
+  const ip = clientIp(request);
+  if ((await checkRateLimit(env.DB, `test-bypass:${ip}`, 8, 60, () => isBypassRateLimited(ip))).limited) {
     return Response.json({ verified: false, error: "יותר מדי ניסיונות. נסו שוב בעוד דקה." }, { status: 429 });
   }
 
@@ -12072,6 +12462,9 @@ async function handlePayPalWebhook(request: Request, env: Env, ctx?: ExecutionCo
   const existingPayment = await findPaymentByOrderId(env.DB, orderId);
   // Idempotent: confirm-capture (or an earlier delivery of this event) already handled it.
   if (existingPayment?.status === "COMPLETED") {
+    // Safety net: a capture recorded in the last 48h whose bookkeeper notice never went out (the first path
+    // crashed or the email failed) is sent now; the once-per-capture claim keeps healthy captures silent.
+    await recoverBookkeeperNotice(env, orderId);
     return Response.json({ received: true, duplicate: true });
   }
   const linkedRequestId = existingPayment?.service_request_id ?? null;
@@ -12110,7 +12503,7 @@ async function handlePayPalWebhook(request: Request, env: Env, ctx?: ExecutionCo
     { ...order, webhookEventId: event.id ?? null, webhookEventType: event.event_type },
   );
 
-  await issueInvoiceForCapturedOrder(env, order, linkedRequestId, null);
+  const invoice = await issueInvoiceForCapturedOrder(env, order, linkedRequestId, null);
 
   if (linkedRequestId) {
     try {
@@ -12118,18 +12511,25 @@ async function handlePayPalWebhook(request: Request, env: Env, ctx?: ExecutionCo
     } catch (e) {
       console.error("[PayPal] webhook activation failed", e);
     }
-  } else {
-    // The site never heard of this payment (e.g. the buyer closed the tab): Oded must know.
-    const label = serviceLabelHe((order.customId ?? "").split(":")[0] ?? "") ?? order.customId ?? "שירות";
-    await notifyOpsRecipients(env, {
-      subject: `💳 תשלום התקבל (דרך PayPal) — ${label} · ${order.amount?.value ?? "?"} ₪`,
-      html: `<div dir="rtl" style="font-family:sans-serif">
-        <p>PayPal דיווח על תשלום שהאתר לא קלט בזמן הקנייה (למשל הלקוח סגר את הדף). התשלום נרשם עכשיו.</p>
-        <p>שירות: <strong>${escapeHtml(label)}</strong> · סכום: <strong>${escapeHtml(String(order.amount?.value ?? "?"))} ${escapeHtml(String(order.amount?.currencyCode ?? ""))}</strong></p>
-        <p>משלם: ${escapeHtml(order.payerName ?? "—")} · ${escapeHtml(order.payerEmail ?? "—")}</p>
-        <p>הזמנת PayPal: ${escapeHtml(order.id)} · custom_id: ${escapeHtml(order.customId ?? "—")}</p></div>`,
-    }, OPS_PAYMENT_RECIPIENTS).catch(() => null);
   }
+  // Shelly hears about every real capture once, whichever path sees it first. When the site never heard of
+  // the payment (the buyer closed the tab) the notice says so.
+  const who = await paymentNoticeCustomer(env, order, linkedRequestId);
+  await notifyBookkeeperOfPayment(env, {
+    channel: "paypal",
+    orderRef: order.id,
+    amount: order.amount?.value,
+    currency: order.amount?.currencyCode,
+    serviceName: who.serviceName ?? order.customId ?? "שירות",
+    captureId: order.captureId ?? resource.id ?? null,
+    customerName: who.name,
+    customerEmail: who.email,
+    invoice,
+    caseRef: linkedRequestId,
+    note: linkedRequestId
+      ? null
+      : `PayPal דיווח על תשלום שהאתר לא קלט בזמן הקנייה (למשל הלקוח סגר את הדף). custom_id: ${order.customId ?? "—"}.`,
+  });
 
   return Response.json({ received: true });
 }
@@ -12438,6 +12838,27 @@ const worker = {
       return new Response("Not found", { status: 404, headers: { "X-Robots-Tag": "noindex" } });
     }
 
+    // Shared abuse gate (D1 limiter + text caps) for public forms, auth codes and unauthenticated AI/PDF routes.
+    {
+      const gate = classifyGate(path, method);
+      if (gate) {
+        const limited = await d1RateLimited(env, request, gate.route, gate.limits);
+        if (limited) return limited;
+        if (gate.maxField !== undefined || gate.fieldCaps) {
+          const declared = Number(request.headers.get("content-length") || 0);
+          if (declared > MAX_GATED_JSON_BYTES && /json/i.test(request.headers.get("content-type") || "")) {
+            return Response.json({ ok: false, error: TEXT_TOO_LONG_MESSAGE }, { status: 413 });
+          }
+          if (/json/i.test(request.headers.get("content-type") || "")) {
+            const parsed = await request.clone().json().catch(() => null);
+            if (parsed && violatesTextCaps(gate, parsed)) {
+              return Response.json({ ok: false, error: TEXT_TOO_LONG_MESSAGE }, { status: 413 });
+            }
+          }
+        }
+      }
+    }
+
     // What each service's sources box may truthfully show.
     if (path === "/api/knowledge/sources" && method === "GET") {
       const service = parseServiceQuery(url.searchParams.get("service"));
@@ -12450,7 +12871,7 @@ const worker = {
     // every mirrored source, every law text older than 4 days, the statute
     // sections, then a summary email to Oded.
     if (path === "/api/admin/legal/refresh" && method === "POST") {
-      if (!env.ADMIN_SECRET || request.headers.get("X-Admin-Secret") !== env.ADMIN_SECRET) {
+      if (!env.ADMIN_SECRET || !secretMatches(env.ADMIN_SECRET, request.headers.get("X-Admin-Secret"))) {
         return Response.json({ error: "Unauthorized" }, { status: 401 });
       }
       if (!env.DB) return Response.json({ error: "DB not configured" }, { status: 503 });
@@ -12482,7 +12903,7 @@ const worker = {
     // Early deletion on request (privacy policy, section 6). Dry run unless {"confirm": true}.
     // Keeps payments, invoices and consent records; a paid case keeps name/contact as the financial record.
     if (path === "/api/admin/privacy/purge-case" && method === "POST") {
-      const headerOk = Boolean(env.ADMIN_SECRET) && request.headers.get("X-Admin-Secret") === env.ADMIN_SECRET;
+      const headerOk = secretMatches(env.ADMIN_SECRET, request.headers.get("X-Admin-Secret"));
       if (!headerOk && !(env.DB && (await isAdminAuthorized(env.DB, request)))) {
         return Response.json({ error: "Unauthorized" }, { status: 401 });
       }
@@ -12508,7 +12929,7 @@ const worker = {
     }
 
     if (path === "/api/admin/sources/failing" && method === "GET") {
-      if (!env.ADMIN_SECRET || request.headers.get("X-Admin-Secret") !== env.ADMIN_SECRET) {
+      if (!env.ADMIN_SECRET || !secretMatches(env.ADMIN_SECRET, request.headers.get("X-Admin-Secret"))) {
         return Response.json({ error: "Unauthorized" }, { status: 401 });
       }
       if (!env.DB) return Response.json({ error: "DB not configured" }, { status: 503 });
@@ -12516,7 +12937,7 @@ const worker = {
     }
 
     if (path === "/api/admin/sources/relay" && method === "POST") {
-      if (!env.ADMIN_SECRET || request.headers.get("X-Admin-Secret") !== env.ADMIN_SECRET) {
+      if (!env.ADMIN_SECRET || !secretMatches(env.ADMIN_SECRET, request.headers.get("X-Admin-Secret"))) {
         return Response.json({ error: "Unauthorized" }, { status: 401 });
       }
       if (!env.DB) return Response.json({ error: "DB not configured" }, { status: 503 });
@@ -12528,7 +12949,7 @@ const worker = {
     }
 
     if (path === "/api/admin/sources/sync" && method === "POST") {
-      if (!env.ADMIN_SECRET || request.headers.get("X-Admin-Secret") !== env.ADMIN_SECRET) {
+      if (!env.ADMIN_SECRET || !secretMatches(env.ADMIN_SECRET, request.headers.get("X-Admin-Secret"))) {
         return Response.json({ error: "Unauthorized" }, { status: 401 });
       }
       if (!env.DB) return Response.json({ error: "DB not configured" }, { status: 503 });
@@ -12681,14 +13102,6 @@ const worker = {
       return handleGoReadyAdvancedEndpoint(request, env);
     }
 
-    if (path === "/api/services/small-claim/generate") {
-      return handleSmallClaimGenerate(request, env);
-    }
-
-    if (path === "/api/services/labor/generate-doc") {
-      return handleLaborDocumentGenerateApi(request, env);
-    }
-
     if (path === "/api/goready/analyze") {
       return handleGoReadyAnalyze(request, env);
     }
@@ -12770,7 +13183,7 @@ const worker = {
     }
     if ((path === "/admin/login" || path === "/admin/login/") && method === "GET") return handleAdminLoginPage();
     if ((path === "/admin/login" || path === "/admin/login/") && method === "POST") return handleAdminLoginSubmit(request, env);
-    if (path === "/admin/logout" && method === "POST") return handleAdminLogout();
+    if (path === "/admin/logout" && method === "POST") return handleAdminLogout(request, env);
     if (path === "/admin/change-password" && method === "GET") return handleAdminChangePasswordPage(request, env);
     if (path === "/admin/change-password" && method === "POST") return handleAdminChangePasswordSubmit(request, env);
     if (path === "/admin/google/connect" && method === "GET") return handleGoogleConnectStart(request, env);
@@ -12835,7 +13248,7 @@ const worker = {
     }
     const orderPageMatch = path.match(/^\/order\/([a-f0-9]{64})$/);
     if (orderPageMatch && method === "GET") return handleOrderPage(orderPageMatch[1], env);
-    const ltApproveMatch = path.match(/^\/admin\/legal-tech\/approve\/(lt_case_[a-f0-9]{16})\/([a-f0-9]{40})$/);
+    const ltApproveMatch = path.match(/^\/admin\/legal-tech\/approve\/(lt_case_[a-f0-9]{16})\/((?:\d{10,16}\.)?[a-f0-9]{40})$/);
     if (ltApproveMatch && (method === "GET" || method === "POST")) return handleLegalTechApprove(ltApproveMatch[1], ltApproveMatch[2], request, env);
     const adminApproveGoReadyMatch = path.match(/^\/admin\/requests\/([a-f0-9-]{36})\/approve-goready$/);
     if (adminApproveGoReadyMatch && method === "POST") return handleAdminGoReadyApprove(adminApproveGoReadyMatch[1], request, env);
@@ -13041,7 +13454,7 @@ const worker = {
       if (!env.DB) return Response.json({ error: "unavailable" }, { status: 503 });
       // Either a password account (MATCH platform) or the emailed-code session.
       const sessionUser = await getMatchSessionUser(env.DB, request);
-      const codeEmail = sessionUser?.email ? null : await emailFromSessionCookie(env.ADMIN_SECRET ?? "", request.headers.get("Cookie"));
+      const codeEmail = sessionUser?.email ? null : await emailFromSessionCookie(linkSigningKey(env), request.headers.get("Cookie"));
       const user = sessionUser?.email ? sessionUser : codeEmail ? { email: codeEmail } : null;
       if (!user?.email) return Response.json({ error: "unauthorized" }, { status: 401 });
       const { results } = await env.DB.prepare(`
@@ -13063,6 +13476,9 @@ const worker = {
       return Response.json({ ok: true, requests }, { headers: { "Cache-Control": "no-store" } });
     }
 
+    if (!matchApiAllowed(path)) {
+      return Response.json({ error: "השירות אינו פעיל כרגע." }, { status: 410 });
+    }
     const matchPlatform = await handleMatchPlatformRequest(
       request,
       env,
@@ -13255,10 +13671,20 @@ const worker = {
         if (candidateToken && candidate && !candidate.invite_sent_at) {
           return Response.json({ error: "ההקלטה נפתחת אחרי תשלום המעסיק." }, { status: 403 });
         }
+        // Only an invited candidate (valid token from the invite link) may upload; anonymous uploads are closed.
+        if (!candidate) {
+          return Response.json({ error: "ההקלטה זמינה רק דרך קישור ההזמנה שנשלח אליכם." }, { status: 410 });
+        }
         const candidateName = candidate?.full_name || candidateNameFallback;
 
         if (!(video instanceof File) || video.size === 0) {
           return Response.json({ error: "לא התקבל קובץ וידאו תקין" }, { status: 400 });
+        }
+        if (video.size > SCREENING_VIDEO_MAX_BYTES) {
+          return Response.json({ error: "קובץ הווידאו גדול מדי (עד 50MB)." }, { status: 413 });
+        }
+        if (!SCREENING_VIDEO_TYPES.includes(String(video.type || "").split(";")[0].trim().toLowerCase())) {
+          return Response.json({ error: "סוג הקובץ לא נתמך. אפשר להעלות MP4, WebM או QuickTime." }, { status: 415 });
         }
 
         const token = generateSecureToken();
@@ -13404,7 +13830,7 @@ const worker = {
     // existed until now). Lets a real batch run be tested immediately after
     // GOOGLE_PLACES_API_KEY is configured, rather than waiting for Sunday.
     if (path === "/api/admin/crawler/run" && method === "POST") {
-      if (!env.ADMIN_SECRET || request.headers.get("X-Admin-Secret") !== env.ADMIN_SECRET) {
+      if (!env.ADMIN_SECRET || !secretMatches(env.ADMIN_SECRET, request.headers.get("X-Admin-Secret"))) {
         return Response.json({ error: "Unauthorized" }, { status: 401 });
       }
       let category = "all";
@@ -13430,7 +13856,7 @@ const worker = {
     }
 
     if (path === "/api/admin/crawler/questions-run" && method === "POST") {
-      if (!env.ADMIN_SECRET || request.headers.get("X-Admin-Secret") !== env.ADMIN_SECRET) {
+      if (!env.ADMIN_SECRET || !secretMatches(env.ADMIN_SECRET, request.headers.get("X-Admin-Secret"))) {
         return Response.json({ error: "Unauthorized" }, { status: 401 });
       }
       if (!env.DB) return Response.json({ error: "DB not configured" }, { status: 503 });
@@ -13717,146 +14143,65 @@ const worker = {
 
     if (path === "/api/database/join" && method === "POST") {
       try {
-        const body: any = await request.json();
-        const { bizName, contactName, phone, mobile, city, email, address, categories, regions } = body;
-
-        if (!bizName || !city || !email || !categories?.length || !regions?.length) {
-          return new Response(JSON.stringify({ success: false, message: "Missing required business details or selections" }), {
-            status: 400,
-            headers: { "Content-Type": "application/json" }
-          });
-        }
-
-        const isFreeListing = body.listingKind === "free_business";
-
-        if (!isFreeListing) {
+        // 5 requests per day per IP. Requests wait for review; nothing is published or overwritten from here.
+        const joinLimited = await d1RateLimited(env, request, "database-join", [{ limit: 5, windowSec: 86400, tag: "d" }]);
+        if (joinLimited) return joinLimited;
+        const body: any = await request.json().catch(() => null);
+        if (body?.listingKind !== "free_business") {
           return Response.json({ success: false, message: "רישום עסק למאגר הוא בחינם. אין מסלול 8 ₪." }, { status: 400 });
         }
+        const joinCheck = validateJoinRequest(body);
+        if (!joinCheck.ok) {
+          return Response.json({ success: false, message: joinCheck.error }, { status: 400 });
+        }
+        const j = joinCheck.value;
 
         if (env.DB) {
-          for (const region of regions) {
-            for (const category of categories) {
-              const id = crypto.randomUUID();
-              await env.DB.prepare(`
-                INSERT INTO local_businesses (
-                  id, business_name, city, region, category, phone, phone_norm, mobile, address, email, contact_name,
-                  source_type, quality_score, is_verified, last_scraped_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, "UserSubmission", 0.4, 0, CURRENT_TIMESTAMP)
-                ON CONFLICT(business_name, city, category) DO UPDATE SET
-                  phone = EXCLUDED.phone,
-                  phone_norm = EXCLUDED.phone_norm,
-                  mobile = EXCLUDED.mobile,
-                  address = EXCLUDED.address,
-                  email = EXCLUDED.email,
-                  last_scraped_at = CURRENT_TIMESTAMP
-              `).bind(
-                id, bizName, city, region, category, phone || "", normalizePhone(phone || mobile) || null, mobile || "", address || "", email, contactName
-              ).run();
-            }
-          }
+          await env.DB.prepare(`CREATE TABLE IF NOT EXISTS database_join_requests (
+            id TEXT PRIMARY KEY, business_name TEXT NOT NULL, contact_name TEXT, categories TEXT, regions TEXT, payload TEXT,
+            status TEXT NOT NULL DEFAULT 'pending', ip_hash TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')), reviewed_at TEXT)`).run();
+          const requestId = crypto.randomUUID();
+          await env.DB.prepare(`
+            INSERT INTO database_join_requests (id, business_name, contact_name, categories, regions, payload, status, ip_hash)
+            VALUES (?, ?, ?, ?, ?, ?, 'pending', ?)
+          `).bind(
+            requestId, j.bizName, j.contactName || null, JSON.stringify(j.categories), JSON.stringify(j.regions),
+            JSON.stringify({ phone: j.phone, mobile: j.mobile, city: j.city, address: j.address, email: j.email }),
+            await sha256Hex(clientIp(request)),
+          ).run();
 
           await env.DB.prepare(`
             INSERT INTO audit_logs (user_email, action_type, entity_type, entity_id, description)
-            VALUES (?, "DATABASE_JOIN_FREE", "local_businesses", ?, ?)
+            VALUES (?, "DATABASE_JOIN_REQUEST", "database_join_requests", ?, ?)
           `).bind(
-            email,
-            crypto.randomUUID(),
-            `Free business listing ${bizName} (${categories.length} categories × ${regions.length} regions)`
-          ).run();
+            j.email,
+            requestId,
+            `Business listing request ${j.bizName} (${j.categories.length} categories x ${j.regions.length} regions), pending review`
+          ).run().catch(() => undefined);
+          // Nothing sits unseen: every new request is mailed to ops with its details.
+          await notifyOpsRecipients(env, {
+            subject: `בקשת הצטרפות למאגר ממתינה לבדיקה — ${j.bizName}`,
+            html: `<div dir="rtl" style="font-family:sans-serif"><p>התקבלה בקשת רישום עסק למאגר. היא לא פורסמה ומחכה לאישור.</p>
+              <p><strong>עסק:</strong> ${escapeHtml(j.bizName)}<br><strong>איש קשר:</strong> ${escapeHtml(j.contactName || "—")}<br><strong>עיר:</strong> ${escapeHtml(j.city)}<br><strong>כתובת:</strong> ${escapeHtml(j.address || "—")}<br><strong>טלפון:</strong> ${escapeHtml(j.phone || j.mobile || "—")}<br><strong>מייל:</strong> ${escapeHtml(j.email)}</p>
+              <p><strong>קטגוריות:</strong> ${escapeHtml(j.categories.join(", "))}<br><strong>אזורים:</strong> ${escapeHtml(j.regions.join(", "))}</p>
+              <p>מספר בקשה: ${escapeHtml(requestId)}</p></div>`,
+          }, OPS_ALERT_RECIPIENTS).catch(() => null);
         }
 
         return new Response(JSON.stringify({
           success: true,
           amount: 0,
-          message: "Business registered for free review"
+          message: "הפרטים התקבלו ויעברו בדיקה לפני פרסום."
         }), {
           status: 200,
           headers: { "Content-Type": "application/json" }
         });
       } catch (error: any) {
         console.error("[JoinDB Error]", error);
-        return new Response(JSON.stringify({ success: false, message: error.message || String(error) }), {
+        return new Response(JSON.stringify({ success: false, message: "אירעה שגיאה. נסו שוב." }), {
           status: 500,
           headers: { "Content-Type": "application/json" }
         });
-      }
-    }
-
-    if (path === "/api/send-appeal" || path === "/api/appeals/send") {
-      if (method === "GET") {
-        try {
-          const sessionId = url.searchParams.get("sessionId");
-          const dohNumber = url.searchParams.get("dohNumber") || url.searchParams.get("doh");
-          if (!sessionId && !dohNumber) {
-            return Response.json({ error: "נדרש מזהה פנייה או מספר דוח" }, { status: 400 });
-          }
-          if (!env.DB) return Response.json({ error: "DB not available" }, { status: 500 });
-          const record = await env.DB.prepare(`
-            SELECT session_id, city, department, doh_number, user_name, email_sent, email_subject, email_body, status, created_at
-            FROM appeal_logs
-            WHERE session_id = ? OR doh_number = ?
-            ORDER BY id DESC LIMIT 1
-          `).bind(sessionId || "", dohNumber || "").first();
-          if (!record) return Response.json({ error: "לא נמצאה פנייה תואמת" }, { status: 404 });
-          return Response.json({ success: true, appeal: record });
-        } catch (err: any) {
-          return Response.json({ error: err.message || "Error finding appeal" }, { status: 500 });
-        }
-      }
-      if (method === "POST") {
-        try {
-          const body: any = await request.json();
-          const { department = "parking", city, doh_number, full_name, user_id, user_email, user_phone, address, reasons, doh_date } = body;
-          if (!env.DB) return Response.json({ error: "DB not available" }, { status: 500 });
-
-          let targetEmail: string | null = null;
-          let portalUrl: string | null = null;
-          try {
-            const muniRec: any = await env.DB.prepare(`
-              SELECT email, portal_url, is_verified FROM municipal_emails WHERE city = ? AND department = ? ORDER BY is_verified DESC LIMIT 1
-            `).bind(city, department).first();
-            // Only a verified address: a wrong one can cost the driver the deadline.
-            if (muniRec?.email && muniRec.is_verified) targetEmail = muniRec.email;
-            if (muniRec?.portal_url) portalUrl = muniRec.portal_url;
-
-            const portalRec: any = await env.DB.prepare(`
-              SELECT portal_url FROM municipal_portals WHERE city = ? AND department = ? LIMIT 1
-            `).bind(city, department).first();
-            if (portalRec?.portal_url) portalUrl = portalRec.portal_url;
-          } catch (_) { }
-
-          // No verified address → no guess. The driver files in the authority's portal or by registered mail.
-
-          const sessionId = `APP-${Date.now().toString(36).toUpperCase()}-${Math.floor(Math.random() * 1000)}`;
-          const emailSubject = `ערעור ובקשה לביטול דוח מס' ${doh_number} - ${full_name}`;
-          const emailBody = `לכבוד:\nמחלקת פיקוח וחניה, עיריית ${city}\n\nהנדון: ערעור ובקשה לביטול דוח מס' ${doh_number}\nתאריך רישום: ${doh_date || new Date().toLocaleDateString("he-IL")}\n\nפרטי הפונה:\n- שם מלא: ${full_name}\n- ת.ז.: ${user_id}\n- כתובת: ${address}\n- טלפון: ${user_phone}\n\nנימוקי הערעור:\n${reasons}\n\nבכבוד רב,\n${full_name}\n(סימוכין: ${sessionId})`;
-
-          try {
-            await env.DB.prepare(`
-              INSERT INTO appeal_logs (
-                session_id, city, department, doh_number, user_name, user_id, user_email, user_phone, address, email_sent, email_subject, email_body, status, created_at
-              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft_ready', CURRENT_TIMESTAMP)
-            `).bind(
-              sessionId, city, department, doh_number, full_name, user_id || "", user_email || "", user_phone, address || "", targetEmail, emailSubject, emailBody
-            ).run();
-          } catch (_) { }
-
-          const mailtoUrl = targetEmail
-            ? `mailto:${encodeURIComponent(targetEmail)}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`
-            : null;
-
-          return Response.json({
-            success: true,
-            sessionId,
-            targetEmail,
-            portalUrl,
-            subject: emailSubject,
-            body: emailBody,
-            mailtoUrl
-          });
-        } catch (err: any) {
-          return Response.json({ error: err.message || "Error processing appeal" }, { status: 500 });
-        }
       }
     }
 
@@ -13878,7 +14223,7 @@ const worker = {
             }
           } catch (_) { }
         }
-        const appealId = `APP-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+        const appealId = generateAppealSessionId();
         const letter = `לכבוד מחלקת ${department} עיריית ${city}\nהנדון: בקשה לביטול דוח מס' ${doh_number}\nסימוכין: ${appealId}\nתאריך: ${doh_date || new Date().toLocaleDateString("he-IL")}\n\nשם: ${full_name}\nת.ז.: ${user_id || ""}\nכתובת: ${address || ""}\nטלפון: ${phone || ""}\n\nנימוקים:\n${reasons || ""}\n\nבכבוד רב,\n${full_name}`;
 
         if (env.DB) {
@@ -13942,66 +14287,90 @@ const worker = {
     }
 
     if (path === "/api/check-response" && method === "GET") {
+      const noStore = { "Cache-Control": "no-store" };
       try {
-        const sessionId = url.searchParams.get("sessionId") || url.searchParams.get("id");
-        const dohNumber = url.searchParams.get("dohNumber");
-        if (!sessionId && !dohNumber) {
-          return Response.json({ error: "חסר מזהה פנייה או מספר דוח" }, { status: 400 });
+        const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
+        if (isRateLimited(ip)) {
+          return Response.json({ error: "יותר מדי בקשות. נסו שוב בעוד כמה דקות." }, { status: 429, headers: noStore });
         }
-        if (!env.DB) return Response.json({ error: "DB not available" }, { status: 500 });
-        let appeal: any = null;
-        if (sessionId) {
+        const lookup = validateAppealLookup(
+          url.searchParams.get("sessionId") || url.searchParams.get("id"),
+          url.searchParams.get("dohNumber") || url.searchParams.get("doh"),
+        );
+        if (!lookup.ok) return Response.json({ error: lookup.error }, { status: 400, headers: noStore });
+        if (!env.DB) return Response.json({ error: "DB not available" }, { status: 500, headers: noStore });
+        let appeal: any = await env.DB.prepare(`
+          SELECT session_id, city, department, doh_number, user_name, user_email, email_sent, status, response_received, response_date, created_at
+          FROM appeal_logs WHERE session_id = ? AND doh_number = ? ORDER BY created_at DESC LIMIT 1
+        `).bind(lookup.sessionId, lookup.doh).first();
+        if (!appeal) {
           appeal = await env.DB.prepare(`
-            SELECT session_id, city, department, doh_number, user_name, user_email, email_sent, status, response_received, response_date, created_at
-            FROM appeal_logs WHERE session_id = ? LIMIT 1
-          `).bind(sessionId).first();
-          if (!appeal) {
-            appeal = await env.DB.prepare(`
-              SELECT appeal_id as session_id, city, department, doh_number, user_name, created_at
-              FROM generated_appeals WHERE appeal_id = ? LIMIT 1
-            `).bind(sessionId).first();
-          }
-        } else if (dohNumber) {
-          appeal = await env.DB.prepare(`
-            SELECT session_id, city, department, doh_number, user_name, user_email, email_sent, status, response_received, response_date, created_at
-            FROM appeal_logs WHERE doh_number = ? ORDER BY created_at DESC LIMIT 1
-          `).bind(dohNumber).first();
+            SELECT appeal_id as session_id, city, department, doh_number, user_name, created_at
+            FROM generated_appeals WHERE appeal_id = ? AND doh_number = ? LIMIT 1
+          `).bind(lookup.sessionId, lookup.doh).first();
         }
-        if (!appeal) return Response.json({ error: "לא נמצאה פנייה תואמת" }, { status: 404 });
-        return Response.json({ success: true, appeal });
+        if (!appeal) return Response.json({ error: "לא נמצאה פנייה תואמת" }, { status: 404, headers: noStore });
+        return Response.json({ success: true, appeal }, { headers: noStore });
       } catch (err: any) {
-        return Response.json({ error: err.message || "Error checking response" }, { status: 500 });
+        return Response.json({ error: err.message || "Error checking response" }, { status: 500, headers: noStore });
       }
     }
 
     if ((path === "/goready/api/upload-document" || path === "/api/goready/upload-document") && method === "POST") {
       try {
         if (!env.DB) return Response.json({ error: "DB not available" }, { status: 500 });
+        const uploadLimited = await d1RateLimited(env, request, "goready-upload-document", HOURLY_10);
+        if (uploadLimited) return uploadLimited;
         const formData = await request.formData();
         const files = formData.getAll("files");
-        const caseId = (formData.get("caseId") as string) || `case_${Date.now()}`;
         if (!files || files.length === 0) {
           return Response.json({ error: "לא נבחרו קבצים" }, { status: 400 });
+        }
+        if (files.length > 10) {
+          return Response.json({ error: "אפשר לצרף עד 10 קבצים." }, { status: 413 });
+        }
+        // The case id is issued by the server. A client-supplied id is reused only with its signed token
+        // (cookie, header or caseToken field); otherwise a fresh case is opened, so nobody can attach files to someone else's case.
+        const signKey = linkSigningKey(env);
+        const claimedId = String(formData.get("caseId") || "");
+        const claimedToken =
+          String(formData.get("caseToken") || "") ||
+          request.headers.get("X-Case-Token") ||
+          (/^GR-[a-f0-9]{16}$/.test(claimedId) ? (request.headers.get("Cookie") || "").match(new RegExp(`(?:^|;\\s*)gr_up_${claimedId}=([a-f0-9]{40})`))?.[1] : "") ||
+          "";
+        let caseId = claimedId;
+        let caseToken = claimedToken;
+        const reuse = /^GR-[a-f0-9]{16}$/.test(claimedId) && !!signKey && (await verifyToken(signKey, "gr-upload", claimedId, claimedToken));
+        if (!reuse) {
+          caseId = `GR-${generateSecureToken().slice(0, 16)}`;
+          caseToken = await signToken(signKey || generateSecureToken(), "gr-upload", caseId);
         }
         const uploadedDocs = [];
         for (const fileItem of files) {
           if (typeof fileItem === "object" && "name" in fileItem && "size" in fileItem) {
             const file = fileItem as File;
             const fileId = crypto.randomUUID();
+            const safeName = String(file.name || "file").replace(/[\x00-\x1f\x7f]/g, "").slice(0, 200) || "file";
             await env.DB.prepare(`
               INSERT INTO goready_documents (id, case_id, filename, mime_type, size_bytes)
               VALUES (?, ?, ?, ?, ?)
-            `).bind(fileId, caseId, file.name, file.type, file.size).run();
+            `).bind(fileId, caseId, safeName, String(file.type || "").slice(0, 100), file.size).run();
             uploadedDocs.push({
               id: fileId,
-              name: file.name,
+              name: safeName,
               size: `${(file.size / (1024 * 1024)).toFixed(2)} MB`
             });
           }
         }
-        return Response.json({ success: true, caseId, documents: uploadedDocs });
+        return new Response(JSON.stringify({ success: true, caseId, caseToken, documents: uploadedDocs }), {
+          headers: {
+            "Content-Type": "application/json",
+            "Set-Cookie": `gr_up_${caseId}=${caseToken}; Path=/; Max-Age=86400; HttpOnly; Secure; SameSite=Strict`,
+          },
+        });
       } catch (err: any) {
-        return Response.json({ error: err.message || "Error uploading document" }, { status: 500 });
+        console.error("[goready upload-document]", err);
+        return Response.json({ error: "העלאת המסמך נכשלה. נסו שוב." }, { status: 500 });
       }
     }
 
@@ -14093,10 +14462,11 @@ const worker = {
         if (!validation.ok) {
           return Response.json({ success: false, error: validation.errorHe, code: validation.code, field: validation.field }, { status: 400 });
         }
-        const doc = buildFlightDocument(body, { isPreview: true });
+        // Cut server-side: only title, subject, amount summary and the first paragraph leave here.
+        const doc = buildFlightPreview(body);
         return Response.json({
           success: true,
-          doc,
+          doc: { title: doc.title, subject: doc.subject, text: doc.text, htmlContent: doc.htmlContent },
         });
       } catch (err: any) {
         return Response.json({ error: err.message || "שגיאה ביצירת תצוגה מקדימה" }, { status: 500 });
@@ -14169,9 +14539,11 @@ const worker = {
         const calculation = calculateFlightCompensation(input);
         const doc = buildFlightDocument(input, { isPreview: false });
 
-        let requestId = `FLT-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
-
-        if (env.DB) {
+        const saveFailed = () =>
+          Response.json({ error: "לא הצלחנו לשמור את הבקשה. אפשר לנסות שוב בעוד דקה." }, { status: 503 });
+        if (!env.DB) return saveFailed();
+        let requestId: string;
+        {
           try {
             requestId = await createServiceRequest(env.DB, {
               serviceType: "flight_compensation",
@@ -14192,19 +14564,15 @@ const worker = {
             });
           } catch (dbErr: any) {
             console.error("DB error creating flight compensation service request:", dbErr);
+            return saveFailed();
           }
         }
 
+        // The full document is stored server-side and served only after payment.
         return Response.json({
           success: true,
           requestId,
           calculation,
-          doc: {
-            title: doc.title,
-            subject: doc.subject,
-            text: doc.text,
-            htmlContent: doc.htmlContent,
-          },
         });
       } catch (err: any) {
         return Response.json({ error: err.message || "שגיאה בעיבוד בקשת הפיצוי" }, { status: 500 });
@@ -14213,25 +14581,36 @@ const worker = {
 
     if ((path === "/api/services/flight-compensation/document" || path === "/api/services/flight-compensation/download") && method === "GET") {
       try {
-        const id = url.searchParams.get("id") || url.searchParams.get("requestId");
+        const accept = request.headers.get("Accept") || "";
+        const wantsHtml = /text\/html/i.test(accept) && !/application\/json/i.test(accept);
+        const isCheck = url.searchParams.get("check") === "1";
+        const closed = (status: 402 | 404, body: { error: string; needsPayment?: boolean }) =>
+          wantsHtml && !isCheck
+            ? new Response(renderFlightGatePage(body.error), { status, headers: { "Content-Type": "text/html; charset=utf-8", ...FLIGHT_DOC_HEADERS } })
+            : Response.json(body, { status });
+        let id = url.searchParams.get("id") || url.searchParams.get("requestId") || "";
+        const linkToken = url.searchParams.get("token");
+        if (linkToken && env.DB) id = (await resolveSecureLink(env.DB, linkToken)) || "";
         if (!id) {
           return Response.json({ error: "חסר מזהה מסמך" }, { status: 400 });
         }
-        if (env.DB) {
-          const req = await getServiceRequest(env.DB, id);
-          if (req && req.payload_json) {
-            const payload = JSON.parse(req.payload_json);
-            if (payload.docHtml) {
-              return new Response(payload.docHtml, {
-                headers: {
-                  "Content-Type": "text/html; charset=utf-8",
-                  "Content-Disposition": `inline; filename="flight_compensation_${id}.html"`,
-                },
-              });
-            }
-          }
+        if (!isServiceRequestId(id) || !env.DB) {
+          return isCheck ? Response.json({ paid: false }) : closed(404, { error: "המסמך לא נמצא במערכת" });
         }
-        return Response.json({ error: "המסמך לא נמצא במערכת" }, { status: 404 });
+        const req = await getServiceRequest(env.DB, id);
+        // Paywall: the stored document is served only for a paid flight-compensation request.
+        const gate = gateFlightDocument(req);
+        if (isCheck) return Response.json({ paid: gate.ok }, { headers: { "Cache-Control": "private, no-store" } });
+        if (gate.ok) {
+          return new Response(gate.html, {
+            headers: {
+              "Content-Type": "text/html; charset=utf-8",
+              "Content-Disposition": `inline; filename="${flightDownloadFilename(id)}"`,
+              ...FLIGHT_DOC_HEADERS,
+            },
+          });
+        }
+        return closed(gate.status, gate.body);
       } catch (err: any) {
         return Response.json({ error: err.message || "שגיאה באיתור המסמך" }, { status: 500 });
       }

@@ -26,6 +26,8 @@ const DOC_PATHS: Record<string, string> = {
   cv_executive: "/cv-polish/portal/",
   cv_custom: "/cv-custom/view/",
   cv_custom_bilingual: "/cv-custom/view/",
+  // Served by the paywall gate (paid requests only); the secure order token is resolved server-side.
+  flight_compensation: "/api/services/flight-compensation/download?token=",
 };
 
 export function documentPathFor(serviceType: string, token: string): string | null {
@@ -47,7 +49,21 @@ export function accessState(deliveredAt: string | null | undefined, nowMs = Date
   return { delivered: true, open: nowMs < ends, daysLeft: Math.max(0, Math.ceil((ends - nowMs) / DAY)), endsAt: new Date(ends).toISOString() };
 }
 
+/**
+ * The CV portal's downloads follow the same 30-day window as the custom CV files.
+ * Version 0 is the customer's own upload and is never blocked; produced versions (1+) are.
+ */
+export function portalDownloadAllowed(versionNumber: number, deliveredAt: string | null | undefined, nowMs = Date.now()): boolean {
+  if (!(versionNumber >= 1)) return true;
+  return accessState(deliveredAt, nowMs).open;
+}
+
 const esc = (v: string) => v.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+
+/** Appends a query pair with the right separator (document URLs may already carry a query). */
+export function withQuery(url: string, pair: string): string {
+  return `${url}${url.includes("?") ? "&" : "?"}${pair}`;
+}
 
 export function renderOrderPage(args: {
   orderNo: string;
@@ -67,8 +83,8 @@ export function renderOrderPage(args: {
 }): string {
   const { access } = args;
   const date = (iso: string) => new Date(iso).toLocaleDateString("he-IL");
-  const pdfHref = args.pdfDownloadUrl !== undefined ? args.pdfDownloadUrl : (args.documentUrl ? `${args.documentUrl}?format=pdf` : null);
-  const docxHref = args.docxDownloadUrl !== undefined ? args.docxDownloadUrl : (args.documentUrl ? `${args.documentUrl}?format=docx` : null);
+  const pdfHref = args.pdfDownloadUrl !== undefined ? args.pdfDownloadUrl : (args.documentUrl ? withQuery(args.documentUrl, "format=pdf") : null);
+  const docxHref = args.docxDownloadUrl !== undefined ? args.docxDownloadUrl : (args.documentUrl ? withQuery(args.documentUrl, "format=docx") : null);
   // TODO: תוכן ממתין לאישור עודד: נוסח הודעת עיכוב בהפקה (22.11.2026)
   const docBlock = !access.delivered && args.productionStalled
     ? `<p><strong>הכנת המסמך מתעכבת בגלל תקלה אצלנו.</strong> קיבלנו התראה ונטפל בהזמנה. אין צורך לשלם שוב או למלא את הפרטים מחדש.</p>

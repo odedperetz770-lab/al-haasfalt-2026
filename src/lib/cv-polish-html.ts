@@ -379,7 +379,7 @@ export function renderAdminDashboard(
   };
 
   const opsSection = `
-    <div class="card" style="border-right:4px solid #1a2a4a">
+    <div class="card" style="border-right:4px solid #24282C">
       <h2 style="margin-top:0">מיילים תפעוליים</h2>
       <p class="muted">בקשות חדשות והתראות מערכת נשלחות לעודד. שלי מקבלת רק התראות על תשלום מאומת (להפקת חשבונית). מייל ללקוח נשאר ללקוח בלבד.</p>
       <p><strong>עודד:</strong> ${escapeHtml(ODED_OPS_EMAIL)}</p>
@@ -436,7 +436,7 @@ export function renderAdminDashboard(
   const payments = systemStatus?.payments ?? [];
   const completedPay = payments.filter((p) => p.status === "COMPLETED").length;
   const paymentsSection = `
-    <div class="card" style="border-right:4px solid #f4a236">
+    <div class="card" style="border-right:4px solid #1F5FBF">
       <h2 style="margin-top:0">תשלומים (PayPal)</h2>
       <p>${led(Boolean(systemStatus?.paypalConfigured), systemStatus?.paypalConfigured ? "PayPal מוגדר ב-Worker" : "חסרים מפתחות PayPal")}</p>
       <p class="muted">${completedPay} תשלומים מאומתים מתוך ${payments.length} אחרונים. כרטיס ו-PayPal בלבד. Apple Pay / Google Pay דרך PayPal לא זמינים לסוחר ישראלי.</p>
@@ -508,8 +508,8 @@ export function renderAdminDashboard(
         <h2 style="margin:0">מנויי מאגר B2B</h2>
           ${pendingSubs.length ? `<span class="badge" style="background:#d97706;color:#fff">ממתינים לאישור: ${new Set(pendingSubs.map((g) => g.service_request_id)).size} הזמנות</span>` : ""}
         <span>
-          <span class="badge" style="background:#1a2a4a;color:#fff">פעילים: ${activeSubs.length}</span>
-          <span class="badge" style="background:#fff;color:#1a2a4a;border:1px solid rgba(10,25,47,0.15)">סוכנים (מיידי): ${agentSubs}</span>
+          <span class="badge" style="background:#24282C;color:#fff">פעילים: ${activeSubs.length}</span>
+          <span class="badge" style="background:#fff;color:#24282C;border:1px solid rgba(10,25,47,0.15)">סוכנים (מיידי): ${agentSubs}</span>
           <span class="badge" style="background:#fff;color:#1f4e8c;border:1px solid rgba(31,78,140,0.3)">עסקים (הזמנות ישנות בחשבונית): ${employerSubs}</span>
         </span>
       </div>
@@ -836,7 +836,7 @@ export function renderAdminRequestDetail(args: {
     <div class="card">
       <span class="badge">${escapeHtml(SERVICE_TYPE_LABELS[r.service_type] ?? r.service_type)}</span>
       <span class="badge" style="background:transparent;color:var(--grey);border:1px solid rgba(10,25,47,0.15)">${escapeHtml(STATUS_LABELS[r.status] ?? r.status)}</span>
-      ${r.order_no ? `<span class="badge" style="background:#1a2a4a;color:#fff">הזמנה ${escapeHtml(r.order_no)}</span>` : ""}
+      ${r.order_no ? `<span class="badge" style="background:#24282C;color:#fff">הזמנה ${escapeHtml(r.order_no)}</span>` : ""}
       <h2 style="margin-top:1rem">${escapeHtml(r.contact_name)}</h2>
       <p>${escapeHtml(r.contact_phone)} &middot; ${escapeHtml(r.contact_email)}</p>
       ${servicePayloadHtml}

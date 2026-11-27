@@ -39,3 +39,25 @@ export async function isAdminAuthorized(db: D1Database, request: Request): Promi
   if (!row) return false;
   return new Date(row.expires_at).getTime() > Date.now();
 }
+
+/** Deletes the session row behind the request's admin_session cookie (logout). */
+export async function revokeAdminSession(db: D1Database | undefined, request: Request): Promise<void> {
+  if (!db) return;
+  const token = parseCookie(request.headers.get("Cookie"), SESSION_COOKIE_NAME);
+  if (!token) return;
+  try {
+    await db.prepare(`DELETE FROM admin_sessions WHERE token = ?`).bind(token).run();
+  } catch {
+    /* table missing - nothing to revoke */
+  }
+}
+
+/** Deletes every admin session (used after a password change). */
+export async function revokeAllAdminSessions(db: D1Database | undefined): Promise<void> {
+  if (!db) return;
+  try {
+    await db.prepare(`DELETE FROM admin_sessions`).run();
+  } catch {
+    /* table missing */
+  }
+}

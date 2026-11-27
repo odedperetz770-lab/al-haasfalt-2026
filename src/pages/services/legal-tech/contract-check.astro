@@ -1,11 +1,10 @@
 ---
-import { PRICES, priceLabel } from "../../../config/prices";
+import { smallClaimsCeilingShekels } from "../../../lib/small-claims-ceiling";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import SchemaOrg from "../../../components/SchemaOrg.astro";
 import ServiceStartShell from "../../../components/ServiceStartShell.astro";
 import "../../../styles/pilot-theme.css";
 import LegalDisclaimer from "../../../components/LegalDisclaimer.astro";
-import ServicePaymentBox from "../../../components/ServicePaymentBox.astro";
 import RelatedArticles from "../../../components/RelatedArticles.astro";
 import { verifiedFactText } from "../../../lib/legal-facts";
 
@@ -42,7 +41,7 @@ const faqSchema = {
 
 <BaseLayout
   title="חוזה עבודה סוכן שטח והסכם הפצה בלעדיות | בדיקת חוזה וסעיף 25 – על האספלט"
-  description={`בדיקת חוזה עבודה סוכן שטח, הסכם הפצה בלעדיות, קיזוז דלק ממשכורת סוכן ועמלות. איתור מלכודות שכר לפי סעיף 25 לחוק הגנת השכר ב-${priceLabel("contract_check")}.`}
+  description={`בדיקת חוזה עבודה סוכן שטח, הסכם הפצה בלעדיות, קיזוז דלק ממשכורת סוכן ועמלות. איתור מלכודות שכר לפי סעיף 25 לחוק הגנת השכר.`}
   canonicalPath="/services/legal-tech/contract-check/"
 >
   <SchemaOrg
@@ -50,8 +49,6 @@ const faqSchema = {
     type="Service"
     title="בדיקת חוזה עבודה והסכם הפצה לסוכן שטח"
     description="בדיקת חוזה עבודה והסכם הפצה לסוכני שטח: סעיף 25 לחוק הגנת השכר, קיזוז דלק, עמלות בלעדיות ומלכודות שכר."
-    price={PRICES.contract_check}
-    priceCurrency="ILS"
     url="https://al-haasfalt.com/services/legal-tech/contract-check"
   />
 
@@ -84,7 +81,6 @@ const faqSchema = {
           "אימות מודל עמלות מול הפסיקה העדכנית בבתי הדין לעבודה",
           "בדיקה לפני שחותמים",
         ]}
-        price={`${priceLabel("contract_check")}`}
         note="הבדיקה אינה מהווה ייעוץ משפטי חלף עורך דין."
         flowTitle="בדיקת חוזים"
         storageKey="contract-check-started"
@@ -113,22 +109,13 @@ const faqSchema = {
             הדרכה לפי שלב: 1) מצרפים חוזה · 2) מריצים סריקה ממוקדת לסוכני שטח · 3) מקבלים דוח קריא. ללא הבטחת תוצאה.
           </p>
         </aside>
-      <!-- Direct Payment Box (5 ILS) -->
-      <div id="payment-section" class="max-w-2xl mx-auto w-full scroll-mt-24">
-        <ServicePaymentBox
-          price={priceLabel("contract_check")}
-          priceNote={`בדיקה יסודית של חוזה עבודה, נספחי עמלות וקיזוז דלק — ${priceLabel("contract_check")}`}
-          amount={String(PRICES.contract_check)}
-          itemName="בדיקת חוזה עבודה והסכם הפצה לסוכן שטח"
-          ctaLabel={`המשך לתשלום מקוון (${priceLabel("contract_check")})`}
-          trackingId="contract_check_5_paypal"
-          serviceId="contract_check"
-          disclaimer={[
-            "בדיקה טכנולוגית מקיפה לאיתור מלכודות שכר וסעיפי ניכוי לא חוקיים.",
-            "איתור פערי שכר ואי-התאמות לסעיף 25 לחוק הגנת השכר.",
-            "הבדיקה אינה מהווה ייעוץ משפטי חלף עורך דין."
-          ]}
-        />
+      <div id="contract-check-cta" class="max-w-2xl mx-auto w-full scroll-mt-24">
+        <a
+          href="/services/before-you-sign/"
+          class="inline-flex items-center justify-center min-h-11 w-full rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-5 py-3 text-sm text-center transition-colors shadow-sm no-underline"
+        >
+          לבדיקת החוזה באתר ←
+        </a>
       </div>
 
         <Fragment slot="extras">
@@ -236,7 +223,7 @@ const faqSchema = {
                 href="/services/before-you-sign/"
                 class="inline-flex items-center gap-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold px-5 py-3 text-sm transition-colors"
               >
-                מעבר למחולל בדיקת החוזה באתר ({priceLabel("contract_check")})
+                מעבר למחולל בדיקת החוזה באתר
               </a>
             </div>
           </div>
@@ -257,7 +244,7 @@ const faqSchema = {
             href="/services/small-claim-filing/"
             class="block p-3.5 rounded-xl bg-white border border-slate-200 hover:border-amber-400 hover:shadow-xs transition-all no-underline"
           >
-            <span class="font-bold text-slate-900 block mb-1">מחולל תביעות קטנות (עד 39,900 ₪)</span>
+            <span class="font-bold text-slate-900 block mb-1">מחולל תביעות קטנות (עד {smallClaimsCeilingShekels()})</span>
             <span class="text-slate-500 text-xs">סידור החומר שלכם לטיוטת כתב תביעה בסכסוכי עמלות ושכר, בכלי AI. אתם מגישים.</span>
           </a>
         </div>

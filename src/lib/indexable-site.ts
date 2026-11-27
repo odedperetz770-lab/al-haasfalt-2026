@@ -9,15 +9,21 @@ export type IndexableLink = { href: string; title: string };
 
 export const INDEX_ALIASES_TO_DROP = [
   "/match",
+  // Private order-lookup area (noindex since 27.11.2026: it was showing in Search Console).
+  "/account",
+  "/ar/account",
   // Redirect stubs and noindex pages: a sitemap lists only pages that should be indexed.
   "/small-claims",
   "/services/evidence-transcript",
+  "/services/demand-letter-response",
   "/tools/new-client",
   "/tools/debt-calculator",
   "/services/consulting",
   "/services/circle",
   "/services/onboarding",
   "/services/legal-tech/driver-shield",
+  "/trainings",
+  "/register",
   "/trainings/b2b-field-agents",
   "/trainings/ceramics",
   "/services/cv-executive",
@@ -101,7 +107,6 @@ function uniqueByHref(items: IndexableLink[]): IndexableLink[] {
 
 export const SERVICE_SECTION: IndexableLink[] = uniqueByHref([
   { href: "/services/", title: "מרכז השירותים" },
-  { href: "/trainings/", title: "הדרכות מקצועיות" },
   { href: "/services/match/", title: "MATCH" },
   { href: "/goready/", title: "מגיעים מוכנים לדיון" },
   ...orgServices.map((s) => ({ href: s.href, title: s.title })),

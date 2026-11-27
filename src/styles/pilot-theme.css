@@ -23,7 +23,7 @@
   /* kept for components that read the pilot names */
   --pilot-bg: var(--surface-canvas, #F8FAFC);
   --pilot-surface: var(--surface-card, #ffffff);
-  --pilot-ink: var(--ink-primary, #182C3E);
+  --pilot-ink: var(--ink-primary, #24282C);
   --pilot-muted: var(--ink-muted, #4E6272);
   --pilot-border: var(--border-subtle, #D8E4E0);
   --pilot-accent: var(--fam);
@@ -31,24 +31,24 @@
   background-color: var(--pilot-bg) !important;
   color: var(--pilot-ink);
   border-top: 4px solid var(--fam);
-  padding-bottom: calc(var(--mobile-bar-h, 56px) + 5.5rem);
+  /* Phones: the wrapper ends with 16px. The footer already clears the fixed bottom bar (and, in the active flow where
+     the footer is hidden, body keeps the clearance once, see below), so a bar-sized reserve here was empty space between
+     the last card and the byline row on every service page (27.11.2026). */
+  padding-bottom: 16px;
 }
 @media (min-width: 768px) {
   [data-pilot-family] { padding-bottom: 4.5rem; }
 }
-/* 21.11.2026, phones only, pages marked data-mobile-tight (CV, before-you-sign, right-timing):
-   - the family wrapper ends with 24px instead of the 151px bar reserve: connector, steps and share follow it, and the
-     footer already clears the fixed bottom bar (96px), so the reserve was empty space in the middle of the page;
-   - the pilot strip keeps its own compact padding instead of the 28px of the broad section rule (global.css). */
 @media (max-width: 767px) {
-  [data-pilot-family][data-mobile-tight] { padding-bottom: 24px; }
-  /* Active flow on a phone (html.svc-focus, ServiceStartShell): the footer and its clearance are hidden, the bottom bar
-     stays. The clearance is then kept once, after the last content of the page: the service FAQ bar renders after
-     #main-content (BaseLayout), so it goes on body: bar height (incl. safe-area) + 12px. */
-  html.svc-focus:has([data-mobile-tight]) body { padding-bottom: calc(var(--mobile-bar-h, 56px) + 12px); }
+  /* Active flow on a phone (html.svc-focus, ServiceStartShell): the footer and the bottom bar are hidden, but the
+     floating accessibility/assistant buttons and the cookie banner stay. Keep room once, after the last content
+     (the service FAQ bar renders after #main-content, so it goes on body), so they never cover the last
+     submit/pay button: tallest fixed bar (--mobile-float-bottom) + floating button height + gap. */
+  html.svc-focus:has([data-pilot-family]) body { padding-bottom: calc(var(--mobile-float-bottom, 0px) + 80px); }
 }
 @media (max-width: 639px) {
-  [data-mobile-tight] section.pilot-strip-wrap[data-pilot-strip] { padding-top: 10px !important; padding-bottom: 10px !important; }
+  /* the pilot strip keeps its own compact padding instead of the 28px of the broad section rule (global.css) */
+  [data-pilot-family] section.pilot-strip-wrap[data-pilot-strip] { padding-top: 10px !important; padding-bottom: 10px !important; }
 }
 
 [data-pilot-family="legal"]     { --fam: #1F5FBF; --fam-strong: #174A95; --fam-tint: #EEF4FC; --fam-line: #B5CCF0; }

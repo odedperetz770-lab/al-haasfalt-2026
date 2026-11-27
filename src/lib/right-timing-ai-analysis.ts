@@ -4,6 +4,8 @@
  */
 
 import { generateText, aiConfigured, type GenerateEnv } from "./ai-generate";
+import { checkAstroOutput, referencesComputedData, referencesWindowOrPair } from "./astro-output-check";
+import type { ComputedAstro } from "./natal-chart";
 import type { NatalPositions, TimingVerdict } from "./astrology-engine";
 import {
   getZodiacCareerProfile,
@@ -42,6 +44,13 @@ export interface RightTimingAiDiagnosis {
   goReadyUpsellReason?: string;
   zodiacProfile?: ZodiacCareerProfile;
   zodiacActionGuidance?: string;
+  /**
+   * Output check against the computed astrology block: ok = every sign, planet, house, aspect and date in the text
+   * exists in the block; failed = still invalid after one retry (the AI text was discarded and the astrology section
+   * is the deterministic summary; the report stays pending for review); skipped = no AI text or no computed block.
+   */
+  astroCheck?: "ok" | "failed" | "skipped";
+  astroProblems?: string[];
   /** claude/gemini = parsed model JSON; rule-based = deterministic fallback filled in. */
   source: "claude" | "gemini" | "rule-based" | "season-fallback";
 }
@@ -84,34 +93,35 @@ export async function analyzeRightTimingWithAi(
     hebrewLayerBlock?: string;
     /** Windows and periods computed by the timing rules (timingReportForPrompt). */
     timingWindowsBlock?: string;
+    /** The single computed-data block for astrology (positions, houses, aspects, transits, windows). The only source the AI may use. */
+    computedAstro?: ComputedAstro;
+    /** Summary built from the computed data only (no AI prose): used when the AI text cannot be verified. */
+    deterministicAstroSummary?: string;
   },
 ): Promise<RightTimingAiDiagnosis> {
-  const hasNatalAppendix = Boolean(args.natal && args.natal.sunSign);
+  const computed = args.computedAstro && args.computedAstro.text ? args.computedAstro : undefined;
+  // The personal chart is a core section of the report (not an optional appendix) whenever it could be computed.
+  const hasNatalAppendix = Boolean(computed);
   const activeSign = args.zodiacSign || args.natal?.sunSign || "";
   const profile = activeSign ? getZodiacCareerProfile(activeSign) : undefined;
   const actionGuidance = activeSign ? getZodiacActionGuidance(activeSign, args.targetAction) : undefined;
 
   const profileContext = profile
     ? `
-רקע אופציונלי מהנספח (להתייחסות בנספח בלבד):
+רקע מקצועי (להתייחסות בסעיף האסטרולוגי בלבד):
 - סגנון מקצועי בולט של ${profile.sign_he}: ${profile.sales_style}
 - חוזקות: ${profile.strengths.join(", ")}
 - נקודות לתשומת לב: ${profile.blindspots.join(", ")}
 `
     : "";
 
-  const natalDataBlock = hasNatalAppendix && args.natal
+  const natalDataBlock = computed
     ? `
-נתוני הנספח הפרשני האופציונלי (לשימוש בסעיף הנספח בלבד):
-- עיר לידה: ${args.birthCityName || "לא צוינה"}
-- חמה: ${args.natal.sunSign} (${args.natal.sunDegree}°) · ירח: ${args.natal.moonSign} (${args.natal.moonDegree}°)
-- כוכב חמה נטאלי: ${args.natal.mercurySign} · נוגה: ${args.natal.venusSign} · מאדים: ${args.natal.marsSign}
-- צדק נטאלי: ${args.natal.jupiterSign ?? ""} · שבתאי נטאלי: ${args.natal.saturnSign ?? ""}
-- ${args.natal.angles ? `אופק: ${args.natal.angles.ascendant.sign} ${args.natal.angles.ascendant.degree}° · אמצע שמיים (MC): ${args.natal.angles.midheaven.sign} ${args.natal.angles.midheaven.degree}°` : "שעת לידה לא ידועה — אין אופק ובתים."}
-${args.transits ? `- מעברים עכשיו: צדק ב${args.transits.jupiterSign}, שבתאי ב${args.transits.saturnSign}, כוכב חמה נסוג: ${args.transits.mercuryRetrograde ? "כן" : "לא"}` : ""}
-${args.hebrewLayerBlock ?? ""}
+${computed.text}
 `
-    : "\nהלקוח לא ביקש נספח פרשני אישי — השאר את astrologicalAnalysis ריק (\"\").\n";
+    : `
+אין נתונים מחושבים של מפת לידה (חסר תאריך או עיר לידה). השאר את astrologicalAnalysis ריק ("") ואל תכלול שום טענה אסטרולוגית.
+`;
 
   const systemPrompt = `
 אתה יועץ מעשי למיקוד החלטות מקצועיות ועסקיות בצומת דרכים.
@@ -121,7 +131,12 @@ ${args.hebrewLayerBlock ?? ""}
 1. להתמקד אך ורק בנתונים שהלקוח כתב. אסור להמציא עובדות, מועדים, מספרים או הבטחות הצלחה.
 2. אין ייעוץ משפטי, רפואי או פיננסי מחייב.
 3. כתיבה ישירה, ברורה, בגוף שני, ללא סלנג שטח וללא סיסמאות.
-4. הנספח הפרשני (${hasNatalAppendix ? "התבקש" : "לא התבקש"}): אם לא התבקש, התמקד אך ורק בהחלטה המעשית והחזר astrologicalAnalysis כמחרוזת ריקה.
+4. הניתוח האסטרולוגי (astrologicalAnalysis) הוא סעיף מרכזי בדוח, לא נספח אופציונלי. ${hasNatalAppendix ? "הוא נשען אך ורק על בלוק הנתונים המחושבים שלהלן." : "אין נתונים מחושבים, ולכן החזר astrologicalAnalysis כמחרוזת ריקה."}
+5. אסור לציין מיקום כוכב, מזל, בית, היבט או תאריך שלא מופיעים בבלוק הנתונים המחושבים.
+6. כל המלצה חייבת להפנות לפחות לנתון מחושב אחד מהבלוק (כוכב ומזל, היבט, או תאריך מהבלוק).
+7. תאריכים: רק בפורמט dd/mm/yyyy מתוך הבלוק או מתוך דברי הלקוח. אסור לחשב או להמציא תאריכים; אפשר לכתוב "בעוד X ימים" יחסי.
+8. אסטרולוגיה היא מסורת פרשנית ולא שיטה מוכחת לחיזוי: בסוף astrologicalAnalysis כלול משפט קצר אחד שאומר זאת, בלי להציג את המפה כאופציונלית או כתחזית.
+9. אם שעת הלידה לא ידועה: אין בתים, אופק ואמצע שמיים, והירח מקורב. אל תזכיר אותם.
 
 נתוני הדילמה המלאים:
 - שם: ${args.customerName}
@@ -153,7 +168,7 @@ ${args.timingWindowsBlock ?? ""}
   "actionSteps": ["צעד 1", "צעד 2", "צעד 3"],
   "nowSuitable": "2–3 משפטים: מה נכון לקדם מיד ומה להשהות",
   "nextWindow": "2–3 משפטים: נקודת הביקורת הקרובה ומה צריך לקרות עד אליה",
-  "astrologicalAnalysis": "${hasNatalAppendix ? "3–5 משפטים קצרים לנספח הפרשני האופציונלי בלבד" : ""}",
+  "astrologicalAnalysis": "${hasNatalAppendix ? "4–6 משפטים: מפת הלידה וההיבטים והמעברים הרלוונטיים להחלטה, כל טענה מפנה לנתון מהבלוק, ובסוף משפט הסתייגות קצר" : ""}",
   "practicalRecommendation": "תקציר הצעדים הממוספרים",
   "goReadyUpsellRecommended": false,
   "goReadyUpsellReason": ""
@@ -162,27 +177,69 @@ ${args.timingWindowsBlock ?? ""}
 goReadyUpsellRecommended = true רק אם הדילמה מציינת עימות קשה מול מנהלים, התעמרות, או חשש לפיטורים/זכויות.
 `;
 
-  let jsonText = "";
   let aiProvider: "claude" | "gemini" = "gemini";
 
-  if (aiConfigured(ai)) {
+  /** One model call; returns the parsed JSON ({} when the call or the parse failed). */
+  const generateOnce = async (prompt: string): Promise<Partial<RightTimingAiDiagnosis>> => {
+    if (!aiConfigured(ai)) return {};
+    let jsonText = "";
     try {
-      const result = await generateText(ai, "right_timing", { prompt: systemPrompt, json: true });
+      const result = await generateText(ai, "right_timing", { prompt, json: true });
       jsonText = result.text;
       aiProvider = result.provider === "anthropic" ? "claude" : "gemini";
     } catch (e) {
       console.warn("[right-timing-ai] AI call failed:", e);
     }
-  }
-
-  let parsed: Partial<RightTimingAiDiagnosis> = {};
-  if (jsonText) {
+    if (!jsonText) return {};
     try {
       const cleanJson = jsonText.replace(/```json/g, "").replace(/```/g, "").trim();
-      parsed = JSON.parse(cleanJson);
+      return JSON.parse(cleanJson);
     } catch (_e) {
       console.warn("[right-timing-ai] Failed to parse AI JSON:", jsonText);
+      return {};
     }
+  };
+
+  /** Every text of a diagnosis, by field, for the check against the computed block. */
+  const textFields = (d: Partial<RightTimingAiDiagnosis>): Record<string, string> => {
+    const out: Record<string, string> = {};
+    const put = (k: string, v: unknown) => {
+      if (typeof v === "string" && v.trim()) out[k] = v;
+      else if (Array.isArray(v)) v.forEach((x, i) => put(`${k}.${i}`, x));
+      else if (v && typeof v === "object") Object.entries(v).forEach(([kk, vv]) => put(`${k}.${kk}`, vv));
+    };
+    for (const k of ["dilemmaSummary", "careerVerdict", "reasonedRecommendation", "whatCouldChangeIt", "firstStep", "plan14Days", "checkpoint", "actionSteps", "practicalRecommendation", "nowSuitable", "nextWindow", "astrologicalAnalysis", "optionsComparison", "factsAssumptionsMissing"] as const) put(k, d[k]);
+    return out;
+  };
+  const verify = (d: Partial<RightTimingAiDiagnosis>): { ok: boolean; problems: string[] } => {
+    if (!computed) return { ok: true, problems: [] };
+    const res = checkAstroOutput(textFields(d), computed, `${args.dilemmaContext}
+${args.customerName}`);
+    const problems = [...res.problems];
+    if (!referencesComputedData(String(d.astrologicalAnalysis || ""), computed)) problems.push("הניתוח האסטרולוגי חסר או לא מפנה לנתון מחושב");
+    if (!referencesWindowOrPair(String(d.reasonedRecommendation || ""), computed) && !referencesComputedData(String(d.reasonedRecommendation || ""), computed)) problems.push("ההמלצה המנומקת לא מפנה לנתון מחושב");
+    return { ok: problems.length === 0, problems };
+  };
+
+  let parsed = await generateOnce(systemPrompt);
+  let astroCheck: "ok" | "failed" | "skipped" = "skipped";
+  let astroProblems: string[] = [];
+  if (computed && Object.keys(parsed).length) {
+    let chk = verify(parsed);
+    if (!chk.ok) {
+      // One retry with a correction note that lists exactly what was not in the computed block.
+      const correction = `
+
+תיקון נדרש: הטקסט הקודם כלל פרטים שאינם בבלוק הנתונים המחושבים או שלא הפנה אליו:
+${chk.problems.slice(0, 8).map((p) => `- ${p}`).join("\n")}
+כתוב מחדש את כל ה-JSON. השתמש רק במיקומים, מזלות, בתים, היבטים ותאריכים מהבלוק, וכל המלצה חייבת להפנות לנתון מחושב אחד לפחות.`;
+      parsed = await generateOnce(systemPrompt + correction);
+      chk = Object.keys(parsed).length ? verify(parsed) : { ok: false, problems: ["אין תשובה בניסיון החוזר"] };
+    }
+    astroCheck = chk.ok ? "ok" : "failed";
+    astroProblems = chk.problems.slice(0, 12);
+    // Still invalid: no AI prose is kept. The report falls back to the deterministic summary and stays pending for review.
+    if (!chk.ok) parsed = {};
   }
 
   const hasConflictKeywords = /עימות|התעמרות|פיטורין|פיטורים|הרעת תנאים|מנהל קשה|תביעה|זכויות/i.test(args.dilemmaContext);
@@ -228,7 +285,9 @@ goReadyUpsellRecommended = true רק אם הדילמה מציינת עימות �
   const defaultNowSuitable = fallbackKnowns
     ? `לפי הנתונים שהזנת (${fallbackKnowns}), יש להשלים בכתב את המידע שסומן כחסר לפני התחייבות בלתי הפיכה.`
     : "השוואת האפשרויות מבוססת על העדיפות והאילוצים שתיארת, תוך השלמת מידע חסר לפני התחייבות.";
-  const defaultAstroAnalysis = hasNatalAppendix ? `${defaultNowSuitable} ${args.timingVerdict.explanationHebrew || ""}` : "";
+  const defaultAstroAnalysis = computed
+    ? (args.deterministicAstroSummary || "")
+    : hasNatalAppendix ? `${defaultNowSuitable} ${args.timingVerdict.explanationHebrew || ""}` : "";
 
   const parsedOptions = Array.isArray(parsed.optionsComparison) && parsed.optionsComparison.length
     ? parsed.optionsComparison
@@ -326,6 +385,8 @@ goReadyUpsellRecommended = true רק אם הדילמה מציינת עימות �
       : undefined,
     zodiacProfile: hasNatalAppendix ? profile : undefined,
     zodiacActionGuidance: hasNatalAppendix ? actionGuidance : undefined,
+    astroCheck,
+    astroProblems: astroProblems.length ? astroProblems : undefined,
     source: usedAi ? aiProvider : "rule-based",
   };
 }

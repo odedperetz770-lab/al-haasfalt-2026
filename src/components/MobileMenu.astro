@@ -9,8 +9,12 @@ const isCurrent = (href: string) => {
 };
 
 // Order follows the desktop header (Header.astro): בית, השירותים (קורות חיים בתוכם), ידע ומאמרים, יש לי שאלה, צור קשר, כניסה.
+// 26.11.2026 (Oded): after בית come the three first items: knowledge, lecture, CV. The CV is not repeated in the services list.
 const navTop = [
   { href: "/", label: "בית" },
+  { href: "/blog/", label: "ידע ומאמרים" },
+  ...(!isArabic ? [{ href: "/services/lectures/", label: "הרצאה למכירות שטח" }] : []),
+  { href: "/services/cv/", label: "קורות חיים" },
 ];
 // Titles match the desktop service cards. Descriptions and prices stay on the pages, not in the menu.
 // Design proposal 20.11.2026: CV is one service among the others, not the first item of the whole menu.
@@ -21,7 +25,6 @@ const services = [
   // 21.11.2026: the two home families that were missing from the menu (approved names, existing pages).
   { href: "/services/before-you-sign/", label: "לפני שחותמים · בדיקת חוזה" },
   { href: "/documents/", label: "כל מסמך ומסמך: מכתבים והסכמים" },
-  { href: "/services/cv/", label: "קורות חיים" },
   { href: "/services/right-timing/", label: "הזמן הנכון · ניתוח החלטה" },
   { href: "/database/", label: "מאגר עסקים B2B לפי אזור" },
 ];
@@ -41,8 +44,6 @@ const rightsLinks = [
   { href: "/services/deposit-recovery/", label: "השבת פיקדון" },
 ];
 const navBottom = [
-  { href: "/blog/", label: "ידע ומאמרים" },
-  ...(!isArabic ? [{ href: "/services/lectures/", label: "הרצאות" }] : []),
   { href: "/ask/", label: "יש לי שאלה" },
   { href: "/contact/", label: "צור קשר" },
 ];
@@ -272,13 +273,13 @@ const hueOf = (href: string): string => {
     padding: 0 1rem; border-radius: 0.9rem;
     background: linear-gradient(90deg, #fff 0%, color-mix(in srgb, var(--mm-h, #1A52A6) 6%, #fff) 100%);
     border: 1px solid color-mix(in srgb, var(--mm-h, #1A52A6) 24%, #fff);
-    border-inline-start: 4px solid var(--mm-h, #1A52A6);
+    border-inline-start: 4px solid #33383D;
     color: #222120; font-weight: 800; font-size: 0.95rem; text-decoration: none;
     transition: transform 0.16s ease, box-shadow 0.16s ease;
   }
   .mm-row:hover { transform: translateY(-2px); box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--mm-h, #1A52A6) 36%, transparent); }
   .mm-row:active { transform: scale(0.98); }
-  .mm-row[aria-current="page"] { border-color: var(--mm-h, #1A52A6); box-shadow: inset -3px 0 0 var(--mm-h, #1A52A6); }
+  .mm-row[aria-current="page"] { border-color: var(--mm-h, #1A52A6); box-shadow: inset -3px 0 0 #33383D; }
   .mm-arrow { color: var(--mm-h, #1A52A6); font-size: 0.8rem; }
   .mm-heading { margin: 0 0 0.25rem; padding: 0 0.25rem; font-size: 0.8rem; font-weight: 900; color: #1A52A6; }
   .mm-all {

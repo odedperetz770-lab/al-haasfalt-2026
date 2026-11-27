@@ -1,0 +1,57 @@
+---
+/** Dashed scroll-progress line at the very top of the viewport. Hidden under reduced motion. */
+---
+<div class="scroll-road" id="scroll-road" aria-hidden="true"><span class="scroll-road-bar"></span></div>
+
+<style is:global>
+  .scroll-road {
+    position: fixed;
+    top: 0;
+    inset-inline: 0;
+    height: 3px;
+    z-index: 70;
+    background: #24282C1A;
+    pointer-events: none;
+  }
+  .scroll-road-bar {
+    display: block;
+    height: 100%;
+    width: 100%;
+    transform-origin: right center;
+    transform: scaleX(0);
+    background: repeating-linear-gradient(to left, #1F5FBF 0 14px, transparent 14px 22px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-road { display: none !important; }
+  }
+  html.ah-stop-motion .scroll-road { display: none !important; }
+  @media print { .scroll-road { display: none !important; } }
+</style>
+
+<script>
+  function initScrollRoad() {
+    const root = document.getElementById("scroll-road");
+    const bar = root?.querySelector<HTMLElement>(".scroll-road-bar");
+    if (!root || !bar || root.dataset.bound === "1") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    root.dataset.bound = "1";
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - window.innerHeight;
+      const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      bar.style.transform = `scaleX(${p})`;
+    };
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    update();
+  }
+  initScrollRoad();
+</script>

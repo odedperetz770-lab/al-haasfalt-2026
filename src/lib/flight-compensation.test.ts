@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import {
   calculateFlightCompensation,
   buildFlightDocument,
+  buildFlightPreview,
+  FLIGHT_PREVIEW_CUT_LINE,
   FLIGHT_DISTANCE_BRACKETS,
   FLIGHT_EVENT_TYPES,
   type FlightCompensationInput,
@@ -72,5 +74,33 @@ assert.ok(doc2.title.includes("כתב תביעה"));
 assert.ok(doc2.text.includes("בבית המשפט לתביעות קטנות"));
 assert.ok(doc2.htmlContent.includes(LEGAL_SHIELD_FOOTER_NOTICE));
 assert.ok(!doc2.htmlContent.includes("טיוטה אוטומטית להמחשה בלבד"));
+
+// 5. Preview never leaks later sections of the full document
+const withStory: FlightCompensationInput = { ...inputDemand, freeAccount: "סיפור פרטי שמופיע רק בגוף המלא" };
+const fullDemand = buildFlightDocument(withStory, { isPreview: false });
+const lateSentence = "הריני להעמידכם על התראה של 14 ימים";
+assert.ok(fullDemand.htmlContent.includes(lateSentence));
+const prevDemand = buildFlightPreview(withStory);
+for (const leak of [lateSentence, "סיפור פרטי שמופיע רק בגוף המלא", "012345678", "הרצל 15", "054-1234567", "פירוט הדרישה הכספית"]) {
+  assert.ok(!prevDemand.htmlContent.includes(leak), `preview html leaks: ${leak}`);
+  assert.ok(!prevDemand.text.includes(leak), `preview text leaks: ${leak}`);
+}
+assert.ok(prevDemand.htmlContent.includes(FLIGHT_PREVIEW_CUT_LINE));
+assert.ok(prevDemand.text.endsWith(FLIGHT_PREVIEW_CUT_LINE));
+assert.ok(prevDemand.htmlContent.includes(prevDemand.title));
+const prevClaim = buildFlightPreview({ ...inputClaim, freeAccount: "סיפור פרטי שמופיע רק בגוף המלא" });
+assert.ok(!prevClaim.htmlContent.includes("סיפור פרטי שמופיע רק בגוף המלא"));
+assert.ok(!prevClaim.htmlContent.includes("חתימת התובע/ת"));
+assert.ok(prevClaim.htmlContent.includes(FLIGHT_PREVIEW_CUT_LINE));
+
+// 6. User input is HTML-escaped in the generated document
+const evil = buildFlightDocument(
+  { ...inputDemand, passenger: { ...inputDemand.passenger, fullName: "<script>alert(1)</script>" }, bookingReference: "<img src=x>", freeAccount: "<b>x</b>" },
+  { isPreview: false },
+);
+assert.ok(!evil.htmlContent.includes("<script>alert(1)"));
+assert.ok(!evil.htmlContent.includes("<img src=x>"));
+assert.ok(!evil.htmlContent.includes("<b>x</b>"));
+assert.ok(evil.htmlContent.includes("&lt;script&gt;alert(1)&lt;/script&gt;"));
 
 console.log("flight-compensation tests passed!");

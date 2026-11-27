@@ -14,6 +14,7 @@
 import {
   SMALL_CLAIMS_CEILING_ILS,
   SMALL_CLAIMS_CEILING_AS_OF_YEAR,
+  smallClaimsCeilingShekels,
 } from "./small-claims-ceiling";
 
 export const COURT_LIST_SOURCE = "https://data.gov.il/he/datasets/the_judicial_authority/court-lost";
@@ -142,12 +143,13 @@ export function parseSmallClaimsAmount(raw: string): number | null {
 }
 
 export function smallClaimsAmountError(amount: number | null): string | null {
-  const ceiling = SMALL_CLAIMS_CEILING_ILS.toLocaleString("he-IL");
+  const ceiling = smallClaimsCeilingShekels();
+  const ceilingKnown = SMALL_CLAIMS_CEILING_ILS > 0;
   if (amount === null) {
-    return `בתביעות קטנות יש לציין סכום תביעה עד ${ceiling} ₪ (תקרה נכון ל-${SMALL_CLAIMS_CEILING_AS_OF_YEAR}).`;
+    return `בתביעות קטנות יש לציין סכום תביעה עד ${ceiling} (תקרה נכון ל-${SMALL_CLAIMS_CEILING_AS_OF_YEAR}).`;
   }
-  if (amount > SMALL_CLAIMS_CEILING_ILS) {
-    return `סכום התביעה חורג מתקרת תביעות קטנות (${ceiling} ₪ נכון ל-${SMALL_CLAIMS_CEILING_AS_OF_YEAR}). יש לבחור ערכאה אחרת או להפחית את הסכום.`;
+  if (ceilingKnown && amount > SMALL_CLAIMS_CEILING_ILS) {
+    return `סכום התביעה חורג מתקרת תביעות קטנות (${ceiling} נכון ל-${SMALL_CLAIMS_CEILING_AS_OF_YEAR}). יש לבחור ערכאה אחרת או להפחית את הסכום.`;
   }
   return null;
 }

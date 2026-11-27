@@ -73,6 +73,9 @@ const showcaseV2 = import.meta.env.PUBLIC_DESIGN_PREVIEW === "1";
             הצעד הבא.
           </span>
         </h1>
+        <h2 class="cv-opening-sub" id="cve-subtitle">
+          קורות חיים לסוכני שטח ואנשי מכירות
+        </h2>
         <p class="cv-opening-lead" id="cve-lead">
           קורות חיים חדשים, שדרוג מסמך קיים או בדיקה חינמית. מתחילים מהמקום שבו
           אתם נמצאים.
@@ -179,7 +182,7 @@ const showcaseV2 = import.meta.env.PUBLIC_DESIGN_PREVIEW === "1";
             שינוי מסלול
           </button>
         </div>
-        <h2 class="cv-cont-title" id="cve-cont-title"></h2>
+        <div class="cv-cont-title" id="cve-cont-title"></div>
         <p class="cv-cont-desc" id="cve-cont-desc"></p>
 
         <div class="cv-focus-bar" id="cve-focus-bar">
@@ -534,6 +537,8 @@ const showcaseV2 = import.meta.env.PUBLIC_DESIGN_PREVIEW === "1";
       document.getElementById("cve-h1-main").textContent = t.h1Main;
       document.getElementById("cve-h1-sub").textContent = t.h1Sub;
       document.getElementById("cve-lead").textContent = t.lead;
+      // The approved subtitle exists in Hebrew only: hide it in the other interface languages.
+      document.getElementById("cve-subtitle").hidden = lang !== "he";
       document.getElementById("cve-chooser-title").textContent = t.chooserTitle;
       document.getElementById("cve-chooser-count").textContent = t.chooserCount;
       document.getElementById("cve-change-path-btn").textContent = t.changePath;
@@ -617,7 +622,11 @@ const showcaseV2 = import.meta.env.PUBLIC_DESIGN_PREVIEW === "1";
           ? `${cur.cta} · ${activePrice} ₪`
           : cur.cta;
         document.getElementById("cve-cont-kicker").textContent = dynamicKicker;
-        document.getElementById("cve-cont-title").textContent = cur.title;
+        const contTitle = document.getElementById("cve-cont-title");
+        contTitle.textContent = cur.title;
+        // Heading semantics only once it has text (no empty H2 in the static HTML).
+        contTitle.setAttribute("role", "heading");
+        contTitle.setAttribute("aria-level", "2");
         document.getElementById("cve-cont-desc").textContent = cur.desc;
         document.getElementById("cve-focus-bar").style.display = cur.showTracks
           ? "flex"
@@ -838,6 +847,13 @@ const showcaseV2 = import.meta.env.PUBLIC_DESIGN_PREVIEW === "1";
     display: block;
     color: var(--green);
     font-weight: 500;
+  }
+
+  .cv-opening-sub {
+    margin: 0 0 8px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ink);
   }
 
   .cv-opening-lead {

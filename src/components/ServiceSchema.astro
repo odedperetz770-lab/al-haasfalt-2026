@@ -6,21 +6,26 @@ interface Props {
   description: string;
   url: string;
   price?: string;
+  /** Extra Service fields (language, audience, type, provider). Only what the page really states. */
+  extra?: Record<string, unknown>;
 }
 
-const { name, description, url, price } = Astro.props;
+const { name, description, url, price, extra } = Astro.props;
+// Canonical form: trailing slash, same as <link rel="canonical">.
+const canonicalUrl = new URL(url.endsWith("/") ? url : `${url}/`, SITE_URL).toString();
 
 const schema = {
   "@context": "https://schema.org",
   "@type": "Service",
   name,
   description,
-  url: new URL(url, SITE_URL).toString(),
+  url: canonicalUrl,
   provider: {
     "@type": "Person",
     name: "עודד פרץ",
   },
   areaServed: "IL",
+  ...(extra ?? {}),
   ...(price
     ? {
         offers: {

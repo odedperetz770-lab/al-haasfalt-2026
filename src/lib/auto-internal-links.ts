@@ -68,11 +68,11 @@ export const ANCHOR_MATRIX: AnchorRule[] = [
   { phrase: "תיעוד מעסיק", href: "/goready/", title: "מגיעים מוכנים - מערך הראיות המוגן של עודד פרץ" },
   { phrase: "תיק ראיות", href: "/goready/", title: "מגיעים מוכנים - מערך הראיות המוגן של עודד פרץ" },
 
-  { phrase: "קורות חיים לסוכן מכירות", href: "/services/cv-polish/", title: "שדרוג ודיוק קורות חיים לסוכני שטח" },
-  { phrase: "שדרוג קורות חיים", href: "/services/cv-polish/", title: "שדרוג ודיוק קורות חיים לסוכני שטח" },
-  { phrase: "שדרוג וכתיבת קורות חיים", href: "/services/cv-polish/", title: "שדרוג ודיוק קורות חיים לסוכני שטח" },
-  { phrase: 'קו"ח שטח', href: "/services/cv-polish/", title: "שדרוג ודיוק קורות חיים לסוכני שטח" },
-  { phrase: "קו״ח שטח", href: "/services/cv-polish/", title: "שדרוג ודיוק קורות חיים לסוכני שטח" },
+  { phrase: "קורות חיים לסוכן מכירות", href: "/services/cv/", title: "שדרוג ודיוק קורות חיים לסוכני שטח" },
+  { phrase: "שדרוג קורות חיים", href: "/services/cv/", title: "שדרוג ודיוק קורות חיים לסוכני שטח" },
+  { phrase: "שדרוג וכתיבת קורות חיים", href: "/services/cv/", title: "שדרוג ודיוק קורות חיים לסוכני שטח" },
+  { phrase: 'קו"ח שטח', href: "/services/cv/", title: "שדרוג ודיוק קורות חיים לסוכני שטח" },
+  { phrase: "קו״ח שטח", href: "/services/cv/", title: "שדרוג ודיוק קורות חיים לסוכני שטח" },
 
   { phrase: "ראיון עבודה סוכן מכירות", href: "/services/interview-prep/", title: "הכנה מקצועית לראיונות עבודה בשטח" },
   { phrase: "שאלות בראיון שטח", href: "/services/interview-prep/", title: "הכנה מקצועית לראיונות עבודה בשטח" },

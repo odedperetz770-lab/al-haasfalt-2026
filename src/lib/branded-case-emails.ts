@@ -94,7 +94,7 @@ export interface BrandedCaseVars {
 function emailLogoHeader(): string {
   return `<div style="margin-bottom:16px;">
     <img src="https://al-haasfalt.com/email/logo.png" width="28" height="28" alt="על האספלט" style="display:inline-block;vertical-align:middle;margin-left:8px;" />
-    <span style="display:inline-block;vertical-align:middle;font-weight:800;color:#1a2a4a;">על האספלט</span>
+    <span style="display:inline-block;vertical-align:middle;font-weight:800;color:#24282C;">על האספלט</span>
   </div>`;
 }
 
@@ -214,7 +214,7 @@ function handlingHtml(key: BrandedServiceKey): string {
   const steps = HANDLING_BY_SERVICE[key];
   if (!steps) return "";
   return `<div style="margin:18px 0;padding:14px 16px;border:1px solid #EFE3DC;border-radius:12px;background:#F7EFEA;">
-        <p style="margin:0 0 8px;font-weight:800;color:#1a2a4a;">איך נטפל בבקשה שלך</p>
+        <p style="margin:0 0 8px;font-weight:800;color:#24282C;">איך נטפל בבקשה שלך</p>
         <ol style="margin:0;padding-right:20px;font-size:14px;line-height:1.7;">${steps.map((s) => `<li style="margin-bottom:6px;">${escapeHtml(s)}</li>`).join("")}</ol>
       </div>`;
 }
@@ -252,7 +252,7 @@ function nextStepsHtml(key: BrandedServiceKey): string {
   const steps = NEXT_STEPS_BY_SERVICE[key];
   if (!steps) return "";
   return `<div style="margin:18px 0;padding:14px 16px;border:1px solid #e5e7eb;border-radius:12px;background:#f8fafc;">
-        <p style="margin:0 0 8px;font-weight:800;color:#1a2a4a;">3 הצעדים הבאים שלך</p>
+        <p style="margin:0 0 8px;font-weight:800;color:#24282C;">3 הצעדים הבאים שלך</p>
         <ol style="margin:0;padding-right:20px;font-size:14px;line-height:1.7;">${steps.map((s) => `<li style="margin-bottom:6px;">☐ ${escapeHtml(s)}</li>`).join("")}</ol>
       </div>`;
 }
@@ -266,11 +266,11 @@ export function buildBrandedCaseEmail(vars: BrandedCaseVars): { subject: string;
     ? `<p style="background:#ecfdf5;border-right:4px solid #059669;padding:12px 14px;border-radius:8px;font-size:14px;">${escapeHtml(vars.paidNote)}</p>`
     : "";
 
-  const html = `<div dir="rtl" style="font-family:Heebo,Arial,sans-serif;background:#f8f9fa;padding:24px;color:#1a2a4a;">
+  const html = `<div dir="rtl" style="font-family:Heebo,Arial,sans-serif;background:#f8f9fa;padding:24px;color:#24282C;">
   <div style="max-width:640px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e5e7eb;">
-    <div style="background:#1a2a4a;color:#ffffff;padding:20px 24px;">
+    <div style="background:#24282C;color:#ffffff;padding:20px 24px;">
       <img src="https://al-haasfalt.com/email/logo.png" width="36" height="36" alt="על האספלט" style="display:inline-block;vertical-align:middle;margin-left:10px;" />
-      <span style="display:inline-block;vertical-align:middle;font-size:12px;letter-spacing:0.08em;color:#f4a236;font-weight:700;">AL-HAASFALT.COM</span>
+      <span style="display:inline-block;vertical-align:middle;font-size:12px;letter-spacing:0.08em;color:#ffffff;font-weight:700;">AL-HAASFALT.COM</span>
       <h1 style="margin:8px 0 0;font-size:22px;">על האספלט</h1>
       <p style="margin:6px 0 0;font-size:14px;opacity:0.9;">אישור קליטת פנייה והזמנה רשמית</p>
     </div>
@@ -278,15 +278,15 @@ export function buildBrandedCaseEmail(vars: BrandedCaseVars): { subject: string;
       <p style="margin:0 0 12px;font-size:13px;color:#4a8db7;font-weight:700;">הזמנה ${escapeHtml(displayCaseNo(vars.caseId, vars.orderNo))} · ${escapeHtml(serviceName)}</p>
       <p style="font-size:16px;line-height:1.7;margin:0 0 16px;">${escapeHtml(paragraph)}</p>
       ${paid}
-      ${vars.orderUrl ? `<p style="margin:18px 0;"><a href="${escapeHtml(vars.orderUrl)}" style="background:#f4a236;color:#1a2a4a;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:800;display:inline-block;">מעקב אחרי ההזמנה באזור האישי</a></p><p style="font-size:13px;color:#64748b;margin:0 0 12px;">שם תראו את הסטטוס, ותורידו את המסמך כשהוא מוכן (PDF או Word). את העדכונים אנחנו מרכזים שם ולא שולחים עוד מיילים, חוץ ממייל אחד כשהמסמך מוכן.</p>` : ""}
+      ${vars.orderUrl ? `<p style="margin:18px 0;"><a href="${escapeHtml(vars.orderUrl)}" style="background:#1F5FBF;color:#ffffff;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:800;display:inline-block;">מעקב אחרי ההזמנה באזור האישי</a></p><p style="font-size:13px;color:#64748b;margin:0 0 12px;">שם תראו את הסטטוס, ותורידו את המסמך כשהוא מוכן (PDF או Word). את העדכונים אנחנו מרכזים שם ולא שולחים עוד מיילים, חוץ ממייל אחד כשהמסמך מוכן.</p>` : ""}
       ${handlingHtml(key)}
       ${nextStepsHtml(key)}
       ${vars.revisionBlockHtml ?? ""}
-      <p style="font-size:14px;line-height:1.7;margin:16px 0 0;">שאלה או משהו שכדאי שנדע? אפשר פשוט להשיב למייל הזה, או לכתוב ל-contact@al-haasfalt.com — ונחזור אליכם.</p>
-      <p style="margin: 24px 0 4px 0; font-weight: 700; color: #1a2a4a;">בברכה,<br/>צוות על האספלט</p>
+      <p style="font-size:14px;line-height:1.7;margin:16px 0 0;">שאלה או משהו שכדאי שנדע? אפשר פשוט להשיב למייל הזה, או לפנות דרך <a href="https://al-haasfalt.com/contact/" style="color:#1F5FBF;font-weight:700;">לטופס יצירת הקשר</a> — ונחזור אליכם.</p>
+      <p style="margin: 24px 0 4px 0; font-weight: 700; color: #24282C;">בברכה,<br/>צוות על האספלט</p>
     </div>
-    <div style="background:#1a2a4a;color:#ffffff;padding:14px 24px;font-size:12px;">
-      על האספלט · contact@al-haasfalt.com · al-haasfalt.com
+    <div style="background:#24282C;color:#ffffff;padding:14px 24px;font-size:12px;">
+      על האספלט · <a href="https://al-haasfalt.com/contact/" style="color:#ffffff;font-weight:700;">לטופס יצירת הקשר</a> · al-haasfalt.com
     </div>
   </div>
 </div>`;
@@ -320,8 +320,8 @@ export function buildOpsPaymentAlertEmail(alert: OpsPaymentAlert): { subject: st
     : "<p>אין קבצים מצורפים לפנייה זו.</p>";
   const subject = `תשלום בפועל | ${alert.serviceName} | ${who} | ${alert.amountLabel}`;
   const html = `<div dir="rtl" style="font-family:Heebo,Arial,sans-serif;background:#0f172a;padding:20px;color:#f8fafc;">
-  <div style="max-width:640px;margin:0 auto;background:#1e293b;border-radius:16px;padding:24px;border-top:6px solid #f4a236;">
-    <h2 style="margin-top:0;color:#f4a236;">התראת תשלום / הזמנת שירות</h2>
+  <div style="max-width:640px;margin:0 auto;background:#1e293b;border-radius:16px;padding:24px;border-top:6px solid #1F5FBF;">
+    <h2 style="margin-top:0;color:#ffffff;">התראת תשלום / הזמנת שירות</h2>
     <p><strong>לקוח / חברה:</strong> ${escapeHtml(who)}</p>
     <p><strong>טלפון ישיר:</strong> ${escapeHtml(alert.phone)}</p>
     <p><strong>אימייל:</strong> ${escapeHtml(alert.email || "לא צוין")}</p>
@@ -331,8 +331,8 @@ export function buildOpsPaymentAlertEmail(alert: OpsPaymentAlert): { subject: st
     <p><strong>מזהה עסקה:</strong> ${escapeHtml(alert.transactionId)}</p>
     <h3>קבצים (קישור CRM / R2 דרך אזור הניהול)</h3>
     ${files}
-    ${alert.quickApproveUrl ? `<p style="margin-top:20px;"><a href="${escapeHtml(alert.quickApproveUrl)}" style="background:#1a2a4a;color:#ffffff;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:800;">[ אשר ושגר ללקוח בקליק אחד ]</a></p>` : ""}
-    <p style="margin-top:20px;"><a href="${escapeHtml(alert.crmUrl)}" style="background:#f4a236;color:#1a2a4a;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:800;">עדכון סטטוס ב-CRM</a></p>
+    ${alert.quickApproveUrl ? `<p style="margin-top:20px;"><a href="${escapeHtml(alert.quickApproveUrl)}" style="background:#24282C;color:#ffffff;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:800;">[ אשר ושגר ללקוח בקליק אחד ]</a></p>` : ""}
+    <p style="margin-top:20px;"><a href="${escapeHtml(alert.crmUrl)}" style="background:#1F5FBF;color:#ffffff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:800;">עדכון סטטוס ב-CRM</a></p>
   </div>
 </div>`;
   return { subject, html };
@@ -351,7 +351,7 @@ export function buildShellyInvoiceRequestEmail(args: {
   crmUrl: string;
 }): { subject: string; html: string } {
   const subject = `הפקת חשבונית מס / דרישת תשלום | שוטף+30 | ${args.invoiceNo} | ${args.companyName}`;
-  const html = `<div dir="rtl" style="font-family:Heebo,Arial,sans-serif;padding:20px;color:#1a2a4a;">
+  const html = `<div dir="rtl" style="font-family:Heebo,Arial,sans-serif;padding:20px;color:#24282C;">
   <h2>נדרשת הפקת חשבונית מס (שוטף + 30)</h2>
   <p>המערכת אינה מפיקה חשבונית מס אוטומטית מול רשות המסים — יש להפיק ידנית מול התוכנה של הנהלת החשבונות.</p>
   <ul>
@@ -396,7 +396,7 @@ export function buildEmployerReceivableReminder(args: {
       html: `<div dir="rtl" style="font-family:Heebo,Arial,sans-serif;padding:20px;">
         ${emailLogoHeader()}
         <p>היום מועד הפירעון של חשבונית מס' ${escapeHtml(args.invoiceNo)} על סך ${args.amountIls} ₪.</p>
-        <p><a href="${escapeHtml(args.payUrl)}" style="background:#f4a236;color:#1a2a4a;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:800;">סליקה מהירה / פרטי תשלום</a></p>
+        <p><a href="${escapeHtml(args.payUrl)}" style="background:#1F5FBF;color:#ffffff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:800;">סליקה מהירה / פרטי תשלום</a></p>
       </div>`,
     };
   }
@@ -406,7 +406,7 @@ export function buildEmployerReceivableReminder(args: {
       ${emailLogoHeader()}
       <p>חשבונית ${escapeHtml(args.invoiceNo)} של ${escapeHtml(args.companyName)} עדיין פתוחה, 5 ימים אחרי מועד הפירעון (${escapeHtml(args.dueDateHe)}).</p>
       <p>סכום: ${args.amountIls} ₪. הגישה לשירות הושהתה עד להסדרת התשלום, והיא חוזרת מיד כשהתשלום נקלט.</p>
-      <p><a href="${escapeHtml(args.payUrl)}" style="background:#f4a236;color:#1a2a4a;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:800;">לתשלום ולפרטים</a></p>
+      <p><a href="${escapeHtml(args.payUrl)}" style="background:#1F5FBF;color:#ffffff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:800;">לתשלום ולפרטים</a></p>
     </div>`,
   };
 }
@@ -427,11 +427,11 @@ export function buildDatabaseExpiryReminder(args: {
   const renewLabel = "חידוש הגישה";
   return {
     subject: `הגישה למאגר ${args.territoryLabel} נסגרת ${when} | על האספלט`,
-    html: `<div dir="rtl" style="font-family:Heebo,Arial,sans-serif;padding:20px;color:#1a2a4a;">
+    html: `<div dir="rtl" style="font-family:Heebo,Arial,sans-serif;padding:20px;color:#24282C;">
       ${emailLogoHeader()}
       <p>הגישה שלך למאגר הלקוחות באזור <strong>${escapeHtml(args.territoryLabel)}</strong> נסגרת ${escapeHtml(when)}, בתאריך ${escapeHtml(args.expiresDateHe)}.</p>
       <p>עד אז הצפייה והחיוג מתוך האתר ממשיכים כרגיל. אחרי התאריך הזה הגישה ננעלת אוטומטית.</p>
-      <p><a href="${escapeHtml(args.renewUrl)}" style="background:#f4a236;color:#1a2a4a;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:800;">${escapeHtml(renewLabel)}</a></p>
+      <p><a href="${escapeHtml(args.renewUrl)}" style="background:#1F5FBF;color:#ffffff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:800;">${escapeHtml(renewLabel)}</a></p>
     </div>`,
   };
 }
@@ -457,13 +457,13 @@ export function buildMatchIntroEmail(args: {
     : `<p>משרה: <strong>${escapeHtml(args.roleTitle)}</strong> · מועמד/ת מאזור ${escapeHtml(args.regionLabel)} עם ${args.experienceYears} שנות ניסיון</p>`;
   return {
     subject: `${headline} | על האספלט MATCH`,
-    html: `<div dir="rtl" style="font-family:Heebo,Arial,sans-serif;padding:20px;color:#1a2a4a;">
+    html: `<div dir="rtl" style="font-family:Heebo,Arial,sans-serif;padding:20px;color:#24282C;">
       ${emailLogoHeader()}
       <h2 style="margin:0 0 10px;">${escapeHtml(headline)}</h2>
       <p>ציון התאמה: <strong>${args.scoreOutOfTen}/10</strong></p>
       ${detail}
       <p>כדי להמשיך, אשר/י שזה מעניין אותך. פרטי הקשר של שני הצדדים נמסרים רק אחרי ששני הצדדים אישרו — עד אז לא הועבר שום פרט מזהה.</p>
-      <p><a href="${escapeHtml(args.confirmUrl)}" style="background:#f4a236;color:#1a2a4a;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:800;">מאשר/ת — זה מעניין אותי</a></p>
+      <p><a href="${escapeHtml(args.confirmUrl)}" style="background:#1F5FBF;color:#ffffff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:800;">מאשר/ת — זה מעניין אותי</a></p>
       <p style="font-size:12px;color:#667;">אם זה לא רלוונטי, אין צורך לעשות דבר. בלי אישור, לא נמסר מידע.</p>
     </div>`,
   };
@@ -487,7 +487,7 @@ export function buildMatchConnectionEmail(args: {
   ].filter(Boolean).join(" · ");
   return {
     subject: `החיבור נוצר — ${args.roleTitle} | על האספלט MATCH`,
-    html: `<div dir="rtl" style="font-family:Heebo,Arial,sans-serif;padding:20px;color:#1a2a4a;">
+    html: `<div dir="rtl" style="font-family:Heebo,Arial,sans-serif;padding:20px;color:#24282C;">
       ${emailLogoHeader()}
       <h2 style="margin:0 0 10px;">שני הצדדים אישרו — הנה פרטי הקשר</h2>
       <p>תפקיד: <strong>${escapeHtml(args.roleTitle)}</strong></p>
@@ -506,7 +506,7 @@ export function buildOverdueOpsAlert(args: {
 }): { subject: string; html: string } {
   return {
     subject: `דחוף לגבייה | חוב פתוח ${args.invoiceNo} | ${args.companyName}`,
-    html: `<div dir="rtl" style="font-family:Heebo,Arial,sans-serif;padding:20px;color:#1a2a4a;">
+    html: `<div dir="rtl" style="font-family:Heebo,Arial,sans-serif;padding:20px;color:#24282C;">
       <h2>חוב פתוח — נדרשת שיחת גבייה ישירה</h2>
       <p>${escapeHtml(args.companyName)} · חשבונית ${escapeHtml(args.invoiceNo)} · ${args.amountIls} ₪</p>
       <p><a href="${escapeHtml(args.crmUrl)}">CRM</a></p>
@@ -532,9 +532,9 @@ export function buildBrandedDeliveryEmail(vars: {
   const serviceName = SERVICE_DISPLAY_NAMES[key];
   const name = vars.clientName.trim() || "לקוח/ה";
   const subject = `על האספלט | ${serviceName} שלך מוכן — הזמנה ${displayCaseNo(vars.caseId, vars.orderNo)}`;
-  const html = `<div dir="rtl" style="font-family:Heebo,Arial,sans-serif;background:#f8f9fa;padding:24px;color:#1a2a4a;">
+  const html = `<div dir="rtl" style="font-family:Heebo,Arial,sans-serif;background:#f8f9fa;padding:24px;color:#24282C;">
   <div style="max-width:640px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e5e7eb;">
-    <div style="background:#1a2a4a;color:#ffffff;padding:20px 24px;">
+    <div style="background:#24282C;color:#ffffff;padding:20px 24px;">
       <img src="https://al-haasfalt.com/email/logo.png" width="36" height="36" alt="על האספלט" style="display:inline-block;vertical-align:middle;margin-left:10px;" />
       <h1 style="display:inline-block;vertical-align:middle;margin:0;font-size:22px;">על האספלט</h1>
       <p style="margin:8px 0 0;font-size:14px;opacity:0.9;">${escapeHtml(serviceName)} · הזמנה ${escapeHtml(displayCaseNo(vars.caseId, vars.orderNo))}</p>
@@ -542,14 +542,14 @@ export function buildBrandedDeliveryEmail(vars: {
     <div style="padding:24px;">
       <p style="font-size:16px;line-height:1.7;margin:0 0 16px;">שלום ${escapeHtml(name)}, תודה על הסבלנות. ${escapeHtml(serviceName)} שלך מוכן ומצורף כאן.</p>
       ${vars.contentHtml ? `<div style="border:1px solid #e5e7eb;border-radius:12px;padding:16px 18px;line-height:1.8;font-size:15px;">${vars.contentHtml}</div>` : ""}
-      <p style="margin:20px 0;"><a href="${escapeHtml(vars.viewUrl)}" style="background:#f4a236;color:#1a2a4a;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:800;">לצפייה בגרסה המלאה ולהדפסה</a></p>
+      <p style="margin:20px 0;"><a href="${escapeHtml(vars.viewUrl)}" style="background:#1F5FBF;color:#ffffff;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:800;">לצפייה בגרסה המלאה ולהדפסה</a></p>
       ${(() => { const g = guideFor(vars.serviceType); return g ? submissionGuideHtml(g) : nextStepsHtml(key); })()}
       ${vars.revisionBlockHtml ?? ""}
-      <p style="font-size:14px;line-height:1.7;margin:16px 0 0;">שאלה על המסמך? אפשר פשוט להשיב למייל הזה, או לכתוב ל-contact@al-haasfalt.com.</p>
+      <p style="font-size:14px;line-height:1.7;margin:16px 0 0;">שאלה על המסמך? אפשר פשוט להשיב למייל הזה, או לפנות דרך <a href="https://al-haasfalt.com/contact/" style="color:#1F5FBF;font-weight:700;">לטופס יצירת הקשר</a>.</p>
       <p style="margin:24px 0 4px 0;font-weight:700;">בברכה,<br/>צוות על האספלט</p>
       <p style="font-size:12px;color:#64748b;margin-top:16px;">המסמך הוא כלי עזר בשירות עצמי ואינו ייעוץ משפטי או מקצועי אישי.</p>
     </div>
-    <div style="background:#1a2a4a;color:#ffffff;padding:14px 24px;font-size:12px;">על האספלט · contact@al-haasfalt.com · al-haasfalt.com</div>
+    <div style="background:#24282C;color:#ffffff;padding:14px 24px;font-size:12px;">על האספלט · <a href="https://al-haasfalt.com/contact/" style="color:#ffffff;font-weight:700;">לטופס יצירת הקשר</a> · al-haasfalt.com</div>
   </div>
 </div>`;
   return { subject, html };

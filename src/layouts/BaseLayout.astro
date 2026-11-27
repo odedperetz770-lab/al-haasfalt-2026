@@ -28,11 +28,12 @@ import { faqForPath } from "../data/service-faq";
 import { SITE_NAME, SITE_URL, SITE_DESCRIPTION, CONTACT, ANALYTICS, SEARCH_CONSOLE, SOCIAL, NAV_LINKS } from "../consts";
 import "../styles/global.css";
 import "../styles/pilot-theme.css";
+import ScrollRoad from "../components/ScrollRoad.astro";
 import NextStepBanner from "../components/NextStepBanner.astro";
 import ServiceFeedback from "../components/ServiceFeedback.astro";
 import ServiceFamilyBanner from "../components/ServiceFamilyBanner.astro";
 import RecommendedBadges from "../components/RecommendedBadges.astro";
-import { autoBannerServiceForPath, normalizeServiceKey } from "../data/serviceRecommendations";
+import { autoBannerServiceForPath, getRecommendationsForService, normalizeServiceKey } from "../data/serviceRecommendations";
 import PageByline from "../components/PageByline.astro";
 import { pageUpdatedFor } from "../data/page-updated";
 import PwaHead from "../components/PwaHead.astro";
@@ -53,6 +54,8 @@ interface Props {
   ogDescription?: string;
   /** Contextual next-step banner at the bottom of service/tool pages: a service id/path to override, or false to hide. */
   nextStep?: string | false;
+  /** The page renders its own <Breadcrumbs> with JSON-LD (e.g. blog post: home > blog > post); skip the generic list here so there is exactly one. */
+  ownBreadcrumbs?: boolean;
 }
 
 const {
@@ -69,8 +72,11 @@ const {
   ogTitle,
   ogDescription,
   nextStep,
+  ownBreadcrumbs = false,
 } = Astro.props;
 const nextStepService = nextStep === false ? null : nextStep ? normalizeServiceKey(nextStep) : autoBannerServiceForPath(Astro.url.pathname);
+// NextStepBanner renders nothing when the service has no recommendations; its wrapper must not reserve space then.
+const hasNextStep = !!nextStepService && getRecommendationsForService(nextStepService).length > 0;
 
 const clampMeta = (text: string, max: number): string => {
   const clean = text.replace(/\s+/g, " ").trim();
@@ -192,7 +198,7 @@ const hreflangHeUrl = hasBilingualPair ? new URL(heCounterpart, SITE_URL).toStri
 const hreflangArUrl = hasBilingualPair ? new URL(`/ar${heCounterpart}`, SITE_URL).toString() : null;
 
 // Real BreadcrumbList JSON-LD for every non-home page (no invented data)
-const breadcrumbLd = normalizedCanonical !== "/" && !noIndex ? {
+const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs ? {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   itemListElement: [
@@ -257,6 +263,18 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex ? {
         }
         window.scrollTo(0, 0);
       }
+    </script>
+    <script is:inline>
+      (function () {
+        try {
+          var d = document.documentElement;
+          if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && !d.classList.contains("ah-stop-motion")) {
+            d.classList.add("js-reveal");
+            // Fail-safe: never leave content hidden if the reveal script did not start.
+            setTimeout(function () { if (!window.__revealReady) d.classList.remove("js-reveal"); }, 2500);
+          }
+        } catch (_) {}
+      })();
     </script>
     {noIndex && <meta name="robots" content="noindex, nofollow" />}
 
@@ -337,12 +355,13 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex ? {
     >
       דלג לתוכן הראשי
     </a>
+    <ScrollRoad />
     <Header />
     <main id="main-content" class="flex-1 w-full max-w-[100vw] overflow-x-clip pb-6 md:pb-0">
       {navCrumbs && (
         <div class="site-crumbs-strip">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5">
-            <Breadcrumbs items={navCrumbs} />
+            <Breadcrumbs items={navCrumbs} schema={false} />
           </div>
         </div>
       )}
@@ -351,8 +370,8 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex ? {
       )}
       <slot />
       {pageUpdated && <PageByline updated={pageUpdated} title={pageTitle} description={description} url={canonicalURL} />}
-      {nextStepService && (
-        <section class="max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-6 pb-2" aria-label="הצעד הבא">
+      {hasNextStep && (
+        <section class="compact-block max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-6 pb-2" aria-label="הצעד הבא">
           <NextStepBanner service={nextStepService} markCompletedOnMount />
         </section>
       )}
@@ -436,6 +455,23 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex ? {
     </script>
 
     <script>
+      // Reveal on scroll for [data-reveal] / [data-reveal-group] and the road dividers' in-view motion.
+      import { initReveal } from "../scripts/reveal";
+      function initRoadSignature() {
+        initReveal();
+        const dividers = Array.from(document.querySelectorAll<HTMLElement>("[data-road-divider]"));
+        if (dividers.length === 0 || !("IntersectionObserver" in window)) return;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => entry.target.classList.toggle("is-live", entry.isIntersecting));
+        });
+        dividers.forEach((el) => io.observe(el));
+      }
+      initRoadSignature();
+      document.addEventListener("astro:page-load", () => initRoadSignature());
+    </script>
+
+    <script>
       function initPageInteractions() {
         // Shared scroll-reveal for .reveal and below-the-fold cards/banners (Hebrew pages)
         const prefersReducedMotion =
@@ -445,7 +481,7 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex ? {
         const autoSelectors = ".svc-list-card, .portal-grid-card, .doc-card, .blog-card, .next-step-banner, .home-subtle-banner, .home-tool-pill, .home-fams li";
         const autoTargets = document.documentElement.lang === "he"
           ? Array.from(document.querySelectorAll<HTMLElement>(autoSelectors)).filter((el) => {
-              if (el.classList.contains("reveal") || el.closest("#hero-section")) return false;
+              if (el.classList.contains("reveal") || el.closest("#hero-section") || el.closest("[data-reveal-group], [data-reveal-item]")) return false;
               const rect = el.getBoundingClientRect();
               return rect.top >= window.innerHeight * 0.95;
             })
@@ -511,7 +547,7 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex ? {
               const useCommas = numStr.includes(",");
               const progress = Math.min((now - start) / duration, 1);
               const eased = 1 - Math.pow(1 - progress, 3);
-              const val = Math.round(target * eased);
+              const val = Math.round(target * (0.85 + 0.15 * eased)); // never flashes 0
               const fmt = useCommas ? val.toLocaleString("he-IL") : String(val);
               if (progress < 1) {
                 el.textContent = `${prefix}${fmt}${suffix}`;

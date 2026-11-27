@@ -10,6 +10,7 @@ import { remarkAutoInternalLinks } from './src/lib/auto-internal-links.ts';
 import { remarkHideMatchLinks } from './src/lib/remark-hide-match.ts';
 import { remarkLegalFacts } from './src/lib/remark-legal-facts.ts';
 import { sitemapFilterPath } from './src/lib/indexable-site.ts';
+import { pageUpdatedFor } from './src/data/page-updated.ts';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -182,6 +183,10 @@ export default defineConfig({
                 const path = new URL(item.url).pathname;
                 const dated = path.match(/\/blog\/(\d{4}-\d{2}-\d{2})-/);
                 if (dated) item.lastmod = dated[1];
+                else {
+                    const updated = pageUpdatedFor(path);
+                    if (updated) item.lastmod = updated;
+                }
                 if (path === '/blog' || path === '/blog/') item.changefreq = /** @type {any} */ ('weekly');
                 return item;
             },

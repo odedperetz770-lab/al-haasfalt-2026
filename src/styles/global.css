@@ -29,7 +29,7 @@
 }
 
 /* Option B Palette (Oded approved 22.11.2026): crisp light #F8FAFC / #FFFFFF / #EFF5F3, blue base #1F5FBF,
-   calm deep emerald-sage CTA #1B6B56 (hover #145342), soft slate-ink #182C3E / #4E6272. No brown, no heavy black blocks.
+   calm deep emerald-sage CTA #1B6B56 (hover #145342), soft slate-ink #24282C / #4E6272. No brown, no heavy black blocks.
    (Legacy reference tokens kept for deploy-guard compatibility: #F2F1EE, #FCFCFA, #222120, #1F5FBF, #1A52A6) */
 :root {
   /* Central Option B design tokens */
@@ -43,11 +43,11 @@
   --brand-cta-tint: #EFF5F3;
   --brand-cta-border: #C5DDD5;
 
-  --ink-primary: #1E293B;
-  --ink-secondary: #334155;
-  --ink-muted: #475569;
+  --ink-primary: #24282C;
+  --ink-secondary: #454B51;
+  --ink-muted: #5A6067;
 
-  --surface-canvas: #F8FAFC;
+  --surface-canvas: #F7F7F8;
   --surface-card: #FFFFFF;
   --surface-subtle: #EFF5F3;
   --border-subtle: #D8E4E0;
@@ -99,7 +99,7 @@
 }
 
 @theme {
-  --color-primary-dark: #182C3E;
+  --color-primary-dark: #24282C;
   --color-primary-blue: #1F5FBF;
   --color-secondary-blue: #1A52A6;
   --color-sky-accent: #1B6B56;
@@ -111,32 +111,32 @@
   --color-rust: #1F5FBF;
   --color-signal-green: #1B6B56;
   --color-text-light: #FFFFFF;
-  --color-text-dark: #182C3E;
-  --color-bg-light: #F8FAFC;
+  --color-text-dark: #24282C;
+  --color-bg-light: #F7F7F8;
 
   /* Crisp cool slate scale (replaces warm brown/charcoal) */
-  --color-slate-950: #182C3E;
-  --color-slate-900: #182C3E;
-  --color-slate-800: #263E54;
-  --color-slate-700: #334A5E;
-  --color-slate-600: #4E6272;
-  --color-slate-500: #5B6F80;
-  --color-slate-400: #7B8E9E;
-  --color-slate-300: #C3D3CE;
-  --color-slate-200: #D8E4E0;
-  --color-slate-100: #EFF5F3;
-  --color-slate-50: #F8FAFC;
-  --color-gray-950: #182C3E;
-  --color-gray-900: #182C3E;
-  --color-gray-800: #263E54;
-  --color-gray-700: #334A5E;
-  --color-gray-600: #4E6272;
-  --color-gray-500: #5B6F80;
-  --color-gray-400: #7B8E9E;
-  --color-gray-300: #C3D3CE;
-  --color-gray-200: #D8E4E0;
-  --color-gray-100: #EFF5F3;
-  --color-gray-50: #F8FAFC;
+  --color-slate-950: #24282C;
+  --color-slate-900: #24282C;
+  --color-slate-800: #33383D;
+  --color-slate-700: #454B51;
+  --color-slate-600: #5A6067;
+  --color-slate-500: #676D74;
+  --color-slate-400: #8E949A;
+  --color-slate-300: #C9CCCF;
+  --color-slate-200: #DEE0E2;
+  --color-slate-100: #EFF0F1;
+  --color-slate-50: #F7F7F8;
+  --color-gray-950: #24282C;
+  --color-gray-900: #24282C;
+  --color-gray-800: #33383D;
+  --color-gray-700: #454B51;
+  --color-gray-600: #5A6067;
+  --color-gray-500: #676D74;
+  --color-gray-400: #8E949A;
+  --color-gray-300: #C9CCCF;
+  --color-gray-200: #DEE0E2;
+  --color-gray-100: #EFF0F1;
+  --color-gray-50: #F7F7F8;
 
   /* Semantic Family 1: Self-Help & 5 ILS Tools — Dark Bronze-Asphalt (#1A52A6 on #F2F1EE) */
   --color-orange-50: #F5F4F1;
@@ -2323,6 +2323,13 @@ a.bg-accent-gold:hover::after {
   }
 }
 
+/* 27.11.2026, phones: a page wrapper with min-height:100vh (Tailwind min-h-screen) directly under #main-content pushed the
+   byline row, the feedback card and the footer down by the missing height on short pages (a ~300px empty band under the
+   service intro card). The body is already a flex column with the main area flex-1, so the footer still sits at the bottom. */
+@media (max-width: 767px) {
+  #main-content > :is(main, div, article, section).min-h-screen { min-height: 0; }
+}
+
 p,
 h1,
 h2,
@@ -3230,7 +3237,8 @@ footer {
 
         /* Floating buttons (assistant, accessibility, back-to-top): leave room under the last content so nothing is hidden behind them. */
         @media (max-width: 767px) {
-          footer {
+          /* only the site footer: a <footer> inside page content (legal-tech disclaimer, document preview) must not get the 200px reserve */
+          body > footer {
             padding-bottom: calc(var(--mobile-float-bottom, 0px) + 64px);
           }
         }
@@ -3532,3 +3540,231 @@ footer {
           color: #1E293B;
           border: 1px solid color-mix(in srgb, var(--h, #0E7C86) 28%, #FFFFFF);
         }
+
+/* ==========================================================================
+   Road signature + micro-interactions (design round 2026-11-26)
+   Asphalt surfaces, white dashed line. One neutral edge for service cards.
+   ========================================================================== */
+
+/* Scroll reveal. Hidden only when the head script set html.js-reveal (never under reduced motion). */
+@keyframes ah-reveal-in {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+html.js-reveal [data-reveal]:not(.is-revealed),
+html.js-reveal [data-reveal-item]:not(.is-revealed) {
+  opacity: 0;
+  transform: translateY(20px);
+}
+[data-reveal].is-revealed,
+[data-reveal-item].is-revealed {
+  animation: ah-reveal-in 500ms ease-out var(--reveal-delay, 0ms) backwards;
+}
+
+/* One neutral asphalt edge on service cards and category headers (family colour stays on icon and arrow). */
+.svc-list-card,
+.svc-list-card:hover,
+.svc-list-card:focus-visible {
+  border-inline-start-color: #33383D !important;
+}
+.hub-fam > div:first-child,
+.doc-group-head {
+  border-inline-start-color: #33383D !important;
+}
+
+/* Primary action buttons: hover grows slightly with a soft shadow, press shrinks. */
+:is(a, button).btn-lift:not(:disabled):not([aria-disabled="true"]),
+:is(a, button)[class*="bg-[#1F5FBF]"]:not(:disabled):not([aria-disabled="true"]) {
+  transition: transform 200ms ease-out, box-shadow 200ms ease-out, background-color 150ms ease;
+}
+:is(a, button).btn-lift:not(:disabled):not([aria-disabled="true"]):hover,
+:is(a, button)[class*="bg-[#1F5FBF]"]:not(:disabled):not([aria-disabled="true"]):hover {
+  transform: scale(1.03);
+  box-shadow: 0 8px 20px -8px rgba(36, 40, 44, 0.32);
+}
+html :is(a, button).btn-lift:not(:disabled):not([aria-disabled="true"]):active,
+html :is(a, button)[class*="bg-[#1F5FBF]"]:not(:disabled):not([aria-disabled="true"]):active {
+  transform: scale(0.98);
+  filter: none;
+}
+
+/* Link cards: lift on hover; images inside zoom gently. */
+.svc-list-card:hover,
+.svc-list-card:focus-visible,
+.portal-grid-card:hover,
+.portal-grid-card:focus-visible,
+.blog-card:hover,
+.blog-card:focus-within,
+.doc-card:hover,
+.doc-card:focus-visible,
+.road-gate:hover,
+.road-gate:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px -14px rgba(36, 40, 44, 0.3);
+}
+.svc-list-card,
+.portal-grid-card,
+.blog-card,
+.doc-card {
+  transition-property: transform, box-shadow, border-color, background-color;
+  transition-duration: 220ms;
+  transition-timing-function: ease-out;
+}
+.blog-card img,
+.portal-grid-card img,
+.doc-card img {
+  transition: transform 400ms ease-out, filter 400ms ease-out;
+}
+.blog-card:hover img,
+.portal-grid-card:hover img,
+.doc-card:hover img {
+  transform: scale(1.04);
+  filter: brightness(1.05);
+}
+.blog-card:focus-within {
+  outline: 2px solid #1F5FBF;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(a, button).btn-lift:hover,
+  :is(a, button)[class*="bg-[#1F5FBF]"]:hover,
+  html :is(a, button).btn-lift:active,
+  html :is(a, button)[class*="bg-[#1F5FBF]"]:active,
+  .svc-list-card:hover,
+  .svc-list-card:focus-visible,
+  .portal-grid-card:hover,
+  .blog-card:hover,
+  .doc-card:hover,
+  .road-gate:hover,
+  .blog-card:hover img,
+  .portal-grid-card:hover img,
+  .doc-card:hover img {
+    transform: none !important;
+    filter: none !important;
+  }
+  [data-reveal],
+  [data-reveal-item] {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+html.ah-stop-motion :is(a, button).btn-lift:hover,
+html.ah-stop-motion .svc-list-card:hover,
+html.ah-stop-motion .blog-card:hover,
+html.ah-stop-motion .blog-card:hover img {
+  transform: none !important;
+}
+html.ah-stop-motion [data-reveal],
+html.ah-stop-motion [data-reveal-item] {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* Hero road: static perspective road at the hero's bottom edge. */
+.hero-road {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 120px;
+  pointer-events: none;
+  overflow: hidden;
+}
+.hero-road svg { display: block; width: 100%; height: 100%; }
+
+/* Three gates under the hero. */
+.road-gates {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+@media (min-width: 768px) {
+  .road-gates { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+}
+.road-gate {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #ffffff;
+  border: 1px solid #DEE0E2;
+  border-radius: 16px;
+  overflow: hidden;
+  text-decoration: none;
+  color: #24282C;
+  min-height: 44px;
+  transition: transform 220ms ease-out, box-shadow 220ms ease-out;
+}
+.road-gate:focus-visible { outline: 3px solid #1F5FBF; outline-offset: 2px; }
+.road-gate-road {
+  height: 22px;
+  background: #24282C;
+  display: block;
+}
+.road-gate-road svg { display: block; width: 100%; height: 100%; }
+.road-gate-body { display: flex; flex-direction: column; gap: 8px; padding: 18px 18px 20px; }
+.road-gate-ic {
+  width: 44px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center;
+  background: #EFF0F1; border: 1px solid #DEE0E2; font-size: 22px; line-height: 1;
+}
+.road-gate-title { margin: 0; font-size: 1.1rem; font-weight: 900; line-height: 1.3; color: #24282C; }
+.road-gate-title::after { content: "\00a0←"; color: #1F5FBF; }
+.road-gate-desc { margin: 0; font-size: 0.9rem; line-height: 1.5; color: #454B51; }
+
+/* Neutral pills and banners (design round 1 fixes): white, light border, family colour only on the dot / icon tile. */
+.home-tool-pill,
+.home-tool-pill:hover,
+.home-subtle-banner {
+  background-color: #ffffff !important;
+  border-color: #DEE0E2 !important;
+  color: #24282C;
+}
+.home-tool-pill:hover { border-color: #8E949A !important; }
+.hub-jump:hover,
+.hub-jump:focus-visible { border-color: #DEE0E2 !important; }
+
+/* Review fixes: one reveal system, print safety, no hover/focus lifts under reduced motion. */
+[data-reveal-group] .svc-list-card { animation: none; }
+@media print {
+  html.js-reveal [data-reveal],
+  html.js-reveal [data-reveal-group] > * {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .road-gate:focus-visible,
+  .portal-grid-card:focus-visible,
+  .doc-card:focus-visible,
+  .blog-card:focus-within,
+  .svc-list-card:focus-visible,
+  .home-fams li a:hover,
+  .home-fams li a:focus-visible,
+  .hub-jump:hover,
+  .hub-jump:focus-visible,
+  .svc-flag-card:hover,
+  .svc-flag-card:focus-visible {
+    transform: none !important;
+  }
+}
+html.ah-stop-motion .road-gate:hover,
+html.ah-stop-motion .road-gate:focus-visible,
+html.ah-stop-motion .portal-grid-card:hover,
+html.ah-stop-motion .portal-grid-card:focus-visible,
+html.ah-stop-motion .doc-card:hover,
+html.ah-stop-motion .doc-card:focus-visible,
+html.ah-stop-motion .blog-card:focus-within,
+html.ah-stop-motion .svc-list-card:focus-visible,
+html.ah-stop-motion .home-fams li a:hover,
+html.ah-stop-motion .home-fams li a:focus-visible,
+html.ah-stop-motion .hub-jump:hover,
+html.ah-stop-motion .hub-jump:focus-visible,
+html.ah-stop-motion .svc-flag-card:hover,
+html.ah-stop-motion .svc-flag-card:focus-visible {
+  transform: none !important;
+}

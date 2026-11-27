@@ -610,7 +610,7 @@ const eventTypesList = Object.entries(FLIGHT_EVENT_TYPES);
             itemName="פיצוי טיסה - מכתב דרישה וכתב תביעה לפי חוק טיבי"
             ctaLabel="המשך לתשלום והורדת המסמכים"
             trackingId="flight_compensation_paypal"
-            activatesServiceRequestFromSessionKey="flight_compensation_request_id"
+            activatesServiceRequestFromSessionKey="flight-compensation-service-request-id"
             disclaimer={[
               "חישוב סטטוטורי יבש ושיבוץ עובדתי בלבד בהתאם לחוק שירותי תעופה (התשע״ב-2012).",
               "השירות מוגדר כ-Self-Help ואינו מהווה ייעוץ משפטי, ייצוג או הערכת סיכויים.",
@@ -747,8 +747,6 @@ const eventTypesList = Object.entries(FLIGHT_EVENT_TYPES);
   const postSubDownload = document.getElementById("post-submission-download");
   const downloadHtmlBtn = document.getElementById("download-html-btn") as HTMLAnchorElement | null;
   const printPdfBtn = document.getElementById("print-pdf-btn");
-
-  let latestGeneratedDoc: any = null;
 
   function getFormData() {
     if (!form) return {};
@@ -984,25 +982,16 @@ const eventTypesList = Object.entries(FLIGHT_EVENT_TYPES);
         throw new Error(body.error || "שגיאה בעיבוד הבקשה");
       }
 
-      latestGeneratedDoc = body.doc;
-
+      // The full document stays on the server until payment; nothing is revealed here.
       // Store in session for payment linkage
       if (body.requestId) {
-        sessionStorage.setItem("flight_compensation_request_id", body.requestId);
+        sessionStorage.setItem("flight-compensation-service-request-id", body.requestId);
         sessionStorage.setItem(`resume-submitted:${location.pathname}`, "1");
         sessionStorage.setItem(`resume-submitted:${location.pathname.replace(/\/+$/, "") || "/"}`, "1");
-
-        if (downloadHtmlBtn) {
-          downloadHtmlBtn.href = `/api/services/flight-compensation/download?id=${body.requestId}`;
-        }
       }
 
       // Fire unlock event for PaymentGate
       document.dispatchEvent(new CustomEvent("resume-form:submitted"));
-
-      if (postSubDownload) {
-        postSubDownload.classList.remove("hidden");
-      }
 
       if (submitBtn) {
         submitBtn.textContent = "💳 הפרטים נקלטו — עבור לתשלום למטה ↓";
@@ -1021,18 +1010,73 @@ const eventTypesList = Object.entries(FLIGHT_EVENT_TYPES);
     }
   });
 
-  printPdfBtn?.addEventListener("click", () => {
-    if (latestGeneratedDoc?.htmlContent) {
-      const printWin = window.open("", "_blank");
-      if (printWin) {
-        printWin.document.write(latestGeneratedDoc.htmlContent);
-        printWin.document.close();
-        printWin.focus();
-        setTimeout(() => printWin.print(), 300);
+  // Reveal the download area only after a confirmed payment for this service.
+  const REQUEST_KEY = "flight-compensation-service-request-id";
+  const OLD_REQUEST_KEY = "flight_compensation_request_id";
+
+  function storedRequestId(): string | null {
+    try {
+      let id = sessionStorage.getItem(REQUEST_KEY);
+      if (!id) {
+        // Old key from the previous version: migrate it once.
+        const old = sessionStorage.getItem(OLD_REQUEST_KEY);
+        if (old) {
+          sessionStorage.setItem(REQUEST_KEY, old);
+          sessionStorage.removeItem(OLD_REQUEST_KEY);
+          id = old;
+        }
       }
-    } else {
-      window.print();
+      return id;
+    } catch {
+      return null;
     }
+  }
+
+  function downloadUrlForPaidRequest(): string | null {
+    const id = storedRequestId();
+    return id ? `/api/services/flight-compensation/download?id=${encodeURIComponent(id)}` : null;
+  }
+
+  function revealDownload(url: string) {
+    if (downloadHtmlBtn) downloadHtmlBtn.href = url;
+    postSubDownload?.classList.remove("hidden");
+  }
+
+  function onPaymentSuccess(e: Event) {
+    const detail = (e as CustomEvent).detail;
+    if (!detail || detail.serviceId !== "flight_compensation") return;
+    const url = downloadUrlForPaidRequest();
+    if (url) revealDownload(url);
+  }
+  window.addEventListener("payment:success", onPaymentSuccess);
+  document.addEventListener("payment:success", onPaymentSuccess);
+
+  // On load (e.g. after a reload or a return from checkout): ask the server whether it is already paid.
+  (async () => {
+    const url = downloadUrlForPaidRequest();
+    if (!url) return;
+    try {
+      const res = await fetch(`${url}&check=1`, { headers: { Accept: "application/json" } });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data && data.paid === true) revealDownload(url);
+    } catch {
+      /* stays hidden */
+    }
+  })();
+
+  printPdfBtn?.addEventListener("click", () => {
+    const url = downloadUrlForPaidRequest();
+    if (!url) return;
+    // Open the protected response itself (its CSP stays in force) and print once it has loaded.
+    const printWin = window.open(url, "_blank");
+    if (!printWin) {
+      window.location.href = url;
+      return;
+    }
+    printWin.addEventListener("load", () => {
+      printWin.focus();
+      printWin.print();
+    });
   });
 </script>
 

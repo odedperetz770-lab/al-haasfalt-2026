@@ -6,11 +6,11 @@ export type InternalLink = { href: string; title: string };
 const MATCH: InternalLink = { href: "/services/match/", title: "MATCH — חיבור סוכני שטח B2B למעסיקים" };
 const SCREENING: InternalLink = { href: "/services/match-employer/", title: "גיוס סוכני שטח B2B" };
 const ASSESSMENT: InternalLink = { href: "/tools/interview-questions/", title: "שאלות לראיון סוכן שטח" };
-const CV: InternalLink = { href: "/services/cv-polish/", title: "שדרוג קורות חיים למכירות שטח" };
+const CV: InternalLink = { href: "/services/cv/", title: "שדרוג קורות חיים למכירות שטח" };
 const INTERVIEW: InternalLink = { href: "/services/interview-prep/", title: "הכנה לראיון עבודה" };
 const INTERVIEW_TOOL: InternalLink = { href: "/tools/interview-questions/", title: "שאלות לראיון סוכן שטח" };
 const ONBOARDING_TOOL: InternalLink = { href: "/tools/onboarding-checklist/", title: "צ׳קליסט חפיפה" };
-const LECTURES: InternalLink = { href: "/services/lectures/", title: "הרצאות וסדנאות מכירות שטח" };
+const LECTURES: InternalLink = { href: "/services/lectures/", title: "הרצאה למכירות שטח" };
 const CONTRACT: InternalLink = { href: "/services/before-you-sign/", title: "בדיקת חוזה עבודה לסוכני שטח" };
 const CONTRACT_BUILD: InternalLink = { href: "/services/contract-construction/", title: "בניית והקמת חוזה עבודה לשטח" };
 const EMPLOYER_CLAIM: InternalLink = { href: "/services/employer-claim/", title: "בדיקת זכויות והכנת טיוטת תביעה מול מעסיק" };
@@ -38,6 +38,9 @@ const LABEL_TO_LINKS: Record<string, InternalLink[]> = {
   "בנית מערך מכירות שטח": [ONBOARDING_TOOL],
   "ניהול סוכני שטח": [ONBOARDING_TOOL],
   "הרצאת מכירות שטח": [LECTURES],
+  "שירות": [LECTURES],
+  "מערכות יחסים עסקיות": [LECTURES],
+  "שחיקה של סוכני שטח": [LECTURES],
   "קורס מכירות שטח": [LECTURES],
   "עמלות": [CALC],
   "CRM": [DATABASE],

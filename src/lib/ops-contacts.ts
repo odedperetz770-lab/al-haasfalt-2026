@@ -23,6 +23,8 @@ export const SHELLY_INVOICE_RECIPIENTS: readonly string[] = [SHELLY_GMAIL];
 export const BUSINESS_LEGAL_NAME = "אספלט שטח ואוטומציה";
 export const BUSINESS_ID = "058438144";
 export const BUSINESS_FOOTER_TEXT = `על האספלט · ${BUSINESS_LEGAL_NAME} · ע.מ ${BUSINESS_ID} · al-haasfalt.com`;
+/** Site footer (Oded, 27.11.2026): no dealer number on every page; it stays in the terms and in emails/documents. */
+export const BUSINESS_SITE_FOOTER_TEXT = `על האספלט · ${BUSINESS_LEGAL_NAME} · al-haasfalt.com`;
 
 /**
  * Adds the business line to an email once (every email we send carries it).

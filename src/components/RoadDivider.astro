@@ -1,0 +1,39 @@
+---
+/**
+ * Road divider: thin asphalt band with a white dashed centre line.
+ * The dashes travel only while the divider is in view, and never under reduced motion.
+ */
+---
+<div class="road-divider" data-road-divider aria-hidden="true">
+  <svg class="road-divider-svg" width="100%" height="100%" preserveAspectRatio="none" focusable="false">
+    <line class="road-divider-line" x1="0" y1="50%" x2="100%" y2="50%" stroke="#ffffff" stroke-width="3" stroke-dasharray="28 18" stroke-opacity="0.9" />
+  </svg>
+</div>
+
+<style is:global>
+  .road-divider {
+    width: 100%;
+    height: 28px;
+    background: #24282C;
+    overflow: hidden;
+  }
+  .road-divider-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  @media (max-width: 767px) {
+    .road-divider { height: 22px; }
+  }
+  /* RTL reading direction: the line travels toward the left. */
+  @keyframes road-dash-travel {
+    from { stroke-dashoffset: 0; }
+    to { stroke-dashoffset: 46; }
+  }
+  .road-divider.is-live .road-divider-line {
+    animation: road-dash-travel 6s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .road-divider.is-live .road-divider-line { animation: none !important; }
+  }
+</style>

@@ -154,7 +154,7 @@ export function buildContactCustomerEmail(payload: ContactEmailPayload): {
           
           <!-- Header Banner -->
           <tr>
-            <td style="background-color: #0f172a; padding: 28px 32px; text-align: right; border-bottom: 3px solid #f4a236;">
+            <td style="background-color: #24282C; padding: 28px 32px; text-align: right; border-bottom: 3px solid #1F5FBF;">
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                 <tr>
                   <td style="vertical-align: middle;">
@@ -162,7 +162,7 @@ export function buildContactCustomerEmail(payload: ContactEmailPayload): {
                     <span style="display: inline-block; vertical-align: middle; color: #ffffff; font-size: 22px; font-weight: 900; letter-spacing: -0.5px;">על האספלט</span>
                   </td>
                   <td style="text-align: left; vertical-align: middle;">
-                    <span style="display: inline-block; background-color: rgba(244, 162, 54, 0.15); color: #f4a236; border: 1px solid rgba(244, 162, 54, 0.3); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px;">
+                    <span style="display: inline-block; background-color: rgba(255, 255, 255, 0.15); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.3); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px;">
                       פנייה #${escapeHtml(payload.requestId)}
                     </span>
                   </td>
@@ -185,8 +185,8 @@ export function buildContactCustomerEmail(payload: ContactEmailPayload): {
               </p>
 
               <!-- Service Badge Card -->
-              <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-right: 4px solid #0284c7; border-radius: 12px; padding: 18px 20px; margin: 24px 0;">
-                <div style="font-size: 12px; font-weight: 800; color: #0284c7; text-transform: uppercase; margin-bottom: 6px;">
+              <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-right: 4px solid #1F5FBF; border-radius: 12px; padding: 18px 20px; margin: 24px 0;">
+                <div style="font-size: 12px; font-weight: 800; color: #1F5FBF; text-transform: uppercase; margin-bottom: 6px;">
                   ${escapeHtml(guidance.categoryBadge)}
                 </div>
                 <div style="font-size: 16px; font-weight: 800; color: #0f172a; margin-bottom: 8px;">
@@ -235,7 +235,7 @@ export function buildContactCustomerEmail(payload: ContactEmailPayload): {
           <tr>
             <td style="background-color: #f8fafc; border-top: 1px solid #e2e8f0; padding: 20px 32px; text-align: center; font-size: 12px; color: #64748b;">
               <p style="margin: 0 0 6px 0;">
-                על האספלט · <a href="https://al-haasfalt.com/contact/" style="color: #0284c7; text-decoration: none;">יצירת קשר</a> · <a href="https://al-haasfalt.com" style="color: #0284c7; text-decoration: none;">al-haasfalt.com</a>
+                על האספלט · <a href="https://al-haasfalt.com/contact/" style="color: #1F5FBF; text-decoration: none;">יצירת קשר</a> · <a href="https://al-haasfalt.com" style="color: #1F5FBF; text-decoration: none;">al-haasfalt.com</a>
               </p>
               <p style="margin: 0; font-size: 11px; color: #94a3b8;">
                 הודעה זו נשלחה באופן אוטומטי כאישור קליטת פנייתך במערכת.

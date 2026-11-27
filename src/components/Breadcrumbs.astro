@@ -8,9 +8,11 @@ interface Crumb {
 
 interface Props {
   items: Crumb[];
+  /** BaseLayout already emits the page's BreadcrumbList JSON-LD and passes false here. */
+  schema?: boolean;
 }
 
-const { items } = Astro.props;
+const { items, schema = true } = Astro.props;
 const trail: Crumb[] = [{ label: "דף הבית", href: "/" }, ...items];
 
 const breadcrumbSchema = {
@@ -25,7 +27,7 @@ const breadcrumbSchema = {
 };
 ---
 
-<script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+{schema && <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />}
 
 <!-- Small, quiet labels: orientation first, one tap back to any level. -->
 <nav aria-label="פירורי לחם" class="site-crumbs" dir="rtl">

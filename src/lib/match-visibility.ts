@@ -41,3 +41,26 @@ export function dropMatch<T>(list: T[], fields: (item: T) => Array<string | unde
   }
   return list;
 }
+
+/**
+ * /api/match/* routes that live (non-MATCH) pages still call while MATCH is off: the shared customer
+ * account sign-in (CustomerAccountGate) and its session probe. Everything else under /api/match is
+ * answered 410 by the worker. public-listings and status/* are handled outside the platform router.
+ */
+const MATCH_API_KEPT = new Set([
+  "/api/match/auth/login",
+  "/api/match/auth/register",
+  "/api/match/auth/google/status",
+  "/api/match/auth/google/start",
+  "/api/match/auth/google/callback",
+  "/api/match/me",
+  "/api/match/public-listings",
+]);
+
+/** False when the request is a /api/match route that must answer 410 because MATCH is disabled. */
+export function matchApiAllowed(pathname: string, enabled: boolean = MATCH_ENABLED): boolean {
+  if (enabled) return true;
+  const path = pathname.replace(/\/$/, "") || "/";
+  if (path !== "/api/match" && !path.startsWith("/api/match/")) return true;
+  return MATCH_API_KEPT.has(path) || path.startsWith("/api/match/status/");
+}

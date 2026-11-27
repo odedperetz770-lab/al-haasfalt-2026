@@ -4,20 +4,17 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import SchemaOrg from "../../components/SchemaOrg.astro";
 import LegalHeaderNotice from "../../components/LegalHeaderNotice.astro";
 import LegalDisclaimer from "../../components/LegalDisclaimer.astro";
-import PaymentGate from "../../components/PaymentGate.astro";
-import ServicePaymentBox from "../../components/ServicePaymentBox.astro";
 import SelfHelpAck from "../../components/SelfHelpAck.astro";
 import LiveDocumentPreview from "../../components/LiveDocumentPreview.astro";
 import ClearDataButton from "../../components/ClearDataButton.astro";
 import ServiceStartShell from "../../components/ServiceStartShell.astro";
 import "../../styles/pilot-theme.css";
-import { PRICES, priceLabel } from "../../config/prices";
 
 const title = "מענה למכתב התראה לפני תביעה – דחיית דרישה והכחשת חוב | על האספלט";
 const description = "קיבלתם מכתב התראה מעורך דין או דרישת תשלום מתאגיד? ניסוח מכתב תשובה רשמי הדוחה את הטענות, מציג את העובדות ומונע פתיחת תיק בבית משפט.";
 ---
 
-<BaseLayout title={title} description={description}>
+<BaseLayout title={title} description={description} noIndex={true}>
   <SchemaOrg
     slot="head"
     type="Service"
@@ -49,7 +46,6 @@ const description = "קיבלתם מכתב התראה מעורך דין או ד�
           "מענה תוך עמידה במועדים הרשומים במכתב",
           "עשוי לעצור את ההליך עוד לפני הגעה לבית המשפט",
         ]}
-        price={`${priceLabel("statement_of_defense")}`}
         note="אין במענה משום ייעוץ משפטי."
         flowTitle="מענה לדרישות והגנה"
         storageKey="demand-letter-response-started"
@@ -78,8 +74,21 @@ const description = "קיבלתם מכתב התראה מעורך דין או ד�
             הדרכה לפי שלב: 1) מזינים פרטי המכתב שהתקבל · 2) מנסחים מענה עובדתי · 3) בודקים תצוגה מקדימה. ללא הבטחת תוצאה.
           </p>
         </aside>
-      <!-- Main Form Container -->
-      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 mb-8" id="response-form-container">
+      <!-- Service not open for ordering: no payment box until Oded decides (see X3 notes) -->
+      <div id="resp-not-open-notice" class="mb-8 rounded-2xl border border-slate-300 bg-slate-100 p-5 text-right space-y-3">
+        <p class="text-sm font-bold text-slate-900 leading-relaxed">
+          השירות בהכנה ועדיין לא פתוח להזמנה. אפשר לפנות אלינו דרך טופס יצירת הקשר.
+        </p>
+        <a
+          href="/contact/"
+          class="inline-flex items-center justify-center min-h-11 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-5 py-3 text-sm text-center transition-colors no-underline"
+        >
+          לטופס יצירת הקשר ←
+        </a>
+      </div>
+
+      <!-- Main Form Container (kept in markup, hidden until the service is opened) -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 mb-8" id="response-form-container" hidden>
         <LegalHeaderNotice customText="מערכת עזר טכנולוגית לשימוש עצמי (Self-Help): המערכת מסייעת בניסוח עובדתי של מכתב התשובה על בסיס הנתונים שהזנת בלבד. אין במענה משום ייעוץ משפטי, והאחריות לשליחתו חלה על המשתמש." />
 
         <form id="demand-response-form" class="space-y-6">
@@ -172,7 +181,7 @@ const description = "קיבלתם מכתב התראה מעורך דין או ד�
 
             <div>
               <label for="resp-user-email" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">
-                כתובת אימייל לקבלת מכתב התשובה *
+                כתובת אימייל *
               </label>
               <input
                 type="email"
@@ -226,7 +235,7 @@ const description = "קיבלתם מכתב התראה מעורך דין או ד�
               type="submit"
               class="w-full sm:flex-1 py-4 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-base rounded-2xl shadow-md cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-all"
             >
-              הפקת מכתב תשובה רשמי ({priceLabel("statement_of_defense")})
+              הפקת מכתב תשובה רשמי
             </button>
             <a
               href="/services/statement-of-defense"
@@ -236,29 +245,6 @@ const description = "קיבלתם מכתב התראה מעורך דין או ד�
             </a>
           </div>
         </form>
-      </div>
-
-      <!-- Payment Section -->
-      <div class="mt-8">
-        <PaymentGate
-          gateId="demand-response"
-          formAnchor="#response-form-container"
-          submittedNote={`הפרטים נקלטו. לאחר השלמת התשלום המאובטח (${priceLabel("statement_of_defense")}) מכתב התשובה המלא יישלח לכתובת המייל שלך.`}
-        >
-          <ServicePaymentBox
-            price={priceLabel("statement_of_defense")}
-            priceNote="עריכת מכתב תשובה עובדתי ומנומק בפורמט Word ו-PDF להדפסה או למשלוח במייל"
-            amount={String(PRICES.statement_of_defense)}
-            itemName="מענה למכתב התראה לפני תביעה"
-            ctaLabel="המשך לתשלום והפקת המכתב"
-            trackingId="demand_response_paypal"
-            serviceId="statement_of_defense"
-            disclaimer={[
-              "המכתב נערך על בסיס העובדות שהזנת בלבד ללא המצאת טענות או חוות דעת משפטית.",
-              "השירות מוגדר ככלי עזר טכני (Self-Help) ואינו מהווה ייצוג או ייעוץ משפטי.",
-            ]}
-          />
-        </PaymentGate>
       </div>
 
       <Fragment slot="extras">
@@ -286,7 +272,6 @@ const description = "קיבלתם מכתב התראה מעורך דין או ד�
 
 <script>
   const form = document.getElementById("demand-response-form") as HTMLFormElement | null;
-  const submitBtn = document.getElementById("resp-submit-btn") as HTMLButtonElement | null;
 
   form?.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -295,17 +280,7 @@ const description = "קיבלתם מכתב התראה מעורך דין או ד�
       return;
     }
 
-    if (submitBtn) {
-      submitBtn.disabled = true;
-      submitBtn.textContent = "מעבד נתונים ומכין מכתב תשובה...";
-    }
-
-    setTimeout(() => {
-      document.dispatchEvent(new CustomEvent("resume-form:submitted"));
-      if (submitBtn) {
-        submitBtn.textContent = "💳 הפרטים נקלטו — עבור לתשלום למטה ↓";
-        submitBtn.disabled = false;
-      }
-    }, 600);
+    // Client-side only: nothing is sent or charged. Bring the user to the notice.
+    document.getElementById("resp-not-open-notice")?.scrollIntoView({ behavior: "smooth", block: "center" });
   });
 </script>

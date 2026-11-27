@@ -17,6 +17,7 @@ import {
   SMALL_CLAIMS_CEILING_SOURCE_URL,
   SMALL_CLAIMS_COURT_LOCATIONS,
 } from '../../../lib/court-venues';
+import { smallClaimsCeilingText, smallClaimsCeilingShekels } from '../../../lib/small-claims-ceiling';
 import FormAutosave from "../../../components/FormAutosave.astro";
 import SmallClaimWizard from "../../../components/SmallClaimWizard.astro";
 import DocumentLanguageSelector from '../../../components/DocumentLanguageSelector.astro';
@@ -28,7 +29,7 @@ const schema = {
   "@context": "https://schema.org",
   "@type": "Service",
   "name": "تقديم دعوى صغيرة (לائحة دعوى) – على الأسفلت",
-  "description": `مولد إعداد لوائح الدعوى الصغيرة حتى ${SMALL_CLAIMS_CEILING_ILS.toLocaleString("he-IL")} ش.ج للمطالبات الاستهلاكية والمالية، مع ترتيب الملاحق وإرشادات التقديم في نت همشباط.`,
+  "description": `مولد إعداد لوائح الدعوى الصغيرة حتى ${smallClaimsCeilingText()} ش.ج للمطالبات الاستهلاكية والمالية، مع ترتيب الملاحق وإرشادات التقديم في نت همشباط.`,
   "url": "https://al-haasfalt.com/ar/services/small-claim-filing/",
   "offers": {
     "@type": "Offer",
@@ -40,7 +41,7 @@ const schema = {
 
 <BaseLayout
   title="تقديم دعوى صغيرة (لائحة دعوى) – مولد الدعاوى الصغيرة | على الأسفلت"
-  description={`صياغة وترتيب لائحة دعوى صغيرة للمطالبات المالية حتى ${SMALL_CLAIMS_CEILING_ILS.toLocaleString("he-IL")} ش.ج: بنود مرقمة، جدول زمني للأدلة، وإرشادات التقديم في نت همشباط.`}
+  description={`صياغة وترتيب لائحة دعوى صغيرة للمطالبات المالية حتى ${smallClaimsCeilingText()} ش.ج: بنود مرقمة، جدول زمني للأدلة، وإرشادات التقديم في نت همشباط.`}
   schema={schema}
   noIndex
 >
@@ -137,9 +138,9 @@ const schema = {
             </div>
             <div>
               <label class="block text-[11px] font-bold text-primary-dark mb-1">סכום התביעה המבוקש (₪) *</label>
-              <input type="number" id="sc-amount-final" min="1" max={SMALL_CLAIMS_CEILING_ILS} step="1" required class="w-full p-2.5 border border-gray-300 rounded-xl text-xs" />
+              <input type="number" id="sc-amount-final" min="1" max={SMALL_CLAIMS_CEILING_ILS > 0 ? SMALL_CLAIMS_CEILING_ILS : undefined} step="1" required class="w-full p-2.5 border border-gray-300 rounded-xl text-xs" />
               <ChoiceHelp>
-                תקרה {SMALL_CLAIMS_CEILING_ILS.toLocaleString("he-IL")} ₪ נכון ל־{SMALL_CLAIMS_CEILING_AS_OF_YEAR}.
+                תקרה {smallClaimsCeilingShekels()} נכון ל־{SMALL_CLAIMS_CEILING_AS_OF_YEAR}.
               </ChoiceHelp>
             </div>
           </div>
@@ -350,7 +351,7 @@ const schema = {
         <div>
           <div class="flex items-center gap-2 flex-wrap mb-1">
             <strong class="text-sm sm:text-base font-black text-amber-950">
-              السقف المالي المحدّث لمحكمة الدعاوى الصغيرة: {SMALL_CLAIMS_CEILING_ILS.toLocaleString("he-IL")} ش.ج
+              السقف المالي المحدّث لمحكمة الدعاوى الصغيرة: {smallClaimsCeilingText()} ش.ج
             </strong>
             <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white border border-amber-300 text-amber-900">
               ساري لعام {SMALL_CLAIMS_CEILING_AS_OF_YEAR} (<a href={SMALL_CLAIMS_CEILING_SOURCE_URL} target="_blank" rel="noopener noreferrer" class="underline hover:text-amber-950">سلطة القضاء gov.il</a>)

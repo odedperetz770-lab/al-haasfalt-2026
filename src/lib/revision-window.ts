@@ -196,10 +196,10 @@ export function revisionEmailBlockHtml(url: string, expiresAtIso: string, servic
     minute: "2-digit",
   });
   const c = revisionCopy(serviceType);
-  return `<div dir="rtl" style="margin:18px 0;padding:14px 16px;border:1px solid #f4a236;border-radius:10px;background:#fffaf0;color:#1a2a4a;font-family:Heebo,Arial,sans-serif;">
+  return `<div dir="rtl" style="margin:18px 0;padding:14px 16px;border:1px solid #1F5FBF;border-radius:10px;background:#F7F7F8;color:#24282C;font-family:Heebo,Arial,sans-serif;">
   <p style="margin:0 0 6px;font-weight:800;">${escapeHtml(c.title)}</p>
   <p style="margin:0 0 10px;font-size:14px;">${escapeHtml(c.body)} ${escapeHtml(until)}.</p>
-  <a href="${escapeHtml(url)}" style="display:inline-block;background:#f4a236;color:#1a2a4a;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:800;">${escapeHtml(c.button)}</a>
+  <a href="${escapeHtml(url)}" style="display:inline-block;background:#1F5FBF;color:#ffffff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:800;">${escapeHtml(c.button)}</a>
 </div>`;
 }
 

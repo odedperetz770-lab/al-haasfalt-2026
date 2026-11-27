@@ -29,22 +29,35 @@ import AppealTracker from '../../components/AppealTracker.astro';
           מעקב אחר סטטוס ערעור על דוח
         </h1>
         <p class="text-xs sm:text-sm text-slate-600 mb-6 leading-relaxed">
-          הזינו את מספר הסימוכין (Session ID) שקיבלתם בעת הגשת הפנייה (למשל: APP-...) או את מספר הדוח.
+          הזינו את מספר הסימוכין שקיבלתם בעת הגשת הפנייה ואת מספר הדוח.
         </p>
 
-        <form id="tracker-form" class="flex flex-col sm:flex-row gap-3">
-          <input
-            type="text"
-            id="tracker-query"
-            name="query"
-            required
-            placeholder="מספר סימוכין (APP-...) או מספר דוח"
-            class="flex-1 px-4 py-3.5 rounded-2xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600 font-mono"
-          />
+        <form id="tracker-form" class="flex flex-col sm:flex-row sm:items-end gap-3">
+          <div class="flex-1">
+            <label for="tracker-query" class="block text-xs font-bold text-slate-700 mb-1">מספר הסימוכין (APP-...)</label>
+            <input
+              type="text"
+              id="tracker-query"
+              name="sessionId"
+              required
+              placeholder="APP-..."
+              class="w-full min-h-[44px] px-4 py-3.5 rounded-2xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600 font-mono"
+            />
+          </div>
+          <div class="flex-1">
+            <label for="tracker-doh" class="block text-xs font-bold text-slate-700 mb-1">מספר הדוח</label>
+            <input
+              type="text"
+              id="tracker-doh"
+              name="doh"
+              required
+              class="w-full min-h-[44px] px-4 py-3.5 rounded-2xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600 font-mono"
+            />
+          </div>
           <button
             type="submit"
             id="tracker-submit-btn"
-            class="px-6 py-3.5 rounded-2xl bg-[#1F5FBF] hover:bg-[#174A96] text-white font-bold text-sm transition cursor-pointer shadow-xs whitespace-nowrap"
+            class="min-h-[44px] px-6 py-3.5 rounded-2xl bg-[#1F5FBF] hover:bg-[#174A96] text-white font-bold text-sm transition cursor-pointer shadow-xs whitespace-nowrap"
           >
             איתור פנייה
           </button>
@@ -59,7 +72,7 @@ import AppealTracker from '../../components/AppealTracker.astro';
       <div id="tracker-not-found" class="hidden bg-white rounded-3xl border border-slate-200 p-8 text-center text-slate-600 shadow-sm">
         <span class="text-3xl block mb-2">🔎</span>
         <h2 class="text-base font-bold text-slate-900 mb-1">לא נמצאה פנייה תואמת</h2>
-        <p class="text-xs text-slate-500">ודאו שהזנתם את מספר הסימוכין המדויק או מספר הדוח כפי שהוזן בטופס.</p>
+        <p class="text-xs text-slate-500">ודאו שהזנתם את מספר הסימוכין ואת מספר הדוח המדויקים, כפי שהוזנו בטופס.</p>
       </div>
 
       <!-- Result Card -->
@@ -138,16 +151,16 @@ import AppealTracker from '../../components/AppealTracker.astro';
   const notFoundEl = document.getElementById('tracker-not-found');
   const resultEl = document.getElementById('tracker-result');
 
-  async function performLookup(val) {
-    if (!val) return;
+  const dohInput = document.getElementById('tracker-doh');
+
+  async function performLookup(sessionVal, dohVal) {
+    if (!sessionVal || !dohVal) return;
     loadingEl.classList.remove('hidden');
     notFoundEl.classList.add('hidden');
     resultEl.classList.add('hidden');
 
     try {
-      const isSession = val.toUpperCase().startsWith('APP-');
-      const param = isSession ? `sessionId=${encodeURIComponent(val)}` : `doh=${encodeURIComponent(val)}`;
-      const res = await fetch(`/api/send-appeal?${param}`);
+      const res = await fetch(`/api/send-appeal?sessionId=${encodeURIComponent(sessionVal)}&doh=${encodeURIComponent(dohVal)}`, { cache: 'no-store' });
       const data = await res.json();
 
       if (res.ok && data.success && data.appeal) {
@@ -186,14 +199,16 @@ import AppealTracker from '../../components/AppealTracker.astro';
   if (form) {
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      performLookup(queryInput.value.trim());
+      performLookup(queryInput.value.trim(), dohInput.value.trim());
     });
   }
 
   const params = new URLSearchParams(window.location.search);
-  const initialSession = params.get('sessionId') || params.get('doh');
-  if (initialSession) {
-    queryInput.value = initialSession;
-    performLookup(initialSession);
+  const initialSession = params.get('sessionId');
+  const initialDoh = params.get('doh');
+  if (initialSession) queryInput.value = initialSession;
+  if (initialDoh) dohInput.value = initialDoh;
+  if (initialSession && initialDoh) {
+    performLookup(initialSession, initialDoh);
   }
 </script>

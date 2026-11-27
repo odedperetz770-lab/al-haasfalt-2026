@@ -16,6 +16,7 @@ import type { SmallClaimsCaseFacts, SmallClaimsRole } from "./small-claims-ai-dr
 import type { GoReadyAnalysisFile } from "./goready-ai-analysis";
 import { generateText, type GenerateEnv } from "./ai-generate";
 import { verifiedFactValue } from "./legal-facts";
+import { getKnowledgeBrief } from "./knowledge-bases/packs";
 
 export interface AuthoredParagraph {
   text: string;
@@ -70,7 +71,13 @@ export function selfAuthoredPrompt(role: SmallClaimsRole, freeText: string, fact
   const task = role === "plaintiff"
     ? "סדר/י את דברי הלקוח כסעיפים של כתב תביעה קטנה: מה קרה, מתי, כמה כסף ולמה, לפי מה שהוא כתב בלבד."
     : "סדר/י את דברי הלקוח (הנתבע) כסעיפים של כתב הגנה. אם צירף את כתב התביעה, לכל סעיף שלו שהלקוח התייחס אליו כתוב/י את תשובת הלקוח במילים שלו, ובשדה respondsTo ציין/י לאיזה סעיף היא עונה. לסעיף שהלקוח לא התייחס אליו — אל תכתוב/י דבר, רק הוסף/י ל-missing.";
+  const procedureBackground = getKnowledgeBrief(role === "plaintiff" ? "small-claim-filing" : "statement-of-defense").slice(0, 6000);
   return `${RULES}
+
+רקע על סדר הדין ומבנה המסמך, להבנת המסגרת בלבד. אסור להוסיף ממנו טענה, עילה, סעיף חוק או ניסוח משפטי שהלקוח לא כתב:
+<<<
+${procedureBackground}
+>>>
 
 המשימה: ${task}
 

@@ -15,7 +15,11 @@ import { handleGoReadyR2AnalyzeRequest } from "./goready-r2-analyzer";
 import { handleInsolvencyTriageRequest } from "./insolvency-triage";
 import { handleSessionCacheApi } from "./session-cache";
 import { handleSmartTriageEndpoint } from "../backend/legal-tech-suite";
-import { verifyToken } from "../quick-approve";
+import { verifyExpiringToken } from "../quick-approve";
+import { constantTimeEqual } from "../constant-time";
+import { exceedsTextCaps } from "../input-limits";
+import { linkSigningKey } from "../signing-key";
+import { inspectUpload } from "../upload-security";
 import { PRICES } from "../../config/prices";
 import { noteGeminiFailure } from "../gemini-health";
 import { OPS_ALERT_RECIPIENTS, BRANDED_FROM_DEFAULT } from "../ops-contacts";
@@ -25,6 +29,50 @@ import { OPS_ALERT_RECIPIENTS, BRANDED_FROM_DEFAULT } from "../ops-contacts";
  */
 function randomId(prefix: string): string {
   return `${prefix}_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`;
+}
+
+const CASE_ID_RE = /^lt_case_[a-f0-9]{16}$/;
+const CASE_COOKIE_PREFIX = "lt_tok_";
+export const OCR_MAX_BYTES = 8 * 1024 * 1024;
+const OCR_ALLOWED_TYPES = new Set(["application/pdf", "image/jpeg", "image/png", "image/webp"]);
+
+function readCookie(header: string | null, name: string): string {
+  const m = (header || "").match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`));
+  return m ? m[1] : "";
+}
+
+/** The case token comes from the body, an X-Case-Token header, or the HttpOnly cookie set by init-case (same-origin pages need no change). */
+export function presentedCaseToken(request: Request, caseId: string, bodyToken?: unknown): string {
+  if (typeof bodyToken === "string" && bodyToken) return bodyToken;
+  const header = request.headers.get("X-Case-Token");
+  if (header) return header;
+  return readCookie(request.headers.get("Cookie"), `${CASE_COOKIE_PREFIX}${caseId}`);
+}
+
+/**
+ * Requires the case to exist (404 otherwise) and its access_token to match
+ * (403), compared in constant time. Returns null when authorized.
+ */
+export async function authorizeCase(request: Request, env: any, caseId: unknown, bodyToken?: unknown): Promise<Response | null> {
+  const id = typeof caseId === "string" ? caseId : "";
+  if (!CASE_ID_RE.test(id)) return Response.json({ ok: false, error: "הפנייה לא נמצאה" }, { status: 404 });
+  if (!env?.DB) return Response.json({ ok: false, error: "השירות לא זמין כרגע." }, { status: 503 });
+  const row = await env.DB.prepare("SELECT access_token, access_token_expires_at FROM lt_cases WHERE id = ?").bind(id).first();
+  if (!row) return Response.json({ ok: false, error: "הפנייה לא נמצאה" }, { status: 404 });
+  const presented = presentedCaseToken(request, id, bodyToken);
+  const stored = typeof row.access_token === "string" ? row.access_token : "";
+  if (!stored || !presented || !constantTimeEqual(stored, presented)) {
+    return Response.json({ ok: false, error: "אין הרשאה לפנייה הזו." }, { status: 403 });
+  }
+  if (row.access_token_expires_at && new Date(String(row.access_token_expires_at)).getTime() < Date.now()) {
+    return Response.json({ ok: false, error: "תוקף הגישה לפנייה הסתיים." }, { status: 403 });
+  }
+  return null;
+}
+
+function safeKeyName(name: string): string {
+  const cleaned = name.replace(/[^A-Za-z0-9._-]+/g, "_").replace(/\.{2,}/g, ".").replace(/^\.+/, "").slice(0, 80);
+  return cleaned || "file";
 }
 
 /**
@@ -73,11 +121,13 @@ export async function handleInitCase(request: Request, env: any): Promise<Respon
       ).run();
     }
 
-    return Response.json({
-      ok: true,
-      caseId,
-      accessToken,
-      status: "DRAFT",
+    return new Response(JSON.stringify({ ok: true, caseId, accessToken, status: "DRAFT" }), {
+      status: 200,
+      headers: {
+        "Content-Type": "application/json",
+        // Same-origin pages need no change: the browser sends this cookie back on later /api/legal-tech calls.
+        "Set-Cookie": `${CASE_COOKIE_PREFIX}${caseId}=${accessToken}; Path=/api/legal-tech; Max-Age=604800; HttpOnly; Secure; SameSite=Strict`,
+      },
     });
   } catch (err: any) {
     console.error("[LegalTechApi] init-case error:", err);
@@ -96,6 +146,11 @@ export async function handleSaveStep(request: Request, env: any): Promise<Respon
 
     if (!case_id || !step_key || !answers) {
       return Response.json({ ok: false, error: "Missing case_id, step_key, or answers" }, { status: 400 });
+    }
+    const denied = await authorizeCase(request, env, case_id, body.access_token);
+    if (denied) return denied;
+    if (typeof answers !== "object" || Array.isArray(answers) || Object.keys(answers).length > 60 || exceedsTextCaps(answers, 20_000, 60_000)) {
+      return Response.json({ ok: false, error: "הטקסט ארוך מדי." }, { status: 413 });
     }
 
     if (env?.DB) {
@@ -134,53 +189,77 @@ export async function handleSaveStep(request: Request, env: any): Promise<Respon
 export async function handleOcrUpload(request: Request, env: any): Promise<Response> {
   try {
     let caseId = "";
+    let bodyToken: unknown = "";
     let artifactType: LegalArtifactType = "salary_slip";
     let mimeType = "application/pdf";
     let filename = "upload.pdf";
-    let base64Data = "";
+    let bytes: Uint8Array | null = null;
 
     const contentType = request.headers.get("content-type") || "";
 
     if (contentType.includes("multipart/form-data")) {
       const formData = await request.formData();
       caseId = (formData.get("case_id") as string) || "";
+      bodyToken = formData.get("access_token");
       artifactType = ((formData.get("artifact_type") as string) || "salary_slip") as LegalArtifactType;
-      const file = formData.get("file") as File;
-
-      if (!file) {
+      const file = formData.get("file") as File | null;
+      if (!file || typeof (file as any).arrayBuffer !== "function") {
         return Response.json({ ok: false, error: "No file provided" }, { status: 400 });
       }
-
+      // Authorize before reading the bytes.
+      const denied = await authorizeCase(request, env, caseId, bodyToken);
+      if (denied) return denied;
+      if (file.size > OCR_MAX_BYTES) {
+        return Response.json({ ok: false, error: "הקובץ גדול מדי (עד 8MB)." }, { status: 413 });
+      }
       mimeType = file.type || "application/octet-stream";
       filename = file.name || "upload.pdf";
-      const buffer = await file.arrayBuffer();
-      const bytes = new Uint8Array(buffer);
-      let binary = "";
-      for (let i = 0; i < bytes.length; i += 8192) {
-        binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
-      }
-      base64Data = btoa(binary);
+      bytes = new Uint8Array(await file.arrayBuffer());
     } else {
       const body = (await request.json().catch(() => ({}))) as any;
       caseId = body.case_id || "";
+      bodyToken = body.access_token;
       artifactType = body.artifact_type || "salary_slip";
       mimeType = body.mime_type || "application/pdf";
       filename = body.filename || "upload.pdf";
-      base64Data = body.base64_data || "";
+      const denied = await authorizeCase(request, env, caseId, bodyToken);
+      if (denied) return denied;
+      const base64Data = typeof body.base64_data === "string" ? body.base64_data : "";
+      if (!base64Data) {
+        return Response.json({ ok: false, error: "Empty file or payload" }, { status: 400 });
+      }
+      if (base64Data.length > Math.ceil((OCR_MAX_BYTES * 4) / 3) + 8) {
+        return Response.json({ ok: false, error: "הקובץ גדול מדי (עד 8MB)." }, { status: 413 });
+      }
+      try {
+        const bin = atob(base64Data);
+        bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      } catch {
+        return Response.json({ ok: false, error: "הקובץ לא תקין." }, { status: 400 });
+      }
     }
 
-    if (!base64Data) {
+    if (!bytes || bytes.byteLength === 0) {
       return Response.json({ ok: false, error: "Empty file or payload" }, { status: 400 });
     }
+
+    // Real byte inspection: size cap, extension, magic bytes and declared type must agree, and only PDF / JPEG / PNG / WebP are kept.
+    const inspected = inspectUpload({ filename, declaredType: mimeType, bytes, maxBytes: OCR_MAX_BYTES });
+    if (inspected.code === "FILE_TOO_LARGE") {
+      return Response.json({ ok: false, error: "הקובץ גדול מדי (עד 8MB)." }, { status: 413 });
+    }
+    if (inspected.decision !== "ACCEPT" || !inspected.detectedType || !OCR_ALLOWED_TYPES.has(inspected.detectedType)) {
+      return Response.json({ ok: false, error: "סוג הקובץ לא נתמך. אפשר להעלות PDF, JPG, PNG או WebP." }, { status: 415 });
+    }
+    mimeType = inspected.detectedType;
+    const cleanName = inspected.normalizedFilename;
 
     // The file is only stored here. Reading it (AI) happens after payment,
     // when the document is drafted (runPaidLegalTechDrafts).
     const artifactId = randomId("lt_art");
-    const r2Key = `legal-tech/${caseId || "anonymous"}/${artifactId}_${filename}`;
+    const r2Key = `legal-tech/${caseId}/${artifactId}_${safeKeyName(cleanName)}`;
     if (env?.CV_FILES) {
-      const bin = atob(base64Data);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       await env.CV_FILES.put(r2Key, bytes, { httpMetadata: { contentType: mimeType } });
     }
     if (env?.DB) {
@@ -188,13 +267,13 @@ export async function handleOcrUpload(request: Request, env: any): Promise<Respo
         INSERT INTO lt_ocr_artifacts (
           id, case_id, r2_key, original_filename, mime_type, file_size, ocr_provider, ocr_status, raw_ocr_response
         ) VALUES (?, ?, ?, ?, ?, ?, 'pending', 'PENDING', ?)
-      `).bind(artifactId, caseId || "unassigned", r2Key, filename, mimeType, base64Data.length, artifactType).run();
+      `).bind(artifactId, caseId, r2Key, cleanName, mimeType, bytes.byteLength, artifactType).run();
     }
 
     return Response.json({ ok: true, artifactId, stored: true });
   } catch (err: any) {
     console.error("[LegalTechApi] ocr-upload error:", err);
-    return Response.json({ ok: false, error: err.message || "Failed to store the file" }, { status: 500 });
+    return Response.json({ ok: false, error: "שמירת הקובץ נכשלה. נסו שוב." }, { status: 500 });
   }
 }
 
@@ -209,6 +288,8 @@ export async function handleGenerateDraft(request: Request, env: any): Promise<R
     if (!case_id) {
       return Response.json({ ok: false, error: "Missing case_id" }, { status: 400 });
     }
+    const denied = await authorizeCase(request, env, case_id, body.access_token);
+    if (denied) return denied;
     let caseRecord: any = null;
     let facts: string[] = [];
     let respondentName = "";
@@ -225,7 +306,8 @@ export async function handleGenerateDraft(request: Request, env: any): Promise<R
       if (!facts.length) {
         return Response.json({ ok: false, error: "חסר תיאור של מה שקרה. כתבו את העובדות במילים שלכם ונסו שוב." }, { status: 400 });
       }
-      await env.DB.prepare(`UPDATE lt_cases SET status = 'PAYMENT_PENDING', updated_at = datetime('now') WHERE id = ?`).bind(case_id).run();
+      // Only a DRAFT moves to PAYMENT_PENDING: a paid / delivered case must never fall back to unpaid.
+      await env.DB.prepare(`UPDATE lt_cases SET status = 'PAYMENT_PENDING', updated_at = datetime('now') WHERE id = ? AND status = 'DRAFT'`).bind(case_id).run();
     }
     const esc = (v: string) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
     // A summary of what was received, not a draft: the document itself is
@@ -368,7 +450,7 @@ export async function handleDownloadDocument(request: Request, env: any): Promis
     // The case id alone is not enough: the link in the customer's email carries
     // a signed token, so knowing (or guessing) a case id downloads nothing.
     const token = url.searchParams.get("t") || "";
-    if (!(await verifyToken(env?.ADMIN_SECRET || "", "lt-download", caseId, token))) {
+    if (!(await verifyExpiringToken(linkSigningKey(env || {}), "lt-download", caseId, token))) {
       return Response.json({ ok: false, error: "הקישור לא תקין. השתמשו בקישור שנשלח אליכם במייל." }, { status: 403 });
     }
 
@@ -487,11 +569,25 @@ export async function handleGetTemplate(request: Request, env?: any): Promise<Re
   });
 }
 
+export const LEGAL_TECH_ORIGIN = "https://al-haasfalt.com";
+
 export const LEGAL_TECH_CORS_HEADERS: Record<string, string> = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": LEGAL_TECH_ORIGIN,
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Requested-With",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Requested-With, X-Case-Token",
+  Vary: "Origin",
 };
+
+/** The site origin, or the request's own origin only when it is localhost (dev). Never "*". */
+export function legalTechAllowedOrigin(origin: string | null): string {
+  if (origin === LEGAL_TECH_ORIGIN) return origin;
+  if (origin && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/.test(origin)) return origin;
+  return LEGAL_TECH_ORIGIN;
+}
+
+export function legalTechCorsHeaders(request: Request): Record<string, string> {
+  return { ...LEGAL_TECH_CORS_HEADERS, "Access-Control-Allow-Origin": legalTechAllowedOrigin(request.headers.get("Origin")) };
+}
 
 /**
  * Main Legal-Tech API Router with complete CORS and error handling
@@ -506,7 +602,7 @@ export async function handleLegalTechApi(
   if (method === "OPTIONS") {
     return new Response(null, {
       status: 204,
-      headers: LEGAL_TECH_CORS_HEADERS,
+      headers: legalTechCorsHeaders(request),
     });
   }
 
@@ -553,7 +649,7 @@ export async function handleLegalTechApi(
 
   if (response) {
     const newHeaders = new Headers(response.headers);
-    for (const [k, v] of Object.entries(LEGAL_TECH_CORS_HEADERS)) {
+    for (const [k, v] of Object.entries(legalTechCorsHeaders(request))) {
       newHeaders.set(k, v);
     }
     return new Response(response.body, {

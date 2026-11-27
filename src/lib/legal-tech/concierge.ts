@@ -1,3 +1,4 @@
+import { smallClaimsCeilingShekels } from "../small-claims-ceiling.ts";
 /**
  * Legal Tech Concierge & AI Routing Agent
  *
@@ -171,7 +172,7 @@ export function routeUserInquiryDeterministic(text: string): ConciergeRoutingRes
       target_service_name: "מחולל תביעות קטנות ומכתבי דרישה",
       target_url: "/services/small-claim-filing/",
       confidence: 0.93,
-      summary_he: "זוהתה עילה כספית או חוזית המתאימה למיצוי הליכים במכתב התראה או הגשת תביעה בבית המשפט לתביעות קטנות (עד 39,900 ₪).",
+      summary_he: `זוהתה עילה כספית או חוזית המתאימה למיצוי הליכים במכתב התראה או הגשת תביעה בבית המשפט לתביעות קטנות (עד ${smallClaimsCeilingShekels()}).`,
       recommended_action: "הזנת העובדות, המועדים והסכומים להפקת מכתב דרישה מקדים וטיוטת כתב תביעה ערוך לפי סדרי הדין.",
       statutory_citations: [
         "חוק בתי המשפט [נוסח משולב], תשמ\"ד-1984 - סעיף 60",

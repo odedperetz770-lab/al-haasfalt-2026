@@ -162,11 +162,24 @@ describe("Legal Tech Unification - GoReady Multi-Document Analyzer", () => {
       mockEnv
     );
 
-    assert(res.discrepancies.length > 0, "Must detect discrepancies");
+    assert(res.discrepancies.length === 0, "Without AI: no fabricated discrepancies");
+    assert(res.status === "needs_manual_review", "Without AI: needs_manual_review");
     assert(res.totalPotentialGapIls >= 0, "Must calculate potential financial gap");
     assert(res.briefHtml.includes("דני סוכן שטח"), "Brief must include client name");
     assert(res.briefHtml.includes("מגיעים מוכנים"), "Brief must carry the service name (מגיעים מוכנים, renamed from GoReady 14.11)");
     assert(!res.briefHtml.includes("GoReady"), "Brief must not show the old name GoReady");
+  });
+});
+
+describe("Legal Tech Unification - GoReady empty input", () => {
+  it("rejects empty contract or actuals instead of using sample data", async () => {
+    let threw = false;
+    try {
+      await runGoReadyMultiDocAnalysis({ contractRawText: "", actualsRawData: "" }, { DB: null, EVIDENCE_FILES: null });
+    } catch (e: any) {
+      threw = e?.name === "GoReadyEmptyInputError";
+    }
+    assert(threw, "Empty input must throw GoReadyEmptyInputError");
   });
 });
 
@@ -318,8 +331,9 @@ describe("Legal Tech Directive - GoReady 2.0 Advanced Analyzer & Privacy TTL", (
     });
 
     assert.equal(result.ok, true);
-    assert(result.argument_cards.length > 0);
-    assert(result.argument_cards[0].discrepancy_ils > 0);
+    // Without AI nothing is invented: zero cards and a manual-review status.
+    assert.equal(result.argument_cards.length, 0);
+    assert.equal(result.status, "needs_manual_review");
     assert.equal(result.privacy_policy.ttl_hours, 48);
     assert.equal(result.privacy_policy.auto_delete_enabled, true);
     assert(result.privacy_policy.expires_at.length > 10);

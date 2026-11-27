@@ -88,7 +88,7 @@ const ROUTING: RoutingRow[] = [
   { category: "match_employer", audience: "employer", name: "MATCH — גיוס סוכן שטח (חינם)", href: "/services/match-employer/", standalone: true, why: "מחפשים סוכן שטח: מפרסמים משרה בחינם ומקבלים התאמות מהמאגר לפי אזור וענף.", keywords: ["מחפש סוכן", "לגייס", "גיוס", "דרוש סוכן", "משרת שטח", "סוכן חדש"] },
   { category: "employer_contract", audience: "employer", name: "חוזה לסוכן החדש", href: "/services/contract-construction/?requestedBy=employer", why: "מחתימים סוכן חדש: טיוטת חוזה שטח שנבדקה מול דיני העבודה.", keywords: ["להחתים", "חוזה לסוכן", "חוזה העסקה", "הסכם העסקה"] },
   { category: "b2b_database_employer", audience: "employer", name: "מאגר B2B לעסקים", href: "/database/", why: "מיפוי עסקים ונקודות מכירה בטריטוריה — לתכנון מערך השטח.", keywords: ["מיפוי", "טריטוריות", "נקודות מכירה", "מאגר עסקים"] },
-  { category: "lectures", audience: "employer", name: "הרצאות וסדנאות לצוות", href: "/services/lectures/", why: "רוצים לחזק את הצוות: הרצאה או סדנה על מה שקורה באמת בקו השטח.", keywords: ["הרצאה", "סדנה", "כנס", "ישיבת צוות", "הדרכה לצוות"] },
+  { category: "lectures", audience: "employer", name: "הרצאה לצוות מכירות שטח", href: "/services/lectures/", why: "רוצים לחזק את הצוות: הרצאה על מה שקורה באמת בקו השטח.", keywords: ["הרצאה", "כנס", "ישיבת צוות", "הדרכה לצוות"] },
 ];
 
 /** Visible source links that no ROUTING row covers (the coverage test must find none). */

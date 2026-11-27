@@ -334,6 +334,14 @@ import LegalDraftWatermark from "./LegalDraftWatermark.astro";
     const contractFileInput = document.getElementById("gr-contract-file") as HTMLInputElement | null;
     const actualsFileInput = document.getElementById("gr-actuals-file") as HTMLInputElement | null;
 
+    const FILE_REJECTED_MESSAGE = "אחד הקבצים לא התקבל (סוג או גודל לא נתמכים).";
+    const ALLOWED_EXT = [".pdf", ".docx", ".txt", ".csv", ".tsv", ".json", ".mp3", ".wav", ".m4a", ".png", ".jpg", ".jpeg"];
+    const MAX_FILE_BYTES = 10 * 1024 * 1024;
+    function isFileAccepted(file: File): boolean {
+      const lower = file.name.toLowerCase();
+      return file.size <= MAX_FILE_BYTES && ALLOWED_EXT.some((ext) => lower.endsWith(ext));
+    }
+
     async function readFileContent(file: File): Promise<string> {
       const lower = file.name.toLowerCase();
       if (
@@ -363,6 +371,12 @@ import LegalDraftWatermark from "./LegalDraftWatermark.astro";
 
     contractFileInput?.addEventListener("change", async (e) => {
       const file = (e.target as HTMLInputElement).files?.[0];
+      hideInlineFeedback(formFeedback);
+      if (file && !isFileAccepted(file)) {
+        showInlineFeedback(formFeedback, FILE_REJECTED_MESSAGE, "error");
+        (e.target as HTMLInputElement).value = "";
+        return;
+      }
       if (file) {
         const text = await readFileContent(file);
         const textarea = document.getElementById("gr-contract-text") as HTMLTextAreaElement;
@@ -372,6 +386,12 @@ import LegalDraftWatermark from "./LegalDraftWatermark.astro";
 
     actualsFileInput?.addEventListener("change", async (e) => {
       const file = (e.target as HTMLInputElement).files?.[0];
+      hideInlineFeedback(formFeedback);
+      if (file && !isFileAccepted(file)) {
+        showInlineFeedback(formFeedback, FILE_REJECTED_MESSAGE, "error");
+        (e.target as HTMLInputElement).value = "";
+        return;
+      }
       if (file) {
         const text = await readFileContent(file);
         const textarea = document.getElementById("gr-actuals-text") as HTMLTextAreaElement;
@@ -404,7 +424,7 @@ import LegalDraftWatermark from "./LegalDraftWatermark.astro";
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            contractText: contractText || "הסכם התקשרות מסחרי ועמלות מכירה",
+            contractText: contractText || "",
             actualsData: actualsData || "",
             disputeType,
           }),
@@ -416,6 +436,9 @@ import LegalDraftWatermark from "./LegalDraftWatermark.astro";
           return;
         }
 
+        if (data.status === "needs_manual_review") {
+          showInlineFeedback(formFeedback, data.statusMessage || "הניתוח האוטומטי לא הושלם. הבקשה תעבור לבדיקה ידנית.", "warning");
+        }
         allDiscrepancies = data.discrepancies || [];
         currentTimeline = data.timeline || [];
 
@@ -447,36 +470,45 @@ import LegalDraftWatermark from "./LegalDraftWatermark.astro";
         const card = document.createElement("div");
         card.className =
           "p-4 sm:p-5 rounded-2xl border border-slate-200 bg-white hover:border-indigo-300 transition-all shadow-sm";
-        card.innerHTML = `
-          <div class="flex items-start gap-3">
-            <input
-              type="checkbox"
-              id="chk-${item.id}"
-              value="${item.id}"
-              class="gr-arg-chk mt-1 h-5 w-5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
-              checked
-            />
-            <div class="flex-1">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-2">
-                <label for="chk-${item.id}" class="text-sm font-black text-slate-900 cursor-pointer">
-                  ${item.title}
-                </label>
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-black bg-rose-50 text-rose-700 border border-rose-200">
-                  פער כספי: ₪${item.differenceIls.toLocaleString("he-IL")}
-                </span>
-              </div>
-
-              <div class="grid sm:grid-cols-2 gap-2 text-xs text-slate-600 mb-2.5 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-                <div><strong>סעיף ההסכם:</strong> ${item.contractClauseRef}</div>
-                <div><strong>אסמכתה בביצוע:</strong> ${item.evidenceLineRef}</div>
-                <div><strong>לפי החוזה:</strong> ${item.expectedValue}</div>
-                <div><strong>שולם בפועל:</strong> ${item.actualValue}</div>
-              </div>
-
-              <p class="text-xs text-slate-700 leading-relaxed">${item.description}</p>
-            </div>
-          </div>
-        `;
+        const row = document.createElement("div");
+        row.className = "flex items-start gap-3";
+        const chk = document.createElement("input");
+        chk.type = "checkbox";
+        chk.id = "chk-" + item.id;
+        chk.value = item.id;
+        chk.className = "gr-arg-chk mt-1 h-5 w-5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer";
+        chk.checked = true;
+        const body = document.createElement("div");
+        body.className = "flex-1";
+        const head = document.createElement("div");
+        head.className = "flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-2";
+        const label = document.createElement("label");
+        label.htmlFor = chk.id;
+        label.className = "text-sm font-black text-slate-900 cursor-pointer";
+        label.textContent = item.title;
+        const badge = document.createElement("span");
+        badge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-black bg-rose-50 text-rose-700 border border-rose-200";
+        badge.textContent = "פער כספי: ₪" + (Number(item.differenceIls) || 0).toLocaleString("he-IL");
+        head.append(label, badge);
+        const grid = document.createElement("div");
+        grid.className = "grid sm:grid-cols-2 gap-2 text-xs text-slate-600 mb-2.5 bg-slate-50 p-2.5 rounded-xl border border-slate-100";
+        const addField = (name: string, value: string) => {
+          const cell = document.createElement("div");
+          const strong = document.createElement("strong");
+          strong.textContent = name + " ";
+          cell.append(strong, document.createTextNode(String(value ?? "")));
+          grid.appendChild(cell);
+        };
+        addField("סעיף ההסכם:", item.contractClauseRef);
+        addField("אסמכתה בביצוע:", item.evidenceLineRef);
+        addField("לפי החוזה:", item.expectedValue);
+        addField("שולם בפועל:", item.actualValue);
+        const desc = document.createElement("p");
+        desc.className = "text-xs text-slate-700 leading-relaxed";
+        desc.textContent = item.description;
+        body.append(head, grid, desc);
+        row.append(chk, body);
+        card.appendChild(row);
         argumentsContainer.appendChild(card);
       });
 
@@ -580,7 +612,14 @@ import LegalDraftWatermark from "./LegalDraftWatermark.astro";
         generatedReportHtml = data.report.htmlContent;
 
         if (reportPreviewBox) {
-          reportPreviewBox.innerHTML = generatedReportHtml;
+          reportPreviewBox.textContent = "";
+          const previewFrame = document.createElement("iframe");
+          previewFrame.setAttribute("sandbox", "");
+          previewFrame.title = "תצוגה מקדימה של הדוח";
+          previewFrame.className = "w-full border-0";
+          previewFrame.style.minHeight = "70vh";
+          previewFrame.srcdoc = generatedReportHtml;
+          reportPreviewBox.appendChild(previewFrame);
         }
 
         if (reportContainer) {

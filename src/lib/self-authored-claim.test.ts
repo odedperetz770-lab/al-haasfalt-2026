@@ -45,3 +45,10 @@ console.log("self-authored-claim ok");
   const page = renderSelfAuthoredBody(d, { customerName: "דנה", legalNoticeHtml: "<p>x</p>" });
   assert.ok(!page.includes("להעתקה לטופס הרשמי"), "no form page unless the details are passed (old output unchanged)");
 }
+
+// Procedure background is injected, with the no-legal-arguments framing.
+{
+  const { selfAuthoredPrompt } = await import("./self-authored-claim.ts");
+  const prompt = selfAuthoredPrompt("plaintiff", "טקסט", {});
+  if (!prompt.includes("רקע על סדר הדין ומבנה המסמך")) throw new Error("procedure background missing from the self-authored prompt");
+}

@@ -4,6 +4,8 @@
 // sig = HMAC-SHA256(ADMIN_SECRET, "quick-approve:<id>:<exp>"), so the link
 // works without an admin session but can't be forged or re-targeted.
 
+import { constantTimeEqual } from "./constant-time";
+
 export const QUICK_APPROVE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** Service types whose admin approve handler releases the final document to the customer. */
@@ -44,9 +46,7 @@ export async function verifyQuickApprove(
 ): Promise<"ok" | "expired" | "invalid"> {
   if (!secret || !/^\d{10,16}$/.test(expRaw) || !/^[a-f0-9]{64}$/.test(sig)) return "invalid";
   const expected = await hmacHex(secret, `quick-approve:${requestId}:${expRaw}`);
-  let diff = 0;
-  for (let i = 0; i < 64; i++) diff |= expected.charCodeAt(i) ^ sig.charCodeAt(i);
-  if (diff !== 0) return "invalid";
+  if (!constantTimeEqual(expected, sig)) return "invalid";
   return nowMs > Number(expRaw) ? "expired" : "ok";
 }
 
@@ -58,7 +58,32 @@ export async function signToken(secret: string, purpose: string, id: string): Pr
 export async function verifyToken(secret: string, purpose: string, id: string, token: string): Promise<boolean> {
   if (!secret || !/^[a-f0-9]{40}$/.test(token)) return false;
   const expected = await signToken(secret, purpose, id);
-  let diff = 0;
-  for (let i = 0; i < 40; i++) diff |= expected.charCodeAt(i) ^ token.charCodeAt(i);
-  return diff === 0;
+  return constantTimeEqual(expected, token);
+}
+
+// ---- Expiring tokens (lt-approve 7 days, lt-download 30 days) ----
+export const LT_APPROVE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+export const LT_DOWNLOAD_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+/** Old, non-expiring 40-hex tokens (already emailed) keep working until this instant (30 days after rollout, 27.12.2026). */
+export const LEGACY_TOKEN_CUTOFF_MS = Date.UTC(2026, 11, 27);
+
+/** New format: "<expMs>.<40 hex>" with the signature covering purpose, id and expiry. */
+export async function signExpiringToken(secret: string, purpose: string, id: string, ttlMs: number, nowMs = Date.now()): Promise<string> {
+  const exp = nowMs + ttlMs;
+  return `${exp}.${await signToken(secret, purpose, `${id}:${exp}`)}`;
+}
+
+/** Accepts new expiring tokens, and legacy tokens only until LEGACY_TOKEN_CUTOFF_MS. */
+export async function verifyExpiringToken(secret: string, purpose: string, id: string, token: string, nowMs = Date.now()): Promise<boolean> {
+  if (!secret || typeof token !== "string") return false;
+  const dot = token.indexOf(".");
+  if (dot === -1) {
+    if (nowMs > LEGACY_TOKEN_CUTOFF_MS) return false;
+    return verifyToken(secret, purpose, id, token);
+  }
+  const expRaw = token.slice(0, dot);
+  const sig = token.slice(dot + 1);
+  if (!/^\d{10,16}$/.test(expRaw)) return false;
+  if (!(await verifyToken(secret, purpose, `${id}:${expRaw}`, sig))) return false;
+  return nowMs <= Number(expRaw);
 }

@@ -7,6 +7,7 @@
  */
 
 import type { LegalTechCaseType } from "./types";
+import { smallClaimsCeilingShekels } from "../small-claims-ceiling";
 
 export interface LegalTemplateRecord {
   id: string;
@@ -47,7 +48,7 @@ export const BUILTIN_LEGAL_TEMPLATES: Record<string, LegalTemplateRecord> = {
       "מבוא ופרטי הצדדים (תובע ונתבע)",
       "הרקע העובדתי ועילת התביעה הכרונולוגית",
       "פירוט הנזקים וחישוב ראשי הנזק המדויקים",
-      "סעד כספי מבוקש (עד תקרת 39,900 ₪)",
+      `סעד כספי מבוקש (עד תקרת ${smallClaimsCeilingShekels()})`,
     ],
     mandatoryAnnexes: [
       "העתק התכתבויות / מסרונים / דוא״ל",
@@ -280,7 +281,7 @@ export const BUILTIN_STATUTORY_PROVISIONS: StatutoryRecord[] = [
     sectionNumber: "60",
     sectionHeading: "שיפוט בתביעות קטנות",
     sectionText:
-      "בית משפט לתביעות קטנות ידון בתביעה אזרחית שהגיש יחיד — לתשלום סכום שאינו עולה על הסכום שנקבע בצו (נכון לשנת 2026: 39,900 ש״ח)...",
+      `בית משפט לתביעות קטנות ידון בתביעה אזרחית שהגיש יחיד — לתשלום סכום שאינו עולה על הסכום שנקבע בצו (נכון לשנת 2026: ${smallClaimsCeilingShekels()})...`,
     sourceUrl: "https://he.wikisource.org/wiki/חוק_בתי_המשפט",
     applicableCaseTypes: ["small_claim", "statement_of_defense"],
   },

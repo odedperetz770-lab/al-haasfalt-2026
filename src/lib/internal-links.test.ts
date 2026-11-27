@@ -19,8 +19,16 @@ assert(interview.some((l) => l.href === "/tools/interview-questions/"), "intervi
 const generic = relatedServicesForPost(["בלוג מכירות שטח", "עודד פרץ"], "טיפ כללי מהשטח");
 assert(generic.length === 0, "generic blog labels should not force a service CTA");
 
+for (const [labels, title] of [
+  [["Built for the Field", "מכירות שטח", "ניהול", "שירות"], "\"אני אחזור אליך\""],
+  [["בלוג מכירות שטח", "גיוס סוכני שטח", "ייעוץ חברות לאנשי מכירות שטח", "שחיקה של סוכני שטח"], "השחיקה והבדידות"],
+  [["לקוחות", "מערכות יחסים עסקיות"], "הלקוח"],
+] as [string[], string][]) {
+  assert(relatedServicesForPost(labels, title).some((l) => l.href === "/services/lectures/"), `lecture CTA for labels ${labels.join(",")}`);
+}
+
 const cv = relatedServicesForPost([], "שדרוג קורות חיים לסוכן שטח");
-assert(cv.some((l) => l.href === "/services/cv-polish/"), "CV in title → cv-polish");
+assert(cv.some((l) => l.href === "/services/cv/"), "CV in title → /services/cv/ (not the redirecting cv-polish)");
 
 const contractCta = topicServiceCta([], "לפני שחותמים על חוזה עבודה");
 assert(contractCta?.href === "/services/before-you-sign/", "contract title → before-you-sign CTA");

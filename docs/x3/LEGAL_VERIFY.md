@@ -110,3 +110,9 @@ Hard-coded in the stage-4 start screens, now read from `legal-facts.json`. An un
 | `resignation-11a-warning-days` | reasonable time to fix before resigning as a dismissed worker; range 7-14 days | **no number of days in the law**; case law ("reasonable time"). Oded decides whether to show a range | waiting (the number is hidden) |
 | `wage-protection-s25-deductions` | s. 25 of the Wage Protection Law limits deductions from wages | TODO: nevo text of s. 25 | waiting (the other "סעיף 25" mentions are listed for Oded, not gated yet) |
 | `wage-protection-amendment-24-fuel-claim` | "amendment 24 bans deducting fuel / toll / deductible from a sales agent's pay unless a specific annex was signed" | initial check 13.11.2026: per secondary sources (bizportal, workrights) amendment 24 of the Wage Protection Law (2008) concerns the duty to hand over a payslip, not a fuel-deduction ban. **Likely wrong, hidden** until Oded or a primary source decides | likely wrong, hidden |
+
+## Round B2: goready analyzer legal basis (`verified: false`, the card shows "הבסיס החוקי בבדיקה" until approved)
+| id | fact | source / what to check | status |
+|---|---|---|---|
+| `contracts-law-s39-good-faith` | Contracts Law (General Part) 1973, s. 39: good faith in performing a contract | statute text (Nevo / Knesset) | waiting |
+| `unjust-enrichment-law-s1` | Unjust Enrichment Law 1979, s. 1: duty to return a benefit received without legal entitlement | statute text (Nevo / Knesset) | waiting |

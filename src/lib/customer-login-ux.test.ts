@@ -51,7 +51,7 @@ assert(portal.includes("PasswordRevealField"), "portal uses password eye");
 assert(portal.includes('autocomplete="username"'), "portal email is username");
 assert(reveal.includes("data-password-toggle"), "shared eye control");
 assert(account.includes("CustomerAccountGate"), "account page uses the shared gate");
-assert(registerPage.includes("CustomerAccountGate"), "/register uses the shared compact gate");
+assert(registerPage.includes('Astro.redirect("/account/", 301)'), "/register redirects to /account/ (no registration, Oded 26.11)");
 assert(registerPage.includes("px-2.5 py-1 text-xs") || gate.includes("px-2.5 py-1 text-xs"), "register reuses compact gate chrome");
 assert(matchLogin.includes("CustomerAccountGate"), "/match/login uses the shared compact gate");
 assert(matchLogin.includes("/match/portal/"), "match login continues to the personal MATCH board");

@@ -19,6 +19,7 @@
 // - Sun through Pluto: geocentric apparent ecliptic longitude, to the degree.
 
 import * as Astronomy from "astronomy-engine";
+import { buildAspectVerdict, type TransitAspect, type WindowLike, type AspectVerdict } from "./natal-aspects";
 
 export const ZODIAC_SIGNS_HE = [
   "טלה", "שור", "תאומים", "סרטן", "אריה", "בתולה",
@@ -52,6 +53,8 @@ export interface PlanetPlacement {
   sign: ZodiacSign;
   degree: number;
   house?: number;
+  /** Exact ecliptic longitude, 0..360. */
+  longitude?: number;
 }
 
 export interface CuspPlacement {
@@ -221,7 +224,7 @@ export function computeNatalPositions(birthUtc: Date, place?: { lat: number; lon
   const planets: PlanetPlacement[] = BODIES.map(({ key, nameHe, body }) => {
     const lon = bodyLongitude(body, birthUtc);
     const { sign, degreeInSign } = eclipticLongitudeToSign(lon);
-    return { key, nameHe, sign, degree: round1(degreeInSign), house: angles ? houseOf(lon, angles.houses) : undefined };
+    return { key, nameHe, sign, degree: round1(degreeInSign), house: angles ? houseOf(lon, angles.houses) : undefined, longitude: norm(lon) };
   });
   const by = (k: string) => planets.find((p) => p.key === k)!;
   return {
@@ -243,7 +246,12 @@ export function computeNatalPositions(birthUtc: Date, place?: { lat: number; lon
  * = challenging, sextile/other = neutral) when full house/aspect degree
  * precision isn't being claimed.
  */
-export function computeTimingVerdict(natalSunSign: ZodiacSign): TimingVerdict {
+export function computeTimingVerdict(natalSunSign: ZodiacSign, aspectContext?: { aspects: TransitAspect[]; windows: WindowLike[]; mercuryRetrogradeNow?: boolean }): TimingVerdict | AspectVerdict {
+  // With computed transit-to-natal aspects and electional windows the verdict is built from them (degree-based),
+  // not from the Sun sign alone. The sign-only read below stays for callers that have no aspect data.
+  if (aspectContext) {
+    return buildAspectVerdict({ natalSunSign, aspects: aspectContext.aspects, windows: aspectContext.windows, mercuryRetrogradeNow: aspectContext.mercuryRetrogradeNow });
+  }
   const now = new Date();
   const signIndex = (s: ZodiacSign) => ZODIAC_SIGNS_HE.indexOf(s);
   const natalIdx = signIndex(natalSunSign);

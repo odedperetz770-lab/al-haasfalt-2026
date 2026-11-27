@@ -16,5 +16,27 @@ export const SMALL_CLAIMS_CEILING_SOURCE_URL =
   "https://www.gov.il/he/service/filing_a_small_claim";
 
 export function formatSmallClaimsCeilingIls(): string {
-  return `₪${SMALL_CLAIMS_CEILING_ILS.toLocaleString("he-IL")}`;
+  return SMALL_CLAIM_RULES.ceilingVerified ? `₪${SMALL_CLAIMS_CEILING_ILS.toLocaleString("he-IL")}` : "בבדיקה";
+}
+
+/** The ceiling as plain text for pages ("39,900"), or "בבדיקה" when the legal fact is not verified. */
+export function smallClaimsCeilingText(): string {
+  return SMALL_CLAIM_RULES.ceilingVerified ? SMALL_CLAIMS_CEILING_ILS.toLocaleString("he-IL") : "בבדיקה";
+}
+
+/** "39,900 ₪" for running text, or "בבדיקה" when the legal fact is not verified. */
+export function smallClaimsCeilingShekels(): string {
+  return SMALL_CLAIM_RULES.ceilingVerified ? `${SMALL_CLAIMS_CEILING_ILS.toLocaleString("he-IL")} ₪` : "בבדיקה";
+}
+
+/** Court fee phrase from the verified fee fact: "1% מסכום התביעה (מינימום 50 ₪)", or "בבדיקה". */
+export function smallClaimsFeePhrase(): string {
+  return SMALL_CLAIM_RULES.feeVerified
+    ? `${SMALL_CLAIM_RULES.feePercent}% מסכום התביעה (מינימום ${SMALL_CLAIM_RULES.feeMinIls} ₪)`
+    : "בבדיקה";
+}
+
+/** Defense deadline in days from the verified fact: "30 יום", or "בבדיקה". */
+export function smallClaimsDefenseDaysText(): string {
+  return SMALL_CLAIM_RULES.defenseDaysVerified ? `${SMALL_CLAIM_RULES.defenseDays} יום` : "בבדיקה";
 }
