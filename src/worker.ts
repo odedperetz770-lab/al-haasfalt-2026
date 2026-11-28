@@ -2631,10 +2631,27 @@ async function handleAdminLoginSubmit(request: Request, env: Env): Promise<Respo
     return new Response(renderAdminLoginPage("קוד גישה שגוי."), { status: 401, headers: HTML_HEADERS });
   }
   const sessionToken = await createAdminSession(env.DB);
-  return new Response(null, {
-    status: 302,
-    headers: { Location: "/admin", "Set-Cookie": adminSessionCookieHeader(sessionToken) },
-  });
+  // 28.11.2026: back to the lecture deck when the login started there (one fixed path, never a free redirect).
+  const backToDeck = /(?:^|;\s*)ah_next=lecture-deck(?:;|$)/.test(request.headers.get("Cookie") || "");
+  const headers = new Headers({ Location: backToDeck ? LECTURE_DECK_PATH : "/admin" });
+  headers.append("Set-Cookie", adminSessionCookieHeader(sessionToken));
+  if (backToDeck) headers.append("Set-Cookie", "ah_next=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
+  return new Response(null, { status: 302, headers });
+}
+
+/** 28.11.2026: Oded's lecture presentation. Static page, served only to a logged-in admin, never cached or indexed. */
+const LECTURE_DECK_PATH = "/lecture-deck/";
+async function handleLectureDeck(request: Request, env: Env): Promise<Response> {
+  if (!env.ADMIN_SECRET || !env.DB || !(await isAdminAuthorized(env.DB, request).catch(() => false))) {
+    const headers = new Headers({ Location: "/admin/login", "Cache-Control": "private, no-store" });
+    headers.append("Set-Cookie", "ah_next=lecture-deck; Path=/; Max-Age=900; HttpOnly; Secure; SameSite=Lax");
+    return new Response(null, { status: 302, headers });
+  }
+  const res = await env.ASSETS.fetch(new Request(new URL(LECTURE_DECK_PATH, request.url).toString(), { headers: request.headers }));
+  const headers = new Headers(res.headers);
+  headers.set("Cache-Control", "private, no-store");
+  headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+  return new Response(res.body, { status: res.status, headers });
 }
 
 async function handleAdminLogout(request: Request, env: Env): Promise<Response> {
@@ -13180,6 +13197,14 @@ const worker = {
 
     if (path === "/api/prices" || path === "/api/prices/") {
       if (method === "GET") return handlePublicPrices(env);
+    }
+    if (path === "/lecture-deck" || path.startsWith("/lecture-deck/")) return handleLectureDeck(request, env);
+    // Encoded or doubled-slash forms (/lecture%2Ddeck/, //lecture-deck/) go through the same gate, never the public asset path.
+    {
+      let norm = path;
+      try { norm = decodeURIComponent(path); } catch { /* malformed: keep raw */ }
+      norm = norm.replace(/\/{2,}/g, "/").toLowerCase();
+      if (norm === "/lecture-deck" || norm.startsWith("/lecture-deck/") || norm.startsWith("/lecture-deck%")) return handleLectureDeck(request, env);
     }
     if ((path === "/admin/login" || path === "/admin/login/") && method === "GET") return handleAdminLoginPage();
     if ((path === "/admin/login" || path === "/admin/login/") && method === "POST") return handleAdminLoginSubmit(request, env);

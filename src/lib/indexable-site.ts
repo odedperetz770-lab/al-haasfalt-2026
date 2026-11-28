@@ -12,6 +12,8 @@ export const INDEX_ALIASES_TO_DROP = [
   // Private order-lookup area (noindex since 27.11.2026: it was showing in Search Console).
   "/account",
   "/ar/account",
+  // Oded's lecture presentation: admin-only, never in the sitemap (28.11.2026).
+  "/lecture-deck",
   // Redirect stubs and noindex pages: a sitemap lists only pages that should be indexed.
   "/small-claims",
   "/services/evidence-transcript",
