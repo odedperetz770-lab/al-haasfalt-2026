@@ -116,12 +116,26 @@ const items = [
 </section>
 
 <style>
+  /* 28.11.2026: no CSS mask and no paint containment on the moving strip. On some Android GPUs (Samsung) a composited
+     transform animation inside a masked / paint-contained box keeps running in the code but the screen is not repainted,
+     so the strip looked frozen on the owner's phone while every emulator showed it moving. The soft edges are now two
+     plain gradient overlays with the same look. */
   .pilot-marquee-viewport {
-    contain: layout paint;
+    position: relative;
     padding: 4px 0;
-    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 20px, #000 calc(100% - 20px), transparent 100%);
-    mask-image: linear-gradient(to right, transparent 0%, #000 20px, #000 calc(100% - 20px), transparent 100%);
   }
+  .pilot-marquee-viewport::before,
+  .pilot-marquee-viewport::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 20px;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .pilot-marquee-viewport::before { left: 0; background: linear-gradient(to right, #FFFFFF, rgba(255, 255, 255, 0)); }
+  .pilot-marquee-viewport::after { right: 0; background: linear-gradient(to left, #FFFFFF, rgba(255, 255, 255, 0)); }
   @media (max-width: 600px) {
     .pilot-marquee-viewport {
       margin-left: 52px;
@@ -293,5 +307,66 @@ const items = [
       stat?.classList.toggle("flex", isStatic);
       if (pauseBtn) pauseBtn.hidden = isStatic;
     });
+
+    // 28.11.2026 watchdog: when the strip should be moving (not stopped, not touched, moving mode, tab visible, on screen)
+    // but its position has not changed for 2s, restart the CSS animation; if a restart does not help, drive it with the
+    // Web Animations API instead. Nothing is stored. ?stripdebug=1 shows the live state on screen for a real-device check.
+    const track = root.querySelector(".pilot-marquee-track");
+    const debug = /[?&]stripdebug=1\b/.test(location.search);
+    let dbg = null;
+    if (debug) {
+      dbg = document.createElement("div");
+      dbg.setAttribute("aria-hidden", "true");
+      dbg.style.cssText = "font:12px/1.4 monospace;direction:ltr;text-align:left;background:#F4F4F2;color:#24282C;border:1px solid #D8E4E0;border-radius:8px;padding:6px 8px;margin-top:6px;white-space:pre-wrap";
+      root.appendChild(dbg);
+    }
+    const posX = () => { try { return new DOMMatrix(getComputedStyle(track).transform).m41; } catch (e) { return NaN; } };
+    // Pauses the CSS makes on its own (mouse hover / focus on a chip) are wanted pauses, never "stuck".
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const cssPaused = () => {
+      if (!viewport) return false;
+      if (viewport.matches(":focus-within") && (finePointer.matches || viewport.querySelector(":focus-visible"))) return true;
+      return finePointer.matches && viewport.matches(":hover");
+    };
+    const shouldMove = () =>
+      !cssPaused() &&
+      root.getAttribute("data-paused") !== "true" &&
+      root.getAttribute("data-mode") !== "static" &&
+      !viewport?.classList.contains("is-touching") &&
+      !document.documentElement.classList.contains("ah-stop-motion") &&
+      document.visibilityState === "visible";
+    let onScreen = true;
+    if ("IntersectionObserver" in window && viewport) {
+      new IntersectionObserver((es) => { onScreen = es.some((e) => e.isIntersecting); }).observe(viewport);
+    }
+    let lastX = posX(), stuck = 0, restarts = 0, waapi = null;
+    function restart() {
+      restarts++;
+      if (restarts <= 2) {
+        track.style.animation = "none";
+        void track.offsetWidth; // reflow so the CSS animation starts again
+        track.style.animation = "";
+      } else if (!waapi && track.animate) {
+        const slow = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        track.style.animation = "none";
+        waapi = track.animate([{ transform: "translate3d(0,0,0)" }, { transform: "translate3d(-50%,0,0)" }], { duration: slow ? 95000 : 38000, iterations: Infinity });
+      }
+    }
+    setInterval(() => {
+      if (!track) return;
+      const x = posX();
+      const want = shouldMove() && onScreen;
+      if (waapi) { if (want && waapi.playState !== "running") waapi.play(); if (!want && waapi.playState === "running") waapi.pause(); }
+      // A CSS animation that is still running but reports "paused" is not stuck either.
+      const cssRunning = waapi || getComputedStyle(track).animationPlayState !== "paused";
+      if (want && cssRunning && Math.abs(x - lastX) < 0.5) { stuck++; if (stuck >= 1) { restart(); stuck = 0; } }
+      else { stuck = 0; if (want && Math.abs(x - lastX) >= 0.5 && !waapi) restarts = 0; }
+      if (dbg) {
+        const cs = getComputedStyle(track);
+        dbg.textContent = `x=${x.toFixed(1)} moved=${(x - lastX).toFixed(1)} want=${want} paused=${root.getAttribute("data-paused")} touching=${!!viewport?.classList.contains("is-touching")}\n` +
+          `anim=${cs.animationName} ${cs.animationDuration} ${cs.animationPlayState} reduce=${window.matchMedia("(prefers-reduced-motion: reduce)").matches} restarts=${restarts} waapi=${waapi ? waapi.playState : "no"}`;
+      }
+      lastX = x;
+    }, 2000);
   });
 </script>

@@ -1,0 +1,62 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import BlogCard from "../../components/BlogCard.astro";
+import ShareBar from "../../components/ShareBar.astro";
+import { getAllPosts, getExcerpt, getPostSlug, getUniqueCoverImages } from "../../lib/posts";
+import { BLOG_PILLARS, getPostPillar, postCardCategory } from "../../lib/blog-categories";
+import { SITE_URL } from "../../consts";
+
+// Hub for all ceramics/porcelain posts: one link to share (WhatsApp card = og tags below).
+const TITLE = "עולם הפורצלן";
+const DESCRIPTION = BLOG_PILLARS.find((p) => p.id === "ceramics")!.desc;
+const HUB_PATH = "/blog/porcelain/";
+const HUB_URL = new URL(HUB_PATH, SITE_URL).toString();
+
+const all = await getAllPosts();
+const posts = all.filter(
+  (p) => getPostPillar({ title: p.data.title, category: (p.data as any).category, labels: p.data.labels, body: p.body }) === "ceramics",
+);
+const covers = getUniqueCoverImages(posts);
+---
+
+<BaseLayout
+  title={TITLE}
+  description={DESCRIPTION}
+  image="/og/img/porcelain-hub.jpg"
+  ogType="website"
+  ogTitle={TITLE}
+  ogDescription={DESCRIPTION}
+  canonicalPath={HUB_PATH}
+>
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10">
+    <nav aria-label="פירורי לחם" class="text-xs text-slate-600 flex flex-wrap items-center gap-1.5 mb-4">
+      <a href="/blog/" class="inline-flex items-center min-h-11 font-semibold text-slate-700 no-underline">הבלוג</a>
+      <span aria-hidden="true" class="text-slate-400">/</span>
+      <span aria-current="page" class="font-bold text-slate-900">{TITLE}</span>
+    </nav>
+
+    <header class="max-w-3xl">
+      <h1 class="text-3xl sm:text-5xl font-black text-slate-900 leading-tight tracking-tight">{TITLE}</h1>
+      <p class="mt-3 text-base sm:text-lg text-slate-600 leading-relaxed">{DESCRIPTION}</p>
+    </header>
+
+    <div class="mt-6 max-w-xl" id="hub-share">
+      <ShareBar title={TITLE} message={`${TITLE} –`} url={HUB_PATH} compact prominent />
+    </div>
+
+    <div id="hub-grid" class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {posts.map((post) => (
+        <BlogCard
+          compact
+          imageSize="tall"
+          category={postCardCategory(post)}
+          slug={getPostSlug(post)}
+          title={post.data.title}
+          date={post.data.date}
+          excerpt={getExcerpt(post.body ?? "", 110, post.data.title)}
+          image={covers.get(getPostSlug(post))}
+        />
+      ))}
+    </div>
+  </section>
+</BaseLayout>

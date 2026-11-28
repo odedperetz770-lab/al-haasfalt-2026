@@ -31,3 +31,18 @@ test("strip: no frozen state in localStorage; only an explicit stop is kept, per
   assert.ok(!src.includes("localStorage"), "never localStorage");
   assert.ok(src.includes("sessionStorage.setItem(STOP_KEY"));
 });
+
+test("strip (28.11): no mask-image / paint containment on the moving box; watchdog restarts a stuck animation", () => {
+  const style = src.slice(src.indexOf("<style>"), src.indexOf("</style>"));
+  assert.ok(!/mask-image/.test(style), "no mask on the moving strip");
+  assert.ok(!/contain:\s*layout paint/.test(style), "no paint containment");
+  assert.ok(style.includes(".pilot-marquee-viewport::before") && style.includes(".pilot-marquee-viewport::after"), "edge fades as overlays");
+  assert.ok(src.includes("function restart()") && src.includes("track.animate(") && src.includes("}, 2000);"), "watchdog with WAAPI fallback");
+  assert.ok(src.includes("stripdebug=1"), "real-device diagnostic");
+});
+
+test("strip (28.11): the watchdog never treats a hover/focus pause as stuck", () => {
+  assert.ok(src.includes("const cssPaused = () =>") && src.includes("!cssPaused() &&"), "hover/focus pause is a wanted pause");
+  assert.ok(src.includes('getComputedStyle(track).animationPlayState !== "paused"'), "CSS-paused is not stuck");
+  assert.ok(src.includes("restarts = 0;"), "restart count resets once it moves again");
+});
