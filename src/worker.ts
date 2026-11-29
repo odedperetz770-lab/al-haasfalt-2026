@@ -13171,6 +13171,37 @@ const worker = {
       return handlePayPalWebhook(request, env, ctx);
     }
 
+    if ((path === "/api/daily-field-sales-post" || path === "/api/daily-field-sales-post/") && method === "GET") {
+      const pool = await loadFbPool(env);
+      const fieldPosts = pool.filter((item) => item.kind === "field" && item.url.includes("/blog/"));
+      if (!fieldPosts.length) {
+        return new Response(JSON.stringify({ error: "No field-sales posts available" }), {
+          status: 404,
+          headers: { "Content-Type": "application/json; charset=utf-8" },
+        });
+      }
+      const dayIndex = Math.floor(Date.now() / 86400000);
+      const chosen = fieldPosts[dayIndex % fieldPosts.length];
+      const postText = `${chosen.title}\n\n${chosen.text}\n\nלקריאת המדריך המלא באתר:\n${chosen.url}\n\n#מכירות_שטח #סוכני_שטח #מכירותB2B #על_האספלט`;
+      return new Response(
+        JSON.stringify({
+          title: chosen.title,
+          url: chosen.url,
+          summary: chosen.text,
+          postText,
+          dayIndex,
+          totalPosts: fieldPosts.length,
+        }),
+        {
+          status: 200,
+          headers: {
+            "Content-Type": "application/json; charset=utf-8",
+            "Cache-Control": "no-store",
+          },
+        },
+      );
+    }
+
     if (path === "/api/marketing-events" && method === "POST") {
       return handleMarketingEvents(request, env);
     }
