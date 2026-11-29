@@ -99,8 +99,8 @@ test("CHECK 6: Live Document Preview displays security watermark prior to paymen
 test("CHECK 7: 'GoReady', 'Small Claims', and 'Statement of Defense' function as independent, unbundled routes", () => {
   const indexSrc = readFileSync(join(root, "src/pages/index.astro"), "utf8");
   assert.ok(indexSrc.includes('href="/services/small-claim-filing/"'), "Card A must route directly to /services/small-claim-filing/ (not the old alias)");
-  assert.ok(indexSrc.includes('href="/services/statement-of-defense"'), "Card B must route directly to /services/statement-of-defense");
-  assert.ok(indexSrc.includes('href="/services/goready"'), "Card C must route directly to /services/goready");
+  assert.ok(indexSrc.includes('href="/services/statement-of-defense/"'), "Card B must route directly to /services/statement-of-defense/");
+  assert.ok(indexSrc.includes('href="/goready/"'), "Card C must route directly to /goready/");
 
   // Ensure no click hijacking redirects Small Claims directly to GoReady
   assert.ok(!indexSrc.includes('href="/services/small-claim-filing/" data-force-redirect="/services/goready"'));
@@ -110,7 +110,7 @@ test("CHECK 8: Smart Router Wizard routes user role and venue accurately", () =>
   const wizardAstro = readFileSync(join(root, "src/components/SmartRouterWizard.astro"), "utf8");
   assert.ok(wizardAstro.includes("/services/statement-of-defense?venue=shalom"), "Router must support shalom venue redirect");
   assert.ok(wizardAstro.includes("/services/statement-of-defense?venue=small-claims"), "Router must support small-claims venue redirect");
-  assert.ok(wizardAstro.includes("/services/goready"), "Router must support goready direct redirect");
+  assert.ok(wizardAstro.includes("/goready/"), "Router must support goready direct redirect");
   assert.ok(wizardAstro.includes("/services/demand-letter-response"), "Router must support demand letter response");
 });
 

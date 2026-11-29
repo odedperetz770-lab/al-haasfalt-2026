@@ -14677,17 +14677,28 @@ const worker = {
     }
 
     const assetRes = await env.ASSETS.fetch(request);
-    const contentType = assetRes.headers.get("Content-Type") || "";
-    if (contentType.includes("text/html") && !assetRes.headers.has("Cache-Control")) {
-      const newHeaders = new Headers(assetRes.headers);
-      newHeaders.set("Cache-Control", "public, max-age=300, s-maxage=300, stale-while-revalidate=60");
-      return new Response(assetRes.body, {
-        status: assetRes.status,
-        statusText: assetRes.statusText,
-        headers: newHeaders,
-      });
+    const newHeaders = new Headers(assetRes.headers);
+    const contentType = newHeaders.get("Content-Type") || "";
+    if (contentType === "text/html") {
+      newHeaders.set("Content-Type", "text/html; charset=utf-8");
     }
-    return assetRes;
+    if (contentType.includes("text/html") && !newHeaders.has("Cache-Control")) {
+      newHeaders.set("Cache-Control", "public, max-age=300, s-maxage=300, stale-while-revalidate=60");
+    }
+    newHeaders.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
+    newHeaders.set("X-Frame-Options", "SAMEORIGIN");
+    newHeaders.set("X-Content-Type-Options", "nosniff");
+    newHeaders.set("Referrer-Policy", "strict-origin-when-cross-origin");
+    newHeaders.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+    newHeaders.set(
+      "Content-Security-Policy",
+      "default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://static.cloudflareinsights.com https://www.paypal.com https://www.sandbox.paypal.com https://challenges.cloudflare.com https://www.googletagmanager.com; connect-src 'self' https:; frame-src 'self' https://www.paypal.com https://www.sandbox.paypal.com https://challenges.cloudflare.com; frame-ancestors 'self';"
+    );
+    return new Response(assetRes.body, {
+      status: assetRes.status,
+      statusText: assetRes.statusText,
+      headers: newHeaders,
+    });
   },
 };
 

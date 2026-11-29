@@ -177,6 +177,7 @@ for (const group of navCrumbs ? [] : NAV_LINKS) {
 
 const isArabicPage = /^\/ar(\/|$)/.test(Astro.url.pathname);
 const isServicePage = /^\/(ar\/)?(services|goready|appeal|trainings|tools|database|templates|documents|match|small-claims|legal-ai|b2b|submission-guides)(\/|$)/.test(Astro.url.pathname);
+const needsFormAssets = isServicePage || /^\/(?:ar\/)?(?:contact|account|goready|ask)(\/|$)/.test(Astro.url.pathname);
 const isServicesHubRoot = /^\/(ar\/)?services\/?$/.test(Astro.url.pathname);
 const showFamilyBanner = isServicePage && !isServicesHubRoot;
 const showFeedbackCard = isServicePage || /^\/(?:ar\/)?(?:ask|database|account)?\/?$/.test(Astro.url.pathname);
@@ -306,8 +307,12 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
     <!-- Heebo is self-hosted (public/fonts/heebo, OFL). Hebrew subset first: it is what the first screen paints. -->
     <link rel="preload" href="/fonts/heebo/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin />
 
-    <SchemaOrg type="Organization" title={SITE_NAME} description={SITE_DESCRIPTION} url={SITE_URL} />
-    <SchemaOrg type="WebSite" title={SITE_NAME} description={SITE_DESCRIPTION} url={SITE_URL} />
+    {normalizedCanonical !== "/" && (
+      <>
+        <SchemaOrg type="Organization" title={SITE_NAME} description={SITE_DESCRIPTION} url={SITE_URL} />
+        <SchemaOrg type="WebSite" title={SITE_NAME} description={SITE_DESCRIPTION} url={SITE_URL} />
+      </>
+    )}
     {includeLocalBusiness && (
       <SchemaOrg type="LocalBusiness" title={SITE_NAME} description={SITE_DESCRIPTION} url={SITE_URL} />
     )}
@@ -391,15 +396,19 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
     <MobileBottomBar />
     <CookieBanner />
     {isArabicPage && <SiteChromeAr />}
-    <LegalTechDisclaimerModal />
+    {needsFormAssets && <LegalTechDisclaimerModal />}
     {/* The assistant button is on every page, Arabic included (its label is translated by SiteChromeAr). */}
     {!/^\/404\/?$/.test(Astro.url.pathname) && <LegalConciergeWidget />}
     <ServicesPortalModal />
-    <DocumentPreviewModal />
-    <FieldValidation />
-    <HelpTipAssets />
-    <FormExperience />
-    <AccessibleDateFields />
+    {needsFormAssets && (
+      <>
+        <DocumentPreviewModal />
+        <FieldValidation />
+        <HelpTipAssets />
+        <FormExperience />
+        <AccessibleDateFields />
+      </>
+    )}
     <script is:inline>
       (function () {
         function wireOrphanLabels() {
@@ -432,9 +441,13 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
         else wireOrphanLabels();
       })();
     </script>
-    <FileUploadPreview />
-    <FormWizard />
-    <CompanyLookup />
+    {needsFormAssets && (
+      <>
+        <FileUploadPreview />
+        <FormWizard />
+        <CompanyLookup />
+      </>
+    )}
     <GatedClick />
     <LivePrices />
     <AccessibilityWidget />

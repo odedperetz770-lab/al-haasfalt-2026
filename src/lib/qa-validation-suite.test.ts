@@ -178,8 +178,8 @@ test("3. UNBUNDLING & ROUTE ISOLATION TEST: Verify independent routes without fo
   // 3.3: Verify index cards have unbundled distinct URLs
   const indexSrc = readFileSync(join(root, "src/pages/index.astro"), "utf8");
   assert.ok(indexSrc.includes('href="/services/small-claim-filing/"'));
-  assert.ok(indexSrc.includes('href="/services/statement-of-defense"'));
-  assert.ok(indexSrc.includes('href="/services/goready"'));
+  assert.ok(indexSrc.includes('href="/services/statement-of-defense/"'));
+  assert.ok(indexSrc.includes('href="/goready/"'));
 });
 
 // 4. STATUTORY TIMELINE LOGIC TEST
