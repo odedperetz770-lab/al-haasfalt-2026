@@ -16,6 +16,35 @@ const lectureSchemaExtra = {
   provider: { "@type": "Person", name: "עודד פרץ", url: "https://al-haasfalt.com/about/" },
 };
 
+const lectureFaqs = [
+  {
+    q: "מה משך ההרצאה והאם יש גמישות בזמנים?",
+    a: "ההרצאה מוצעת בשני פורמטים: הרצאת מיקוד של 60 דקות (כנס חברה או יום גיבוש) או הרצאה מורחבת של 90 דקות הכוללת שיח פתוח ודוגמאות מהטריטוריה של הצוות.",
+  },
+  {
+    q: "למי ההרצאה מתאימה — רק לסוכני שטח או גם למנהלי מכירות?",
+    a: "ההרצאה בנויה במיוחד לישיבה משותפת של סוכני השטח ומנהלי המכירות בחדר אחד, כדי לייצר שפה משותפת בין הנהלה, Back Office והשטח.",
+  },
+  {
+    q: "האם התוכן מותאם לענף שלנו (מזון, תעשייה, ציוד טכני, קמעונאות)?",
+    a: "כן. לפני כל הרצאה מתקיימת שיחת תיאום עם מנהל המכירות או משאבי האנוש (HR) כדי להתאים את הדוגמאות והדגשים ללקוחות ולאתגרים של החברה.",
+  },
+  {
+    q: "היכן מתקיימת ההרצאה ומה נדרש מצד החברה?",
+    a: "עודד פרץ מגיע אליכם למשרדי החברה או לכנס הצוות בכל רחבי הארץ. נדרש חדר ישיבות או אולם עם מקרן ומיקרופון לפי גודל הקבוצה.",
+  },
+];
+
+const lectureFaqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: lectureFaqs.map((item) => ({
+    "@type": "Question",
+    name: item.q,
+    acceptedAnswer: { "@type": "Answer", text: item.a },
+  })),
+};
+
 const ctaClass =
   "btn-lift inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#A3305F] hover:bg-[#80244A] px-6 py-3 text-sm sm:text-base font-bold text-white hover:text-white transition-colors no-underline shadow-xs";
 const deckLinkClass =
@@ -34,6 +63,7 @@ const fieldClass =
     url="/services/lectures/"
     extra={lectureSchemaExtra}
   />
+  <script type="application/ld+json" set:html={JSON.stringify(lectureFaqSchema)} slot="head" />
 
   <main id="lec-main" data-pilot-family="database" class="lec-page bg-[#FCFCFA] text-[#1E293B] pb-6 sm:pb-10" dir="rtl">
     <!-- 1. Light Editorial Hero with Side Photo + 3 Stat Cards -->
@@ -200,39 +230,59 @@ const fieldClass =
       </div>
     </section>
 
-    <!-- 5. What we talk about -->
+    <!-- 5. Syllabus: 6 axes -->
     <section class="bg-white" aria-labelledby="lec-topics-title">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-4">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         <div class="max-w-3xl">
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span class="inline-flex items-center rounded-md bg-[#FAEEF3] border border-[#EBC6D6] px-2.5 py-0.5 text-xs font-bold text-[#A3305F]">
+              סילבוס מובנה · פורמט 60 או 90 דקות
+            </span>
+          </div>
           <h2 data-reveal id="lec-topics-title" class="text-xl sm:text-2xl font-black text-[#1E293B] m-0 mb-3">
-            מה מדברים עליו
+            6 צירי ההרצאה — מה מדברים עליו בחדר
           </h2>
-          <ol class="mt-4 m-0 p-0 list-none space-y-4">
-            <li class="text-base leading-relaxed text-[#1E293B]">
-              <strong class="block font-black text-[#0F172A]">1. ההיכרות הראשונה.</strong>
-              <span>מגיעים מוכנים, יודעים על מה מדברים, ולא מנסים להרשים. לקוחות מזהים מיד מי שמנסה ״לחרטט״.</span>
+          <p class="text-sm sm:text-base text-[#475569] m-0 mb-5">
+            ניתן להזמין בגרסת מיקוד של <strong>60 דקות</strong> (כנס / קיק-אוף) או בגרסה מלאה של <strong>90 דקות</strong> כולל ניתוח מקרים מצוות השטח שלכם:
+          </p>
+          <ol class="mt-4 m-0 p-0 list-none grid sm:grid-cols-2 gap-4">
+            <li class="rounded-2xl border border-[#EBC6D6] bg-[#FCFCFA] p-4 text-base leading-relaxed text-[#1E293B]">
+              <strong class="block font-black text-[#0F172A] mb-1">1. שירות לפני מכירה</strong>
+              <span>הביקור הראשון אצל קניין ספקן: למה מי שמגיע לפתור בעיה לפני שהוא מציג קטלוג בונה יתרון שהמתחרה הזול לא יכול לשחזר.</span>
             </li>
-            <li class="text-base leading-relaxed text-[#1E293B]">
-              <strong class="block font-black text-[#0F172A]">2. לעמוד במילה.</strong>
-              <span>״אני אחזור אליך״ הוא הבטחה. גם ״אני לא יודע, אברר ואחזור״ בונה אמון. האמון נבנה גם בין הסוכן למנהל שלו: סוכן שטח לא ״מסתובב״, הוא עובד בשטח.</span>
+            <li class="rounded-2xl border border-[#EBC6D6] bg-[#FCFCFA] p-4 text-base leading-relaxed text-[#1E293B]">
+              <strong class="block font-black text-[#0F172A] mb-1">2. אמינות ו"אני אחזור אליך"</strong>
+              <span>איך הבטחה קטנה בשטח הופכת לנכס אמון אצל הלקוח — וגם איך בונים אמון הדדי בין הסוכן למנהל המכירות בלי מיקרו-ניהול.</span>
             </li>
-            <li class="text-base leading-relaxed text-[#1E293B]">
-              <strong class="block font-black text-[#0F172A]">3. לא לרדוף אחרי הרגע.</strong>
-              <span>עסקה היא רגע, ומערכת יחסים היא תהליך. מה עושים בסוף החודש, כשהיעד לוחץ.</span>
+            <li class="rounded-2xl border border-[#EBC6D6] bg-[#FCFCFA] p-4 text-base leading-relaxed text-[#1E293B]">
+              <strong class="block font-black text-[#0F172A] mb-1">3. מערכת יחסים מול יעד חודשי</strong>
+              <span>ניהול לחץ סוף החודש בלי לשרוף לקוחות ובלי למכור בהנחות מיותרות — שמירה על יציבות והזמנות חוזרות גם בחודש הבא.</span>
             </li>
-            <li class="text-base leading-relaxed text-[#1E293B]">
-              <strong class="block font-black text-[#0F172A]">4. ויכוחים.</strong>
-              <span>התנגדות היא רגע קטן בתוך קשר ארוך. הקשבה, ידע ואמון עובדים טוב יותר מתסריט.</span>
+            <li class="rounded-2xl border border-[#EBC6D6] bg-[#FCFCFA] p-4 text-base leading-relaxed text-[#1E293B]">
+              <strong class="block font-black text-[#0F172A] mb-1">4. התנגדויות בשטח</strong>
+              <span>התמודדות עניינית עם "המתחרה זול יותר", "אין לי זמן" ו"שלח במייל" — הקשבה, בקיאות וערך שירותי שעובדים טוב יותר מתסריט.</span>
             </li>
-            <li class="text-base leading-relaxed text-[#1E293B]">
-              <strong class="block font-black text-[#0F172A]">5. להיות שם גם כשלא צריכים משהו.</strong>
-              <span>שירות, זמינות והתמדה בביקורים.</span>
+            <li class="rounded-2xl border border-[#EBC6D6] bg-[#FCFCFA] p-4 text-base leading-relaxed text-[#1E293B]">
+              <strong class="block font-black text-[#0F172A] mb-1">5. עבודת השטח היומיומית</strong>
+              <span>תכנון קו חלוקה וביקורים, כניסה חכמה בנקודות מכירה, תיאום מול ה-Back Office, והרגלי התמדה של "להיות שם גם כשלא צריך כלום".</span>
             </li>
-            <li class="text-base leading-relaxed text-[#1E293B]">
-              <strong class="block font-black text-[#0F172A]">6. לא לקחת אישית.</strong>
-              <span>סוכן שטח עובד רוב הזמן לבד. איך שומרים על עצמך בתוך הקשר, גם בימים הלא טובים.</span>
+            <li class="rounded-2xl border border-[#EBC6D6] bg-[#FCFCFA] p-4 text-base leading-relaxed text-[#1E293B]">
+              <strong class="block font-black text-[#0F172A] mb-1">6. בדידות הסוכן ומעגלי סוכנים</strong>
+              <span>ההתמודדות המנטלית של מי שעובד רוב היום לבד ברכב, איך לא לוקחים דחיות אישית, ואיך מנהלים מעגל סוכנים תומך שמונע שחיקה.</span>
             </li>
           </ol>
+
+          <div class="mt-8 border-t border-[#EBC6D6] pt-6">
+            <h3 class="text-lg font-black text-[#0F172A] m-0 mb-3">שאלות נפוצות למנהלי מכירות ו-HR</h3>
+            <div class="space-y-3">
+              {lectureFaqs.map((item) => (
+                <details class="rounded-xl border border-[#EBC6D6] bg-[#FCFCFA] px-4 py-3">
+                  <summary class="font-bold text-sm sm:text-base text-[#0F172A] cursor-pointer">{item.q}</summary>
+                  <p class="mt-2 mb-0 text-sm text-[#334155] leading-relaxed">{item.a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </section>

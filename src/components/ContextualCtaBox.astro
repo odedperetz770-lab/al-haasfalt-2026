@@ -1,7 +1,7 @@
 ---
 import { priceLabel } from "../config/prices";
 
-export type CtaCategory = "field-sales" | "cv" | "small-claims" | "contracts";
+export type CtaCategory = "field-sales" | "cv" | "executive-cv" | "small-claims" | "contracts";
 
 interface Props {
   labels?: string[];
@@ -14,6 +14,9 @@ const { labels = [], title = "", category } = Astro.props;
 function detectCategory(): CtaCategory {
   if (category) return category;
   const hay = `${title} ${labels.join(" ")}`.toLowerCase();
+  if (/בכירים|מנכ״ל|מנכ"ל|סמנכ״ל|סמנכ"ל|מנהלי מכירות|מנהלי אזור|p&l/.test(hay) && /קורות חיים|קו"ח|קו״ח|ראיון|cv/.test(hay)) {
+    return "executive-cv";
+  }
   if (/קורות חיים|קו"ח|קו״ח|\bats\b|ראיון עבודה|מועמדות/.test(hay)) {
     return "cv";
   }
@@ -66,6 +69,18 @@ const CONFIG: Record<
     hue: "#2E7D4F",
     tint: "#EDF7F0",
     line: "#A7D7B8",
+  },
+  "executive-cv": {
+    eyebrow: "קורות חיים לבכירים ומנהלים",
+    heading: "מכוונים לתפקיד ניהול בכיר? הבליטו P&L, הובלת צוותים ותוצאות",
+    body: "בנייה ועריכה של קורות חיים לבכירים ומנהלים בישראל בשפה עסקית מדויקת, מותאמת למערכות ATS ולהנהלות בכירות.",
+    primaryLabel: `לקורות חיים לבכירים (${priceLabel("cv_executive")})`,
+    primaryHref: "/services/executive-resume/",
+    secondaryLabel: "בדיקת ATS מהירה (חינם)",
+    secondaryHref: "/tools/ats-check/",
+    hue: "#0F766E",
+    tint: "#ECFDF5",
+    line: "#99F6E4",
   },
   "small-claims": {
     eyebrow: "תביעות קטנות והתראה מוקדמת",
