@@ -108,8 +108,8 @@ test("CHECK 7: 'GoReady', 'Small Claims', and 'Statement of Defense' function as
 
 test("CHECK 8: Smart Router Wizard routes user role and venue accurately", () => {
   const wizardAstro = readFileSync(join(root, "src/components/SmartRouterWizard.astro"), "utf8");
-  assert.ok(wizardAstro.includes("/services/statement-of-defense?venue=shalom"), "Router must support shalom venue redirect");
-  assert.ok(wizardAstro.includes("/services/statement-of-defense?venue=small-claims"), "Router must support small-claims venue redirect");
+  assert.ok(wizardAstro.includes("/services/statement-of-defense/?venue=shalom"), "Router must support shalom venue redirect");
+  assert.ok(wizardAstro.includes("/services/statement-of-defense/?venue=small-claims"), "Router must support small-claims venue redirect");
   assert.ok(wizardAstro.includes("/goready/"), "Router must support goready direct redirect");
   assert.ok(wizardAstro.includes("/services/demand-letter-response"), "Router must support demand letter response");
 });

@@ -4,24 +4,14 @@
  * Floating Interactive AI Legal Concierge Drawer (Self-Help)
  * 100% Resilient Client-Side Fallback Engine
  */
-import { assistantCatalog, FIXED_CONFIG } from "../lib/ai-agents/site-catalog";
+import { FIXED_CONFIG } from "../lib/ai-agents/site-catalog";
 
-// The browser gets a small JSON copy of the catalog (not services.ts and its icons).
-const conciergeCatalogJson = JSON.stringify(assistantCatalog()).replace(
-  /</g,
-  String.fromCharCode(92) + "u003c",
-);
 const conciergeFixedJson = JSON.stringify(FIXED_CONFIG).replace(
   /</g,
   String.fromCharCode(92) + "u003c",
 );
 ---
 
-<script
-  type="application/json"
-  id="concierge-catalog"
-  set:html={conciergeCatalogJson}
-></script>
 <script
   type="application/json"
   id="concierge-fixed"
@@ -622,13 +612,21 @@ const conciergeFixedJson = JSON.stringify(FIXED_CONFIG).replace(
 
   let selectedAudience: Audience | null = null;
 
-  // Same catalog as the server (serialised into the page), so the answer is identical when offline.
+  // Lazy-loaded catalog from /concierge-catalog.json (keeps 9KB out of every page's HTML).
   let catalog: CatalogEntry[] = [];
-  try {
-    catalog = JSON.parse(
-      document.getElementById("concierge-catalog")?.textContent || "[]",
-    );
-  } catch (_) {}
+  let catalogPromise: Promise<void> | null = null;
+  function ensureCatalog(): Promise<void> {
+    if (catalog.length > 0) return Promise.resolve();
+    if (!catalogPromise) {
+      catalogPromise = fetch("/concierge-catalog.json")
+        .then((r) => (r.ok ? r.json() : []))
+        .then((data) => {
+          if (Array.isArray(data)) catalog = data;
+        })
+        .catch(() => {});
+    }
+    return catalogPromise;
+  }
   // Price and verified legal rule for the fixed answers, from the same source as the server.
   let fixedConfig: FixedConfig | undefined;
   try {
@@ -823,6 +821,7 @@ const conciergeFixedJson = JSON.stringify(FIXED_CONFIG).replace(
 
     // Always fallback to deterministic local matcher if API did not return valid result
     if (!match) {
+      await ensureCatalog();
       match = matchLocal(query);
     }
 
