@@ -37,6 +37,8 @@ const blogPosts = defineCollection({
     topics: z.array(z.enum(BLOG_TOPICS)).max(3).optional().default([]),
     /** Recurring yearly window (MM-DD to MM-DD, may wrap the year end). See effectivePostDate in src/lib/posts.ts. */
     seasonal: z.object({ from: z.string().regex(/^\d\d-\d\d$/), to: z.string().regex(/^\d\d-\d\d$/) }).optional(),
+    /** Optional FAQ items for structured FAQPage JSON-LD and in-article Q&A section. */
+    faq: z.array(z.object({ q: z.string().min(1), a: z.string().min(1) })).optional().default([]),
   }).transform((data) => {
     const rawDate = data.date ?? (data.pubDate instanceof Date ? data.pubDate.toISOString().split("T")[0] : data.pubDate) ?? new Date().toISOString().split("T")[0];
     const labels = data.labels && data.labels.length > 0 ? data.labels : (data.tags ?? []);

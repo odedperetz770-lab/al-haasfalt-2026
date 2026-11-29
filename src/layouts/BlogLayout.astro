@@ -7,6 +7,7 @@ import RelatedServices from "../components/RelatedServices.astro";
 import StickyServiceBanner from "../components/StickyServiceBanner.astro";
 import ShareBar from "../components/ShareBar.astro";
 import PilotServiceStrip from "../components/PilotServiceStrip.astro";
+import ContextualCtaBox from "../components/ContextualCtaBox.astro";
 import "../styles/pilot-theme.css";
 import { SITE_URL, SITE_NAME, SOCIAL } from "../consts";
 import { getPostPillar, getPillarBadge } from "../lib/blog-categories";
@@ -33,6 +34,7 @@ interface Props {
   prevPost?: AdjacentPost | null;
   nextPost?: AdjacentPost | null;
   pilotArticle?: boolean;
+  faq?: Array<{ q: string; a: string }>;
 }
 
 const {
@@ -51,6 +53,7 @@ const {
   prevPost,
   nextPost,
   pilotArticle = true,
+  faq = [],
 } = Astro.props;
 
 const pillar = getPostPillar({ title, labels });
@@ -94,6 +97,22 @@ const articleSchema = {
   },
   about: labels.map(l => ({ "@type": "Thing", name: l }))
 };
+
+const faqSchema =
+  faq.length > 0
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faq.map((item) => ({
+          "@type": "Question",
+          name: item.q,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: item.a,
+          },
+        })),
+      }
+    : null;
 ---
 
 <BaseLayout
@@ -108,6 +127,7 @@ const articleSchema = {
   noIndex={Boolean(canonicalPath && canonicalPath.replace(/\/$/, "") !== `/blog/${slug}`)}
 >
   <script type="application/ld+json" set:html={JSON.stringify(articleSchema)} slot="head" />
+  {faqSchema && <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} slot="head" />}
 
   <article class="bg-white min-h-screen" data-pilot-family={pilotArticle ? "article" : undefined}>
     {pilotArticle ? (
@@ -248,6 +268,28 @@ const articleSchema = {
       >
         <slot />
       </div>
+
+      <ContextualCtaBox labels={labels} title={title} />
+
+      {faq.length > 0 && (
+        <section class="my-8 rounded-2xl border border-slate-200 bg-slate-50/70 p-5 sm:p-6 text-right" dir="rtl" aria-labelledby="article-faq-heading">
+          <h2 id="article-faq-heading" class="text-lg sm:text-xl font-black text-slate-900 m-0 mb-4">
+            שאלות נפוצות
+          </h2>
+          <div class="space-y-3">
+            {faq.map((item) => (
+              <details class="rounded-xl border border-slate-200 bg-white px-4 py-3">
+                <summary class="cursor-pointer font-bold text-slate-900 text-sm sm:text-base">
+                  {item.q}
+                </summary>
+                <p class="mt-2 text-sm text-slate-700 leading-relaxed mb-0">
+                  {item.a}
+                </p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
 
       <!-- Permanent Educational / Legal Disclaimer -->
       <div class="my-6 p-4 sm:p-5 rounded-2xl bg-amber-50/70 border border-amber-200 text-xs sm:text-sm text-slate-700 leading-relaxed font-medium" role="note" dir="rtl">

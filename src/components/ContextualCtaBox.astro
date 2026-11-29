@@ -1,0 +1,132 @@
+---
+import { priceLabel } from "../config/prices";
+
+export type CtaCategory = "field-sales" | "cv" | "small-claims" | "contracts";
+
+interface Props {
+  labels?: string[];
+  title?: string;
+  category?: CtaCategory;
+}
+
+const { labels = [], title = "", category } = Astro.props;
+
+function detectCategory(): CtaCategory {
+  if (category) return category;
+  const hay = `${title} ${labels.join(" ")}`.toLowerCase();
+  if (/קורות חיים|קו"ח|קו״ח|\bats\b|ראיון עבודה|מועמדות/.test(hay)) {
+    return "cv";
+  }
+  if (/תביעה קטנה|תביעות קטנות|כתב הגנה|מכתב התראה|בית משפט לתביעות/.test(hay)) {
+    return "small-claims";
+  }
+  if (/חוזה|חוזים|הסכם|שכירות|לפני שחותמים|אי[- ]תחרות/.test(hay)) {
+    return "contracts";
+  }
+  return "field-sales";
+}
+
+const resolved = detectCategory();
+
+const CONFIG: Record<
+  CtaCategory,
+  {
+    eyebrow: string;
+    heading: string;
+    body: string;
+    primaryLabel: string;
+    primaryHref: string;
+    secondaryLabel: string;
+    secondaryHref: string;
+    hue: string;
+    tint: string;
+    line: string;
+  }
+> = {
+  "field-sales": {
+    eyebrow: "כלים למכירות שטח",
+    heading: "יוצאים לשטח? חוסכים שבועות של חיפוש לקוחות",
+    body: "מאגר B2B מפולח לפי טריטוריה וענף עם שמות קניינים, טלפונים מאומתים וניווט ישיר — או בדיקת מודל עמלות והוצאות רכב.",
+    primaryLabel: `למאגר העסקים B2B (${priceLabel("database_access")})`,
+    primaryHref: "/database/",
+    secondaryLabel: "מחשבון עמלות ורכב (חינם)",
+    secondaryHref: "/services/field-agent-calculator/",
+    hue: "#A3305F",
+    tint: "#FAEEF3",
+    line: "#EBC6D6",
+  },
+  cv: {
+    eyebrow: "קורות חיים וסינון ATS",
+    heading: "מועמדים לתפקיד שטח? בדקו שקורות החיים עוברים סינון",
+    body: "התאמת קורות חיים לשפת המגייסים בישראל, הדגשת הישגים מסחריים והכנת מסמך נקי וברור להורדה מיידית.",
+    primaryLabel: `לשדרוג קורות חיים (${priceLabel("cv_polish")})`,
+    primaryHref: "/services/cv/",
+    secondaryLabel: "בדיקת ATS מהירה (חינם)",
+    secondaryHref: "/tools/ats-check/",
+    hue: "#2E7D4F",
+    tint: "#EDF7F0",
+    line: "#A7D7B8",
+  },
+  "small-claims": {
+    eyebrow: "תביעות קטנות והתראה מוקדמת",
+    heading: "מגיעים לבית משפט לתביעות קטנות מסודרים ומוכנים",
+    body: "הכנת טיוטת כתב תביעה או כתב הגנה מובנה לפי סדרי הדין, או שליחת מכתב התראה מסודר לפני פתיחת תיק.",
+    primaryLabel: `להכנת כתב תביעה (${priceLabel("small_claim_filing")})`,
+    primaryHref: "/services/small-claim-filing/",
+    secondaryLabel: `מכתב התראה לפני תביעה (${priceLabel("doc_document")})`,
+    secondaryHref: "/documents/letters/demand/",
+    hue: "#1F5FBF",
+    tint: "#EEF4FC",
+    line: "#B5CCF0",
+  },
+  contracts: {
+    eyebrow: "בדיקת חוזים והסכמים",
+    heading: "לפני שחותמים על הסכם עבודה, עמלות או שכירות",
+    body: "איתור סעיפים בעייתיים בעמלות, רכב, אי-תחרות ובטוחות — או יצירת הסכם מסודר ומאוזן להורדה.",
+    primaryLabel: `לבדיקת חוזה לפני חתימה (${priceLabel("before_you_sign")})`,
+    primaryHref: "/services/before-you-sign/",
+    secondaryLabel: `הסכמים מוכנים להורדה (${priceLabel("doc_document")})`,
+    secondaryHref: "/documents/agreements/",
+    hue: "#1D6B73",
+    tint: "#EAF4F5",
+    line: "#BFDDE0",
+  },
+};
+
+const item = CONFIG[resolved];
+---
+
+<aside
+  class="my-8 rounded-2xl border p-5 sm:p-6 shadow-xs text-right"
+  dir="rtl"
+  data-contextual-cta={resolved}
+  style={`border-color:${item.line}; border-top:4px solid ${item.hue}; background:linear-gradient(180deg, ${item.tint} 0%, #FFFFFF 65%);`}
+  aria-label={item.heading}
+>
+  <p class="text-xs font-extrabold tracking-wide m-0 mb-1.5" style={`color:${item.hue};`}>
+    {item.eyebrow}
+  </p>
+  <h2 class="text-lg sm:text-xl font-black text-slate-900 m-0 mb-2">
+    {item.heading}
+  </h2>
+  <p class="text-sm text-slate-700 leading-relaxed m-0 mb-4">
+    {item.body}
+  </p>
+  <div class="flex flex-wrap items-center gap-3">
+    <a
+      href={item.primaryHref}
+      class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold text-white no-underline shadow-xs transition-transform hover:-translate-y-0.5"
+      style={`background-color:${item.hue};`}
+    >
+      <span>{item.primaryLabel}</span>
+      <span aria-hidden="true">←</span>
+    </a>
+    <a
+      href={item.secondaryHref}
+      class="inline-flex min-h-11 items-center justify-center rounded-xl border bg-white px-4 py-2.5 text-sm font-bold no-underline transition-colors hover:bg-slate-50"
+      style={`border-color:${item.line}; color:${item.hue};`}
+    >
+      {item.secondaryLabel}
+    </a>
+  </div>
+</aside>
