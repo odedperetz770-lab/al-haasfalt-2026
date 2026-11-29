@@ -1,0 +1,224 @@
+---
+/**
+ * FormTipBanner.astro
+ * Subtle, self-contained tip banner shown above service & document forms.
+ * Scoped styles only; uses existing site CSS variables without touching global.css or BaseLayout.astro.
+ */
+---
+
+<aside
+  class="ftb-banner"
+  dir="rtl"
+  role="note"
+  aria-label="טיפ למילוי הטופס"
+  data-form-tip-banner
+>
+  <button
+    type="button"
+    class="ftb-close"
+    aria-label="סגירת הודעת הטיפ"
+    data-ftb-close
+  >
+    ✕
+  </button>
+
+  <div class="ftb-body">
+    <p class="ftb-text">
+      <span class="ftb-icon" aria-hidden="true">💡</span>
+      <span>
+        <strong class="ftb-strong">טיפ לתוצאה מושלמת:</strong> ככל שתפרטו יותר ובסבלנות, כך המסמך יצא חד ומדויק יותר. מומלץ למלא ממסך מחשב, אבל הכל עובד חלק גם מכאן.
+      </span>
+    </p>
+
+    <div class="ftb-wa-row">
+      <a
+        href="https://wa.me/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="ftb-wa-btn"
+        data-ftb-wa
+      >
+        שלח לעצמך קישור לוואטסאפ להמשך במחשב
+      </a>
+    </div>
+  </div>
+</aside>
+
+<style>
+  .ftb-banner {
+    position: relative;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 0 1rem 0;
+    padding: 0.75rem 1rem;
+    padding-inline-end: 2.5rem;
+    border-radius: 14px;
+    background: var(--surface-subtle, #EFF5F3);
+    border: 1px solid var(--border-subtle, #D8E4E0);
+    color: var(--ink-primary, #24282C);
+    font-family: var(--font-heebo, 'Heebo', sans-serif);
+    overflow-wrap: break-word;
+  }
+
+  .ftb-banner[hidden] {
+    display: none;
+  }
+
+  .ftb-close {
+    position: absolute;
+    top: 0.5rem;
+    inset-inline-end: 0.5rem;
+    width: 1.75rem;
+    height: 1.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ink-secondary, #454B51);
+    font-size: 0.875rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .ftb-close:hover,
+  .ftb-close:focus-visible {
+    background: rgba(36, 40, 44, 0.08);
+    color: var(--ink-primary, #24282C);
+    outline: none;
+  }
+
+  .ftb-close:focus-visible {
+    box-shadow: 0 0 0 2px var(--brand-primary, #1F5FBF);
+  }
+
+  .ftb-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .ftb-text {
+    margin: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    font-size: 0.85rem;
+    line-height: 1.55;
+    color: var(--ink-secondary, #454B51);
+  }
+
+  .ftb-icon {
+    flex-shrink: 0;
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+
+  .ftb-strong {
+    color: var(--ink-primary, #24282C);
+    font-weight: 700;
+  }
+
+  .ftb-wa-row {
+    display: none;
+  }
+
+  .ftb-wa-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 0.45rem 0.75rem;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle, #D8E4E0);
+    background: var(--surface-card, #FFFFFF);
+    color: var(--brand-primary, #1F5FBF);
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.35;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .ftb-wa-btn:hover,
+  .ftb-wa-btn:focus-visible {
+    background: var(--brand-primary-tint, #EEF4FC);
+    border-color: var(--brand-primary-border, #C6D8F3);
+    outline: none;
+  }
+
+  @media (max-width: 640px) {
+    .ftb-banner {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 0.65rem 0.8rem;
+      padding-inline-end: 2.35rem;
+      border-radius: 12px;
+    }
+
+    .ftb-close {
+      top: 0.4rem;
+      inset-inline-end: 0.4rem;
+    }
+
+    .ftb-text {
+      font-size: 0.8125rem;
+      line-height: 1.5;
+    }
+
+    .ftb-wa-row {
+      display: flex;
+      padding-top: 0.15rem;
+    }
+  }
+</style>
+
+<script>
+  const STORAGE_KEY = "alh_form_tip_dismissed";
+
+  function initFormTipBanners() {
+    let dismissed = false;
+    try {
+      dismissed = sessionStorage.getItem(STORAGE_KEY) === "1";
+    } catch {}
+
+    const banners = document.querySelectorAll<HTMLElement>("[data-form-tip-banner]");
+    banners.forEach((banner) => {
+      if (dismissed) {
+        banner.hidden = true;
+        return;
+      }
+
+      const waLink = banner.querySelector<HTMLAnchorElement>("[data-ftb-wa]");
+      if (waLink) {
+        const msg = `${document.title}\n${window.location.href}`;
+        waLink.href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      }
+
+      const closeBtn = banner.querySelector<HTMLButtonElement>("[data-ftb-close]");
+      if (closeBtn && !closeBtn.dataset.wired) {
+        closeBtn.dataset.wired = "1";
+        closeBtn.addEventListener("click", () => {
+          try {
+            sessionStorage.setItem(STORAGE_KEY, "1");
+          } catch {}
+          document
+            .querySelectorAll<HTMLElement>("[data-form-tip-banner]")
+            .forEach((el) => {
+              el.hidden = true;
+            });
+        });
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initFormTipBanners);
+  } else {
+    initFormTipBanners();
+  }
+  document.addEventListener("astro:page-load", initFormTipBanners);
+</script>

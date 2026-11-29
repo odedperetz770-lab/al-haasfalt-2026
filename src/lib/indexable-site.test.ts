@@ -6,7 +6,7 @@ function assert(cond: unknown, message: string) {
 }
 
 assert(pathShouldNotBeInXmlSitemap("/match"), "alias /match stays out of XML sitemap");
-assert(pathShouldNotBeInXmlSitemap("/ar/goready"), "Arabic GoReady is noindex");
+assert(!pathShouldNotBeInXmlSitemap("/ar/goready"), "Arabic GoReady is indexable");
 assert(pathShouldNotBeInXmlSitemap("/ar/services/contract-construction"), "Arabic legal stubs are noindex");
 assert(pathShouldNotBeInXmlSitemap("/blog/2026-08-06-blog-post_80"), "Blogger duplicate stays out");
 assert(pathShouldNotBeInXmlSitemap("/search-index.json"), "json assets stay out");

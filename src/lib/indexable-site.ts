@@ -36,7 +36,6 @@ export const INDEX_ALIASES_TO_DROP = [
   "/database/cnc-machining",
   "/database/technical-supplies",
   "/services/legal-tech/goready",
-  "/ar/goready",
   "/ar/privacy",
   "/ar/services/contract-construction",
   "/ar/services/small-claim-filing",

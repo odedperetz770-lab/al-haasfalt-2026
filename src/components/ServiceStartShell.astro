@@ -10,6 +10,8 @@
  * does not scroll through the whole process at once. Links into another step switch to it;
  * flow scripts can call window.svcReveal(el) before scrolling to an element in another step.
  */
+import "../styles/services.css";
+import FormTipBanner from "./FormTipBanner.astro";
 interface Props {
   title: string;
   /** "What you get" lines. */
@@ -190,6 +192,7 @@ const serviceIconSvg = (() => {
       aria-label="שלבי השירות"
       hidden
     ></div>
+    {!Astro.url.pathname.startsWith("/ar/") && <FormTipBanner />}
     <slot />
   </div>
 
@@ -229,28 +232,21 @@ const serviceIconSvg = (() => {
     margin: 0 auto;
     padding: 1.5rem 0 2rem;
   }
-  /* Phones: nothing reserved under the last card. The broad section rule in global.css gives this section 28px at
-     the top and the bottom and the intro adds 2rem on top of the page wrapper's own end padding, which stacked into a ~100px
-     empty band before the byline row. The footer / bottom-bar clearance is kept by the page wrapper and body. */
-  @media (max-width: 767px) {
-    section.svc-shell[data-svc-shell][data-state] {
-      padding-top: 0 !important;
-      padding-bottom: 0 !important;
-    }
-    .svc-intro {
-      padding-bottom: 0;
-    }
-  }
   .svc-intro-card {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(180deg, var(--fam-tint, #f8fafc) 0%, #ffffff 38%);
+    background: linear-gradient(
+      180deg,
+      var(--fam-tint, #f8fafc) 0%,
+      #ffffff 38%
+    );
     border: 1px solid var(--fam-line, var(--border-subtle, #d8e4e0));
     border-top: 4px solid var(--fam, #1a52a6);
     border-radius: 1.5rem;
     padding: 1.5rem 1.25rem;
-    box-shadow: 0 6px 22px -6px color-mix(in srgb, var(--fam, #24282C) 16%, transparent);
-    color: var(--ink-primary, #24282C);
+    box-shadow: 0 6px 22px -6px
+      color-mix(in srgb, var(--fam, #182c3e) 16%, transparent);
+    color: var(--ink-primary, #182c3e);
     animation: svcCardIn 220ms ease-out both;
   }
   .svc-intro-bg-mark {
@@ -275,7 +271,11 @@ const serviceIconSvg = (() => {
     width: 48px;
     height: 48px;
     border-radius: 0.9rem;
-    background: linear-gradient(135deg, color-mix(in srgb, var(--fam, #1f5fbf) 18%, #ffffff), color-mix(in srgb, var(--fam, #1f5fbf) 6%, #ffffff));
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--fam, #1f5fbf) 18%, #ffffff),
+      color-mix(in srgb, var(--fam, #1f5fbf) 6%, #ffffff)
+    );
     border: 1px solid var(--fam-line, #c6d8f3);
     color: var(--fam, #1f5fbf);
     display: inline-flex;
@@ -296,7 +296,7 @@ const serviceIconSvg = (() => {
     line-height: 1.28;
     font-weight: 900;
     margin: 0;
-    color: var(--ink-primary, #24282C);
+    color: var(--ink-primary, #182c3e);
   }
   @media (min-width: 640px) {
     .svc-title {
@@ -373,13 +373,17 @@ const serviceIconSvg = (() => {
     font-size: 1.05rem;
     font-weight: 900;
     cursor: pointer;
-    transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    transition:
+      background-color 0.15s ease,
+      transform 0.15s ease,
+      box-shadow 0.15s ease;
   }
   .svc-start:hover {
     background: var(--fam-strong, var(--fam, #1f5fbf));
     color: #ffffff;
     transform: translateY(-2px);
-    box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--fam, #1a52a6) 45%, transparent);
+    box-shadow: 0 8px 18px -8px
+      color-mix(in srgb, var(--fam, #1a52a6) 45%, transparent);
   }
   .svc-start:active {
     transform: translateY(0) scale(0.98);
@@ -422,10 +426,35 @@ const serviceIconSvg = (() => {
     background: #fcfcfa;
     border-bottom: 1px solid #e5e4e0;
   }
-  .svc-bar-row { display: flex; align-items: center; gap: 0.75rem; }
-  .svc-progress-label { font-size: 0.85rem; font-weight: 800; color: #5E5C57; margin-inline-start: auto; white-space: nowrap; }
-  .svc-progress-track { height: 6px; min-height: 6px; width: 100%; border-radius: 9999px; background: #D8D6D0; overflow: hidden; }
-  .svc-progress-fill { display: block; height: 100%; min-height: 6px; width: 50%; border-radius: 9999px; background: var(--fam, #1A52A6); transition: width 0.25s ease; }
+  .svc-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .svc-progress-label {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: #5e5c57;
+    margin-inline-start: auto;
+    white-space: nowrap;
+  }
+  .svc-progress-track {
+    height: 6px;
+    min-height: 6px;
+    width: 100%;
+    border-radius: 9999px;
+    background: #d8d6d0;
+    overflow: hidden;
+  }
+  .svc-progress-fill {
+    display: block;
+    height: 100%;
+    min-height: 6px;
+    width: 50%;
+    border-radius: 9999px;
+    background: var(--fam, #1a52a6);
+    transition: width 0.25s ease;
+  }
   .svc-back {
     display: inline-flex;
     align-items: center;
@@ -705,7 +734,12 @@ const serviceIconSvg = (() => {
     let current = 0;
 
     function updateProgress() {
-      const uiLang = (shell.getAttribute("lang") || root.getAttribute("data-ui-lang") || root.lang || "he").toLowerCase();
+      const uiLang = (
+        shell.getAttribute("lang") ||
+        root.getAttribute("data-ui-lang") ||
+        root.lang ||
+        "he"
+      ).toLowerCase();
       let cur = 1;
       let total = 2;
       if (steps.length > 1) {
@@ -728,7 +762,8 @@ const serviceIconSvg = (() => {
           ? `Step ${cur} of ${total}`
           : `שלב ${cur} מתוך ${total}`;
       if (progLabel) progLabel.textContent = txt;
-      if (progFill) progFill.style.width = `${Math.round((cur / total) * 100)}%`;
+      if (progFill)
+        progFill.style.width = `${Math.round((cur / total) * 100)}%`;
       if (progTrack) {
         progTrack.setAttribute("aria-valuemax", String(total));
         progTrack.setAttribute("aria-valuenow", String(cur));
@@ -963,9 +998,18 @@ const serviceIconSvg = (() => {
       },
       { passive: true },
     );
-    document.addEventListener("ui-lang-change", () => { if (shell.dataset.state === "started") updateProgress(); });
-    document.addEventListener("cv-lang-change", () => { if (shell.dataset.state === "started") updateProgress(); });
-    new MutationObserver(() => { if (shell.dataset.state === "started") updateProgress(); }).observe(root, { attributes: true, attributeFilter: ["lang", "data-ui-lang"] });
+    document.addEventListener("ui-lang-change", () => {
+      if (shell.dataset.state === "started") updateProgress();
+    });
+    document.addEventListener("cv-lang-change", () => {
+      if (shell.dataset.state === "started") updateProgress();
+    });
+    new MutationObserver(() => {
+      if (shell.dataset.state === "started") updateProgress();
+    }).observe(root, {
+      attributes: true,
+      attributeFilter: ["lang", "data-ui-lang"],
+    });
 
     // Auto start: a hash that points into the flow or extras, a query string that is not only
     // ad tracking (back from payment, a link from an email), or a reload in the middle of the flow.
