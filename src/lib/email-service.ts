@@ -105,7 +105,7 @@ export class EmailService {
           <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin: 25px 0; color: #0f172a;">
             <h4 style="color: #1F5FBF; margin: 0 0 10px 0; font-size: 15px;">🌟 שירותים מומלצים נוספים עבורך:</h4>
             <div style="font-size: 13px; line-height: 1.6; color: #334155;">
-              <p style="margin: 6px 0;">• <strong>שדרוג קורות חיים ל-ATS:</strong> <a href="https://al-haasfalt.com/services/cv-polish?utm_source=email_cross_sell" style="color: #0284c7; text-decoration: underline;">התאמת קו״ח למערכות סינון שטח (${priceLabel('cv_polish')})</a></p>
+              <p style="margin: 6px 0;">• <strong>שדרוג קורות חיים ל-ATS:</strong> <a href="https://al-haasfalt.com/services/cv/?utm_source=email_cross_sell" style="color: #0284c7; text-decoration: underline;">התאמת קו״ח למערכות סינון שטח (${priceLabel('cv_polish')})</a></p>
               <p style="margin: 6px 0;">• <strong>מגיעים מוכנים - הכנה לדיון:</strong> <a href="https://al-haasfalt.com/goready?utm_source=email_cross_sell" style="color: #0284c7; text-decoration: underline;">סידור טענות ומסמכים ותרגול לפני הדיון</a></p>
               <p style="margin: 6px 0;">• <strong>MATCH:</strong> <a href="https://al-haasfalt.com/match?utm_source=email_cross_sell" style="color: #0284c7; text-decoration: underline;">חיבור ישיר ודיסקרטי בין מעסיקים לסוכנים</a></p>
             </div>

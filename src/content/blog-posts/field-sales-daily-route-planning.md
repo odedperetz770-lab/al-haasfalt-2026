@@ -4,14 +4,9 @@ date: "2026-11-29"
 author: "עודד פרץ"
 slug: "field-sales-daily-route-planning"
 category: "מכירות שטח"
-labels:
-  - "מכירות שטח"
-  - "ניהול סוכנים"
-  - "טריטוריית מכירות"
-topics:
-  - "ניהול סוכנים"
-  - "טכניקות מכירה"
-  - "כלים וטכנולוגיה"
+labels: ["מכירות שטח", "ניהול סוכנים", "טריטוריית מכירות"]
+topics: ["ניהול סוכנים", "טכניקות מכירה", "כלים וטכנולוגיה"]
+related: ["new-sales-territory-first-30-days", "field-sales-commission-structure-guide", "freelance-field-sales-agreement-checklist"]
 description: "מדריך מעשי לסוכני שטח ומנהלי מכירות: איך לחלק טריטוריה לימי עבודה, לשלב ביקורים מתואמים עם כניסות קרות ולהגיע ליותר קניינים בפחות קילומטראז'."
 faq:
   - q: "כמה ביקורים ביום נחשבים אפקטיביים במכירות שטח B2B?"

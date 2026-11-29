@@ -11,7 +11,7 @@ export const INITIAL_PRODUCT_CATALOG: readonly Product[] = [
     id: "product_cv_polish", code: "cv-polish", slug: "cv-polish", title: "ליטוש קורות חיים", shortDescription: "ליטוש מקצועי של קורות חיים למכירות שטח.",
     type: "human-service", audienceIds: ["candidate-job-seeker", "field-sales-professional"], groupId: "field-sales-career", availability: "active",
     pricing: { model: "fixed", currency: "ILS", amountMinor: 25000 }, fulfillment: { modes: ["expert-manual-review", "async-document-delivery"] },
-    primaryCta: { label: "מתחילים", action: "start-form", destination: "/services/cv-polish/", priority: 10 }, route: "/services/cv-polish/",
+    primaryCta: { label: "מתחילים", action: "start-form", destination: "/services/cv/", priority: 10 }, route: "/services/cv/",
     featureFlags: purchasableFlags(true), priorities: priority(10), createdAt: CATALOG_TIMESTAMP, updatedAt: CATALOG_TIMESTAMP,
   },
   {
