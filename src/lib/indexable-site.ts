@@ -4,6 +4,7 @@ import { orgServices, candidateServices } from "../data/services.ts";
 import { MATCH_ENABLED, isMatchHref, dropMatch } from "./match-visibility.ts";
 import { isDraftFormat } from "../data/document-formats.ts";
 import { interviewPrepOfferAllowed } from "./interview-prep-availability.ts";
+import { SMALL_CLAIM_GUIDES } from "../data/small-claim-guides.ts";
 
 export type IndexableLink = { href: string; title: string };
 
@@ -117,6 +118,10 @@ export const SERVICE_SECTION: IndexableLink[] = uniqueByHref([
     .map((s) => ({ href: s.href, title: s.title })),
   { href: "/documents/", title: "מסמכים וחוזים" },
   { href: "/services/driver-shield/", title: "מגן נהג" },
+  ...SMALL_CLAIM_GUIDES.map((g) => ({
+    href: `/services/small-claims/guides/${g.slug}/`,
+    title: `מדריך תביעה קטנה: ${g.shortTitle}`,
+  })),
 ]);
 
 export const DATABASE_SECTION: IndexableLink[] = [
