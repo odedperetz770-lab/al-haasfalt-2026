@@ -22,6 +22,10 @@ export const SHELLY_INVOICE_RECIPIENTS: readonly string[] = [SHELLY_GMAIL];
 /** Registered business behind the "על האספלט" brand (name being updated at the tax authority). */
 export const BUSINESS_LEGAL_NAME = "אספלט שטח ואוטומציה";
 export const BUSINESS_ID = "058438144";
+/** Empty placeholders pending owner confirmation (Step 6): stay hidden until filled. */
+export const BUSINESS_ADDRESS_PENDING = "";
+export const BUSINESS_PUBLIC_EMAIL_PENDING = "";
+export const BUSINESS_JURISDICTION_DISTRICT_PENDING = "";
 export const BUSINESS_FOOTER_TEXT = `על האספלט · ${BUSINESS_LEGAL_NAME} · ע.מ ${BUSINESS_ID} · al-haasfalt.com`;
 /** Site footer (Oded, 27.11.2026): no dealer number on every page; it stays in the terms and in emails/documents. */
 export const BUSINESS_SITE_FOOTER_TEXT = `על האספלט · ${BUSINESS_LEGAL_NAME} · al-haasfalt.com`;
