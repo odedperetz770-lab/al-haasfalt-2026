@@ -110,20 +110,20 @@ test("consent 2026-11-21: qualified no-training wording, no 90/30 promise, photo
   assert.ok(/import \{ PRICES \} from "\.\.\/config\/prices";/.test(script.slice(0, 1200)));
 });
 
-test("early deletion request: no promised date (he / ar); policy dated 21.11.2026", () => {
+test("early deletion request: no promised date (he / ar); policy dated 01.12.2026", () => {
   const p = read("src/pages/privacy.astro");
   assert.ok(p.includes("ונבחן אותה, בלי מועד מובטח") && !p.includes("נטפל בבקשה תוך 30 יום") && !p.includes("ונמחק תוך 30 יום"));
-  assert.ok(p.includes('const lastUpdated = "21 בנובמבר 2026";'));
+  assert.ok(p.includes('const lastUpdated = "1 בדצמבר 2026";'));
   const ar = read("src/pages/ar/privacy.astro");
   assert.ok(ar.includes("وسندرس الطلب، دون موعد مضمون") && !ar.includes("خلال 30 يومًا"));
 });
 
 test("Arabic privacy summary shows the same update date as the Hebrew policy", () => {
-  const he = /const lastUpdated = "(\d+) בנובמבר (\d{4})";/.exec(read("src/pages/privacy.astro"));
+  const he = /const lastUpdated = "(\d+) (בנובמבר|בדצמבר) (\d{4})";/.exec(read("src/pages/privacy.astro"));
   assert.ok(he, "Hebrew date in the expected form");
-  const ar = /data-last-updated>آخر تحديث: (\d+) نوفمبر (\d{4})/.exec(read("src/pages/ar/privacy.astro"));
+  const ar = /data-last-updated>آخر تحديث: (\d+) (نوفمبر|ديسمبر) (\d{4})/.exec(read("src/pages/ar/privacy.astro"));
   assert.ok(ar, "Arabic date shown");
-  assert.deepEqual([ar![1], ar![2]], [he![1], he![2]]);
+  assert.deepEqual([ar![1], ar![3]], [he![1], he![3]]);
 });
 
 test("CV-custom: the opening screen has no Hebrew-only text in en / ar (kicker, lead, language labels)", () => {
