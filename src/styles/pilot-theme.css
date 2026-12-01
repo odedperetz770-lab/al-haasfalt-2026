@@ -29,6 +29,7 @@
   --pilot-accent: var(--fam);
   --pilot-accent-soft: var(--fam-tint);
   background-color: var(--pilot-bg) !important;
+  background-image: radial-gradient(ellipse 85% 320px at 50% 0%, color-mix(in srgb, var(--fam, #1F5FBF) 6%, transparent), transparent);
   color: var(--pilot-ink);
   border-top: 4px solid var(--fam);
   /* Phones: the wrapper ends with 16px. The footer already clears the fixed bottom bar (and, in the active flow where
@@ -116,6 +117,22 @@
   outline: 2px solid var(--fam, #1F5FBF);
   outline-offset: 2px;
 }
+
+/* Stage 3: subtle family-tinted card borders & calm hover elevation (respecting reduced-motion) */
+[data-pilot-family] .svc-acc {
+  border-color: color-mix(in srgb, var(--fam, #1F5FBF) 20%, #E2E8F0);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-pilot-family] .svc-acc:hover {
+    border-color: color-mix(in srgb, var(--fam, #1F5FBF) 45%, #CBD5E1);
+    box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--fam, #1F5FBF) 24%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-pilot-family] .svc-acc { transition: none !important; }
+}
+html.ah-stop-motion [data-pilot-family] .svc-acc { transition: none !important; }
 
 /* Serif for the knowledge family: the site already self-hosts Frank Ruhl Libre for the CV templates. */
 @font-face { font-family: 'Frank Ruhl Libre'; font-style: normal; font-weight: 400 900; font-display: swap; src: url(/fonts/cv/FrankRuhlLibre-hebrew.woff2) format('woff2'); unicode-range: U+0590-05FF, U+FB1D-FB4F; }
