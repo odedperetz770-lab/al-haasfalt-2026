@@ -118,6 +118,7 @@ export const SERVICE_SECTION: IndexableLink[] = uniqueByHref([
     .map((s) => ({ href: s.href, title: s.title })),
   { href: "/documents/", title: "מסמכים וחוזים" },
   { href: "/services/driver-shield/", title: "מגן נהג" },
+  { href: "/services/small-claims/guides/", title: "מדריכי הכנה לתביעה קטנה" },
   ...SMALL_CLAIM_GUIDES.map((g) => ({
     href: `/services/small-claims/guides/${g.slug}/`,
     title: `מדריך תביעה קטנה: ${g.shortTitle}`,
