@@ -36,7 +36,7 @@ export function assessClaim(input: StrengthInput): StrengthResult {
   const level = score >= 70 ? "strong" : score >= 45 ? "medium" : "weak";
 
   const tips: string[] = [];
-  if (!input.evidence.includes("written")) tips.push("אספו כל מסמך בכתב: חשבונית, קבלה, הודעות וואטסאפ או מייל, צילומי מסך. זו הראיה החזקה ביותר.");
+  if (!input.evidence.includes("written")) tips.push("אספו כל מסמך בכתב: חשבונית, קבלה, הודעות וואטסאפ או מייל, צילומי מסך. תיעוד בכתב עוזר לסדר את העובדות בצורה ברורה.");
   if (input.evidence.length === 1 && input.evidence[0] === "oral") tips.push("כשיש רק עדות בעל פה, רשמו עכשיו תאריכים, שמות ומה נאמר — בזמן שהזיכרון טרי.");
   if (input.contact === "none") tips.push("עוד לא פניתם לצד השני? מכתב התראה מסודר הוא צעד ראשון מקובל, ולעיתים פותר את העניין בלי בית משפט.");
   if (input.timing === "3to7y") tips.push("עבר זמן רב מהאירוע. תביעה אזרחית מתיישנת בדרך כלל אחרי 7 שנים — אל תדחו.");
