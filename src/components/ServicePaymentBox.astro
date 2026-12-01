@@ -28,6 +28,10 @@ interface Props {
   activatesServiceRequestFromSessionKey?: string;
   /** Optional sessionStorage key holding the order QUANTITY (e.g. number of candidates); the server prices unit × quantity. */
   amountFromSessionKey?: string;
+  /** Optional custom "what happens now" delivery line (overrides the default 2-business-days text). */
+  deliveryLine?: string;
+  /** Hide the bottom ClearDataButton when the page already provides FormAutosave. */
+  hideClearData?: boolean;
   /** Price id LivePrices may write into this box before the server quote. Defaults to serviceId.
    * "" = none (the page's own price text stays until the server quote, e.g. article 30 / 35 with image). */
   livePriceId?: string;
@@ -44,6 +48,8 @@ const {
   trackingId,
   activatesServiceRequestFromSessionKey,
   amountFromSessionKey,
+  deliveryLine,
+  hideClearData = false,
   livePriceId,
 } = Astro.props;
 const liveId = livePriceId === undefined ? serviceId : livePriceId || undefined;
@@ -107,10 +113,9 @@ import { DIGITAL_PRODUCT_CANCELLATION_NOTICE } from "../content/disclaimers";
       </p>
     </div>
 
-    {offersRevision && (
+    {(offersRevision || deliveryLine) && (
       <p class="m-0 rounded-xl bg-[#F2F1EE] px-3 py-2 text-sm font-bold text-[#222120]">
-        מה קורה עכשיו: משלמים ← המסמך נשלח למייל ← עד 2 ימי עסקים (לרוב מהר
-        יותר).
+        {deliveryLine ?? "מה קורה עכשיו: משלמים ← המסמך נשלח למייל ← עד 2 ימי עסקים (לרוב מהר יותר)."}
       </p>
     )}
     <div class="w-full min-w-0 max-w-md" data-payment-widget>
@@ -121,6 +126,12 @@ import { DIGITAL_PRODUCT_CANCELLATION_NOTICE } from "../content/disclaimers";
             name="paymentSelfHelpAck"
             hideAiNote={true}
             label={`ידוע לי כי הרכישה מקנה גישה לצפייה וחיפוש בנתוני העסקים בקטגוריה ובטריטוריה שנבחרו למשך 30 יום. השירות הינו לצפייה ושימוש עצמי בלבד ואינו כולל הורדת קבצים או ייצוא נתונים. הנתונים מתעדכנים מעת לעת ומבוססים על מקורות פומביים. אני מסכים/ה ל<a href="/terms/" target="_blank" class="underline hover:text-[#1A52A6]">תקנון ותנאי השימוש</a> ול<a href="/refund-policy/" target="_blank" class="underline hover:text-[#1A52A6]">מדיניות הביטולים</a>.`}
+          />
+        ) : serviceId.startsWith("cv_") ? (
+          <SelfHelpAck
+            id={`ack-${boxId}`}
+            name="paymentSelfHelpAck"
+            label={`המסמך מופק אוטומטית מהפרטים שהזנת, ואחריות הדיוק עליך. קראתי ואני מסכים/ה ל<a href="/terms/" target="_blank" class="underline hover:text-[#1A52A6]">תקנון ותנאי השימוש</a>, ל<a href="/privacy/" target="_blank" class="underline hover:text-[#1A52A6]">מדיניות הפרטיות</a> ול<a href="/refund-policy/" target="_blank" class="underline hover:text-[#1A52A6]">מדיניות הביטולים</a>.`}
           />
         ) : (
           <SelfHelpAck id={`ack-${boxId}`} name="paymentSelfHelpAck" />
@@ -268,8 +279,10 @@ import { DIGITAL_PRODUCT_CANCELLATION_NOTICE } from "../content/disclaimers";
             <span class="st-dot" aria-hidden="true"></span>הפקת הדו״ח
           </li>
           <li data-step="3" class="flex items-center gap-3 font-bold">
-            <span class="st-dot" aria-hidden="true"></span>יישלח למייל תוך עד 2
-            ימי עסקים
+            <span class="st-dot" aria-hidden="true"></span>
+            {serviceId.startsWith("cv_")
+              ? "יישלח למייל עם סיום ההפקה"
+              : "יישלח למייל תוך עד 2 ימי עסקים"}
           </li>
         </ol>
       )}
@@ -311,7 +324,7 @@ import { DIGITAL_PRODUCT_CANCELLATION_NOTICE } from "../content/disclaimers";
     <p class="text-slate-500 text-xs m-0">
       הסליקה מאובטחת (כרטיס אשראי ישראלי או בינלאומי, או PayPal).
     </p>
-    <ClearDataButton />
+    {!hideClearData && <ClearDataButton />}
   </div>
 </div>
 
