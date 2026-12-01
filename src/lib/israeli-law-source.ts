@@ -21,7 +21,7 @@ import { logSourceFetch } from "./source-fetch-log";
 
 const WIKI_API = "https://he.wikisource.org/w/api.php";
 const WIKI_PAGE = "https://he.wikisource.org/wiki/";
-const LAW_UA = "al-haasfalt.com legal-grounding bot (+https://al-haasfalt.com/contact/)";
+const LAW_UA = "AlHaasfaltBot/1.0 (https://al-haasfalt.com/contact/; contact@al-haasfalt.com)";
 const FETCH_TIMEOUT_MS = 15000;
 /** Keeps one cached law comfortably under D1's row size limit (Hebrew is 2 bytes/char). */
 const MAX_TEXT_CHARS = 400_000;
@@ -155,12 +155,25 @@ export async function ensureLawTables(db: D1Database): Promise<void> {
 async function wikiApi(params: Record<string, string>): Promise<any> {
   const url = new URL(WIKI_API);
   for (const [k, v] of Object.entries({ ...params, format: "json", formatversion: "2" })) url.searchParams.set(k, v);
-  const res = await fetch(url.toString(), {
-    headers: { "User-Agent": LAW_UA, Accept: "application/json" },
-    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-  });
-  if (!res.ok) throw new Error(`Wikisource HTTP ${res.status}`);
-  return res.json();
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const res = await fetch(url.toString(), {
+        headers: { "User-Agent": LAW_UA, "Api-User-Agent": LAW_UA, Accept: "application/json" },
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      });
+      if ((res.status === 429 || res.status >= 500) && attempt < 3) {
+        await new Promise((r) => setTimeout(r, 200 * attempt));
+        continue;
+      }
+      if (!res.ok) throw new Error(`Wikisource HTTP ${res.status}`);
+      return res.json();
+    } catch (e) {
+      lastError = e;
+      if (attempt < 3) await new Promise((r) => setTimeout(r, 200 * attempt));
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error(String(lastError));
 }
 
 /** Resolves page titles (following redirects) to {pageid, title}; missing pages are dropped. */

@@ -85,6 +85,66 @@ try {
   // A row stored with the old "html" kind is still fetched as OData.
   const legacy = await fetchSourceText({ url: knesset, kind: "html" });
   assert.equal(legacy.ok, true);
+
+  // --- Stage 6: Wikimedia UA, retry on 503/429, backup fallback & alert ---
+  const savedFetch = globalThis.fetch;
+  let attempts = 0;
+  let seenUa = "";
+  let seenApiUa = "";
+  globalThis.fetch = (async (input: any, init?: any) => {
+    const url = String(input);
+    const headers = init?.headers ?? {};
+    seenUa = headers["User-Agent"] ?? "";
+    seenApiUa = headers["Api-User-Agent"] ?? "";
+    if (url.includes("wikisource.org")) {
+      attempts++;
+      if (attempts === 1) return new Response("busy", { status: 503 });
+      return new Response(JSON.stringify({ parse: { wikitext: longText } }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    }
+    return new Response("", { status: 404 });
+  }) as typeof fetch;
+
+  const retried = await fetchSourceText({
+    url: "https://he.wikisource.org/wiki/%D7%A4%D7%A7%D7%95%D7%93%D7%AA_%D7%94%D7%AA%D7%A2%D7%91%D7%95%D7%A8%D7%94",
+    kind: "wiki",
+  });
+  assert.equal(retried.ok, true);
+  assert.equal(attempts, 2, "must retry on 503");
+  assert.match(seenUa, /^AlHaasfaltBot\/\d+\.\d+ \(https:\/\/al-haasfalt\.com\/contact\/; contact@al-haasfalt\.com\)$/);
+  assert.equal(seenApiUa, seenUa);
+
+  // Backup fallback when Wikisource returns empty/403, preserving warning alert
+  globalThis.fetch = (async (input: any) => {
+    const url = String(input);
+    if (url.includes("wikisource.org")) return new Response("forbidden", { status: 403 });
+    if (url.includes("wikipedia.org")) {
+      return new Response(JSON.stringify({ query: { pages: [{ extract: longText }] } }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    }
+    return new Response("", { status: 404 });
+  }) as typeof fetch;
+
+  const backedUp = await fetchSourceText({
+    url: "https://he.wikisource.org/wiki/%D7%A4%D7%A7%D7%95%D7%93%D7%AA_%D7%94%D7%AA%D7%A2%D7%91%D7%95%D7%A8%D7%94",
+    kind: "wiki",
+  });
+  assert.equal(backedUp.ok, true);
+  assert.ok(backedUp.warning && backedUp.warning.includes("גיבוי"), "must surface backup warning");
+
+  // Alert preserved when primary returns < MIN_REAL_CHARS and no backup succeeds
+  globalThis.fetch = (async () => new Response(JSON.stringify({ parse: { wikitext: "קצר" } }), { status: 200 })) as typeof fetch;
+  const alerted = await fetchSourceText({
+    url: "https://he.wikisource.org/wiki/%D7%97%D7%95%D7%A7_%D7%A9%D7%9B%D7%A8_%D7%9E%D7%99%D7%A0%D7%99%D7%9E%D7%95%D7%9D",
+    kind: "wiki",
+  });
+  assert.equal(alerted.ok, false);
+  assert.ok(alerted.error?.includes("לא נמצא תוכן אמיתי"));
+  globalThis.fetch = savedFetch;
 } finally {
   globalThis.fetch = realFetch;
 }

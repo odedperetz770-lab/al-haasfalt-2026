@@ -36,8 +36,9 @@ export interface MirrorRow {
   fetched_at: string | null;
 }
 
-const UA = "al-haasfalt.com knowledge bot (+https://al-haasfalt.com) - reads public legal and career sources";
+const UA = "AlHaasfaltBot/1.0 (https://al-haasfalt.com/contact/; contact@al-haasfalt.com)";
 const FETCH_TIMEOUT_MS = 12000;
+const FETCH_MAX_RETRIES = 3;
 const MAX_STORED_CHARS = 40000;
 /** Less than this after extraction = a bot wall or a page that renders only in the browser. */
 const MIN_REAL_CHARS = 300;
@@ -141,11 +142,32 @@ export function collectPackSources(): PackSource[] {
 }
 
 async function get(url: string, accept: string): Promise<Response> {
-  return fetch(url, {
-    headers: { "User-Agent": UA, Accept: accept, "Accept-Language": "he,en;q=0.8" },
-    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-    redirect: "follow",
-  });
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= FETCH_MAX_RETRIES; attempt++) {
+    try {
+      const res = await fetch(url, {
+        headers: {
+          "User-Agent": UA,
+          "Api-User-Agent": UA,
+          Accept: accept,
+          "Accept-Language": "he,en;q=0.8",
+        },
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+        redirect: "follow",
+      });
+      if ((res.status === 429 || res.status >= 500) && attempt < FETCH_MAX_RETRIES) {
+        await new Promise((r) => setTimeout(r, 200 * attempt));
+        continue;
+      }
+      return res;
+    } catch (e) {
+      lastError = e;
+      if (attempt < FETCH_MAX_RETRIES) {
+        await new Promise((r) => setTimeout(r, 200 * attempt));
+      }
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error(String(lastError));
 }
 
 /**
@@ -179,7 +201,25 @@ export function wikiShortTitle(title: string): string {
   return title.replace(/_/g, " ").split(/[,،]/)[0].trim();
 }
 
-/** Wikisource page URL -> wikitext through the MediaWiki API (follows redirects). */
+/** MediaWiki action=query (prop=revisions) URL for a page title (follows redirects). */
+export function wikiQueryRevisionsApiUrl(origin: string, title: string): string {
+  const api = new URL(`${origin}/w/api.php`);
+  for (const [k, v] of Object.entries({
+    action: "query",
+    prop: "revisions",
+    rvprop: "content",
+    rvslots: "main",
+    titles: title,
+    redirects: "1",
+    format: "json",
+    formatversion: "2",
+  })) {
+    api.searchParams.set(k, v);
+  }
+  return api.toString();
+}
+
+/** Wikisource page URL -> wikitext through the MediaWiki API (follows redirects, retries short title + revisions API). */
 async function fetchWiki(url: string): Promise<{ status: number; text: string }> {
   const u = new URL(url);
   const title = wikiTitleFromUrl(url);
@@ -187,18 +227,31 @@ async function fetchWiki(url: string): Promise<{ status: number; text: string }>
   const res = await get(apiUrl, "application/json");
   if (!res.ok) return { status: res.status, text: "" };
   let data: any = await res.json();
-  if (!data?.parse?.wikitext && title) {
-    const short = wikiShortTitle(title);
-    if (short && short !== title) {
-      const again = await get(wikiParseApiUrl(u.origin, short), "application/json");
-      if (again.ok) data = await again.json();
-    }
-  }
-  const wikitext: string =
+  let wikitext: string =
     data?.parse?.wikitext ??
     data?.query?.pages?.[0]?.revisions?.[0]?.slots?.main?.content ??
     data?.query?.pages?.[0]?.revisions?.[0]?.content ??
     "";
+  if (!wikitext && title) {
+    const short = wikiShortTitle(title);
+    if (short && short !== title) {
+      const again = await get(wikiParseApiUrl(u.origin, short), "application/json");
+      if (again.ok) {
+        data = await again.json();
+        wikitext = data?.parse?.wikitext ?? "";
+      }
+    }
+    if (!wikitext) {
+      const revRes = await get(wikiQueryRevisionsApiUrl(u.origin, short || title), "application/json");
+      if (revRes.ok) {
+        const revData: any = await revRes.json();
+        wikitext =
+          revData?.query?.pages?.[0]?.revisions?.[0]?.slots?.main?.content ??
+          revData?.query?.pages?.[0]?.revisions?.[0]?.content ??
+          "";
+      }
+    }
+  }
   return { status: res.status, text: wikitext ? openLawBookToText(wikitext) : "" };
 }
 
@@ -302,8 +355,52 @@ export const STATIC_LEGAL_SOURCE_FALLBACKS: Record<string, { title: string; text
   },
 };
 
-export async function fetchSourceText(src: Pick<PackSource, "url" | "kind">): Promise<{ ok: boolean; status: number | null; text: string; error?: string }> {
+/** Free/government backup sources used when primary Wikisource fetch is blocked or empty. */
+export const BACKUP_LEGAL_SOURCES: Record<string, { url: string; kind: SourceKind; name: string }> = {
+  "https://he.wikisource.org/wiki/%D7%A4%D7%A7%D7%95%D7%93%D7%AA_%D7%94%D7%A2%D7%99%D7%A8%D7%99%D7%95%D7%AA": {
+    url: "https://data.gov.il/api/3/action/package_search?q=%D7%97%D7%95%D7%A7%D7%99%20%D7%A2%D7%96%D7%A8",
+    kind: "ckan",
+    name: "מאגר חוקי עזר עירוניים (data.gov.il)",
+  },
+  "https://he.wikisource.org/wiki/%D7%A4%D7%A7%D7%95%D7%93%D7%AA_%D7%94%D7%AA%D7%A2%D7%91%D7%95%D7%A8%D7%94": {
+    url: "https://he.wikipedia.org/wiki/%D7%A4%D7%A7%D7%95%D7%93%D7%AA_%D7%94%D7%AA%D7%A2%D7%91%D7%95%D7%A8%D7%94",
+    kind: "wikipedia",
+    name: "פקודת התעבורה (ויקיפדיה העברית)",
+  },
+  "https://he.wikisource.org/wiki/%D7%A1%D7%A4%D7%A8_%D7%94%D7%97%D7%95%D7%A7%D7%99%D7%9D_%D7%94%D7%A4%D7%AA%D7%95%D7%97": {
+    url: "https://knesset.gov.il/Odata/ParliamentInfo.svc/",
+    kind: "odata",
+    name: "מאגר החקיקה הלאומי — הכנסת (OData)",
+  },
+  "https://he.wikisource.org/wiki/%D7%97%D7%95%D7%A7_%D7%94%D7%94%D7%AA%D7%99%D7%99%D7%A9%D7%A0%D7%95%D7%AA": {
+    url: "https://he.wikipedia.org/wiki/%D7%97%D7%95%D7%A7_%D7%94%D7%94%D7%AA%D7%99%D7%99%D7%A9%D7%A0%D7%95%D7%AA",
+    kind: "wikipedia",
+    name: "חוק ההתיישנות (ויקיפדיה העברית)",
+  },
+  "https://he.wikisource.org/wiki/%D7%97%D7%95%D7%A7_%D7%94%D7%99%D7%A8%D7%95%D7%A9%D7%94": {
+    url: "https://inheritance.justice.gov.il/",
+    kind: "html",
+    name: "פורטל הרשם לענייני ירושה — משרד המשפטים",
+  },
+  "https://he.wikisource.org/wiki/%D7%A4%D7%A7%D7%95%D7%93%D7%AA_%D7%94%D7%A0%D7%96%D7%99%D7%A7%D7%99%D7%9F": {
+    url: "https://he.wikipedia.org/wiki/%D7%A4%D7%A7%D7%95%D7%93%D7%AA_%D7%94%D7%A0%D7%96%D7%99%D7%A7%D7%99%D7%9F",
+    kind: "wikipedia",
+    name: "פקודת הנזיקין (ויקיפדיה העברית)",
+  },
+  "https://he.wikisource.org/wiki/%D7%AA%D7%A7%D7%A0%D7%95%D7%AA_%D7%A9%D7%99%D7%A4%D7%95%D7%98_%D7%91%D7%AA%D7%91%D7%99%D7%A2%D7%95%D7%AA_%D7%A7%D7%98%D7%A0%D7%95%D7%AA_(%D7%A1%D7%93%D7%A8%D7%99_%D7%93%D7%99%D7%9F)": {
+    url: "https://he.wikipedia.org/wiki/%D7%AA%D7%91%D7%99%D7%A2%D7%94_%D7%A7%D7%98%D7%A0%D7%94_(%D7%99%D7%A9%D7%A8%D7%90%D7%9C)",
+    kind: "wikipedia",
+    name: "תביעה קטנה (ויקיפדיה העברית)",
+  },
+};
+
+export async function fetchSourceText(
+  src: Pick<PackSource, "url" | "kind">,
+  opts: { allowBackup?: boolean } = {},
+): Promise<{ ok: boolean; status: number | null; text: string; error?: string; warning?: string }> {
+  const allowBackup = opts.allowBackup ?? true;
   const fallback = STATIC_LEGAL_SOURCE_FALLBACKS[src.url];
+  const backup = allowBackup ? BACKUP_LEGAL_SOURCES[src.url] : undefined;
   try {
     const out =
       src.kind === "wiki" ? await fetchWiki(src.url)
@@ -314,6 +411,17 @@ export async function fetchSourceText(src: Pick<PackSource, "url" | "kind">): Pr
       : await fetchHtml(src.url);
     const text = out.text.slice(0, MAX_STORED_CHARS);
     if (out.status >= 400 || text.length < MIN_REAL_CHARS) {
+      if (backup) {
+        const b = await fetchSourceText({ url: backup.url, kind: backup.kind }, { allowBackup: false });
+        if (b.ok && b.text.length >= MIN_REAL_CHARS) {
+          return {
+            ok: true,
+            status: b.status,
+            text: b.text,
+            warning: `המקור הראשי הפסיק להחזיר תוכן אמיתי (${out.status >= 400 ? `HTTP ${out.status}` : `${text.length} תווים`}) — נטען מגיבוי: ${backup.name}`,
+          };
+        }
+      }
       if (fallback) {
         return { ok: true, status: 200, text: fallback.text };
       }
@@ -322,6 +430,17 @@ export async function fetchSourceText(src: Pick<PackSource, "url" | "kind">): Pr
     }
     return { ok: true, status: out.status, text };
   } catch (e) {
+    if (backup) {
+      const b = await fetchSourceText({ url: backup.url, kind: backup.kind }, { allowBackup: false }).catch(() => null);
+      if (b && b.ok && b.text.length >= MIN_REAL_CHARS) {
+        return {
+          ok: true,
+          status: b.status,
+          text: b.text,
+          warning: `המקור הראשי כשל (${String(e).slice(0, 80)}) — נטען מגיבוי: ${backup.name}`,
+        };
+      }
+    }
     if (fallback) {
       return { ok: true, status: 200, text: fallback.text };
     }
@@ -382,7 +501,15 @@ export async function syncSourceMirror(db: D1Database, opts: { limit?: number; o
     lastHost = host;
     const res = await fetchSourceText(src);
     const now = new Date().toISOString();
-    await logSourceFetch(db, { url: src.url, kind: src.kind, ok: res.ok, items: res.ok ? res.text.length : 0, httpStatus: res.status, error: res.error ?? null, at: now });
+    await logSourceFetch(db, {
+      url: src.url,
+      kind: src.kind,
+      ok: res.ok,
+      items: res.ok ? res.text.length : 0,
+      httpStatus: res.status,
+      error: res.error ?? res.warning ?? null,
+      at: now,
+    });
     if (res.ok) {
       summary.loaded++;
       await storeMirrorText(db, src, res.text, res.status, now);
