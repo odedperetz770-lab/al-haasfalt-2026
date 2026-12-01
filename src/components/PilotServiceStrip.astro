@@ -168,6 +168,10 @@ const items = [
     border-color: #8E949A;
     background: #FFFFFF;
   }
+  .pilot-chip:focus-visible {
+    outline: 3px solid var(--chip, #1F5FBF);
+    outline-offset: 2px;
+  }
   .pilot-chip.is-active {
     border-color: #33383D;
     background: #FFFFFF;
@@ -185,6 +189,14 @@ const items = [
     color: #334155;
     border: 1px solid #DEE0E2;
   }
+  [data-pilot-strip][data-paused="true"] .pilot-marquee-viewport {
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  [data-pilot-strip][data-paused="true"] .pilot-marquee-viewport::-webkit-scrollbar {
+    display: none;
+  }
   [data-pilot-strip][data-paused="true"] .pilot-marquee-track {
     animation-play-state: paused;
   }
@@ -192,14 +204,19 @@ const items = [
     0%   { transform: translate3d(0, 0, 0); }
     100% { transform: translate3d(-50%, 0, 0); }
   }
-  /* Reduced motion (Oded, 27.11.2026): keep a slow, gentle drift instead of stopping.
-     The global reduced-motion rule (global.css) sets every animation to 0.001ms x1; this
-     more specific rule keeps the strip moving slowly. The explicit "עצירת תנועה" button
-     and the accessibility widget's stop-motion still stop it. */
+  /* Reduced motion: stop auto-scroll and allow smooth finger swipe scrolling */
   @media (prefers-reduced-motion: reduce) {
-    [data-pilot-strip][data-paused="false"] .pilot-marquee-track {
-      animation-duration: 95s !important;
-      animation-iteration-count: infinite !important;
+    .pilot-marquee-viewport {
+      overflow-x: auto !important;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .pilot-marquee-viewport::-webkit-scrollbar {
+      display: none;
+    }
+    [data-pilot-strip] .pilot-marquee-track {
+      animation: none !important;
+      transform: none !important;
     }
   }
 </style>
