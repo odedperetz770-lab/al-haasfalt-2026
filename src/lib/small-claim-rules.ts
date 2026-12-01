@@ -31,6 +31,7 @@ export const SMALL_CLAIM_RULES = {
   defenseDays: defenseFact?.days ?? 0,
   defenseDaysVerified: defenseFact != null,
   asOf: "2026-01-01",
+  lastChecked: "2026-12-01",
   officialUrl: "https://www.gov.il/he/service/filing_a_small_claim",
 };
 

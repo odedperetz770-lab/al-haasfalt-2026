@@ -12,8 +12,8 @@ import { SMALL_CLAIM_RULES } from "./small-claim-rules.ts";
  */
 export const SMALL_CLAIMS_CEILING_ILS: number = SMALL_CLAIM_RULES.ceilingIls;
 export const SMALL_CLAIMS_CEILING_AS_OF_YEAR = 2026;
-export const SMALL_CLAIMS_CEILING_SOURCE_URL =
-  "https://www.gov.il/he/service/filing_a_small_claim";
+export const SMALL_CLAIMS_LAST_CHECKED = SMALL_CLAIM_RULES.lastChecked;
+export const SMALL_CLAIMS_CEILING_SOURCE_URL = SMALL_CLAIM_RULES.officialUrl;
 
 export function formatSmallClaimsCeilingIls(): string {
   return SMALL_CLAIM_RULES.ceilingVerified ? `₪${SMALL_CLAIMS_CEILING_ILS.toLocaleString("he-IL")}` : "בבדיקה";

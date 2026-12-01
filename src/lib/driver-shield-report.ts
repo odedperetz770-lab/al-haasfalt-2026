@@ -3,6 +3,7 @@ import { escapeHtml } from "./admin-shell";
 import { formatAppealChannelsHtml, type AppealChannel } from "./driver-shield-authorities";
 import { DRIVER_TRANSFER_COPY } from "../content/disclaimers";
 import { verifiedFactText } from "./legal-facts";
+import { smallClaimsFeePhrase } from "./small-claims-ceiling";
 
 /**
  * Generic "how to submit" steps - the procedural shape (find the appeal
@@ -56,7 +57,7 @@ function howToSubmitHtml(ticketType: "police" | "municipal" | string, requestTyp
 
           <div style="background:#ecfdf5;border-right:4px solid #059669;padding:10px 14px;border-radius:8px;">
             <p style="margin:0 0 6px 0;font-weight:bold;font-size:13.5px;color:#065f46;">עבור תביעות קטנות (בתי משפט):</p>
-            <p style="margin:0 0 8px 0;font-size:13px;color:#334155;">הגשה מקוונת במערכת 'נט המשפט' בהזדהות לאומית (אגרה בסיסית 1%, מינימום 50 ₪).</p>
+            <p style="margin:0 0 8px 0;font-size:13px;color:#334155;">הגשה מקוונת במערכת 'נט המשפט' בהזדהות לאומית (אגרה בסיסית: ${smallClaimsFeePhrase()}).</p>
             <a href="https://www.gov.il/he/service/filing_a_small_claim" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#059669;color:#ffffff;padding:8px 16px;font-size:13px;font-weight:bold;border-radius:8px;text-decoration:none;">
               מדריך והגשת תביעה קטנה ב-gov.il ↗
             </a>

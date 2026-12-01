@@ -94,7 +94,7 @@ export function getGovIdChecklistForCase(caseType: LegalTechCaseType): GovIdPort
             id: "sc_step_5",
             stepNumber: 5,
             title: "תשלום אגרת בית משפט וקבלת מספר תיק",
-            description: "שלמו את אגרת בית המשפט (1% מגובה התביעה, מינימום 50 ₪) בכרטיס אשראי. עם סיום התשלום יוצג מספר התיק החדש שלכם (למשל: ת״ק 12345-09-26).",
+            description: `שלמו את אגרת בית המשפט (${SMALL_CLAIM_RULES.feePercent}% מגובה התביעה, מינימום ${SMALL_CLAIM_RULES.feeMinIls} ₪) בכרטיס אשראי. עם סיום התשלום יוצג מספר התיק החדש שלכם (למשל: ת״ק 12345-09-26).`,
             isRequired: true,
             actionLabel: "שמור מספר תיק ומסמך פתיחה",
           },
