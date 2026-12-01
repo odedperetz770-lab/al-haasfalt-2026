@@ -14682,8 +14682,10 @@ const worker = {
     if (contentType === "text/html") {
       newHeaders.set("Content-Type", "text/html; charset=utf-8");
     }
-    if (contentType.includes("text/html") && !newHeaders.has("Cache-Control")) {
-      newHeaders.set("Cache-Control", "public, max-age=300, s-maxage=300, stale-while-revalidate=60");
+    if (path.startsWith("/_astro/")) {
+      newHeaders.set("Cache-Control", "public, max-age=31536000, immutable");
+    } else if (contentType.includes("text/html")) {
+      newHeaders.set("Cache-Control", "public, max-age=0, must-revalidate");
     }
     newHeaders.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
     newHeaders.set("X-Frame-Options", "SAMEORIGIN");
