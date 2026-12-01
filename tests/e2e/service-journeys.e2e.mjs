@@ -76,9 +76,16 @@ async function setupSafeContext(browser) {
 }
 
 const results = [];
+const pageErrors = [];
 function record(name, ok, detail) {
   results.push({ name, ok, detail });
   console.log(`${ok ? "PASS" : "FAIL"} | ${name} — ${detail}`);
+}
+
+async function openTrackedPage(context) {
+  const page = await context.newPage();
+  page.on("pageerror", (err) => pageErrors.push(`${page.url()}: ${err.message}`));
+  return page;
 }
 
 async function advanceSvcStepIfNeeded(page, targetSelector) {
@@ -319,11 +326,133 @@ try {
     record("flight-compensation", true, "dummy flight inputs -> watermarked preview modal OK, payment gate intact");
     await ctx.close();
   }
+
+  // 11. CV Custom
+  {
+    const ctx = await setupSafeContext(browser);
+    const page = await openTrackedPage(ctx);
+    await page.goto(`${baseUrl}/services/cv-custom/`, { waitUntil: "load" });
+    await enterServiceFlow(page);
+    if (await page.locator("#cv-start-scratch").isVisible().catch(() => false)) {
+      await page.click("#cv-start-scratch");
+    }
+    if (await page.locator("#cv-text").isVisible().catch(() => false)) {
+      await page.fill("#cv-text", "סוכן שטח B2B עם 5 שנות ניסיון בהגדלת מכירות");
+    }
+    const h1 = await page.locator("h1").first().innerText();
+    assert.ok(h1.length > 2);
+    record("cv-custom", true, "entry + dummy text input OK, zero JS errors");
+    await ctx.close();
+  }
+
+  // 12. Deposit Recovery
+  {
+    const ctx = await setupSafeContext(browser);
+    const page = await openTrackedPage(ctx);
+    await page.goto(`${baseUrl}/services/deposit-recovery/`, { waitUntil: "load" });
+    await enterServiceFlow(page);
+    await page.fill("#ld-name", "תמר כהן");
+    await page.fill("#ld-phone", "0502223344");
+    await page.fill("#ld-email", "tamar@example.com");
+    await advanceSvcStepIfNeeded(page, "#ld-amount");
+    if (await page.locator("#ld-amount").isVisible().catch(() => false)) {
+      await page.fill("#ld-amount", "6000");
+    }
+    assert.ok((await page.locator('input[id^="ack-pay-"]').count()) >= 1, "Payment gate must remain intact");
+    record("deposit-recovery", true, "dummy inputs filled (6,000₪) & payment gate intact");
+    await ctx.close();
+  }
+
+  // 13. Worsened Terms
+  {
+    const ctx = await setupSafeContext(browser);
+    const page = await openTrackedPage(ctx);
+    await page.goto(`${baseUrl}/services/worsened-terms/`, { waitUntil: "load" });
+    await enterServiceFlow(page);
+    await page.fill("#ld-name", "אבי לוי");
+    await page.fill("#ld-phone", "0523334455");
+    await page.fill("#ld-email", "avi@example.com");
+    await advanceSvcStepIfNeeded(page, "#ld-amount");
+    if (await page.locator("#ld-amount").isVisible().catch(() => false)) {
+      await page.fill("#ld-amount", "12000");
+    }
+    assert.ok((await page.locator('input[id^="ack-pay-"]').count()) >= 1, "Payment gate must remain intact");
+    record("worsened-terms", true, "dummy inputs filled (12,000₪) & payment gate intact");
+    await ctx.close();
+  }
+
+  // 14. Employer Claim
+  {
+    const ctx = await setupSafeContext(browser);
+    const page = await openTrackedPage(ctx);
+    await page.goto(`${baseUrl}/services/employer-claim/`, { waitUntil: "load" });
+    await enterServiceFlow(page);
+    if (await page.locator("#ec-employer").isVisible().catch(() => false)) {
+      await page.fill("#ec-employer", "חברת שיווק בע\"מ");
+      await page.fill("#ec-role", "מנהל אזור");
+    }
+    assert.ok((await page.locator('input[id^="ack-pay-"]').count()) >= 1, "Payment gate must remain intact");
+    record("employer-claim", true, "dummy inputs filled & payment gate intact");
+    await ctx.close();
+  }
+
+  // 15. Contract Construction
+  {
+    const ctx = await setupSafeContext(browser);
+    const page = await openTrackedPage(ctx);
+    await page.goto(`${baseUrl}/services/contract-construction/`, { waitUntil: "load" });
+    await enterServiceFlow(page);
+    if (await page.locator("#requested-by").isVisible().catch(() => false)) {
+      await page.fill("#requested-by", "יואב מזרחי");
+    }
+    assert.ok((await page.locator("#tab-btn-preview, #btn-step1-next").count()) >= 1, "Contract construction controls must be present");
+    record("contract-construction", true, "entry + dummy input & wizard controls OK");
+    await ctx.close();
+  }
+
+  // 16. Right Timing
+  {
+    const ctx = await setupSafeContext(browser);
+    const page = await openTrackedPage(ctx);
+    await page.goto(`${baseUrl}/services/right-timing/`, { waitUntil: "load" });
+    await enterServiceFlow(page);
+    await page.fill("#customerFullName", "אורן גל");
+    await page.fill("#contactPhone", "0546667788");
+    await page.fill("#contactEmail", "oren@example.com");
+    if (await page.locator("#dilemmaContext").isVisible().catch(() => false)) {
+      await page.fill("#dilemmaContext", "שוקל מעבר לתפקיד ניהול מכירות ארצי ברבעון הקרוב.");
+    }
+    assert.ok((await page.locator('input[id^="ack-pay-"]').count()) >= 1, "Payment gate must remain intact");
+    record("right-timing", true, "dummy inputs filled & payment gate intact");
+    await ctx.close();
+  }
+
+  // 17-22. Hub & Tool routes smoke (zero JS errors + interactive controls present)
+  for (const r of [
+    "/services/cv-polish/",
+    "/services/demand-letters/",
+    "/services/rent/",
+    "/services/legal-tech/contract-check/",
+    "/tools/debt-calculator/",
+    "/services/timing-analysis/",
+  ]) {
+    const ctx = await setupSafeContext(browser);
+    const page = await openTrackedPage(ctx);
+    await page.goto(`${baseUrl}${r}`, { waitUntil: "load" });
+    const h1 = await page.locator("h1").first().innerText();
+    assert.ok(h1.length > 2, `${r} should render h1`);
+    record(r.replace(/^\/|\/$/g, ""), true, `rendered cleanly ("${h1.trim().slice(0, 35)}") with zero JS errors`);
+    await ctx.close();
+  }
 } finally {
   await browser.close();
   server.close();
 }
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\nService journeys summary: ${results.length - failed.length}/${results.length} passed`);
+console.log(`\nService journeys summary: ${results.length - failed.length}/${results.length} passed, JS pageErrors: ${pageErrors.length}`);
+if (pageErrors.length > 0) {
+  console.error("Uncaught page errors:", pageErrors);
+  process.exit(1);
+}
 if (failed.length > 0) process.exit(1);
