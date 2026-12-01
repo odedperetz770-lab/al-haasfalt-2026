@@ -41,3 +41,7 @@ faq:
 4. **ניקיון לשוני:** תיאור עובדתי בלי עלבונות ובלי השערות.
 
 כדי לאסוף ולמספר את כל המסמכים והשיחות בצורה מסודרת לפני ההגשה אפשר להשתמש ב-[אינדקס הראיות החינמי](/tools/evidence-index/) ובמערכת [מגיעים מוכנים](/goready/). להפקת טיוטה מובנית ומסודרת לפי כללי בית המשפט, תוכלו להמשיך אל [הכנת כתב תביעה קטנה](/services/small-claim-filing/).
+
+## לפי סוג המקרה
+
+אם המקרה שלכם נוגע לתחום נפוץ, תוכלו לעבור ישירות למדריך הממוקד: [טיסה שבוטלה או התעכבה](/services/small-claims/guides/flight-delay/), [מחלוקת מול מוסך או תיקון רכב](/services/small-claims/guides/garage-vehicle/), [השבת פיקדון שכירות](/services/small-claims/guides/rent-deposit/), [איחור באספקת מוצר או רהיט](/services/small-claims/guides/late-delivery/), או [טכנאי שלא הגיע במועד](/services/small-claims/guides/technician-no-show/).
