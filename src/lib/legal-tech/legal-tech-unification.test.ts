@@ -47,7 +47,7 @@ describe("Legal Tech Unification - Concierge Routing", () => {
   it("routes commercial sales discrepancies to GoReady 2.0", () => {
     const res = routeUserInquiryDeterministic("החברה המפיצה קיזזה לי עמלות בניגוד להסכם ההפצה ויש לי קובץ אקסל");
     assert.equal(res.category, "goready");
-    assert.equal(res.target_url, "/services/goready/");
+    assert.equal(res.target_url, "/goready/");
   });
 
   it("routes small claims and monetary breach to small claims filing", () => {

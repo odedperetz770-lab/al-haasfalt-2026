@@ -138,7 +138,7 @@ export function routeUserInquiryDeterministic(text: string): ConciergeRoutingRes
       ok: true,
       category: "goready",
       target_service_name: "מגיעים מוכנים 2.0 — מנוע ודאות משפטית והצלבת מסמכים",
-      target_url: "/services/goready/",
+      target_url: "/goready/",
       confidence: 0.96,
       summary_he: "זוהה סכסוך מסחרי / חוזי הדורש הצלבה שורה-מול-סעיף בין הסכם התקשרות לדיווחי ביצוע בפועל.",
       recommended_action: "העלאת חוזה היסוד יחד עם גיליונות המכירות / חשבוניות לחילוץ פערים כספיים וגיבוש תיק ראיות ותחשיב מדויק.",

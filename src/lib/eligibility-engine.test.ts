@@ -91,7 +91,7 @@ test("4. NATURAL LANGUAGE INTENT SEARCH: Keyword mapping engine", () => {
   assert.ok(laborMatch.route.startsWith("/services/labor/"));
 
   const section11Match = resolveSearchIntent("הרעת תנאים בעבודה התפטרות בדין מפוטר");
-  assert.equal(section11Match.route, "/services/labor/resignation-section-11a");
+  assert.equal(section11Match.route, "/services/labor/resignation-section-11a/");
 
   // 4.2 Aviation: איחור בטיסה / טיסה בוטלה
   const aviationMatch = resolveSearchIntent("עיכוב בטיסה מעל 8 שעות חוק טיבי");
@@ -121,7 +121,7 @@ test("5. DIAGNOSTIC SMART ROUTER: Decision tree logic", () => {
 
   // 5.3 Labor resignation initial -> Section 11a
   const laborRoute = resolveSmartRouterTarget("labor", "employer", "initial");
-  assert.equal(laborRoute.route, "/services/labor/resignation-section-11a");
+  assert.equal(laborRoute.route, "/services/labor/resignation-section-11a/");
 
   // 5.4 Traffic / parking ticket
   const trafficRoute = resolveSmartRouterTarget("traffic", "authority", "initial");
@@ -129,7 +129,7 @@ test("5. DIAGNOSTIC SMART ROUTER: Decision tree logic", () => {
 
   // 5.5 Hearing preparation
   const hearingRoute = resolveSmartRouterTarget("consumer", "corporate", "hearing");
-  assert.equal(hearingRoute.route, "/services/goready");
+  assert.equal(hearingRoute.route, "/goready/");
 });
 
 test("6. COMPONENT INTEGRITY: Masterpiece UI Component Files", () => {

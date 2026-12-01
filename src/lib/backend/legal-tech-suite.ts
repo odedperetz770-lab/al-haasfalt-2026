@@ -72,13 +72,13 @@ export async function processSmartTriage(
     statutory = ["חוק החוזים (חלק כללי), תשל\"ג-1973", "חוק החוזים האחידים, תשמ\"ג-1982"];
   } else if (clean.includes("לנסח") || clean.includes("הסכם הפצה") || clean.includes("חוזה חדש")) {
     serviceKey = "contract_generation";
-    targetRoute = "/services/contract-check/";
+    targetRoute = "/services/before-you-sign/";
     serviceTitle = "מחולל הסכמים מסחריים מותאמים אישית";
     summary = "הרכבת הסכם התקשרות מסחרי תקני עם מנגנוני הגנה על עמלות ותנאי תשלום.";
     statutory = ["חוק חוזה קבלנות, תשל\"ד-1974"];
   } else if (clean.includes("הצלבה") || clean.includes("עמלות") || clean.includes("אקסל") || clean.includes("דיווחי") || clean.includes("goready")) {
     serviceKey = "goready";
-    targetRoute = "/services/goready/";
+    targetRoute = "/goready/";
     serviceTitle = "מגיעים מוכנים 2.0 — הצלבת חוזים מול דיווחי ביצוע B2B";
     summary = "הצלבה שורה-מול-סעיף לאיתור וכימות פערי עמלות וקיזוזים חד-צדדיים.";
     statutory = ["חוק החוזים (תרופות בשל הפרת חוזה), תשל\"א-1970", "חוק עשיית עושר ולא במשפט, תשל\"ט-1979"];

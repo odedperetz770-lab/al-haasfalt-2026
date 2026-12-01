@@ -180,7 +180,18 @@ export default defineConfig({
         sitemap({
             filter: (page) => sitemapFilterPath(page) && !REDIRECTED_PATHS.has(stripSlash(new URL(page).pathname)),
             serialize(item) {
-                const path = new URL(item.url).pathname;
+                const u = new URL(item.url);
+                if (
+                    u.pathname === '/faq' ||
+                    u.pathname === '/appeal' ||
+                    u.pathname === '/ar/documents' ||
+                    u.pathname === '/ar/services' ||
+                    /^\/services\/labor\/[^/]+$/.test(u.pathname)
+                ) {
+                    u.pathname += '/';
+                    item.url = u.toString();
+                }
+                const path = u.pathname;
                 const dated = path.match(/\/blog\/(\d{4}-\d{2}-\d{2})-/);
                 if (dated) item.lastmod = dated[1];
                 else {

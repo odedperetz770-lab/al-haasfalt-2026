@@ -24,7 +24,7 @@ export const InteractiveTimelineBar: FC<TimelineBarProps> = ({
       subtitle: "נספחים ממוספרים בשירות מגיעים מוכנים",
       desc: "ארגון כרונולוגי של תכתובות, קבלות, תמונות והקלטות.",
       icon: "📁",
-      link: "/services/goready",
+      link: "/goready/",
     },
     {
       step: 3,

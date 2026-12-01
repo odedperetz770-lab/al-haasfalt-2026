@@ -169,7 +169,7 @@ export function resolveSearchIntent(input: string): IntentMatch {
   if (/פנסיה|הלנת שכר|שימוע|התפטרות|שעות נוספות|דמי הבראה|טופס 161|פיטור|מפוטר|הרעת תנאים/.test(q)) {
     if (/הרעה|הפרה|בדין מפוטר|סעיף 11/.test(q)) {
       return {
-        route: "/services/labor/resignation-section-11a",
+        route: "/services/labor/resignation-section-11a/",
         label: "התפטרות בדין מפוטר עקב הרעת תנאים (סעיף 11(א))",
         category: "דיני עבודה",
         confidence: 0.95,
@@ -177,7 +177,7 @@ export function resolveSearchIntent(input: string): IntentMatch {
     }
     if (/הלנה|שכר שלא שולם|אי תשלום שכר/.test(q)) {
       return {
-        route: "/services/labor/wage-demand",
+        route: "/services/labor/wage-demand/",
         label: "דרישת תשלום שכר מולן וניכויים אסורים",
         category: "דיני עבודה",
         confidence: 0.95,
@@ -280,7 +280,7 @@ export function resolveSearchIntent(input: string): IntentMatch {
   // 9. Court hearing preparation
   if (/דיון|תאריך לדיון|הכנה לדיון|עדות|חקירה נגדית|שופט|goready/.test(q)) {
     return {
-      route: "/services/goready",
+      route: "/goready/",
       label: "הכנה וסימולציה ליום הדיון בבית המשפט (מגיעים מוכנים)",
       category: "הכנה לדיון",
       confidence: 0.9,
@@ -307,7 +307,7 @@ export function resolveSmartRouterTarget(
   // If user is already preparing for a hearing date:
   if (status === "hearing") {
     return {
-      route: "/services/goready",
+      route: "/goready/",
       label: "סימולטור הכנה לדיון בבית המשפט (מגיעים מוכנים)",
       explanation: "כאשר נקבע מועד לדיון, הכלי הבלעדי המתאים הוא סידור הראיות, תרחישי שאלות והכנה לטיעון בפני השופט.",
     };
@@ -326,7 +326,7 @@ export function resolveSmartRouterTarget(
   if (category === "labor") {
     if (status === "initial") {
       return {
-        route: "/services/labor/resignation-section-11a",
+        route: "/services/labor/resignation-section-11a/",
         label: "התפטרות בדין מפוטר עקב הרעת תנאים (סעיף 11(א))",
         explanation: "פנייה ראשונית במתווה הדו-שלבי: מכתב התראה ומתן ארכה למעסיק לתיקון הפגמים לשמירה על מלוא הפיצויים.",
       };

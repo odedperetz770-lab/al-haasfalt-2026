@@ -39,7 +39,7 @@ export const ARABIC_SERVICE_PAGES = [
   },
   {
     slug: "cv-polish",
-    hePath: "/services/cv-polish/",
+    hePath: "/services/cv/",
     arPath: "/ar/services/cv-polish/",
     hebrewTitle: "כתיבת ושדרוג קורות חיים למכירות שטח",
   },

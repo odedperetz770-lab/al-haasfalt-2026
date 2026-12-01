@@ -148,7 +148,7 @@ describe("Legal Tech Suite - Smart Triage Router", () => {
 
     assert.equal(res.ok, true);
     assert.equal(res.service_key, "goready");
-    assert.equal(res.target_route_url, "/services/goready/");
+    assert.equal(res.target_route_url, "/goready/");
   });
 
   it("dispatches smart-triage endpoint with HTTP 200", async () => {
