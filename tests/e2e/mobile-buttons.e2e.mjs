@@ -26,7 +26,18 @@ const SERVICE_PAGES = [
   "/services/worsened-terms/",
   "/services/lectures/",
   "/services/legal-tech/",
+  "/services/legal-tech/contract-check/",
   "/services/field-agent-calculator/",
+  "/services/cv-polish/",
+  "/services/cv-custom/",
+  "/services/demand-letters/",
+  "/services/deposit-recovery/",
+  "/services/rent/",
+  "/services/timing-analysis/",
+  "/services/screening/",
+  "/services/match/",
+  "/services/employer-circles/",
+  "/services/labor/",
 ];
 
 const MIME = {
@@ -84,6 +95,13 @@ try {
       await page.goto(baseUrl + route, { waitUntil: "networkidle" });
       await page.waitForTimeout(150);
 
+      // Open service flow if behind an entry hero so in-form button pairs are also checked
+      const entryBtn = page.locator("[data-sc-entry-start], [data-svc-start]").first();
+      if ((await entryBtn.count()) > 0 && (await entryBtn.isVisible().catch(() => false))) {
+        await entryBtn.click().catch(() => {});
+        await page.waitForTimeout(120);
+      }
+
       const slug = route.replace(/^\/|\/$/g, "").replace(/\//g, "_") || "home";
       await page.screenshot({ path: path.join(OUT_DIR, `${slug}-${width}.png`), fullPage: false });
 
@@ -136,6 +154,7 @@ try {
               h: Math.round(r.height),
               r: cs.borderRadius,
               fs: cs.fontSize,
+              fw: cs.fontWeight,
               top: Math.round(r.top),
             };
           });
@@ -148,6 +167,7 @@ try {
             if (Math.abs(m.w - base.w) > 4) diffs.push(`width ${base.w} vs ${m.w} ("${base.text}" vs "${m.text}")`);
             if (m.r !== base.r) diffs.push(`radius ${base.r} vs ${m.r} ("${base.text}" vs "${m.text}")`);
             if (m.fs !== base.fs) diffs.push(`fontSize ${base.fs} vs ${m.fs} ("${base.text}" vs "${m.text}")`);
+            if (m.fw !== base.fw) diffs.push(`fontWeight ${base.fw} vs ${m.fw} ("${base.text}" vs "${m.text}")`);
           }
           if (diffs.length) {
             results.push({ containerClass: container.className || container.tagName, diffs });
@@ -180,4 +200,4 @@ if (failures.length > 0) {
   }
   process.exit(1);
 }
-console.log("ALL MOBILE BUTTON GROUPS MATCH (height, width, radius, fontSize)!");
+console.log("ALL MOBILE BUTTON GROUPS MATCH (height, width, radius, fontSize, fontWeight)!");
