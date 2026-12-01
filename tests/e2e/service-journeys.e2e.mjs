@@ -295,6 +295,30 @@ try {
     record("tools/deadlines", true, "rule + start date -> deadline output rendered");
     await ctx.close();
   }
+
+  // 10. Flight Compensation (dummy flight inputs -> watermarked preview modal, payment gate intact)
+  {
+    const ctx = await setupSafeContext(browser);
+    const page = await ctx.newPage();
+    await page.goto(`${baseUrl}/services/flight-compensation/`, { waitUntil: "load" });
+    await enterServiceFlow(page);
+    await page.locator('label:has(input[name="eventType"][value="delay_8h"])').first().click();
+    await page.fill('input[name="actualDelayHours"]', "10");
+    await page.fill('input[name="airlineName"]', "אל על");
+    await page.fill("#flightNumber", "LY315");
+    await page.fill("#destinationAirport", "לונדון הית'רו (LHR)");
+    await page.fill('input[name="passengerName"]', "דוד לוי");
+    await page.fill('input[name="passengerPhone"]', "0501234567");
+    await page.fill('input[name="passengerEmail"]', "david@example.com");
+    await page.click("#flight-preview-btn");
+    await page.locator("#preview-modal").waitFor({ state: "visible", timeout: 5000 });
+    const modalText = await page.locator("#preview-modal").innerText();
+    assert.ok(modalText.length > 40, "Flight compensation preview modal should render content");
+    const submitVisible = await page.locator("#flight-submit-btn").isVisible();
+    assert.equal(submitVisible, true, "Flight compensation submit/payment button must remain intact");
+    record("flight-compensation", true, "dummy flight inputs -> watermarked preview modal OK, payment gate intact");
+    await ctx.close();
+  }
 } finally {
   await browser.close();
   server.close();

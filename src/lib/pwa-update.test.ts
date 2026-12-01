@@ -57,14 +57,15 @@ test("service worker: no page, API or personal response is ever put in the cache
   assert.match(sw, /const REVALIDATE = \[\/\^\\\/icons\\\/\/, \/\^\\\/favicon\\\.svg\$\/\]/);
 });
 
-test("headers: sw.js and version.json drop the site-wide 5-minute cache", () => {
+test("headers: sw.js and version.json drop cache and HTML revalidates immediately", () => {
   const h = readFileSync("public/_headers", "utf8");
   // 22.11.2026: no-store (was no-cache), so no browser or intermediate cache keeps the worker script.
   assert.match(h, /\/sw\.js\n {2}! Cache-Control\n {2}Cache-Control: no-store\n/);
   // exactly one rule for /sw.js, and no-store stays limited to /api/*, /sw.js and /version.json (assets keep their caching)
   assert.equal((h.match(/^\/sw\.js$/gm) || []).length, 1);
   assert.equal((h.match(/no-store/g) || []).length, 3);
-  assert.match(h, /^\/\*\n {2}Cache-Control: public, max-age=300/m);
+  assert.match(h, /^\/\*\n {2}Cache-Control: public, max-age=0, must-revalidate/m);
+  assert.match(h, /^\/_astro\/\*\n {2}! Cache-Control\n {2}Cache-Control: public, max-age=31536000, immutable/m);
   assert.match(h, /^\/fonts\/\*\n {2}Cache-Control: public, max-age=31536000, immutable/m);
   assert.match(h, /\/version\.json\n {2}! Cache-Control\n[^\n]*\n {2}Cache-Control: no-store/);
 });
