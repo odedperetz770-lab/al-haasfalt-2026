@@ -1,0 +1,108 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SmallClaimsPathNav from "./SmallClaimsPathNav.astro";
+import LegalDisclaimer from "./LegalDisclaimer.astro";
+import type { SmallClaimGuideData } from "../data/small-claim-guides";
+import { SMALL_CLAIM_GUIDES, SMALL_CLAIMS_CEILING_SOURCE_URL } from "../data/small-claim-guides";
+import { smallClaimsCeilingShekels, smallClaimsFeePhrase } from "../lib/small-claims-ceiling";
+
+interface Props {
+  guide: SmallClaimGuideData;
+}
+
+const { guide } = Astro.props;
+const toolHref = `/services/small-claim-filing/?type=${guide.slug}`;
+const otherGuides = SMALL_CLAIM_GUIDES.filter((g) => g.slug !== guide.slug);
+---
+
+<BaseLayout
+  title={`${guide.title} | על האספלט`}
+  description={guide.subtitle}
+>
+  <main class="min-h-screen bg-[#F9FAFB] py-8 sm:py-12 px-4 sm:px-6" dir="rtl">
+    <div class="max-w-4xl mx-auto space-y-6">
+      <SmallClaimsPathNav current="claim" />
+
+      <header class="rounded-3xl bg-[#222120] text-white p-6 sm:p-8 shadow-lg border border-[#BDBAB2]/30">
+        <p class="text-xs font-extrabold text-[#BDBAB2] tracking-wide mb-2">מדריך לארגון תביעה קטנה · כלי עזר לשימוש עצמי</p>
+        <h1 class="text-2xl sm:text-3xl font-black leading-tight mb-3">{guide.title}</h1>
+        <p class="text-sm sm:text-base text-slate-200 leading-relaxed">{guide.subtitle}</p>
+        <p class="mt-3 text-xs text-[#BDBAB2]">
+          * מידע כללי לארגון וניסוח בלבד — ללא ייעוץ משפטי וללא הערכת סיכויים. לפני הגשה מאמתים ב
+          <a href={SMALL_CLAIMS_CEILING_SOURCE_URL} target="_blank" rel="noopener noreferrer" class="underline text-white">אתר הרשות השופטת</a>.
+        </p>
+      </header>
+
+      <div class="grid gap-5 md:grid-cols-2">
+        <section class="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-xs">
+          <h2 class="text-lg font-black text-[#222120] mb-3">למי מתאים?</h2>
+          <ul class="space-y-2 text-sm text-slate-700 leading-relaxed list-disc list-inside">
+            {guide.suitableFor.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </section>
+
+        <section class="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-xs">
+          <h2 class="text-lg font-black text-[#222120] mb-3">מה כדאי לאסוף מראש?</h2>
+          <ul class="space-y-2 text-sm text-slate-700 leading-relaxed list-disc list-inside">
+            {guide.whatToCollect.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      <section class="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-xs">
+        <h2 class="text-lg font-black text-[#222120] mb-4">מה השלבים?</h2>
+        <div class="grid gap-3 sm:grid-cols-2">
+          {guide.steps.map((s) => (
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+              <h3 class="text-sm font-black text-[#222120] mb-1">{s.title}</h3>
+              <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">{s.detail}</p>
+            </div>
+          ))}
+        </div>
+        <p class="mt-4 text-xs text-slate-500">
+          תקרת תביעות קטנות: {smallClaimsCeilingShekels()} · אגרת בית משפט: {smallClaimsFeePhrase()}.
+        </p>
+      </section>
+
+      <section class="rounded-2xl bg-white border border-[#BDBAB2]/60 p-5 sm:p-6 shadow-sm">
+        <h2 class="text-base sm:text-lg font-black text-[#222120] mb-3">ממשיכים לכלי עם הסוג כבר נבחר</h2>
+        <div class={guide.secondaryLink ? "grid grid-cols-1 sm:grid-cols-2 gap-3" : "grid grid-cols-1 gap-3"}>
+          <a
+            href={toolHref}
+            class="w-full min-h-[48px] inline-flex items-center justify-center rounded-xl bg-[#222120] hover:bg-[#33312E] text-white font-black text-sm px-5 py-3 text-center transition-colors no-underline"
+          >
+            פתיחת כלי תביעה קטנה ({guide.shortTitle}) ←
+          </a>
+          {guide.secondaryLink && (
+            <a
+              href={guide.secondaryLink.href}
+              class="w-full min-h-[48px] inline-flex items-center justify-center rounded-xl border-2 border-[#222120] bg-white hover:bg-slate-50 text-[#222120] font-black text-sm px-5 py-3 text-center transition-colors no-underline"
+            >
+              {guide.secondaryLink.label} ←
+            </a>
+          )}
+        </div>
+      </section>
+
+      <nav aria-label="מדריכים נוספים לתביעות קטנות" class="rounded-2xl bg-white border border-slate-200 p-5">
+        <h2 class="text-sm font-black text-[#222120] mb-3">מדריכים נוספים לפי סוג תביעה</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          {otherGuides.map((g) => (
+            <a
+              href={`/services/small-claims/guides/${g.slug}/`}
+              class="w-full min-h-[44px] inline-flex items-center justify-center rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs sm:text-sm font-bold px-4 py-2.5 text-center transition-colors no-underline"
+            >
+              {g.shortTitle}
+            </a>
+          ))}
+        </div>
+      </nav>
+
+      <LegalDisclaimer />
+    </div>
+  </main>
+</BaseLayout>

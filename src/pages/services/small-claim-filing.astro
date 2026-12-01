@@ -1,4 +1,5 @@
 ---
+import { SMALL_CLAIM_GUIDES } from '../../data/small-claim-guides';
 import { smallClaimsCeilingShekels, smallClaimsFeePhrase } from "../../lib/small-claims-ceiling";
 import AnswerFirst from '../../components/AnswerFirst.astro';
 import { PRICES, priceLabel } from "../../config/prices";
@@ -755,6 +756,46 @@ import "../../styles/pilot-theme.css";
       submitBtn!.textContent = 'המשך לתשלום';
     }
   });
+
+  // Pre-select claim type when arriving from a specific small-claims guide (?type=...)
+  const guideTypeParam = new URLSearchParams(window.location.search).get('type');
+  if (guideTypeParam) {
+    const presets: Record<string, { subject: string; text: string }> = {
+      'flight-delay': {
+        subject: 'consumer',
+        text: 'נושא: טיסה שבוטלה או התעכבה. פרטי הטיסה, מועד הביטול/העיכוב, הסכומים ששולמו וההוצאות המתועדות:',
+      },
+      'garage-vehicle': {
+        subject: 'damage',
+        text: 'נושא: מוסך / נזק לרכב. מה הוכנס לתיקון או איזה נזק נגרם, מה שולם ומה עלות התיקון המתועדת:',
+      },
+      'rent-deposit': {
+        subject: 'deposit',
+        text: 'נושא: שכירות ופיקדון. תאריך תחילת וסיום השכירות, סכום הפיקדון שהופקד ומה נטען מצד המשכיר/השוכר:',
+      },
+      'late-delivery': {
+        subject: 'consumer',
+        text: 'נושא: איחור באספקה. מה הוזמן, מה היה מועד האספקה המוסכם, כמה שולם ומה קרה בפועל:',
+      },
+      'technician-no-show': {
+        subject: 'services',
+        text: 'נושא: טכנאי שלא הגיע. מתי תואם הביקור, איזה חלון שעות נקבע, ומה השיבה החברה:',
+      },
+    };
+    const match = presets[guideTypeParam];
+    if (match) {
+      const subjectBtn = document.querySelector<HTMLButtonElement>(
+        `#claim-strength .cs-q[data-q="subject"] button[data-v="${match.subject}"]`
+      );
+      if (subjectBtn && subjectBtn.getAttribute('aria-pressed') !== 'true') {
+        subjectBtn.click();
+      }
+      const freeTextEl = document.getElementById('sc-free-text') as HTMLTextAreaElement | null;
+      if (freeTextEl && !freeTextEl.value.trim()) {
+        freeTextEl.value = match.text + '\n';
+      }
+    }
+  }
 </script>
 
 <style>
