@@ -61,6 +61,7 @@
   const OWN_CONSENT_SERVICES = new Set(["database_access"]);
 
   function needsLegalConsent(widget: HTMLElement): boolean {
+    if (widget.querySelector("input[data-self-help-ack-check]")) return false;
     const serviceId = widget.closest<HTMLElement>("[data-service-id]")?.dataset.serviceId ?? "";
     if (!serviceId) return true;
     return !OWN_CONSENT_SERVICES.has(serviceId) && !serviceId.startsWith("cv_");
