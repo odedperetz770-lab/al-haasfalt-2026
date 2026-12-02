@@ -186,6 +186,9 @@ if (!existsSync(join(root, "dist"))) {
 const dist = spawnSync(process.execPath, [join(root, "scripts/verify-dist.mjs")], { stdio: "inherit" });
 if (dist.status !== 0) process.exit(dist.status ?? 1);
 
+const seo = spawnSync(process.execPath, [join(root, "scripts/pre-deploy-seo-check.mjs")], { stdio: "inherit" });
+if (seo.status !== 0) process.exit(seo.status ?? 1);
+
 // Hallmark Overflow Guard: verify no button text clipping across responsive viewports
 const overflow = spawnSync(process.execPath, [join(root, "scripts/hallmark-button-overflow-guard.mjs")], { stdio: "inherit" });
 if (overflow.status !== 0) process.exit(overflow.status ?? 1);
