@@ -40,6 +40,7 @@ export const DEFAULT_SERVICE_PRICES: readonly PricedService[] = [
   { serviceId: "goready", labelHe: "מגיעים מוכנים", amountIls: PRICES.goready },
   { serviceId: "small_claim_filing", labelHe: "הגשת תביעה קטנה", amountIls: PRICES.small_claim_filing },
   { serviceId: "statement_of_defense", labelHe: "כתב הגנה בתביעה קטנה", amountIls: PRICES.statement_of_defense },
+  { serviceId: "demand_letter_response", labelHe: "מענה למכתב התראה", amountIls: PRICES.demand_letter_response },
   { serviceId: "employer_claim", labelHe: "תביעה נגד מעסיק", amountIls: PRICES.employer_claim },
   { serviceId: "worsened_terms", labelHe: "הרעת תנאים — מכתב דרישה", amountIls: PRICES.worsened_terms },
   { serviceId: "deposit_recovery", labelHe: "השבת פיקדון — מכתב דרישה", amountIls: PRICES.deposit_recovery },

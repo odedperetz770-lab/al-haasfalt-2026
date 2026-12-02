@@ -23,6 +23,7 @@ export type BrandedServiceKey =
   | "right_timing"
   | "small_claim_filing"
   | "statement_of_defense"
+  | "demand_letter_response"
   | "employer_claim"
   | "worsened_terms"
   | "deposit_recovery"
@@ -46,6 +47,7 @@ export const SERVICE_DISPLAY_NAMES: Record<BrandedServiceKey, string> = {
   right_timing: "הזמן הנכון",
   small_claim_filing: "הגשת תביעה קטנה",
   statement_of_defense: "כתב הגנה בתביעה קטנה",
+  demand_letter_response: "מענה למכתב התראה",
   employer_claim: "תביעה נגד מעסיק",
   worsened_terms: "הרעת תנאים",
   deposit_recovery: "השבת פיקדון",

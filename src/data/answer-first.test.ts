@@ -29,7 +29,7 @@ const PRICE_ID: Record<string, PriceId> = {
   "/documents/letters/demand": "doc_document",
   "/services/deposit-recovery": "deposit_recovery",
   "/services/deal-cancellation": "deal_cancellation",
-  "/services/demand-letter-response": "statement_of_defense",
+  "/services/demand-letter-response": "demand_letter_response",
   "/services/employer-claim": "employer_claim",
   "/services/labor/resignation-section-11a": "labor_resignation_section_11a",
   "/services/labor/resignation-special": "labor_resignation_special",

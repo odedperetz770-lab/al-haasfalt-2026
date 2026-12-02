@@ -11412,9 +11412,9 @@ async function activatePaidServiceRequest(
   if (!skipStatusFlip) {
     await updateServiceRequestStatus(env.DB, serviceRequestId, "PAID");
   }
-  if (sr.service_type === "flight_compensation") {
+  if (sr.service_type === "flight_compensation" || sr.service_type === "demand_letter_response") {
     // The document is available right after payment, so the order page can show it at once.
-    await markServiceRequestDelivered(env.DB, serviceRequestId).catch((e) => console.warn("[flight] mark delivered failed", e));
+    await markServiceRequestDelivered(env.DB, serviceRequestId).catch((e) => console.warn(`[${sr.service_type}] mark delivered failed`, e));
   }
   if (sr.service_type === "cv_polish" || sr.service_type === "cv_executive") {
     const jobTask = runDeferredAiJobs(env).catch((e) => console.warn("[cv_polish] immediate run failed (cron will retry)", e));
@@ -14670,6 +14670,95 @@ const worker = {
       } catch (err: any) {
         return Response.json({ error: err.message || "שגיאה באיתור המסמך" }, { status: 500 });
       }
+    }
+
+    if (path === "/api/submit-demand-letter-response" && method === "POST") {
+      try {
+        const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+        if (!body) return Response.json({ error: "גוף בקשה לא תקין." }, { status: 400 });
+        const senderName = sanitizeHeaderField(body.senderName, 140);
+        const senderClient = sanitizeHeaderField(body.senderClient, 140);
+        const letterDate = sanitizeHeaderField(body.letterDate, 40);
+        const demandedSum = sanitizeHeaderField(body.demandedSum, 40);
+        const userName = sanitizeHeaderField(body.userName, 140);
+        const userPhone = sanitizeHeaderField(body.userPhone, 40);
+        const userEmail = sanitizeHeaderField(body.userEmail, 150);
+        const reasons = typeof body.reasons === "string" ? body.reasons.replace(/[\r\n]+/g, "\n").trim().slice(0, 4000) : "";
+
+        if (!senderName || !senderClient || !letterDate || !userName || !userPhone || !userEmail || reasons.length < 10) {
+          return Response.json({ error: "נא למלא את כל שדות החובה ואת הגרסה העובדתית." }, { status: 400 });
+        }
+        if (!env.DB) {
+          return Response.json({ error: "לא הצלחנו לשמור את הבקשה. אפשר לנסות שוב בעוד דקה." }, { status: 503 });
+        }
+
+        const sumLine = demandedSum && Number(demandedSum) > 0 ? `<p><strong>הסכום שנדרש במכתב:</strong> ${escapeHtml(demandedSum)} ₪</p>` : "";
+        const docHtml = `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>מענה למכתב התראה — ${escapeHtml(userName)}</title>
+<style>@page{size:A4;margin:2cm}body{font-family:Arial,Heebo,sans-serif;line-height:1.7;color:#111;max-width:740px;margin:24px auto;padding:0 16px}h1{font-size:18pt;margin:0 0 6px}h2{font-size:13pt;margin:18px 0 6px}.meta{border:1px solid #cbd5e1;padding:12px 16px;border-radius:8px;margin-bottom:18px}.footer{margin-top:32px;padding-top:12px;border-top:1px solid #cbd5e1;font-size:9pt;color:#64748b}</style></head><body>
+<h1>מענה למכתב התראה ודרישת תשלום</h1>
+<div class="meta">
+  <p><strong>לכבוד:</strong> ${escapeHtml(senderName)} (בשם: ${escapeHtml(senderClient)})</p>
+  <p><strong>מאת:</strong> ${escapeHtml(userName)} · טלפון: ${escapeHtml(userPhone)} · דוא״ל: ${escapeHtml(userEmail)}</p>
+  <p><strong>הנדון:</strong> מענה למכתבכם מיום ${escapeHtml(letterDate)}</p>
+  ${sumLine}
+</div>
+<h2>1. התייחסות עובדתית</h2>
+<p>${escapeHtml(reasons).replace(/\n/g, "<br>")}</p>
+<h2>2. שמירת זכויות</h2>
+<p>מכתב זה נמסר מבלי לפגוע בכל טענה, זכות או הגנה העומדות למרש/ה החתום/ה מטה על פי כל דין, ואינו מהווה הודאה בחבות או בסכום כלשהו.</p>
+<p style="margin-top:28px">בכבוד רב,<br><strong>${escapeHtml(userName)}</strong></p>
+<div class="footer">מסמך זה הופק באמצעות כלי עזר טכנולוגי לשימוש עצמי (Self-Help) על בסיס העובדות שמסר המשתמש בלבד, ואינו מהווה ייעוץ משפטי לפי סעיף 20 לחוק לשכת עורכי הדין.</div>
+</body></html>`;
+
+        await upsertCustomer(env.DB, { email: userEmail, phone: userPhone });
+        const requestId = await createServiceRequest(env.DB, {
+          serviceType: "demand_letter_response",
+          contactName: userName,
+          contactEmail: userEmail,
+          contactPhone: userPhone,
+          payload: {
+            senderName,
+            senderClient,
+            letterDate,
+            demandedSum,
+            reasons,
+            docTitle: "מענה למכתב התראה ודרישת תשלום",
+            docHtml,
+            selfHelpAck: true,
+            tosAcceptedAt: new Date().toISOString(),
+          },
+        });
+        await updateServiceRequestStatus(env.DB, requestId, "AWAITING_PAYMENT");
+        return Response.json({ ok: true, success: true, requestId });
+      } catch (err: any) {
+        return Response.json({ error: err?.message || "שגיאה בשמירת הבקשה" }, { status: 500 });
+      }
+    }
+
+    if (path === "/api/services/demand-letter-response/download" && method === "GET") {
+      const id = url.searchParams.get("id") || url.searchParams.get("requestId") || "";
+      if (!id || !isServiceRequestId(id) || !env.DB) {
+        return Response.json({ error: "המסמך לא נמצא במערכת" }, { status: 404 });
+      }
+      const sr = await getServiceRequest(env.DB, id);
+      if (!sr || sr.service_type !== "demand_letter_response") {
+        return Response.json({ error: "המסמך לא נמצא במערכת" }, { status: 404 });
+      }
+      if (!["PAID", "COMPLETED", "IN_PROGRESS", "WAITING_FOR_CLIENT"].includes(sr.status)) {
+        return Response.json({ error: "נדרש אישור תשלום לפני פתיחת המסמך" }, { status: 402 });
+      }
+      let docHtml = "";
+      try {
+        const parsed = JSON.parse(sr.payload_json || "{}");
+        if (typeof parsed.docHtml === "string") docHtml = parsed.docHtml;
+      } catch {}
+      if (!docHtml) return Response.json({ error: "תוכן המסמך חסר" }, { status: 404 });
+      return new Response(docHtml, {
+        headers: {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "private, no-store",
+        },
+      });
     }
 
     if (path === "/api" || path.startsWith("/api/")) {

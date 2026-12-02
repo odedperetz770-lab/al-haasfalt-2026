@@ -1,14 +1,17 @@
 // Price list of 19.11.2026: catalog, document product binding, database categories, custom_id version.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { PRICES, PRICE_LIST_EFFECTIVE, priceLabel } from "../config/prices.ts";
 import { DATABASE_MULTI_CATEGORY_LIVE, PRICE_LIST_VERSION, docPriceIdForPayload, parseDatabaseCategories } from "./checkout-pricing.ts";
-import { DEFAULT_SERVICE_PRICES, FLAT_PRICE_RETIRED, launchTestPriceIls } from "./service-prices.ts";
+import { DEFAULT_SERVICE_PRICES, FLAT_PRICE_RETIRED, defaultAmountIls, launchTestPriceIls } from "./service-prices.ts";
 import { parseCheckoutCustomId, serviceIdMatchesRequestType } from "./payment-verify.ts";
 
 // 1. The approved list, exactly (Oded, 19.11.2026).
 const APPROVED: Record<string, number> = {
   cv_polish: 49, cv_executive: 54, cv_custom: 49, cv_custom_bilingual: 49, right_timing: 29, before_you_sign: 37,
-  contract_check: 37, database_access: 35, driver_shield: 37, goready: 78, small_claim_filing: 49, statement_of_defense: 49,
+  contract_check: 37, database_access: 35, driver_shield: 37, goready: 78, small_claim_filing: 49, statement_of_defense: 49, demand_letter_response: 29,
   employer_claim: 49, worsened_terms: 35, deposit_recovery: 35, deal_cancellation: 32, legal_tech_case: 28, doc_document: 25,
   flight_compensation: 28, labor_wage_demand: 35, labor_resignation_standard: 35, labor_resignation_special: 35,
   labor_resignation_section_11a: 35, doc_article: 30, doc_article_image: 35, doc_proofread: 25,
@@ -59,5 +62,14 @@ const v = parseCheckoutCustomId(`database_access:2:north::ceramics_sanitary,stor
 assert.deepEqual(v, { serviceId: "database_access", quantity: 2, region: "north", coupon: "", category: "ceramics_sanitary,storage_products", priceVersion: PRICE_LIST_VERSION });
 assert.equal(parseCheckoutCustomId("cv_polish:1")?.priceVersion, "", "legacy order: no version");
 assert.equal(parseCheckoutCustomId("cv_polish:1::::zzz"), null, "malformed version rejected");
+
+// 6. Server price parity with UI for demand_letter_response (29 ILS)
+assert.equal(defaultAmountIls("demand_letter_response"), 29, "server defaultAmountIls for demand_letter_response is 29");
+assert.equal(PRICES.demand_letter_response, defaultAmountIls("demand_letter_response"), "PRICES matches server defaultAmountIls for demand_letter_response");
+const __testDir = dirname(fileURLToPath(import.meta.url));
+const demandRespPage = readFileSync(join(__testDir, "../pages/services/demand-letter-response.astro"), "utf8");
+assert.match(demandRespPage, /serviceId="demand_letter_response"/, "UI binds demand_letter_response serviceId");
+assert.match(demandRespPage, /priceLabel\("demand_letter_response"\)/, "UI displays priceLabel(demand_letter_response)");
+assert.match(demandRespPage, /PRICES\.demand_letter_response/, "UI passes PRICES.demand_letter_response to payment/schema");
 
 console.log("checkout-pricing ok");

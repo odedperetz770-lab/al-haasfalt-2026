@@ -28,6 +28,7 @@ export const PRICES = {
   goready: 78,
   small_claim_filing: 49,
   statement_of_defense: 49,
+  demand_letter_response: 29,
   employer_claim: 49,
   worsened_terms: 35,
   deposit_recovery: 35,

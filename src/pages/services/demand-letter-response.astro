@@ -4,10 +4,14 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import SchemaOrg from "../../components/SchemaOrg.astro";
 import LegalHeaderNotice from "../../components/LegalHeaderNotice.astro";
 import LegalDisclaimer from "../../components/LegalDisclaimer.astro";
-import SelfHelpAck from "../../components/SelfHelpAck.astro";
 import LiveDocumentPreview from "../../components/LiveDocumentPreview.astro";
 import ClearDataButton from "../../components/ClearDataButton.astro";
 import ServiceStartShell from "../../components/ServiceStartShell.astro";
+import CustomerAccountGate from "../../components/CustomerAccountGate.astro";
+import PaymentGate from "../../components/PaymentGate.astro";
+import ServicePaymentBox from "../../components/ServicePaymentBox.astro";
+import FormAutosave from "../../components/FormAutosave.astro";
+import { PRICES, priceLabel } from "../../config/prices";
 import "../../styles/pilot-theme.css";
 
 const title = "מענה למכתב התראה לפני תביעה – דחיית דרישה והכחשת חוב | על האספלט";
@@ -20,6 +24,8 @@ const description = "קיבלתם מכתב התראה מעורך דין או ד�
     type="Service"
     title="מענה למכתב התראה ודרישת תשלום"
     description={description}
+    price={PRICES.demand_letter_response}
+    priceCurrency="ILS"
     url="https://al-haasfalt.com/services/demand-letter-response"
   />
 
@@ -44,8 +50,9 @@ const description = "קיבלתם מכתב התראה מעורך דין או ד�
         gets={[
           "מכתב תשובה עובדתי, שקול ומנומק",
           "מענה תוך עמידה במועדים הרשומים במכתב",
-          "עשוי לעצור את ההליך עוד לפני הגעה לבית המשפט",
+          "הפקה אוטומטית אחרי אימות התשלום, ושליחה למייל",
         ]}
+        price={priceLabel("demand_letter_response")}
         note="אין במענה משום ייעוץ משפטי."
         flowTitle="מענה לדרישות והגנה"
         storageKey="demand-letter-response-started"
@@ -74,21 +81,10 @@ const description = "קיבלתם מכתב התראה מעורך דין או ד�
             הדרכה לפי שלב: 1) מזינים פרטי המכתב שהתקבל · 2) מנסחים מענה עובדתי · 3) בודקים תצוגה מקדימה. ללא הבטחת תוצאה.
           </p>
         </aside>
-      <!-- Service not open for ordering: no payment box until Oded decides (see X3 notes) -->
-      <div id="resp-not-open-notice" class="mb-8 rounded-2xl border border-slate-300 bg-slate-100 p-5 text-right space-y-3">
-        <p class="text-sm font-bold text-slate-900 leading-relaxed">
-          השירות בהכנה ועדיין לא פתוח להזמנה. אפשר לפנות אלינו דרך טופס יצירת הקשר.
-        </p>
-        <a
-          href="/contact/"
-          class="inline-flex items-center justify-center min-h-11 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-5 py-3 text-sm text-center transition-colors no-underline"
-        >
-          לטופס יצירת הקשר ←
-        </a>
-      </div>
-
-      <!-- Main Form Container (kept in markup, hidden until the service is opened) -->
-      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 mb-8" id="response-form-container" hidden>
+      <CustomerAccountGate nextPath="/services/demand-letter-response/">
+      <!-- Main Form Container -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 mb-8" id="response-form-container">
+        <FormAutosave target="#demand-response-form" storageKey="demand_letter_response_draft" />
         <LegalHeaderNotice customText="מערכת עזר טכנולוגית לשימוש עצמי (Self-Help): המערכת מסייעת בניסוח עובדתי של מכתב התשובה על בסיס הנתונים שהזנת בלבד. אין במענה משום ייעוץ משפטי, והאחריות לשליחתו חלה על המשתמש." />
 
         <form id="demand-response-form" class="space-y-6">
@@ -209,13 +205,6 @@ const description = "קיבלתם מכתב התראה מעורך דין או ד�
             ></textarea>
           </div>
 
-          <div class="bg-amber-50/60 p-4 rounded-2xl border border-amber-200">
-            <SelfHelpAck
-              id="resp-self-help-ack"
-              label="אני מאשר/ת כי קראתי ואני מסכים/ה לתקנון ותנאי השימוש, ומבין/ה כי השירות הינו כלי עזר טכנולוגי לשימוש עצמי (Self-Help) לעריכת מכתב תשובה עובדתי, ואינו מהווה ייעוץ משפטי או תחליף לעורך דין."
-            />
-          </div>
-
           <LiveDocumentPreview
             documentTitle="מכתב מענה ודחיית דרישת תשלום"
             documentSubtitle="טיוטה מקדימה מבוססת עובדות"
@@ -228,6 +217,8 @@ const description = "קיבלתם מכתב התראה מעורך דין או ד�
           <div class="flex items-center justify-end">
             <ClearDataButton />
           </div>
+
+          <div id="resp-form-error" class="hidden rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-bold text-rose-800" role="alert"></div>
 
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
             <button
@@ -246,6 +237,53 @@ const description = "קיבלתם מכתב התראה מעורך דין או ד�
           </div>
         </form>
       </div>
+
+      <div class="mt-8">
+        <PaymentGate
+          gateId="demand-letter-response"
+          heading={`תשלום מאובטח (${priceLabel("demand_letter_response")})`}
+          formAnchor="#response-form-container"
+          submittedNote={`הפרטים נקלטו במערכת בהצלחה! השלימו את התשלום המאובטח (${priceLabel("demand_letter_response")}) לקבלת מכתב התשובה המלא.`}
+        >
+          <ServicePaymentBox
+            serviceId="demand_letter_response"
+            price={priceLabel("demand_letter_response")}
+            priceNote="הפקת מכתב מענה רשמי למכתב התראה — הפקה אוטומטית אחרי אימות התשלום, ושליחה למייל"
+            amount={String(PRICES.demand_letter_response)}
+            itemName="מענה למכתב התראה לפני תביעה"
+            ctaLabel="המשך לתשלום"
+            trackingId="demand_letter_response_paypal"
+            activatesServiceRequestFromSessionKey="demand-letter-response-service-request-id"
+            disclaimer={[
+              "המכתב נערך אוטומטית על בסיס העובדות שהזנתם בלבד, ואינו מהווה ייעוץ משפטי.",
+              "את המכתב שולחים אתם לצד השני — אנחנו לא שולחים במקומכם.",
+            ]}
+          />
+
+          <div id="resp-post-payment-download" class="hidden mt-6 p-6 rounded-2xl bg-white border-2 border-emerald-400 shadow-sm text-center">
+            <h4 class="text-base font-black text-slate-900 mb-2">מכתב התשובה שלך מוכן!</h4>
+            <p class="text-xs text-slate-600 mb-4">נשלח עותק למייל, ואפשר גם לפתוח או לשמור כ-PDF כאן:</p>
+            <div class="flex items-center justify-center gap-3 flex-wrap">
+              <a
+                id="resp-download-btn"
+                href="#"
+                target="_blank"
+                class="min-h-[44px] px-5 py-3 rounded-xl bg-slate-900 text-white font-bold text-xs hover:bg-slate-800 transition-colors inline-flex items-center gap-2 no-underline"
+              >
+                <span>צפייה והורדת המכתב</span>
+              </a>
+              <button
+                id="resp-print-btn"
+                type="button"
+                class="min-h-[44px] px-5 py-3 rounded-xl bg-emerald-700 text-white font-bold text-xs hover:bg-emerald-600 transition-colors inline-flex items-center gap-2 cursor-pointer"
+              >
+                <span>הדפסה / שמירה כ-PDF</span>
+              </button>
+            </div>
+          </div>
+        </PaymentGate>
+      </div>
+      </CustomerAccountGate>
 
       <Fragment slot="extras">
         <details class="svc-acc">
@@ -272,15 +310,103 @@ const description = "קיבלתם מכתב התראה מעורך דין או ד�
 
 <script>
   const form = document.getElementById("demand-response-form") as HTMLFormElement | null;
+  const submitBtn = document.getElementById("resp-submit-btn") as HTMLButtonElement | null;
+  const errorBox = document.getElementById("resp-form-error");
+  const previewText = document.getElementById("resp-live-preview-text");
+  const postPayBox = document.getElementById("resp-post-payment-download");
+  const downloadBtn = document.getElementById("resp-download-btn") as HTMLAnchorElement | null;
+  const printBtn = document.getElementById("resp-print-btn") as HTMLButtonElement | null;
 
-  form?.addEventListener("submit", (e) => {
+  const REQUEST_KEY = "demand-letter-response-service-request-id";
+
+  function updateLivePreview() {
+    if (!form || !previewText) return;
+    const fd = new FormData(form);
+    const sender = String(fd.get("senderName") || "").trim();
+    const client = String(fd.get("senderClient") || "").trim();
+    const letterDate = String(fd.get("letterDate") || "").trim();
+    const userName = String(fd.get("userName") || "").trim();
+    const reasons = String(fd.get("reasons") || "").trim();
+    if (!sender && !reasons) return;
+    previewText.textContent = `לכבוד ${sender || "[שולח]"} (${client || "[הגוף]"}), מענה למכתב מיום ${letterDate || "[תאריך]"} מאת ${userName || "[שמכם]"}: ${reasons ? reasons.slice(0, 220) + (reasons.length > 220 ? "…" : "") : ""}`;
+  }
+
+  form?.addEventListener("input", updateLivePreview);
+
+  form?.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!form.checkValidity()) {
       form.reportValidity();
       return;
     }
+    errorBox?.classList.add("hidden");
+    const fd = new FormData(form);
+    const payload = {
+      senderName: String(fd.get("senderName") || "").trim(),
+      senderClient: String(fd.get("senderClient") || "").trim(),
+      letterDate: String(fd.get("letterDate") || "").trim(),
+      demandedSum: String(fd.get("demandedSum") || "").trim(),
+      userName: String(fd.get("userName") || "").trim(),
+      userPhone: String(fd.get("userPhone") || "").trim(),
+      userEmail: String(fd.get("userEmail") || "").trim(),
+      reasons: String(fd.get("reasons") || "").trim(),
+    };
 
-    // Client-side only: nothing is sent or charged. Bring the user to the notice.
-    document.getElementById("resp-not-open-notice")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "שומר פרטים ומכין טיוטה…";
+    }
+    try {
+      const res = await fetch("/api/submit-demand-letter-response", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const body = (await res.json().catch(() => ({}))) as { requestId?: string; error?: string };
+      if (!res.ok || !body.requestId) {
+        throw new Error(body.error || "שגיאה בשליחת הטופס. נסו שוב.");
+      }
+      try {
+        sessionStorage.setItem(REQUEST_KEY, body.requestId);
+        sessionStorage.setItem(`resume-submitted:${location.pathname}`, "1");
+        sessionStorage.setItem(`resume-submitted:${location.pathname.replace(/\/+$/, "") || "/"}`, "1");
+      } catch {}
+      document.dispatchEvent(new CustomEvent("resume-form:submitted"));
+      if (submitBtn) {
+        submitBtn.textContent = "הפרטים נקלטו — ממשיכים לתשלום למטה ↓";
+        submitBtn.disabled = false;
+      }
+    } catch (err: any) {
+      if (errorBox) {
+        errorBox.textContent = err?.message || "אירעה שגיאה בעיבוד הטופס.";
+        errorBox.classList.remove("hidden");
+      }
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "הפקת מכתב תשובה רשמי";
+      }
+    }
+  });
+
+  function revealDownload(id: string) {
+    const url = `/api/services/demand-letter-response/download?id=${encodeURIComponent(id)}`;
+    if (downloadBtn) downloadBtn.href = url;
+    postPayBox?.classList.remove("hidden");
+  }
+
+  window.addEventListener("payment:success", (e) => {
+    const id = (e as CustomEvent<{ serviceId?: string }>).detail?.serviceId;
+    if (id !== "demand_letter_response") return;
+    try {
+      const reqId = sessionStorage.getItem(REQUEST_KEY);
+      if (reqId) revealDownload(reqId);
+    } catch {}
+  });
+
+  printBtn?.addEventListener("click", () => {
+    if (downloadBtn?.href && downloadBtn.href !== "#") {
+      const win = window.open(downloadBtn.href, "_blank");
+      win?.addEventListener("load", () => win.print());
+    }
   });
 </script>
