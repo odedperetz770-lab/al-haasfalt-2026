@@ -3647,3 +3647,65 @@ html.ah-stop-motion #main-content :is(a, button, span.svc-cta-pill):is(.btn-lift
   #main-content section.svc-shell { padding-bottom: 0 !important; }
   #main-content section.svc-shell .svc-intro { padding-bottom: 0 !important; }
 }
+
+/* Subtle site-wide motion: soft icon entrance, gentle banner motion, card hover.
+   Respects prefers-reduced-motion and .ah-stop-motion; GPU-only (transform/opacity). */
+@keyframes ah-icon-soft-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ah-banner-gentle-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+:is(.svc-emblem, .svc-fb-art, .home-fam-icon, [data-icon-soft]) {
+  animation: ah-icon-soft-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.svc-family-banner .svc-fb-art {
+  animation: ah-icon-soft-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both, ah-banner-gentle-float 6s ease-in-out 400ms infinite;
+}
+
+:is(.svc-family-banner, .next-step-banner, .home-subtle-banner) {
+  transition: transform 220ms ease-out, box-shadow 220ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.svc-list-card, .portal-grid-card, .doc-card, .blog-card, .nsb-card, .home-tool-pill) {
+    transition: transform 200ms ease-out, box-shadow 200ms ease-out, border-color 200ms ease-out;
+  }
+  :is(.svc-list-card, .portal-grid-card, .doc-card, .blog-card, .nsb-card, .home-tool-pill):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.16);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.svc-emblem, .svc-fb-art, .home-fam-icon, [data-icon-soft], .svc-family-banner .svc-fb-art) {
+    animation: none !important;
+  }
+  :is(.svc-family-banner, .next-step-banner, .home-subtle-banner, .svc-list-card, .portal-grid-card, .doc-card, .blog-card, .nsb-card, .home-tool-pill) {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+html.ah-stop-motion :is(.svc-emblem, .svc-fb-art, .home-fam-icon, [data-icon-soft], .svc-family-banner .svc-fb-art) {
+  animation: none !important;
+}
+html.ah-stop-motion :is(.svc-family-banner, .next-step-banner, .home-subtle-banner, .svc-list-card, .portal-grid-card, .doc-card, .blog-card, .nsb-card, .home-tool-pill) {
+  transition: none !important;
+  transform: none !important;
+}
