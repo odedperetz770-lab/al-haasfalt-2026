@@ -62,7 +62,8 @@
 
   function needsLegalConsent(widget: HTMLElement): boolean {
     const serviceId = widget.closest<HTMLElement>("[data-service-id]")?.dataset.serviceId ?? "";
-    return !OWN_CONSENT_SERVICES.has(serviceId);
+    if (!serviceId) return true;
+    return !OWN_CONSENT_SERVICES.has(serviceId) && !serviceId.startsWith("cv_");
   }
 
   function attachConsent() {
