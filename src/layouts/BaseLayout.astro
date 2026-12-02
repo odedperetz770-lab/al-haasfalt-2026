@@ -177,6 +177,7 @@ for (const group of navCrumbs ? [] : NAV_LINKS) {
 
 const isArabicPage = /^\/ar(\/|$)/.test(Astro.url.pathname);
 const isServicePage = /^\/(ar\/)?(services|goready|appeal|trainings|tools|database|templates|documents|match|small-claims|legal-ai|b2b|submission-guides)(\/|$)/.test(Astro.url.pathname);
+const isCvServicePage = /^\/(ar\/)?services\/(cv|cv-custom|cv-polish|cv-senior|executive-resume)(\/|$)/.test(Astro.url.pathname);
 const needsFormAssets = isServicePage || /^\/(?:ar\/)?(?:contact|account|goready|ask)(\/|$)/.test(Astro.url.pathname);
 const isServicesHubRoot = /^\/(ar\/)?services\/?$/.test(Astro.url.pathname);
 const showFamilyBanner = isServicePage && !isServicesHubRoot;
@@ -408,7 +409,7 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
     <MobileBottomBar />
     <CookieBanner />
     {isArabicPage && <SiteChromeAr />}
-    {isServicePage && <LegalTechDisclaimerModal />}
+    {isServicePage && !isCvServicePage && <LegalTechDisclaimerModal />}
     {/* The assistant button is on every page, Arabic included (its label is translated by SiteChromeAr). */}
     {!/^\/404\/?$/.test(Astro.url.pathname) && <LegalConciergeWidget />}
     <ServicesPortalModal />

@@ -60,7 +60,7 @@ export const candidateServices: Service[] = [
     icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-7 h-7"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
     title: "הזמן הנכון",
     description:
-      "מתלבטים לגבי מעבר חברה, חתימה על חוזה חדש או יציאה לדרך עצמאית? חישוב מפת לידה ומעברים מקומי, יחד עם דוח ניתוח ממוקד בעברית הנשלח ישירות למייל עד 2 ימי עסקים (לרוב מהיר יותר). כלי עזר אישי לקבלת החלטה.",
+      "מתלבטים לגבי מעבר חברה, חתימה על חוזה חדש או יציאה לדרך עצמאית? חישוב מפת לידה ומעברים מקומי, יחד עם דוח ניתוח ממוקד בעברית — הפקה אוטומטית אחרי אימות התשלום, ושליחה למייל. כלי עזר אישי לקבלת החלטה.",
     purpose: "כלי עזר ממוקד לקבלת החלטות בצומת דרכים מקצועי — לא הבטחת דיוק.",
     href: "/services/right-timing/",
     price: priceLabel("right_timing"),

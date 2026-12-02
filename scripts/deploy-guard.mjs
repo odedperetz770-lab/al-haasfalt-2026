@@ -159,8 +159,8 @@ if (!goreadyHe.includes("/ar/goready")) fail("GoReady Hebrew page keeps Arabic C
 if (!goreadyHe.includes("ArabicServiceCta")) fail("GoReady must use the shared Arabic button");
 
 const slaCopy = read("src/lib/sla.ts");
-if (!slaCopy.includes("2 ימי עסקים") || !slaCopy.includes("שבתות וחגים")) {
-  fail("shared SLA copy must be 2 business days excluding Saturdays and holidays");
+if (!slaCopy.includes("הפקה אוטומטית אחרי אימות התשלום") || !slaCopy.includes("שליחה למייל") || slaCopy.includes("2 ימי עסקים")) {
+  fail("shared SLA copy must reflect automated generation after payment and email delivery (no 2 business days promise)");
 }
 const bys = read("src/pages/services/before-you-sign.astro");
 if (bys.includes("מענה תוך יום עסקים") || bys.includes("גישה מיידית לדו")) {

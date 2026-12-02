@@ -81,7 +81,7 @@ const FIXED_ANSWERS: Array<{ id: string; test: (t: string) => boolean; audience:
     audience: "agent",
     name: "קורות חיים",
     url: "/services/cv/",
-    why: (c) => (c.cvPriceIls > 0 ? `קורות חיים: ${c.cvPriceIls} ₪. אחרי בדיקה ואישור נשלח אליך מייל עם קישור להורדת הקובץ (PDF ו-Word), עד 2 ימי עסקים.` : null),
+    why: (c) => (c.cvPriceIls > 0 ? `קורות חיים: ${c.cvPriceIls} ₪. הפקה אוטומטית אחרי אימות התשלום, ושליחה למייל עם קישור להורדת הקובץ (PDF ו-Word).` : null),
   },
   {
     // A representative of THIS site; "שירות לקוחות של בזק" or "לדבר עם המעסיק" are other topics.

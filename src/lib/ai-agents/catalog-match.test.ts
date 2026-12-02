@@ -28,7 +28,7 @@ for (const [text, url] of cases) {
 }
 
 // Exact approved wording.
-assert(fixedAnswer("כמה עולים קורות חיים", FIXED_CONFIG)?.why === `קורות חיים: ${PRICES.cv_polish} ₪. אחרי בדיקה ואישור נשלח אליך מייל עם קישור להורדת הקובץ (PDF ו-Word), עד 2 ימי עסקים.`, "cv wording follows the price");
+assert(fixedAnswer("כמה עולים קורות חיים", FIXED_CONFIG)?.why === `קורות חיים: ${PRICES.cv_polish} ₪. הפקה אוטומטית אחרי אימות התשלום, ושליחה למייל עם קישור להורדת הקובץ (PDF ו-Word).`, "cv wording follows the price");
 assert(fixedAnswer("כמה עולים קורות חיים", { cvPriceIls: 12, lawyerRuleText: null })?.why?.includes("12 ₪"), "cv price is not hard-coded");
 assert(!fixedAnswer("אני צריך עורך דין?", { cvPriceIls: 5, lawyerRuleText: null })?.why.includes("63"), "no section 63 when the fact is not verified");
 assert(!!FIXED_CONFIG.lawyerRuleText && fixedAnswer("אני צריך עורך דין?", FIXED_CONFIG)!.why.includes("63(א)"), "section 63 shown while verified");

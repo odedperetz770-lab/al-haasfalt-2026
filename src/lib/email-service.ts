@@ -99,7 +99,7 @@ export class EmailService {
           </p>
           <div style="background-color: #f8fafc; border-right: 4px solid #1e40af; padding: 15px; margin: 20px 0; font-size: 13px; border-radius: 8px;">
             <p style="margin:0 0 6px 0; font-weight:bold; color:#1e40af;">⏱️ זמני מענה (SLA):</p>
-            <p style="margin:0;">זמינות מענה משוערת: <strong>${sla.formattedDeadlineHebrew}</strong> (${SLA_EMAIL_PAREN}).</p>
+            <p style="margin:0;">הפקה אוטומטית אחרי אימות התשלום, ושליחה למייל.</p>
           </div>
           ${detailsHtml ? `<div style="background-color: #fff7ed; border-right: 4px solid #f97316; padding: 15px; margin: 20px 0; font-size: 13px; border-radius: 8px;">${detailsHtml}</div>` : ''}
           <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin: 25px 0; color: #0f172a;">
@@ -342,13 +342,13 @@ export class EmailService {
     let statusText = '';
     switch (payload.statusStep) {
       case 'received':
-        statusText = `הבקשה והמידע התקבלו בהצלחה. זמינות אספקה משוערת: ${sla.formattedDeadlineHebrew} (${SLA_EMAIL_PAREN})`;
+        statusText = `הבקשה והמידע התקבלו בהצלחה. ${SLA_EMAIL_PAREN}`;
         break;
       case 'processing':
         statusText = 'הנתונים והמסמכים נמצאים כעת בעיבוד אוטומטי';
         break;
       case 'admin_review':
-        statusText = 'ניתוח AI: הקבצים מעובדים ומוצלבים במערכות ה-AI המתקדמות ביותר, והדוח נשלח למייל עד 2 ימי עסקים (לרוב מהיר יותר)';
+        statusText = 'ניתוח AI: הקבצים מעובדים ומוצלבים במערכות ה-AI — הפקה אוטומטית אחרי אימות התשלום, ושליחה למייל';
         break;
       case 'completed':
         statusText = 'התהליך הושלם והתוצר הסופי מוכן עבורך';

@@ -22,8 +22,8 @@ assert(yk.toISOString().startsWith("2026-09-24"), `YK+2 → Thu, got ${yk.toISOS
 const labeled = calculateSlaDeadline(new Date("2026-09-14T10:00:00+03:00"));
 assert(labeled.formattedDeadlineHebrew.includes("רביעי") || labeled.formattedDeadlineHebrew.includes("16"), labeled.formattedDeadlineHebrew);
 
-assert(SLA_REPLY_SHORT.includes("2 ימי עסקים"), "public copy is 2 business days");
-assert(SLA_REPLY_SHORT.includes("שבתות וחגים"), "public copy names Sat and holidays");
+assert(SLA_REPLY_SHORT.includes("הפקה אוטומטית אחרי אימות התשלום"), "public copy reflects auto generation after payment");
+assert(SLA_REPLY_SHORT.includes("שליחה למייל"), "public copy mentions email delivery");
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const before = readFileSync(join(root, "pages/services/before-you-sign.astro"), "utf8");

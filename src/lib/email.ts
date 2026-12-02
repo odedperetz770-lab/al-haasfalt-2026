@@ -4,13 +4,12 @@
  * כולל:
  * 1. מענה אוטומטי מעוצב, מכבד וחם ללקוח הפונה בטופס יצירת קשר (/contact) או טופס ליד
  * 2. התאמה אישית של שלבי ההמשך לפי השירות שנבחר
- * 3. ציון SLA ברור: מענה תוך 1–2 ימי עסקים (ללא שבתות וחגים)
+ * 3. מענה אנושי לפנייה (ללא הבטחת זמן)
  * 4. כפתור פנייה ישירה לוואטסאפ במקרים דחופים
  * 5. חתימה רשמית: "בברכה, צוות על האספלט"
  * 6. התראת מנהל מעוצבת ומקיפה ל-Oded ו-Shelly
  */
 
-import { SLA_EMAIL_PAREN, SLA_REPLY_SHORT } from "./sla";
 import { ASPHALT_SYSTEM_EMAIL, ODED_OPS_EMAIL, SHELLY_GMAIL, OPS_ALERT_RECIPIENTS, OPS_PAYMENT_RECIPIENTS, BRANDED_FROM_DEFAULT } from "./ops-contacts";
 
 export { ASPHALT_SYSTEM_EMAIL, ODED_OPS_EMAIL, SHELLY_GMAIL, OPS_ALERT_RECIPIENTS, OPS_PAYMENT_RECIPIENTS, BRANDED_FROM_DEFAULT };
@@ -205,10 +204,10 @@ export function buildContactCustomerEmail(payload: ContactEmailPayload): {
                   <tr>
                     <td style="vertical-align: middle;">
                       <p style="margin: 0; font-size: 14px; font-weight: 800; color: #15803d;">
-                        ⏱️ זמני מענה (SLA):
+                        המשך טיפול:
                       </p>
                       <p style="margin: 4px 0 0 0; font-size: 13.5px; color: #166534; line-height: 1.5;">
-                        אנו מתחייבים למענה יסודי תוך <strong>1–2 ימי עסקים</strong> (ללא שבתות וחגים). נחזור אליך במספר הטלפון שנמסר: <strong>${escapeHtml(phone)}</strong> או בדוא״ל חוזר.
+                        נבדוק את פנייתך ונחזור אליך במספר הטלפון שנמסר: <strong>${escapeHtml(phone)}</strong> או בדוא״ל חוזר.
                       </p>
                     </td>
                   </tr>
@@ -251,7 +250,7 @@ export function buildContactCustomerEmail(payload: ContactEmailPayload): {
 </html>
 `;
 
-  const text = `שלום ${name},\n\nקיבלנו את פנייתך במוקד «על האספלט» (פנייה #${payload.requestId}) בנושא: ${guidance.serviceName}.\n\nשלבי ההמשך:\n${guidance.nextSteps}\n\nזמני מענה (SLA):\nאנו מתחייבים למענה תוך 1–2 ימי עסקים (ללא שבתות וחגים) בטלפון ${phone} או דרך טופס יצירת הקשר: https://al-haasfalt.com/contact/.\n\nבברכה,\nצוות על האספלט\nal-haasfalt.com`;
+  const text = `שלום ${name},\n\nקיבלנו את פנייתך במוקד «על האספלט» (פנייה #${payload.requestId}) בנושא: ${guidance.serviceName}.\n\nשלבי ההמשך:\n${guidance.nextSteps}\n\nנבדוק את פנייתך ונחזור אליך בטלפון ${phone} או דרך טופס יצירת הקשר: https://al-haasfalt.com/contact/.\n\nבברכה,\nצוות על האספלט\nal-haasfalt.com`;
 
   return { subject, html, text };
 }
@@ -289,7 +288,7 @@ export function buildContactAdminAlertEmail(payload: ContactEmailPayload): {
         ${escapeHtml(guidance.serviceName)}
       </h2>
       <p style="margin: 6px 0 0 0; color: #94a3b8; font-size: 13px;">
-        מזהה פנייה: #${escapeHtml(payload.requestId)} · יעד SLA: 1–2 ימי עסקים
+        מזהה פנייה: #${escapeHtml(payload.requestId)}
       </p>
     </div>
 

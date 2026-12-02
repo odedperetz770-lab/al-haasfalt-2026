@@ -5,18 +5,18 @@
 
 export const SLA_BUSINESS_DAYS = 2;
 
-export const SLA_REPLY_SHORT = "מענה מהיר – עד 2 ימי עסקים (לרוב מהיר יותר, לא כולל שבתות וחגים)";
+export const SLA_REPLY_SHORT = "הפקה אוטומטית אחרי אימות התשלום, ושליחה למייל";
 
-export const SLA_BADGE_WITH_ODED = `עיבוד אוטומטי · ${SLA_REPLY_SHORT}`;
+export const SLA_BADGE_WITH_ODED = SLA_REPLY_SHORT;
 
-export const SLA_DELIVERY_LINE = "התוצר למייל — מענה מהיר, עד 2 ימי עסקים (לרוב מהיר יותר, לא כולל שבתות וחגים) — אחרי עיבוד אוטומטי ובדיקות איכות אוטומטיות.";
+export const SLA_DELIVERY_LINE = "הפקה אוטומטית אחרי אימות התשלום, ושליחה למייל — אחרי עיבוד אוטומטי ובדיקות איכות אוטומטיות.";
 /** Automated services (legal drafts, GoReady, Driver Shield, claims, Right Timing). CV work stays on SLA_DELIVERY_LINE. */
 export const SLA_DELIVERY_LINE_AI =
-  "התוצר יישלח למייל — מענה מהיר, עד 2 ימי עסקים (לרוב מהיר יותר, לא כולל שבתות וחגים) – לאחר עיבוד, הצלבת נתונים וניתוח מעמיק באמצעות מערכות ה-AI המתקדמות ביותר.";
+  "הפקה אוטומטית אחרי אימות התשלום, ושליחה למייל — לאחר עיבוד, הצלבת נתונים וניתוח באמצעות מערכות AI.";
 
-export const SLA_RECEIVED_OK = "קיבלנו. צוות על האספלט יחזור אליכם במענה מהיר – עד 2 ימי עסקים (לרוב מהיר יותר, לא כולל שבתות וחגים).";
+export const SLA_RECEIVED_OK = "קיבלנו. ההפקה מתבצעת אוטומטית אחרי אימות התשלום, והתוצר נשלח למייל.";
 
-export const SLA_EMAIL_PAREN = "עד 2 ימי עסקים, לרוב מהיר יותר (לא כולל שבתות וחגים)";
+export const SLA_EMAIL_PAREN = "הפקה אוטומטית אחרי אימות התשלום, ושליחה למייל";
 
 /** Major public holidays (Gregorian, Asia/Jerusalem). Update yearly. */
 const ISRAEL_PUBLIC_HOLIDAYS = new Set([
