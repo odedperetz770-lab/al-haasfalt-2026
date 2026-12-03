@@ -17,7 +17,7 @@ const FRAME = `<meta name="robots" content="noindex"><meta name="viewport" conte
 body.doc-sample { margin: 0; background: #F3EBDD; font-family: Heebo, Arial, sans-serif; color: #2E2118; }
 .doc-sample-note { position: sticky; top: 0; z-index: 9; background: #2E2118; color: #FFFBF4; font: 600 14px/1.4 Heebo, Arial, sans-serif; text-align: center; padding: 10px 12px; }
 .doc-sample-sheet { position: relative; max-width: 820px; margin: 20px auto 24px; background: #fff; padding: 32px clamp(16px, 5vw, 48px); box-shadow: 0 10px 30px -14px rgba(46, 33, 24, 0.35); overflow: hidden; }
-.doc-sample-sheet::after { content: "דוגמה"; position: absolute; inset: 0; display: grid; place-items: center; font: 900 clamp(64px, 16vw, 140px)/1 Heebo, Arial, sans-serif; color: rgba(46, 33, 24, 0.06); transform: rotate(-24deg); pointer-events: none; }
+.doc-sample-sheet::after { content: "דוגמה"; position: absolute; inset: 0; display: grid; place-items: center; font: 900 clamp(64px, 16vw, 140px)/1 Heebo, Arial, sans-serif; color: rgba(46, 33, 24, 0.18); transform: rotate(-24deg); pointer-events: none; }
 .doc-sample-cta { position: sticky; bottom: 0; z-index: 9; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: rgba(255, 251, 244, 0.96); border-top: 1px solid #E8DFD2; }
 .doc-sample-cta a { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 20px; border-radius: 12px; font: 800 15px/1 Heebo, Arial, sans-serif; text-decoration: none; }
 .doc-sample-cta .main { background: #1A52A6; color: #fff; }

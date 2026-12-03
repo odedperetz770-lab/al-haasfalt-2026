@@ -35,3 +35,8 @@ test("the shell shows the wizard's own step counter even when the page has sever
 test("the sample page sizes the emoji glyphs the build injects (no page-wide warning triangle)", () => {
   assert.match(read("src/pages/doc-preview/[id].html.ts"), /\.emo-icon \{[^}]*width: 1\.1em/);
 });
+
+test("the sample watermark stays readable, also in the small thumbnail", () => {
+  const alpha = Number(read("src/pages/doc-preview/[id].html.ts").match(/content: "דוגמה";[^}]*?rgba\(46, 33, 24, ([\d.]+)\)/)?.[1]);
+  assert.ok(alpha >= 0.15 && alpha <= 0.25, `watermark opacity ${alpha}`);
+});
