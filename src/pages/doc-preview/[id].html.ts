@@ -25,6 +25,8 @@ body.doc-sample { margin: 0; background: #F3EBDD; font-family: Heebo, Arial, san
 .doc-sample-cta .back { color: #2E2118; border: 1px solid #D4C7B5; background: #fff; }
 .doc-sample-cta a:focus-visible { outline: 3px solid #1A52A6; outline-offset: 2px; }
 .in-frame .doc-sample-cta { display: none; }
+/* The build turns emoji into SVG glyphs (src/lib/mono-emoji.ts); this page has no global.css to size them. */
+.emo-icon { display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -0.18em; }
 </style>`;
 
 export const GET: APIRoute = ({ params }) => {

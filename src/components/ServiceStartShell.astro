@@ -739,12 +739,13 @@ const serviceIconSvg = (() => {
       let total = 2;
       // Pages whose wizard keeps its own steps (e.g. the small claim wizard) publish them here.
       const ext = (window as any).__svcExternalProgress as { cur: number; total: number } | undefined;
-      if (steps.length > 1) {
-        cur = current + 1;
-        total = steps.length;
-      } else if (ext && ext.total > 1) {
+      // The wizard sits in the first part of the flow, so there its own counter wins over the part counter.
+      if (ext && ext.total > 1 && current === 0) {
         cur = ext.cur;
         total = ext.total;
+      } else if (steps.length > 1) {
+        cur = current + 1;
+        total = steps.length;
       } else {
         const pay = shell.querySelector<HTMLElement>(
           "[data-payment-gate], #payment-step, .doc-upsells",

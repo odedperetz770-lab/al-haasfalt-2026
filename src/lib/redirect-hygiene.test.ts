@@ -1,0 +1,69 @@
+// Redirect hygiene (Search Console "Redirect error", 3.12.2026): simulates the worker's redirect order
+// (PERMANENT_ROUTER_REDIRECTS, then hidden MATCH, then public/_redirects, then the trailing-slash 307
+// of static assets) and fails on loops, long chains, or a redirect that lands on a slash-less URL.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { MATCH_ENABLED, MATCH_FALLBACK_PATH, isMatchHref } from "./match-visibility";
+
+const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
+
+const worker = read("src/worker.ts");
+const start = worker.indexOf("const PERMANENT_ROUTER_REDIRECTS");
+const permanent: Record<string, string> = Object.fromEntries(
+  [...worker.slice(worker.indexOf("{", start), worker.indexOf("};", start)).matchAll(/"([^"]+)":\s*"([^"]+)"/g)].map((m) => [m[1], m[2]]),
+);
+
+const assetRules: Record<string, string> = Object.fromEntries(
+  read("public/_redirects")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith("#"))
+    .map((l) => l.split(/\s+/))
+    .map(([from, to]) => [from, to]),
+);
+
+function next(path: string, rules: Record<string, string>): string | null {
+  if (permanent[path]) return permanent[path];
+  if (!MATCH_ENABLED && isMatchHref(path) && !/^\/match\/(?:status|connect)\//.test(path)) return MATCH_FALLBACK_PATH;
+  if (rules[path]) return rules[path];
+  if (!path.endsWith("/") && !/\.[a-z0-9]+$/i.test(path)) return `${path}/`;
+  return null;
+}
+
+function follow(from: string, rules: Record<string, string> = assetRules): string[] {
+  const seen = [from];
+  for (let target = next(from, rules); target; target = next(seen[seen.length - 1], rules)) {
+    const path = target.split(/[?#]/)[0];
+    assert.ok(!seen.includes(path), `redirect loop: ${[...seen, path].join(" -> ")}`);
+    seen.push(path);
+    assert.ok(seen.length <= 4, `redirect chain too long: ${seen.join(" -> ")}`);
+  }
+  return seen;
+}
+
+test("every redirect source ends without a loop, within 3 hops, on a final URL", () => {
+  const sources = new Set([...Object.keys(permanent), ...Object.keys(assetRules), "/b2b", "/b2b/", "/ar", "/ar/", "/database", "/ar/goready"]);
+  assert.ok(sources.size > 50, "redirect tables were not parsed");
+  for (const from of sources) {
+    const last = follow(from).at(-1) as string;
+    assert.ok(last.endsWith("/") || /\.[a-z0-9]+$/i.test(last), `${from} ends on ${last}`);
+  }
+});
+
+test("the URLs checked for Search Console answer with a single hop", () => {
+  assert.deepEqual(follow("/b2b/"), ["/b2b/", "/services/"]);
+  assert.deepEqual(follow("/ar"), ["/ar", "/ar/goready/"]);
+  assert.deepEqual(follow("/ar/"), ["/ar/", "/ar/goready/"]);
+  assert.deepEqual(follow("/database"), ["/database", "/database/"]);
+});
+
+test("the simulation does catch a loop", () => {
+  assert.throws(() => follow("/x/", { "/x/": "/y/", "/y/": "/x/" }), /redirect loop/);
+  assert.throws(() => follow("/x/", { "/x/": "/x" }), /redirect loop/);
+});
+
+test("the Google sign-in links stay uncrawlable: they live under /api/, which robots.txt disallows", () => {
+  assert.match(read("public/robots.txt"), /^Disallow: \/api\/\s*$/m);
+  assert.match(read("src/components/CustomerAccountGate.astro"), /href=\{`\/api\/match\/auth\/google\/start\?/);
+});
