@@ -9,7 +9,7 @@ import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { visualRtl } from "./exhibits-bundle";
 import { BUSINESS_FOOTER_TEXT } from "./ops-contacts";
-import { FILE_FOOTER_NOTICE, IMMUTABLE_SELF_HELP_FILE_FOOTER, LEGAL_SHIELD_FOOTER_NOTICE } from "../content/disclaimers";
+import { FILE_FOOTER_NOTICE, LEGAL_SHIELD_FOOTER_NOTICE } from "../content/disclaimers";
 
 export type DocBlock =
   | { t: "h1" | "h2" | "h3" | "p" | "li"; s: string }
@@ -138,6 +138,8 @@ export async function blocksToDocx(blocks: DocBlock[], meta: { title: string; or
       default: return wPara(b.s);
     }
   });
+  // The long legal shield notice appears ONCE, as the last paragraph of the body (not in every page footer).
+  children.push(wPara(LEGAL_SHIELD_FOOTER_NOTICE, { spacing: { before: 240 } }, { size: 16, sizeComplexScript: 16, color: "64748B" }));
   const head = `על האספלט${meta.orderNo ? `   ·   הזמנה ${meta.orderNo}` : ""}`;
   const doc = new Document({
     creator: "על האספלט",
@@ -149,9 +151,7 @@ export async function blocksToDocx(blocks: DocBlock[], meta: { title: string; or
       footers: {
         default: new Footer({
           children: [
-            wPara(IMMUTABLE_SELF_HELP_FILE_FOOTER, { alignment: AlignmentType.CENTER, spacing: { after: 20 } }, { size: 12, sizeComplexScript: 12, color: "64748B" }),
             wPara(FILE_FOOTER_NOTICE, { alignment: AlignmentType.CENTER, spacing: { after: 20 } }, { size: 12, sizeComplexScript: 12, color: "64748B" }),
-            wPara(LEGAL_SHIELD_FOOTER_NOTICE, { alignment: AlignmentType.CENTER, spacing: { after: 30 } }, { size: 12, sizeComplexScript: 12, color: "64748B" }),
             ...(meta.notice && meta.notice !== LEGAL_SHIELD_FOOTER_NOTICE && meta.notice !== FILE_FOOTER_NOTICE ? [wPara(meta.notice, { alignment: AlignmentType.CENTER, spacing: { after: 30 } }, { size: 13, sizeComplexScript: 13, color: "64748B" })] : []),
             wPara(BUSINESS_FOOTER_TEXT, { alignment: AlignmentType.CENTER }, { size: 16, sizeComplexScript: 16, color: "64748B" })
           ]
@@ -213,8 +213,8 @@ export async function blocksToPdf(blocks: DocBlock[], meta: { title: string; ord
   header(page);
 
   // The immutable legal shield notice sits above the footer line on every page; the text stops above it.
-  const fullNotice = [IMMUTABLE_SELF_HELP_FILE_FOOTER, FILE_FOOTER_NOTICE, meta.notice, LEGAL_SHIELD_FOOTER_NOTICE]
-    .filter(Boolean)
+  const fullNotice = [FILE_FOOTER_NOTICE, meta.notice]
+    .filter((v): v is string => Boolean(v) && (v === FILE_FOOTER_NOTICE || v !== LEGAL_SHIELD_FOOTER_NOTICE))
     .filter((v, idx, arr) => arr.indexOf(v) === idx)
     .join("\n");
   const noticeSize = 6;
@@ -258,6 +258,21 @@ export async function blocksToPdf(blocks: DocBlock[], meta: { title: string; ord
       page.drawRectangle({ x: MARGIN, y: y + lead * 0.45, width, height: 0.6, color: rgb(0.8, 0.84, 0.88) });
     }
     y -= b.t === "li" ? 1 : 5;
+  }
+
+  // The legal shield notice is drawn ONCE, after the last content block (regular, small, muted).
+  {
+    const shieldSize = 8;
+    const shieldLead = shieldSize * 1.5;
+    const shieldLines = wrap(LEGAL_SHIELD_FOOTER_NOTICE, regular, shieldSize, width);
+    y -= 12;
+    ensure(shieldLead * shieldLines.length);
+    for (const line of shieldLines) {
+      ensure(shieldLead);
+      const v = visualRtl(line);
+      page.drawText(v, { x: right - regular.widthOfTextAtSize(v, shieldSize), y, size: shieldSize, font: regular, color: COLORS.muted });
+      y -= shieldLead;
+    }
   }
 
   const pages = doc.getPages();

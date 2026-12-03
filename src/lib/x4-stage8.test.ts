@@ -1,8 +1,10 @@
 // X4 stage 8: disclaimers, file footer notice, driver transfer route, venue basis, catalog ceiling.
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { fileURLToPath } from "node:url";
 import JSZip from "jszip";
-import { SERVICE_START_NOTICE, FILE_FOOTER_NOTICE, SELF_HELP_ACK_TEXT as ACK } from "../content/disclaimers.ts";
+import * as disclaimers from "../content/disclaimers.ts";
+import { SERVICE_START_NOTICE, FILE_FOOTER_NOTICE, LEGAL_SHIELD_FOOTER_NOTICE, SELF_HELP_ACK_TEXT as ACK } from "../content/disclaimers.ts";
 import { SELF_HELP_ACK_TEXT } from "./self-help.ts";
 import { blocksToDocx, blocksToPdf } from "./doc-render.ts";
 import { isLegalDeliveryPath, withPrintFooter } from "./delivery-document.ts";
@@ -36,6 +38,36 @@ assert.ok(printed.includes("@bottom-center") && printed.includes('content:"a\\3C
 assert.ok(!withPrintFooter("<html><head></head><body></body></html>", 'x"</style>').includes('x"</style>'), "a quote or </style> in the notice cannot break out of the CSS string");
 const draft = draftPdfDocument({ bodyHtml: "<p>x</p>", title: "t", lang: "he", stylesheets: [], fontCss: "" });
 assert.ok(draft.includes(FILE_FOOTER_NOTICE), "free draft PDF carries the footer notice");
+
+// Footer decision (03.12.2026): ONE short line (FILE_FOOTER_NOTICE) per page, the shield notice ONCE at the end of the body.
+const countOf = (hay: string, needle: string) => hay.split(needle).length - 1;
+const xmlText = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/'/g, "&apos;");
+{
+  const legalDocx = await JSZip.loadAsync(await blocksToDocx(blocks, { title: "t", notice: LEGAL_SHIELD_FOOTER_NOTICE }));
+  const footerXml = (await Promise.all(Object.keys(legalDocx.files).filter((n) => /word\/footer\d*\.xml$/.test(n)).map((n) => legalDocx.file(n)!.async("string")))).join("");
+  const bodyXml = await legalDocx.file("word/document.xml")!.async("string");
+  assert.ok(footerXml.includes(FILE_FOOTER_NOTICE), "docx footer carries FILE_FOOTER_NOTICE");
+  assert.ok(!footerXml.includes(xmlText(LEGAL_SHIELD_FOOTER_NOTICE).slice(0, 60)), "docx footer does not carry the shield notice");
+  assert.equal(countOf(bodyXml, xmlText(LEGAL_SHIELD_FOOTER_NOTICE)), 1, "shield notice appears exactly once in the docx body");
+  assert.ok(bodyXml.indexOf(xmlText(LEGAL_SHIELD_FOOTER_NOTICE)) > bodyXml.indexOf("גוף"), "shield notice comes after the last content block");
+  const legalPdf = await blocksToPdf(blocks, { title: "t", notice: LEGAL_SHIELD_FOOTER_NOTICE }, { regular: font("LiberationSans-Regular.ttf"), bold: font("LiberationSans-Bold.ttf") });
+  assert.equal(new TextDecoder().decode(legalPdf.slice(0, 5)), "%PDF-");
+}
+assert.equal(countOf(draft, LEGAL_SHIELD_FOOTER_NOTICE), 1, "draft PDF html has the shield notice exactly once");
+assert.ok(draft.indexOf(LEGAL_SHIELD_FOOTER_NOTICE) > draft.indexOf("<p>x</p>") && draft.indexOf(LEGAL_SHIELD_FOOTER_NOTICE) < draft.indexOf("</main>"), "shield notice sits after the body, inside <main>");
+assert.ok(draft.includes('class="draft-shield"'));
+assert.equal("TOS_CHECKBOX_ACK_TEXT" in disclaimers, false);
+assert.equal("IMMUTABLE_SELF_HELP_FILE_FOOTER" in disclaimers, false);
+{
+  // No copy of the shield sentence in src keeps the two typos (תואמותו, חיווי דעת).
+  const srcDir = fileURLToPath(new URL("..", import.meta.url));
+  const walk = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${dir}/${e.name}`) : /\.(ts|astro)$/.test(e.name) && !e.name.endsWith(".test.ts") ? [`${dir}/${e.name}`] : []));
+  for (const f of walk(srcDir)) {
+    const t = fs.readFileSync(f, "utf8");
+    assert.ok(!t.includes("תואמותו"), `typo in ${f}`);
+    assert.ok(!t.includes("ייעוץ, חיווי דעת, אבחון"), `typo in the shield sentence in ${f}`);
+  }
+}
 
 // Driver transfer route.
 assert.equal(DRIVER_TRANSFER_LIVE, false);

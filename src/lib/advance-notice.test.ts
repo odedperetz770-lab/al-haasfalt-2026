@@ -3,8 +3,8 @@ import { advanceNoticeFrom, advanceNoticeTable, type NoticeTable } from "./advan
 import { LEGAL_FACTS, type LegalFact } from "./legal-facts.ts";
 import { noticePeriod } from "../data/document-formats.ts";
 
-// Unverified today, so the UI keeps using noticePeriod().
-assert.equal(advanceNoticeTable(), null);
+// Verified on 3.12.2026 (Oded); the copies below also test the unverified and broken cases.
+assert.ok(advanceNoticeTable(), "the live fact is verified");
 
 const raw = LEGAL_FACTS.find((f) => f.id === "advance-notice-table")!;
 assert.ok(raw.value, "the table value is stored");

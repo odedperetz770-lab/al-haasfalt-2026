@@ -20,7 +20,8 @@ import {
   calculateProcedureDeadline,
   DETERMINISTIC_CALC_DISCLAIMER,
 } from "../utils/dateCalculators.ts";
-import { AI_PRIVACY_DISCLOSURE, IMMUTABLE_SELF_HELP_FILE_FOOTER } from "../content/disclaimers.ts";
+import * as disclaimers from "../content/disclaimers.ts";
+const { AI_PRIVACY_DISCLOSURE } = disclaimers;
 
 const root = join(process.cwd());
 
@@ -296,9 +297,9 @@ test("6. WALL 2: PrePaymentWaiver checkbox lock, immutable file footer & determi
   assert.ok(waiverTsx.includes("disabled={!checked}"), "PrePaymentWaiver.tsx must lock checkout button until checked");
   assert.ok(existsSync(join(root, "src/components/PrePaymentWaiver.tsx")), "src/components/PrePaymentWaiver.tsx must exist");
 
-  const expectedFooter =
-    "מסמך זה הופק כטיוטה לעיון ולשימוש עצמי בלבד באמצעות מערכת אוטומטית (Self-Help) ואינו מהווה חוות דעת משפטית.";
-  assert.equal(IMMUTABLE_SELF_HELP_FILE_FOOTER, expectedFooter);
+  // The second immutable footer was removed (one short footer line + the shield notice once at the end of the body).
+  assert.ok(!("IMMUTABLE_SELF_HELP_FILE_FOOTER" in disclaimers), "IMMUTABLE_SELF_HELP_FILE_FOOTER is gone");
+  assert.ok(!("TOS_CHECKBOX_ACK_TEXT" in disclaimers), "TOS_CHECKBOX_ACK_TEXT is gone");
 
   // Deterministic math logic test
   assert.ok(existsSync(join(root, "src/utils/dateCalculators.ts")), "src/utils/dateCalculators.ts must exist");

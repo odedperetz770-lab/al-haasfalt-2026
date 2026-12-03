@@ -338,3 +338,17 @@ Oded: "מאשר מעבר לשלב 10". Plan + exists/missing table: [`stage-10-p
 **Follow-ups (not done):** the revision link is not issued for cv_polish / cv_custom / contract generation / screening (they have their own revision systems or none), while the FAQ promises it for CV; the email revision block still uses #f4a236 / #1a2a4a (Oded's email, existing).
 
 ## Stage 10 done. Next: stage 11 (refund request form) - waits for "מאשר מעבר לשלב 11"
+
+## Stage 11 (X4): refund request form - done 03.12.2026
+Oded: approved keeping the E:\ implementation (optional order number + separate optional `revisionToken` field). Plan + exists/missing table: [`stage-11-plan.md`](stage-11-plan.md). No money action anywhere; PayPal untouched.
+- **Already existed (not rebuilt):** `/refund-request/` linked from the refund policy, pay box and order page (`?order=AS-…` prefill), saved in D1 (`refund_requests` + `refund_request` service request), mail to Oded (Resend), customer confirmation mail, rate limit.
+- **Built (E:\ version):**
+  - `src/lib/refund-lookup.ts`: matches an order by `AS-######` (`service_requests`, `lt_cases`) or by revision token / pasted `/revise/<token>` link (`revision_windows`), verifies case-insensitive email match; returns one unified 400 error for not-found / malformed / email-mismatch without saving anything; allows unlinked submission when both fields are left blank (flagged as "לא מקושרת להזמנה" in Oded's mail).
+  - `src/pages/refund-request.astro`: keeps `orderNo` optional and adds an optional `revisionToken` input field below it (`dir="ltr"`).
+  - Oded's mail (`src/worker.ts` + `refundOrderBlockHtml`): includes linked order number, status, paid amount, PayPal order ID, and a PayPal activity link (`paypal.com/activity/payment/<captureId>` or activities page — URL only, no API call). Linked order metadata is stored in `service_requests.payload_json` (`linkedOrder`). No migration.
+  - `src/lib/x4-stage11.test.ts` (node:sqlite D1): found, email mismatch, not found, malformed, refund rows excluded, `lt_cases`, revision token & pasted link, unlinked submission, PayPal URL with/without capture, handler returns before INSERT on failed lookup.
+- Tests: `npm test` all pass (233 files, including `x4-stage11.test.ts`).
+
+**Wording for approval (TODO: תוכן ממתין לאישור עודד):** optional `revisionToken` label & hint in `src/pages/refund-request.astro`, unified lookup error message in `src/worker.ts`.
+
+## Stage 11 done. Next: stage 12 (mobile polish) - waits for "מאשר מעבר לשלב 12"

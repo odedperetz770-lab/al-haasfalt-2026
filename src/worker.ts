@@ -304,6 +304,7 @@ import { handleAsk, handleAskTopics } from "./lib/legal-qa-handler";
 import { searchCompanies, lookupVehicle } from "./lib/gov-api";
 import { parseCoupons, calculateDiscount } from "./lib/coupons";
 import { ensureOrderNo } from "./lib/order-number";
+import { lookupRefundOrder, refundOrderBlockHtml, type RefundLinkedOrder } from "./lib/refund-lookup";
 import { EVIDENCE_TRANSCRIPT_LIVE, EVIDENCE_TRANSCRIPT_MAX_AUDIO_BYTES, EVIDENCE_TRANSCRIPT_MAX_TEXT_CHARS, SAMPLE_TRANSCRIPT_SEGMENTS, segmentsFromText, segmentsFromWhisper } from "./lib/evidence-transcript";
 import { transcribeWithWhisper } from "./lib/whisper";
 import { INTERVIEW_PREP_LIVE, INTERVIEW_PREP_UNAVAILABLE_TEXT } from "./lib/interview-prep-availability";
@@ -1303,6 +1304,19 @@ async function handleSubmitRefundRequest(request: Request, env: Env): Promise<Re
     return Response.json({ error: "נא לבחור את היקף ההחזר המבוקש." }, { status: 400 });
   }
 
+  // X4 stage 11: an order number or revision link, when given, must point to a real order
+  // with the same email; otherwise nothing is saved. Read-only, no PayPal call.
+  const lookup = await lookupRefundOrder(env.DB, { orderNo: body.orderNo, revisionToken: body.revisionToken, email });
+  if (lookup.kind !== "matched" && lookup.kind !== "unlinked") {
+    console.warn("[refund-request] order lookup failed", lookup.kind);
+    // TODO: תוכן ממתין לאישור עודד (one message for "not found" and "other email", so order numbers cannot be probed)
+    return Response.json(
+      { error: "לא מצאנו הזמנה שתואמת את מספר ההזמנה (או קישור התיקון) ואת כתובת הדוא״ל. בדקו את הפרטים, או השאירו את השדה ריק ושלחו בלי מספר הזמנה." },
+      { status: 400 },
+    );
+  }
+  const linkedOrder: RefundLinkedOrder | null = lookup.kind === "matched" ? lookup.order : null;
+
   const customerId = await upsertCustomer(env.DB, { email, phone });
   const serviceRequestId = await createServiceRequest(env.DB, {
     serviceType: "refund_request",
@@ -1310,7 +1324,10 @@ async function handleSubmitRefundRequest(request: Request, env: Env): Promise<Re
     contactEmail: email,
     contactPhone: phone,
     payload: {
-      orderNo: orderNo || undefined,
+      orderNo: linkedOrder?.orderNo || orderNo || undefined,
+      linkedOrder: linkedOrder
+        ? { source: linkedOrder.source, id: linkedOrder.id, orderNo: linkedOrder.orderNo, paypalOrderId: linkedOrder.payment?.paypalOrderId ?? null }
+        : null,
       serviceName,
       amountPaid,
       deliverableStatus,
@@ -1376,7 +1393,8 @@ async function handleSubmitRefundRequest(request: Request, env: Env): Promise<Re
   });
 
   // Immediate admin internal notification
-  const adminSubject = `🚨 בקשת החזר כספי (החזר ללא ויכוח) | ${orderNo ? `${orderNo} | ` : ""}${fullName} (${phone}) | ₪${amountPaid}`;
+  const subjectOrderNo = linkedOrder?.orderNo || "";
+  const adminSubject = `🚨 בקשת החזר כספי (החזר ללא ויכוח) | ${subjectOrderNo ? `${subjectOrderNo} | ` : ""}${fullName} (${phone}) | ₪${amountPaid}`;
   const adminHtml = `
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
@@ -1432,6 +1450,7 @@ async function handleSubmitRefundRequest(request: Request, env: Env): Promise<Re
           <td style="padding: 10px 0; border-bottom: 1px solid #334155; color: #f8fafc; font-size: 14px;">${escapeHtml(deliverableStatus)}</td>
         </tr>
       </table>
+      ${refundOrderBlockHtml(linkedOrder)}
       <div style="background-color: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 18px; margin-bottom: 24px;">
         <p style="margin: 0 0 8px 0; font-size: 12px; font-weight: 700; color: #94a3b8;">סיבת הבקשה להחזר:</p>
         <p style="margin: 0; font-size: 14px; color: #e2e8f0; line-height: 1.6; white-space: pre-line;">${escapeHtml(reason)}</p>

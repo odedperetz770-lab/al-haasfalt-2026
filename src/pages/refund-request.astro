@@ -95,6 +95,16 @@ import { SITE_NAME } from "../consts";
             class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" placeholder="AS-" />
         </div>
 
+        <!-- X4 stage 11: revision link as an alternative to the order number. TODO: תוכן ממתין לאישור עודד (label + hint) -->
+        <div>
+          <label for="revisionToken" class="block font-bold text-xs sm:text-sm text-slate-800 mb-1.5">
+            או: קישור התיקון מהמייל (אם אין מספר הזמנה)
+          </label>
+          <input type="text" id="revisionToken" name="revisionToken" maxlength="300" inputmode="url" autocomplete="off" dir="ltr"
+            class="w-full text-right rounded-xl border border-slate-300 px-3 py-2.5 text-sm" placeholder="https://al-haasfalt.com/revise/..." />
+          <p class="text-xs text-slate-500 mt-1">אם מילאתם מספר הזמנה או קישור, נבדוק שההזמנה קיימת ושהיא שייכת לכתובת הדוא״ל שתמלאו למטה.</p>
+        </div>
+
         <div>
           <label for="fullName" class="block font-bold text-xs sm:text-sm text-slate-800 mb-1.5">
             שם מלא של הלקוח *
@@ -425,6 +435,7 @@ import { SITE_NAME } from "../consts";
           },
           body: JSON.stringify({
             orderNo: (document.getElementById("orderNo") as HTMLInputElement | null)?.value?.trim() || "",
+            revisionToken: (document.getElementById("revisionToken") as HTMLInputElement | null)?.value?.trim() || "",
             fullName,
             email,
             phone,
@@ -443,6 +454,7 @@ import { SITE_NAME } from "../consts";
           if (errorBanner) {
             errorBanner.textContent = errMsg;
             errorBanner.classList.remove("hidden");
+            errorBanner.scrollIntoView({ behavior: "smooth", block: "center" });
           }
           return;
         }

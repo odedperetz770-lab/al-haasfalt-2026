@@ -1,4 +1,4 @@
-import { FILE_FOOTER_NOTICE, IMMUTABLE_SELF_HELP_FILE_FOOTER, LEGAL_SHIELD_FOOTER_NOTICE } from "../content/disclaimers";
+import { FILE_FOOTER_NOTICE, LEGAL_SHIELD_FOOTER_NOTICE } from "../content/disclaimers";
 import { printFooterCss } from "./delivery-document";
 
 /**
@@ -46,6 +46,8 @@ export function safeStylesheets(paths: unknown, origin: string): string[] {
 /** Text of the diagonal draft watermark (opt-in: pass it as `watermark` to draftPdfDocument). */
 export const DRAFT_WATERMARK_TEXT = "טיוטה לסקירה — על האספלט";
 
+const escapeHtmlText = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
 export function draftPdfDocument(args: { bodyHtml: string; title: string; lang: "he" | "ar" | "bi"; stylesheets: string[]; fontCss: string; watermark?: string }): string {
   const title = args.title.replace(/[<>&"]/g, "").slice(0, 120) || "טיוטה";
   const watermark = (args.watermark ?? "").replace(/[<>&"]/g, "").trim().slice(0, 120);
@@ -63,6 +65,7 @@ html,body{background:#fff}
 body{margin:0;font-family:Heebo,"Noto Sans Arabic",Arial,sans-serif;color:#1f2937}
 [lang="ar"],[lang="ar"] *{font-family:"Noto Sans Arabic",Heebo,Arial,sans-serif}
 .draft-pdf{max-width:180mm;margin:0 auto}${watermarkCss}
-${printFooterCss(`${IMMUTABLE_SELF_HELP_FILE_FOOTER} · ${LEGAL_SHIELD_FOOTER_NOTICE} (${FILE_FOOTER_NOTICE})`)}
-</style></head><body>${watermarkHtml}<main class="draft-pdf">${args.bodyHtml}</main></body></html>`;
+${printFooterCss(FILE_FOOTER_NOTICE)}
+.draft-shield{margin-top:10mm;font-size:8pt;color:#64748B;line-height:1.5;page-break-inside:avoid}
+</style></head><body>${watermarkHtml}<main class="draft-pdf">${args.bodyHtml}<p class="draft-shield" lang="he">${escapeHtmlText(LEGAL_SHIELD_FOOTER_NOTICE)}</p></main></body></html>`;
 }

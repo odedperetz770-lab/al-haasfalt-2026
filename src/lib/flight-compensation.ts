@@ -6,7 +6,7 @@
  * into a structured 14-day demand letter or small-claims complaint. No legal representation, no win-rate evaluation.
  */
 
-import { LEGAL_SHIELD_FOOTER_NOTICE } from "../content/disclaimers";
+import { FILE_FOOTER_NOTICE, LEGAL_SHIELD_FOOTER_NOTICE } from "../content/disclaimers";
 
 /** Local HTML escape (tiny on purpose: keeps admin-shell / design tokens out of the client bundle). */
 function escapeHtml(value: string): string {
@@ -363,7 +363,7 @@ function wrapHtmlDocument(rawTitle: string, subject: string, bodyText: string, i
   <meta charset="utf-8"/>
   <title>${title}</title>
   <style>
-    @page { size: A4; margin: 20mm; @bottom-center { content: "${LEGAL_SHIELD_FOOTER_NOTICE.replace(/"/g, '\\"')}"; font-size: 8pt; color: #475569; } }
+    @page { size: A4; margin: 20mm; @bottom-center { content: "${FILE_FOOTER_NOTICE.replace(/"/g, '\\"')}"; font-size: 8pt; color: #475569; } }
     body {
       font-family: 'David', 'Frank Ruehl', 'Times New Roman', Arial, sans-serif;
       font-size: 11pt;
