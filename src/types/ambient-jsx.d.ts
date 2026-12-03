@@ -17,26 +17,6 @@ declare module "@axe-core/react" {
   ): Promise<void>;
 }
 
-declare module "@playwright/test" {
-  export interface Page {
-    goto(url: string, options?: Record<string, any>): Promise<any>;
-    locator(selector: string): any;
-    evaluate<R>(pageFunction: (...args: any[]) => R, arg?: any): Promise<R>;
-    keyboard: { press(key: string): Promise<void> };
-    waitForLoadState(state?: string): Promise<void>;
-  }
-  export const test: {
-    (title: string, fn: (args: { page: Page }) => Promise<void> | void): void;
-    describe(title: string, fn: () => void): void;
-  };
-  export function expect(actual: any): {
-    toEqual(expected: any): void;
-    toBe(expected: any): void;
-    toBeTruthy(): void;
-    toHaveLength(len: number): void;
-  };
-}
-
 declare module "@axe-core/playwright" {
   export class AxeBuilder {
     constructor(options: { page: any });

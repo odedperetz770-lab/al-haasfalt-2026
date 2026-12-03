@@ -499,6 +499,9 @@ import { DIGITAL_PRODUCT_CANCELLATION_NOTICE } from "../content/disclaimers";
           }
           if (fallbackCta && fallbackCta.hasAttribute("data-live-price"))
             fallbackCta.setAttribute("data-live-price", q.serviceId);
+          // A two-price box (articles) has no live id on the button: the quote is what puts the price on it.
+          else if (fallbackCta && paymentState !== "unavailable")
+            fallbackCta.textContent = "המשך לתשלום – " + q.amount + " ₪ כולל מע״מ";
           const cardAmount = card.querySelector("[data-pp-card-amount]");
           if (cardAmount) cardAmount.textContent = q.amount + " ₪ כולל מע״מ";
         })
