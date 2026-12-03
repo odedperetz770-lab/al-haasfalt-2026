@@ -3,8 +3,11 @@
 // of static assets) and fails on loops, long chains, or a redirect that lands on a slash-less URL.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { MATCH_ENABLED, MATCH_FALLBACK_PATH, isMatchHref } from "./match-visibility";
+import { checkDatabaseAntiScrapingWaf } from "./database-waf.ts";
 
 const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
 
@@ -63,7 +66,49 @@ test("the simulation does catch a loop", () => {
   assert.throws(() => follow("/x/", { "/x/": "/x" }), /redirect loop/);
 });
 
-test("the Google sign-in links stay uncrawlable: they live under /api/, which robots.txt disallows", () => {
+test("the Google sign-in controls are non-crawlable buttons (never <a href> to OAuth redirect)", () => {
   assert.match(read("public/robots.txt"), /^Disallow: \/api\/\s*$/m);
-  assert.match(read("src/components/CustomerAccountGate.astro"), /href=\{`\/api\/match\/auth\/google\/start\?/);
+  const btn = read("src/components/GoogleSignInButton.astro");
+  assert.match(btn, /<button\b[\s\S]*data-auth-href=\{href\}/, "GoogleSignInButton renders a <button> with data-auth-href");
+  assert.doesNotMatch(btn, /<a\b[^>]*\bhref=/i, "GoogleSignInButton must not emit a crawlable <a> link");
+
+  const gate = read("src/components/CustomerAccountGate.astro");
+  assert.match(gate, /google\.setAttribute\("data-auth-href"/, "CustomerAccountGate updates data-auth-href");
+  assert.doesNotMatch(gate, /google\.setAttribute\("href"/, "CustomerAccountGate must not set href on Google button");
+
+  const srcDir = fileURLToPath(new URL("..", import.meta.url));
+  const walk = (dir: string): string[] =>
+    readdirSync(dir).flatMap((name) => {
+      const p = join(dir, name);
+      if (statSync(p).isDirectory()) return walk(p);
+      return name.endsWith(".astro") ? [p] : [];
+    });
+  for (const dir of [join(srcDir, "pages"), join(srcDir, "components")]) {
+    for (const file of walk(dir)) {
+      const src = readFileSync(file, "utf8");
+      assert.doesNotMatch(src, /<a\b[^>]*href=["'`{][^>]*\/api\/match\/auth\/google\/start/i, `crawlable OAuth link in ${file}`);
+    }
+  }
+});
+
+test("Googlebot and search crawlers on public /database/ HTML pages never hit 429, while /api/database/ stays protected", () => {
+  const log = new Map<string, number[]>();
+  const gbotHeaders = { "User-Agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", "CF-Connecting-IP": "66.249.66.1" };
+  for (let i = 0; i < 45; i++) {
+    const res = checkDatabaseAntiScrapingWaf(new Request("https://al-haasfalt.com/database/ceramics_sanitary/", { headers: gbotHeaders }), "/database/ceramics_sanitary/", log);
+    assert.equal(res.blocked, false, `Googlebot request #${i + 1} to public /database/ must not be blocked`);
+  }
+
+  // Scraper bots stay blocked on both /database/ and /api/database/.
+  const curlReq = new Request("https://al-haasfalt.com/database/", { headers: { "User-Agent": "curl/8.0.1" } });
+  assert.equal(checkDatabaseAntiScrapingWaf(curlReq, "/database/", log).blocked, true);
+
+  // /api/database/ stays rate-limited even with a Googlebot User-Agent.
+  const apiLog = new Map<string, number[]>();
+  let apiBlocked = false;
+  for (let i = 0; i < 35; i++) {
+    const res = checkDatabaseAntiScrapingWaf(new Request("https://al-haasfalt.com/api/database/search", { headers: gbotHeaders }), "/api/database/search", apiLog);
+    if (res.blocked) apiBlocked = true;
+  }
+  assert.equal(apiBlocked, true, "/api/database/ remains rate-limited after 30 req/min");
 });

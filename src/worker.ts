@@ -618,34 +618,7 @@ function isBypassRateLimited(ip: string): boolean {
   return timestamps.length > BYPASS_RATE_LIMIT_MAX_REQUESTS;
 }
 
-// Anti-Scraping WAF rate limiter & bot filter for business database endpoints
-const DATABASE_WAF_WINDOW_MS = 60_000;
-const DATABASE_WAF_MAX_REQUESTS = 30; // Max 30 requests / minute
-const databaseWafLog = new Map<string, number[]>();
-
-// Link-preview bots that read a shared page's title and image (LinkedIn's says "Apache-HttpClient").
-const LINK_PREVIEW_BOTS = ["linkedinbot", "facebookexternalhit", "whatsapp", "twitterbot", "telegrambot", "slackbot", "discordbot", "pinterest", "skypeuripreview"];
-
-function checkDatabaseAntiScrapingWaf(request: Request, path = ""): { blocked: boolean; reason?: string } {
-  const userAgent = (request.headers.get("User-Agent") || "").toLowerCase();
-  // A shared /database/ link must show its card; the data API stays closed to them.
-  if (!path.startsWith("/api/") && LINK_PREVIEW_BOTS.some((b) => userAgent.includes(b))) return { blocked: false };
-  const botPatterns = ["python-requests", "python-urllib", "curl/", "wget/", "scrapy", "gocollect", "httpclient", "java/", "aiohttp"];
-  if (!userAgent || botPatterns.some((p) => userAgent.includes(p))) {
-    return { blocked: true, reason: "Scraper or unauthorized automated access detected by Anti-Scraping WAF." };
-  }
-
-  const ip = request.headers.get("CF-Connecting-IP") || request.headers.get("X-Forwarded-For") || "127.0.0.1";
-  const now = Date.now();
-  const timestamps = (databaseWafLog.get(ip) ?? []).filter((t) => now - t < DATABASE_WAF_WINDOW_MS);
-  timestamps.push(now);
-  databaseWafLog.set(ip, timestamps);
-
-  if (timestamps.length > DATABASE_WAF_MAX_REQUESTS) {
-    return { blocked: true, reason: "Rate limit exceeded for database endpoints (max 30 req/min)." };
-  }
-  return { blocked: false };
-}
+import { checkDatabaseAntiScrapingWaf } from "./lib/database-waf";
 
 // R2 Cleanup Policy: deletes temporary files uploaded over 24h ago
 /**
@@ -12737,6 +12710,9 @@ const PERMANENT_ROUTER_REDIRECTS: Record<string, string> = {
   "/cv-preview/": "/services/cv/",
   "/services/small-claims-claim": "/services/small-claim-filing/",
   "/services/small-claims-claim/": "/services/small-claim-filing/",
+  "/ar": "/ar/goready/",
+  "/ar/": "/ar/goready/",
+  "/database": "/database/",
   "/sitemap.xml": "/sitemap-index.xml",
 };
 
