@@ -9,7 +9,7 @@
  */
 
 /** Date the price list below took effect. Admin overrides stored before it are ignored (service-prices.ts). */
-export const PRICE_LIST_EFFECTIVE = "2026-11-19";
+export const PRICE_LIST_EFFECTIVE = "2026-12-03";
 
 export const PRICES = {
   cv_polish: 49,
@@ -34,22 +34,30 @@ export const PRICES = {
   deposit_recovery: 35,
   deal_cancellation: 32,
   legal_tech_case: 28,
-  /** "כל מסמך ומסמך": letters and agreements (not articles, not proofreading). */
+  /** "כל מכתב ומכתב": letters (25 ₪). */
   doc_document: 25,
-  /** Blog article without an image (doc kind "article", withImage false). */
-  doc_article: 30,
-  /** Blog article with a custom image (doc kind "article", withImage true). */
-  doc_article_image: 35,
+  /** "כל הסכם והסכם": agreements — lease, MOU, NDA (35 ₪). */
+  doc_agreement: 35,
+  /** Blog article aliases (short / short + image). */
+  doc_article: 35,
+  doc_article_image: 40,
+  /** Blog article by length and optional AI image (+5 ₪ for any length). */
+  doc_article_short: 35,
+  doc_article_short_image: 40,
+  doc_article_medium: 40,
+  doc_article_medium_image: 45,
+  doc_article_long: 45,
+  doc_article_long_image: 50,
   /** Proofreading (doc kind "proofread"). */
   doc_proofread: 25,
-  evidence_transcript: 5, // not live (EVIDENCE_TRANSCRIPT_LIVE=false); not in the 19.11 list
+  evidence_transcript: 25, // not live (EVIDENCE_TRANSCRIPT_LIVE=false)
   flight_compensation: 28,
   labor_wage_demand: 35,
-  labor_hearing_notice: 5, // page redirects to the documents hub (doc_document); not in the 19.11 list
+  labor_hearing_notice: 25, // page redirects to the documents hub (doc_document)
   labor_resignation_standard: 35,
   labor_resignation_special: 35,
   labor_resignation_section_11a: 35,
-  labor_terms_of_employment: 5, // page redirects to the documents hub (doc_document); not in the 19.11 list
+  labor_terms_of_employment: 25, // page redirects to the documents hub (doc_document)
   contract_check: 37,
   whatsapp_assistant: 25, // no live page; not in the 19.11 list
 } as const;

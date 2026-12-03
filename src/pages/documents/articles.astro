@@ -13,9 +13,8 @@ import { DOCS_SECTION_LABEL, DOCS_STRIP } from "../../lib/documents-hub";
 
 const label = "מחולל מאמרים לבלוג לפי נישה";
 const sessionKey = "doc-article-service-request-id";
-// Two prices: without image / with a custom image (the server picks the id from the request).
-// Two products: without image (doc_article) and with a custom image (doc_article_image); the server charges the one the request holds.
-const priceText = `${priceLabel("doc_article")}, או ${priceLabel("doc_article_image")} עם תמונה מותאמת`;
+// Priced by length (35 / 40 / 45 ₪) + optional AI image (+5 ₪ for any length); the server derives the id from the saved request.
+const priceText = `${priceLabel("doc_article_short")} (בסיסי) · ${priceLabel("doc_article_medium")} (ארוך יותר) · ${priceLabel("doc_article_long")} (הכי ארוך) · תמונה +5 ₪ כולל מע״מ`;
 ---
 
 <BaseLayout
@@ -52,7 +51,7 @@ const priceText = `${priceLabel("doc_article")}, או ${priceLabel("doc_article_
       <form id="doc-form" class="ag-card space-y-4" autocomplete="off" novalidate>
         <h2 class="ag-h2">על העסק ועל המאמר</h2>
         <div>
-          <label for="ar-niche" class="block text-sm font-bold text-slate-800 mb-1">תחום העסק <span class="text-[#8A2E22]">*</span></label>
+          <label for="ar-niche" class="block text-sm font-bold text-slate-800 mb-1">קטגוריה / תחום העסק <span class="text-[#8A2E22]">*</span></label>
           <select id="ar-niche" name="niche" class="ag-input bg-white">
             <option value="">בחרו</option>
             {ARTICLE_NICHES.map((n) => <option value={n.value}>{n.label}</option>)}
@@ -83,7 +82,7 @@ const priceText = `${priceLabel("doc_article")}, או ${priceLabel("doc_article_
           <div>
             <label for="ar-length" class="block text-sm font-bold text-slate-800 mb-1">אורך</label>
             <select id="ar-length" name="length" class="ag-input bg-white">
-              {ARTICLE_LENGTHS.map((l) => <option value={l.value} selected={l.value === "medium"}>{l.label}</option>)}
+              {ARTICLE_LENGTHS.map((l) => <option value={l.value} selected={l.value === "short"}>{l.label}</option>)}
             </select>
           </div>
           <div>
@@ -143,9 +142,9 @@ const priceText = `${priceLabel("doc_article")}, או ${priceLabel("doc_article_
     <div class="mt-8">
       <PaymentGate gateId="doc-article" formAnchor="#doc-form" submittedNote="המאמר נכתב. המאמר המלא יישלח למייל אחרי התשלום.">
         <ServicePaymentBox
-          price={priceText}
+          price={priceLabel("doc_article_short")}
           priceNote={`${label} — קובצי Word + PDF למייל`}
-          amount={String(PRICES.doc_article)}
+          amount={String(PRICES.doc_article_short)}
           itemName={`${DOCS_SECTION_LABEL} - ${label}`}
           ctaLabel="המשך לתשלום"
           trackingId="doc_article_paypal"
@@ -180,6 +179,7 @@ const priceText = `${priceLabel("doc_article")}, או ${priceLabel("doc_article_
 
 <script>
   import { ARTICLE_NICHES, articleContradictionMessage, articleKeywords, detectArticleContradiction, highlightKeywords } from "../../lib/documents-articles";
+  import { articlePriceIls } from "../../lib/checkout-pricing";
 
   const form = document.getElementById("doc-form") as HTMLFormElement | null;
   const preview = document.getElementById("ag-preview");
@@ -209,9 +209,19 @@ const priceText = `${priceLabel("doc_article")}, או ${priceLabel("doc_article_
   };
   (window as unknown as { docAgreementPreviewHtml?: () => string }).docAgreementPreviewHtml = sheet;
   const draw = () => {
-    otherBox?.classList.toggle("hidden", values().niche !== "other");
+    const v = values();
+    otherBox?.classList.toggle("hidden", v.niche !== "other");
     if (preview) preview.innerHTML = sheet();
-    try { localStorage.setItem(draftKey, JSON.stringify(values())); } catch { /* private mode */ }
+    const liveAmount = articlePriceIls(v.length, v.withImage);
+    const labelWithVat = `${liveAmount} ₪ כולל מע״מ`;
+    document.querySelectorAll("[data-pp-price], [data-pp-card-amount]").forEach((el) => {
+      el.textContent = labelWithVat;
+    });
+    const fallbackCta = document.querySelector<HTMLElement>("[data-fallback-cta]");
+    if (fallbackCta && fallbackCta.textContent !== "נסו שוב") {
+      fallbackCta.textContent = `המשך לתשלום – ${labelWithVat}`;
+    }
+    try { localStorage.setItem(draftKey, JSON.stringify(v)); } catch { /* private mode */ }
   };
   try {
     const saved = JSON.parse(localStorage.getItem(draftKey) || "{}") as Record<string, string>;

@@ -25,9 +25,9 @@ export const ARTICLE_NICHES = [
 export type ArticleNiche = (typeof ARTICLE_NICHES)[number]["value"];
 
 export const ARTICLE_LENGTHS = [
-  { value: "short", label: "קצר (כ-400 מילים)", words: 400 },
-  { value: "medium", label: "בינוני (כ-700 מילים)", words: 700 },
-  { value: "long", label: "ארוך (כ-1,100 מילים)", words: 1100 },
+  { value: "short", label: "בסיסי (כ-400 מילים) — 35 ₪ כולל מע״מ", words: 400 },
+  { value: "medium", label: "ארוך יותר (כ-700 מילים) — 40 ₪ כולל מע״מ", words: 700 },
+  { value: "long", label: "הכי ארוך (כ-1,100 מילים) — 45 ₪ כולל מע״מ", words: 1100 },
 ] as const;
 export type ArticleLength = (typeof ARTICLE_LENGTHS)[number]["value"];
 
@@ -35,8 +35,8 @@ export type ArticleLength = (typeof ARTICLE_LENGTHS)[number]["value"];
 export const ARTICLE_TONES = PROOFREAD_TONES.filter((t) => t.value !== "keep");
 
 export const ARTICLE_IMAGE_OPTIONS = [
-  { value: "none", label: "מאמר בלבד" },
-  { value: "image", label: "מאמר + תמונה שנוצרת ב-AI" },
+  { value: "none", label: "מאמר בלבד (ללא תוספת)" },
+  { value: "image", label: "מאמר + תמונה שנוצרת ב-AI (+5 ₪ כולל מע״מ)" },
 ] as const;
 
 export interface ArticleInput {
@@ -71,7 +71,7 @@ const clip = (v: unknown, n: number) => (typeof v === "string" ? v.replace(/\u00
 /** Validates the form. Returns the input, or the labels of what is missing. */
 export function sanitizeArticleInput(raw: Record<string, unknown>): { input: ArticleInput; missing: string[] } {
   const niche = (ARTICLE_NICHES.some((n) => n.value === raw.niche) ? raw.niche : "") as ArticleNiche;
-  const length = (ARTICLE_LENGTHS.some((n) => n.value === raw.length) ? raw.length : "medium") as ArticleLength;
+  const length = (ARTICLE_LENGTHS.some((n) => n.value === raw.length) ? raw.length : "short") as ArticleLength;
   const tone = ARTICLE_TONES.some((t) => t.value === raw.tone) ? String(raw.tone) : "business";
   const input: ArticleInput = {
     niche,

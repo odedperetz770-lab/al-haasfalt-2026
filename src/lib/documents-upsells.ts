@@ -33,9 +33,10 @@ function info(kind: DocKind): { label: string; href: string; short: string } {
   return GENERATED[kind];
 }
 
-/** Catalog price id of a document kind: articles and proofreading have their own prices, letters and agreements share one. */
+/** Catalog price id of a document kind: agreements (35), articles (from 35), letters (25), proofreading (25). */
 function priceIdFor(kind: DocKind): PriceId {
-  if (kind === "article") return "doc_article";
+  if (isAgreementKind(kind)) return "doc_agreement";
+  if (kind === "article") return "doc_article_short";
   if (kind === "proofread") return "doc_proofread";
   return "doc_document";
 }

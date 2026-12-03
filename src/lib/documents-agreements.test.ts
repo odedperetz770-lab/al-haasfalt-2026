@@ -61,6 +61,7 @@ for (const kind of Object.keys(AGREEMENTS) as Array<keyof typeof AGREEMENTS>) {
 assert.ok(DELIVERY_DOC_PATH.test(`/documents/view/${"a".repeat(64)}`));
 assert.ok(isQuickApprovable("doc_document"));
 assert.equal(defaultAmountIls("doc_document"), PRICES.doc_document);
+assert.equal(defaultAmountIls("doc_agreement"), PRICES.doc_agreement);
 
 // Stage 4: lease balance, handover annex, MOU "subject to contract".
 {

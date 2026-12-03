@@ -4,9 +4,10 @@
  * The amount itself always comes from the catalog (service-prices.ts), never from the client.
  */
 import { DATABASE_ALL_CATEGORIES } from "./database-access.ts";
+import { PRICES, type PriceId } from "../config/prices.ts";
 
 /** Price-list version written into every new order's custom_id (position 6). */
-export const PRICE_LIST_VERSION = "p20261119";
+export const PRICE_LIST_VERSION = "p20261203";
 
 /*
  * Orders created before this price list carry no version. They are NOT assumed to have any price:
@@ -23,13 +24,29 @@ export const DATABASE_MULTI_CATEGORY_LIVE = false;
 /** Upper bound so the list fits PayPal's custom_id (127 chars). */
 export const DATABASE_MAX_CATEGORIES = 6;
 
+const AGREEMENT_DOC_KINDS = new Set(["lease", "mou", "nda"]);
+
+/** Catalog price id for an article by length and optional AI image. */
+export function articlePriceId(length: unknown, withImage: unknown): PriceId {
+  const withImg = withImage === "image";
+  if (length === "long") return withImg ? "doc_article_long_image" : "doc_article_long";
+  if (length === "medium") return withImg ? "doc_article_medium_image" : "doc_article_medium";
+  return withImg ? "doc_article_short_image" : "doc_article_short";
+}
+
+/** Exact ILS price (VAT included) for an article by length and optional AI image. */
+export function articlePriceIls(length: unknown, withImage: unknown): number {
+  return PRICES[articlePriceId(length, withImage)];
+}
+
 /** "כל מסמך ומסמך" price id for a doc_document request, from what was ordered (stored server-side). */
 export function docPriceIdForPayload(payload: Record<string, unknown> | null | undefined): string {
   const kind = String(payload?.docKind ?? "");
+  if (AGREEMENT_DOC_KINDS.has(kind)) return "doc_agreement";
   if (kind === "article") {
     const values = (payload?.values ?? {}) as Record<string, unknown>;
     // sanitizeArticleInput (documents-articles.ts) stores exactly "image" or "none" at creation.
-    return values.withImage === "image" ? "doc_article_image" : "doc_article";
+    return articlePriceId(values.length, values.withImage);
   }
   if (kind === "proofread") return "doc_proofread";
   return "doc_document";

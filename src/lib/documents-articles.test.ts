@@ -13,7 +13,7 @@ assert.equal(ARTICLE_TONES.length, 5);
   assert.deepEqual(missing, ["איזה תחום", "איך היית רוצה שלקוחות ימצאו אותך בגוגל?"]);
   const ok = sanitizeArticleInput({ niche: "retail", topic: "מקדחות", seoQuery: "מקדחה לבית, איזו מקדחה לקנות", withImage: "image", length: "bogus" });
   assert.deepEqual(ok.missing, []);
-  assert.equal(ok.input.length, "medium");
+  assert.equal(ok.input.length, "short");
   assert.equal(ok.input.withImage, "image");
   assert.ok(articlePrompt(ok.input).includes("מקדחה לבית | איזו מקדחה לקנות"));
 }

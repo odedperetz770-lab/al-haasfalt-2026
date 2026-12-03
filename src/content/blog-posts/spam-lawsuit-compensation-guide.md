@@ -81,7 +81,7 @@ flowchart TD
     הפיקו כתב תביעה קטנה מנומק ומעומד A4 לפי סעיף 30א לחוק התקשורת בתוך 5 דקות בלבד.
   </p>
   <a href="/services/legal-tech/#tab-generator" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm transition-all shadow-md no-underline">
-    <span>להפקת כתב תביעת ספאם (5 ₪)</span>
+    <span>להפקת כתב תביעת ספאם (28 ₪ כולל מע״מ)</span>
     <span>←</span>
   </a>
 </div>

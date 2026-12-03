@@ -9,9 +9,10 @@ assert.ok(upsellOffers("lease").some((o) => o.ctaHref === "/documents/agreements
 assert.deepEqual(upsellOffers("hearing").map((o) => o.ctaHref), ["/documents/letters/termination/"]);
 assert.deepEqual(upsellOffers("article").map((o) => o.ctaHref), ["/documents/proofreading/"]);
 // Each upsell shows the price of the document it offers.
-for (const o of upsellOffers("proofread")) assert.equal(o.priceNote, priceLabel("doc_article"));
+for (const o of upsellOffers("proofread")) assert.equal(o.priceNote, priceLabel("doc_article_short"));
 for (const o of upsellOffers("article")) assert.equal(o.priceNote, priceLabel("doc_proofread"));
-for (const o of upsellOffers("lease")) assert.equal(o.priceNote, priceLabel("doc_document"));
+for (const o of upsellOffers("lease")) assert.equal(o.priceNote, priceLabel("doc_agreement"));
+for (const o of upsellOffers("hearing")) assert.equal(o.priceNote, priceLabel("doc_document"));
 
 // On the delivery page, but not in the Word / PDF files.
 const page = docDocumentHtml("hearing", { employer: "א", employee: "ב" });
