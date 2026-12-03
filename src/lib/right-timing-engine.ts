@@ -130,7 +130,7 @@ export class RightTimingEngine {
           quote: `כי בכל חודש וחודש נפתחים צינורות השפעה אחרים המתאימים לאותיות השולטות באותו זמן...`
         }
       ],
-      pricePaidFormatted: `${PRICES.right_timing} ₪ (כולל מע"מ)`,
+      pricePaidFormatted: `${PRICES.right_timing} ₪ כולל מע״מ`,
       slaDueNotice: SLA_DELIVERY_LINE
     };
   }

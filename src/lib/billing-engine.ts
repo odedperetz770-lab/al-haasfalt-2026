@@ -171,8 +171,8 @@ export class BillingEngine {
         status,
         dueDate,
         message: status === 'invoice_sent'
-          ? `חשבונית נטו+30 הונפקה על סך ${service.priceILS} ₪ עם תאריך פירעון ${dueDate?.slice(0, 10)}.`
-          : `התשלום על סך ${service.priceILS} ₪ בוצע בהצלחה.`
+          ? `חשבונית נטו+30 הונפקה על סך ${service.priceILS} ₪ כולל מע״מ עם תאריך פירעון ${dueDate?.slice(0, 10)}.`
+          : `התשלום על סך ${service.priceILS} ₪ כולל מע״מ בוצע בהצלחה.`
       };
     } catch (error: any) {
       console.error('[BillingEngine] Transaction failed:', error);

@@ -71,7 +71,7 @@ const ceilingText = SMALL_CLAIMS_CEILING_ILS.toLocaleString("he-IL");
       </div>
     </div>
 
-    <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 flex flex-col justify-between gap-3">
+    <div id="sc-dummy-card" style="display:none" class="rounded-2xl border border-slate-200 bg-slate-50 p-4 flex flex-col justify-between gap-3">
       <div class="space-y-2">
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <h3 class="text-sm sm:text-base font-black text-slate-900 m-0">
@@ -200,6 +200,12 @@ const ceilingText = SMALL_CLAIMS_CEILING_ILS.toLocaleString("he-IL");
       st.classList.remove("hidden");
     }
   });
+
+  // Internal test helper: the dummy-data card (and its button) is hidden from customers and shown only with ?sc_test=1.
+  if (/[?&]sc_test=1\b/.test(location.search)) {
+    const dummyCard = document.getElementById("sc-dummy-card");
+    if (dummyCard) dummyCard.style.display = "";
+  }
 
   // 3. Free-text to focused questions & structured draft
   document.getElementById("sc-free-analyze-btn")?.addEventListener("click", () => {

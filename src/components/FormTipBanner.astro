@@ -3,7 +3,9 @@
  * FormTipBanner.astro
  * Subtle, self-contained tip banner shown above service & document forms.
  * Scoped styles only; uses existing site CSS variables without touching global.css or BaseLayout.astro.
+ * variant "phone": one line only ("אפשר למלא גם מהטלפון"), no desktop advice and no WhatsApp row.
  */
+const { variant = "default" } = Astro.props as { variant?: "default" | "phone" };
 ---
 
 <aside
@@ -22,6 +24,14 @@
     ✕
   </button>
 
+  {variant === "phone" ? (
+  <div class="ftb-body">
+    <p class="ftb-text">
+      <span class="ftb-icon" aria-hidden="true">💡</span>
+      <span><strong class="ftb-strong">אפשר למלא גם מהטלפון</strong></span>
+    </p>
+  </div>
+  ) : (
   <div class="ftb-body">
     <p class="ftb-text">
       <span class="ftb-icon" aria-hidden="true">💡</span>
@@ -43,6 +53,7 @@
       </a>
     </div>
   </div>
+  )}
 </aside>
 
 <style>

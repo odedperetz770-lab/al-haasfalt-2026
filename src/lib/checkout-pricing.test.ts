@@ -24,7 +24,7 @@ for (const [id, amount] of Object.entries(APPROVED)) {
 assert.equal(PRICES.interview_prep, 250);
 assert.equal(PRICES.candidate_screening, 199);
 assert.equal(PRICES.evidence_transcript, 5);
-assert.equal(priceLabel("cv_executive"), "54 ₪");
+assert.equal(priceLabel("cv_executive"), "54 ₪ כולל מע״מ");
 assert.equal(PRICE_LIST_EFFECTIVE, "2026-11-19");
 
 // 2. The trial flat price cannot come back through the env var.

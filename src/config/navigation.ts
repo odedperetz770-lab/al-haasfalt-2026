@@ -28,7 +28,7 @@ export interface NavGroup {
 /** Menu price from the catalog (build-time default; LivePrices updates it at runtime). */
 function catalogPrice(serviceId: PriceId, suffix = ""): Pick<NavItem, "price" | "priceServiceId" | "priceSuffix" | "badge"> {
   const amount = PRICES[serviceId];
-  const text = `${amount} ₪${suffix}`;
+  const text = `${amount} ₪ כולל מע״מ${suffix}`;
   return { price: text, badge: text, priceServiceId: serviceId, priceSuffix: suffix };
 }
 

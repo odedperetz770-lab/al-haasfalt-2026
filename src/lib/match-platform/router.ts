@@ -153,30 +153,30 @@ export async function recordMatchPlatformPayment(
   const html =
     args.kind === "legal_29"
       ? `<div dir="rtl"><h2>MATCH — בדיקת חוזה 5 ₪ כולל מע״מ</h2>
-         <p>סכום: ${args.amountIls} ₪</p>
+         <p>סכום: ${args.amountIls} ₪ כולל מע״מ</p>
          <p>PayPal: ${args.paypalOrderId ?? "-"}</p>
          <p>בקשת שירות: ${args.serviceRequestId ?? "-"}</p>
          <p>תאריך: ${created}</p></div>`
       : args.kind === "candidate_card"
       ? `<div dir="rtl"><h2>MATCH — תשלום סוכן 5 ₪ כולל מע״מ</h2>
-         <p>סכום: ${args.amountIls} ₪</p>
+         <p>סכום: ${args.amountIls} ₪ כולל מע״מ</p>
          <p>PayPal: ${args.paypalOrderId ?? "-"}</p>
          <p>בקשת שירות: ${args.serviceRequestId ?? "-"}</p>
          <p>תאריך: ${created}</p></div>`
-      : `<div dir="rtl"><h2>MATCH — דרישת מעסיק 5 ₪ שוטף+30</h2>
+      : `<div dir="rtl"><h2>MATCH — דרישת מעסיק 5 ₪ כולל מע״מ שוטף+30</h2>
          <p>חברה: ${args.companyName ?? "-"}</p>
          <p>ח.פ/ע.מ: ${args.companyTaxId ?? "-"}</p>
          <p>מייל הנהלת חשבונות: ${args.billingEmail ?? "-"}</p>
-         <p>סכום: ${args.amountIls} ₪</p>
+         <p>סכום: ${args.amountIls} ₪ כולל מע״מ</p>
          <p>לתשלום עד: ${args.dueAt ?? "-"}</p></div>`;
   await mail({
     to: SHELLY,
     subject:
       args.kind === "legal_29"
-        ? "[MATCH] בדיקת חוזה 5 ₪ — להפקת חשבונית"
+        ? "[MATCH] בדיקת חוזה 5 ₪ כולל מע״מ — להפקת חשבונית"
         : args.kind === "candidate_card"
-          ? "[MATCH] תשלום סוכן 5 ₪ — להפקת חשבונית"
-          : "[MATCH] דרישת מעסיק 5 ₪ שוטף+30",
+          ? "[MATCH] תשלום סוכן 5 ₪ כולל מע״מ — להפקת חשבונית"
+          : "[MATCH] דרישת מעסיק 5 ₪ כולל מע״מ שוטף+30",
     html,
   });
   return id;

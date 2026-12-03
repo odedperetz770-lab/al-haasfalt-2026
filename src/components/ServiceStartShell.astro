@@ -33,6 +33,8 @@ interface Props {
   dir?: "rtl" | "ltr";
   pilotTheme?: "legal" | "timing" | "tools" | "cv";
   titleTag?: "h1" | "h2";
+  /** "phone": the form tip banner shows only "אפשר למלא גם מהטלפון". */
+  tipVariant?: "default" | "phone";
 }
 
 const {
@@ -49,6 +51,7 @@ const {
   dir = "rtl",
   pilotTheme,
   titleTag = "h1",
+  tipVariant = "default",
 } = Astro.props;
 const hasPreview = Astro.slots.has("intro-preview");
 const pathNow = Astro.url.pathname.toLowerCase();
@@ -192,7 +195,7 @@ const serviceIconSvg = (() => {
       aria-label="שלבי השירות"
       hidden
     ></div>
-    {!Astro.url.pathname.startsWith("/ar/") && <FormTipBanner />}
+    {!Astro.url.pathname.startsWith("/ar/") && <FormTipBanner variant={tipVariant} />}
     <slot />
   </div>
 
@@ -734,9 +737,14 @@ const serviceIconSvg = (() => {
       ).toLowerCase();
       let cur = 1;
       let total = 2;
+      // Pages whose wizard keeps its own steps (e.g. the small claim wizard) publish them here.
+      const ext = (window as any).__svcExternalProgress as { cur: number; total: number } | undefined;
       if (steps.length > 1) {
         cur = current + 1;
         total = steps.length;
+      } else if (ext && ext.total > 1) {
+        cur = ext.cur;
+        total = ext.total;
       } else {
         const pay = shell.querySelector<HTMLElement>(
           "[data-payment-gate], #payment-step, .doc-upsells",
@@ -761,6 +769,8 @@ const serviceIconSvg = (() => {
         progTrack.setAttribute("aria-valuenow", String(cur));
       }
     }
+
+    window.addEventListener("svc:progress", () => updateProgress());
 
     function setStep(i: number, scroll: boolean) {
       if (steps.length < 2) return;

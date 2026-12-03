@@ -82,7 +82,7 @@ export function renderDatabasePaywallPage(): string {
       </h1>
 
       <p class="text-xs md:text-sm text-slate-600 leading-relaxed font-normal">
-        הגישה למאגר B2B המאומת (כולל פילוח לפי ענף וטריטוריה ופרטי קשר עסקיים) מוגנת. הזן קוד גישה בתוקף או רכוש מנוי גישה ב-${PRICES.database_access} ₪ לקטגוריה.
+        הגישה למאגר B2B המאומת (כולל פילוח לפי ענף וטריטוריה ופרטי קשר עסקיים) מוגנת. הזן קוד גישה בתוקף או רכוש מנוי גישה ב-${PRICES.database_access} ₪ כולל מע״מ לקטגוריה.
       </p>
 
       <!-- Key Input Box -->
@@ -98,7 +98,7 @@ export function renderDatabasePaywallPage(): string {
       <div class="pt-4 border-t border-slate-100 space-y-3">
         <p class="text-xs text-slate-500">אין לך קוד גישה בתוקף?</p>
         <a href="/services/match-employer/" class="inline-block w-full py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs rounded-xl border border-slate-200 transition-all">
-          🛒 רכישת מנוי גישה למאגר (${PRICES.database_access} ₪ לקטגוריה) &larr;
+          🛒 רכישת מנוי גישה למאגר (${PRICES.database_access} ₪ כולל מע״מ לקטגוריה) &larr;
         </a>
       </div>
     </div>

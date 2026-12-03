@@ -362,7 +362,7 @@ export function buildShellyInvoiceRequestEmail(args: {
     <li><strong>מייל הנהלת חשבונות:</strong> ${escapeHtml(args.accountingEmail)}</li>
     <li><strong>ח.פ:</strong> ${escapeHtml(args.taxId || "לא הוזן")}</li>
     <li><strong>שירות:</strong> ${escapeHtml(args.serviceName)}</li>
-    <li><strong>סכום:</strong> ${args.amountIls} ₪</li>
+    <li><strong>סכום:</strong> ${args.amountIls} ₪ כולל מע״מ</li>
     <li><strong>מספר פנימי:</strong> ${escapeHtml(args.invoiceNo)}</li>
     <li><strong>מועד פירעון:</strong> ${escapeHtml(args.dueDateHe)}</li>
   </ul>
@@ -397,7 +397,7 @@ export function buildEmployerReceivableReminder(args: {
       subject: `יום פירעון חשבונית מס' ${args.invoiceNo} | על האספלט`,
       html: `<div dir="rtl" style="font-family:Heebo,Arial,sans-serif;padding:20px;">
         ${emailLogoHeader()}
-        <p>היום מועד הפירעון של חשבונית מס' ${escapeHtml(args.invoiceNo)} על סך ${args.amountIls} ₪.</p>
+        <p>היום מועד הפירעון של חשבונית מס' ${escapeHtml(args.invoiceNo)} על סך ${args.amountIls} ₪ כולל מע״מ.</p>
         <p><a href="${escapeHtml(args.payUrl)}" style="background:#1F5FBF;color:#ffffff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:800;">סליקה מהירה / פרטי תשלום</a></p>
       </div>`,
     };
@@ -407,7 +407,7 @@ export function buildEmployerReceivableReminder(args: {
     html: `<div dir="rtl" style="font-family:Heebo,Arial,sans-serif;padding:20px;">
       ${emailLogoHeader()}
       <p>חשבונית ${escapeHtml(args.invoiceNo)} של ${escapeHtml(args.companyName)} עדיין פתוחה, 5 ימים אחרי מועד הפירעון (${escapeHtml(args.dueDateHe)}).</p>
-      <p>סכום: ${args.amountIls} ₪. הגישה לשירות הושהתה עד להסדרת התשלום, והיא חוזרת מיד כשהתשלום נקלט.</p>
+      <p>סכום: ${args.amountIls} ₪ כולל מע״מ. הגישה לשירות הושהתה עד להסדרת התשלום, והיא חוזרת מיד כשהתשלום נקלט.</p>
       <p><a href="${escapeHtml(args.payUrl)}" style="background:#1F5FBF;color:#ffffff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:800;">לתשלום ולפרטים</a></p>
     </div>`,
   };
@@ -510,7 +510,7 @@ export function buildOverdueOpsAlert(args: {
     subject: `דחוף לגבייה | חוב פתוח ${args.invoiceNo} | ${args.companyName}`,
     html: `<div dir="rtl" style="font-family:Heebo,Arial,sans-serif;padding:20px;color:#24282C;">
       <h2>חוב פתוח — נדרשת שיחת גבייה ישירה</h2>
-      <p>${escapeHtml(args.companyName)} · חשבונית ${escapeHtml(args.invoiceNo)} · ${args.amountIls} ₪</p>
+      <p>${escapeHtml(args.companyName)} · חשבונית ${escapeHtml(args.invoiceNo)} · ${args.amountIls} ₪ כולל מע״מ</p>
       <p><a href="${escapeHtml(args.crmUrl)}">CRM</a></p>
     </div>`,
   };

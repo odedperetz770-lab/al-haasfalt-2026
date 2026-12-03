@@ -1627,10 +1627,17 @@ const feePhrase = smallClaimsFeePhrase();
     5: "בדיקה סופית, הצהרה והפקה",
   };
 
+  // Tells the page's step label (ServiceStartShell) which step the wizard is on.
+  function publishScProgress(cur: number, total: number) {
+    (window as any).__svcExternalProgress = { cur, total };
+    window.dispatchEvent(new Event("svc:progress"));
+  }
+
   // 5-Step Navigation for Claim Mode
   function showClaimStep(step: number, skipPush = false) {
     const prev = claimStep;
     claimStep = step;
+    publishScProgress(step, 5);
     const progressBar = document.getElementById("sc-progress-bar");
     if (progressBar) {
       const pct = ((step - 1) / 4) * 100;
@@ -1895,6 +1902,7 @@ const feePhrase = smallClaimsFeePhrase();
   function showDefStep(step: number, skipPush = false) {
     const prev = defStep;
     defStep = step;
+    publishScProgress(step, 3);
     syncPreviewVisibility();
     for (let i = 1; i <= 3; i++) {
       const pane = document.getElementById(`def-step-${i}`);

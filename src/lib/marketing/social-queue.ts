@@ -241,7 +241,7 @@ const TIKTOK_PRICE_ID: Record<string, PriceId> = {
 
 /** The service's own price for its carousel slides ("" when it has none, e.g. lectures; the database is per category). */
 export function tiktokPriceLabel(path: string): string {
-  if (path === "/database") return `${PRICES.database_access} ₪ לקטגוריה`;
+  if (path === "/database") return `${PRICES.database_access} ₪ כולל מע״מ לקטגוריה`;
   const id = TIKTOK_PRICE_ID[path];
   return id ? priceLabel(id) : "";
 }

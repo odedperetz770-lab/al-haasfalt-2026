@@ -462,7 +462,7 @@ export async function handleDownloadDocument(request: Request, env: any): Promis
 
       if (!["PAID", "READY", "DELIVERED", "DRAFT_FAILED", "AWAITING_APPROVAL"].includes(caseRecord.status)) {
         return Response.json(
-          { ok: false, error: `Payment required (${PRICES.legal_tech_case} ₪) before downloading the finalized legal document` },
+          { ok: false, error: `Payment required (${PRICES.legal_tech_case} ₪ כולל מע״מ) before downloading the finalized legal document` },
           { status: 402 }
         );
       }

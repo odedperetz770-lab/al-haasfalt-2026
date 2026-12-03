@@ -122,7 +122,7 @@ export class BeforeYouSignEngine {
       recommendations,
       priceILS: 5,
       r2Key,
-      message: `סקירת החוזה הושלמה בהצלחה. עלות השירות: ${PRICES.before_you_sign} ₪.`
+      message: `סקירת החוזה הושלמה בהצלחה. עלות השירות: ${PRICES.before_you_sign} ₪ כולל מע״מ.`
     };
   }
 }
