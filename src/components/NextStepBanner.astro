@@ -1,5 +1,6 @@
 ---
 import {
+  filterSelfRecommendations,
   getRecommendationsForService,
   normalizeServiceKey,
   NEXT_STEP_BANNER_HEADING,
@@ -32,7 +33,9 @@ const {
 
 const sourceKey = service || Astro.url.pathname;
 const canonicalKey = items ? null : normalizeServiceKey(sourceKey);
-const recommendations = items ?? getRecommendationsForService(sourceKey);
+const recommendations = items
+  ? filterSelfRecommendations(items, null, Astro.url.pathname)
+  : getRecommendationsForService(sourceKey, Astro.url.pathname);
 ---
 
 {

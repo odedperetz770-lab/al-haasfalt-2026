@@ -103,7 +103,7 @@ test("spacing: the shell, the empty next-step wrapper and the feedback card rese
   const shell = read("src/components/ServiceStartShell.astro");
   assert.match(shell, /@media \(max-width: 767px\) \{\s*section\.svc-shell\[data-svc-shell\]\[data-state\] \{\s*padding-top: 0 !important;\s*padding-bottom: 0 !important;/);
   const layout = read("src/layouts/BaseLayout.astro");
-  assert.ok(layout.includes("getRecommendationsForService(nextStepService).length > 0"), "wrapper only when the banner has items");
+  assert.ok(layout.includes("getRecommendationsForService(nextStepService") && layout.includes(".length > 0"), "wrapper only when the banner has items");
   assert.ok(layout.includes("{hasNextStep && ("));
   assert.ok(read("src/components/ServiceFeedback.astro").includes('class="compact-block max-w-4xl'));
 });

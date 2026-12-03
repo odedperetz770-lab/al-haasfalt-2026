@@ -148,7 +148,7 @@ const RULES: [CanonicalServiceId, RegExp][] = [
   ["driver_shield", /^(driver_shield|driver_nomination|fine_transfer|report_transfer)$|driver-shield|driver-nomination|driver-report|fine-transfer|report-transfer|traffic-report|מגן נהג/],
   ["small_claims", /^(small_claims|small_claim_filing|statement_of_defense)$|small-claim|statement-of-defense|תביעה קטנה|כתב הגנה/],
   ["goready", /^(goready|employer_claim_prep)$|goready|evidence-index|evidence-transcript/],
-  ["demand_letters", /^(demand_letters|deposit_recovery|deal_cancellation|flight_compensation)$|demand-letter|deposit-recovery|deal-cancellation|flight-compensation|legal-demand|\/services\/consumer\/|\/services\/rent|\/tools\/debt-calculator|מכתב דרישה/],
+  ["demand_letters", /^(demand_letters|deposit_recovery|deal_cancellation|flight_compensation)$|\/documents\/letters\/demand(\/|$)|demand-letter|deposit-recovery|deal-cancellation|flight-compensation|legal-demand|\/services\/consumer\/|\/services\/rent|\/tools\/debt-calculator|מכתב דרישה|פנייה מוקדמת/],
   ["contracts", /^(before_sign|contract_generation|contract_check|contract_review)$|before-you-sign|contract-|\/services\/legal-tech\/contract-check|בדיקת חוזה/],
   ["right_timing", /^right_timing$|right-timing|timing-analysis|הזמן הנכון/],
   ["field_calc", /^field_calc$|field-agent-calculator/],
@@ -159,6 +159,28 @@ const RULES: [CanonicalServiceId, RegExp][] = [
   ["knowledge", /^(knowledge|blog)$|\/blog(\/|$)|מרכז הידע/],
 ];
 
+function normalizePath(path: string): string {
+  const clean = path.split(/[?#]/)[0].trim().toLowerCase();
+  if (!clean) return "/";
+  return clean.endsWith("/") ? clean : `${clean}/`;
+}
+
+/** Excludes any recommendation pointing at the current service or page path itself. */
+export function filterSelfRecommendations(
+  items: readonly ServiceRecommendation[],
+  currentKey?: CanonicalServiceId | null,
+  currentPathname?: string | null,
+): ServiceRecommendation[] {
+  const currentNorm = currentPathname ? normalizePath(currentPathname) : null;
+  const pathKey = currentPathname ? normalizeServiceKey(currentPathname) : null;
+  return items.filter((item) => {
+    if (currentKey && item.targetId === currentKey) return false;
+    if (pathKey && item.targetId === pathKey) return false;
+    if (currentNorm && normalizePath(item.href) === currentNorm) return false;
+    return true;
+  });
+}
+
 /** Normalizes a payment serviceId, a URL path or a Hebrew service name into a CanonicalServiceId. */
 export function normalizeServiceKey(input: string | null | undefined): CanonicalServiceId | null {
   if (!input) return null;
@@ -168,9 +190,13 @@ export function normalizeServiceKey(input: string | null | undefined): Canonical
   return null;
 }
 
-export function getRecommendationsForService(serviceOrPath: string | null | undefined): ServiceRecommendation[] {
+export function getRecommendationsForService(
+  serviceOrPath: string | null | undefined,
+  currentPathname?: string | null,
+): ServiceRecommendation[] {
   const key = normalizeServiceKey(serviceOrPath);
-  return key ? SERVICE_RECOMMENDATIONS[key] : [];
+  if (!key) return [];
+  return filterSelfRecommendations(SERVICE_RECOMMENDATIONS[key], key, currentPathname);
 }
 
 /** Completed / visited ids (from localStorage) → ids to badge as "מומלץ להמשך התהליך". */
@@ -258,7 +284,9 @@ export function renderNextStepBannerHtml(
 ): string {
   const canonicalKey = normalizeServiceKey(serviceOrPath);
   if (!canonicalKey) return "";
-  const items = SERVICE_RECOMMENDATIONS[canonicalKey];
+  const currentPathname = typeof serviceOrPath === "string" && serviceOrPath.startsWith("/") ? serviceOrPath : undefined;
+  const items = getRecommendationsForService(serviceOrPath, currentPathname);
+  if (!items.length) return "";
   const cards = items
     .map(
       (item) => `
