@@ -8,7 +8,6 @@ import { AlignmentType, BorderStyle, Document, Footer, Header, ImageRun, Packer,
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { visualRtl } from "./exhibits-bundle";
-import { BUSINESS_FOOTER_TEXT } from "./ops-contacts";
 import { FILE_FOOTER_NOTICE, LEGAL_SHIELD_FOOTER_NOTICE } from "../content/disclaimers";
 
 export type DocBlock =
@@ -140,20 +139,16 @@ export async function blocksToDocx(blocks: DocBlock[], meta: { title: string; or
   });
   // The long legal shield notice appears ONCE, as the last paragraph of the body (not in every page footer).
   children.push(wPara(LEGAL_SHIELD_FOOTER_NOTICE, { spacing: { before: 240 } }, { size: 16, sizeComplexScript: 16, color: "64748B" }));
-  const head = `על האספלט${meta.orderNo ? `   ·   הזמנה ${meta.orderNo}` : ""}`;
   const doc = new Document({
-    creator: "על האספלט",
     title: meta.title,
     styles: { default: { document: { run: { font: "Arial", rightToLeft: true } } } },
     sections: [{
       properties: { page: { margin: { top: 1000, bottom: 1100, left: 900, right: 900 } } },
-      headers: { default: new Header({ children: [wPara(head, { border: { bottom: { style: BorderStyle.SINGLE, size: 18, color: AMBER, space: 4 } } }, { bold: true, boldComplexScript: true, color: NAVY, size: 24, sizeComplexScript: 24 })] }) },
       footers: {
         default: new Footer({
           children: [
             wPara(FILE_FOOTER_NOTICE, { alignment: AlignmentType.CENTER, spacing: { after: 20 } }, { size: 12, sizeComplexScript: 12, color: "64748B" }),
             ...(meta.notice && meta.notice !== LEGAL_SHIELD_FOOTER_NOTICE && meta.notice !== FILE_FOOTER_NOTICE ? [wPara(meta.notice, { alignment: AlignmentType.CENTER, spacing: { after: 30 } }, { size: 13, sizeComplexScript: 13, color: "64748B" })] : []),
-            wPara(BUSINESS_FOOTER_TEXT, { alignment: AlignmentType.CENTER }, { size: 16, sizeComplexScript: 16, color: "64748B" })
           ]
         })
       },
@@ -192,7 +187,6 @@ export async function blocksToPdf(blocks: DocBlock[], meta: { title: string; ord
   const doc = await PDFDocument.create();
   doc.registerFontkit(fontkit);
   doc.setTitle(meta.title);
-  doc.setCreator("על האספלט");
   const regular = await doc.embedFont(fonts.regular, { subset: true });
   const bold = await doc.embedFont(fonts.bold, { subset: true });
   const width = A4[0] - MARGIN * 2;
@@ -200,15 +194,9 @@ export async function blocksToPdf(blocks: DocBlock[], meta: { title: string; ord
   let page: PDFPage = doc.addPage(A4);
   let y = 0;
 
-  const header = (p: PDFPage) => {
-    const label = visualRtl("על האספלט");
-    p.drawText(label, { x: right - bold.widthOfTextAtSize(label, 14), y: A4[1] - 40, size: 14, font: bold, color: COLORS.navy });
-    if (meta.orderNo) {
-      const o = visualRtl(`הזמנה ${meta.orderNo}`);
-      p.drawText(o, { x: MARGIN, y: A4[1] - 38, size: 9, font: regular, color: COLORS.muted });
-    }
-    p.drawRectangle({ x: MARGIN, y: A4[1] - 50, width, height: 2, color: COLORS.amber });
-    y = A4[1] - 74;
+  // Paid PDFs carry no site header or brand strip.
+  const header = (_p: PDFPage) => {
+    y = A4[1] - MARGIN;
   };
   header(page);
 
@@ -277,7 +265,7 @@ export async function blocksToPdf(blocks: DocBlock[], meta: { title: string; ord
 
   const pages = doc.getPages();
   pages.forEach((p, i) => {
-    const text = visualRtl(`${BUSINESS_FOOTER_TEXT} · עמוד ${i + 1} מתוך ${pages.length}`);
+    const text = visualRtl(`עמוד ${i + 1} מתוך ${pages.length}`);
     const size = 7.5;
     p.drawText(text, { x: (A4[0] - regular.widthOfTextAtSize(text, size)) / 2, y: 26, size, font: regular, color: COLORS.muted });
     noticeLines.forEach((line, k) => {

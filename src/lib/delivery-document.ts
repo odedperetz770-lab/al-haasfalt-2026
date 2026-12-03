@@ -32,7 +32,7 @@ export async function decorateDeliveryDocument(res: Response, asWord: boolean, p
     return new Response("\ufeff" + html, {
       headers: {
         "Content-Type": "application/msword; charset=utf-8",
-        "Content-Disposition": `attachment; filename="al-haasfalt-${name}.doc"`,
+        "Content-Disposition": `attachment; filename="${name}.doc"`,
         "Cache-Control": "no-store",
         "X-Robots-Tag": "noindex",
       },

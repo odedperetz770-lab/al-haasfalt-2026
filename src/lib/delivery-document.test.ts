@@ -21,7 +21,7 @@ assert(!letterBar.includes("/exhibits"), "no exhibits link outside claims/defens
 
 const word = await decorateDeliveryDocument(html(), true, `/small-claim-filing/report/${token}`);
 assert(word.headers.get("Content-Type")?.startsWith("application/msword"), "word content type");
-assert(/attachment; filename="al-haasfalt-small-claim-filing\.doc"/.test(word.headers.get("Content-Disposition") ?? ""), "word filename");
+assert(/attachment; filename="small-claim-filing\.doc"/.test(word.headers.get("Content-Disposition") ?? ""), "word filename");
 const wordText = await word.text();
 assert(!wordText.includes("<script"), "scripts stripped from word export");
 assert(wordText.includes('dir="rtl"') && wordText.includes("כתב תביעה"), "rtl content kept");

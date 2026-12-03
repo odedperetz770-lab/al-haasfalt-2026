@@ -4141,7 +4141,7 @@ async function renderDeliveryFile(res: Response, format: "pdf" | "docx", path: s
   const token = path.split("/").pop() ?? "";
   const requestId = env.DB ? await resolveSecureLink(env.DB, token).catch(() => null) : null;
   const orderNo = requestId && env.DB ? await ensureOrderNo(env.DB, requestId) : null;
-  const base = `al-haasfalt-${path.split("/").filter(Boolean)[0] ?? "document"}${orderNo ? `-${orderNo}` : ""}`;
+  const base = `${path.split("/").filter(Boolean)[0] ?? "document"}${orderNo ? `-${orderNo}` : ""}`;
   const headers = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
   // X4 lock 2: legal deliveries carry the fixed notice in every file footer.
   const notice = isLegalDeliveryPath(path) ? LEGAL_SHIELD_FOOTER_NOTICE : undefined;
