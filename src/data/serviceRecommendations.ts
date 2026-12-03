@@ -155,7 +155,7 @@ const RULES: [CanonicalServiceId, RegExp][] = [
   ["deadlines", /^deadlines$|\/tools\/deadlines|מחשבון מועדים/],
   ["employers", /^employers$|candidate-|\/services\/screening|\/services\/onboarding|onboarding-checklist|employer-circles|match-employer/],
   ["database", /^(database|database_access)$|\/database(\/|$)|\/b2b(\/|$)|\/tools\/new-client|match-candidate|מאגר/],
-  ["documents", /^(documents|doc_document)$|\/documents(\/|$)/],
+  ["documents", /^(documents|doc_document|doc_agreement|doc_proofread|doc_article(?:_[a-z]+)*)$|\/documents(\/|$)/],
   ["knowledge", /^(knowledge|blog)$|\/blog(\/|$)|מרכז הידע/],
 ];
 

@@ -2794,7 +2794,7 @@ async function handleAdminDashboard(request: Request, env: Env): Promise<Respons
       placesConfigured: Boolean(env.GOOGLE_PLACES_API_KEY),
       serviceFilter,
       payments,
-      paypalConfigured: Boolean(env.PAYPAL_CLIENT_ID && env.PAYPAL_SECRET),
+      paypalConfigured: Boolean(env.PAYPAL_CLIENT_ID && (env.PAYPAL_CLIENT_SECRET ?? env.PAYPAL_SECRET)),
       resendConfigured: Boolean(env.RESEND_API_KEY),
       geminiConfigured: Boolean(env.ANTHROPIC_API_KEY),
       geminiHealth,
@@ -3372,7 +3372,7 @@ async function handleAdminLaunchCheck(request: Request, env: Env): Promise<Respo
 
   // Payments
   let mode: "live" | "sandbox" | "unavailable" = "unavailable";
-  if (has(env.PAYPAL_CLIENT_ID) && has(env.PAYPAL_SECRET)) {
+  if (has(env.PAYPAL_CLIENT_ID) && (has(env.PAYPAL_CLIENT_SECRET) || has(env.PAYPAL_SECRET))) {
     try {
       mode = await resolvePayPalMode(env);
     } catch {
