@@ -2,7 +2,13 @@
 // Needs dist/ (npm run build). `npm run test:e2e` builds first; a single spec reuses the last build.
 // tests/e2e/serve.mjs runs the Worker with tests/e2e/wrangler.e2e.jsonc: no secrets, no AI/Browser, no cron,
 // so it cannot send mail or charge. The browser also stubs or blocks every non-GET request.
+import { existsSync } from "node:fs";
 import { defineConfig } from "@playwright/test";
+
+const executablePath = [
+  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+].find((p) => existsSync(p));
 
 const PORT = 8798; // also in tests/e2e/serve.mjs
 
@@ -21,6 +27,7 @@ export default defineConfig({
     viewport: { width: 1280, height: 800 },
     serviceWorkers: "block",
     screenshot: "only-on-failure",
+    ...(executablePath ? { launchOptions: { executablePath } } : {}),
   },
   webServer: {
     command: "node tests/e2e/serve.mjs",

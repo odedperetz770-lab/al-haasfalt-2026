@@ -5,7 +5,7 @@ import { guard, intake, journeyToPayment, mobileCheck, open } from "./journey";
 
 const pages: [string, PriceId, string, RegExp][] = [
   ...["demand", "hearing", "termination", "conditions"].map((k) => [`letter ${k}`, "doc_document", `/documents/letters/${k}/`, /^\/api\/documents\/submit$/] as [string, PriceId, string, RegExp]),
-  ...["lease", "mou", "nda"].map((k) => [`agreement ${k}`, "doc_document", `/documents/agreements/${k}/`, /^\/api\/documents\/submit$/] as [string, PriceId, string, RegExp]),
+  ...["lease", "mou", "nda"].map((k) => [`agreement ${k}`, "doc_agreement", `/documents/agreements/${k}/`, /^\/api\/documents\/submit$/] as [string, PriceId, string, RegExp]),
   ["blog article", "doc_article", "/documents/articles/", /^\/api\/documents\/article$/],
   ["proofreading", "doc_proofread", "/documents/proofreading/", /^\/api\/documents\/proofread$/],
 ];
