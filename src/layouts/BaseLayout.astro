@@ -620,12 +620,13 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
       function initBackToTop() {
         const btn = document.getElementById("back-to-top");
         if (!btn) return;
-        const hero = document.querySelector("h1")?.closest("section") ?? document.querySelector("h1");
-        const mark = hero instanceof HTMLElement ? hero.offsetHeight : 280;
         const sync = () => {
-          btn.classList.toggle("is-visible", window.scrollY > mark);
+          const deepMark = Math.max(900, Math.round(window.innerHeight * 1.35));
+          const longPage = document.documentElement.scrollHeight > window.innerHeight * 1.75;
+          btn.classList.toggle("is-visible", longPage && window.scrollY > deepMark);
         };
         window.addEventListener("scroll", sync, { passive: true });
+        window.addEventListener("resize", sync, { passive: true });
         btn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
         sync();
       }
