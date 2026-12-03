@@ -140,7 +140,10 @@ export function installMobileFloatStack(doc: Document = document): void {
     const floatBtns = doc.querySelectorAll<HTMLElement>(
       "[data-a11y-root], #whatsapp-floating-wrap, #a11y-floating-wrap"
     );
-    const conciergeWrap = win.innerWidth <= 600 ? doc.getElementById("legal-concierge-trigger-wrap") : null;
+    const conciergeWrap =
+      win.innerWidth <= 600 && doc.documentElement.classList.contains("svc-focus")
+        ? doc.getElementById("legal-concierge-trigger-wrap")
+        : null;
 
     if (delta > 8 && currentY > 100) {
       // Actively scrolling down: tuck floating buttons down

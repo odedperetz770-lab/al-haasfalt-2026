@@ -35,13 +35,18 @@ const here = Astro.url.pathname.replace(/\/+$/, "") + "/";
 
 <style>
   .cvpath { display: flex; gap: 0.5rem; overflow-x: auto; padding: 0.25rem 0.1rem 0.6rem; margin: 0 0 0.75rem; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
-  .cvpath a { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-height: 52px; padding: 0 1rem; border-radius: 999px; border: 1.5px solid #D3D1CB; background: #fff; color: #222120; font-weight: 700; font-size: 0.875rem; text-decoration: none; white-space: nowrap; }
-  .cvpath a:hover { border-color: #222120; }
-  .cvpath a[aria-current="page"] { background: #1F5FBF; border-color: #1F5FBF; color: #FFFFFF; }
+  .cvpath a { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-height: 52px; padding: 0 1rem; border-radius: 999px; border: 1.5px solid #D3D1CB; background: #fff; color: #222120; font-weight: 700; font-size: 0.875rem; text-decoration: none; white-space: nowrap; transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease; }
+  .cvpath a:hover { border-color: var(--service-accent, #5B3A9E); background: var(--service-accent-tint, #F3EFFA); color: var(--service-accent-strong, #462B7D); transform: translateY(-1px); }
+  .cvpath a[aria-current="page"] { background: var(--service-accent, #5B3A9E); border-color: var(--service-accent, #5B3A9E); color: #FFFFFF; }
+  .cvpath a[aria-current="page"]:hover { background: var(--service-accent-strong, #462B7D); border-color: var(--service-accent-strong, #462B7D); color: #FFFFFF; }
   /* Phones: every option visible in rows (a hidden sideways scroll cut some off with no hint). Desktop unchanged. */
   @media (max-width: 767px) {
     .cvpath { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; overflow-x: visible; }
     .cvpath a { width: 100%; min-height: 52px; justify-content: center; white-space: normal; text-align: center; line-height: 1.25; padding: 0.4rem 0.65rem; }
   }
-  .cvpath a:focus-visible { outline: 3px solid #BDBAB2; outline-offset: 2px; }
+  .cvpath a:focus-visible { outline: 3px solid var(--service-accent, #5B3A9E); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    .cvpath a { transition: none !important; transform: none !important; }
+  }
+  :global(html.ah-stop-motion) .cvpath a { transition: none !important; transform: none !important; }
 </style>

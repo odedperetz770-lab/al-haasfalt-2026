@@ -1,9 +1,10 @@
 ---
 /**
- * Subtle family-tinted service banner with a miniature product illustration and
- * calm ~6s floating motion (no flashing; paused under prefers-reduced-motion).
+ * Flat family-accented service banner with a miniature product illustration.
  * Rendered across service, tool, template, and document pages in all languages.
  */
+import { resolveServiceAccent } from "../lib/service-accents";
+
 interface Props {
   pathname: string;
   isArabic?: boolean;
@@ -143,6 +144,10 @@ function resolveBanner(path: string): FamilyBannerMeta {
 }
 
 const meta = resolveBanner(p);
+const sa = resolveServiceAccent(pathname);
+const bannerHue = sa?.accent ?? meta.hue;
+const bannerTint = sa?.accentTint ?? meta.tint;
+const bannerBorder = sa?.accentBorder ?? meta.border;
 ---
 
 <div
@@ -151,52 +156,64 @@ const meta = resolveBanner(p);
   data-service-banner={meta.id}
 >
   <div
-    class="svc-family-banner flex items-center justify-between gap-3 rounded-2xl px-4 py-2.5"
-    style={`--fb-tint:${meta.tint};--fb-border:${meta.border};--fb-hue:${meta.hue}`}
+    class="svc-family-banner flex items-center justify-between gap-3 rounded-xl px-4 py-2.5"
+    style={`--fb-tint:${bannerTint};--fb-border:${bannerBorder};--fb-hue:${bannerHue}`}
   >
     <div class="min-w-0">
       <span class="svc-fb-kicker block text-[12px] font-black leading-snug">
         {isArabic ? meta.labelAr : meta.labelHe}
       </span>
-      <span class="block text-[12.5px] sm:text-[13px] font-medium text-[#334155] leading-snug mt-0.5">
+      <span class="svc-fb-caption block text-[12.5px] sm:text-[13px] font-medium leading-snug mt-0.5">
         {isArabic ? meta.captionAr : meta.captionHe}
       </span>
     </div>
     <span class="svc-fb-art shrink-0" aria-hidden="true">
-      <svg viewBox="0 0 64 64" width="44" height="44" fill="none" set:html={meta.svg} />
+      <svg viewBox="0 0 64 64" width="40" height="40" fill="none" set:html={meta.svg} />
     </span>
   </div>
 </div>
 
 <style>
   .svc-family-banner {
-    background: linear-gradient(135deg, var(--fb-tint) 0%, #FFFFFF 100%);
-    border: 2px solid var(--fb-border);
-    color: var(--fb-hue);
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-inline-start: 4px solid var(--fb-hue);
+    color: var(--ink-primary, #0B1220);
   }
   .svc-fb-kicker {
     color: var(--fb-hue);
+  }
+  .svc-fb-caption {
+    color: var(--ink-secondary, #1E293B);
   }
   .svc-fb-art {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, #FFFFFF 0%, var(--fb-tint) 100%);
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: var(--fb-tint);
     border: 1px solid var(--fb-border);
-    animation: svcBannerFloat 6s ease-in-out infinite;
-    will-change: transform;
+    color: var(--fb-hue);
   }
-  @keyframes svcBannerFloat {
-    0%, 100% { transform: translateY(0); }
-    50%      { transform: translateY(-4px); }
-  }
-  @media (prefers-reduced-motion: reduce) {
+  @media (max-width: 639px) {
+    .svc-family-banner-wrap {
+      padding-top: 6px !important;
+      padding-bottom: 0 !important;
+    }
+    .svc-family-banner {
+      padding: 8px 12px !important;
+      gap: 10px !important;
+    }
     .svc-fb-art {
-      animation: none !important;
-      transform: none !important;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+    }
+    .svc-fb-art svg {
+      width: 24px;
+      height: 24px;
     }
   }
 </style>

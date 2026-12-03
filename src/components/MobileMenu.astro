@@ -1,5 +1,6 @@
 ---
 import { DOC_MODULES, DOCS_HUB_HREF, DOCS_SECTION_NAME, DOCS_STRIP, docItemHref, docModuleHref } from "../lib/documents-hub";
+import { SERVICE_ACCENTS, type ServiceAccent } from "../lib/service-accents";
 // Compact mobile menu: every target appears once.
 const current = Astro.url.pathname.replace(/\/+$/, "") || "/";
 const isArabic = current.startsWith("/ar");
@@ -48,14 +49,16 @@ const navBottom = [
   { href: "/contact/", label: "צור קשר" },
 ];
 const isHome = current === "/";
-const hueOf = (href: string): string => {
-  if (/\/(cv|ats-check)/.test(href)) return "#2E7D4F";
-  if (/\/right-timing/.test(href)) return "#6D4AAF";
-  if (/\/driver-shield/.test(href)) return "#A16207";
-  if (/\/goready/.test(href)) return "#C2410C";
-  if (/\/(database|lectures|labor)/.test(href)) return "#6E3226";
-  if (/\/(documents|deposit-recovery)/.test(href)) return "#0E7C86";
-  return "#1A52A6";
+const accentOf = (href: string): ServiceAccent | null => {
+  if (/\/services\/cv(\/|$)/.test(href)) return SERVICE_ACCENTS.cv;
+  if (/\/small-claim-filing/.test(href)) return SERVICE_ACCENTS["small-claim"];
+  if (/\/driver-shield/.test(href)) return SERVICE_ACCENTS["driver-shield"];
+  if (/\/goready/.test(href)) return SERVICE_ACCENTS.goready;
+  if (/\/before-you-sign/.test(href)) return SERVICE_ACCENTS["before-you-sign"];
+  if (/\/documents/.test(href)) return SERVICE_ACCENTS.documents;
+  if (/\/right-timing/.test(href)) return SERVICE_ACCENTS["right-timing"];
+  if (/\/database/.test(href)) return SERVICE_ACCENTS.database;
+  return null;
 };
 ---
 
@@ -63,22 +66,22 @@ const hueOf = (href: string): string => {
 <button
   type="button"
   id="mobile-menu-toggle"
-  class="site-menu-toggle inline-flex lg:hidden items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm shadow-xs cursor-pointer transition-all active:scale-95"
+  class="site-menu-toggle inline-flex lg:hidden items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[#0F172A] font-bold text-sm cursor-pointer transition-colors"
   aria-expanded="false"
   aria-controls="mobile-menu"
   aria-label="פתח תפריט ניווט"
 >
   <span class="site-menu-toggle-icon inline-flex flex-col gap-1" aria-hidden="true">
-    <span class="hamburger-line block w-5 h-0.5 rounded-full bg-slate-700"></span>
-    <span class="hamburger-line block w-5 h-0.5 rounded-full bg-slate-700"></span>
-    <span class="hamburger-line block w-5 h-0.5 rounded-full bg-slate-700"></span>
+    <span class="hamburger-line block w-5 h-0.5 rounded-full bg-[#0F172A]"></span>
+    <span class="hamburger-line block w-5 h-0.5 rounded-full bg-[#0F172A]"></span>
+    <span class="hamburger-line block w-5 h-0.5 rounded-full bg-[#0F172A]"></span>
   </span>
-  <span id="mobile-menu-text" class="site-menu-toggle-label text-sm font-bold text-slate-800">תפריט</span>
+  <span id="mobile-menu-text" class="site-menu-toggle-label text-sm font-bold text-[#0F172A]">תפריט</span>
 </button>
 
 <div
   id="mobile-menu"
-  class="fixed inset-0 z-[75] bg-slate-950/70 backdrop-blur-sm flex flex-col justify-end lg:hidden transition-opacity duration-200"
+  class="fixed inset-0 z-[75] bg-slate-950/50 flex flex-col justify-end lg:hidden transition-opacity duration-200"
   role="dialog"
   aria-modal="true"
   aria-label="תפריט ניווט"
@@ -86,15 +89,15 @@ const hueOf = (href: string): string => {
   hidden
 >
   <!-- Menu Drawer Container -->
-  <div class="mm-drawer w-full max-h-[85vh] bg-slate-100 rounded-t-3xl shadow-2xl flex flex-col overflow-hidden border-t border-slate-300">
+  <div class="mm-drawer w-full max-h-[85vh] bg-[#F8FAFC] rounded-t-2xl shadow-xl flex flex-col overflow-hidden border-t border-[#E2E8F0]">
 
     <!-- Top Header Bar with Title and the single visible Close button -->
-    <div class="flex items-center justify-between px-5 py-3.5 bg-white border-b border-slate-200 shrink-0">
-      <span id="mobile-drawer-title" class="text-base font-black text-slate-900">תפריט</span>
+    <div class="flex items-center justify-between px-5 py-3 bg-white border-b border-[#E2E8F0] shrink-0">
+      <span id="mobile-drawer-title" class="text-base font-black text-[#0F172A]">תפריט</span>
       <button
         type="button"
         id="mobile-menu-close-btn"
-        class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center transition-colors cursor-pointer border-0 text-base"
+        class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-lg bg-[#F8FAFC] hover:bg-[#E2E8F0] text-[#0F172A] font-bold flex items-center justify-center transition-colors cursor-pointer border border-[#E2E8F0] text-base"
         aria-label="סגור תפריט"
       >
         ✕
@@ -107,8 +110,16 @@ const hueOf = (href: string): string => {
       <nav class="mm-list" aria-label="ניווט ראשי">
         {navTop.map((item) => {
           const active = item.href === "/" ? isHome : isCurrent(item.href);
+          const acc = accentOf(item.href);
           return (
-            <a href={item.href} data-astro-prefetch="hover" class="mobile-menu-link mm-row" aria-current={active ? "page" : undefined}>
+            <a
+              href={item.href}
+              data-astro-prefetch="hover"
+              class="mobile-menu-link mm-row"
+              data-service-accent={acc ? acc.id : undefined}
+              style={acc ? `--service-accent:${acc.accent};--service-accent-strong:${acc.accentStrong};--service-accent-tint:${acc.accentTint};--service-accent-border:${acc.accentBorder};` : undefined}
+              aria-current={active ? "page" : undefined}
+            >
               <span>{item.label}</span><span class="mm-arrow" aria-hidden="true">←</span>
             </a>
           );
@@ -117,11 +128,21 @@ const hueOf = (href: string): string => {
 
       <nav class="mm-list" aria-labelledby="mm-services-heading">
         <p id="mm-services-heading" class="mm-heading">השירותים</p>
-        {services.map((item) => (
-          <a href={item.href} data-astro-prefetch="hover" class="mobile-menu-link mm-row" style={`--mm-h:${hueOf(item.href)}`} aria-current={isCurrent(item.href) ? "page" : undefined}>
-            <span>{item.label}</span><span class="mm-arrow" aria-hidden="true">←</span>
-          </a>
-        ))}
+        {services.map((item) => {
+          const acc = accentOf(item.href);
+          return (
+            <a
+              href={item.href}
+              data-astro-prefetch="hover"
+              class="mobile-menu-link mm-row"
+              data-service-accent={acc ? acc.id : undefined}
+              style={acc ? `--service-accent:${acc.accent};--service-accent-strong:${acc.accentStrong};--service-accent-tint:${acc.accentTint};--service-accent-border:${acc.accentBorder};` : undefined}
+              aria-current={isCurrent(item.href) ? "page" : undefined}
+            >
+              <span>{item.label}</span><span class="mm-arrow" aria-hidden="true">←</span>
+            </a>
+          );
+        })}
         <a href="/services/" data-astro-prefetch="hover" class="mobile-menu-link mm-all">כל השירותים <span aria-hidden="true">←</span></a>
       </nav>
 
@@ -261,72 +282,84 @@ const hueOf = (href: string): string => {
 </script>
 
 <style>
-  /* Drawer in the desktop header's look: cream surface, light cards, terracotta actions. */
-  .mm-drawer { background: #FCFCFA !important; }
-  /* While the drawer is open, its own ✕ is the only visible close control. */
+  .mm-drawer { background: #F8FAFC; }
   #mobile-menu-toggle.is-open { visibility: hidden; }
-  /* Keep visibility out of the toggle's transition, so it can take focus as soon as the menu closes. */
-  #mobile-menu-toggle { transition-property: background-color, border-color, color, box-shadow, transform; }
+  #mobile-menu-toggle {
+    transition-property: background-color, border-color, color;
+    background-color: #ffffff;
+    border: 1px solid #E2E8F0;
+    color: #0F172A;
+  }
+  #mobile-menu-toggle .site-menu-toggle-label { color: #0F172A; }
+  #mobile-menu-toggle .hamburger-line { background-color: #0F172A; }
+
   .mm-list { display: grid; gap: 0.5rem; }
   .mm-row {
     display: flex; align-items: center; justify-content: space-between; min-height: 48px;
-    padding: 0 1rem; border-radius: 0.9rem;
-    background: linear-gradient(90deg, #fff 0%, color-mix(in srgb, var(--mm-h, #1A52A6) 6%, #fff) 100%);
-    border: 1px solid color-mix(in srgb, var(--mm-h, #1A52A6) 24%, #fff);
-    border-inline-start: 4px solid #33383D;
-    color: #222120; font-weight: 800; font-size: 0.95rem; text-decoration: none;
-    transition: transform 0.16s ease, box-shadow 0.16s ease;
+    padding: 0 1rem; border-radius: 10px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    color: #0F172A; font-weight: 700; font-size: 0.95rem; text-decoration: none;
+    transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease;
   }
-  .mm-row:hover { transform: translateY(-2px); box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--mm-h, #1A52A6) 36%, transparent); }
-  .mm-row:active { transform: scale(0.98); }
-  .mm-row[aria-current="page"] { border-color: var(--mm-h, #1A52A6); box-shadow: inset -3px 0 0 #33383D; }
-  .mm-arrow { color: var(--mm-h, #1A52A6); font-size: 0.8rem; }
-  .mm-heading { margin: 0 0 0.25rem; padding: 0 0.25rem; font-size: 0.8rem; font-weight: 900; color: #1A52A6; }
+  .mm-row:hover { border-color: #CBD5E1; background: #FFFFFF; }
+  .mm-row[data-service-accent] {
+    background: color-mix(in srgb, var(--service-accent-tint, #F8FAFC) 40%, #FFFFFF);
+    border-color: var(--service-accent-border, #E2E8F0);
+    border-inline-start: 4px solid var(--service-accent, #1F5FBF);
+  }
+  .mm-row[data-service-accent]:hover,
+  .mm-row[data-service-accent]:focus-visible {
+    background: color-mix(in srgb, var(--service-accent-tint, #F8FAFC) 78%, #FFFFFF);
+    border-color: var(--service-accent, #1F5FBF);
+    transform: translateX(-2px);
+  }
+  .mm-row[data-service-accent]:focus-visible {
+    outline: 2px solid var(--service-accent, #1F5FBF);
+    outline-offset: 2px;
+  }
+  .mm-row[aria-current="page"] { border-color: var(--service-accent, #1F5FBF); font-weight: 800; }
+  .mm-arrow { color: #1F5FBF; font-size: 0.875rem; font-weight: 700; }
+  .mm-row[data-service-accent] .mm-arrow { color: var(--service-accent, #1F5FBF); }
+  @media (prefers-reduced-motion: reduce) {
+    .mm-row { transition: none !important; transform: none !important; }
+  }
+  :global(html.ah-stop-motion) .mm-row { transition: none !important; transform: none !important; }
+  .mm-heading { margin: 0 0 0.25rem; padding: 0 0.25rem; font-size: 0.8rem; font-weight: 800; color: #334155; }
   .mm-all {
-    margin-top: 0.6rem; display: flex; align-items: center; justify-content: center; gap: 0.35rem; min-height: 46px;
-    border-radius: 0.9rem; background: #1A52A6; color: #FCFCFA !important; font-weight: 800; text-decoration: none;
+    margin-top: 0.5rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 44px;
+    border-radius: 8px; background: #1F5FBF; color: #FFFFFF !important; font-weight: 700; text-decoration: none;
   }
-  .mm-all:hover { background: #1F5FBF; }
-  .mm-fold { border-radius: 0.9rem; background: #fff; border: 1px solid #E5E4E0; overflow: hidden; }
+  .mm-all:hover { background: #174A96; }
+  .mm-fold { border-radius: 10px; background: #fff; border: 1px solid #E2E8F0; overflow: hidden; }
   .mm-fold > summary {
     list-style: none; display: flex; align-items: center; justify-content: space-between; min-height: 48px;
-    padding: 0 1rem; cursor: pointer; color: #222120; font-weight: 800; font-size: 0.95rem;
+    padding: 0 1rem; cursor: pointer; color: #0F172A; font-weight: 700; font-size: 0.95rem;
   }
   .mm-fold > summary::-webkit-details-marker { display: none; }
-  .mm-fold > summary:focus-visible { outline: 2px solid #1A52A6; outline-offset: -3px; }
-  .mm-sign { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 999px; background: #1A52A6; color: #FCFCFA; font-weight: 900; }
+  .mm-fold > summary:focus-visible { outline: 2px solid #1F5FBF; outline-offset: -3px; }
+  .mm-sign { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 8px; background: #F8FAFC; border: 1px solid #E2E8F0; color: #0F172A; font-weight: 800; }
   .mm-sign-open { display: none; }
   .mm-fold[open] .mm-sign-open { display: inline; }
   .mm-fold[open] .mm-sign-closed { display: none; }
-  .mm-fold-body { padding: 0 0.85rem 0.85rem; border-top: 1px solid #E5E4E0; display: grid; gap: 0.1rem; padding-top: 0.4rem; }
-  .mm-docs { border-radius: 0.9rem; background: #fff; border: 1px solid #E5E4E0; overflow: hidden; }
+  .mm-fold-body { padding: 0 0.85rem 0.85rem; border-top: 1px solid #E2E8F0; display: grid; gap: 0.15rem; padding-top: 0.4rem; }
+  .mm-docs { border-radius: 10px; background: #fff; border: 1px solid #E2E8F0; overflow: hidden; }
   .mm-docs-toggle {
     width: 100%; display: flex; align-items: center; justify-content: space-between; min-height: 48px;
     padding: 0 1rem; background: transparent; border: 0; cursor: pointer;
-    color: #222120; font-weight: 800; font-size: 0.95rem; font-family: inherit; text-align: start;
+    color: #0F172A; font-weight: 700; font-size: 0.95rem; font-family: inherit; text-align: start;
   }
-  .mm-docs-sign { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 999px; background: #F5F4F1; border: 1px solid #DAD8D2; color: #1F5FBF; font-weight: 900; }
-  .mm-docs-toggle:focus-visible { outline: 2px solid #1A52A6; outline-offset: -3px; }
-  .mm-docs-panel { padding: 0 0.85rem 0.9rem; border-top: 1px solid #E5E4E0; }
+  .mm-docs-sign { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 8px; background: #F8FAFC; border: 1px solid #E2E8F0; color: #0F172A; font-weight: 800; }
+  .mm-docs-toggle:focus-visible { outline: 2px solid #1F5FBF; outline-offset: -3px; }
+  .mm-docs-panel { padding: 0 0.85rem 0.9rem; border-top: 1px solid #E2E8F0; }
   .mm-docs-group { padding-top: 0.75rem; }
-  .mm-docs-title { display: block; font-weight: 900; font-size: 0.9rem; color: #222120; text-decoration: none; margin-bottom: 0.25rem; }
+  .mm-docs-title { display: block; font-weight: 800; font-size: 0.9rem; color: #0F172A; text-decoration: none; margin-bottom: 0.25rem; }
   .mm-docs-group ul { list-style: none; margin: 0; padding: 0; }
-  .mm-docs-item { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 40px; padding: 0 0.4rem; color: #33312E; font-size: 0.86rem; font-weight: 600; text-decoration: none; border-radius: 0.5rem; }
-  .mm-docs-soon { flex: none; font-size: 0.68rem; font-weight: 800; padding: 0.1rem 0.45rem; border-radius: 999px; color: #1F5FBF; background: #F5F4F1; border: 1px solid #DAD8D2; }
-  .mm-docs-strip { margin: 0.8rem 0 0; padding: 0.6rem 0.75rem; border-radius: 0.7rem; background: #F2F1EE; display: grid; gap: 0.2rem; font-size: 0.8rem; font-weight: 800; color: #222120; }
+  .mm-docs-item { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 44px; padding: 0 0.4rem; color: #334155; font-size: 0.875rem; font-weight: 600; text-decoration: none; border-radius: 6px; }
+  .mm-docs-soon { flex: none; font-size: 0.7rem; font-weight: 700; padding: 0.1rem 0.45rem; border-radius: 6px; color: #334155; background: #F8FAFC; border: 1px solid #E2E8F0; }
+  .mm-docs-strip { margin: 0.8rem 0 0; padding: 0.6rem 0.75rem; border-radius: 8px; background: #F8FAFC; border: 1px solid #E2E8F0; display: grid; gap: 0.2rem; font-size: 0.8rem; font-weight: 700; color: #0F172A; }
   .mm-login {
-    display: flex; align-items: center; justify-content: center; min-height: 50px; border-radius: 0.9rem;
-    background: #632C22; color: #fff !important; font-weight: 900; text-decoration: none;
-  }
-  #mobile-menu-toggle {
-    background-color: #ffffff;
-    border: 1px solid #D3D1CB;
-    color: #33312E;
-  }
-  #mobile-menu-toggle .site-menu-toggle-label {
-    color: #33312E;
-  }
-  #mobile-menu-toggle .hamburger-line {
-    background-color: #4A4844;
+    display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 8px;
+    background: #FFFFFF; border: 1.5px solid #0F172A; color: #0F172A !important; font-weight: 700; text-decoration: none;
   }
 </style>

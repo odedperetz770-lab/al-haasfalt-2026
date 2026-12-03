@@ -67,8 +67,8 @@ const splitLayout = Boolean(image) || hasAside;
       >
         {
           eyebrow && (
-            <p class:list={["inline-flex items-center gap-2.5 text-[#1F5FBF] text-xs uppercase tracking-[0.16em] font-bold", image && "lg:justify-start"]}>
-              <span class="h-px w-6 bg-[#1F5FBF]/50" aria-hidden="true" />
+            <p class:list={["hero-eyebrow inline-flex items-center gap-2.5 text-xs uppercase tracking-[0.16em] font-bold", image && "lg:justify-start"]}>
+              <span class="hero-eyebrow-rule h-px w-6" aria-hidden="true" />
               {eyebrow}
             </p>
           )
@@ -91,12 +91,15 @@ const splitLayout = Boolean(image) || hasAside;
 
         {
           (primaryCta || secondaryCta) && (
-            <div class:list={["flex w-full max-w-2xl flex-col flex-wrap items-center gap-4 sm:flex-row", image ? "lg:justify-start justify-center" : "justify-center"]}>
+            <div class:list={[
+              primaryCta && secondaryCta ? "cta-pair" : "flex w-full max-w-2xl flex-col flex-wrap items-center gap-4 sm:flex-row",
+              !(primaryCta && secondaryCta) && (image ? "lg:justify-start justify-center" : "justify-center"),
+            ]}>
               {primaryCta && (
                 <a
                   href={primaryCta.href}
                   data-gated-cta={primaryCta.href.startsWith("#") ? "" : undefined}
-                  class="btn-lift inline-flex w-full sm:w-auto min-h-[48px] cursor-pointer items-center justify-center gap-3 rounded-xl bg-[#1F5FBF] hover:bg-[#174A96] px-8 py-3.5 text-base font-semibold text-white shadow-sm"
+                  class="hero-cta-primary btn-lift inline-flex w-full sm:w-auto min-h-[48px] cursor-pointer items-center justify-center gap-3 rounded-xl px-8 py-3.5 text-base font-semibold text-white shadow-sm"
                 >
                   {primaryCta.label}
                 </a>
@@ -104,7 +107,7 @@ const splitLayout = Boolean(image) || hasAside;
               {secondaryCta && (
                 <a
                   href={secondaryCta.href}
-                  class="btn-lift inline-flex w-full sm:w-auto min-h-[48px] items-center justify-center gap-2 rounded-xl px-8 py-3.5 text-base font-bold text-[#222120] hover:text-blue-900 border border-slate-300 sm:border-transparent hover:border-blue-600 transition-colors"
+                  class="hero-cta-secondary btn-lift inline-flex w-full sm:w-auto min-h-[48px] items-center justify-center gap-2 rounded-xl px-8 py-3.5 text-base font-bold text-[#0F172A] border border-slate-300 transition-colors"
                 >
                   {secondaryCta.label}
                 </a>
@@ -148,3 +151,39 @@ const splitLayout = Boolean(image) || hasAside;
     </div>
   </div>
 </section>
+
+<style>
+  .hero-eyebrow {
+    color: var(--service-accent, #1F5FBF);
+  }
+  .hero-eyebrow-rule {
+    background-color: var(--service-accent-border, #C6D8F3);
+  }
+  .hero-cta-primary {
+    box-sizing: border-box;
+    background-color: var(--service-accent, #1F5FBF);
+    border: 2px solid var(--service-accent, #1F5FBF);
+    color: #FFFFFF !important;
+  }
+  .hero-cta-primary:is(:hover, :focus-visible) {
+    background-color: var(--service-accent-strong, #174A96);
+    border-color: var(--service-accent-strong, #174A96);
+    color: #FFFFFF !important;
+  }
+  .hero-cta-secondary {
+    box-sizing: border-box;
+    background-color: #FFFFFF;
+    border: 2px solid var(--service-accent-border, #CBD5E1);
+    color: #0F172A !important;
+  }
+  .hero-cta-secondary:is(:hover, :focus-visible) {
+    background-color: var(--service-accent-tint, #F8FAFC);
+    border-color: var(--service-accent, #1F5FBF);
+    color: var(--service-accent-strong, #0F172A) !important;
+  }
+  .hero-cta-primary:focus-visible,
+  .hero-cta-secondary:focus-visible {
+    outline: 2px solid var(--service-accent, #1F5FBF);
+    outline-offset: 2px;
+  }
+</style>

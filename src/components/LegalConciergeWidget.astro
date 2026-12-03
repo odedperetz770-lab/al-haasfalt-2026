@@ -71,26 +71,36 @@ const conciergeFixedJson = JSON.stringify(FIXED_CONFIG).replace(
       bottom: calc(var(--mobile-float-bottom, 0px) + 84px);
     }
   }
-  /* Narrow screens: a small button pinned to the bottom corner, above the cookie banner / bottom bar /
-     fixed action bars (--mobile-float-bottom is the tallest of them). The page gets matching bottom
-     padding so the button never rests on content at the end of the page. */
+  /* Narrow screens: park inside the empty middle slot of the 58px sticky header on normal pages
+     so it never covers cards, headings, or CTAs. In focus mode (html.svc-focus, where the header
+     is hidden), sit cleanly in the bottom-left corner above --mobile-float-bottom. */
   @media (max-width: 600px) {
-    #legal-concierge-trigger-wrap,
-    #legal-concierge-trigger-wrap.is-dragged {
-      left: 4px !important;
+    html:not(.svc-focus):not(.cve-chosen) #legal-concierge-trigger-wrap,
+    html:not(.svc-focus):not(.cve-chosen) #legal-concierge-trigger-wrap.is-dragged {
+      top: 7px !important;
+      bottom: auto !important;
+      left: 118px !important;
       right: auto !important;
-      bottom: calc(var(--mobile-float-bottom, 0px) + 6px) !important;
+      z-index: 55;
+      transition: top 0.18s ease, transform 0.2s ease, opacity 0.2s ease;
+    }
+    html:is(.svc-focus, .cve-chosen) #legal-concierge-trigger-wrap,
+    html:is(.svc-focus, .cve-chosen) #legal-concierge-trigger-wrap.is-dragged {
+      top: auto !important;
+      left: 8px !important;
+      right: auto !important;
+      bottom: calc(var(--mobile-float-bottom, 0px) + 8px) !important;
       transition: bottom 0.18s ease, transform 0.2s ease, opacity 0.2s ease;
     }
     #legal-concierge-trigger {
-      width: 36px;
-      height: 36px;
-      min-width: 36px;
-      min-height: 36px;
-      font-size: 0.9rem;
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      font-size: 0.95rem;
     }
     body {
-      padding-bottom: calc(var(--mobile-float-bottom, 0px) + 48px);
+      padding-bottom: calc(var(--mobile-float-bottom, 0px) + 12px);
     }
   }
   #legal-concierge-trigger-wrap.is-dragged {
@@ -123,6 +133,9 @@ const conciergeFixedJson = JSON.stringify(FIXED_CONFIG).replace(
     #legal-concierge-trigger-wrap {
       transition: none;
     }
+  }
+  html.ah-stop-motion #legal-concierge-trigger.concierge-pulse {
+    animation: none !important;
   }
 </style>
 <script is:inline>

@@ -29,7 +29,7 @@
   --pilot-accent: var(--fam);
   --pilot-accent-soft: var(--fam-tint);
   background-color: var(--pilot-bg) !important;
-  background-image: radial-gradient(ellipse 85% 320px at 50% 0%, color-mix(in srgb, var(--fam, #1F5FBF) 6%, transparent), transparent);
+  background-image: none;
   color: var(--pilot-ink);
   border-top: 4px solid var(--fam);
   /* Phones: the wrapper ends with 16px. The footer already clears the fixed bottom bar (and, in the active flow where
@@ -64,6 +64,43 @@
 [data-pilot-family="article"]   { --fam: #3D3B37; --fam-strong: #222120; --fam-tint: #F4F3EF; --fam-line: #DCDAD3; --pilot-bg: #FFFFFF; }
 [data-pilot-family="tools"]     { --fam: #3D6B35; --fam-strong: #2E5328; --fam-tint: #F0F6EE; --fam-line: #C7DEC2; }
 
+/* Per-service accent bridge: overrides family hue cleanly while keeping all body/secondary copy dark */
+[data-service-accent] [data-pilot-family],
+[data-service-accent] .svc-shell[data-pilot-theme] {
+  --fam: var(--service-accent);
+  --fam-strong: var(--service-accent-strong);
+  --fam-tint: var(--service-accent-tint);
+  --fam-line: var(--service-accent-border);
+  --pilot-ink: var(--ink-primary, #0B1220);
+  --pilot-muted: var(--ink-secondary, #1E293B);
+}
+[data-service-accent] :is(.svc-shell, .svc-shell[data-pilot-theme]) .svc-intro-card {
+  border-inline-start: 4px solid var(--service-accent);
+}
+[data-service-accent] .svc-emblem {
+  color: var(--service-accent);
+  background: var(--service-accent-tint);
+  border-color: var(--service-accent-border);
+}
+[data-service-accent] .doc-entry-hero {
+  --slate-accent: var(--service-accent);
+  --slate-accent-hover: var(--service-accent-strong);
+  --slate-ink: var(--ink-primary, #0B1220);
+  --slate-muted: var(--ink-secondary, #1E293B);
+  border-inline-start: 4px solid var(--service-accent);
+}
+[data-service-accent] .process-steps ol > li > span.rounded-full {
+  background-color: var(--service-accent) !important;
+  color: #FFFFFF !important;
+}
+[data-service-accent] .btn-secondary {
+  border-color: var(--service-accent);
+  color: var(--service-accent-strong) !important;
+}
+[data-service-accent] .btn-secondary:hover {
+  background-color: var(--service-accent-tint);
+}
+
 /* Knowledge family: the article itself carries the character (serif headings, paper width). */
 [data-pilot-family="article"] :is(h1, h2, h3) { font-family: 'Frank Ruhl Libre', 'David', 'Times New Roman', serif; }
 
@@ -78,14 +115,13 @@
 [data-pilot-family] [data-error-field],
 [data-pilot-family] [role="alert"] { color: #b91c1c; font-weight: 600; line-height: 1.5; }
 
-[data-pilot-family] .svc-acc { background: var(--pilot-surface); border-color: #E5E4E0; }
+[data-pilot-family] .svc-acc { background: var(--pilot-surface); border-color: #E2E8F0; }
 
 [data-pilot-family] .svc-bar {
-  top: 64px;
+  top: 60px;
   z-index: 35;
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid #E5E4E0;
+  background: #FFFFFF;
+  border-bottom: 1px solid #E2E8F0;
 }
 
 /* ServiceStartShell 2-column hero on desktop when data-pilot-theme is set */
@@ -96,13 +132,12 @@
 }
 .svc-shell[data-pilot-theme] .svc-intro-card {
   background: #ffffff;
-  border: 1px solid var(--fam-line, #D3D1CB);
-  border-top: 4px solid var(--fam, #1F5FBF);
-  border-radius: 1.25rem;
-  padding: 1.125rem;
-  box-shadow: 0 6px 24px rgba(34, 33, 32, 0.05);
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: none;
 }
-@media (min-width: 640px) { .svc-shell[data-pilot-theme] .svc-intro-card { padding: 1.5rem; } }
+@media (min-width: 640px) { .svc-shell[data-pilot-theme] .svc-intro-card { padding: 24px; } }
 
 /* One rule per family instead of five copies: the shell reads the family of the page it sits in. */
 .svc-shell[data-pilot-theme] .svc-price { background: var(--fam-tint); border: 1px solid var(--fam-line); color: var(--fam-strong); }
@@ -120,22 +155,31 @@
 
 /* Stage 3: subtle family-tinted card borders & calm hover elevation (respecting reduced-motion) */
 [data-pilot-family] .svc-acc {
-  border-color: color-mix(in srgb, var(--fam, #1F5FBF) 20%, #E2E8F0);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  border-color: #E2E8F0;
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 180ms ease, box-shadow 180ms ease;
 }
 @media (hover: hover) and (pointer: fine) {
   [data-pilot-family] .svc-acc:hover {
-    border-color: color-mix(in srgb, var(--fam, #1F5FBF) 45%, #CBD5E1);
-    box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--fam, #1F5FBF) 24%, transparent);
+    transform: translateY(-1.5px);
+    border-color: var(--service-accent-border, var(--fam-line, #CBD5E1));
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-pilot-family] .svc-acc { transition: none !important; }
+  [data-pilot-family] .svc-acc { transition: none !important; transform: none !important; }
 }
-html.ah-stop-motion [data-pilot-family] .svc-acc { transition: none !important; }
+html.ah-stop-motion [data-pilot-family] .svc-acc { transition: none !important; transform: none !important; }
 
 /* Serif for the knowledge family: the site already self-hosts Frank Ruhl Libre for the CV templates. */
 @font-face { font-family: 'Frank Ruhl Libre'; font-style: normal; font-weight: 400 900; font-display: swap; src: url(/fonts/cv/FrankRuhlLibre-hebrew.woff2) format('woff2'); unicode-range: U+0590-05FF, U+FB1D-FB4F; }
 @font-face { font-family: 'Frank Ruhl Libre'; font-style: normal; font-weight: 400 900; font-display: swap; src: url(/fonts/cv/FrankRuhlLibre-latin.woff2) format('woff2'); unicode-range: U+0000-00FF; }
 
 /* Floating assistant: small draggable circle, positioned by LegalConciergeWidget.astro (default above the accessibility button, spot remembered in localStorage). */
+@media (max-width: 639px) {
+  [data-pilot-family] {
+    padding-top: 0.5rem !important;
+  }
+  [data-pilot-family] .svc-intro {
+    padding-top: 0.5rem !important;
+  }
+}

@@ -38,6 +38,7 @@ import { autoBannerServiceForPath, getRecommendationsForService, normalizeServic
 import PageByline from "../components/PageByline.astro";
 import { pageUpdatedFor } from "../data/page-updated";
 import PwaHead from "../components/PwaHead.astro";
+import { resolveServiceAccent, serviceAccentInlineStyle } from "../lib/service-accents";
 
 interface Props {
   title: string;
@@ -76,6 +77,7 @@ const {
   ownBreadcrumbs = false,
 } = Astro.props;
 const nextStepService = nextStep === false ? null : nextStep ? normalizeServiceKey(nextStep) : autoBannerServiceForPath(Astro.url.pathname);
+const serviceAccent = resolveServiceAccent(Astro.url.pathname);
 // NextStepBanner renders nothing when the service has no recommendations; its wrapper must not reserve space then.
 const hasNextStep = !!nextStepService && getRecommendationsForService(nextStepService).length > 0;
 
@@ -376,10 +378,15 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
     </a>
     <ScrollRoad />
     <Header />
-    <main id="main-content" class="flex-1 w-full max-w-[100vw] overflow-x-clip pb-6 md:pb-0">
+    <main
+      id="main-content"
+      class="flex-1 w-full max-w-[100vw] overflow-x-clip pb-6 md:pb-0"
+      data-service-accent={serviceAccent?.id}
+      style={serviceAccent ? serviceAccentInlineStyle(serviceAccent.id) : undefined}
+    >
       {navCrumbs && (
         <div class="site-crumbs-strip">
-          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 sm:py-2.5">
             <Breadcrumbs items={navCrumbs} schema={false} />
           </div>
         </div>

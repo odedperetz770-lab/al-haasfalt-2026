@@ -3,6 +3,7 @@ import BrandMark from "./BrandMark.astro";
 import MobileMenu from "./MobileMenu.astro";
 import databaseCounts from "../data/database_counts.json";
 import { DOC_MODULES, DOCS_HUB_HREF, DOCS_SECTION_NAME, DOCS_STRIP, docItemHref, docModuleHref } from "../lib/documents-hub";
+import { SERVICE_ACCENTS, type ServiceAccentId } from "../lib/service-accents";
 
 // Current path for active state highlighting
 const current = Astro.url.pathname.replace(/\/+$/, "") || "/";
@@ -20,64 +21,74 @@ const isCurrentFlagship =
   isCurrent("/services/right-timing");
 
 /** The six flagship cards of the "השירותים" panel. Semantic themes: cv / b2b / defense / goready / career. */
-const FLAGSHIP_MENU_CARDS = [
+const FLAGSHIP_MENU_CARDS: ReadonlyArray<{
+  key: string;
+  theme: string;
+  accentId: ServiceAccentId;
+  href: string;
+  title: string;
+  badge: string;
+  desc: string;
+  action: string;
+  icon: string;
+}> = [
   {
-    key: "cv", theme: "cv", href: "/services/cv/", title: "קורות חיים", badge: "שירות קו״ח",
+    key: "cv", theme: "cv", accentId: "cv", href: "/services/cv/", title: "קורות חיים", badge: "שירות קו״ח",
     desc: "ליטוש ממוקד תוצאות ומכירות, מותאם לסינון ATS ולתפקידי שטח וניהול.",
     action: "שדרוג קו״ח",
     icon: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/>',
   },
   {
-    key: "database", theme: "b2b", href: "/database/", title: "מאגר עסקים B2B לפי אזור", badge: "",
+    key: "database", theme: "b2b", accentId: "database", href: "/database/", title: "מאגר עסקים B2B לפי אזור", badge: "",
     desc: "לקוחות עסקיים וקניינים מסחריים ממופים לפי טריטוריה וענף.",
     action: "כניסה למאגר",
     icon: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
   },
   {
-    key: "right_timing", theme: "career", href: "/services/right-timing/", title: "הזמן הנכון · ניתוח החלטה", badge: "עיתוי אישי ועסקי",
+    key: "right_timing", theme: "career", accentId: "right-timing", href: "/services/right-timing/", title: "הזמן הנכון · ניתוח החלטה", badge: "עיתוי אישי ועסקי",
     desc: "אבחון עיתוי אישי מבוסס מפת לידה ומעברים, לתזמון מהלכי קריירה ומו״מ.",
     action: "חישוב עיתוי",
     icon: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/>',
   },
   {
-    key: "driver_shield", theme: "defense", href: "/services/driver-shield/", title: "מגן נהג", badge: "הגנה מקנסות",
+    key: "driver_shield", theme: "defense", accentId: "driver-shield", href: "/services/driver-shield/", title: "מגן נהג", badge: "הגנה מקנסות",
     desc: "ערעור וביטול דוחות תנועה וחניה (משטרה ועירייה) לפי סעיף 229.",
     action: "למגן נהג",
     icon: '<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
   },
   {
-    key: "small_claims", theme: "defense", href: "/services/small-claim-filing/", title: "תביעה קטנה: הגשה והגנה", badge: "תביעות קטנות",
+    key: "small_claims", theme: "defense", accentId: "small-claim", href: "/services/small-claim-filing/", title: "תביעה קטנה: הגשה והגנה", badge: "תביעות קטנות",
     desc: "עריכת טיוטת כתב תביעה או כתב הגנה. כלי הכנה והסבר, לא ייעוץ משפטי.",
     action: "להתחיל תביעה קטנה",
     icon: '<path d="M12 3v18M5 21h14"/><path d="M5 7h14"/><path d="M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/>',
   },
   {
-    key: "goready", theme: "goready", href: "/goready/", title: "מגיעים מוכנים", badge: "הכנה לדיון",
+    key: "goready", theme: "goready", accentId: "goready", href: "/goready/", title: "מגיעים מוכנים", badge: "הכנה לדיון",
     desc: "סימולציה ותרגול לקראת דיון, שימוע או בירור. מגיעים מוכנים וממוקדים.",
     action: "כניסה לשירות מגיעים מוכנים",
     icon: '<path d="M3 21h18M5 21V10M19 21V10M9 21V10M15 21V10"/><path d="M2 10l10-6 10 6z"/>',
   },
-] as const;
+];
 ---
 
 <header
   id="main-site-header"
   dir="rtl"
-  class="site-header sticky top-0 z-50 w-full backdrop-blur-md bg-slate-900/90 border-b border-slate-800/80 transition-all text-slate-100"
+  class="site-header sticky top-0 z-50 w-full bg-white border-b border-[#E2E8F0] transition-colors text-[#0F172A]"
   data-current-audience="agent"
 >
-  <div class="site-header-bar flex items-center justify-between gap-2 sm:gap-3 px-4 sm:px-6 lg:px-8 min-h-14 md:min-h-[4.25rem] max-w-7xl mx-auto w-full min-w-0">
+  <div class="site-header-bar flex items-center justify-between gap-2 sm:gap-3 px-4 sm:px-6 lg:px-8 h-[58px] min-h-[56px] max-h-[60px] lg:h-16 lg:max-h-none max-w-7xl mx-auto w-full min-w-0">
     
     <!-- Brand & Audience Switcher & Desktop Nav Group -->
     <div class="flex items-center gap-4 lg:gap-6 shrink-0">
       <a
         href="/"
-        class="site-brand inline-flex items-center gap-2.5 py-1.5 pe-2 lg:pe-3 text-white font-black text-lg shrink-0 no-underline hover:opacity-90 transition-opacity rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#222120]"
+        class="site-brand inline-flex items-center gap-2 py-1 pe-2 lg:pe-3 text-[#0F172A] font-black text-base sm:text-lg shrink-0 no-underline hover:opacity-90 transition-opacity rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F5FBF]"
         aria-label="על האספלט — מעבר לדף הבית"
         aria-current={current === "/" ? "page" : undefined}
       >
-        <BrandMark class="h-8 w-8 shrink-0 text-[#F2F1EE]" />
-        <span class="site-brand-name font-black tracking-tight text-white">על האספלט</span>
+        <BrandMark class="h-7 w-7 shrink-0 text-[#0F172A]" />
+        <span class="site-brand-name font-black tracking-tight text-[#0F172A]">על האספלט</span>
       </a>
 
       <!-- מתג תפקיד מעוצב (הוסתר לפי הנחיות UX/UI לאיחוד ממשק ללא הפרדה בין סוכנים למעסיקים) -->
@@ -109,10 +120,10 @@ const FLAGSHIP_MENU_CARDS = [
         <a
           href="/blog/"
           class:list={[
-            "desktop-nav-link relative px-3 py-2 text-[14.5px] transition-all no-underline",
+            "desktop-nav-link relative inline-flex items-center min-h-[44px] px-3 py-2 text-[14.5px] transition-colors no-underline",
             isCurrent("/blog")
-              ? "text-white font-black border-b-2 border-[#1A52A6]"
-              : "text-slate-300 hover:text-white hover:bg-slate-800/40 rounded-lg font-semibold"
+              ? "text-[#0F172A] font-black border-b-2 border-[#1F5FBF]"
+              : "text-[#0F172A] hover:bg-[#F8FAFC] rounded-lg font-bold"
           ]}
           aria-current={isCurrent("/blog") ? "page" : undefined}
         >
@@ -123,10 +134,10 @@ const FLAGSHIP_MENU_CARDS = [
           <a
             href="/services/lectures/"
             class:list={[
-              "desktop-nav-link relative px-3 py-2 text-[14.5px] transition-all no-underline whitespace-nowrap",
+              "desktop-nav-link relative inline-flex items-center min-h-[44px] px-3 py-2 text-[14.5px] transition-colors no-underline whitespace-nowrap",
               isCurrent("/services/lectures")
-                ? "text-white font-black border-b-2 border-[#1A52A6]"
-                : "text-slate-300 hover:text-white hover:bg-slate-800/40 rounded-lg font-semibold"
+                ? "text-[#0F172A] font-black border-b-2 border-[#1F5FBF]"
+                : "text-[#0F172A] hover:bg-[#F8FAFC] rounded-lg font-bold"
             ]}
             aria-current={isCurrent("/services/lectures") ? "page" : undefined}
           >
@@ -137,10 +148,10 @@ const FLAGSHIP_MENU_CARDS = [
         <a
           href="/services/cv/"
           class:list={[
-            "desktop-nav-link relative px-3 py-2 text-[14.5px] transition-all no-underline whitespace-nowrap",
+            "desktop-nav-link relative inline-flex items-center min-h-[44px] px-3 py-2 text-[14.5px] transition-colors no-underline whitespace-nowrap",
             isCurrent("/services/cv") || isCurrent("/services/cv-polish") || isCurrent("/services/cv-custom")
-              ? "text-white font-black border-b-2 border-[#1A52A6]"
-              : "text-slate-300 hover:text-white hover:bg-slate-800/40 rounded-lg font-semibold"
+              ? "text-[#0F172A] font-black border-b-2 border-[#1F5FBF]"
+              : "text-[#0F172A] hover:bg-[#F8FAFC] rounded-lg font-bold"
           ]}
           aria-current={isCurrent("/services/cv") || isCurrent("/services/cv-polish") || isCurrent("/services/cv-custom") ? "page" : undefined}
           title="קורות חיים — שדרוג ובנייה מקצועית"
@@ -154,10 +165,10 @@ const FLAGSHIP_MENU_CARDS = [
             type="button"
             id="flagship-services-btn"
             class:list={[
-              "desktop-nav-link relative px-3 py-2 text-[14.5px] transition-all cursor-pointer flex items-center gap-1.5 bg-transparent border-0 no-underline",
+              "desktop-nav-link relative min-h-[44px] px-3 py-2 text-[14.5px] transition-colors cursor-pointer flex items-center gap-1.5 bg-transparent border-0 no-underline",
               ((isCurrent("/services") && !(isCurrent("/services/cv") || isCurrent("/services/cv-polish") || isCurrent("/services/cv-custom"))) || isCurrentFlagship)
-                ? "text-white font-black border-b-2 border-[#1A52A6]"
-                : "text-slate-300 hover:text-white hover:bg-slate-800/40 rounded-lg font-semibold"
+                ? "text-[#0F172A] font-black border-b-2 border-[#1F5FBF]"
+                : "text-[#0F172A] hover:bg-[#F8FAFC] rounded-lg font-bold"
             ]}
             aria-expanded="false"
             aria-haspopup="dialog"
@@ -166,7 +177,7 @@ const FLAGSHIP_MENU_CARDS = [
             onclick="window.toggleFlagshipPortal(event)"
           >
             <span>השירותים</span>
-            <svg class="chevron-icon w-3.5 h-3.5 text-slate-400 group-hover:text-white transition-transform duration-200 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <svg class="chevron-icon w-3.5 h-3.5 text-[#334155] transition-transform duration-200 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
               <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
             </svg>
           </button>
@@ -178,10 +189,10 @@ const FLAGSHIP_MENU_CARDS = [
             <a
               href={DOCS_HUB_HREF}
               class:list={[
-                "desktop-nav-link relative ps-3 pe-1 py-2 text-[14.5px] transition-all no-underline whitespace-nowrap",
+                "desktop-nav-link relative inline-flex items-center min-h-[44px] ps-3 pe-1 py-2 text-[14.5px] transition-colors no-underline whitespace-nowrap",
                 isCurrent("/documents")
-                  ? "text-white font-black border-b-2 border-[#1A52A6]"
-                  : "text-slate-300 hover:text-white hover:bg-slate-800/40 rounded-lg font-semibold"
+                  ? "text-[#0F172A] font-black border-b-2 border-[#1F5FBF]"
+                  : "text-[#0F172A] hover:bg-[#F8FAFC] rounded-lg font-bold"
               ]}
               aria-current={isCurrent("/documents") ? "page" : undefined}
             >
@@ -189,7 +200,7 @@ const FLAGSHIP_MENU_CARDS = [
             </a>
             <button
               type="button"
-              class="docs-mega-toggle desktop-nav-link px-1.5 py-2 rounded-lg bg-transparent border-0 cursor-pointer"
+              class="docs-mega-toggle desktop-nav-link inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-1.5 py-2 rounded-lg bg-transparent border-0 cursor-pointer"
               aria-expanded="false"
               aria-controls="docs-mega-panel"
               aria-label={isArabic ? "فتح قائمة كل مستند ومستند" : `פתיחת תפריט ${DOCS_SECTION_NAME}`}
@@ -242,17 +253,17 @@ const FLAGSHIP_MENU_CARDS = [
     </div>
   </div>
 
-  <!-- סרגל שירותי הדגל רוחבי יוקרתי (Mega-Bar Ribbon) -->
+  <!-- סרגל שירותי הדגל רוחבי (Mega-Bar Ribbon) -->
   <div
     id="flagship-portal-dropdown"
-    class="hidden w-full bg-white/98 backdrop-blur-2xl border-t border-b border-slate-200 shadow-xl z-[60] text-[#0F172A] animate-in fade-in slide-in-from-top-2 duration-150"
+    class="hidden w-full bg-white border-t border-b border-[#E2E8F0] shadow-md z-[60] text-[#0F172A]"
     role="region"
     aria-label="סרגל שירותי הדגל"
   >
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
       
       <!-- Ribbon Sub-Header -->
-      <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-800/80">
+      <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-[#E2E8F0]">
         <div class="flex items-center gap-2.5">
           <span class="israel-flag-container inline-flex items-center shrink-0">
             <svg class="israel-flag-svg" viewBox="0 0 24 16" width="22" height="15" aria-hidden="true">
@@ -263,10 +274,10 @@ const FLAGSHIP_MENU_CARDS = [
               <polygon points="12,11.2 8.6,5.4 15.4,5.4" fill="none" stroke="#1A52A6" stroke-width="0.85" stroke-linejoin="round" />
             </svg>
           </span>
-          <span class="text-xs sm:text-sm font-black text-slate-200">
+          <span class="text-xs sm:text-sm font-black text-[#0F172A]">
             שירותי הדגל – מערכות הליבה של על האספלט
           </span>
-          <span class="text-[10px] font-bold text-[#1F5FBF] bg-[#F5F4F1] border border-[#E8D5CC] px-2 py-0.5 rounded-full hidden sm:inline">
+          <span class="text-xs font-bold text-[#334155] hidden sm:inline">
             שירותים מובילים
           </span>
         </div>
@@ -274,7 +285,7 @@ const FLAGSHIP_MENU_CARDS = [
         <button
           type="button"
           id="flagship-close-btn"
-          class="text-xs font-bold text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1 rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
+          class="min-h-[44px] text-xs font-bold text-[#0F172A] bg-[#F8FAFC] hover:bg-[#E2E8F0] border border-[#E2E8F0] px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
           aria-label="סגירת סרגל שירותי הדגל"
           onclick="window.closeFlagshipPortal(event)"
         >
@@ -286,35 +297,40 @@ const FLAGSHIP_MENU_CARDS = [
       <!-- 6 Horizontal Flagship Cards Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
         
-        {FLAGSHIP_MENU_CARDS.map((card) => (
-          <a
-            href={card.href}
-            class="flagship-card group/card flex flex-col justify-between p-3.5 rounded-2xl transition-all duration-200 no-underline"
-            title={card.title}
-            data-service-key={card.key}
-            data-theme={card.theme}
-          >
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-2">
-                <div class="flex items-center gap-2 min-w-0">
-                  <span class="fc-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={card.icon}></svg></span>
-                  <span class="fc-title font-black text-sm">{card.title}</span>
+        {FLAGSHIP_MENU_CARDS.map((card) => {
+          const accent = SERVICE_ACCENTS[card.accentId];
+          return (
+            <a
+              href={card.href}
+              class="flagship-card group/card flex flex-col justify-between p-3.5 rounded-2xl transition-all duration-200 no-underline"
+              title={card.title}
+              data-service-key={card.key}
+              data-theme={card.theme}
+              data-service-accent={card.accentId}
+              style={`--service-accent:${accent.accent};--service-accent-strong:${accent.accentStrong};--service-accent-tint:${accent.accentTint};--service-accent-border:${accent.accentBorder};`}
+            >
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="fc-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={card.icon}></svg></span>
+                    <span class="fc-title font-black text-sm">{card.title}</span>
+                  </div>
+                  <span class="fc-badge shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full tabular-nums">
+                    {card.key === "database" ? (<><span data-db-count="full">{databaseCounts.total.toLocaleString("he-IL")}</span> נקודות</>) : card.badge}
+                  </span>
                 </div>
-                <span class="fc-badge shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full tabular-nums">
-                  {card.key === "database" ? (<><span data-db-count="full">{databaseCounts.total.toLocaleString("he-IL")}</span> נקודות</>) : card.badge}
-                </span>
+                <p class="fc-desc text-xs leading-relaxed font-normal">
+                  {card.key === "database" ? (<><span data-db-count="full">{databaseCounts.total.toLocaleString("he-IL")}</span> {card.desc}</>) : card.desc}
+                </p>
+                <span class="fc-rec-badge" data-recommended-badge hidden>מומלץ להמשך התהליך</span>
               </div>
-              <p class="fc-desc text-xs leading-relaxed font-normal">
-                {card.key === "database" ? (<><span data-db-count="full">{databaseCounts.total.toLocaleString("he-IL")}</span> {card.desc}</>) : card.desc}
-              </p>
-              <span class="fc-rec-badge" data-recommended-badge hidden>מומלץ להמשך התהליך</span>
-            </div>
-            <div class="fc-action mt-3 pt-2 border-t flex items-center justify-between text-[11.5px]">
-              <span>{card.action}</span>
-              <span class="group-hover/card:translate-x-[-4px] transition-transform" aria-hidden="true">←</span>
-            </div>
-          </a>
-        ))}
+              <div class="fc-action mt-3 pt-2 border-t flex items-center justify-between text-[11.5px]">
+                <span>{card.action}</span>
+                <span class="group-hover/card:translate-x-[-4px] transition-transform" aria-hidden="true">←</span>
+              </div>
+            </a>
+          );
+        })}
 
       </div>
 
@@ -392,177 +408,129 @@ const FLAGSHIP_MENU_CARDS = [
 </header>
 
 <style>
-  /* Flagship mega panel: light surface under the navy header, so the page has
-     one dark band (the header) instead of a second dark block. Colours only. */
-  #flagship-portal-dropdown { background: #ffffff !important; border-color: #E5E4E0 !important; color: #222120 !important; box-shadow: 0 18px 40px -24px rgba(34, 33, 32, 0.45); }
-  #flagship-portal-dropdown .text-white,
-  #flagship-portal-dropdown .text-slate-100,
-  #flagship-portal-dropdown .text-slate-200 { color: #222120 !important; }
-  #flagship-portal-dropdown .text-slate-400 { color: #5E5C57 !important; }
-  #flagship-portal-dropdown .flagship-card { background: #FCFCFA !important; border-color: #E5E4E0 !important; }
-  #flagship-portal-dropdown .flagship-card:hover { background: #F5F4F1 !important; border-color: #BDBAB2 !important; }
-  #flagship-portal-dropdown .bg-slate-800 { background: #F2F1EE !important; }
-  #flagship-portal-dropdown .border-slate-800, #flagship-portal-dropdown .border-slate-700 { border-color: #E5E4E0 !important; }
-  #flagship-portal-dropdown [class~="hover:bg-slate-700"]:hover { background: #E5E4E0 !important; }
-  #flagship-portal-dropdown .text-emerald-400, #flagship-portal-dropdown .text-emerald-300 { color: #4A5730 !important; }
-  #flagship-portal-dropdown .text-amber-400, #flagship-portal-dropdown .text-amber-300 { color: #1F5FBF !important; }
-  #flagship-portal-dropdown .text-rose-400, #flagship-portal-dropdown .text-rose-300 { color: #1F5FBF !important; }
-  #flagship-portal-dropdown .text-sky-400, #flagship-portal-dropdown .text-sky-300 { color: #1F5FBF !important; }
-  #flagship-portal-dropdown [class~="bg-emerald-500/20"] { background: #EEF1E4 !important; }
-  #flagship-portal-dropdown [class~="bg-amber-500/20"], #flagship-portal-dropdown [class~="bg-amber-400/10"] { background: #F5F4F1 !important; }
-  #flagship-portal-dropdown [class~="bg-rose-500/20"] { background: #F5F4F1 !important; }
-  #flagship-portal-dropdown [class~="bg-sky-500/20"] { background: #F5F4F1 !important; }
-  /* Chip borders in the palette (the Tailwind 500/40 borders read as pink, mint and light blue). */
-  #flagship-portal-dropdown .flagship-card [class*="rounded-full"][class*="border-"] { border-color: #DAD8D2 !important; }
-
-  /* Flagship card themes: category colors (CV green, B2B burgundy, legal blue, docs teal) + distinct hues for right_timing, driver_shield, goready. */
+  /* Flagship mega panel: per-service --service-accent stripe, tinted surface, hover lift, and icon inversion. */
+  #flagship-portal-dropdown { background: #ffffff; border-color: #E2E8F0; color: #0F172A; }
   #flagship-portal-dropdown .flagship-card {
-    background: linear-gradient(180deg, var(--theme-tint, #F8FAFC) 0%, #FFFFFF 75%) !important;
-    border: 1.5px solid var(--theme-border, #DEDCD6) !important;
-    border-top: 4px solid var(--theme-primary, #1A52A6) !important;
-    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease !important;
-    --theme-primary: #1A52A6;
-    --theme-hover: #143F82;
-    --theme-tint: #EEF4FC;
-    --theme-border: #B5CCF0;
-    --theme-badge-text: #1A52A6;
-    --theme-badge-bg: #EEF4FC;
-    --theme-badge-border: #B5CCF0;
+    background: color-mix(in srgb, var(--service-accent-tint, #F8FAFC) 46%, #FFFFFF);
+    border: 1px solid var(--service-accent-border, #E2E8F0);
+    border-inline-start: 4px solid var(--service-accent, #1F5FBF);
+    border-radius: 12px;
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, background-color 200ms ease, box-shadow 200ms ease;
   }
-  #flagship-portal-dropdown .flagship-card[data-service-key="cv"] {
-    --theme-primary: #2E7D4F;
-    --theme-hover: #225E3B;
-    --theme-tint: #EDF7F0;
-    --theme-border: #A7D7B8;
-    --theme-badge-text: #1E5A37;
-    --theme-badge-bg: #EDF7F0;
-    --theme-badge-border: #A7D7B8;
-  }
-  #flagship-portal-dropdown .flagship-card[data-service-key="database"] {
-    --theme-primary: #6E3226;
-    --theme-hover: #53241B;
-    --theme-tint: #FBF2F0;
-    --theme-border: #DFBEB7;
-    --theme-badge-text: #6E3226;
-    --theme-badge-bg: #FBF2F0;
-    --theme-badge-border: #DFBEB7;
-  }
-  #flagship-portal-dropdown .flagship-card[data-service-key="right_timing"] {
-    --theme-primary: #6D4AAF;
-    --theme-hover: #55388C;
-    --theme-tint: #F4F0FA;
-    --theme-border: #CFC0EC;
-    --theme-badge-text: #55388C;
-    --theme-badge-bg: #F4F0FA;
-    --theme-badge-border: #CFC0EC;
-  }
-  #flagship-portal-dropdown .flagship-card[data-service-key="driver_shield"] {
-    --theme-primary: #A16207;
-    --theme-hover: #7C4B05;
-    --theme-tint: #FEF9EC;
-    --theme-border: #E7C973;
-    --theme-badge-text: #7C4B05;
-    --theme-badge-bg: #FEF9EC;
-    --theme-badge-border: #E7C973;
-  }
-  #flagship-portal-dropdown .flagship-card[data-service-key="small_claims"] {
-    --theme-primary: #1A52A6;
-    --theme-hover: #143F82;
-    --theme-tint: #EEF4FC;
-    --theme-border: #B5CCF0;
-    --theme-badge-text: #1A52A6;
-    --theme-badge-bg: #EEF4FC;
-    --theme-badge-border: #B5CCF0;
-  }
-  #flagship-portal-dropdown .flagship-card[data-service-key="goready"] {
-    --theme-primary: #C2410C;
-    --theme-hover: #9A3412;
-    --theme-tint: #FFF4EE;
-    --theme-border: #F5BFA6;
-    --theme-badge-text: #9A3412;
-    --theme-badge-bg: #FFF4EE;
-    --theme-badge-border: #F5BFA6;
-  }
-  #flagship-portal-dropdown .flagship-card:hover {
-    background: #FFFFFF !important;
-    border-color: var(--theme-primary) !important;
-    border-top-color: var(--theme-hover) !important;
+  #flagship-portal-dropdown .flagship-card:hover,
+  #flagship-portal-dropdown .flagship-card:focus-visible {
+    background: color-mix(in srgb, var(--service-accent-tint, #F8FAFC) 84%, #FFFFFF);
+    border-color: var(--service-accent, #1F5FBF);
     transform: translateY(-2px);
-    box-shadow: 0 12px 24px -10px color-mix(in srgb, var(--theme-primary) 36%, transparent);
-  }
-  #flagship-portal-dropdown .flagship-card:active {
-    transform: translateY(0) scale(0.98);
+    box-shadow: 0 8px 18px -6px color-mix(in srgb, var(--service-accent, #0F172A) 22%, transparent);
   }
   #flagship-portal-dropdown .flagship-card:focus-visible {
-    outline: 3px solid var(--theme-primary);
+    outline: 3px solid var(--service-accent, #1F5FBF);
     outline-offset: 2px;
   }
   #flagship-portal-dropdown .flagship-card .fc-title,
-  #flagship-portal-dropdown .flagship-card:hover .fc-title { color: #222120 !important; }
-  #flagship-portal-dropdown .flagship-card .fc-desc { color: #5E5C57 !important; }
+  #flagship-portal-dropdown .flagship-card:hover .fc-title { color: #0F172A; }
+  #flagship-portal-dropdown .flagship-card .fc-desc { color: #1E293B; }
   #flagship-portal-dropdown .flagship-card .fc-badge {
-    background: var(--theme-badge-bg) !important;
-    border: 1px solid var(--theme-badge-border) !important;
-    color: var(--theme-badge-text) !important;
+    background: var(--service-accent-tint, #F8FAFC);
+    border: 1px solid var(--service-accent-border, #E2E8F0);
+    color: var(--service-accent-strong, #334155);
+    transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
   }
-  #flagship-portal-dropdown .flagship-card .fc-badge * { color: var(--theme-badge-text) !important; }
+  #flagship-portal-dropdown .flagship-card:is(:hover, :focus-visible) .fc-badge {
+    background: #FFFFFF;
+    border-color: var(--service-accent, #1F5FBF);
+    color: var(--service-accent-strong, #0F172A);
+  }
   #flagship-portal-dropdown .flagship-card .fc-action {
-    color: var(--theme-primary) !important;
-    font-weight: 700 !important;
-    border-top-color: var(--theme-border) !important;
-  }
-  #flagship-portal-dropdown .flagship-card:hover .fc-action {
-    color: var(--theme-hover) !important;
-  }
-  #flagship-portal-dropdown .flagship-card .fc-action * { color: inherit !important; }
-  #flagship-portal-dropdown .flagship-card .fc-icon {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 1.85rem; height: 1.85rem; border-radius: 0.55rem;
-    background: linear-gradient(135deg, color-mix(in srgb, var(--theme-primary) 18%, #FFFFFF), color-mix(in srgb, var(--theme-primary) 6%, #FFFFFF));
-    border: 1px solid var(--theme-border);
-    color: var(--theme-primary) !important;
-  }
-  #flagship-portal-dropdown .flagship-card .fc-icon svg {
-    width: 1rem; height: 1rem; stroke: var(--theme-primary);
-  }
-  #flagship-portal-dropdown .flagship-card:hover .fc-icon svg {
-    stroke: var(--theme-hover);
-  }
-  #flagship-portal-dropdown .fc-quick-link {
-    color: var(--ql-hue, #222120) !important;
+    color: var(--service-accent-strong, #1F5FBF);
     font-weight: 800;
-    text-decoration: none;
-    padding: 0.15rem 0.45rem;
-    border-radius: 0.45rem;
-    transition: background-color 0.15s ease, transform 0.15s ease;
+    border-top-color: var(--service-accent-border, #E2E8F0);
+    transition: color 200ms ease, border-top-color 200ms ease;
   }
-  #flagship-portal-dropdown .fc-quick-link[href*="/before-you-sign"],
-  #flagship-portal-dropdown .fc-quick-link[href*="/small-claim"],
-  #flagship-portal-dropdown .fc-quick-link[href*="/deadlines"],
-  #flagship-portal-dropdown .fc-quick-link[href*="/flight-compensation"],
-  #flagship-portal-dropdown .fc-quick-link[href*="/consumer/"],
-  #flagship-portal-dropdown .fc-quick-link[href*="/demand-letter-response"] { --ql-hue: #1A52A6; }
-  #flagship-portal-dropdown .fc-quick-link[href*="/documents"],
-  #flagship-portal-dropdown .fc-quick-link[href*="/deposit-recovery"] { --ql-hue: #0E7C86; }
-  #flagship-portal-dropdown .fc-quick-link[href*="/ats-check"] { --ql-hue: #2E7D4F; }
-  #flagship-portal-dropdown .fc-quick-link[href*="/lectures"],
-  #flagship-portal-dropdown .fc-quick-link[href*="/labor"] { --ql-hue: #6E3226; }
-  #flagship-portal-dropdown .fc-quick-link[href*="/driver-shield"] { --ql-hue: #A16207; }
-  #flagship-portal-dropdown .fc-quick-link:hover {
-    background: color-mix(in srgb, var(--ql-hue, #1A52A6) 10%, #FFFFFF);
+  #flagship-portal-dropdown .flagship-card:is(:hover, :focus-visible) .fc-action {
+    color: var(--service-accent, #174A96);
+    border-top-color: var(--service-accent, #1F5FBF);
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-  #flagship-portal-dropdown .fc-all-btn,
-  #flagship-portal-dropdown .fc-all-btn * { background-color: transparent; color: #FFFFFF !important; }
-  #flagship-portal-dropdown .fc-all-btn { background-color: #222120 !important; }
-  #flagship-portal-dropdown .fc-all-btn:hover { background-color: #33312E !important; }
+  #flagship-portal-dropdown .flagship-card .fc-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 1.85rem; height: 1.85rem; border-radius: 8px;
+    background: var(--service-accent-tint, #F8FAFC);
+    border: 1px solid var(--service-accent-border, #E2E8F0);
+    color: var(--service-accent, #1F5FBF);
+    transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+  }
+  #flagship-portal-dropdown .flagship-card .fc-icon svg {
+    width: 1rem; height: 1rem; stroke: currentColor;
+  }
+  #flagship-portal-dropdown .flagship-card:is(:hover, :focus-visible) .fc-icon {
+    background: var(--service-accent, #1F5FBF);
+    border-color: var(--service-accent, #1F5FBF);
+    color: #FFFFFF;
+  }
+  @keyframes flagshipCardIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  #flagship-portal-dropdown:not(.hidden) .flagship-card {
+    animation: flagshipCardIn 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  #flagship-portal-dropdown:not(.hidden) .flagship-card:nth-child(2) { animation-delay: 25ms; }
+  #flagship-portal-dropdown:not(.hidden) .flagship-card:nth-child(3) { animation-delay: 50ms; }
+  #flagship-portal-dropdown:not(.hidden) .flagship-card:nth-child(4) { animation-delay: 75ms; }
+  #flagship-portal-dropdown:not(.hidden) .flagship-card:nth-child(5) { animation-delay: 100ms; }
+  #flagship-portal-dropdown:not(.hidden) .flagship-card:nth-child(6) { animation-delay: 125ms; }
+  @media (prefers-reduced-motion: reduce) {
+    #flagship-portal-dropdown .flagship-card,
+    #flagship-portal-dropdown .flagship-card * {
+      animation: none !important;
+      transition: none !important;
+      transform: none !important;
+    }
+  }
+  :global(html.ah-stop-motion) #flagship-portal-dropdown .flagship-card,
+  :global(html.ah-stop-motion) #flagship-portal-dropdown .flagship-card * {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+  #flagship-portal-dropdown .fc-quick-link {
+    color: #0F172A;
+    font-weight: 700;
+    text-decoration: none;
+    padding: 0.2rem 0.45rem;
+    border-radius: 6px;
+    transition: background-color 0.15s ease;
+  }
+  #flagship-portal-dropdown .fc-quick-link:hover {
+    background: #F8FAFC;
+    color: #1F5FBF;
+  }
+  #flagship-portal-dropdown .fc-all-btn {
+    background-color: #1F5FBF;
+    color: #FFFFFF;
+    border-radius: 8px;
+    min-height: 44px;
+    transition: transform 200ms ease, background-color 200ms ease, box-shadow 200ms ease;
+  }
+  #flagship-portal-dropdown .fc-all-btn:hover,
+  #flagship-portal-dropdown .fc-all-btn:focus-visible {
+    background-color: #174A96;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px -4px rgba(23, 74, 150, 0.35);
+  }
+  #flagship-portal-dropdown .fc-all-btn:focus-visible {
+    outline: 3px solid #1F5FBF;
+    outline-offset: 2px;
+  }
   #flagship-portal-dropdown .fc-rec-badge {
-    font-size: 10px; font-weight: 800;
-    color: var(--theme-badge-text, #222120);
-    background: var(--theme-badge-bg, #F7EFE4);
-    border: 1px solid var(--theme-badge-border, #D3D1CB);
-    border-radius: 999px; padding: 1px 8px; margin-top: 6px; display: inline-block;
+    font-size: 11px; font-weight: 700;
+    color: #0F172A;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px; padding: 2px 8px; margin-top: 6px; display: inline-block;
   }
   #flagship-portal-dropdown .fc-rec-badge[hidden] { display: none !important; }
 
@@ -753,78 +721,17 @@ const FLAGSHIP_MENU_CARDS = [
   @media (min-width: 1280px) { .nav-xl-only { display: inline-flex; } }
   .pill-count { display: inline-flex; }
 
-  /* Waving Israeli Flag Animation */
+  /* Waving Israeli Flag (static crisp icon, no animation) */
   .israel-flag-container {
-    perspective: 100px;
-    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
+    display: inline-flex;
   }
   .israel-flag-svg {
     border-radius: 2px;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    transform-origin: 0% 50%;
-    animation: israelFlagWave 2.8s ease-in-out infinite;
+    border: 1px solid #E2E8F0;
     display: block;
   }
-  @keyframes israelFlagWave {
-    0% {
-      transform: rotate(0deg) skewY(0deg) scaleX(1);
-    }
-    25% {
-      transform: rotate(2.2deg) skewY(1.4deg) scaleX(0.97);
-    }
-    50% {
-      transform: rotate(0deg) skewY(0deg) scaleX(1);
-    }
-    75% {
-      transform: rotate(-2.2deg) skewY(-1.4deg) scaleX(0.97);
-    }
-    100% {
-      transform: rotate(0deg) skewY(0deg) scaleX(1);
-    }
-  }
 
-  /* Flagship Mini-Portal Card */
-  .flagship-card {
-    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, background-color 0.2s ease;
-  }
-  .flagship-card:hover {
-    transform: translateY(-2px);
-  }
-
-  @media (min-width: 769px) {
-    :global(#main-site-header) {
-      background: rgba(252, 252, 250, 0.96) !important;
-      border-bottom: 1px solid #DEDCD6 !important;
-      color: #222120 !important;
-    }
-    :global(#main-site-header .site-brand),
-    :global(#main-site-header .site-brand-name) {
-      color: #222120 !important;
-    }
-    :global(#main-site-header .site-brand svg) {
-      color: #222120 !important;
-    }
-    :global(#main-site-header .desktop-nav-link) {
-      color: #222120 !important;
-      font-weight: 700 !important;
-      transition: color 0.15s ease, background-color 0.15s ease !important;
-    }
-    :global(#main-site-header .desktop-nav-link:hover) {
-      color: #222120 !important;
-      background-color: #F7EFE4 !important;
-    }
-    :global(#main-site-header .desktop-nav-link[aria-current="page"]) {
-      color: #222120 !important;
-      font-weight: 900 !important;
-      border-bottom: 2px solid #1A52A6 !important;
-    }
-    :global(#main-site-header .chevron-icon) {
-      color: #222120 !important;
-    }
-    :global(#main-site-header .desktop-nav-link:hover .chevron-icon) {
-      color: #222120 !important;
-    }
-  }
+  /* Flagship Mini-Portal Card transition controlled above in #flagship-portal-dropdown */
 </style>
 
 <script is:inline>
