@@ -12,7 +12,8 @@ export { effectivePostDate };
 
 export async function getAllPosts(): Promise<PostEntry[]> {
   const today = new Date();
-  const posts = (await getCollection("blog-posts")).map((p) => {
+  // draft: true keeps a post out of every page, feed, search index and the sitemap (e.g. articles waiting for a lawyer).
+  const posts = (await getCollection("blog-posts", (p) => !p.data.draft)).map((p) => {
     // Facts tokens must never reach SEO text, excerpts, search index or feeds.
     // HTML comments (e.g. the TODO note for Oded) are internal and must not become an excerpt.
     const body = p.body ? replaceFactTokens(p.body.replace(/<!--[\s\S]*?-->/g, ""), LEGAL_FACTS, p.id) : p.body;

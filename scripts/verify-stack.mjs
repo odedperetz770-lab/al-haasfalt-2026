@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Fails CI/local if a rejected runtime library is added to package.json.
- * Playwright stays off package.json on purpose (Cursor MCP only).
+ * Playwright stays off the production dependencies. Since 04.12.2026 (Oded) @playwright/test is allowed
+ * in devDependencies only, for the local e2e tests; it never ships to the Worker.
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -21,12 +22,17 @@ const banned = [
   "crawlee",
   "puppeteer",
   "playwright",
-  "@playwright/test",
   "openai",
   "@anthropic-ai/sdk",
 ];
 
-const hits = banned.filter((n) => names.has(n));
+// Allowed as a dev tool, forbidden as a runtime dependency.
+const devOnly = ["@playwright/test"];
+
+const hits = [
+  ...banned.filter((n) => names.has(n)),
+  ...devOnly.filter((n) => Object.hasOwn(pkg.dependencies ?? {}, n)),
+];
 if (hits.length) {
   console.error("Forbidden packages in package.json (see docs/TOOLING_VERDICT.md):", hits.join(", "));
   process.exit(1);
