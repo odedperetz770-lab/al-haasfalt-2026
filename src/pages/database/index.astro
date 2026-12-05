@@ -787,6 +787,8 @@ const datasetSchema = {
           id="agent-unlock"
           class="mb-8 mt-6 scroll-mt-24 rounded-2xl border border-slate-300/90 border-t-4 border-t-[#047857] bg-white p-5 sm:p-6"
         >
+          <details id="db-unlock-details" class="db-unlock-details" open>
+            <summary class="db-unlock-summary">
           <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
               <h2 class="text-xl sm:text-2xl font-black text-slate-900">
@@ -809,6 +811,8 @@ const datasetSchema = {
             </div>
           </div>
 
+            <span class="db-unlock-chevron" aria-hidden="true"></span>
+          </summary>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
             <div>
               <label
@@ -937,6 +941,30 @@ const datasetSchema = {
               `תשלום של ${priceLabel("database_access")} פותח גישה לקטגוריה שבחרתם בטריטוריה שנבחרה למשך 30 יום (שם, כתובת, טלפון וניווט). אין ייצוא, אין הורדה ואין העתקה.`,
             ]}
           />
+          </details>
+          <script is:inline>
+            (function () {
+              var d = document.getElementById("db-unlock-details");
+              if (!d) return;
+              var mq = window.matchMedia("(max-width: 639px)");
+              function sync() { if (!mq.matches) d.open = true; }
+              /* Phones start closed; desktop is always open. */
+              if (mq.matches) d.open = false;
+              if (mq.addEventListener) mq.addEventListener("change", sync);
+              d.addEventListener("toggle", sync);
+              function openIt() { d.open = true; }
+              function checkHash() { if (location.hash === "#agent-unlock") openIt(); }
+              checkHash();
+              window.addEventListener("hashchange", checkHash);
+              /* Any link to the unlock block, the payment preflight and region picks open it first. */
+              document.addEventListener("click", function (e) {
+                var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+                if (a && /#agent-unlock$/.test(a.getAttribute("href") || "")) openIt();
+              }, true);
+              window.addEventListener("payment:preflight", openIt, true);
+              window.addEventListener("asphalt:db-region", openIt);
+            })();
+          </script>
         </section>
       </CustomerAccountGate>
 
@@ -1890,5 +1918,41 @@ const datasetSchema = {
     :global(#biz-blurred-grid > :nth-child(n + 4)) {
       display: none;
     }
+  }
+  /* Unlock block: a collapsible row on phones (closed by default), always open and plain on desktop. */
+  .db-unlock-summary { display: block; cursor: default; pointer-events: none; list-style: none; }
+  .db-unlock-summary::-webkit-details-marker { display: none; }
+  .db-unlock-chevron { display: none; }
+  @media (max-width: 639px) {
+    .db-unlock-summary {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-height: 44px;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+    .db-unlock-summary > div { flex: 1 1 auto; min-width: 0; }
+    .db-unlock-chevron {
+      display: inline-block;
+      flex: 0 0 auto;
+      width: 0.6rem;
+      height: 0.6rem;
+      border-right: 2px solid #0f172a;
+      border-bottom: 2px solid #0f172a;
+      transform: rotate(45deg);
+      transition: transform 0.2s ease;
+    }
+    .db-unlock-details[open] .db-unlock-chevron { transform: rotate(-135deg); }
+    .db-unlock-details:not([open]) .db-unlock-summary > div {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+    .db-unlock-details:not([open]) .db-unlock-summary p,
+    .db-unlock-details:not([open]) .db-unlock-summary .inline-flex {
+      display: none;
+    }
+    .db-unlock-summary:focus-visible { outline: 2px solid #047857; outline-offset: 2px; }
   }
 </style>
