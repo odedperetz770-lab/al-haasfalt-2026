@@ -19,6 +19,8 @@ const cleanTitle = serviceName.split("|")[0].trim();
   data-is-arabic={isArabic ? "1" : "0"}
 >
   <div class="rounded-2xl border-2 border-dashed border-[#94B8E8] bg-[#F8FAFC] p-4 sm:p-5 shadow-2xs">
+    <details class="sf-details" open>
+    <summary class="sf-summary">
     <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
       <h2 class="text-sm sm:text-base font-black text-[#1E293B] m-0">
         {isArabic ? "ما رأيك؟ ساعدنا على التحسين" : "מה דעתך? עזור לנו להשתפר"}
@@ -27,6 +29,8 @@ const cleanTitle = serviceName.split("|")[0].trim();
         {isArabic ? "مجهول · يُرسل مباشرة إلى البريد الخاص ولا يُنشر" : "אנונימי · נשלח ישירות למייל פרטי ולא מתפרסם"}
       </span>
     </div>
+    <span class="sf-chevron" aria-hidden="true"></span>
+    </summary>
 
     <div class="flex flex-wrap items-center gap-2 mb-3" role="radiogroup" aria-label={isArabic ? "تقييم من 1 إلى 5 نجوم" : "דירוג מ-1 עד 5 כוכבים"}>
       {[1, 2, 3, 4, 5].map((star) => (
@@ -62,8 +66,41 @@ const cleanTitle = serviceName.split("|")[0].trim();
       </button>
     </div>
     <p class="sf-status hidden text-xs font-bold mt-2.5 m-0" role="status" aria-live="polite"></p>
+    </details>
   </div>
 </section>
+
+<style>
+  /* Phones: one tappable row that opens the form. Desktop: always open, plain heading. */
+  .sf-summary { display: block; list-style: none; cursor: default; pointer-events: none; }
+  .sf-summary::-webkit-details-marker { display: none; }
+  .sf-chevron { display: none; }
+  @media (max-width: 639px) {
+    .sf-summary {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-height: 44px;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+    .sf-summary > div { flex: 1 1 auto; min-width: 0; }
+    .sf-chevron {
+      display: inline-block;
+      flex: 0 0 auto;
+      width: 0.6rem;
+      height: 0.6rem;
+      border-right: 2px solid #1e293b;
+      border-bottom: 2px solid #1e293b;
+      transform: rotate(45deg);
+      transition: transform 0.2s ease;
+    }
+    .sf-details[open] .sf-chevron { transform: rotate(-135deg); }
+    .sf-details:not([open]) .sf-summary > div { margin-bottom: 0; }
+    .sf-details:not([open]) .sf-summary span:not(.sf-chevron) { display: none; }
+    .sf-summary:focus-visible { outline: 2px solid #1f5fbf; outline-offset: 2px; }
+  }
+</style>
 
 <script is:inline>
   document.querySelectorAll("[data-service-feedback]").forEach(function (root) {
@@ -76,6 +113,15 @@ const cleanTitle = serviceName.split("|")[0].trim();
     var submit = root.querySelector(".sf-submit");
     var status = root.querySelector(".sf-status");
     var selected = 0;
+
+    var det = root.querySelector(".sf-details");
+    if (det && window.matchMedia) {
+      var mq = window.matchMedia("(max-width: 639px)");
+      if (mq.matches) det.open = false;
+      var keepOpen = function () { if (!mq.matches) det.open = true; };
+      if (mq.addEventListener) mq.addEventListener("change", keepOpen);
+      det.addEventListener("toggle", keepOpen);
+    }
 
     function paint(n) {
       stars.forEach(function (btn) {
