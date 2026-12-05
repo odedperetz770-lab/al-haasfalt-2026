@@ -1,0 +1,34 @@
+// 04.12.2026: one light photo per service, shown at the top of the ServiceStartShell intro card.
+// Images were generated in Figma (no text in the image) and saved as two small WebP sizes in
+// public/images/services/<name>-640.webp and <name>-960.webp (about 15-50 KB each).
+// The match is on the page path, so pages do not change. Pages with their own visual hero
+// (cv, small-claim-filing, statement-of-defense, right-timing) and the /ar/ pages are left out on purpose.
+
+export interface ServicePhoto {
+  name: string;
+  alt: string;
+  /** CSS object-position, to keep the subject in frame when the band crops the photo. */
+  focus?: string;
+}
+
+const PHOTOS: Array<[RegExp, ServicePhoto]> = [
+  [/^\/services\/(before-you-sign|legal-tech\/contract-check)\/?$|^\/documents\/agreements\//, { name: "contract", alt: "ידיים עם עט מעל חוזה מודפס על שולחן עץ, ליד כוס קפה ומפתחות רכב" }],
+  [/^\/services\/executive-resume\/?$/, { name: "resume", alt: "קורות חיים מודפסים על שולחן עבודה ליד מחשב נייד וקפה" }],
+  [/^\/services\/consumer\/spam\/?$/, { name: "spam", alt: "טלפון על משטח מטבח עם ערימת התראות על המסך", focus: "50% 60%" }],
+  [/^\/services\/consumer\/technician\/?$/, { name: "technician", alt: "כניסה לדירה עם שעון קיר ודלת סגורה, בהמתנה לטכנאי" }],
+  [/^\/services\/demand-letter-response\/?$|^\/documents\/letters\//, { name: "letter", alt: "מעטפה פתוחה ומכתב מקופל על שולחן ליד משקפי קריאה" }],
+  [/^\/services\/deal-cancellation\/?$/, { name: "returns", alt: "קופסת מוצר סגורה, שקית קנייה וקבלה על שולחן בכניסה לבית" }],
+  [/^\/services\/deposit-recovery\/?$/, { name: "deposit", alt: "מפתחות דירה על שיש ריק בדירה שפונתה, וקרטון מעבר ברקע" }],
+  [/^\/services\/(worsened-terms|employer-claim)\/?$|^\/services\/labor\/.+/, { name: "field-car", alt: "תיק דוגמאות ומחברת הזמנות על המושב ברכב של סוכן שטח", focus: "50% 55%" }],
+  [/^\/services\/driver-shield\/?$/, { name: "parking", alt: "דוח חניה מתחת למגב של רכב חונה ברחוב אבן" }],
+  [/^\/services\/flight-compensation\/?$/, { name: "flight", alt: "מזוודה ותיק ליד חלון בשדה התעופה, ומטוס על המסלול" }],
+  [/^\/services\/evidence-transcript\/?$/, { name: "recording", alt: "טלפון עם גל של הקלטה על השולחן, ליד מחברת פתוחה ועט" }],
+  [/^\/services\/legal-tech\/goready\/?$/, { name: "binder", alt: "קלסר מסודר עם חוצצים צבעוניים ומסמכים מוכנים" }],
+  [/^\/documents\/(proofreading|articles)\/?$/, { name: "proofreading", alt: "עמוד מודפס בעריכה עם עט, ליד ספל קפה" }],
+];
+
+export function servicePhotoFor(pathname: string): ServicePhoto | undefined {
+  const path = pathname.toLowerCase();
+  if (path.startsWith("/ar/")) return undefined;
+  return PHOTOS.find(([re]) => re.test(path))?.[1];
+}
