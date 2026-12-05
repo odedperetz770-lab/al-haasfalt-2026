@@ -2,7 +2,7 @@
 // Images were generated in Figma (no text in the image) and saved as two small WebP sizes in
 // public/images/services/<name>-640.webp and <name>-960.webp (about 15-50 KB each).
 // The match is on the page path, so pages do not change. Pages with their own visual hero
-// (cv, small-claim-filing, statement-of-defense, right-timing) and the /ar/ pages are left out on purpose.
+// (cv, small-claim-filing, statement-of-defense) and the /ar/ pages are left out on purpose.
 
 export interface ServicePhoto {
   name: string;
@@ -12,6 +12,19 @@ export interface ServicePhoto {
 }
 
 const PHOTOS: Array<[RegExp, ServicePhoto]> = [
+  // 06.12.2026: service and tool pages without the shell. Specific paths first (first match wins).
+  [/^\/services\/right-timing\/?$/, { name: "crossroads", alt: "אדם עומד בפיצול דרכים כפרית בשעת שקיעה ושוקל לאן להמשיך" }],
+  [/^\/services\/interview-prep\/?$|^\/tools\/interview-questions\/?$/, { name: "interview", alt: "ראיון עבודה במשרד מואר, מועמדת ומראיינת ליד שולחן עץ" }],
+  [/^\/services\/contract-construction(\/ai-review)?\/?$/, { name: "contract", alt: "ידיים עם עט מעל חוזה מודפס על שולחן עץ, ליד כוס קפה ומפתחות רכב" }],
+  [/^\/tools\/(new-client|onboarding-checklist)\/?$/, { name: "new-client", alt: "סוכן שטח ובעלת חנות חותמת על טאבלט ליד הדלפק" }],
+  [/^\/tools\/debt-calculator\/?$/, { name: "invoices", alt: "מחשבון, חשבוניות וקפה על שולחן עבודה" }],
+  [/^\/tools\/(deadlines|evidence-index)\/?$/, { name: "calendar", alt: "לוח שנה שולחני ותיקיות מסמכים מסודרות" }],
+  [/^\/services\/field-agent-calculator\/?$/, { name: "field-car", alt: "תיק דוגמאות ומחברת הזמנות על המושב ברכב של סוכן שטח", focus: "50% 55%" }],
+  [/^\/services\/cv-custom\/?$|^\/tools\/resume-builder\/?$/, { name: "resume", alt: "קורות חיים מודפסים על שולחן עבודה ליד מחשב נייד וקפה" }],
+  [/^\/services\/goready\/?$/, { name: "binder", alt: "קלסר מסודר עם חוצצים צבעוניים ומסמכים מוכנים" }],
+  [/^\/services\/labor\/terms-of-employment\/?$/, { name: "contract", alt: "ידיים עם עט מעל חוזה מודפס על שולחן עץ, ליד כוס קפה ומפתחות רכב" }],
+  [/^\/services\/labor\/hearing-notice\/?$/, { name: "letter", alt: "מעטפה פתוחה ומכתב מקופל על שולחן ליד משקפי קריאה" }],
+  [/^\/appeal\/(?!tracker\/?$)/, { name: "parking", alt: "דוח חניה מתחת למגב של רכב חונה ברחוב אבן" }],
   [/^\/services\/(before-you-sign|legal-tech\/contract-check)\/?$|^\/documents\/agreements\//, { name: "contract", alt: "ידיים עם עט מעל חוזה מודפס על שולחן עץ, ליד כוס קפה ומפתחות רכב" }],
   [/^\/services\/executive-resume\/?$/, { name: "resume", alt: "קורות חיים מודפסים על שולחן עבודה ליד מחשב נייד וקפה" }],
   [/^\/services\/consumer\/spam\/?$/, { name: "spam", alt: "טלפון על משטח מטבח עם ערימת התראות על המסך", focus: "50% 60%" }],

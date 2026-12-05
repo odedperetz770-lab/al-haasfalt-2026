@@ -13,6 +13,7 @@
 import "../styles/services.css";
 import FormTipBanner from "./FormTipBanner.astro";
 import { servicePhotoFor } from "../data/service-photos";
+import ServicePhoto from "./ServicePhoto.astro";
 interface Props {
   title: string;
   /** "What you get" lines. */
@@ -98,20 +99,7 @@ const serviceIconSvg = (() => {
   <div class="svc-intro" data-svc-intro>
     <div class={hasPreview ? "svc-intro-grid" : ""}>
       <div class={photo ? "svc-intro-card has-photo" : "svc-intro-card"}>
-        {photo && (
-          <figure class="svc-photo">
-            <img
-              src={`/images/services/${photo.name}-960.webp`}
-              srcset={`/images/services/${photo.name}-640.webp 640w, /images/services/${photo.name}-960.webp 960w`}
-              sizes="(min-width: 720px) 672px, calc(100vw - 2rem)"
-              width="960"
-              height="540"
-              alt={photo.alt}
-              decoding="async"
-              style={photo.focus ? `object-position:${photo.focus}` : undefined}
-            />
-          </figure>
-        )}
+        <ServicePhoto pathname={pathNow} />
         <svg
           class="svc-intro-bg-mark"
           viewBox="0 0 120 120"
@@ -266,43 +254,6 @@ const serviceIconSvg = (() => {
   }
   .svc-intro-bg-mark {
     display: none;
-  }
-  /* 04.12.2026: one light photo per service (src/data/service-photos.ts), full-bleed at the top of the card. */
-  .svc-photo {
-    margin: -20px -20px 6px;
-    aspect-ratio: 16 / 8;
-    overflow: hidden;
-    background: #efe9df;
-  }
-  .svc-photo img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    animation: svcPhotoIn 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-  @keyframes svcPhotoIn {
-    from {
-      transform: scale(1.04);
-      filter: saturate(0.85);
-    }
-    to {
-      transform: scale(1);
-      filter: saturate(1);
-    }
-  }
-  @media (min-width: 640px) {
-    .svc-photo {
-      margin: -24px -24px 8px;
-      aspect-ratio: auto;
-      /* Wide cards (no preview column) would push the title below the fold at 1280. */
-      height: min(15rem, 30vw);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .svc-photo img {
-      animation: none;
-    }
   }
   .svc-title-row {
     position: relative;
