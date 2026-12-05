@@ -38,4 +38,4 @@ test("business database: pick region and category", async ({ page }) => {
   expect(g.violations, "blocked requests").toEqual([]);
   expect(g.pageErrors, "page errors").toEqual([]);
 });
-test("mobile 390 /database/", async ({ page }) => mobileCheck(page, "/database/", "[data-payment-widget] [data-fallback-cta]:visible"));
+test("mobile 390 /database/", async ({ page }) => mobileCheck(page, "/database/", "#db-unlock-details > summary:visible"));
