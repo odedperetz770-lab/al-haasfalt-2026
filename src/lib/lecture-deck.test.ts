@@ -1,3 +1,4 @@
+// 05.12.2026: 39 slides (section יב approved) and the presenter window (P) with approved short cards.
 // 04.12.2026: the locked lecture deck is the cinematic offline build of docs/lecture/deck
 // (copied by docs/lecture/deck/tools/publish-to-site.mjs). Served only behind the admin login.
 import { test } from "node:test";
@@ -27,8 +28,8 @@ test("deck keeps the fixed rules: no contact details, no dark mode, no 'משפט
   assert.doesNotMatch(page, /משפטי/);
 });
 
-test("deck has all 35 slides, no open proposals, and respects reduced motion", () => {
-  assert.equal([...page.matchAll(/\n\s*act: "מערכה/g)].length, 35);
+test("deck has all 39 slides, no open proposals, and respects reduced motion", () => {
+  assert.equal([...page.matchAll(/\n\s*act: "מערכה/g)].length, 39);
   assert.doesNotMatch(page, /\[הצעה/);
   assert.match(page, /@media \(prefers-reduced-motion: reduce\)/);
 });
