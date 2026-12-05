@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { computeTimingReport, parseTimingAsk, renderTimingReportBlock, timingReportForPrompt } from "./timing-report-view.ts";
+import { computeTimingReport, parseTimingAsk, renderTimingReportBlock, timingReportEmailHtml, timingReportForPrompt } from "./timing-report-view.ts";
 
 const now = new Date("2026-10-02T09:00:00Z");
 assert.deepEqual(parseTimingAsk({ targetAction: "sign_contract" }, now), { decision: "contract", from: "2026-10-02", to: "2026-12-01", excludedWeekdays: [] }, "default: next 60 days, decision from the chosen move");
@@ -26,4 +26,13 @@ assert.ok(html.includes("3 חלונות זמן מומלצים לחתימה על 
 assert.ok(html.includes("בנסיגה") && html.includes("תקופות שעדיף להימנע מהן"), "avoid list shown");
 assert.ok(timingReportForPrompt(stored).includes("להשתמש רק בתאריכים האלה"));
 assert.ok(!/<script/i.test(renderTimingReportBlock({ ...stored, decisionHe: "<script>x</script>" })), "escaped");
+assert.equal(parseTimingAsk({ targetAction: "resignation" }, now).decision, "job");
+assert.equal(parseTimingAsk({ targetAction: "business_move" }, now).decision, "business");
+
+const mail = timingReportEmailHtml(stored);
+assert.ok(mail.includes("חלונות זמן מומלצים") && mail.includes("תקופות שעדיף להימנע מהן"), "email carries windows and avoid list");
+assert.equal((mail.match(/<li /g) ?? []).length, stored.windows.length + stored.avoid.length);
+assert.ok(mail.includes(stored.disclaimer.slice(0, 30)));
+assert.ok(!/<details|class=/.test(mail), "inline styles only, mail clients drop classes");
+assert.ok(!/<script/i.test(timingReportEmailHtml({ ...stored, decisionHe: "<script>x</script>" })), "escaped");
 console.log("timing-report-view ok");

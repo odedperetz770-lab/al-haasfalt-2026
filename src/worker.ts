@@ -403,7 +403,7 @@ import {
 import { generateContractHtml } from "./lib/contract-generation-template";
 import { renderContractGenerationAdminDetail, renderContractGenerationPendingPage, renderContractGenerationDeliveryPage } from "./lib/contract-generation-html";
 import { analyzeRightTimingWithAi, validateRightTimingDiagnosis } from "./lib/right-timing-ai-analysis";
-import { computeTimingReport, parseTimingAsk, timingReportForPrompt } from "./lib/timing-report-view";
+import { computeTimingReport, parseTimingAsk, timingReportEmailHtml, timingReportForPrompt } from "./lib/timing-report-view";
 import { chartForRow, prepareRightTimingAstro } from "./lib/right-timing-astro";
 import { computeNatalChart } from "./lib/natal-chart";
 import { skyTableEnd } from "./lib/timing-sky-table";
@@ -9679,6 +9679,7 @@ async function autoDeliverRightTiming(
       para("צעד ראשון", ai.firstStep),
       stepsHtml || para("צעדים לביצוע", ai.practicalRecommendation),
       para("נקודת בדיקה", ai.checkpoint),
+      out.timingReport ? timingReportEmailHtml(out.timingReport) : "",
       ai.astrologicalAnalysis ? para("מפת הלידה והמעברים שלכם", ai.astrologicalAnalysis) : "",
     ].join("");
     const delivery = buildBrandedDeliveryEmail({

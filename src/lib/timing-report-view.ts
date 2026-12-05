@@ -22,6 +22,8 @@ const TARGET_ACTION_DECISION: Record<string, DecisionType> = {
   negotiation: "contract",
   job_change: "job",
   raise: "job",
+  resignation: "job",
+  business_move: "business",
   new_route: "launch",
   other: "other",
 };
@@ -84,6 +86,29 @@ export function timingReportForPrompt(r: TimingReport | Stored): string {
 }
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+/** The windows and the periods to avoid for the delivery email: inline styles only, mail clients drop classes. */
+export function timingReportEmailHtml(r: TimingReport | Stored): string {
+  const s = JSON.parse(JSON.stringify(r)) as Stored;
+  const title = (t: string) => `<p style="margin:0 0 6px;font-weight:800;">${esc(t)}</p>`;
+  const list = (items: string[]) => `<ul style="margin:0 0 14px;padding-right:20px;">${items.map((i) => `<li style="margin:0 0 6px;">${i}</li>`).join("")}</ul>`;
+  const note = (t: string) => `<p style="margin:0 0 6px;font-size:13px;color:#64748b;">${esc(t)}</p>`;
+  const windows = s.windows.length
+    ? list(s.windows.map((w) => `<strong>${esc(dayLabel(w.start))}, ${esc(hour(w.start))}–${esc(hour(w.end))}</strong><br/>${w.reasons.filter((x) => x.points > 0).map((x) => esc(x.text)).join(" ")}`))
+    : note("בטווח שבחרת לא נמצא חלון שעומד בכל הכללים. אפשר להרחיב את הטווח.");
+  const avoid = s.avoid.length
+    ? list(s.avoid.map((a) => `<strong>${esc(dateShort(a.start))}–${esc(dateShort(a.end))}:</strong> ${esc(a.text)}`))
+    : note("אין בטווח שבחרת תקופה ארוכה שעדיף להימנע ממנה.");
+  return [
+    title(`3 חלונות זמן מומלצים ל${s.decisionHe}`),
+    windows,
+    title("תקופות שעדיף להימנע מהן"),
+    avoid,
+    note(s.vocSummary),
+    note("שבת ויום שישי אחרי הצהריים לא נכללים בהמלצות."),
+    note(s.disclaimer),
+  ].join("");
+}
 
 export function renderTimingReportBlock(r: TimingReport | Stored): string {
   const s = JSON.parse(JSON.stringify(r)) as Stored;
