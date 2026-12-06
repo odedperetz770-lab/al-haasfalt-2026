@@ -23,8 +23,9 @@ test("deck gate: login returns to the deck only via a fixed cookie value, never 
   assert.ok(worker.includes('const LECTURE_DECK_PATH = "/lecture-deck/";'));
 });
 
-test("deck: not in the sitemap; the lecture page links to it with nofollow", () => {
+// 07.12.2026: the old deck copy and its link were removed (Oded); the gate stays so the path never opens publicly.
+test("deck: not in the sitemap; the lecture page no longer links to it", () => {
   assert.ok(read("src/lib/indexable-site.ts").includes('"/lecture-deck",'));
   const lec = read("src/pages/services/lectures.astro");
-  assert.ok(lec.includes('href="/lecture-deck/" rel="nofollow"') && lec.includes("<span>ההרצאה</span>"));
+  assert.ok(!lec.includes('href="/lecture-deck/"'));
 });
