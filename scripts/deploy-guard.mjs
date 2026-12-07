@@ -118,8 +118,9 @@ if (
   fail("global.css must reflect the approved palette: #F2F1EE, #FCFCFA, #222120, #1F5FBF and #1A52A6; no terracotta #B5533C, navy #12294B or light blue #F3F7FC");
 }
 // One hue per service family (approved 21.11.2026), loaded on every page through BaseLayout.
+// Unified logo-blue palette (approved in DESIGN.md, 08.12.2026): #1F5FBF across all service families.
 const pilotTheme = read("src/styles/pilot-theme.css");
-const FAMILY_HUES = { legal: "#1F5FBF", documents: "#1D6B73", cv: "#2E7D4F", timing: "#6A4BA3", database: "#A3305F", article: "#3D3B37" };
+const FAMILY_HUES = { legal: "#1F5FBF", documents: "#1F5FBF", cv: "#1F5FBF", timing: "#1F5FBF", database: "#1F5FBF", article: "#1F5FBF" };
 for (const [fam, hue] of Object.entries(FAMILY_HUES)) {
   if (!new RegExp(`\\[data-pilot-family="${fam}"\\][^}]*--fam:\\s*${hue}`, "i").test(pilotTheme)) {
     fail(`pilot-theme.css must keep the approved ${fam} family hue ${hue}`);
