@@ -4562,3 +4562,129 @@ html.ah-stop-motion #main-content#main-content .road-gates .road-gate[data-servi
   border-radius: 16px;
   box-shadow: 0 12px 28px -14px rgba(15, 23, 42, 0.16), 0 1px 3px rgba(15, 23, 42, 0.05);
 }
+
+/* ==========================================================================
+   Sitewide Readability & WCAG AA Contrast Tokens (2026-12-07)
+   17px base body/form/wizard typography + dark high-contrast ink across all
+   pages and services (including every step of the small-claims wizard).
+   ========================================================================== */
+:root {
+  --readability-font-size: 17px;
+  --readability-line-height: 1.65;
+  --readability-ink: #0F172A;
+  --readability-ink-secondary: #1E293B;
+  --readability-ink-muted: #2B394B;
+  --readability-ink-on-dark: #F8FAFC;
+  --readability-accent-orange-aa: #B44B00;
+}
+
+body {
+  font-size: var(--readability-font-size);
+  line-height: var(--readability-line-height);
+  color: var(--readability-ink);
+}
+
+/* Lift body copy, lists, tables, accordions, labels, hints, and form controls to 17px */
+#main-content :is(
+  p,
+  li,
+  dd,
+  dt,
+  td,
+  th,
+  blockquote,
+  figcaption,
+  summary,
+  label,
+  legend,
+  .svc-lede,
+  .svc-gets-label,
+  .svc-gets li,
+  .svc-note,
+  .field-hint,
+  [data-error-field],
+  .fam-desc,
+  .portal-card-desc,
+  .svc-flag-desc,
+  .road-gate-desc,
+  .doc-specimen-caption
+):not(.text-lg):not(.text-xl):not(.text-2xl):not(.text-3xl):not(.text-4xl):not(.text-5xl):not(.lec-hero-h1) {
+  font-size: var(--readability-font-size);
+  line-height: var(--readability-line-height);
+}
+
+#main-content :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="file"]):not([type="submit"]):not([type="button"]):not([type="color"]),
+  select,
+  textarea
+) {
+  font-size: var(--readability-font-size) !important;
+  color: var(--readability-ink);
+}
+
+/* Small-claims wizard & all multi-step service forms: 17px readable text across every step */
+#small-claim-wizard-card :is(
+  p,
+  li,
+  label,
+  legend,
+  summary,
+  td,
+  th,
+  dd,
+  dt,
+  strong,
+  small,
+  .text-xs,
+  .text-sm,
+  [class*="text-[10px]"],
+  [class*="text-[11px]"],
+  [class*="text-[12px]"],
+  [class*="text-[13px]"]
+):not(h1):not(h2):not(h3):not(h4):not([aria-hidden="true"]),
+[data-wizard-step] :is(
+  p,
+  li,
+  label,
+  legend,
+  summary,
+  strong,
+  small,
+  .text-xs,
+  .text-sm,
+  [class*="text-[11px]"],
+  [class*="text-[12px]"]
+):not(h1):not(h2):not(h3):not(h4):not([aria-hidden="true"]) {
+  font-size: var(--readability-font-size);
+  line-height: 1.55;
+}
+
+/* Ensure crisp dark ink on light surfaces (AA >= 4.5:1) without touching dark sections */
+#main-content :is(
+  .text-slate-400,
+  .text-slate-500,
+  .text-slate-600,
+  .text-gray-400,
+  .text-gray-500,
+  .text-gray-600,
+  .text-zinc-500,
+  .text-neutral-500
+):not(:is(.bg-primary-dark, .bg-slate-900, .bg-slate-950, .bg-slate-800, .lec-hero, [class*="bg-[#0"], [class*="bg-[#1"], [class*="bg-[#2"]) *) {
+  color: var(--readability-ink-muted);
+}
+
+/* Fix specific AA contrast pairs found in sitewide audit */
+#main-content :is(.bg-accent-gold, .bg-primary-blue, .bg-secondary-blue):is(.text-primary-dark, .text-slate-900, .text-\[\#222120\], .text-\[\#0F172A\]) {
+  color: #FFFFFF !important;
+}
+#main-content :is(.bg-primary-dark, .bg-slate-900, .bg-slate-950) :is(.text-accent-gold, .text-primary-blue),
+#main-content :is(.bg-primary-dark, .bg-slate-900, .bg-slate-950):is(.text-accent-gold, .text-primary-blue) {
+  color: var(--readability-ink-on-dark) !important;
+}
+#main-content .text-\[\#cc5500\] {
+  color: var(--readability-accent-orange-aa) !important;
+}
+#main-content :is(.text-amber-300, .text-amber-400):not(:is(.bg-primary-dark, .bg-slate-900, .bg-slate-950, .bg-slate-800, .lec-hero, [class*="bg-[#0"], [class*="bg-[#1"], [class*="bg-[#2"]) *) {
+  color: var(--readability-ink-muted) !important;
+}
+
