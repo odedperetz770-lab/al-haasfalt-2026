@@ -1,4 +1,4 @@
-# Jules Nightly Report — 2026-11-29
+# Jules Nightly Report — 2026-12-01
 
 
 ## Project Status: [0% Complete]
