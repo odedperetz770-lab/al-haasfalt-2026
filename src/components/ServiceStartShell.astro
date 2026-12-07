@@ -37,6 +37,8 @@ interface Props {
   titleTag?: "h1" | "h2";
   /** "phone": the form tip banner shows only "אפשר למלא גם מהטלפון". */
   tipVariant?: "default" | "phone";
+  /** One short line under the title, before the "gets" list. */
+  lede?: string;
 }
 
 const {
@@ -54,6 +56,7 @@ const {
   pilotTheme,
   titleTag = "h1",
   tipVariant = "default",
+  lede,
 } = Astro.props;
 const hasPreview = Astro.slots.has("intro-preview");
 const pathNow = Astro.url.pathname.toLowerCase();
@@ -140,6 +143,7 @@ const serviceIconSvg = (() => {
             <h1 class="svc-title">{title}</h1>
           )}
         </div>
+        {lede && <p class="svc-lede">{lede}</p>}
         <p class="svc-gets-label">{getsLabel}</p>
         <ul class="svc-gets">
           {gets.map((g) => (
@@ -313,6 +317,13 @@ const serviceIconSvg = (() => {
     .svc-back {
       transition: none !important;
     }
+  }
+  .svc-lede {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    font-weight: 600;
+    color: var(--ink-primary, #0f172a);
+    margin: 0.25rem 0 0.9rem;
   }
   .svc-gets-label {
     font-size: 0.8rem;
