@@ -39,7 +39,7 @@ test("spacing: bordered card sections keep their own padding instead of the 40px
 
 test("spacing: lecture page, related articles and the services hub drop doubled padding", () => {
   const lec = read("src/pages/services/lectures.astro");
-  assert.ok(lec.includes('class="lec-page bg-[#FCFCFA] text-[#1E293B] pb-6 sm:pb-10"'));
+  assert.ok(lec.includes('class="lec-page pb-6 sm:pb-10"'));
   assert.ok(!lec.includes("py-8 sm:py-12"));
   assert.ok(read("src/components/RelatedArticles.astro").includes('class="compact-block mt-6 sm:mt-8 pt-6 pb-2 border-t'));
   assert.ok(read("src/pages/services/index.astro").includes('<div class="mt-4 sm:mt-6">'));

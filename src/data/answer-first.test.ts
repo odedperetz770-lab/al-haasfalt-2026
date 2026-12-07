@@ -54,7 +54,7 @@ assert.ok(answerFirstFor("/appeal/arnona")!.includes("למנהל הארנונה 
 assert.ok(answerFirstFor("/appeal/building_violations")!.includes("חוק התכנון והבנייה"));
 assert.ok(answerFirstFor("/appeal/noise")!.includes("30 יום") && !answerFirstFor("/appeal/noise")!.includes("חנייה"));
 assert.equal(answerFirstFor("/appeal/tracker"), undefined);
-assert.ok(answerFirstFor("/services/lectures")!.includes("כ-90 דקות") && answerFirstFor("/services/lectures")!.includes("למעלה מ-25 שנה"));
+assert.ok(!/\d+ דקות/.test(answerFirstFor("/services/lectures")!) && answerFirstFor("/services/lectures")!.includes("אצלכם בחברה") && answerFirstFor("/services/lectures")!.includes("למעלה מ-25 שנה"));
 assert.ok(!answerFirstFor("/services/lectures")!.includes("מלמעלה"));
 assert.equal(pageUpdatedFor("/services/lectures/"), "2026-11-26", "lectures lastmod feeds the sitemap");
 assert.equal(answerFirstFor("/services/no-such-page"), undefined);
