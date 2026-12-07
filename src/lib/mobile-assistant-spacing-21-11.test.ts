@@ -79,7 +79,7 @@ test("assistant: permanent 48px pill on all pages — no compact circle, no wait
   const w = read("src/components/LegalConciergeWidget.astro");
   assert.ok(w.includes('aria-label="שאל את העוזר"'), "accessible name");
   assert.ok(w.includes('<span class="concierge-label">שאל את העוזר</span>'), "visible label in the pill");
-  assert.ok(w.includes("bg-[#0E7C86]"), "fixed #0E7C86 color");
+  assert.ok(w.includes("bg-[#1F5FBF]"), "fixed #1F5FBF logo-blue color");
   assert.ok(!w.includes("is-compact"), "no compact circle state");
   assert.ok(!w.includes("is-waiting"), "no waiting/hidden state");
   assert.ok(!w.includes("wrap.style.translate"), "no vertical jumping");
