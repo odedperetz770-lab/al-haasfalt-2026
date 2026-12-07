@@ -1,28 +1,14 @@
 ---
 import { priceLabel } from "../config/prices";
-import { SERVICE_ACCENTS } from "../lib/service-accents";
 /**
- * Gentle moving service strip with Pause/Play + Quiet Static toggle + working prev/next step controls.
- * Follows the live navigation menu order with approved family tints & 2px borders; respects prefers-reduced-motion.
+ * Static touch-swipeable service strip (replaces auto-scrolling marquee).
+ * Warm unified palette (graphite, warm paper, brick #C9614A, secondary blue #1F5FBF).
  */
 interface Props {
   activeFamily?: "legal" | "documents" | "cv" | "timing" | "article" | "database" | "driver" | "goready" | "lectures" | "defense";
 }
 
 const { activeFamily } = Astro.props;
-
-const FAMILY_STYLE = {
-  cv:        { hue: SERVICE_ACCENTS.cv.accent,                      tint: SERVICE_ACCENTS.cv.accentTint,                      border: SERVICE_ACCENTS.cv.accentBorder },
-  database:  { hue: SERVICE_ACCENTS.database.accent,                tint: SERVICE_ACCENTS.database.accentTint,                border: SERVICE_ACCENTS.database.accentBorder },
-  timing:    { hue: SERVICE_ACCENTS["right-timing"].accent,         tint: SERVICE_ACCENTS["right-timing"].accentTint,         border: SERVICE_ACCENTS["right-timing"].accentBorder },
-  driver:    { hue: SERVICE_ACCENTS["driver-shield"].accent,        tint: SERVICE_ACCENTS["driver-shield"].accentTint,        border: SERVICE_ACCENTS["driver-shield"].accentBorder },
-  legal:     { hue: SERVICE_ACCENTS["small-claim"].accent,          tint: SERVICE_ACCENTS["small-claim"].accentTint,          border: SERVICE_ACCENTS["small-claim"].accentBorder },
-  defense:   { hue: SERVICE_ACCENTS["statement-of-defense"].accent, tint: SERVICE_ACCENTS["statement-of-defense"].accentTint, border: SERVICE_ACCENTS["statement-of-defense"].accentBorder },
-  goready:   { hue: SERVICE_ACCENTS.goready.accent,                 tint: SERVICE_ACCENTS.goready.accentTint,                 border: SERVICE_ACCENTS.goready.accentBorder },
-  lectures:  { hue: SERVICE_ACCENTS.lectures.accent,                tint: SERVICE_ACCENTS.lectures.accentTint,                border: SERVICE_ACCENTS.lectures.accentBorder },
-  documents: { hue: SERVICE_ACCENTS.documents.accent,               tint: SERVICE_ACCENTS.documents.accentTint,               border: SERVICE_ACCENTS.documents.accentBorder },
-  article:   { hue: "#3D3B37",                                      tint: "#F5F4F0",                                          border: "#D6D3CB" },
-} as const;
 
 const items = [
   { id: "cv",        label: "קורות חיים",             href: "/services/cv/",                  badge: `${priceLabel("cv_polish")} / חינם` },
@@ -38,353 +24,89 @@ const items = [
 ---
 
 <section
-  class="pilot-strip-wrap mb-2 rounded-2xl border border-[#E2E8F0] bg-[#FAFBFD] px-4 py-3"
+  class="pilot-strip-wrap mb-2 rounded-2xl border border-[#D6CEC2] bg-[#FAF6F0] px-4 py-3"
   data-pilot-strip
-  data-mode="moving"
-  data-paused="false"
+  data-mode="static-swipe"
   aria-label="מעבר מהיר בין השירותים"
 >
-  <div class="flex flex-wrap items-center justify-between gap-2 mb-2 text-xs">
-    <span class="font-bold text-[#1E293B] text-[13px]">מעבר מהיר בין השירותים:</span>
-    <div class="flex flex-wrap items-center gap-1.5">
-      <button
-        type="button"
-        data-strip-pause
-        aria-pressed="false"
-        class="inline-flex min-h-[36px] justify-center items-center rounded-lg border border-transparent bg-transparent px-2.5 py-1 text-[12px] font-semibold text-[#475569] hover:border-[#CBD5E1] hover:bg-white hover:text-[#0F172A] transition-colors cursor-pointer"
-      >
-        עצירת תנועה
-      </button>
-      <button
-        type="button"
-        data-strip-compare
-        aria-pressed="false"
-        class="inline-flex min-h-[36px] justify-center items-center rounded-lg border border-transparent bg-transparent px-2.5 py-1 text-[12px] font-semibold text-[#475569] hover:border-[#CBD5E1] hover:bg-white hover:text-[#0F172A] transition-colors cursor-pointer"
-      >
-        הצג חלופה שקטה
-      </button>
-    </div>
+  <div class="flex items-center justify-between gap-2 mb-2">
+    <span class="font-bold text-[#1C1713] text-base">מעבר מהיר בין השירותים</span>
   </div>
 
-  <!-- Moving Strip (smooth LTR infinite marquee with RTL chips so it never clips or stalls) -->
-  <div class="relative flex items-center gap-1.5" data-strip-moving>
-    <button type="button" data-strip-step="prev" aria-label="הקודם" class="hidden sm:inline-flex shrink-0 h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-[#1E293B] hover:border-[#1F5FBF] hover:text-[#1F5FBF] font-bold text-sm cursor-pointer shadow-2xs">→</button>
-    <div class="pilot-marquee-viewport overflow-hidden flex-1 min-w-0" dir="ltr">
-      <div class="pilot-marquee-track flex items-center gap-3 w-max" data-strip-track>
-        {[...items, ...items].map((item, idx) => {
-          const st = FAMILY_STYLE[item.id];
-          return (
-            <a
-              href={item.href}
-              dir="rtl"
-              tabindex={idx >= items.length ? -1 : 0}
-              aria-hidden={idx >= items.length ? "true" : undefined}
-              class={`pilot-chip inline-flex shrink-0 min-h-[48px] h-[48px] w-[206px] justify-center items-center gap-2 rounded-xl px-3.5 py-1.5 text-[13.5px] font-bold no-underline whitespace-nowrap transition-colors ${item.id === activeFamily ? "is-active" : ""}`}
-              style={`--chip:${st.hue};--chip-tint:${st.tint};--chip-border:${st.border}`}
-            >
-              <span class="pilot-dot" aria-hidden="true"></span>
-              <span>{item.label}</span>
-              <span class="pilot-badge rounded-md px-2 py-0.5 text-[11px] shrink-0">
-                {item.badge}
-              </span>
-            </a>
-          );
-        })}
-      </div>
-    </div>
-    <button type="button" data-strip-step="next" aria-label="הבא" class="hidden sm:inline-flex shrink-0 h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-[#1E293B] hover:border-[#1F5FBF] hover:text-[#1F5FBF] font-bold text-sm cursor-pointer shadow-2xs">←</button>
-  </div>
-
-  <!-- Quiet Static Alternative (shown when toggled) -->
-  <div class="hidden flex-wrap items-center gap-2.5" data-strip-static>
-    {items.map((item) => {
-      const st = FAMILY_STYLE[item.id];
-      return (
-        <a
-          href={item.href}
-          class={`pilot-chip inline-flex min-h-[42px] items-center gap-2 rounded-xl px-3.5 py-1.5 text-[13.5px] font-bold no-underline whitespace-nowrap transition-colors ${item.id === activeFamily ? "is-active" : ""}`}
-          style={`--chip:${st.hue};--chip-tint:${st.tint};--chip-border:${st.border}`}
-        >
-          <span class="pilot-dot" aria-hidden="true"></span>
-          <span>{item.label}</span>
-          <span class="pilot-badge rounded-md px-2 py-0.5 text-[11px] shrink-0">
-            {item.badge}
-          </span>
-        </a>
-      );
-    })}
+  <div class="pilot-swipe-rail" data-strip-static role="list">
+    {items.map((item) => (
+      <a
+        href={item.href}
+        role="listitem"
+        class={`pilot-chip ${item.id === activeFamily ? "is-active" : ""}`}
+      >
+        <span>{item.label}</span>
+        <span class="pilot-badge">{item.badge}</span>
+      </a>
+    ))}
   </div>
 </section>
 
 <style>
-  /* 28.11.2026: no CSS mask and no paint containment on the moving strip. On some Android GPUs (Samsung) a composited
-     transform animation inside a masked / paint-contained box keeps running in the code but the screen is not repainted,
-     so the strip looked frozen on the owner's phone while every emulator showed it moving. The soft edges are now two
-     plain gradient overlays with the same look. */
-  .pilot-marquee-viewport {
-    position: relative;
-    padding: 4px 0;
-  }
-  .pilot-marquee-viewport::before,
-  .pilot-marquee-viewport::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 20px;
-    z-index: 1;
-    pointer-events: none;
-  }
-  .pilot-marquee-viewport::before { left: 0; background: linear-gradient(to right, #FAFBFD, rgba(250, 251, 253, 0)); }
-  .pilot-marquee-viewport::after { right: 0; background: linear-gradient(to left, #FAFBFD, rgba(250, 251, 253, 0)); }
-  @media (max-width: 600px) {
-    .pilot-marquee-viewport {
-      margin-left: 52px;
-    }
-  }
-  .pilot-marquee-track {
-    padding-right: 0.75rem;
-    animation: pilot-strip-scroll 38s linear infinite;
-    will-change: transform;
-  }
-  /* Hover/focus pause only on real mouse devices: on Android a tap leaves :hover/:focus
-     "stuck", which froze the strip until the user tapped elsewhere. On touch, the strip
-     pauses only while a finger is actually on it (.is-touching). */
-  @media (hover: hover) and (pointer: fine) {
-    .pilot-marquee-viewport:hover .pilot-marquee-track,
-    .pilot-marquee-viewport:focus-within .pilot-marquee-track {
-      animation-play-state: paused !important;
-    }
-  }
-  .pilot-marquee-viewport:has(:focus-visible) .pilot-marquee-track,
-  .pilot-marquee-viewport.is-touching .pilot-marquee-track {
-    animation-play-state: paused !important;
+  .pilot-swipe-rail {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
   }
   .pilot-chip {
-    border: 1px solid #DEE0E2;
-    background: #FFFFFF;
-    color: #24282C;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    background: #fdfbf7;
+    border: 1px solid #d6cec2;
+    color: #1c1713;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    scroll-snap-align: start;
+    transition: border-color 160ms ease, background-color 160ms ease, transform 140ms ease;
   }
-  .pilot-chip:hover {
-    border-color: var(--chip, #8E949A);
-    background: var(--chip-tint, #FFFFFF);
-  }
+  .pilot-chip:hover,
   .pilot-chip:focus-visible {
-    outline: 3px solid var(--chip, #1F5FBF);
-    outline-offset: 2px;
+    border-color: #c9614a;
+    background: #f7f3ec;
+    outline: none;
+  }
+  .pilot-chip:active {
+    transform: scale(0.98);
   }
   .pilot-chip.is-active {
-    border-color: #33383D;
-    background: #FFFFFF;
-    box-shadow: 0 2px 8px rgba(36, 40, 44, 0.12);
-  }
-  .pilot-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 999px;
-    background: var(--chip);
-    flex: none;
+    background: #1c1713;
+    border-color: #1c1713;
+    color: #faf6f0;
   }
   .pilot-badge {
-    background: #FFFFFF;
-    color: #334155;
-    border: 1px solid #DEE0E2;
+    display: inline-block;
+    padding: 0.1rem 0.45rem;
+    border-radius: 6px;
+    background: #efe9df;
+    color: #1c1713;
+    font-size: 0.8rem;
+    font-weight: 700;
   }
-  [data-pilot-strip][data-paused="true"] .pilot-marquee-viewport {
-    overflow-x: auto;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
+  .pilot-chip.is-active .pilot-badge {
+    background: #c9614a;
+    color: #1c1713;
   }
-  [data-pilot-strip][data-paused="true"] .pilot-marquee-viewport::-webkit-scrollbar {
-    display: none;
-  }
-  [data-pilot-strip][data-paused="true"] .pilot-marquee-track {
-    animation-play-state: paused;
-  }
-  @keyframes pilot-strip-scroll {
-    0%   { transform: translate3d(0, 0, 0); }
-    100% { transform: translate3d(-50%, 0, 0); }
-  }
-  /* Reduced motion: stop auto-scroll and allow smooth finger swipe scrolling */
   @media (prefers-reduced-motion: reduce) {
-    .pilot-marquee-viewport {
-      overflow-x: auto !important;
-      scrollbar-width: none;
-      -webkit-overflow-scrolling: touch;
-    }
-    .pilot-marquee-viewport::-webkit-scrollbar {
-      display: none;
-    }
-    [data-pilot-strip] .pilot-marquee-track {
-      animation: none !important;
+    .pilot-chip {
+      transition: none !important;
       transform: none !important;
     }
   }
 </style>
-
-<script is:inline>
-  document.querySelectorAll("[data-pilot-strip]").forEach((root) => {
-    if (root.dataset.bound === "1") return;
-    root.dataset.bound = "1";
-    const pauseBtn = root.querySelector("[data-strip-pause]");
-    const cmpBtn = root.querySelector("[data-strip-compare]");
-    const moving = root.querySelector("[data-strip-moving]");
-    const stat = root.querySelector("[data-strip-static]");
-    const viewport = root.querySelector(".pilot-marquee-viewport");
-    const stepBtns = root.querySelectorAll("[data-strip-step]");
-
-    // Touch: pause only while a finger is really on the strip, and always resume after
-    // release (touchend / touchcancel / pointerup / pointercancel), with a safety timeout
-    // and a document-level release in case the finger leaves the strip before lifting.
-    let touchTimer = 0;
-    function startTouch() {
-      viewport?.classList.add("is-touching");
-      clearTimeout(touchTimer);
-      touchTimer = setTimeout(endTouch, 6000);
-    }
-    function endTouch() {
-      clearTimeout(touchTimer);
-      viewport?.classList.remove("is-touching");
-    }
-    // 27.11.2026 (owner's spec): a touch pauses the strip and it resumes a few seconds after the finger lifts,
-    // so the chip the customer looked at stays put long enough to read. Never a permanent freeze: scroll or leaving
-    // the tab still release at once, nothing is stored.
-    const RESUME_AFTER_MS = 2500;
-    function releaseSoon() {
-      if (!viewport?.classList.contains("is-touching")) return;
-      clearTimeout(touchTimer);
-      touchTimer = setTimeout(endTouch, RESUME_AFTER_MS);
-    }
-    viewport?.addEventListener("touchstart", startTouch, { passive: true });
-    viewport?.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") startTouch(); });
-    ["touchend", "touchcancel", "pointerup", "pointercancel"].forEach((ev) =>
-      document.addEventListener(ev, releaseSoon, { passive: true })
-    );
-    window.addEventListener("scroll", () => { if (viewport?.classList.contains("is-touching")) endTouch(); }, { passive: true });
-    document.addEventListener("visibilitychange", endTouch);
-
-    // Explicit stop is the only state that survives navigation (this tab only).
-    // Arrow steps pause just this strip for a moment and never write to storage.
-    const STOP_KEY = "ah-stop-motion";
-    function applyPaused(next) {
-      root.setAttribute("data-paused", next ? "true" : "false");
-      if (pauseBtn) {
-        pauseBtn.hidden = false;
-        pauseBtn.setAttribute("aria-pressed", next ? "true" : "false");
-        pauseBtn.textContent = next ? "המשך תנועה" : "עצירת תנועה";
-      }
-    }
-    let stepTimer = 0;
-    function setExplicitStop(next) {
-      clearTimeout(stepTimer);
-      applyPaused(next);
-      document.documentElement.classList.toggle("ah-stop-motion", !!next);
-      try {
-        if (next) sessionStorage.setItem(STOP_KEY, "1");
-        else sessionStorage.removeItem(STOP_KEY);
-      } catch (e) {}
-    }
-    try {
-      if (sessionStorage.getItem(STOP_KEY) === "1") setExplicitStop(true);
-      else applyPaused(false);
-    } catch (e) { applyPaused(false); }
-
-    // The button reflects the explicit stop only: during a short arrow-step pause it still
-    // reads "עצירת תנועה", so one press always stops (and a second press resumes).
-    pauseBtn?.addEventListener("click", () => {
-      const explicit = (() => { try { return sessionStorage.getItem(STOP_KEY) === "1"; } catch (e) { return root.getAttribute("data-paused") === "true"; } })();
-      setExplicitStop(!explicit);
-    });
-
-    stepBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const explicit = (() => { try { return sessionStorage.getItem(STOP_KEY) === "1"; } catch (e) { return false; } })();
-        if (!explicit) {
-          // Pause only the animation for a moment; leave the button label on "עצירת תנועה".
-          root.setAttribute("data-paused", "true");
-          clearTimeout(stepTimer);
-          stepTimer = setTimeout(() => {
-            let stillExplicit = false;
-            try { stillExplicit = sessionStorage.getItem(STOP_KEY) === "1"; } catch (e) {}
-            if (!stillExplicit) root.setAttribute("data-paused", "false");
-          }, 4000);
-        }
-        if (!viewport) return;
-        const dir = btn.getAttribute("data-strip-step") === "next" ? 220 : -220;
-        viewport.scrollBy({ left: dir, behavior: "smooth" });
-      });
-    });
-
-    cmpBtn?.addEventListener("click", () => {
-      const isStatic = root.getAttribute("data-mode") === "static";
-      root.setAttribute("data-mode", isStatic ? "moving" : "static");
-      cmpBtn.setAttribute("aria-pressed", isStatic ? "false" : "true");
-      cmpBtn.textContent = isStatic ? "הצג חלופה שקטה" : "חזור לפס נע";
-      moving?.classList.toggle("hidden", !isStatic);
-      stat?.classList.toggle("hidden", isStatic);
-      stat?.classList.toggle("flex", isStatic);
-      if (pauseBtn) pauseBtn.hidden = isStatic;
-    });
-
-    // 28.11.2026 watchdog: when the strip should be moving (not stopped, not touched, moving mode, tab visible, on screen)
-    // but its position has not changed for 2s, restart the CSS animation; if a restart does not help, drive it with the
-    // Web Animations API instead. Nothing is stored. ?stripdebug=1 shows the live state on screen for a real-device check.
-    const track = root.querySelector(".pilot-marquee-track");
-    const debug = /[?&]stripdebug=1\b/.test(location.search);
-    let dbg = null;
-    if (debug) {
-      dbg = document.createElement("div");
-      dbg.setAttribute("aria-hidden", "true");
-      dbg.style.cssText = "font:12px/1.4 monospace;direction:ltr;text-align:left;background:#F4F4F2;color:#24282C;border:1px solid #D8E4E0;border-radius:8px;padding:6px 8px;margin-top:6px;white-space:pre-wrap";
-      root.appendChild(dbg);
-    }
-    const posX = () => { try { return new DOMMatrix(getComputedStyle(track).transform).m41; } catch (e) { return NaN; } };
-    // Pauses the CSS makes on its own (mouse hover / focus on a chip) are wanted pauses, never "stuck".
-    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
-    const cssPaused = () => {
-      if (!viewport) return false;
-      if (viewport.matches(":focus-within") && (finePointer.matches || viewport.querySelector(":focus-visible"))) return true;
-      return finePointer.matches && viewport.matches(":hover");
-    };
-    const shouldMove = () =>
-      !cssPaused() &&
-      root.getAttribute("data-paused") !== "true" &&
-      root.getAttribute("data-mode") !== "static" &&
-      !viewport?.classList.contains("is-touching") &&
-      !document.documentElement.classList.contains("ah-stop-motion") &&
-      document.visibilityState === "visible";
-    let onScreen = true;
-    if ("IntersectionObserver" in window && viewport) {
-      new IntersectionObserver((es) => { onScreen = es.some((e) => e.isIntersecting); }).observe(viewport);
-    }
-    let lastX = posX(), stuck = 0, restarts = 0, waapi = null;
-    function restart() {
-      restarts++;
-      if (restarts <= 2) {
-        track.style.animation = "none";
-        void track.offsetWidth; // reflow so the CSS animation starts again
-        track.style.animation = "";
-      } else if (!waapi && track.animate) {
-        const slow = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        track.style.animation = "none";
-        waapi = track.animate([{ transform: "translate3d(0,0,0)" }, { transform: "translate3d(-50%,0,0)" }], { duration: slow ? 95000 : 38000, iterations: Infinity });
-      }
-    }
-    setInterval(() => {
-      if (!track) return;
-      const x = posX();
-      const want = shouldMove() && onScreen;
-      if (waapi) { if (want && waapi.playState !== "running") waapi.play(); if (!want && waapi.playState === "running") waapi.pause(); }
-      // A CSS animation that is still running but reports "paused" is not stuck either.
-      const cssRunning = waapi || getComputedStyle(track).animationPlayState !== "paused";
-      if (want && cssRunning && Math.abs(x - lastX) < 0.5) { stuck++; if (stuck >= 1) { restart(); stuck = 0; } }
-      else { stuck = 0; if (want && Math.abs(x - lastX) >= 0.5 && !waapi) restarts = 0; }
-      if (dbg) {
-        const cs = getComputedStyle(track);
-        dbg.textContent = `x=${x.toFixed(1)} moved=${(x - lastX).toFixed(1)} want=${want} paused=${root.getAttribute("data-paused")} touching=${!!viewport?.classList.contains("is-touching")}\n` +
-          `anim=${cs.animationName} ${cs.animationDuration} ${cs.animationPlayState} reduce=${window.matchMedia("(prefers-reduced-motion: reduce)").matches} restarts=${restarts} waapi=${waapi ? waapi.playState : "no"}`;
-      }
-      lastX = x;
-    }, 2000);
-  });
-</script>
