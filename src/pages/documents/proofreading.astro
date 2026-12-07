@@ -145,6 +145,18 @@ const sessionKey = "doc-proofread-service-request-id";
   @media (max-width: 639px) { .ag-strip-sep { display: none; } }
 </style>
 
+<style is:global>
+  .pr-progress-row { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+  .pr-elapsed { margin-inline-start: auto; font-variant-numeric: tabular-nums; font-weight: 700; }
+  .pr-spinner { width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 3px solid #B7C8E6; border-top-color: #1F5FBF; animation: pr-spin .8s linear infinite; flex: none; }
+  .pr-bar { height: .5rem; margin-top: .6rem; border-radius: 999px; background: #D5E0F2; overflow: hidden; }
+  .pr-bar-fill { display: block; height: 100%; width: 40%; border-radius: 999px; background: #1F5FBF; animation: pr-slide 1.4s ease-in-out infinite; }
+  .pr-steps { margin: .5rem 0 0; font-size: .95rem; font-weight: 600; }
+  @keyframes pr-spin { to { transform: rotate(360deg); } }
+  @keyframes pr-slide { 0% { margin-inline-start: -40%; } 100% { margin-inline-start: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .pr-spinner, .pr-bar-fill { animation-duration: 3s; } }
+</style>
+
 <script>
   const form = document.getElementById("doc-form") as HTMLFormElement | null;
   const preview = document.getElementById("ag-preview");
@@ -214,6 +226,50 @@ const sessionKey = "doc-proofread-service-request-id";
     statusEl.style.color = kindOf === "error" ? "#8A2E22" : "#4A5730";
   };
 
+  /** Visible progress from the click until the result: stage text, moving bar, elapsed seconds. */
+  const startProgress = (hasFile: boolean): (() => void) => {
+    const stages = [
+      hasFile ? "קוראים את הקובץ…" : "מקבלים את הטקסט…",
+      "בודקים איות ופיסוק…",
+      "בודקים משלב וניסוח…",
+      "מכינים את התיקונים והסיכום…",
+      "עדיין בודקים. טקסט ארוך לוקח יותר זמן, אפשר להשאיר את הדף פתוח.",
+    ];
+    const started = Date.now();
+    let stopped = false;
+    const html = () => {
+      const s = Math.floor((Date.now() - started) / 1000);
+      const idx = Math.min(stages.length - 1, Math.floor(s / 6));
+      return `<div class="pr-progress" role="progressbar" aria-busy="true" aria-valuetext="${stages[idx]}">
+        <div class="pr-progress-row"><span class="pr-spinner" aria-hidden="true"></span><strong>${stages[idx]}</strong><span class="pr-elapsed">${s} שנ׳</span></div>
+        <div class="pr-bar" aria-hidden="true"><span class="pr-bar-fill"></span></div>
+        <p class="pr-steps">שלב ${idx + 1} מתוך ${stages.length}. התוצאה תופיע כאן בסיום, לפני התשלום.</p>
+      </div>`;
+    };
+    const paint = () => {
+      if (stopped) return;
+      const h = html();
+      if (statusEl) {
+        statusEl.classList.remove("hidden");
+        statusEl.style.background = "#EEF3FB";
+        statusEl.style.color = "#12305F";
+        statusEl.innerHTML = h;
+      }
+      if (preview) preview.innerHTML = `<div class="ag-doc"><h1>בודקים את הטקסט</h1>${h}</div>`;
+    };
+    form?.setAttribute("aria-busy", "true");
+    paint();
+    const timer = window.setInterval(paint, 1000);
+    return () => {
+      if (stopped) return;
+      stopped = true;
+      window.clearInterval(timer);
+      form?.removeAttribute("aria-busy");
+      if (statusEl) statusEl.textContent = "";
+      draw();
+    };
+  };
+
   form?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const hasFile = Boolean(fileEl?.files?.length);
@@ -229,9 +285,13 @@ const sessionKey = "doc-proofread-service-request-id";
     if (privacy && !privacy.checked) { show("יש לאשר את מדיניות הפרטיות.", "error"); privacy.focus(); return; }
 
     if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "בודק את הטקסט…"; }
+    const stopProgress = startProgress(hasFile);
+    const ctrl = new AbortController();
+    const abortTimer = window.setTimeout(() => ctrl.abort(), 120000);
     try {
-      const res = await fetch("/api/documents/proofread", { method: "POST", body: new FormData(form) });
+      const res = await fetch("/api/documents/proofread", { method: "POST", body: new FormData(form), signal: ctrl.signal });
       const data = await res.json().catch(() => null);
+      stopProgress();
       if (res.ok && data?.ok) {
         // TODO: תוכן ממתין לאישור עודד: מקרא הצבעים בתצוגה המקדימה (הנוסח מבוסס על "מה השתנה (אדום נמחק, ירוק תוקן)" בקובץ המלא)
         const legend = data.diffSampleHtml ? '<p class="pr-legend"><span class="pr-legend-del">אדום</span> נמחק, <span class="pr-legend-ins">ירוק</span> נוסף או תוקן</p>' : "";
@@ -244,9 +304,12 @@ const sessionKey = "doc-proofread-service-request-id";
       } else {
         show(data?.error || "משהו השתבש. אפשר לנסות שוב.", "error");
       }
-    } catch {
-      show("שגיאת רשת. נסו שוב.", "error");
+    } catch (err) {
+      stopProgress();
+      show((err as Error)?.name === "AbortError" ? "הבדיקה לוקחת יותר מדי זמן. נסו שוב, או קצרו את הטקסט." : "שגיאת רשת. נסו שוב.", "error");
     } finally {
+      window.clearTimeout(abortTimer);
+      stopProgress();
       if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "בדיקת הטקסט והמשך לתשלום"; }
     }
   });
