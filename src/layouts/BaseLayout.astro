@@ -185,34 +185,14 @@ const isServicesHubRoot = /^\/(ar\/)?services\/?$/.test(Astro.url.pathname);
 const showFamilyBanner = isServicePage && !isServicesHubRoot;
 const showFeedbackCard = isServicePage || /^\/(?:ar\/)?(?:ask|database|account)?\/?$/.test(Astro.url.pathname);
 
-// Bilingual Hebrew <-> Arabic pairs for hreflang links
+// Bilingual Hebrew <-> Arabic pairs for hreflang links (indexable pairs only — never point hreflang at noindex stubs)
 const BILINGUAL_HE_PATHS = new Set([
-  "/account/",
-  "/documents/",
   "/goready/",
-  "/privacy/",
-  "/services/",
-  "/services/before-you-sign/",
-  "/services/contract-construction/",
-  "/services/cv-polish/",
-  "/services/driver-shield/",
-  "/services/employer-claim/",
-  "/services/small-claim-filing/",
-  "/services/statement-of-defense/",
 ]);
-const BILINGUAL_CUSTOM_PAIRS: Record<string, { he: string; ar: string }> = {
-  "/services/cv/": { he: "/services/cv/", ar: "/ar/cv/" },
-  "/ar/cv/": { he: "/services/cv/", ar: "/ar/cv/" },
-};
-const customPair = BILINGUAL_CUSTOM_PAIRS[normalizedCanonical];
 const heCounterpart = isArabicPage ? normalizedCanonical.replace(/^\/ar/, "") || "/" : normalizedCanonical;
-const hasBilingualPair = Boolean(customPair) || BILINGUAL_HE_PATHS.has(heCounterpart);
-const hreflangHeUrl = customPair
-  ? new URL(customPair.he, SITE_URL).toString()
-  : (hasBilingualPair ? new URL(heCounterpart, SITE_URL).toString() : null);
-const hreflangArUrl = customPair
-  ? new URL(customPair.ar, SITE_URL).toString()
-  : (hasBilingualPair ? new URL(`/ar${heCounterpart}`, SITE_URL).toString() : null);
+const hasBilingualPair = !noIndex && BILINGUAL_HE_PATHS.has(heCounterpart);
+const hreflangHeUrl = hasBilingualPair ? new URL(heCounterpart, SITE_URL).toString() : null;
+const hreflangArUrl = hasBilingualPair ? new URL(`/ar${heCounterpart}`, SITE_URL).toString() : null;
 
 // Real BreadcrumbList JSON-LD for every non-home page (no invented data)
 const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs ? {
