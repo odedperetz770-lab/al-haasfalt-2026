@@ -94,38 +94,8 @@ const homeGraphSchema = {
       worksFor: { "@id": "https://al-haasfalt.com/#organization" },
       sameAs: ["https://www.linkedin.com/in/oded-peretz-535610257/"],
     },
-    {
-      "@type": "FAQPage",
-      "@id": "https://al-haasfalt.com/#faq",
-      mainEntity: [
-        {
-          "@type": "Question",
-          name: "מה זה מגיעים מוכנים?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "מגיעים מוכנים מיועד למי שמרגיש חוסר ודאות לפני דיון משפטי ורוצה להגיע מוכן. מעלים מסמכים, צילומים והקלטות — תמונת מצב מול מאגרי ידע. נוצר אוטומטית (מערכת ובינה מלאכותית). לא ייעוץ משפטי ולא הבטחת תוצאה.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "באילו אזורים בארץ ניתנים השירותים הדיגיטליים והמאגר?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "השירותים והמאגרים באתר פועלים בפריסה ארצית מלאה בכל רחבי ישראל, כולל אזור המרכז, גוש דן, הצפון, הדרום והשפלה.",
-          },
-        },
-      ],
-    },
   ],
 };
-// Structured data follows the same MATCH flag as the visible page (Google can show FAQ answers).
-for (const node of homeGraphSchema["@graph"] as Array<{
-  "@type"?: string;
-  mainEntity?: Array<{ name?: string; acceptedAnswer?: { text?: string } }>;
-}>) {
-  if (node["@type"] === "FAQPage" && node.mainEntity)
-    dropMatch(node.mainEntity, (q) => [null, q.name, q.acceptedAnswer?.text]);
-}
 ---
 
 <BaseLayout
