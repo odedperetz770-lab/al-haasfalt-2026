@@ -13920,7 +13920,10 @@ const worker = {
     if (path.startsWith("/api/database/") || path.startsWith("/database/")) {
       const wafCheck = checkDatabaseAntiScrapingWaf(request, path);
       if (wafCheck.blocked) {
-        return Response.json({ ok: false, error: wafCheck.reason || "Access blocked by Anti-Scraping WAF" }, { status: 429 });
+        return Response.json(
+          { ok: false, error: wafCheck.reason || "Access blocked by Anti-Scraping WAF" },
+          { status: wafCheck.status ?? 429, ...(wafCheck.retryAfterSec ? { headers: { "Retry-After": String(wafCheck.retryAfterSec) } } : {}) },
+        );
       }
     }
 

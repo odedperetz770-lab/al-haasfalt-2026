@@ -46,7 +46,7 @@ export function checkDatabaseAntiScrapingWaf(
   request: Request,
   path = "",
   logMap: Map<string, number[]> = defaultDatabaseWafLog,
-): { blocked: boolean; reason?: string } {
+): { blocked: boolean; reason?: string; status?: 403 | 429; retryAfterSec?: number } {
   const userAgent = (request.headers.get("User-Agent") || "").toLowerCase();
   // Public /database/ HTML pages stay open to link-preview bots and search crawlers; /api/ stays protected.
   if (
@@ -56,17 +56,25 @@ export function checkDatabaseAntiScrapingWaf(
     return { blocked: false };
   }
   if (!userAgent || SCRAPER_BOT_PATTERNS.some((p) => userAgent.includes(p))) {
-    return { blocked: true, reason: "Scraper or unauthorized automated access detected by Anti-Scraping WAF." };
+    // 403, not 429: this is a refusal of the client, not "slow down". A 429 here read as an outage.
+    return { blocked: true, status: 403, reason: "Scraper or unauthorized automated access detected by Anti-Scraping WAF." };
   }
 
-  const ip = request.headers.get("CF-Connecting-IP") || request.headers.get("X-Forwarded-For") || "127.0.0.1";
+  // Public HTML pages are static and open to every browser: no per-IP counting (it 429'd normal visitors
+  // on shared IPs/NAT after 30 page loads a minute). Only /api/ is rate-limited.
+  if (!path.startsWith("/api/")) return { blocked: false };
+
+  // No client IP means we cannot tell visitors apart: do not lump them into one shared bucket.
+  const rawIp = request.headers.get("CF-Connecting-IP") || (request.headers.get("X-Forwarded-For") || "").split(",")[0].trim();
+  if (!rawIp) return { blocked: false };
+  const ip = rawIp;
   const now = Date.now();
   const timestamps = (logMap.get(ip) ?? []).filter((t) => now - t < DATABASE_WAF_WINDOW_MS);
   timestamps.push(now);
   logMap.set(ip, timestamps);
 
   if (timestamps.length > DATABASE_WAF_MAX_REQUESTS) {
-    return { blocked: true, reason: "Rate limit exceeded for database endpoints (max 30 req/min)." };
+    return { blocked: true, status: 429, retryAfterSec: Math.ceil(DATABASE_WAF_WINDOW_MS / 1000), reason: "Rate limit exceeded for database endpoints (max 30 req/min)." };
   }
   return { blocked: false };
 }

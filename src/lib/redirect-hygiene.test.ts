@@ -99,9 +99,26 @@ test("Googlebot and search crawlers on public /database/ HTML pages never hit 42
     assert.equal(res.blocked, false, `Googlebot request #${i + 1} to public /database/ must not be blocked`);
   }
 
-  // Scraper bots stay blocked on both /database/ and /api/database/.
+  // Scraper bots stay blocked on both /database/ and /api/database/, with 403 (not a misleading 429).
   const curlReq = new Request("https://al-haasfalt.com/database/", { headers: { "User-Agent": "curl/8.0.1" } });
-  assert.equal(checkDatabaseAntiScrapingWaf(curlReq, "/database/", log).blocked, true);
+  const curlRes = checkDatabaseAntiScrapingWaf(curlReq, "/database/", log);
+  assert.equal(curlRes.blocked, true);
+  assert.equal(curlRes.status, 403);
+
+  // A normal browser reloading /database/ pages is never rate-limited (static HTML), even from one shared IP.
+  const browserLog = new Map<string, number[]>();
+  const browserHeaders = { "User-Agent": "Mozilla/5.0 (Windows NT 10.0) Chrome/120 Safari/537.36", "CF-Connecting-IP": "203.0.113.5" };
+  for (let i = 0; i < 100; i++) {
+    const res = checkDatabaseAntiScrapingWaf(new Request("https://al-haasfalt.com/database/", { headers: browserHeaders }), "/database/", browserLog);
+    assert.equal(res.blocked, false, `browser page load #${i + 1} must not be blocked`);
+  }
+
+  // Without any client IP, API requests are not lumped into one shared bucket.
+  const noIpLog = new Map<string, number[]>();
+  for (let i = 0; i < 60; i++) {
+    const res = checkDatabaseAntiScrapingWaf(new Request("https://al-haasfalt.com/api/database/search", { headers: { "User-Agent": "Mozilla/5.0 Chrome/120" } }), "/api/database/search", noIpLog);
+    assert.equal(res.blocked, false);
+  }
 
   // /api/database/ stays rate-limited even with a Googlebot User-Agent.
   const apiLog = new Map<string, number[]>();
@@ -111,4 +128,8 @@ test("Googlebot and search crawlers on public /database/ HTML pages never hit 42
     if (res.blocked) apiBlocked = true;
   }
   assert.equal(apiBlocked, true, "/api/database/ remains rate-limited after 30 req/min");
+  assert.equal(
+    checkDatabaseAntiScrapingWaf(new Request("https://al-haasfalt.com/api/database/search", { headers: gbotHeaders }), "/api/database/search", apiLog).status,
+    429,
+  );
 });
