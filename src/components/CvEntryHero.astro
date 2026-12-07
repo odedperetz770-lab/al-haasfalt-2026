@@ -640,7 +640,7 @@ const showcaseV2 = import.meta.env.PUBLIC_DESIGN_PREVIEW === "1";
           linkBtn.hidden = false;
           const targetHref =
             selectedOption === "scratch" && track
-              ? `${cur.href}?track=${encodeURIComponent(track)}${lang === "ar" ? "&lang=ar" : ""}`
+              ? `${cur.href}?track=${encodeURIComponent(track)}${lang === "ar" || lang === "en" ? `&lang=${lang}` : ""}`
               : cur.href;
           linkBtn.setAttribute("href", targetHref);
           document.getElementById("cve-cta-link-text").textContent = dynamicCta;
@@ -656,6 +656,9 @@ const showcaseV2 = import.meta.env.PUBLIC_DESIGN_PREVIEW === "1";
       b.addEventListener("click", () => {
         lang = b.getAttribute("data-cve-lang") || "he";
         render();
+        if (typeof window.setDocumentLanguage === "function" && (lang === "he" || lang === "en" || lang === "ar")) {
+          window.setDocumentLanguage(lang);
+        }
       });
     });
 
@@ -696,13 +699,16 @@ const showcaseV2 = import.meta.env.PUBLIC_DESIGN_PREVIEW === "1";
         realStart.click();
       }
       root.hidden = true;
-      // Sync selected track if CvPolishForm track input is present in DOM
+      // Sync selected track and document language if CvPolishForm inputs are present in DOM
       const trackInput = document.querySelector(
         `#cv-polish-form input[name="track"][value="${track}"]`,
       );
       if (trackInput instanceof HTMLInputElement) {
         trackInput.checked = true;
         trackInput.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      if (typeof window.setDocumentLanguage === "function" && (lang === "he" || lang === "en" || lang === "ar")) {
+        window.setDocumentLanguage(lang);
       }
     });
 
