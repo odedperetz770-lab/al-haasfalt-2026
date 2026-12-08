@@ -22,6 +22,7 @@ import FormWizard from "../components/FormWizard.astro";
 import CompanyLookup from "../components/CompanyLookup.astro";
 import GatedClick from "../components/GatedClick.astro";
 import MobileBottomBar from "../components/MobileBottomBar.astro";
+import MobileDocDesktopHint from "../components/MobileDocDesktopHint.astro";
 import ServiceFaqBar from "../components/ServiceFaqBar.astro";
 import ShareBar from "../components/ShareBar.astro";
 import { shareCardFor } from "../data/share-cards";
@@ -179,6 +180,7 @@ for (const group of navCrumbs ? [] : NAV_LINKS) {
 
 const isArabicPage = /^\/ar(\/|$)/.test(Astro.url.pathname);
 const isServicePage = /^\/(ar\/)?(services|goready|appeal|trainings|tools|database|templates|documents|match|small-claims|legal-ai|b2b|submission-guides)(\/|$)/.test(Astro.url.pathname);
+const isDocServicePage = /^\/(ar\/)?(documents|templates|goready|services\/(small-claim-filing|statement-of-defense|before-you-sign|contract-construction|driver-shield|employer-claim|deposit-recovery|flight-compensation|worsened-terms|labor|cv|cv-custom|executive-resume)|tools\/resume-builder)(\/|$)/.test(Astro.url.pathname);
 const isCvServicePage = /^\/(ar\/)?services\/(cv|cv-custom|cv-polish|cv-senior|executive-resume)(\/|$)/.test(Astro.url.pathname);
 const needsFormAssets = isServicePage || /^\/(?:ar\/)?(?:contact|account|goready|ask)(\/|$)/.test(Astro.url.pathname);
 const isServicesHubRoot = /^\/(ar\/)?services\/?$/.test(Astro.url.pathname);
@@ -374,6 +376,7 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
       {showFamilyBanner && (
         <ServiceFamilyBanner pathname={Astro.url.pathname} isArabic={isArabicPage} />
       )}
+      {isDocServicePage && <MobileDocDesktopHint />}
       <slot />
       {pageUpdated && <PageByline updated={pageUpdated} title={pageTitle} description={description} url={canonicalURL} />}
       {hasNextStep && (

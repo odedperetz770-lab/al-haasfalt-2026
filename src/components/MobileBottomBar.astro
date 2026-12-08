@@ -3,15 +3,16 @@
 // desktop header's look: cream bar, dark brown labels, a terracotta line on the current section.
 // The accessibility item opens the same panel as the desktop floating button (AccessibilityWidget.astro).
 const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
-const isHome = currentPath === "/" || currentPath === "/index.html";
-// Service pages that live outside /services/ (GoReady, the B2B database, the tools) also mark "services".
-const SERVICE_PREFIXES = ["/services", "/goready", "/database", "/tools", "/ar/services", "/ar/goready"];
-const isServices = SERVICE_PREFIXES.some((p) => currentPath.startsWith(p));
-const isAsk = currentPath.startsWith("/ask");
+const isLectures = currentPath.startsWith("/services/lectures");
+const isCv = currentPath.startsWith("/services/cv") || currentPath.startsWith("/services/executive-resume") || currentPath.startsWith("/tools/resume-builder");
+// Service pages outside lectures/CV mark "שירותים".
+const SERVICE_PREFIXES = ["/services", "/goready", "/database", "/tools", "/documents", "/ar/services", "/ar/goready"];
+const isServices = !isLectures && !isCv && SERVICE_PREFIXES.some((p) => currentPath.startsWith(p));
 const isContact = currentPath.startsWith("/contact");
 
 const links = [
-  { key: "home", href: "/", label: "בית", active: isHome, icon: '<path d="M3 11l9-8 9 8" /><path d="M5 10v10h14V10" /><path d="M10 20v-6h4v6" />' },
+  { key: "lectures", href: "/services/lectures/", label: "ההרצאה", active: isLectures, icon: '<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><path d="M12 19v4" /><path d="M8 23h8" />' },
+  { key: "cv", href: "/services/cv/", label: "קורות חיים", active: isCv, icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /><path d="M8 13h8" /><path d="M8 17h5" />' },
   { key: "services", href: "/services/", label: "שירותים", active: isServices, icon: '<rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" />' },
   { key: "contact", href: "/contact/", label: "פניות", active: isContact, icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /><path d="M8 9h8" /><path d="M8 13h5" />' },
 ];
@@ -23,7 +24,7 @@ const links = [
   dir="rtl"
   class="md:hidden fixed bottom-0 left-0 right-0 z-50 px-2 pt-1 pb-[calc(0.35rem+env(safe-area-inset-bottom))] transition-transform duration-300"
 >
-  <nav class="grid grid-cols-4 items-stretch gap-1 max-w-md mx-auto" aria-label="ניווט מהיר">
+  <nav class="grid grid-cols-5 items-stretch gap-0.5 max-w-md mx-auto" aria-label="ניווט מהיר">
     {links.map((l) => (
       <a
         href={l.href}
@@ -59,12 +60,16 @@ const links = [
     const servicePrefixes = (document.getElementById("mobile-bottom-bar")?.dataset.servicePrefixes || "/services").split(",");
     document.querySelectorAll<HTMLAnchorElement>("[data-bottom-nav]").forEach((a) => {
       const target = (a.getAttribute("href") || "/").replace(/\/+$/, "") || "/";
+      const isLec = here.startsWith("/services/lectures");
+      const isCvPath = here.startsWith("/services/cv") || here.startsWith("/services/executive-resume") || here.startsWith("/tools/resume-builder");
       const active =
-        target === "/"
-          ? here === "/" || here === "/index.html"
-          : a.dataset.bottomNav === "services"
-            ? servicePrefixes.some((p) => here.startsWith(p))
-            : here.startsWith(target);
+        a.dataset.bottomNav === "lectures"
+          ? isLec
+          : a.dataset.bottomNav === "cv"
+            ? isCvPath
+            : a.dataset.bottomNav === "services"
+              ? !isLec && !isCvPath && servicePrefixes.some((p) => here.startsWith(p))
+              : here.startsWith(target);
       if (active) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     });

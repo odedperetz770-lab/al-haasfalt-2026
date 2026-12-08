@@ -1,0 +1,51 @@
+---
+/**
+ * Mobile-only dismissible gray note shown above document-service forms.
+ * Hidden on desktop (md:hidden); changes no form or engine logic.
+ */
+---
+
+<div
+  id="mobile-doc-desktop-hint"
+  class="md:hidden max-w-6xl mx-auto px-4 pt-2.5 no-print"
+  dir="rtl"
+  role="note"
+>
+  <div class="flex items-center justify-between gap-2 rounded-lg bg-[#EFECE6] border border-[#D6CEC2] px-3 py-1.5 text-xs text-[#3F3832]">
+    <span class="font-medium">מילוי והפקת מסמכים נוחים יותר במחשב</span>
+    <button
+      type="button"
+      id="mobile-doc-desktop-hint-close"
+      class="inline-flex items-center justify-center min-w-[32px] min-h-[32px] -my-1 -me-1 rounded-md text-[#3F3832] hover:bg-[#E2DDD4] bg-transparent border-0 cursor-pointer text-base font-bold leading-none"
+      aria-label="סגירת הודעה"
+    >
+      ×
+    </button>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    var KEY = "alh_doc_desktop_hint_closed";
+    function sync() {
+      var el = document.getElementById("mobile-doc-desktop-hint");
+      if (!el) return;
+      try {
+        if (sessionStorage.getItem(KEY) === "1") {
+          el.style.display = "none";
+          return;
+        }
+      } catch (_) {}
+      var btn = document.getElementById("mobile-doc-desktop-hint-close");
+      if (btn && !btn.dataset.wired) {
+        btn.dataset.wired = "1";
+        btn.addEventListener("click", function () {
+          el.style.display = "none";
+          try { sessionStorage.setItem(KEY, "1"); } catch (_) {}
+        });
+      }
+    }
+    sync();
+    document.addEventListener("astro:page-load", sync);
+  })();
+</script>
