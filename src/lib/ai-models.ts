@@ -60,14 +60,14 @@ export const TASK_TIERS = {
   email_routing: "cheap",
   concierge_routing: "cheap",
   health_probe: "cheap",
-  legal_qa: "standard",
+  legal_qa: "light",
   // Delivered documents in Arabic: a faithful translation of the finished Hebrew document.
   document_translation: "standard",
   // "כל מסמך ומסמך": proofreading (module C) and articles (module D).
   document_proofreading: "standard",
   article_writing: "standard",
   // CV builder: three measurable rewrites of one achievement line (short input, no-invention guard in the parser).
-  cv_achievement_variants: "standard",
+  cv_achievement_variants: "cheap",
 } as const satisfies Record<string, ModelTier>;
 
 export type AiTask = keyof typeof TASK_TIERS;
