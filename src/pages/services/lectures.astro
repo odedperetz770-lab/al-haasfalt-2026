@@ -4,9 +4,9 @@ import RelatedArticles from "../../components/RelatedArticles.astro";
 import ServiceSchema from "../../components/ServiceSchema.astro";
 import CustomerAccountGate from "../../components/CustomerAccountGate.astro";
 
-const lectureTitle = "על האספלט: הרצאת הדגל לארגונים וצוותי שטח | עודד פרץ";
+const lectureTitle = "על האספלט: מכירות שטח שעובדות — הרצאה לצוותים ומנהלים";
 const lectureMeta =
-  "הרצאה אחת אחידה לכל סוגי עבודות השטח — על שירות, אמינות ומערכות יחסים שמביאות הזמנות חוזרות. מאת עודד פרץ, למעלה מ-25 שנה בשטח ובניהול.";
+  "הרצאת מכירות שטח לסוכנים ולמנהלי מכירות אצלכם בחברה: איך שירות ואמון בשטח הופכים להזמנות חוזרות. מאת עודד פרץ, 25 שנים בשטח ובניהול.";
 // Same Person as the About page (about.astro personSchema), referenced by url.
 const lectureSchemaExtra = {
   inLanguage: "he-IL",
@@ -20,35 +20,54 @@ const lectureSchemaExtra = {
   },
 };
 
-const ctaText = "ליצירת קשר ותיאום הרצאה";
+const lectureFaqs = [
+  {
+    q: "למי ההרצאה מתאימה: רק לסוכני שטח או גם למנהלי מכירות?",
+    a: "לישיבה משותפת של סוכני השטח ומנהלי המכירות בחדר אחד, כדי ליצור שפה משותפת בין ההנהלה, ה-Back Office והשטח.",
+  },
+  {
+    q: "היכן מתקיימת ההרצאה ומה נדרש מצד החברה?",
+    a: "עודד פרץ מגיע למשרדי החברה או לכנס הצוות בכל רחבי הארץ. נדרש חדר ישיבות או אולם עם מקרן ומיקרופון, לפי גודל הקבוצה.",
+  },
+];
+
+const ctaText = "צור קשר";
 const ctaClass =
   "btn-lift lec-cta-primary inline-flex min-h-12 w-full sm:w-auto cursor-pointer items-center justify-center gap-2 rounded-xl px-6 py-3 text-base font-extrabold no-underline";
 const fieldClass =
   "lec-field w-full min-h-12 px-3.5 py-2.5 rounded-xl text-base";
 
-const valuePillars = [
-  {
-    title: "ממוכרים רודפים — לשותפים מבוקשים",
-    body: 'מעבר מחשיבה של "לסגור סוף חודש" לבניית אמון ומוניטין שגורמים ללקוחות להעדיף אתכם גם כשיש מתחרה זול יותר.',
-  },
-  {
-    title: "עוצמה וגאווה מקצועית על הכביש",
-    body: "אנשי השטח הם הטייסים בחזית הארגון. ההרצאה מדברת את השפה האמיתית שלהם, נוגעת באתגרים שאף אחד לא אומר בקול, ומחזירה להם חדות, אנרגיה וביטחון לביקור הבא.",
-  },
-  {
-    title: "פחות שחיקה, יותר יציבות",
-    body: "כלים מנטליים ומעשיים להתמודדות עם הבדידות בדרכים, דחיות ולחץ — כדי לשמור על האנשים הכי טובים שלכם רעבים וחזקים לאורך זמן.",
-  },
-  {
-    title: "חיבור אמיתי בין השטח להנהלה",
-    body: "מבט כן ובוגר על מה שבאמת מייצר תוצאות מעבר לטבלאות האקסל וה-CRM, כדי שהמשרד והכביש יעבדו כצוות אחד.",
-  },
+const axes = [
+  [
+    "1. שירות קודם",
+    "קודם פותרים ללקוח את הבעיה, ורק אחר כך מציגים מוצר.",
+  ],
+  [
+    "2. מילה שמחזיקה",
+    "מבטיחים רק מה שאפשר לקיים וחוזרים ללקוח כשסיכמתם. ככה בונים אמון.",
+  ],
+  [
+    "3. יעד חודשי ויחסי לקוח",
+    "עומדים ביעד בלי ללחוץ על הלקוח ובלי הנחות מיותרות.",
+  ],
+  [
+    "4. התנגדויות",
+    "תשובות ענייניות ל\"המתחרה זול יותר\", \"אין לי זמן\" ו\"שלח במייל\".",
+  ],
+  [
+    "5. עבודה מסודרת בשטח",
+    "תכנון ביקורים, תיאום מול ה-Back Office, והרגל לוודא שהדברים קורים.",
+  ],
+  [
+    "6. הסוכן עצמו",
+    "בדידות בשטח, דחיות, ומעגלי תמיכה שמונעים שחיקה.",
+  ],
 ];
 ---
 
 <BaseLayout title={lectureTitle} description={lectureMeta}>
   <ServiceSchema
-    name="על האספלט: הרצאת הדגל לארגונים וצוותי שטח"
+    name="על האספלט: מכירות שטח שעובדות — הרצאת מכירות שטח"
     description={lectureMeta}
     url="/services/lectures/"
     extra={lectureSchemaExtra}
@@ -59,49 +78,38 @@ const valuePillars = [
     class="lec-page pb-6 sm:pb-10"
     dir="rtl"
   >
-    <!-- 1. הירו (מעל הקפל) -->
-    <section class="lec-hero relative overflow-hidden" aria-labelledby="lec-hero-title">
-      <img
-        src="/images/hero/road-departure.webp"
-        alt=""
-        aria-hidden="true"
-        width="1400"
-        height="788"
-        decoding="async"
-        class="lec-hero-road"
-      />
-      <div class="lec-hero-scrim" aria-hidden="true"></div>
-      <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-0 sm:pt-10 lg:pt-12">
-        <div class="grid lg:grid-cols-12 gap-6 lg:gap-8 items-end">
-          <div class="lg:col-span-7 pb-6 sm:pb-10 lg:pb-12">
-            <p class="lec-eyebrow text-sm font-extrabold tracking-wide m-0 mb-3">
-              הרצאת הדגל לארגונים וצוותי שטח · עודד פרץ
+    <!-- 1. כותרת והבטחה -->
+    <section class="lec-hero" aria-labelledby="lec-hero-title">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-5 sm:py-9">
+        <div class="grid lg:grid-cols-12 gap-5 lg:gap-10 items-center">
+          <div class="lg:col-span-7">
+            <p class="lec-eyebrow text-sm font-extrabold tracking-wide m-0 mb-2">
+              הרצאת מכירות שטח לסוכנים ולמנהלים
             </p>
             <h1
               id="lec-hero-title"
               class="lec-hero-h1 font-black tracking-tight m-0"
-              style="font-size: clamp(2.15rem, 4.4vw, 3.45rem); line-height: 1.1;"
+              style="font-size: clamp(1.75rem, 3.8vw, 2.75rem); line-height: 1.15;"
             >
-              תפסיקו לשחוק מחיר.<br />
-              תתחילו <span class="lec-hero-accent">לבנות אמון.</span>
+              על האספלט: מכירות שטח שעובדות
             </h1>
-            <p class="lec-lead mt-4 text-base sm:text-xl leading-relaxed m-0 max-w-2xl">
-              הרצאה אחת אחידה המותאמת לכל סוגי עבודות השטח — בלי טכניקות סגירה,
-              ישר מהאספלט.
+            <p class="lec-lead mt-3 text-base sm:text-lg leading-relaxed m-0">
+              איך גורמים ללקוח להזמין מכם ולא מהמתחרה — מהשטח האמיתי, בלי
+              סיסמאות ובלי פוזות.
             </p>
 
             <div
-              class="lec-meta-line mt-5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm font-bold"
+              class="lec-meta-line mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-bold"
               aria-label="נתוני ההרצאה"
             >
-              <span>הרצאה אחת אחידה לכל עבודות השטח</span>
-              <span class="lec-meta-sep" aria-hidden="true">|</span>
-              <span>למעלה מ-25 שנות שטח וניהול</span>
+              <span>25 שנים בשטח ובניהול</span>
               <span class="lec-meta-sep" aria-hidden="true">|</span>
               <span>לסוכנים ומנהלים יחד</span>
+              <span class="lec-meta-sep" aria-hidden="true">|</span>
+              <span>אצלכם בחברה</span>
             </div>
 
-            <div class="lec-hero-actions cta-pair mt-6">
+            <div class="lec-hero-actions cta-pair mt-5">
               <a
                 href="#lecture-inquiry-form"
                 data-lec-focus-form
@@ -111,16 +119,16 @@ const valuePillars = [
                 <span aria-hidden="true">←</span>
               </a>
               <a
-                href="#lec-value-title"
-                class="btn-lift lec-cta-secondary inline-flex min-h-12 w-full sm:w-auto cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-3 text-base font-bold no-underline"
+                href="#lec-topics-title"
+                class="btn-lift lec-cta-secondary inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-3 text-base font-bold no-underline"
               >
-                <span>מה הצוות מקבל</span>
+                <span>ששת הצירים</span>
               </a>
             </div>
           </div>
 
-          <div class="lg:col-span-5 flex justify-center lg:justify-end">
-            <figure class="lec-portrait-editorial m-0 w-full max-w-[340px] sm:max-w-[380px] lg:max-w-none">
+          <div class="lg:col-span-5">
+            <figure class="lec-portrait-frame m-0">
               <picture>
                 <source
                   srcset="/images/lectures/oded-lecture-480.webp 480w, /images/lectures/oded-lecture.webp 720w"
@@ -137,7 +145,7 @@ const valuePillars = [
                 />
               </picture>
               <figcaption class="lec-caption">
-                עודד פרץ · למעלה מ-25 שנות שטח וניהול
+                עודד פרץ · 25 שנים במכירות שטח וניהול
               </figcaption>
             </figure>
           </div>
@@ -145,62 +153,70 @@ const valuePillars = [
       </div>
     </section>
 
-    <!-- 2. הצהרת עמדה -->
-    <section
-      class="lec-band lec-band-paper"
-      aria-labelledby="lec-manifesto-title"
-    >
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-9">
-        <div class="max-w-3xl">
-          <h2
-            data-reveal
-            id="lec-manifesto-title"
-            class="lec-manifesto-quote m-0"
-          >
-            "מכירות שטח לא נסגרות בטריק של רגע. הן נבנות על האספלט — יום אחרי
-            יום."
-          </h2>
-          <p class="lec-p mt-4">
-            רוב ההרצאות מדברות על תסריטים, לחץ ו"איך לסגור עסקה", אבל מי שחי את
-            הכביש יודע שזה לא מחזיק מים מול לקוח אמיתי. הלקוח לא קונה רק מוצר —
-            הוא קונה אדם, ביטחון ושקט נפשי. כשסוכן שטח מבין את הערך האמיתי שלו
-            ומקבל את הגב הנכון מהארגון, ההתנגדויות מתכווצות וההזמנות החוזרות
-            הופכות לשגרה.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. מה הצוות והארגון מקבלים מההרצאה? (בלי ספוילרים) -->
-    <section class="lec-band lec-band-stone" aria-labelledby="lec-value-title">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-9">
-        <h2 data-reveal id="lec-value-title" class="lec-h2">
-          מה הצוות והארגון מקבלים מההרצאה?
+    <!-- 2. למי זה מתאים -->
+    <section class="lec-band lec-band-paper" aria-labelledby="lec-for-title">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8">
+        <h2 data-reveal id="lec-for-title" class="lec-h2">
+          למי זה מתאים
         </h2>
+        <p class="lec-p mt-2 max-w-3xl">
+          לצוותי מכירות שטח ולמנהלי המכירות שלהם — בחברות שרוצות לקוחות חוזרים
+          על בסיס שירות ואמון, לא על בסיס לחץ והנחות.
+        </p>
         <div class="mt-4 grid md:grid-cols-2 gap-4" data-reveal-group>
-          {valuePillars.map((item) => (
-            <article class="lec-card">
-              <h3 class="lec-h3">{item.title}</h3>
-              <p class="lec-p mt-2">{item.body}</p>
-            </article>
-          ))}
+          <article class="lec-card">
+            <h3 class="lec-h3">הצוות שחוק</h3>
+            <p class="lec-p mt-1.5">
+              סוכן שטח עובד רוב הזמן לבד. ההרצאה נותנת לו לעצור ולשמוע מי
+              שמכיר את היום-יום מבפנים.
+            </p>
+          </article>
+          <article class="lec-card">
+            <h3 class="lec-h3">הנהלה ושטח באותה שפה</h3>
+            <p class="lec-p mt-1.5">
+              כשסוכנים ומנהלים לומדים יחד באותו חדר, כולם מדברים באותה שפת
+              מכירה, והלקוח מרגיש את זה.
+            </p>
+          </article>
         </div>
       </div>
     </section>
 
-    <!-- 4. למה עודד פרץ? -->
-    <section class="lec-band lec-band-paper" aria-labelledby="lec-why-title">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-9">
+    <!-- 3. ששת הצירים -->
+    <section class="lec-band lec-band-stone" aria-labelledby="lec-topics-title">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8">
+        <h2 data-reveal id="lec-topics-title" class="lec-h2">
+          ששת הצירים
+        </h2>
+        <ol class="mt-4 m-0 p-0 list-none grid sm:grid-cols-2 gap-4">
+          {axes.map(([title, line]) => (
+            <li class="lec-card">
+              <strong class="lec-h3 block mb-1">{title}</strong>
+              <span class="lec-p">{line}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <!-- 4. מה מקבלים -->
+    <section class="lec-band lec-band-paper" aria-labelledby="lec-get-title">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8">
         <div class="max-w-3xl">
-          <h2 data-reveal id="lec-why-title" class="lec-h2">
-            למה עודד פרץ?
+          <h2 data-reveal id="lec-get-title" class="lec-h2">
+            מה מקבלים
           </h2>
-          <p class="lec-p mt-3">
-            למעלה מ-25 שנה על האספלט — מהקמת מערכי מכירה מאפס ופיתוח שווקים
-            בהיי-טק הבינלאומי ועד הובלת צוותי שטח בעולמות התעשייה והבנייה. לא
-            תיאוריה מספרים ולא "מאמן רשת", אלא איש שטח ומנהל מסחרי שמכיר מקרוב
-            כל קילומטר, כל התנגדות וכל דילמה בין השטח להנהלה.
-          </p>
+          <ul class="mt-4 m-0 p-0 list-none space-y-2.5" data-reveal-group>
+            <li class="lec-line">שפת מכירה משותפת לסוכני השטח ולמנהלים שלהם.</li>
+            <li class="lec-line">
+              כלים מעשיים להתנגדויות, לשירות לפני מוצר ולעמידה ביעד בלי ללחוץ
+              על הלקוח.
+            </li>
+            <li class="lec-line">
+              הרצאה אצלכם בחברה או בכנס הצוות, מאת עודד פרץ — 25 שנים בשטח
+              ובניהול מערכי מכירות שטח.
+            </li>
+          </ul>
           <a
             href="/about/"
             class="lec-link inline-flex min-h-11 items-center gap-1.5 mt-3 text-base font-bold"
@@ -211,21 +227,42 @@ const valuePillars = [
       </div>
     </section>
 
-    <!-- 5. צור קשר ישיר -->
+    <!-- 5. שאלות נפוצות -->
+    <section class="lec-band lec-band-stone" aria-labelledby="lec-faq-title">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8">
+        <h2 data-reveal id="lec-faq-title" class="lec-h2">
+          שאלות נפוצות
+        </h2>
+        <div class="mt-4 space-y-3 max-w-3xl">
+          {lectureFaqs.map((item) => (
+            <details class="lec-card lec-faq">
+              <summary class="lec-faq-summary font-bold text-base cursor-pointer">
+                <span>{item.q}</span>
+                <span class="lec-faq-icon" aria-hidden="true">+</span>
+              </summary>
+              <p class="lec-p mt-2 mb-0">{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. צור קשר -->
     <section
-      class="lec-band lec-band-stone"
+      class="lec-band lec-band-paper"
       aria-labelledby="lec-contact-title"
     >
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-9">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8">
         <div class="grid lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] gap-6 lg:gap-10 items-start">
           <div>
             <h2 data-reveal id="lec-contact-title" class="lec-h2">
-              רוצים להביא את "על האספלט" לצוות שלכם?
+              רוצים להביא את ההרצאה לצוות שלכם?
             </h2>
-            <p class="lec-p mt-3">
-              הרצאה אחת אחידה לכל סוגי עבודות השטח — אצלכם בחברה או בכנס הצוות,
-              לסוכנים ולמנהלים יחד.
-            </p>
+            <ol class="mt-3 m-0 pe-0 ps-5 list-decimal space-y-2 lec-p">
+              <li>משאירים פרטים בטופס.</li>
+              <li>חוזרים אליכם לקביעת מועד.</li>
+              <li>ההרצאה מתקיימת אצלכם בחברה, לסוכנים ולמנהלים יחד.</li>
+            </ol>
             <p class="mt-5 text-sm sm:text-base lec-p">
               פרטי הארגון וההתקשרות מטופלים בדיסקרטיות מלאה. ראו{" "}
               <a href="/discretion/" class="lec-link font-bold">
@@ -242,7 +279,7 @@ const valuePillars = [
                   {ctaText}
                 </h3>
                 <p class="lec-p mb-4">
-                  השאירו פרטים ואחזור אליכם אישית — לכל שאלה ולתיאום.
+                  השאירו פרטי חברה ופרטי קשר ונחזור אליכם.
                 </p>
                 <form id="lecture-inquiry-form" class="space-y-4" novalidate>
                   <div class="grid sm:grid-cols-2 gap-4">
@@ -428,10 +465,10 @@ const valuePillars = [
   </main>
 
   <style>
-    /* Balanced Asphalt Hero (#272C35–#333A46) with low-opacity road texture + Amber (#F59E0B) editorial hook. */
+    /* Warm light editorial palette: graphite #1C1713, warm paper #FAF6F0/#F7F3EC, logo blue #1F5FBF, deep gold #B8860B subtle detail. */
     .lec-page {
-      --lec-asphalt-start: #272c35;
-      --lec-asphalt-end: #333a46;
+      --lec-bg: #1c1713;
+      --lec-surface: #27221e;
       --lec-paper: #f7f3ec;
       --lec-stone: #efe9df;
       --lec-line: #d6cec2;
@@ -439,69 +476,36 @@ const valuePillars = [
       --lec-muted: #3f3832;
       --lec-accent: #1f5fbf;
       --lec-accent-hover: #1a52a6;
-      --lec-amber: #f59e0b;
-      --lec-amber-hover: #d97706;
+      --lec-gold: #b8860b;
       overflow-x: clip;
       background: var(--lec-paper);
       color: var(--lec-ink);
     }
     .lec-hero {
-      background: linear-gradient(
-        135deg,
-        var(--lec-asphalt-start) 0%,
-        var(--lec-asphalt-end) 100%
-      );
-      color: #f8fafc;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    }
-    .lec-hero-road {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center;
-      opacity: 0.14;
-      pointer-events: none;
-      user-select: none;
-      filter: grayscale(35%) contrast(1.08);
-    }
-    .lec-hero-scrim {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background: linear-gradient(
-        270deg,
-        rgba(31, 36, 44, 0.86) 0%,
-        rgba(39, 44, 53, 0.68) 58%,
-        rgba(51, 58, 70, 0.42) 100%
-      );
+      background: linear-gradient(180deg, #faf6f0 0%, var(--lec-paper) 100%);
+      color: var(--lec-ink);
+      border-bottom: 1px solid var(--lec-line);
     }
     .lec-eyebrow {
-      color: #f8fafc;
+      color: var(--lec-accent);
       font-weight: 800;
-      border-inline-start: 4px solid var(--lec-amber);
-      padding-inline-start: 0.7rem;
+      border-inline-start: 3px solid var(--lec-gold);
+      padding-inline-start: 0.65rem;
     }
     .lec-hero-h1 {
-      color: #f8fafc !important;
-      font-weight: 900;
-    }
-    .lec-hero-accent {
-      color: var(--lec-amber);
+      color: var(--lec-ink) !important;
     }
     .lec-lead {
-      color: #e2e8f0;
-      font-weight: 400;
+      color: var(--lec-muted);
     }
     .lec-meta-line {
-      border-top: 1px solid rgba(248, 250, 252, 0.16);
-      border-bottom: 1px solid rgba(248, 250, 252, 0.16);
-      padding: 0.65rem 0;
-      color: #f1f5f9;
+      border-top: 1px solid var(--lec-line);
+      border-bottom: 1px solid var(--lec-line);
+      padding: 0.6rem 0;
+      color: var(--lec-ink);
     }
     .lec-meta-sep {
-      color: var(--lec-amber);
+      color: var(--lec-accent);
       font-weight: 900;
     }
     .lec-band-paper {
@@ -509,14 +513,6 @@ const valuePillars = [
     }
     .lec-band-stone {
       background: var(--lec-stone);
-    }
-    .lec-manifesto-quote {
-      font-size: 1.35rem;
-      line-height: 1.35;
-      font-weight: 900;
-      color: var(--lec-ink);
-      border-inline-start: 4px solid var(--lec-amber);
-      padding-inline-start: 1rem;
     }
     .lec-h2 {
       font-size: 1.45rem;
@@ -532,16 +528,13 @@ const valuePillars = [
     }
     .lec-p {
       font-size: 1rem;
-      line-height: 1.68;
+      line-height: 1.65;
       color: var(--lec-ink);
       margin: 0;
     }
     @media (min-width: 640px) {
-      .lec-manifesto-quote {
-        font-size: 1.6rem;
-      }
       .lec-h2 {
-        font-size: 1.55rem;
+        font-size: 1.5rem;
       }
       .lec-h3 {
         font-size: 1.1875rem;
@@ -550,11 +543,54 @@ const valuePillars = [
         font-size: 1.0625rem;
       }
     }
+    .lec-line {
+      font-size: 1.0625rem;
+      font-weight: 800;
+      line-height: 1.5;
+      color: var(--lec-ink);
+      padding-bottom: 0.55rem;
+      border-bottom: 1px solid var(--lec-line);
+    }
     .lec-card {
       background: #fdfbf7;
       border: 1px solid var(--lec-line);
       border-radius: 0.75rem;
-      padding: 1.15rem 1.25rem;
+      padding: 1rem 1.1rem;
+    }
+    @media (min-width: 640px) {
+      .lec-card {
+        padding: 1.1rem 1.25rem;
+      }
+    }
+    .lec-faq {
+      padding: 0.4rem 1rem;
+    }
+    .lec-faq-summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      min-height: 44px;
+      padding: 0.35rem 0;
+      color: var(--lec-ink);
+    }
+    .lec-faq-summary::-webkit-details-marker {
+      display: none;
+    }
+    .lec-faq-icon {
+      color: var(--lec-accent);
+      font-size: 1.25rem;
+      font-weight: 900;
+      line-height: 1;
+      flex-shrink: 0;
+      transition: transform 160ms ease;
+    }
+    .lec-faq[open] .lec-faq-icon {
+      transform: rotate(45deg);
+    }
+    .lec-faq[open] {
+      padding-bottom: 0.9rem;
     }
     .lec-link {
       color: var(--lec-accent);
@@ -592,9 +628,9 @@ const valuePillars = [
     .lec-cta-primary {
       box-sizing: border-box;
       min-height: 48px;
-      border: 2px solid var(--lec-amber);
-      background-color: var(--lec-amber);
-      color: #181a1f !important;
+      border: 2px solid var(--lec-accent);
+      background-color: var(--lec-accent);
+      color: #ffffff !important;
       font-weight: 800;
       transition:
         background-color 200ms ease,
@@ -603,62 +639,49 @@ const valuePillars = [
         box-shadow 200ms ease;
     }
     :global(html #main-content) .lec-cta-primary:is(:hover, :focus-visible) {
-      background-color: var(--lec-amber-hover);
-      border-color: var(--lec-amber-hover);
-      color: #181a1f !important;
+      background-color: var(--lec-accent-hover);
+      border-color: var(--lec-accent-hover);
+      color: #ffffff !important;
       transform: translateY(-2px) !important;
-      box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 8px 18px -6px rgba(28, 23, 19, 0.22);
     }
     .lec-cta-secondary {
       box-sizing: border-box;
       min-height: 48px;
       background-color: transparent;
-      border: 2px solid rgba(248, 250, 252, 0.72);
-      color: #f8fafc !important;
+      border: 2px solid var(--lec-ink);
+      color: var(--lec-ink) !important;
       transition:
         background-color 200ms ease,
         border-color 200ms ease,
         transform 200ms ease;
     }
     :global(html #main-content) .lec-cta-secondary:is(:hover, :focus-visible) {
-      background-color: rgba(248, 250, 252, 0.12);
-      border-color: #f8fafc;
-      color: #f8fafc !important;
+      background-color: rgba(28, 23, 19, 0.06);
+      border-color: var(--lec-accent);
+      color: var(--lec-ink) !important;
       transform: translateY(-2px) !important;
     }
-    .lec-portrait-editorial {
-      position: relative;
+    .lec-portrait-frame {
       overflow: hidden;
-      border-radius: 0.75rem 0.75rem 0 0;
-    }
-    .lec-portrait-editorial::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background: linear-gradient(
-        180deg,
-        rgba(39, 44, 53, 0) 62%,
-        rgba(24, 26, 31, 0.85) 100%
-      );
+      border-radius: 0.75rem;
+      border: 1px solid var(--lec-line);
+      background: #fdfbf7;
     }
     .lec-caption {
-      position: absolute;
-      inset-inline: 0;
-      bottom: 0;
-      z-index: 1;
-      padding: 0.65rem 0.95rem;
-      font-size: 0.92rem;
+      padding: 0.55rem 0.95rem;
+      font-size: 0.95rem;
       font-weight: 800;
-      color: #f8fafc;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+      color: var(--lec-ink);
+      background: #fdfbf7;
+      border-top: 1px solid var(--lec-line);
     }
     @media (max-width: 768px) {
       :global(html #main-content) .lec-hero {
         padding-bottom: 0 !important;
       }
-      .lec-portrait-editorial {
-        border-radius: 0.75rem 0.75rem 0 0;
+      .lec-hero > div {
+        padding-bottom: 0.75rem !important;
       }
       .lec-portrait-img {
         width: 100%;
@@ -666,11 +689,15 @@ const valuePillars = [
         object-fit: cover;
         object-position: top;
       }
+      .lec-cta-secondary {
+        display: none;
+      }
     }
     .lec-page a:focus-visible,
     .lec-page button:focus-visible,
-    .lec-page input:focus-visible {
-      outline: 3px solid var(--lec-amber);
+    .lec-page input:focus-visible,
+    .lec-page summary:focus-visible {
+      outline: 3px solid var(--lec-accent);
       outline-offset: 2px;
     }
     @media (prefers-reduced-motion: reduce) {
