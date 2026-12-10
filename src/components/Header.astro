@@ -2,7 +2,7 @@
 import BrandMark from "./BrandMark.astro";
 import MobileMenu from "./MobileMenu.astro";
 import databaseCounts from "../data/database_counts.json";
-import { DOC_MODULES, DOCS_HUB_HREF, DOCS_SECTION_NAME, DOCS_STRIP, docItemHref, docModuleHref } from "../lib/documents-hub";
+import { DOCS_HUB_HREF, DOCS_SECTION_NAME, DOCS_STRIP } from "../lib/documents-hub";
 import { SERVICE_ACCENTS, type ServiceAccentId } from "../lib/service-accents";
 
 // Current path for active state highlighting
@@ -67,6 +67,78 @@ const FLAGSHIP_MENU_CARDS: ReadonlyArray<{
     desc: "סימולציה ותרגול לקראת דיון, שימוע או בירור. מגיעים מוכנים וממוקדים.",
     action: "כניסה לשירות מגיעים מוכנים",
     icon: '<path d="M3 21h18M5 21V10M19 21V10M9 21V10M15 21V10"/><path d="M2 10l10-6 10 6z"/>',
+  },
+];
+
+/** The four mineral-pastel cards of the "כל מסמך ומסמך" mega-menu. */
+const DOCS_MEGA_CARDS: ReadonlyArray<{
+  id: string;
+  href: string;
+  title: string;
+  desc: string;
+  bg: string;
+  border: string;
+  accent: string;
+  icon: string;
+  items: ReadonlyArray<{ label: string; href: string; recommended?: boolean }>;
+}> = [
+  {
+    id: "agreements",
+    href: "/documents/#agreements",
+    title: "הסכמים וחוזים",
+    desc: "בדיקת חוזים לפני חתימה ויצירת הסכמים מותאמים אישית.",
+    bg: "#FBF7EF",
+    border: "#EDE0C4",
+    accent: "#8F641D",
+    icon: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13l2 2 4-4"/>',
+    items: [
+      { label: "בדיקת חוזה לפני חתימה", href: "/services/before-you-sign/", recommended: true },
+      { label: "חוזה שכירות דירה", href: "/documents/agreements/lease/" },
+      { label: "זיכרון דברים מודולרי", href: "/documents/agreements/mou/" },
+      { label: "הסכם סודיות (NDA)", href: "/documents/agreements/nda/" },
+    ],
+  },
+  {
+    id: "letters",
+    href: "/documents/#letters",
+    title: "מכתבים רשמיים ופניות",
+    desc: "ניסוח מכתבים רשמיים לעבודה ולגבייה בשפה ברורה ומחייבת.",
+    bg: "#F3F7FB",
+    border: "#E1EAF4",
+    accent: "#2C5E8A",
+    icon: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+    items: [
+      { label: "פנייה מוקדמת / דרישת תשלום עצמית", href: "/documents/letters/demand/" },
+      { label: "זימון לשימוע", href: "/documents/letters/hearing/" },
+      { label: "מכתב פיטורין / התפטרות", href: "/documents/letters/termination/" },
+      { label: "הודעה על תנאי עבודה", href: "/documents/letters/conditions/" },
+    ],
+  },
+  {
+    id: "proofreading",
+    href: "/documents/#proofreading",
+    title: "הגהה וליטוש טקסטים",
+    desc: "שדרוג ניסוח, תיקון שגיאות והתאמת הטון של כל מסמך עסקי.",
+    bg: "#F2F8F4",
+    border: "#D1E6D9",
+    accent: "#2B6B4E",
+    icon: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+    items: [
+      { label: "הגהה וליטוש ניסוחים מקצועי", href: "/documents/proofreading/" },
+    ],
+  },
+  {
+    id: "articles",
+    href: "/documents/#articles",
+    title: "כתיבת מאמרים ותוכן",
+    desc: "הפקת מאמרים מלאים לבלוג ולאתר לפי תחום העיסוק שלך.",
+    bg: "#F5F4FB",
+    border: "#DFDCF2",
+    accent: "#4E438A",
+    icon: '<path d="M4 5h16M4 10h16M4 15h10M4 20h7"/>',
+    items: [
+      { label: "מחולל מאמרים לבלוג לפי נישה", href: "/documents/articles/" },
+    ],
   },
 ];
 ---
@@ -221,18 +293,27 @@ const FLAGSHIP_MENU_CARDS: ReadonlyArray<{
           <div id="docs-mega-panel" class="docs-mega" hidden>
             <div class="docs-mega-inner">
               <div class="docs-mega-cols">
-                {DOC_MODULES.map((m) => (
-                  <div class="docs-mega-col">
-                    <a href={docModuleHref(m)} class="docs-mega-title">
-                      <span aria-hidden="true">{m.icon}</span>
-                      <span>{m.title}</span>
+                {DOCS_MEGA_CARDS.map((card) => (
+                  <div
+                    class="docs-mega-card"
+                    style={`--doc-bg:${card.bg};--doc-border:${card.border};--doc-accent:${card.accent};`}
+                  >
+                    <a href={card.href} class="docs-mega-head">
+                      <span class="docs-mega-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" set:html={card.icon}></svg>
+                      </span>
+                      <span class="docs-mega-title">{card.title}</span>
                     </a>
+                    <p class="docs-mega-desc">{card.desc}</p>
                     <ul class="docs-mega-list">
-                      {m.items.map((it) => (
+                      {card.items.map((it) => (
                         <li>
-                          <a href={docItemHref(m, it)} class="docs-mega-item">
-                            <span>{it.label}</span>
-                            {!it.href && <span class="docs-soon">בקרוב</span>}
+                          <a href={it.href} class="docs-mega-item">
+                            <span class="docs-mega-item-main">
+                              <span>{it.label}</span>
+                              {it.recommended && <span class="docs-mega-rec">מומלץ</span>}
+                            </span>
+                            <span class="docs-mega-arrow" aria-hidden="true">←</span>
                           </a>
                         </li>
                       ))}
@@ -557,43 +638,138 @@ const FLAGSHIP_MENU_CARDS: ReadonlyArray<{
   }
   #flagship-portal-dropdown .fc-rec-badge[hidden] { display: none !important; }
 
-  /* "כל מסמך ומסמך" mega menu. Anchored to the header (sticky = positioned), full bar width. */
+  /* "כל מסמך ומסמך" mega menu — 4 mineral-pastel cards matching the Services dropdown. */
   .docs-mega {
     position: absolute; top: 100%; left: 0; right: 0; z-index: 60;
     padding: 0 1rem;
   }
   .docs-mega[hidden] { display: none; }
   .docs-mega-inner {
-    max-width: 64rem; margin: 0 auto; background: #FFFFFF; color: #222120;
-    border: 1px solid #E5E4E0; border-top: 0; border-radius: 0 0 1.25rem 1.25rem;
-    box-shadow: 0 18px 40px -24px rgba(34, 33, 32, 0.45); overflow: hidden;
+    max-width: 78rem; margin: 0 auto; background: #FFFFFF; color: #1E242B;
+    border: 1px solid #E4E4E0; border-top: 0; border-radius: 0 0 1.15rem 1.15rem;
+    box-shadow: 0 14px 32px -20px rgba(30, 36, 43, 0.22); overflow: hidden;
   }
-  .docs-mega-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
-  .docs-mega-col { padding: 1.1rem 1.15rem 1.2rem; }
-  .docs-mega-col + .docs-mega-col { border-inline-start: 1px solid #F0E8DC; }
+  .docs-mega-cols {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.85rem;
+    padding: 1.15rem 1.25rem;
+  }
+  .docs-mega-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--doc-bg, #FFFFFF);
+    border: 1px solid var(--doc-border, #E4E4E0);
+    border-radius: 12px;
+    padding: 1rem;
+    text-align: right;
+  }
+  .docs-mega-head {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: none;
+    margin-bottom: 0.45rem;
+  }
+  .docs-mega-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 8px;
+    background: #FFFFFF;
+    border: 1px solid var(--doc-border, #E4E4E0);
+    color: var(--doc-accent, #1F5FBF);
+    flex-shrink: 0;
+  }
+  .docs-mega-icon svg {
+    width: 1.05rem;
+    height: 1.05rem;
+  }
   .docs-mega-title {
-    display: flex; align-items: center; gap: 0.45rem; margin-bottom: 0.65rem;
-    font-weight: 900; font-size: 0.98rem; color: #222120; text-decoration: none;
+    font-weight: 800;
+    font-size: 1rem;
+    line-height: 1.25;
+    color: #1E242B;
   }
-  .docs-mega-title:hover { color: #1A52A6; }
-  .docs-mega-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+  .docs-mega-head:hover .docs-mega-title { color: var(--doc-accent, #1F5FBF); }
+  .docs-mega-desc {
+    margin: 0 0 0.75rem;
+    font-size: 0.84rem;
+    line-height: 1.45;
+    color: #1E242B;
+    opacity: 0.82;
+  }
+  .docs-mega-list {
+    list-style: none;
+    margin: 0;
+    padding: 0.65rem 0 0;
+    border-top: 1px solid var(--doc-border, #E4E4E0);
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
   .docs-mega-item {
-    display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
-    padding: 0.45rem 0.55rem; border-radius: 0.6rem; font-size: 0.87rem; font-weight: 600;
-    color: #33312E; text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 0.6rem;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    font-size: 14.5px;
+    line-height: 1.38;
+    font-weight: 600;
+    color: #1E242B;
+    text-decoration: none;
+    text-align: right;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
   }
-  .docs-mega-item:hover { background: #F5F4F1; color: #1A52A6; }
-  .docs-mega-title:focus-visible, .docs-mega-item:focus-visible, .docs-mega-toggle:focus-visible {
-    outline: 2px solid #1A52A6; outline-offset: 2px;
+  .docs-mega-item-main {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    min-width: 0;
   }
-  .docs-soon {
-    flex: none; font-size: 0.68rem; font-weight: 800; padding: 0.1rem 0.45rem; border-radius: 999px;
-    color: #1F5FBF; background: #F5F4F1; border: 1px solid #DAD8D2;
+  .docs-mega-rec {
+    flex: none;
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    background: #FFFFFF;
+    border: 1px solid var(--doc-border, #EDE0C4);
+    color: var(--doc-accent, #8F641D);
+    line-height: 1.3;
+  }
+  .docs-mega-arrow {
+    flex: none;
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: var(--doc-accent, #1F5FBF);
+    opacity: 0.7;
+    transition: transform 150ms ease, opacity 150ms ease;
+  }
+  .docs-mega-item:hover,
+  .docs-mega-item:focus-visible {
+    background: #FFFFFF;
+    border-color: var(--doc-border, #E4E4E0);
+    color: var(--doc-accent, #1F5FBF);
+  }
+  .docs-mega-item:hover .docs-mega-arrow,
+  .docs-mega-item:focus-visible .docs-mega-arrow {
+    opacity: 1;
+    transform: translateX(-3px);
+  }
+  .docs-mega-head:focus-visible, .docs-mega-item:focus-visible, .docs-mega-toggle:focus-visible {
+    outline: 2px solid var(--doc-accent, #1F5FBF); outline-offset: 2px;
   }
   .docs-mega-strip {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.4rem 0.9rem;
-    padding: 0.7rem 1rem; background: #F2F1EE; border-top: 1px solid #E5E4E0;
-    font-size: 0.85rem; font-weight: 800; color: #222120;
+    padding: 0.7rem 1rem; background: #F7F7F5; border-top: 1px solid #E4E4E0;
+    font-size: 0.85rem; font-weight: 700; color: #1E242B;
   }
   .docs-strip-sep { color: #BDBAB2; }
   .docs-mega-wrap.is-open .chevron-icon { transform: rotate(180deg); }
