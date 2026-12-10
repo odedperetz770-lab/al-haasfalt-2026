@@ -1,0 +1,299 @@
+{
+  "name": "Al-Haasfalt - Facebook & Instagram Auto Publisher (2x Daily)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {
+        "handleErrors": true,
+        "useNewZLibDeCompress": true
+      },
+      "mapper": {
+        "url": "https://al-haasfalt.com/api/social/next?key=YOUR_KEY",
+        "serializeUrl": false,
+        "method": "get",
+        "headers": [],
+        "qs": [],
+        "bodyType": "",
+        "parseResponse": true,
+        "authUser": "",
+        "authPass": "",
+        "timeout": 30,
+        "shareCookies": false,
+        "ca": "",
+        "rejectUnauthorized": true,
+        "followRedirect": true,
+        "useQuerystring": false,
+        "gzip": true,
+        "useMtls": false,
+        "followAllRedirects": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "1. Get Next Weighted Post"
+        },
+        "restore": {
+          "expect": {
+            "method": {
+              "mode": "chose",
+              "label": "GET"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "handleErrors",
+            "type": "boolean",
+            "label": "Evaluate all states as errors (except for 2xx and 3xx )",
+            "required": true
+          },
+          {
+            "name": "useNewZLibDeCompress",
+            "type": "hidden"
+          }
+        ],
+        "expect": [
+          {
+            "name": "url",
+            "type": "url",
+            "label": "URL",
+            "required": true
+          },
+          {
+            "name": "method",
+            "type": "select",
+            "label": "Method",
+            "required": true
+          },
+          {
+            "name": "parseResponse",
+            "type": "boolean",
+            "label": "Parse response",
+            "required": true
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "mapper": null,
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "2. Publish to Facebook & Instagram"
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 3,
+              "module": "http:ActionGetFile",
+              "version": 3,
+              "parameters": {},
+              "mapper": {
+                "url": "{{1.data.image_url}}",
+                "serializeUrl": false,
+                "shareCookies": false
+              },
+              "metadata": {
+                "designer": {
+                  "x": 600,
+                  "y": -150,
+                  "name": "3. Download Service Image"
+                },
+                "expect": [
+                  {
+                    "name": "url",
+                    "type": "url",
+                    "label": "URL",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "id": 4,
+              "module": "facebook-pages:UploadPhoto",
+              "version": 3,
+              "parameters": {
+                "__IMTCONN__": null
+              },
+              "mapper": {
+                "page": "",
+                "fileName": "{{3.fileName}}",
+                "data": "{{3.data}}",
+                "caption": "{{1.data.post_text}}",
+                "published": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 900,
+                  "y": -150,
+                  "name": "4. Facebook - Create Photo Post"
+                },
+                "parameters": [
+                  {
+                    "name": "__IMTCONN__",
+                    "type": "account:facebook-pages",
+                    "label": "Connection",
+                    "required": true
+                  }
+                ],
+                "expect": [
+                  {
+                    "name": "page",
+                    "type": "select",
+                    "label": "Page",
+                    "required": true
+                  },
+                  {
+                    "name": "fileName",
+                    "type": "filename",
+                    "label": "File Name",
+                    "required": true
+                  },
+                  {
+                    "name": "data",
+                    "type": "buffer",
+                    "label": "Data",
+                    "required": true
+                  },
+                  {
+                    "name": "caption",
+                    "type": "text",
+                    "label": "Caption"
+                  }
+                ]
+              }
+            },
+            {
+              "id": 5,
+              "module": "facebook-pages:CreateComment",
+              "version": 3,
+              "parameters": {
+                "__IMTCONN__": null
+              },
+              "mapper": {
+                "page": "",
+                "objectId": "{{4.post_id}}",
+                "message": "{{1.data.comment_text}}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1200,
+                  "y": -150,
+                  "name": "5. Facebook - Add First Comment"
+                },
+                "parameters": [
+                  {
+                    "name": "__IMTCONN__",
+                    "type": "account:facebook-pages",
+                    "label": "Connection",
+                    "required": true
+                  }
+                ],
+                "expect": [
+                  {
+                    "name": "page",
+                    "type": "select",
+                    "label": "Page",
+                    "required": true
+                  },
+                  {
+                    "name": "objectId",
+                    "type": "text",
+                    "label": "Post ID",
+                    "required": true
+                  },
+                  {
+                    "name": "message",
+                    "type": "text",
+                    "label": "Message",
+                    "required": true
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 6,
+              "module": "instagram-business:CreatePhotoPost",
+              "version": 1,
+              "parameters": {
+                "__IMTCONN__": null
+              },
+              "mapper": {
+                "page": "",
+                "photoUrl": "{{1.data.image_url}}",
+                "caption": "{{1.data.instagram_caption}}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 600,
+                  "y": 150,
+                  "name": "6. Instagram - Create Photo Post"
+                },
+                "parameters": [
+                  {
+                    "name": "__IMTCONN__",
+                    "type": "account:instagram-business",
+                    "label": "Connection",
+                    "required": true
+                  }
+                ],
+                "expect": [
+                  {
+                    "name": "page",
+                    "type": "select",
+                    "label": "Page",
+                    "required": true
+                  },
+                  {
+                    "name": "photoUrl",
+                    "type": "url",
+                    "label": "Photo URL",
+                    "required": true
+                  },
+                  {
+                    "name": "caption",
+                    "type": "text",
+                    "label": "Caption"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": true,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false,
+      "freshVariables": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "eu2.make.com"
+  }
+}

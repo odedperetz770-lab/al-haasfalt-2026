@@ -55,6 +55,8 @@ interface Props {
   keywords?: string;
   ogTitle?: string;
   ogDescription?: string;
+  ogImageWidth?: number;
+  ogImageHeight?: number;
   /** Contextual next-step banner at the bottom of service/tool pages: a service id/path to override, or false to hide. */
   nextStep?: string | false;
   /** The page renders its own <Breadcrumbs> with JSON-LD (e.g. blog post: home > blog > post); skip the generic list here so there is exactly one. */
@@ -74,6 +76,8 @@ const {
   keywords,
   ogTitle,
   ogDescription,
+  ogImageWidth,
+  ogImageHeight,
   nextStep,
   ownBreadcrumbs = false,
 } = Astro.props;
@@ -121,10 +125,12 @@ const ogTwin = (() => {
 })();
 const svgTwin = ogImage.endsWith(".svg") && existsSync(`${process.cwd()}/public${ogImage.slice(0, -4)}.jpg`) ? `${ogImage.slice(0, -4)}.jpg` : null;
 const ogImageShare = ogTwin ?? svgTwin ?? ogImage;
-const ogSized = ogImageShare.startsWith("/og/");
+const ogSized = ogImageShare.startsWith("/og/") || ogImageShare.startsWith("/images/services/");
+const resolvedOgWidth = ogImageWidth ?? 1200;
+const resolvedOgHeight = ogImageHeight ?? 630;
 // Bump when the /og/ cards are redrawn: Facebook caches an image by its URL.
 const OG_CARDS_VERSION = "2026-11-19";
-const ogImageURL = new URL(ogSized ? `${ogImageShare}?v=${OG_CARDS_VERSION}` : ogImageShare, SITE_URL).toString();
+const ogImageURL = new URL(ogImageShare.startsWith("/og/") ? `${ogImageShare}?v=${OG_CARDS_VERSION}` : ogImageShare, SITE_URL).toString();
 
 // Breadcrumbs for every page that lives in the main menu, derived from
 // NAV_LINKS so the trail and the menu can never disagree. Pages outside the
@@ -286,8 +292,8 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
     <meta property="og:description" content={shareDescription} />
     <meta property="og:image" content={ogImageURL} />
     <meta property="og:image:type" content={ogImageShare.endsWith(".png") ? "image/png" : ogImageShare.endsWith(".webp") ? "image/webp" : "image/jpeg"} />
-    {ogSized && <meta property="og:image:width" content="1200" />}
-    {ogSized && <meta property="og:image:height" content="630" />}
+    {ogSized && <meta property="og:image:width" content={String(resolvedOgWidth)} />}
+    {ogSized && <meta property="og:image:height" content={String(resolvedOgHeight)} />}
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:locale" content="he_IL" />
     <meta property="og:site_name" content={SITE_NAME} />

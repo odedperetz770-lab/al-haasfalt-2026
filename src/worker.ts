@@ -140,6 +140,7 @@ import {
 import { fetchOrderDetails, capturePayPalOrder, ensurePayPalWebhook, verifyWebhookSignature, createCheckoutOrder, resolvePayPalMode, type PayPalOrderDetails } from "./lib/paypal";
 import { HEALTH_PAGES, healthAlertHtml, runHealthChecks } from "./lib/site-health";
 import { FB_IMAGE_PREFIX, buildMakePayload, fbImagePublicPath, isFbImageKey, makeWebhookUrl, sendToMake, svgCardPage } from "./lib/marketing/make-publisher";
+import { consumeNextFacebookPost, isAuthorizedFacebookNextKey } from "./lib/marketing/facebook-make-queue";
 import { type PoolItem, isPausedTopic, labeledImagePage, pickPoolItem, validPoolItems } from "./lib/marketing/fb-pool";
 import { type ArticleArt, articleCardHtml } from "./lib/marketing/article-card";
 import { TT_IMAGE_PREFIX, buildTikTokMakePayload, buildTikTokPack, isTtImageKey, sendTikTokToMake, tiktokLiveStatus, tiktokSlideHtml, tiktokWebhookUrl, ttImagePublicPath } from "./lib/marketing/tiktok-pack";
@@ -514,6 +515,9 @@ export interface Env {
   MAKE_WEBHOOK_URL?: string;
   /** Shared secret the daily Make campaign scenario sends as x-campaign-token. Unset = campaign endpoints off. */
   CAMPAIGN_TOKEN?: string;
+  /** Shared secret for GET /api/social/facebook-next?key=<SECRET_KEY> (Make.com weighted 14-slot Facebook queue). Falls back to CAMPAIGN_TOKEN if unset. */
+  FACEBOOK_NEXT_SECRET?: string;
+  SOCIAL_NEXT_SECRET?: string;
   /** "on" = the daily campaign alternates services and field-sales articles. Off by default (Oded, 22.10.2026: images only for now). */
   CAMPAIGN_ARTICLES?: string;
   /** "make" = the daily page post comes from the Make campaign scenario and the built-in Facebook agent stands down. */
@@ -12952,6 +12956,37 @@ const worker = {
       if (!env.DB || !service) return Response.json({ ok: false, sources: [] }, { status: 400 });
       const sources = await serviceSourceStatus(env.DB, service);
       return Response.json({ ok: true, service, sources }, { headers: { "Cache-Control": "public, max-age=300" } });
+    }
+
+    // Make.com direct weighted 14-slot Facebook queue (2 posts/day, flagship 3x weight).
+    if ((path === "/api/social/next" || path === "/api/social/facebook-next") && method === "GET") {
+      const auth = isAuthorizedFacebookNextKey(
+        url.searchParams.get("key"),
+        env.SOCIAL_NEXT_SECRET,
+        env.FACEBOOK_NEXT_SECRET,
+        env.CAMPAIGN_TOKEN,
+      );
+      if (!auth.ok) {
+        return Response.json(
+          { error: auth.error },
+          {
+            status: auth.status,
+            headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" },
+          },
+        );
+      }
+      if (!env.DB) {
+        return Response.json(
+          { error: "D1 database binding is unavailable." },
+          { status: 503, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" } },
+        );
+      }
+      const dryRun = url.searchParams.get("dry") === "1";
+      const payload = await consumeNextFacebookPost(env.DB, { dryRun });
+      return Response.json(payload, {
+        status: 200,
+        headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" },
+      });
     }
 
     // Legal refresh agent (every 4 days via GitHub Actions, or on demand):
