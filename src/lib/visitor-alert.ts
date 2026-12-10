@@ -1,6 +1,7 @@
 import { ODED_OPS_EMAIL } from "./ops-contacts.ts";
 import { checkRateLimit } from "./rate-limit-d1.ts";
 
+export const VISITOR_ALERT_ENABLED = false;
 export const VISITOR_ALERT_SUBJECT = "מבקר באתר";
 export const VISITOR_ALERT_WINDOW_SEC = 15 * 60; // 1 email per 15 minutes
 export const VISITOR_ALERT_RATE_KEY = "visitor-alert:global";
@@ -116,6 +117,9 @@ export async function maybeSendVisitorAlert(args: {
   sendEmail: (mail: { to: string; subject: string; html: string }) => Promise<unknown>;
   nowMs?: number;
 }): Promise<{ sent: boolean; reason?: string }> {
+  if (!VISITOR_ALERT_ENABLED) {
+    return { sent: false, reason: "disabled" };
+  }
   const nowMs = args.nowMs ?? Date.now();
   if (!isHumanVisitorRequest(args.request, args.pathname, args.excludedIpsRaw)) {
     return { sent: false, reason: "filtered" };

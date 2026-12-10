@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
+  VISITOR_ALERT_ENABLED,
   VISITOR_ALERT_SUBJECT,
   VISITOR_ALERT_WINDOW_SEC,
   _resetVisitorAlertMemory,
@@ -62,8 +64,9 @@ test("email payload goes only to Oded, has subject 'מבקר באתר', strips q
   assert.ok(!mail.html.includes("203.0.113"), "no IP");
 });
 
-test("enforces 1 email per 15 minutes cooldown without storing IP", async () => {
+test("visitor alert emails are completely disabled in visitor-alert.ts and worker.ts", async () => {
   _resetVisitorAlertMemory();
+  assert.equal(VISITOR_ALERT_ENABLED, false);
   const sent: Array<{ to: string; subject: string; html: string }> = [];
   const req = new Request("https://al-haasfalt.com/services/lectures/", {
     headers: { "User-Agent": CHROME_MOBILE_UA, "CF-Connecting-IP": "203.0.113.55", "CF-IPCountry": "IL" },
@@ -78,27 +81,12 @@ test("enforces 1 email per 15 minutes cooldown without storing IP", async () => 
     sendEmail: async (m) => { sent.push(m); },
     nowMs: t0,
   });
-  assert.equal(r1.sent, true);
-  assert.equal(sent.length, 1);
-  assert.equal(sent[0].to, "odedperetz770@gmail.com");
-  assert.equal(sent[0].subject, "מבקר באתר");
-  assert.ok(!sent[0].html.includes("203.0.113.55"), "visitor IP must never appear in email");
+  assert.equal(r1.sent, false);
+  assert.equal(r1.reason, "disabled");
+  assert.equal(sent.length, 0);
 
-  // 5 minutes later -> suppressed
+  // Even after cooldown window elapses, it must remain disabled
   const r2 = await maybeSendVisitorAlert({
-    request: req,
-    pathname: "/services/cv/",
-    db: null,
-    excludedIpsRaw: "198.51.100.7",
-    sendEmail: async (m) => { sent.push(m); },
-    nowMs: t0 + 5 * 60 * 1000,
-  });
-  assert.equal(r2.sent, false);
-  assert.equal(r2.reason, "cooldown");
-  assert.equal(sent.length, 1);
-
-  // 15 minutes + 1s later -> allowed again
-  const r3 = await maybeSendVisitorAlert({
     request: req,
     pathname: "/services/cv/",
     db: null,
@@ -106,6 +94,11 @@ test("enforces 1 email per 15 minutes cooldown without storing IP", async () => 
     sendEmail: async (m) => { sent.push(m); },
     nowMs: t0 + (VISITOR_ALERT_WINDOW_SEC + 1) * 1000,
   });
-  assert.equal(r3.sent, true);
-  assert.equal(sent.length, 2);
+  assert.equal(r2.sent, false);
+  assert.equal(r2.reason, "disabled");
+  assert.equal(sent.length, 0);
+
+  // Worker must not call maybeSendVisitorAlert at all
+  const workerSrc = readFileSync(new URL("../worker.ts", import.meta.url), "utf8");
+  assert.equal(workerSrc.includes("maybeSendVisitorAlert"), false, "worker.ts must not invoke maybeSendVisitorAlert");
 });

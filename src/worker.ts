@@ -621,7 +621,6 @@ function isBypassRateLimited(ip: string): boolean {
 }
 
 import { checkDatabaseAntiScrapingWaf } from "./lib/database-waf";
-import { maybeSendVisitorAlert } from "./lib/visitor-alert";
 
 // R2 Cleanup Policy: deletes temporary files uploaded over 24h ago
 /**
@@ -14849,20 +14848,6 @@ const worker = {
       newHeaders.set("Cache-Control", "public, max-age=31536000, immutable");
     } else if (contentType.includes("text/html")) {
       newHeaders.set("Cache-Control", "public, max-age=0, must-revalidate");
-      if (method === "GET" && assetRes.status === 200) {
-        const alertPromise = maybeSendVisitorAlert({
-          request,
-          pathname: path,
-          db: env.DB,
-          excludedIpsRaw: env.OWNER_EXCLUDED_IPS,
-          sendEmail: (mail) => sendEmail(env, mail),
-        }).catch(() => null);
-        if (ctx) {
-          ctx.waitUntil(alertPromise);
-        } else {
-          void alertPromise;
-        }
-      }
     }
     newHeaders.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
     newHeaders.set("X-Frame-Options", "SAMEORIGIN");
