@@ -6,7 +6,7 @@ import SchemaOrg from "../../components/SchemaOrg.astro";
 import RelatedArticles from "../../components/RelatedArticles.astro";
 import ServiceListIcon from "../../components/ServiceListIcon.astro";
 import PilotServiceStrip from "../../components/PilotServiceStrip.astro";
-import { serviceAccentInlineStyle } from "../../lib/service-accents";
+import { resolveServiceAccent, serviceAccentInlineStyle } from "../../lib/service-accents";
 
 const MOBILE_SERVICE_GROUPS = [
   {
@@ -279,36 +279,50 @@ const MOBILE_SERVICE_GROUPS = [
               hidden={!isOpen}
             >
               <ul class="list-none m-0 p-0 px-3">
-                {group.items.map((item) => (
-                  <li class="border-b border-[#E4E4E0] last:border-b-0">
-                    <a
-                      href={item.href}
-                      class="flex items-center gap-3 min-h-[56px] py-3 px-1 no-underline text-[#222120] active:bg-[#F2F1EE] transition-colors"
-                    >
-                      <svg
-                        class="w-5 h-5 shrink-0 text-[#1F5FBF]"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
+                {group.items.map((item) => {
+                  const acc = resolveServiceAccent(item.href);
+                  const rowStyle = acc ? serviceAccentInlineStyle(acc.id) : undefined;
+                  return (
+                    <li class="border-b border-[#E4E4E0] last:border-b-0">
+                      <a
+                        href={item.href}
+                        style={rowStyle}
+                        class="flex items-center gap-3 min-h-[56px] py-3 px-2 -mx-1 rounded-lg no-underline text-[#1E242B] active:opacity-90 transition-colors"
                       >
-                        <path d={item.icon} />
-                      </svg>
-                      <span class="flex-1 min-w-0">
-                        <span class="block text-base font-bold text-[#222120] leading-snug">
-                          {item.title}
+                        <span
+                          class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border"
+                          style={acc ? "background:var(--service-accent-tint);border-color:var(--service-accent-border);color:var(--service-accent);" : "background:#F7F7F5;border-color:#E4E4E0;color:#1F5FBF;"}
+                        >
+                          <svg
+                            class="w-5 h-5"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d={item.icon} />
+                          </svg>
                         </span>
-                        <span class="block text-sm text-[#52545A] leading-snug mt-0.5">
-                          {item.desc}
+                        <span class="flex-1 min-w-0">
+                          <span class="block text-base font-bold text-[#1E242B] leading-snug">
+                            {item.title}
+                          </span>
+                          <span class="block text-sm text-[#4B5563] leading-snug mt-0.5">
+                            {item.desc}
+                          </span>
                         </span>
-                      </span>
-                      <span class="text-base font-bold text-[#1F5FBF] shrink-0" aria-hidden="true">←</span>
-                    </a>
-                  </li>
-                ))}
+                        <span
+                          class="text-base font-bold shrink-0"
+                          style={acc ? "color:var(--service-accent);" : "color:#1F5FBF;"}
+                          aria-hidden="true"
+                        >←</span>
+                      </a>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           </div>

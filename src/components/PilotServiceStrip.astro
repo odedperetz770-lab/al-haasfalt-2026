@@ -1,8 +1,9 @@
 ---
 import { priceLabel } from "../config/prices";
+import { serviceAccentInlineStyle, type ServiceAccentId } from "../lib/service-accents";
 /**
- * Static touch-swipeable service strip (replaces auto-scrolling marquee).
- * Warm unified palette (graphite #1C1713, warm paper #FAF6F0, logo blue #1F5FBF, deep gold #B8860B subtle detail).
+ * Static touch-swipeable service strip with mineral-pastel per-service palette
+ * matching Header.astro ("שירותי הדגל") and /services/.
  */
 interface Props {
   activeFamily?: "legal" | "documents" | "cv" | "timing" | "article" | "database" | "driver" | "goready" | "lectures" | "defense";
@@ -10,27 +11,33 @@ interface Props {
 
 const { activeFamily } = Astro.props;
 
-const items = [
-  { id: "cv",        label: "קורות חיים",             href: "/services/cv/",                  badge: `${priceLabel("cv_polish")} / חינם` },
-  { id: "database",  label: "מאגר עסקים B2B",          href: "/database/",                     badge: `${priceLabel("database_access")}` },
-  { id: "timing",    label: "הזמן הנכון",              href: "/services/right-timing/",        badge: priceLabel("right_timing") },
-  { id: "driver",    label: "מגן נהג",                 href: "/services/driver-shield/",       badge: priceLabel("driver_shield") },
-  { id: "legal",     label: "תביעה קטנה",              href: "/services/small-claim-filing/",  badge: priceLabel("small_claim_filing") },
-  { id: "defense",   label: "כתב הגנה",                href: "/services/statement-of-defense/", badge: priceLabel("statement_of_defense") },
-  { id: "goready",   label: "מגיעים מוכנים",           href: "/goready/",                      badge: priceLabel("goready") },
-  { id: "lectures",  label: "הרצאות",                  href: "/services/lectures/",            badge: "חדש" },
-  { id: "documents", label: "כל מסמך ומסמך",           href: "/documents/",                    badge: priceLabel("doc_document") },
-] as const;
+const items: ReadonlyArray<{
+  id: NonNullable<Props["activeFamily"]>;
+  accentId: ServiceAccentId;
+  label: string;
+  href: string;
+  badge: string;
+}> = [
+  { id: "cv",        accentId: "cv",                   label: "קורות חיים",             href: "/services/cv/",                  badge: `${priceLabel("cv_polish")} / חינם` },
+  { id: "database",  accentId: "database",             label: "מאגר עסקים B2B",          href: "/database/",                     badge: `${priceLabel("database_access")}` },
+  { id: "timing",    accentId: "right-timing",         label: "הזמן הנכון",              href: "/services/right-timing/",        badge: priceLabel("right_timing") },
+  { id: "driver",    accentId: "driver-shield",        label: "מגן נהג",                 href: "/services/driver-shield/",       badge: priceLabel("driver_shield") },
+  { id: "legal",     accentId: "small-claim",          label: "תביעה קטנה",              href: "/services/small-claim-filing/",  badge: priceLabel("small_claim_filing") },
+  { id: "defense",   accentId: "statement-of-defense", label: "כתב הגנה",                href: "/services/statement-of-defense/", badge: priceLabel("statement_of_defense") },
+  { id: "goready",   accentId: "goready",              label: "מגיעים מוכנים",           href: "/goready/",                      badge: priceLabel("goready") },
+  { id: "lectures",  accentId: "lectures",             label: "הרצאות",                  href: "/services/lectures/",            badge: "חדש" },
+  { id: "documents", accentId: "documents",            label: "כל מסמך ומסמך",           href: "/documents/",                    badge: priceLabel("doc_document") },
+];
 ---
 
 <section
-  class="pilot-strip-wrap mb-2 rounded-2xl border border-[#D6CEC2] bg-[#FAF6F0] px-4 py-3"
+  class="pilot-strip-wrap mb-2 rounded-2xl border border-[#E4E4E0] bg-white px-4 py-3"
   data-pilot-strip
   data-mode="static-swipe"
   aria-label="מעבר מהיר בין השירותים"
 >
   <div class="flex items-center justify-between gap-2 mb-2">
-    <span class="font-bold text-[#1C1713] text-base">מעבר מהיר בין השירותים</span>
+    <span class="font-bold text-[#1E242B] text-base">מעבר מהיר בין השירותים</span>
   </div>
 
   <div class="pilot-swipe-rail" data-strip-static role="list">
@@ -38,8 +45,11 @@ const items = [
       <a
         href={item.href}
         role="listitem"
+        data-service-chip={item.accentId}
+        style={serviceAccentInlineStyle(item.accentId)}
         class={`pilot-chip ${item.id === activeFamily ? "is-active" : ""}`}
       >
+        <span class="pilot-dot" aria-hidden="true"></span>
         <span>{item.label}</span>
         <span class="pilot-badge">{item.badge}</span>
       </a>
@@ -62,13 +72,13 @@ const items = [
     display: inline-flex;
     flex: none;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.45rem;
     min-height: 44px;
     padding: 0.45rem 0.9rem;
     border-radius: 999px;
-    background: #fdfbf7;
-    border: 1px solid #d6cec2;
-    color: #1c1713;
+    background: var(--service-accent-tint, #FFFFFF);
+    border: 1px solid var(--service-accent-border, #E4E4E0);
+    color: #1E242B;
     font-size: 0.95rem;
     font-weight: 700;
     text-decoration: none;
@@ -76,32 +86,48 @@ const items = [
     scroll-snap-align: start;
     transition: border-color 160ms ease, background-color 160ms ease, transform 140ms ease;
   }
+  .pilot-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--service-accent, #1F5FBF);
+    flex-shrink: 0;
+  }
   .pilot-chip:hover,
   .pilot-chip:focus-visible {
-    border-color: #1f5fbf;
-    background: #f7f3ec;
+    border-color: var(--service-accent, #1F5FBF);
+    background: color-mix(in srgb, var(--service-accent-tint, #FFFFFF) 72%, var(--service-accent-border, #E4E4E0));
     outline: none;
   }
   .pilot-chip:active {
     transform: scale(0.98);
   }
   .pilot-chip.is-active {
-    background: #1c1713;
-    border-color: #1c1713;
-    color: #faf6f0;
+    background: var(--service-accent, #1E242B);
+    border-color: var(--service-accent, #1E242B);
+    color: #FFFFFF;
+  }
+  .pilot-chip.is-active .pilot-dot {
+    background: #FFFFFF;
   }
   .pilot-badge {
     display: inline-block;
     padding: 0.1rem 0.45rem;
     border-radius: 6px;
-    background: #efe9df;
-    color: #1c1713;
+    background: #FFFFFF;
+    border: 1px solid var(--service-accent-border, #E4E4E0);
+    color: var(--service-accent, #1E242B);
     font-size: 0.8rem;
     font-weight: 700;
   }
+  .pilot-chip:hover .pilot-badge,
+  .pilot-chip:focus-visible .pilot-badge {
+    border-color: var(--service-accent, #1F5FBF);
+  }
   .pilot-chip.is-active .pilot-badge {
-    background: #1f5fbf;
-    color: #ffffff;
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.35);
+    color: #FFFFFF;
   }
   @media (prefers-reduced-motion: reduce) {
     .pilot-chip {
