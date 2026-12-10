@@ -140,23 +140,17 @@ export function installMobileFloatStack(doc: Document = document): void {
     const floatBtns = doc.querySelectorAll<HTMLElement>(
       "[data-a11y-root], #whatsapp-floating-wrap, #a11y-floating-wrap"
     );
-    const conciergeWrap =
-      win.innerWidth <= 600 && doc.documentElement.classList.contains("svc-focus")
-        ? doc.getElementById("legal-concierge-trigger-wrap")
-        : null;
 
     if (delta > 8 && currentY > 100) {
-      // Actively scrolling down: tuck floating buttons down
+      // Actively scrolling down: tuck secondary floating buttons down (concierge stays permanently visible)
       floatBtns.forEach((btn) => {
         btn.classList.add("translate-y-24", "opacity-0", "pointer-events-none");
       });
-      conciergeWrap?.classList.add("translate-y-24", "opacity-0", "pointer-events-none");
     } else if (delta < -8 || currentY <= 80) {
-      // Scrolling up or near page top: restore floating buttons
+      // Scrolling up or near page top: restore secondary floating buttons
       floatBtns.forEach((btn) => {
         btn.classList.remove("translate-y-24", "opacity-0", "pointer-events-none");
       });
-      conciergeWrap?.classList.remove("translate-y-24", "opacity-0", "pointer-events-none");
     }
 
     if (scrollStopTimer) clearTimeout(scrollStopTimer);

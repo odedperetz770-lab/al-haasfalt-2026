@@ -47,11 +47,11 @@ test("spacing: the CV shell collapses only in the intro state, only on phones; t
   assert.ok(m[1].includes(".cv-strip-gap { margin-top: 24px; }"));
 });
 
-test("assistant: one pill named 'שאל את העוזר', no standalone X, no hiding on the home page", () => {
+test("assistant: one pill named 'העוזר החכם', no standalone X, no hiding on the home page", () => {
   const w = read("src/components/LegalConciergeWidget.astro");
   assert.ok(!w.includes('id="legal-concierge-dismiss"'), "standalone X removed");
-  assert.ok(w.includes('<span class="concierge-label">שאל את העוזר</span>'), "visible name");
-  assert.ok(/id="legal-concierge-trigger"[\s\S]{0,40}class="[^"]*min-h-\[48px\][^"]*min-w-\[48px\]/.test(w));
+  assert.ok(w.includes('<span class="concierge-label">העוזר החכם</span>'), "visible name");
+  assert.ok(/id="legal-concierge-trigger"[\s\S]{0,60}class="[^"]*min-h-\[48px\][^"]*min-w-\[48px\]/.test(w));
   assert.ok(!/const isHiddenOnMobile =\s*currentPath === "\/" \|\|/.test(w), "home not in the phone-hide list");
   assert.ok(!w.includes('const shouldHideMobile = p === "/" ||'), "home not in the client-side hide list");
   const css = read("src/styles/pilot-theme.css");
@@ -77,8 +77,9 @@ test("assistant: close inside the panel header, 48x48, spaced from the title; us
 
 test("assistant: permanent 48px pill on all pages — no compact circle, no waiting/faded state, no scroll-hide, no top override", () => {
   const w = read("src/components/LegalConciergeWidget.astro");
-  assert.ok(w.includes('aria-label="שאל את העוזר"'), "accessible name");
-  assert.ok(w.includes('<span class="concierge-label">שאל את העוזר</span>'), "visible label in the pill");
+  assert.ok(w.includes('aria-label="העוזר החכם"'), "accessible name");
+  assert.ok(w.includes('<span class="concierge-label">העוזר החכם</span>'), "visible label in the pill");
+  assert.ok(!read("src/styles/global.css").includes("#legal-concierge-trigger-wrap"), "global.css must never hide #legal-concierge-trigger-wrap on mobile");
   assert.ok(w.includes("bg-[#1F5FBF]"), "fixed #1F5FBF logo-blue color");
   assert.ok(!w.includes("is-compact"), "no compact circle state");
   assert.ok(!w.includes("is-waiting"), "no waiting/hidden state");

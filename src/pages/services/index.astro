@@ -188,55 +188,125 @@ const MOBILE_SERVICE_GROUPS = [
     </div>
   </header>
 
-  <!-- Mobile-only clean flat list of all active services (3 headings, 64px+ rows, no cards, no color bars) -->
+  <!-- Mobile-only accessible accordion groups of all active services (1st group open by default, rest collapsed) -->
   <section
     id="services-mobile-clean-list"
-    class="services-mobile-clean md:hidden bg-[#FAF6F0] px-4 py-5"
+    class="services-mobile-clean md:hidden bg-[#F7F7F5] px-4 py-6"
     dir="rtl"
     aria-label="כל השירותים הפעילים"
   >
-    <div class="space-y-6">
-      {MOBILE_SERVICE_GROUPS.map((group) => (
-        <div>
-          <h2 class="text-lg font-black text-[#1C1713] m-0 pb-2 border-b-2 border-[#1F5FBF]">
-            {group.heading}
-          </h2>
-          <ul class="list-none m-0 p-0">
-            {group.items.map((item) => (
-              <li class="border-b border-[#D6CEC2]">
-                <a
-                  href={item.href}
-                  class="flex items-center gap-3.5 min-h-[68px] py-3.5 px-1 no-underline text-[#1C1713] active:bg-[#F1EAE0] transition-colors"
-                >
-                  <svg
-                    class="w-6 h-6 shrink-0 text-[#1F5FBF]"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d={item.icon} />
-                  </svg>
-                  <span class="flex-1 min-w-0">
-                    <span class="block text-base font-extrabold text-[#1C1713] leading-snug">
-                      {item.title}
-                    </span>
-                    <span class="block text-sm text-[#3F3832] leading-snug mt-0.5">
-                      {item.desc}
-                    </span>
+    <div class="space-y-3">
+      {MOBILE_SERVICE_GROUPS.map((group, idx) => {
+        const isOpen = idx === 0;
+        const btnId = `svc-mob-acc-btn-${idx}`;
+        const panelId = `svc-mob-acc-panel-${idx}`;
+        return (
+          <div class="svc-mob-acc rounded-[10px] border border-[#E4E4E0] bg-white overflow-hidden">
+            <h2 class="m-0">
+              <button
+                type="button"
+                id={btnId}
+                class="svc-mob-acc-btn w-full flex items-center justify-between gap-3 min-h-[52px] px-4 py-3 bg-white text-[#222120] font-extrabold text-base text-right cursor-pointer border-0 transition-colors hover:bg-[#F7F7F5] focus-visible:outline-2 focus-visible:outline-[#1F5FBF] focus-visible:outline-offset-[-2px]"
+                aria-expanded={isOpen ? "true" : "false"}
+                aria-controls={panelId}
+                data-svc-mob-acc
+              >
+                <span class="flex items-center gap-2 min-w-0">
+                  <span class="truncate">{group.heading}</span>
+                  <span class="text-xs font-bold text-[#52545A] bg-[#F2F1EE] border border-[#E4E4E0] rounded-full px-2 py-0.5 shrink-0">
+                    {group.items.length}
                   </span>
-                  <span class="text-lg font-extrabold text-[#1F5FBF] shrink-0" aria-hidden="true">←</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+                </span>
+                <svg
+                  class="svc-mob-acc-chev w-5 h-5 shrink-0 text-[#1F5FBF] transition-transform duration-200"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+              </button>
+            </h2>
+            <div
+              id={panelId}
+              role="region"
+              aria-labelledby={btnId}
+              class="svc-mob-acc-panel border-t border-[#E4E4E0]"
+              hidden={!isOpen}
+            >
+              <ul class="list-none m-0 p-0 px-3">
+                {group.items.map((item) => (
+                  <li class="border-b border-[#E4E4E0] last:border-b-0">
+                    <a
+                      href={item.href}
+                      class="flex items-center gap-3 min-h-[56px] py-3 px-1 no-underline text-[#222120] active:bg-[#F2F1EE] transition-colors"
+                    >
+                      <svg
+                        class="w-5 h-5 shrink-0 text-[#1F5FBF]"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d={item.icon} />
+                      </svg>
+                      <span class="flex-1 min-w-0">
+                        <span class="block text-base font-bold text-[#222120] leading-snug">
+                          {item.title}
+                        </span>
+                        <span class="block text-sm text-[#52545A] leading-snug mt-0.5">
+                          {item.desc}
+                        </span>
+                      </span>
+                      <span class="text-base font-bold text-[#1F5FBF] shrink-0" aria-hidden="true">←</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        );
+      })}
     </div>
   </section>
+
+  <style>
+    .svc-mob-acc-btn[aria-expanded="true"] .svc-mob-acc-chev {
+      transform: rotate(180deg);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .svc-mob-acc-chev {
+        transition: none;
+      }
+    }
+  </style>
+
+  <script is:inline>
+    (function () {
+      function wireSvcMobileAccordions() {
+        document.querySelectorAll("[data-svc-mob-acc]").forEach(function (btn) {
+          if (btn.dataset.wired === "1") return;
+          btn.dataset.wired = "1";
+          btn.addEventListener("click", function () {
+            var expanded = btn.getAttribute("aria-expanded") === "true";
+            var panelId = btn.getAttribute("aria-controls");
+            var panel = panelId ? document.getElementById(panelId) : null;
+            btn.setAttribute("aria-expanded", expanded ? "false" : "true");
+            if (panel) panel.hidden = expanded;
+          });
+        });
+      }
+      wireSvcMobileAccordions();
+      document.addEventListener("astro:page-load", wireSvcMobileAccordions);
+    })();
+  </script>
 
   <div class="hidden md:block max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 sm:py-10">
     <PilotServiceStrip />

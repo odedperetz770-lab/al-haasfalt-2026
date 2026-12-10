@@ -4689,98 +4689,144 @@ body {
 }
 
 /* ==========================================================================
-   Unified Warm Editorial Palette, Mobile Chrome & Motion (2026-12-07)
-   Graphite #1C1713, warm paper #FAF6F0/#F7F3EC, logo blue #1F5FBF (primary
-   accent with white text >= 6:1 AA), deep gold #B8860B (single subtle detail).
-   Zero orange, terracotta, peach, or dark gradients.
+   Editorial Minimalist Design System & Mobile Refactor (2026-12-10)
+   Clean off-white/light concrete canvas (#F7F7F5 / #FCFCFA / #F2F1EE),
+   high-contrast charcoal/graphite text (#222120 / #45474D),
+   single restrained accent (#1F5FBF / hover #1A52A6), 1px hairline borders.
+   No heavy shadows, no loud gradients, no decorative animations.
    ========================================================================== */
 :root {
-  --warm-graphite: #1C1713;
-  --warm-paper: #F7F3EC;
-  --warm-card: #FDFBF7;
-  --warm-border: #D6CEC2;
+  --warm-graphite: #222120;
+  --warm-paper: #F7F7F5;
+  --warm-card: #FFFFFF;
+  --warm-border: #E4E4E0;
   --warm-blue: #1F5FBF;
   --warm-blue-hover: #1A52A6;
-  --warm-gold: #B8860B;
+  --warm-gold: #1F5FBF;
+
+  --surface-canvas: #F7F7F5;
+  --surface-card: #FFFFFF;
+  --surface-subtle: #F2F1EE;
+  --border-subtle: #E4E4E0;
+  --ink-primary: #222120;
+  --ink-secondary: #3A3B3F;
+  --ink-muted: #52545A;
 }
 
 html, body {
-  background-color: var(--warm-paper);
-  color: var(--warm-graphite);
+  background-color: var(--surface-canvas);
+  color: var(--ink-primary);
   overflow-x: clip;
   max-width: 100%;
 }
 
-/* Override any inline serviceAccentInlineStyle() purple/pastel tokens on #main-content */
-/* Sticky header anchor offset (desktop + mobile) so #home-core-services and all anchor jumps never hide under header */
+/* Sticky header anchor offset (desktop + mobile) */
 html {
-  scroll-padding-top: 84px;
+  scroll-padding-top: 76px;
 }
-@media (min-width: 769px) {
+@media (min-width: 768px) {
   html {
-    scroll-padding-top: 96px;
+    scroll-padding-top: 84px;
   }
 }
 main [id],
 section[id],
 #home-core-services {
-  scroll-margin-top: 88px;
+  scroll-margin-top: 76px;
 }
-@media (min-width: 769px) {
+@media (min-width: 768px) {
   main [id],
   section[id],
   #home-core-services {
-    scroll-margin-top: 96px;
+    scroll-margin-top: 84px;
   }
 }
 
+/* Sharp typographic hierarchy */
+#main-content h1,
+#main-content .hero-title,
+#main-content .heading-display {
+  color: var(--ink-primary);
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+  font-weight: 800;
+}
+#main-content h2 {
+  color: var(--ink-primary);
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  font-weight: 800;
+}
+#main-content h3 {
+  color: var(--ink-primary);
+  line-height: 1.3;
+  font-weight: 700;
+}
+
+/* Single muted accent across service surfaces — eliminate multi-pastel chaos */
 #main-content[data-service-accent] {
   --service-accent: #1F5FBF !important;
   --service-accent-strong: #1A52A6 !important;
-  --service-accent-tint: #FAF6F0 !important;
-  --service-accent-border: #D6CEC2 !important;
+  --service-accent-tint: #F2F1EE !important;
+  --service-accent-border: #E4E4E0 !important;
 }
 
-/* Remove AI-slop thick side/top accent stripes & 6-pastel card chaos (desktop + mobile) */
+/* Strip generic heavy shadows, thick stripes & decorative hover lifts */
 #main-content [data-service-card],
 #main-content .home-fams > li > a[data-service-card],
 #main-content .road-gates .road-gate[data-service-card],
-#main-content #home-services-groups .svc-list-card[data-service-card] {
-  border-inline-start: 1px solid var(--warm-border) !important;
-  background-color: var(--warm-card) !important;
-  border-color: var(--warm-border) !important;
+#main-content #home-services-groups .svc-list-card[data-service-card],
+#main-content .portal-grid-card,
+#main-content .svc-flag-card,
+#main-content .doc-specimen-frame,
+#main-content .doc-specimen-card,
+#main-content .svc-intro-card {
+  border: 1px solid var(--border-subtle) !important;
+  border-top: 1px solid var(--border-subtle) !important;
+  border-inline-start: 1px solid var(--border-subtle) !important;
+  background-color: var(--surface-card) !important;
+  box-shadow: none !important;
   --service-accent: #1F5FBF !important;
   --service-accent-strong: #1A52A6 !important;
-  --service-accent-tint: #FAF6F0 !important;
-  --service-accent-border: #D6CEC2 !important;
+  --service-accent-tint: #F2F1EE !important;
+  --service-accent-border: #E4E4E0 !important;
 }
 #main-content [data-service-card]:is(:hover, :focus-visible),
-#main-content #home-services-groups .svc-list-card[data-service-card]:is(:hover, :focus-visible) {
+#main-content #home-services-groups .svc-list-card[data-service-card]:is(:hover, :focus-visible),
+#main-content .portal-grid-card:is(:hover, :focus-visible),
+#main-content .svc-flag-card:is(:hover, :focus-visible) {
   border-color: var(--warm-blue) !important;
   border-inline-start-color: var(--warm-blue) !important;
+  box-shadow: none !important;
+  transform: none !important;
 }
 #main-content [data-service-card] :is(.svc-flag-ic, .fam-ic, .road-gate-ic, .banner-ico, .tool-ico, .svc-list-icon) {
   color: var(--warm-blue) !important;
-  background-color: #EEF4FC !important;
-  border-color: #C6D8F3 !important;
-}
-.svc-intro-card,
-.doc-specimen-card {
-  background-color: var(--warm-card) !important;
-  border: 1px solid var(--warm-border) !important;
-  border-top: 1px solid var(--warm-border) !important;
-  border-inline-start: 1px solid var(--warm-border) !important;
+  background-color: var(--surface-subtle) !important;
+  border-color: var(--border-subtle) !important;
 }
 .svc-intro-card .svc-emblem,
 .svc-intro-bg-mark {
   display: none !important;
+}
+.btn-lift:hover,
+.btn-primary:hover,
+.btn-secondary:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+#main-content .shadow-sm,
+#main-content .shadow-md,
+#main-content .shadow-lg,
+#main-content .shadow-xl {
+  box-shadow: none !important;
 }
 #main-content [data-pilot-family="timing"] .svc-start,
 #main-content [data-pilot-theme="timing"] .svc-start {
   background-color: var(--warm-blue) !important;
   border-color: var(--warm-blue) !important;
   color: #FFFFFF !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
 }
 #main-content [data-pilot-family="timing"] .svc-start:is(:hover, :focus-visible),
 #main-content [data-pilot-theme="timing"] .svc-start:is(:hover, :focus-visible) {
@@ -4792,114 +4838,128 @@ section[id],
   color: var(--warm-blue) !important;
 }
 
-/* Mobile (<= 768px): 1 clean top bar, H1 34px on right-timing & CV, compact spacing, above-the-fold CTA */
-@media (max-width: 768px) {
+/* Reusable mobile horizontal snap row for 3+ card stacks (< 768px only) */
+@media (max-width: 767px) {
+  .mobile-snap-row {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scroll-snap-type: x mandatory !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    gap: 12px !important;
+    padding-bottom: 4px;
+    max-width: 100%;
+  }
+  .mobile-snap-row::-webkit-scrollbar {
+    display: none;
+  }
+  .mobile-snap-row > * {
+    flex: 0 0 82% !important;
+    min-width: 0 !important;
+    scroll-snap-align: start !important;
+  }
+
+  /* Clean mobile editorial accordion (<details>/<summary>) */
+  .mobile-ed-accordion {
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    background: var(--surface-card);
+    overflow: hidden;
+  }
+  .mobile-ed-accordion > summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    padding: 12px 16px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+  .mobile-ed-accordion > summary::-webkit-details-marker {
+    display: none;
+  }
+  .mobile-ed-accordion > summary::after {
+    content: "+";
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--warm-blue);
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .mobile-ed-accordion[open] > summary::after {
+    content: "−";
+  }
+  .mobile-ed-accordion[open] > summary {
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  /* Mobile (< 768px): lock layout rhythm, 32-48px vertical padding, 16-20px side padding, 16px+ inputs, 100% primary CTAs */
   .site-crumbs-strip,
-  .svc-family-banner-wrap,
-  #legal-concierge-trigger-wrap {
+  .svc-family-banner-wrap {
     display: none !important;
+  }
+  #flagship-portal-dropdown,
+  #docs-mega-panel {
+    display: none !important;
+  }
+  #main-content > section:not(.lec-hero):not(#hero-section),
+  #main-content > div > section:not(.lec-hero):not(#hero-section) {
+    padding-top: 32px !important;
+    padding-bottom: 32px !important;
+  }
+  #main-content .home-hero-banner,
+  #main-content .hero-light-surface,
+  #main-content .lec-hero {
+    padding-top: 24px !important;
+    padding-bottom: 32px !important;
+  }
+  #main-content :is(.btn-primary, .hero-cta-primary, .home-hero-cta-primary, .svc-start, .lec-cta-primary) {
+    width: 100% !important;
+  }
+  #main-content :is(input, select, textarea) {
+    font-size: 16px !important;
   }
   [data-pilot-family="timing"] h1.svc-title,
   .cv-entry-hero h1 {
-    font-size: 34px !important;
-    line-height: 1.12 !important;
-    color: var(--warm-graphite) !important;
+    font-size: 28px !important;
+    line-height: 1.18 !important;
+    color: var(--ink-primary) !important;
   }
   [data-pilot-family="timing"] {
-    padding-top: 8px !important;
+    padding-top: 12px !important;
   }
   [data-pilot-family="timing"] .svc-intro-card {
-    padding: 12px 14px 16px !important;
+    padding: 16px !important;
   }
   [data-pilot-family="timing"] .svc-photo,
   [data-pilot-family="timing"] .svc-intro-card img {
-    max-height: 112px !important;
+    max-height: 120px !important;
     width: 100% !important;
     margin-inline: 0 !important;
     object-fit: cover !important;
-    border-radius: 10px !important;
-  }
-  [data-pilot-family="timing"] .svc-title-row {
-    margin-top: 8px !important;
-    margin-bottom: 4px !important;
-  }
-  [data-pilot-family="timing"] .svc-lede {
-    margin: 4px 0 8px !important;
-    font-size: 16px !important;
-    line-height: 1.4 !important;
-  }
-  [data-pilot-family="timing"] .svc-gets-label {
-    margin: 0 0 4px !important;
-  }
-  [data-pilot-family="timing"] .svc-gets {
-    margin: 0 0 8px !important;
-    gap: 3px !important;
-  }
-  [data-pilot-family="timing"] .svc-gets li {
-    font-size: 16px !important;
-    line-height: 1.38 !important;
-  }
-  [data-pilot-family="timing"] .svc-price {
-    margin: 6px 0 10px !important;
-    padding: 5px 10px !important;
-    background: #FAF6F0 !important;
-    border-color: var(--warm-border) !important;
-    color: var(--warm-graphite) !important;
-  }
-  [data-pilot-family="timing"] .svc-start {
-    margin-bottom: 12px !important;
-  }
-  /* Tighten empty gaps between sections on mobile + clear fixed bottom navigation bar */
-  #main-content > section:not(.lec-hero),
-  #main-content > div > section:not(.lec-hero) {
-    padding-top: 20px;
-    padding-bottom: 20px;
+    border-radius: 8px !important;
   }
   #main-content {
-    padding-bottom: 84px !important;
+    padding-bottom: 76px !important;
   }
   body > footer {
-    padding-bottom: 92px !important;
-  }
-  .home-hero-banner,
-  .lec-hero {
-    padding-bottom: 72px !important;
+    padding-bottom: 84px !important;
   }
 }
 
-/* Subtle entrance fade-in & tactile press feedback (honors prefers-reduced-motion) */
-@keyframes ah-warm-fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-#main-content .home-hero-banner,
-#main-content .lec-hero,
-#main-content .cv-entry-hero,
-#main-content .svc-intro-card {
-  animation: ah-warm-fade-in 260ms ease-out both;
-}
-#main-content :is(a, button):active {
-  transform: scale(0.985);
-}
-@media (prefers-reduced-motion: reduce) {
-  #main-content .home-hero-banner,
-  #main-content .lec-hero,
-  #main-content .cv-entry-hero,
-  #main-content .svc-intro-card {
-    animation: none !important;
-  }
-  #main-content :is(a, button):active {
-    transform: none !important;
-  }
-}
-html.ah-stop-motion #main-content :is(.home-hero-banner, .lec-hero, .cv-entry-hero, .svc-intro-card) {
-  animation: none !important;
+/* Lock scroll behind open mobile slide-over drawer */
+html.mobile-menu-open,
+body.mobile-menu-open {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  touch-action: none;
 }
 
 

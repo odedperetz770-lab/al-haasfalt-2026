@@ -18,27 +18,27 @@ const conciergeFixedJson = JSON.stringify(FIXED_CONFIG).replace(
   set:html={conciergeFixedJson}
 ></script>
 
-<!-- FLOATING TRIGGER BUTTON: small 48px circle. Default spot = left edge above the accessibility button (never on cards or on the cookie banner);
-     the user can drag it anywhere (Shift+arrows with the keyboard); the spot is remembered in localStorage. -->
+<!-- FLOATING TRIGGER BUTTON: permanent pill above the mobile bottom bar (and above the desktop a11y button).
+     Close only from inside the open panel. Never covers the bottom bar or accessibility button. -->
 <div
   id="legal-concierge-trigger-wrap"
   data-float-btn="concierge"
-  class="fixed z-40 print:hidden"
+  class="fixed z-[45] print:hidden"
   dir="rtl"
 >
   <button
     type="button"
     id="legal-concierge-trigger"
-    class="concierge-pulse relative inline-flex items-center justify-center bg-[#1F5FBF] hover:bg-[#1A52A6] text-white w-12 h-12 min-h-[48px] min-w-[48px] p-0 rounded-full shadow-md border-2 border-white font-black text-lg whitespace-nowrap transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F5FBF] focus-visible:ring-offset-2 cursor-pointer"
-    aria-label="שאל את העוזר"
-    title="שאל את העוזר (אפשר לגרור)"
+    class="concierge-pulse relative inline-flex items-center justify-center gap-2 bg-[#1F5FBF] hover:bg-[#1A52A6] text-white min-h-[48px] min-w-[48px] px-4 py-2.5 rounded-full shadow-md border-2 border-white font-extrabold text-sm whitespace-nowrap transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F5FBF] focus-visible:ring-offset-2 cursor-pointer"
+    aria-label="העוזר החכם"
+    title="העוזר החכם"
     aria-expanded="false"
     aria-controls="legal-concierge-panel"
   >
-    <span class="leading-none" aria-hidden="true">
+    <span class="leading-none text-base" aria-hidden="true">
       ✨
     </span>
-    <span class="concierge-label">שאל את העוזר</span>
+    <span class="concierge-label">העוזר החכם</span>
   </button>
 </div>
 <style is:global>
@@ -59,72 +59,37 @@ const conciergeFixedJson = JSON.stringify(FIXED_CONFIG).replace(
   #legal-concierge-trigger.concierge-pulse {
     box-shadow: 0 6px 16px -4px rgba(31, 95, 191, 0.28);
   }
-  /* Default spot: above the accessibility button (a11y sits at bottom +16px desktop, 44px tall), aligned on 1rem rail. */
+  /* Mobile (< 768px): fixed clear pill above #mobile-bottom-bar (and cookie banner via --mobile-float-bottom). */
   #legal-concierge-trigger-wrap {
+    display: block;
     left: 0.75rem;
-    bottom: calc(var(--mobile-float-bottom, 0px) + 68px);
+    bottom: calc(var(--mobile-float-bottom, 64px) + 12px);
     transition: bottom 0.18s ease;
   }
+  /* Desktop (>= 768px): above the floating accessibility button (bottom +16px, 44px tall). */
   @media (min-width: 768px) {
     #legal-concierge-trigger-wrap {
       left: 1rem;
       bottom: calc(var(--mobile-float-bottom, 0px) + 72px);
     }
   }
-  /* Narrow screens: park inside the empty middle slot of the 58px sticky header on normal pages
-     so it never covers cards, headings, or CTAs. In focus mode (html.svc-focus, where the header
-     is hidden), sit cleanly in the bottom-left corner above --mobile-float-bottom. */
-  @media (max-width: 600px) {
-    html:not(.svc-focus):not(.cve-chosen) #legal-concierge-trigger-wrap,
-    html:not(.svc-focus):not(.cve-chosen) #legal-concierge-trigger-wrap.is-dragged {
-      top: 7px !important;
-      bottom: auto !important;
-      left: 118px !important;
-      right: auto !important;
-      z-index: 55;
-      transition: top 0.18s ease, transform 0.2s ease, opacity 0.2s ease;
-    }
-    html:is(.svc-focus, .cve-chosen) #legal-concierge-trigger-wrap,
-    html:is(.svc-focus, .cve-chosen) #legal-concierge-trigger-wrap.is-dragged {
-      top: auto !important;
-      left: 8px !important;
-      right: auto !important;
-      bottom: calc(var(--mobile-float-bottom, 0px) + 8px) !important;
-      transition: bottom 0.18s ease, transform 0.2s ease, opacity 0.2s ease;
-    }
-    #legal-concierge-trigger {
-      width: 44px;
-      height: 44px;
-      min-width: 44px;
-      min-height: 44px;
-      font-size: 0.95rem;
-    }
-    body {
-      padding-bottom: calc(var(--mobile-float-bottom, 0px) + 12px);
-    }
-  }
   #legal-concierge-trigger-wrap.is-dragged {
     transition: none;
   }
   #legal-concierge-trigger {
-    touch-action: none;
+    touch-action: manipulation;
     -webkit-user-select: none;
     user-select: none;
   }
   #legal-concierge-trigger.is-dragging {
     cursor: grabbing;
-    transform: scale(1.06);
+    transform: scale(1.04);
   }
   #legal-concierge-trigger .concierge-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
+    display: inline;
+    line-height: 1.2;
+    font-size: 0.9375rem;
+    font-weight: 800;
   }
   @media (prefers-reduced-motion: reduce) {
     #legal-concierge-trigger.concierge-pulse {
