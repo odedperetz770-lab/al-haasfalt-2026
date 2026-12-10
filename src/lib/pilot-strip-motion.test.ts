@@ -6,9 +6,9 @@ import { join } from "node:path";
 
 const src = readFileSync(join(import.meta.dirname, "..", "components", "PilotServiceStrip.astro"), "utf8");
 
-test("strip: static touch-swipeable chips, no auto-scroll marquee animation", () => {
-  assert.ok(src.includes('data-mode="static-swipe"'), "static swipe mode enabled");
-  assert.ok(src.includes("overflow-x: auto") && src.includes("scroll-snap-type: x proximity"), "horizontal swipe rail");
+test("strip: static wrapped chips, no auto-scroll marquee animation", () => {
+  assert.ok(src.includes('data-mode="static-swipe"'), "static mode enabled");
+  assert.ok(src.includes("flex-wrap: wrap"), "wrapped chips so none clip horizontally");
   assert.ok(!/@keyframes\s+pilot-strip-scroll/.test(src), "no auto-scroll marquee keyframes");
   assert.ok(!/scrollLeft\s*[+\-]?=/.test(src), "no JS auto-scrolling");
 });
