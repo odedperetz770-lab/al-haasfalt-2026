@@ -1068,11 +1068,22 @@ async function handleSubmitContact(request: Request, env: Env): Promise<Response
   const service = sanitizeHeaderField(body.service, 80);
   const subject = sanitizeHeaderField(body.subject, 150);
   const message = typeof body.message === "string" ? body.message.replace(/[\r\n]+/g, "\n").slice(0, 2000) : "";
-  if (!name || !phone) {
-    return Response.json({ error: "חסרים שדות חובה." }, { status: 400 });
-  }
-  if (!isIsraeliPhone(phone)) {
-    return Response.json({ error: "מספר טלפון ישראלי לא תקין." }, { status: 400 });
+  const isLectureUpdate =
+    body.category === "lecture-updates" || service === "הרצאה – עדכון כשתהיה מוכנה";
+  if (isLectureUpdate) {
+    if (!name || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return Response.json({ error: "נא למלא שם וכתובת מייל תקינה." }, { status: 400 });
+    }
+    if (phone && !isIsraeliPhone(phone)) {
+      return Response.json({ error: "מספר טלפון ישראלי לא תקין." }, { status: 400 });
+    }
+  } else {
+    if (!name || !phone) {
+      return Response.json({ error: "חסרים שדות חובה." }, { status: 400 });
+    }
+    if (!isIsraeliPhone(phone)) {
+      return Response.json({ error: "מספר טלפון ישראלי לא תקין." }, { status: 400 });
+    }
   }
   const mailArgs = { name, email, phone, service, subject, message };
   const db = env.DB;

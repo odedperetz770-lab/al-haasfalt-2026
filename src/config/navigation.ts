@@ -1,9 +1,16 @@
-import { PRICES, type PriceId } from "./prices";
+﻿import { PRICES, type PriceId } from "./prices";
 import { dropMatch } from "../lib/match-visibility.ts";
 /**
  * Central Navigation Configuration (Single Source of Truth)
  * Al-Haasfalt.com - 21 Core Services Architecture
  */
+
+export type LectureStatus = "soon" | "booking";
+/**
+ * Single-line switch for the homepage lecture banner (Item 30).
+ * "soon" = waitlist ("בקרוב" + "עדכנו אותי"), "booking" = live booking ("לפרטים ולהזמנה").
+ */
+export const lectureStatus: LectureStatus = "soon";
 
 export interface NavItem {
   href: string;

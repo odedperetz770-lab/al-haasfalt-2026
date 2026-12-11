@@ -16,6 +16,7 @@ import databaseCounts from "../data/database_counts.json";
 import SemanticSearchInput from "../components/SemanticSearchInput.astro";
 import SmartRouterWizard from "../components/SmartRouterWizard.astro";
 import LectureBanner from "../components/LectureBanner.astro";
+import { lectureStatus } from "../config/navigation";
 import LegalWhatHappened from "../components/LegalWhatHappened.astro";
 import { PRICES } from "../config/prices";
 import ServiceListIcon from "../components/ServiceListIcon.astro";
@@ -115,7 +116,7 @@ const homeGraphSchema = {
     <!-- SECTION 1: CONTROLLED ASPHALT HERO BANNER + FEATURE CARDS -->
     <section
       id="hero-section"
-      class="home-hero-banner compact-block relative py-10 sm:py-14"
+      class="home-hero-banner compact-block relative py-6 sm:py-9"
     >
       <img
         src={displayImage("/images/blog/covers/field-road.png")}
@@ -182,11 +183,6 @@ const homeGraphSchema = {
               </a>
             </div>
 
-            <p class="text-xs sm:text-sm font-semibold text-[#45474D] m-0 pt-0.5">
-              <a href="/services/" class="text-[#1F5FBF] hover:text-[#1A52A6] font-bold underline underline-offset-4">
-                לסוכני שטח ולעסקים: הרצאה, מאגר עסקים וכלים ←
-              </a>
-            </p>
             <p class="home-hero-note text-xs m-0 pt-0.5">
               השירותים הדיגיטליים באתר פועלים כמערכת טכנולוגית אוטומטית{" "}
               <span class="whitespace-nowrap">לשימוש עצמי (Self-Help).</span>
@@ -207,6 +203,9 @@ const homeGraphSchema = {
             </figure>
           </div>
         </div>
+
+        <!-- Item 30: Full-width lecture strip right below the Two Gates -->
+        <LectureBanner variant="hero-strip" />
       </div>
     </section>
 
@@ -785,14 +784,16 @@ const homeGraphSchema = {
     </section>
 
     <!-- SECTION 3: LECTURE HIGHLIGHT -->
-    <section
-      id="home-lectures-section"
-      class="compact-block py-8 sm:py-14 bg-[#F5F6F8] border-b border-[#E2E8F0]"
-    >
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <LectureBanner variant="full" />
-      </div>
-    </section>
+    {lectureStatus === "booking" && (
+      <section
+        id="home-lectures-section"
+        class="compact-block py-8 sm:py-14 bg-[#F5F6F8] border-b border-[#E2E8F0]"
+      >
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <LectureBanner variant="full" />
+        </div>
+      </section>
+    )}
 
     <!-- SECTION 4: USEFUL TOOLS & BLOG KNOWLEDGE (LOWER DOWN) -->
     <section
