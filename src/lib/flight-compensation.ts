@@ -28,19 +28,19 @@ export interface DistanceBracketMeta {
 export const FLIGHT_DISTANCE_BRACKETS: Record<FlightDistanceBracket, DistanceBracketMeta> = {
   up_to_2000km: {
     bracket: "up_to_2000km",
-    labelHe: "טיסה עד 2,000 ק״מ (פיצוי 1,530 ₪ לנוסע)",
+    labelHe: "טיסה עד 2,000 ק״מ (עד 1,530 ₪ לנוסע, בהתאם לנסיבות)",
     statutoryIls: 1530,
     examplesHe: "לדוגמה: יוון, קפריסין, כרתים, רודוס, בוקרשט, איסטנבול, ורנה, אתונה",
   },
   up_to_4500km: {
     bracket: "up_to_4500km",
-    labelHe: "טיסה בין 2,000 ל-4,500 ק״מ (פיצוי 2,450 ₪ לנוסע)",
+    labelHe: "טיסה בין 2,000 ל-4,500 ק״מ (עד 2,450 ₪ לנוסע, בהתאם לנסיבות)",
     statutoryIls: 2450,
     examplesHe: "לדוגמה: רומא, פריז, לונדון, ברלין, אמסטרדם, פראג, מדריד, מילאנו, וינה, טביליסי",
   },
   above_4500km: {
     bracket: "above_4500km",
-    labelHe: "טיסה מעל 4,500 ק״מ (פיצוי 3,670 ₪ לנוסע)",
+    labelHe: "טיסה מעל 4,500 ק״מ (עד 3,670 ₪ לנוסע, בהתאם לנסיבות)",
     statutoryIls: 3670,
     examplesHe: "לדוגמה: ניו יורק, מיאמי, לוס אנג'לס, בנגקוק, טוקיו, טורונטו, הודו, דרום אפריקה",
   },

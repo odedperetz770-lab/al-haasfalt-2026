@@ -4,6 +4,7 @@ import { REVISION_WINDOW_HOURS } from "../lib/revision-window";
 import SelfHelpAck from "./SelfHelpAck.astro";
 import ClearDataButton from "./ClearDataButton.astro";
 import NextStepBanner from "./NextStepBanner.astro";
+import MobileServiceCta from "./MobileServiceCta.astro";
 import {
   normalizeServiceKey,
   COMPLETED_SERVICES_STORAGE_KEY,
@@ -61,6 +62,7 @@ const completedStorageKey = COMPLETED_SERVICES_STORAGE_KEY;
 import { DIGITAL_PRODUCT_CANCELLATION_NOTICE } from "../content/disclaimers";
 ---
 
+<MobileServiceCta serviceName={itemName} serviceId={serviceId} initialPrice={price} />
 <div
   class="service-payment-card rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 text-slate-900 shadow-sm"
   data-service-id={serviceId}
@@ -107,7 +109,7 @@ import { DIGITAL_PRODUCT_CANCELLATION_NOTICE } from "../content/disclaimers";
       <p
         data-sandbox-badge
         hidden
-        class="inline-block mt-2 text-[11px] font-bold uppercase tracking-wide bg-amber-50 text-amber-800 border border-amber-200 rounded-full px-3 py-0.5"
+        class="hidden mt-2 text-[11px] font-bold uppercase tracking-wide bg-amber-50 text-amber-800 border border-amber-200 rounded-full px-3 py-0.5"
       >
         מצב בדיקה - לא נגבה תשלום אמיתי
       </p>
@@ -115,9 +117,10 @@ import { DIGITAL_PRODUCT_CANCELLATION_NOTICE } from "../content/disclaimers";
 
     {(offersRevision || deliveryLine) && (
       <p class="m-0 rounded-xl bg-[#F2F1EE] px-3 py-2 text-sm font-bold text-[#222120]">
-        {deliveryLine ?? (serviceId.startsWith("cv_")
-          ? "מה קורה עכשיו: משלמים ← העיבוד מתחיל אחרי התשלום והקבצים נשלחים למייל."
-          : "מה קורה עכשיו: משלמים ← הפקה אוטומטית אחרי אימות התשלום, ושליחה למייל.")}
+        {deliveryLine ??
+          (serviceId.startsWith("cv_")
+            ? "מה קורה עכשיו: משלמים ← העיבוד מתחיל אחרי התשלום והקבצים נשלחים למייל."
+            : "מה קורה עכשיו: משלמים ← הפקה אוטומטית אחרי אימות התשלום, ושליחה למייל.")}
       </p>
     )}
     <div class="w-full min-w-0 max-w-md" data-payment-widget>
@@ -493,17 +496,14 @@ import { DIGITAL_PRODUCT_CANCELLATION_NOTICE } from "../content/disclaimers";
           const card = container.closest(".service-payment-card") || widget;
           const priceEl = card.querySelector("[data-pp-price]");
           if (priceEl) {
-            priceEl.textContent = q.amount + " ₪ כולל מע״מ";
+            priceEl.textContent = q.amount + " ₪";
             // Keep LivePrices from writing another product's price into this box.
             priceEl.setAttribute("data-live-price", q.serviceId);
           }
           if (fallbackCta && fallbackCta.hasAttribute("data-live-price"))
             fallbackCta.setAttribute("data-live-price", q.serviceId);
-          // A two-price box (articles) has no live id on the button: the quote is what puts the price on it.
-          else if (fallbackCta && paymentState !== "unavailable")
-            fallbackCta.textContent = "המשך לתשלום – " + q.amount + " ₪ כולל מע״מ";
           const cardAmount = card.querySelector("[data-pp-card-amount]");
-          if (cardAmount) cardAmount.textContent = q.amount + " ₪ כולל מע״מ";
+          if (cardAmount) cardAmount.textContent = q.amount + " ₪";
         })
         .catch(function () {
           lastQuotedFor = "";
@@ -691,10 +691,10 @@ import { DIGITAL_PRODUCT_CANCELLATION_NOTICE } from "../content/disclaimers";
 
     function showDiscount(coupon) {
       if (originalEl) {
-        originalEl.textContent = coupon.listAmount + " ₪ כולל מע״מ";
+        originalEl.textContent = coupon.listAmount + " ₪";
         originalEl.hidden = false;
       }
-      if (priceEl) priceEl.textContent = coupon.amount + " ₪ כולל מע״מ";
+      if (priceEl) priceEl.textContent = coupon.amount + " ₪";
       if (discountEl) {
         discountEl.textContent =
           "הנחת קופון " +
@@ -746,7 +746,7 @@ import { DIGITAL_PRODUCT_CANCELLATION_NOTICE } from "../content/disclaimers";
             showDiscount(coupon);
             activeCoupon = typed;
             couponNote(
-              "הקופון הופעל. כפתורי התשלום יחייבו " + coupon.amount + " ₪ כולל מע״מ.",
+              "הקופון הופעל. כפתורי התשלום יחייבו " + coupon.amount + " ₪.",
               true,
             );
             return;
@@ -776,11 +776,15 @@ import { DIGITAL_PRODUCT_CANCELLATION_NOTICE } from "../content/disclaimers";
           );
           return;
         }
-        if (config.mode !== "live") {
+        if (config.mode === "sandbox") {
           const badge = container
             .closest(".service-payment-card")
             ?.querySelector("[data-sandbox-badge]");
-          if (badge) badge.hidden = false;
+          if (badge) {
+            badge.hidden = false;
+            badge.classList.remove("hidden");
+            badge.classList.add("inline-block");
+          }
         }
         loadSdk(config.clientId, config.currency || "ILS");
       });
@@ -1031,7 +1035,7 @@ import { DIGITAL_PRODUCT_CANCELLATION_NOTICE } from "../content/disclaimers";
                 "text-xs font-bold text-slate-800 mb-1.5 flex items-center justify-between";
               cardHeader.innerHTML =
                 '<span>💳 תשלום בכרטיס אשראי (ללא חשבון PayPal)</span><span class="text-amber-800 font-extrabold" data-pp-card-amount>' +
-                (shownAmount > 0 ? shownAmount + " ₪ כולל מע״מ" : "") +
+                (shownAmount > 0 ? shownAmount + " ₪" : "") +
                 "</span>";
               mount.appendChild(cardHeader);
             } else if (fundingSource === funding.PAYPAL) {

@@ -14,7 +14,7 @@ test("privacy: no claims the code does not back (Gemini, 'anonymous', photo neve
   assert.ok(!p.includes("Google (Gemini)"), "Gemini is not called by the code");
   assert.ok(!p.includes("ניתוח אנונימי") && !p.includes("סופרים באופן אנונימי") && !p.includes("סטטיסטיות אנונימיות"));
   assert.ok(!p.includes("התמונה לא נשלחת לשום ספק חיצוני"), "the photo is stored and rendered at Cloudflare");
-  assert.ok(p.includes("אין מועד מחיקה מובטח") && p.includes("מה לא נמחק אוטומטית כרגע"));
+  assert.ok(p.includes("מידע שמוזן בטפסים נשמר עד 12 חודשים") && p.includes("מה לא נמחק אוטומטית כרגע"));
   assert.ok(p.includes("תוקף אינו מחיקה") && p.includes("Cloudflare D1") && p.includes("לוגים טכניים וגיבויי ניהול אינם כלולים במחיקה האוטומטית"));
   assert.ok(p.includes("מזהה אקראי של הדפדפן ושל הביקור") && p.includes("UTM"));
 });
@@ -39,7 +39,7 @@ test("cookie banner: reopenable, withdrawal stops GA and clears local identifier
   assert.ok(b.includes("withdrawAnalyticsConsent(ANALYTICS.gaMeasurementId)") && b.includes("clearMarketingStorage()"));
   assert.ok(b.includes('if (prev === "accepted") withdrawAnalyticsConsent'));
   assert.ok(b.includes("openCookieSettings") && b.includes("[data-open-cookie-settings]"));
-  assert.ok(b.includes('href="/ar/privacy/"') && b.includes("أوافق") && b.includes("إغلاق") && b.includes("شروط الاستخدام (بالعبرية)"));
+  assert.ok(b.includes('href="/ar/privacy/"') && b.includes("أوافق") && b.includes("الضرورية فقط") && b.includes("شروط الاستخدام (بالعبرية)"));
   const a = read("src/lib/analytics.ts");
   assert.ok(a.includes('gtag()?.("consent", "update", { analytics_storage: "denied" });'));
   assert.ok(a.includes("ga-disable-${measurementId}"));
@@ -110,10 +110,10 @@ test("consent 2026-11-21: qualified no-training wording, no 90/30 promise, photo
   assert.ok(/import \{ PRICES \} from "\.\.\/config\/prices";/.test(script.slice(0, 1200)));
 });
 
-test("early deletion request: no promised date (he / ar); policy dated 01.12.2026", () => {
+test("early deletion request: no promised date (he / ar); policy dated 11.12.2026", () => {
   const p = read("src/pages/privacy.astro");
   assert.ok(p.includes("ונבחן אותה, בלי מועד מובטח") && !p.includes("נטפל בבקשה תוך 30 יום") && !p.includes("ונמחק תוך 30 יום"));
-  assert.ok(p.includes('const lastUpdated = "1 בדצמבר 2026";'));
+  assert.ok(p.includes('const lastUpdated = "11 בדצמבר 2026";'));
   const ar = read("src/pages/ar/privacy.astro");
   assert.ok(ar.includes("وسندرس الطلب، دون موعد مضمون") && !ar.includes("خلال 30 يومًا"));
 });

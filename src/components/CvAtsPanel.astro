@@ -17,7 +17,7 @@ const COPY = {
   title: "ציון התאמה ל-ATS",
   scoreOutOf: "מתוך 100",
   barLabel: "ציון ATS",
-  empty: "הציון יופיע כאן אחרי שתמלאו פרטים או תעלו קובץ.",
+  empty: "הציון יופיע אחרי העלאת קובץ",
   jobTitle: "התאמה למודעת דרושים",
   jobLabel: "הדביקו כאן מודעת דרושים",
   jobPlaceholder: "הדביקו את מודעת הדרושים כאן...",
@@ -75,8 +75,8 @@ const copyJson = JSON.stringify({ he: { ...COPY, upgradeTip: "💡 המלצה ל
   <div class="flex items-center justify-between gap-3 mb-3">
     <h3 id={`${idPrefix}-title`} data-k="title" class="text-sm font-black text-[#222120] m-0">{COPY.title}</h3>
     <p class="m-0 flex items-baseline gap-1.5 text-[#222120]">
-      <strong data-ats-score class="text-3xl font-black leading-none">0</strong>
-      <span data-k="scoreOutOf" class="text-[11px] font-bold text-[#5E5C57]">{COPY.scoreOutOf}</span>
+      <strong data-ats-score class="text-3xl font-black leading-none">—</strong>
+      <span data-k="scoreOutOf" data-ats-outof hidden class="text-[11px] font-bold text-[#5E5C57]">{COPY.scoreOutOf}</span>
     </p>
   </div>
   <div class="h-2.5 w-full rounded-full bg-[#F2F1EE] overflow-hidden" aria-hidden="true">
@@ -176,6 +176,7 @@ const copyJson = JSON.stringify({ he: { ...COPY, upgradeTip: "💡 המלצה ל
     }
     const withJob = root.dataset.jobMatch === "1";
     const scoreEl = root.querySelector<HTMLElement>("[data-ats-score]")!;
+    const outOfEl = root.querySelector<HTMLElement>("[data-ats-outof]");
     const barEl = root.querySelector<HTMLElement>("[data-ats-bar]")!;
     const emptyEl = root.querySelector<HTMLElement>("[data-ats-empty]")!;
     const listEl = root.querySelector<HTMLElement>("[data-ats-indicators]")!;
@@ -236,9 +237,16 @@ const copyJson = JSON.stringify({ he: { ...COPY, upgradeTip: "💡 המלצה ל
     function render() {
       const text = (state.text || "").trim();
       const r = computeCvAtsScore(text, { domain: state.domain, achievementsText: state.achievementsText });
-      scoreEl.textContent = String(r.score);
-      barEl.style.width = `${r.score}%`;
-      barEl.style.background = r.score >= 70 ? OLIVE : RUST;
+      if (!text) {
+        scoreEl.textContent = "—";
+        if (outOfEl) outOfEl.hidden = true;
+        barEl.style.width = "0%";
+      } else {
+        scoreEl.textContent = String(r.score);
+        if (outOfEl) outOfEl.hidden = false;
+        barEl.style.width = `${r.score}%`;
+        barEl.style.background = r.score >= 70 ? OLIVE : RUST;
+      }
       emptyEl.hidden = Boolean(text);
 
       listEl.textContent = "";

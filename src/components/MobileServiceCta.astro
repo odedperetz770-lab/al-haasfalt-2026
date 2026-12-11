@@ -1,0 +1,126 @@
+---
+/**
+ * MobileServiceCta.astro
+ * Sticky bottom CTA bar (< 768px) on service pages with ServicePaymentBox.
+ * Appears when [data-hero-cta] scrolls out of view; hides when [data-service-form] is on screen.
+ * Price is populated dynamically from /api/prices (same source as LivePrices).
+ */
+interface Props {
+  serviceName: string;
+  serviceId: string;
+  initialPrice?: string;
+}
+
+const { serviceName, serviceId, initialPrice = "" } = Astro.props;
+---
+
+<div
+  id="mobile-service-cta"
+  data-mobile-service-cta
+  data-service-id={serviceId}
+  dir="rtl"
+  class="md:hidden fixed bottom-0 left-0 right-0 z-[52] px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] bg-white border-t border-[#E4E4E0] shadow-[0_-8px_24px_-12px_rgba(34,33,32,0.28)] transition-transform duration-200 translate-y-full"
+  aria-hidden="true"
+>
+  <div class="max-w-md mx-auto flex items-center justify-between gap-3">
+    <div class="min-w-0 flex-1 text-right">
+      <p class="m-0 text-sm font-extrabold text-[#222120] truncate">{serviceName}</p>
+      <p class="m-0 text-xs font-bold text-[#1F5FBF]">
+        <span data-live-price={serviceId} data-msc-price>{initialPrice}</span>
+      </p>
+    </div>
+    <button
+      type="button"
+      data-msc-start
+      class="shrink-0 inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-xl bg-[#1F5FBF] hover:bg-[#1A52A6] text-white font-extrabold text-sm border-0 cursor-pointer transition-colors"
+    >
+      מתחילים ←
+    </button>
+  </div>
+</div>
+
+<script>
+  function initMobileServiceCta() {
+    const bar = document.querySelector<HTMLElement>("[data-mobile-service-cta]");
+    if (!bar || bar.dataset.wired === "1") return;
+    bar.dataset.wired = "1";
+
+    const serviceId = bar.dataset.serviceId || "";
+    const priceEl = bar.querySelector<HTMLElement>("[data-msc-price]");
+    const startBtn = bar.querySelector<HTMLButtonElement>("[data-msc-start]");
+
+    // Fetch live price from /api/prices (never hardcoded)
+    if (serviceId && priceEl) {
+      fetch("/api/prices")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: any) => {
+          const val = d?.prices?.[serviceId] ?? d?.[serviceId];
+          if (typeof val === "number" && Number.isFinite(val)) {
+            priceEl.textContent = `${val} ₪`;
+          }
+        })
+        .catch(() => {});
+    }
+
+    const heroCta =
+      document.querySelector<HTMLElement>("[data-hero-cta]") ||
+      document.querySelector<HTMLElement>("[data-svc-start]");
+    const formTarget =
+      document.querySelector<HTMLElement>("[data-service-form]") ||
+      document.querySelector<HTMLElement>("main form, .service-payment-card");
+
+    let heroVisible = true;
+    let formVisible = false;
+
+    function sync() {
+      const isMobile = window.innerWidth < 768;
+      const show = isMobile && !heroVisible && !formVisible;
+      document.body.classList.toggle("has-service-cta", show);
+      bar.classList.toggle("translate-y-full", !show);
+      bar.classList.toggle("translate-y-0", show);
+      bar.setAttribute("aria-hidden", show ? "false" : "true");
+    }
+
+    if ("IntersectionObserver" in window) {
+      if (heroCta) {
+        new IntersectionObserver(
+          (entries) => {
+            heroVisible = entries.some((e) => e.isIntersecting);
+            sync();
+          },
+          { threshold: 0.05 },
+        ).observe(heroCta);
+      }
+      if (formTarget) {
+        new IntersectionObserver(
+          (entries) => {
+            formVisible = entries.some((e) => e.isIntersecting);
+            sync();
+          },
+          { threshold: 0.05 },
+        ).observe(formTarget);
+      }
+    }
+
+    window.addEventListener("resize", sync, { passive: true });
+    sync();
+
+    startBtn?.addEventListener("click", () => {
+      const shellStart = document.querySelector<HTMLButtonElement>("[data-svc-start]");
+      const shell = document.querySelector<HTMLElement>("[data-svc-shell]");
+      if (shell && shell.dataset.state === "intro" && shellStart) {
+        shellStart.click();
+      }
+      const target =
+        document.querySelector<HTMLElement>("[data-service-form]") ||
+        document.querySelector<HTMLElement>("[data-svc-step]") ||
+        document.querySelector<HTMLElement>("main form");
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+  }
+
+  initMobileServiceCta();
+  document.addEventListener("astro:page-load", initMobileServiceCta);
+</script>

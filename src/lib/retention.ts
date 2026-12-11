@@ -11,6 +11,8 @@
 export const RETENTION_ENFORCE = true;
 export const DELIVERED_RETENTION_DAYS = 90;
 export const UNPAID_RETENTION_DAYS = 30;
+/** Maximum retention for any form submission unless keep_requested is true (12 months, approved 11.12.2026). */
+export const MAX_FORM_RETENTION_DAYS = 365;
 
 /**
  * Every change that makes MORE get deleted than before 19.11.2026 is behind a switch,
@@ -51,9 +53,21 @@ export interface RetentionCandidate {
   updated_at: string;
   delivered_at?: string | null;
   payload_json?: string | null;
+  keep_requested?: boolean | number | null;
 }
 
 export type PurgeReason = "delivered" | "unpaid";
+
+/** True when a form record is older than 12 months (365 days) and the customer did not request keeping it. */
+export function isPastMaxRetention(
+  row: Pick<RetentionCandidate, "updated_at" | "payload_json" | "keep_requested">,
+  nowMs = Date.now(),
+): boolean {
+  const payload = row.payload_json ?? "";
+  if (row.keep_requested || /"keep_requested"\s*:\s*true\b/.test(payload)) return false;
+  const updated = Date.parse(row.updated_at);
+  return Number.isFinite(updated) && nowMs - updated > MAX_FORM_RETENTION_DAYS * DAY;
+}
 
 export function finalStatuses(opts: RetentionOptions): string[] {
   return [...DELIVERED_STATUSES, ...(opts.purgeDeliveredAwaitingClient ? AWAITING_CLIENT_STATUSES : [])];
@@ -73,6 +87,7 @@ export function purgeReason(row: RetentionCandidate, nowMs = Date.now(), opts: R
   const payload = row.payload_json ?? "";
   if (payload.includes('"purgedAt"')) return null;
   if (payload.includes('"aiJob"')) return null; // a job still running for this case
+  if (row.keep_requested || /"keep_requested"\s*:\s*true\b/.test(payload)) return null;
   const updated = Date.parse(row.updated_at);
   const delivered = row.delivered_at ? Date.parse(row.delivered_at) : NaN;
   if (finalStatuses(opts).includes(row.status)) {

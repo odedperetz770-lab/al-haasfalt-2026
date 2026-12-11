@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { purgeReason, DELIVERED_RETENTION_DAYS, UNPAID_RETENTION_DAYS, PENDING_APPROVAL, type RetentionCandidate } from "./retention.ts";
+import { purgeReason, isPastMaxRetention, DELIVERED_RETENTION_DAYS, UNPAID_RETENTION_DAYS, MAX_FORM_RETENTION_DAYS, PENDING_APPROVAL, type RetentionCandidate } from "./retention.ts";
 
 const now = Date.parse("2026-10-01T00:00:00Z");
 const daysAgo = (d: number) => new Date(now - d * 86400000).toISOString();
@@ -51,4 +51,11 @@ for (const status of statuses) for (const u of ages) for (const d of ages) for (
   compared++;
 }
 assert.ok(compared > 1000);
+
+// 12-month (365d) retention with keep_requested exception (Oded 11.12.2026).
+assert.equal(isPastMaxRetention({ updated_at: daysAgo(MAX_FORM_RETENTION_DAYS + 1) }, now), true, "366-day-old record is due for deletion");
+assert.equal(isPastMaxRetention({ updated_at: daysAgo(MAX_FORM_RETENTION_DAYS + 1), keep_requested: true }, now), false, "keep_requested=true is preserved");
+assert.equal(isPastMaxRetention({ updated_at: daysAgo(MAX_FORM_RETENTION_DAYS + 1), payload_json: '{"keep_requested":true}' }, now), false, "payload keep_requested=true is preserved");
+assert.equal(purgeReason({ id: "k1", status: "COMPLETED", updated_at: daysAgo(400), delivered_at: daysAgo(400), keep_requested: true }, now), null, "keep_requested skips delivered purge too");
+
 console.log("retention ok");
