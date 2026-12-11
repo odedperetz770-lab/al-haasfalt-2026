@@ -1,9 +1,13 @@
 ---
+import { lectureStatus as defaultLectureStatus, type LectureStatus } from "../config/navigation";
+
 interface Props {
-  variant?: "full" | "compact";
+  variant?: "full" | "compact" | "hero-strip";
+  status?: LectureStatus;
 }
 
-const { variant = "full" } = Astro.props;
+const { variant = "full", status = defaultLectureStatus } = Astro.props;
+const lectureTitle = "על האספלט - מכירות שטח שבונות יחסים";
 
 const takeaways = [
   {
@@ -21,7 +25,56 @@ const takeaways = [
 ];
 ---
 
-{variant === "full" ? (
+{variant === "hero-strip" ? (
+  <aside
+    data-lecture-banner="hero-strip"
+    data-lecture-status={status}
+    dir="rtl"
+    aria-label={lectureTitle}
+    class:list={["work-sign", status === "soon" ? "work-sign--soon" : "work-sign--booking"]}
+  >
+    <div class="work-sign-inner">
+      {status === "soon" && <div class="work-sign-hazard" aria-hidden="true"></div>}
+      <div class="work-sign-body">
+        <div class="work-sign-copy">
+          <div class="work-sign-head">
+            <span class="work-sign-badge">
+              {status === "soon" ? "בקרוב" : "לחברות ולצוותי מכירות"}
+            </span>
+            <h2 class="work-sign-title">{lectureTitle}</h2>
+          </div>
+          <p class="work-sign-desc">
+            {status === "soon"
+              ? "הרצאה לצוותי מכירות שטח, מתוך 25 שנות ניסיון בשטח. רוצים לשמוע כשהיא מוכנה?"
+              : "הרצאה לצוותי מכירות שטח, מתוך 25 שנות ניסיון בשטח."}
+          </p>
+        </div>
+        <div class="work-sign-actions">
+          {status === "soon" ? (
+            <>
+              <a href="/contact/?category=lecture-updates" class="work-sign-cta">
+                <span>עדכנו אותי</span>
+                <svg class="sign-arrow-sm" width="20" height="14" viewBox="0 0 46 30" aria-hidden="true">
+                  <path d="M44 15H10M20 4 8 15l12 11" fill="none" stroke="currentColor" stroke-width="5" />
+                </svg>
+              </a>
+              <a href="/services/lectures/" class="work-sign-link">
+                מה יהיה בהרצאה
+              </a>
+            </>
+          ) : (
+            <a href="/services/lectures/" class="work-sign-cta work-sign-cta--booking">
+              <span>לפרטים ולהזמנה</span>
+              <svg class="sign-arrow-sm" width="20" height="14" viewBox="0 0 46 30" aria-hidden="true">
+                <path d="M44 15H10M20 4 8 15l12 11" fill="none" stroke="currentColor" stroke-width="5" />
+              </svg>
+            </a>
+          )}
+        </div>
+      </div>
+    </div>
+  </aside>
+) : variant === "full" ? (
   <div
     data-lecture-banner="full"
     dir="rtl"
@@ -139,6 +192,187 @@ const takeaways = [
   }
   .lec-banner-compact {
     padding: 20px 22px;
+  }
+
+  /* Item 32d: WorkSign (orange road-works sign in soon mode, blue road sign in booking mode) */
+  .work-sign {
+    width: 100%;
+    padding: 5px;
+    border-radius: var(--radius-sign, 9px);
+    box-sizing: border-box;
+    text-align: right;
+  }
+  .work-sign--soon {
+    background-color: var(--color-sign-orange);
+    color: #111111;
+  }
+  .work-sign--booking {
+    background-color: var(--color-sign-blue);
+    color: #ffffff;
+  }
+  .work-sign-inner {
+    border-radius: var(--radius-sign-inner, 6px);
+    overflow: hidden;
+  }
+  .work-sign--soon .work-sign-inner {
+    border: 3px solid #111111;
+  }
+  .work-sign--booking .work-sign-inner {
+    border: 3px solid #ffffff;
+  }
+  .work-sign-hazard {
+    height: 12px;
+    width: 100%;
+    background-image: repeating-linear-gradient(
+      -45deg,
+      #111111 0 10px,
+      var(--color-sign-orange) 10px 20px
+    );
+  }
+  .work-sign-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+  }
+  @media (min-width: 1024px) {
+    .work-sign-body {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 14px 18px;
+    }
+  }
+  .work-sign-copy {
+    min-width: 0;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .work-sign-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .work-sign-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .work-sign--soon .work-sign-badge {
+    background-color: #111111;
+    color: var(--color-sign-orange);
+  }
+  .work-sign--booking .work-sign-badge {
+    background-color: #ffffff;
+    color: var(--color-sign-blue);
+  }
+  :global(#main-content) .work-sign-title {
+    margin: 0 !important;
+    font-size: 21px !important;
+    font-weight: 800 !important;
+    line-height: 1.15 !important;
+    letter-spacing: -0.01em;
+  }
+  @media (min-width: 1024px) {
+    :global(#main-content) .work-sign-title {
+      font-size: 24px !important;
+    }
+  }
+  .work-sign--soon .work-sign-title {
+    color: #111111 !important;
+  }
+  .work-sign--booking .work-sign-title {
+    color: #ffffff !important;
+  }
+  :global(#main-content) .work-sign-desc {
+    margin: 0 !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    line-height: 1.45 !important;
+  }
+  .work-sign--soon .work-sign-desc {
+    color: #111111 !important;
+  }
+  .work-sign--booking .work-sign-desc {
+    color: #ffffff !important;
+  }
+  .work-sign-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  @media (min-width: 1024px) {
+    .work-sign-actions {
+      flex-direction: row;
+      align-items: center;
+      gap: 14px;
+    }
+  }
+  .work-sign-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 10px 20px;
+    border-radius: var(--radius-btn, 6px);
+    background-color: #111111;
+    color: #ffffff !important;
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1.2;
+    text-decoration: none !important;
+    white-space: nowrap;
+    transition: background-color 200ms ease-out, transform 200ms ease-out;
+  }
+  .work-sign-cta:hover {
+    background-color: #27272a;
+  }
+  .work-sign-cta:active {
+    transform: scale(0.98);
+  }
+  .work-sign-cta:focus-visible,
+  .work-sign-link:focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+  .work-sign-cta--booking {
+    background-color: #ffffff;
+    color: var(--color-sign-blue) !important;
+  }
+  .work-sign-cta--booking:hover {
+    background-color: var(--color-ground);
+  }
+  .work-sign-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: #111111 !important;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    white-space: nowrap;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .work-sign-cta {
+      transition: none !important;
+    }
+    .work-sign-cta:active {
+      transform: none !important;
+    }
   }
   .lec-exec-grid {
     display: grid;

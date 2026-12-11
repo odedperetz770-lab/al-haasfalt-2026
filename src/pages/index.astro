@@ -16,6 +16,11 @@ import databaseCounts from "../data/database_counts.json";
 import SemanticSearchInput from "../components/SemanticSearchInput.astro";
 import SmartRouterWizard from "../components/SmartRouterWizard.astro";
 import LectureBanner from "../components/LectureBanner.astro";
+import RoadSign from "../components/RoadSign.astro";
+import RoadStrip from "../components/RoadStrip.astro";
+import { lectureStatus } from "../config/navigation";
+import LegalWhatHappened from "../components/LegalWhatHappened.astro";
+import { PRICES } from "../config/prices";
 import ServiceListIcon from "../components/ServiceListIcon.astro";
 import { INTERVIEW_PREP_LIVE } from "../lib/interview-prep-availability";
 import { displayImage } from "../lib/webp";
@@ -99,10 +104,10 @@ const homeGraphSchema = {
 ---
 
 <BaseLayout
-  title="על האספלט – הבית המקצועי של אנשי מכירות השטח בישראל | עודד פרץ"
+  title="קורות חיים ועזרה משפטית בשירות עצמי | על האספלט"
   titleExact
   includeLocalBusiness={false}
-  description="על האספלט — הבית המקצועי של אנשי מכירות השטח בישראל: קורות חיים מותאמים למשרה, מאגר עסקים B2B, הרצאות שטח, לצד מתחם כלים ומסמכים בשירות עצמי."
+  description="על האספלט — קורות חיים שעוברים סינון (ATS) ועזרה משפטית בלי עורך דין: דוחות תנועה וחניה, תביעות קטנות, מכתבי דרישה ובדיקת חוזים בשירות עצמי, לצד כלים לסוכני שטח ועסקים."
 >
   <script
     type="application/ld+json"
@@ -110,24 +115,14 @@ const homeGraphSchema = {
     set:html={JSON.stringify(homeGraphSchema)}
   />
   <div class="home-canvas bg-[#F7F7F5] text-[#222120] min-h-screen" dir="rtl">
-    <!-- SECTION 1: CONTROLLED ASPHALT HERO BANNER + FEATURE CARDS -->
+    <!-- SECTION 1: HERO OPENING + ROAD STRIP + ROAD SIGNS (Item 32) -->
     <section
       id="hero-section"
-      class="home-hero-banner compact-block relative py-10 sm:py-14"
+      class="home-hero-banner compact-block relative bg-white pt-4 pb-5 sm:pt-6 sm:pb-6"
     >
-      <img
-        src={displayImage("/images/blog/covers/field-road.png")}
-        alt="כביש אספלט פתוח בשטח בישראל — על האספלט, הבית המקצועי של אנשי מכירות השטח"
-        width="1280"
-        height="720"
-        fetchpriority="high"
-        decoding="async"
-        class="home-hero-media"
-      />
-      <div class="home-hero-scrim" aria-hidden="true"></div>
       <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          <div class="lg:col-span-7 flex flex-col gap-3.5 items-start text-right">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 md:gap-8">
+          <div class="flex-1 min-w-0 flex flex-col gap-2.5 items-start text-right">
             <div class="home-hero-kicker-row flex items-center gap-3 w-full md:w-auto">
               <img
                 src="/images/lectures/oded-peretz.webp"
@@ -136,88 +131,65 @@ const homeGraphSchema = {
                 height="795"
                 decoding="async"
                 fetchpriority="high"
-                class="home-hero-mobile-thumb md:hidden shrink-0"
+                class="home-hero-mobile-thumb shrink-0"
               />
               <p class="home-hero-kicker text-xs sm:text-sm font-bold tracking-wide m-0">
                 על האספלט · עודד פרץ · למעלה מ-25 שנה בשטח ובניהול
               </p>
             </div>
             <h1
-              class="home-hero-title font-black tracking-tight text-[1.85rem] sm:text-4xl lg:text-[2.65rem] leading-[1.15] m-0"
+              class="home-hero-title font-extrabold tracking-tight text-[1.75rem] sm:text-4xl lg:text-[2.5rem] leading-[1.08] m-0"
               style="text-wrap: balance;"
             >
-              הבית המקצועי של אנשי מכירות השטח בישראל
+              קורות חיים ועזרה משפטית, בשירות עצמי
             </h1>
-            <p class="home-hero-lead text-base sm:text-lg max-w-2xl leading-relaxed m-0">
-              כלים ומסמכים בשירות עצמי לסוכני שטח, עובדים ומעסיקים בישראל.
+            <p class="home-hero-lead text-base sm:text-[17px] max-w-2xl leading-[1.55] m-0">
+              כותבים קורות חיים שעוברים סינון, ומטפלים בדוח, בתביעה קטנה או במכתב דרישה בלי עורך דין.
             </p>
-
-            <!-- Mobile-only focused 3-action stack: Lecture primary -> CV -> More services -->
-            <div class="home-mobile-cta-stack md:hidden flex flex-col gap-2.5 pt-1 w-full">
-              <a
-                href="/services/lectures/#lecture-inquiry-form"
-                class="home-hero-cta-primary home-mobile-lecture-cta w-full flex-col !items-start !text-right !py-3.5 !px-4"
-              >
-                <span class="block text-base font-black leading-snug">
-                  על האספלט - מכירות שטח שבונות יחסים
-                </span>
-                <span class="block text-xs font-bold opacity-95 mt-0.5">
-                  צור קשר ←
-                </span>
-              </a>
-              <a
-                href="/services/cv/"
-                class="home-hero-btn-secondary w-full !justify-between !px-4"
-              >
-                <span>קורות חיים</span>
-                <span aria-hidden="true">←</span>
-              </a>
-              <a
-                href="/services/"
-                class="home-all-services-btn w-full"
-              >
-                <span>שירותים נוספים</span>
-                <span aria-hidden="true">←</span>
-              </a>
-            </div>
-
-            <!-- Desktop CTA pair -->
-            <div class="cta-pair hidden md:flex pt-1 w-full sm:w-auto">
-              <a
-                href="#home-core-services"
-                class="home-hero-cta-primary w-full sm:w-auto"
-              >
-                לכל השירותים ←
-              </a>
-              <a
-                href="/services/cv/"
-                class="home-hero-btn-secondary w-full sm:w-auto"
-              >
-                לכלי קורות החיים ←
-              </a>
-            </div>
-            <p class="home-hero-note text-xs m-0 pt-1">
+            <p class="home-hero-note text-xs m-0">
               השירותים הדיגיטליים באתר פועלים כמערכת טכנולוגית אוטומטית{" "}
               <span class="whitespace-nowrap">לשימוש עצמי (Self-Help).</span>
             </p>
           </div>
-
-          <div class="hidden md:block lg:col-span-5">
-            <figure class="home-hero-portrait w-full m-0">
-              <img
-                src="/images/lectures/oded-peretz.webp"
-                alt="עודד פרץ"
-                width="1200"
-                height="795"
-                decoding="async"
-                fetchpriority="high"
-              />
-              <figcaption class="home-hero-caption">עודד פרץ</figcaption>
-            </figure>
-          </div>
         </div>
       </div>
     </section>
+
+    <!-- Item 32c: Full-width animated asphalt road strip (homepage only) -->
+    <RoadStrip />
+
+    <!-- Item 32b & 32d: Two Israeli Road Signs + Orange Work Sign -->
+    <section
+      id="home-road-signs"
+      class="bg-[var(--color-ground)] border-b border-[#E2E5E9] py-[18px] sm:py-6"
+      aria-label="בחירת מסלול"
+    >
+      <div class="max-w-6xl mx-auto px-[18px] sm:px-6 lg:px-8 flex flex-col gap-3">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch">
+          <RoadSign
+            href="/services/cv/"
+            color="blue"
+            title="קורות חיים"
+          >
+            <Fragment slot="subtitle">
+              בדיקה חינם · כתיבה ושדרוג מ-<span data-live-price="cv_polish">{PRICES.cv_polish} ₪</span>
+            </Fragment>
+          </RoadSign>
+          <RoadSign
+            href="#legal"
+            color="green"
+            title="עזרה משפטית בלי עורך דין"
+            subtitle="דוחות, תביעות קטנות, מכתבי דרישה וחוזים"
+          />
+        </div>
+
+        <!-- Item 30 & 32d: Orange Road-Works Lecture Sign -->
+        <LectureBanner variant="hero-strip" />
+      </div>
+    </section>
+
+    <!-- Item 29: "מה קרה לכם?" citizen legal self-help section (#legal) -->
+    <LegalWhatHappened id="legal" />
 
     <!-- FOCUSED CORE (Desktop 3-col + Mobile horizontal snap row): 3 featured visual service cards -->
     <section
@@ -791,14 +763,16 @@ const homeGraphSchema = {
     </section>
 
     <!-- SECTION 3: LECTURE HIGHLIGHT -->
-    <section
-      id="home-lectures-section"
-      class="compact-block py-8 sm:py-14 bg-[#F5F6F8] border-b border-[#E2E8F0]"
-    >
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <LectureBanner variant="full" />
-      </div>
-    </section>
+    {lectureStatus === "booking" && (
+      <section
+        id="home-lectures-section"
+        class="compact-block py-8 sm:py-14 bg-[#F5F6F8] border-b border-[#E2E8F0]"
+      >
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <LectureBanner variant="full" />
+        </div>
+      </section>
+    )}
 
     <!-- SECTION 4: USEFUL TOOLS & BLOG KNOWLEDGE (LOWER DOWN) -->
     <section
@@ -851,7 +825,7 @@ const homeGraphSchema = {
               icon: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h8"/>',
             },
             {
-              href: "/tools/resume-builder/",
+              href: "/services/cv/",
               title: "מחולל קורות חיים",
               desc: "בניית מסמך קורות חיים נקי וממוקד תוצאות לתפקידי שטח וניהול.",
               badge: "בנייה מהירה",

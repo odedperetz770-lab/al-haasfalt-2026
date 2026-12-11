@@ -2733,6 +2733,27 @@ const pageDesc = isSenior
     chooseMode(m === "scratch" ? "file" : "scratch");
   });
   updateModeBar();
+  // Item 26 & 28: skip the 01/02 mode chooser when ?mode=scratch|file is passed, and prefill text from ATS dropzone.
+  try {
+    const initQ = new URLSearchParams(location.search);
+    const initMode = initQ.get("mode");
+    if (initMode === "file" || initMode === "scratch") {
+      chooseMode(initMode);
+      if (rootMain) rootMain.dataset.cvStart = "open";
+    }
+    if (initQ.get("from") === "ats" && text) {
+      const rawAts = sessionStorage.getItem("alh_ats_prefill");
+      if (rawAts) {
+        const parsed = JSON.parse(rawAts);
+        if (parsed && typeof parsed.text === "string" && parsed.text.trim() && Date.now() - Number(parsed.ts || 0) < 30 * 60_000) {
+          if (!text.value.trim()) {
+            text.value = parsed.text;
+            text.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+        }
+      }
+    }
+  } catch {}
 
   // 3b. Language Switcher (العربية / English switch the whole page UI, Hebrew restores)
   const arabicTranslations: Record<string, string> = {

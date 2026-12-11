@@ -1,0 +1,136 @@
+---
+interface Props {
+  title: string;
+  subtitle?: string;
+  href: string;
+  color: "blue" | "green";
+}
+
+const { title, subtitle, href, color } = Astro.props;
+const hasSubtitleSlot = Astro.slots.has("subtitle");
+---
+
+<a
+  href={href}
+  class:list={["road-sign", color === "green" ? "road-sign--green" : "road-sign--blue"]}
+  data-road-sign={color}
+>
+  <span class="road-sign-inner">
+    <span class="road-sign-text">
+      <span class="road-sign-title">{title}</span>
+      <span class="road-sign-subtitle">
+        {hasSubtitleSlot ? <slot name="subtitle" /> : subtitle}
+      </span>
+    </span>
+    <svg
+      class="road-sign-arrow"
+      width="46"
+      height="30"
+      viewBox="0 0 46 30"
+      aria-hidden="true"
+    >
+      <path d="M44 15H10M20 4 8 15l12 11" fill="none" stroke="currentColor" stroke-width="5" />
+    </svg>
+  </span>
+</a>
+
+<style>
+  .road-sign {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    padding: 5px;
+    border-radius: var(--radius-sign, 9px);
+    color: #ffffff;
+    text-decoration: none;
+    box-sizing: border-box;
+    transition: background-color 200ms ease-out, transform 200ms ease-out;
+  }
+  .road-sign--blue {
+    background-color: var(--color-sign-blue);
+  }
+  .road-sign--blue:hover,
+  .road-sign--blue:focus-visible {
+    background-color: var(--color-sign-blue-dark);
+  }
+  .road-sign--green {
+    background-color: var(--color-sign-green);
+  }
+  .road-sign--green:hover,
+  .road-sign--green:focus-visible {
+    background-color: #0b633f;
+  }
+  .road-sign:focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+  .road-sign:active {
+    transform: scale(0.98);
+  }
+  .road-sign-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    border: 3px solid #ffffff;
+    border-radius: var(--radius-sign-inner, 6px);
+    padding: 14px;
+    box-sizing: border-box;
+  }
+  .road-sign-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    text-align: right;
+  }
+  .road-sign-title {
+    display: block;
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    color: #ffffff;
+  }
+  @media (min-width: 768px) {
+    .road-sign-title {
+      font-size: 30px;
+    }
+  }
+  .road-sign-subtitle {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: #ffffff;
+  }
+  .road-sign-arrow {
+    display: block;
+    width: 46px;
+    height: 30px;
+    flex-shrink: 0;
+    color: #ffffff;
+    transition: transform 200ms ease-out;
+  }
+  .road-sign:hover .road-sign-arrow,
+  .road-sign:focus-visible .road-sign-arrow {
+    transform: translateX(-6px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .road-sign,
+    .road-sign-arrow {
+      transition: none !important;
+    }
+    .road-sign:active,
+    .road-sign:hover .road-sign-arrow,
+    .road-sign:focus-visible .road-sign-arrow {
+      transform: none !important;
+    }
+  }
+  :global(html.ah-stop-motion) .road-sign,
+  :global(html.ah-stop-motion) .road-sign-arrow {
+    transition: none !important;
+    transform: none !important;
+  }
+</style>

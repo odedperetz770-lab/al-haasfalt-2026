@@ -5,30 +5,50 @@ import { serviceAccentInlineStyle, type ServiceAccentId } from "../lib/service-a
  * Static touch-swipeable service strip with mineral-pastel per-service palette
  * matching Header.astro ("שירותי הדגל") and /services/.
  */
+type StripCategory = "cv" | "legal" | "business";
+
 interface Props {
   activeFamily?: "legal" | "documents" | "cv" | "timing" | "article" | "database" | "driver" | "goready" | "lectures" | "defense";
 }
 
 const { activeFamily } = Astro.props;
+const pathname = Astro.url.pathname.toLowerCase();
 
-const items: ReadonlyArray<{
+const activeCategory: StripCategory =
+  activeFamily === "cv" || /\/(cv|executive-resume|ats-check|resume-builder)(\/|$)/.test(pathname)
+    ? "cv"
+    : activeFamily === "database" || activeFamily === "timing" || activeFamily === "lectures" || /\/(database|right-timing|lectures|field-agent-calculator|onboarding-checklist)(\/|$)/.test(pathname)
+      ? "business"
+      : "legal";
+
+const allItems: ReadonlyArray<{
   id: NonNullable<Props["activeFamily"]>;
+  category: StripCategory;
   accentId: ServiceAccentId;
   label: string;
   href: string;
   badge: string;
 }> = [
-  { id: "cv",        accentId: "cv",                   label: "בדיקת קורות חיים (ATS)",  href: "/tools/ats-check/",            badge: "חינם" },
-  { id: "cv",        accentId: "cv",                   label: "כתיבה ושדרוג קורות חיים", href: "/services/cv/",                badge: `מ-${priceLabel("cv_polish")}` },
-  { id: "database",  accentId: "database",             label: "מאגר עסקים B2B",          href: "/database/",                     badge: `${priceLabel("database_access")}` },
-  { id: "timing",    accentId: "right-timing",         label: "הזמן הנכון",              href: "/services/right-timing/",        badge: priceLabel("right_timing") },
-  { id: "driver",    accentId: "driver-shield",        label: "מגן נהג וערעורים",        href: "/services/driver-shield/",       badge: priceLabel("driver_shield") },
-  { id: "legal",     accentId: "small-claim",          label: "תביעה קטנה",              href: "/services/small-claim-filing/",  badge: priceLabel("small_claim_filing") },
-  { id: "defense",   accentId: "statement-of-defense", label: "כתב הגנה",                href: "/services/statement-of-defense/", badge: priceLabel("statement_of_defense") },
-  { id: "goready",   accentId: "goready",              label: "מגיעים מוכנים",           href: "/goready/",                      badge: priceLabel("goready") },
-  { id: "lectures",  accentId: "lectures",             label: "הרצאות",                  href: "/services/lectures/",            badge: "חדש" },
-  { id: "documents", accentId: "documents",            label: "כל מסמך ומסמך",           href: "/documents/",                    badge: priceLabel("doc_document") },
+  // CV track (Item 27)
+  { id: "cv",        category: "cv",       accentId: "cv",                   label: "בדיקת קורות חיים (ATS)",  href: "/tools/ats-check/",                 badge: "חינם" },
+  { id: "cv",        category: "cv",       accentId: "cv",                   label: "כתיבה ושדרוג קורות חיים", href: "/services/cv/",                     badge: `מ-${priceLabel("cv_polish")}` },
+  { id: "cv",        category: "cv",       accentId: "cv",                   label: "בנייה מאפס",              href: "/services/cv-custom/?mode=scratch", badge: priceLabel("cv_custom") },
+  { id: "cv",        category: "cv",       accentId: "cv",                   label: "קורות חיים לבכירים",      href: "/services/executive-resume/",       badge: priceLabel("cv_executive") },
+  // Legal self-help track (Item 27)
+  { id: "driver",    category: "legal",    accentId: "driver-shield",        label: "מגן נהג וערעורים",        href: "/services/driver-shield/",          badge: priceLabel("driver_shield") },
+  { id: "legal",     category: "legal",    accentId: "small-claim",          label: "תביעה קטנה",              href: "/services/small-claim-filing/",     badge: priceLabel("small_claim_filing") },
+  { id: "defense",   category: "legal",    accentId: "statement-of-defense", label: "כתב הגנה",                href: "/services/statement-of-defense/",   badge: priceLabel("statement_of_defense") },
+  { id: "legal",     category: "legal",    accentId: "small-claim",          label: "מענה למכתב דרישה",        href: "/services/demand-letter-response/", badge: priceLabel("demand_letter_response") },
+  { id: "documents", category: "legal",    accentId: "documents",            label: "לפני שחותמים",            href: "/services/before-you-sign/",        badge: priceLabel("before_you_sign") },
+  { id: "goready",   category: "legal",    accentId: "goready",              label: "מגיעים מוכנים",           href: "/goready/",                         badge: priceLabel("goready") },
+  { id: "legal",     category: "legal",    accentId: "small-claim",          label: "מחשבון מועדים",           href: "/tools/deadlines/",                 badge: "חינם" },
+  // Field sales & business track (Item 27)
+  { id: "lectures",  category: "business", accentId: "lectures",             label: "הרצאות",                  href: "/services/lectures/",               badge: "חדש" },
+  { id: "database",  category: "business", accentId: "database",             label: "מאגר עסקים B2B",          href: "/database/",                        badge: `${priceLabel("database_access")}` },
+  { id: "timing",    category: "business", accentId: "right-timing",         label: "הזמן הנכון",              href: "/services/right-timing/",           badge: priceLabel("right_timing") },
 ];
+
+const items = allItems.filter((item) => item.category === activeCategory);
 ---
 
 <section

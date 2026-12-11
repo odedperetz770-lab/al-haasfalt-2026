@@ -12,8 +12,12 @@
 
 import { interviewPrepOfferAllowed } from "../lib/interview-prep-availability.ts";
 
+export type ServiceTrackCategory = "cv" | "legal" | "business";
+
 export type CanonicalServiceId =
   | "cv"
+  | "ats_check"
+  | "cv_executive"
   | "interview"
   | "database"
   | "right_timing"
@@ -33,6 +37,7 @@ export interface ServiceInfo {
   title: string;
   href: string;
   ctaLabel: string;
+  category: ServiceTrackCategory;
 }
 
 export interface ServiceRecommendation extends ServiceInfo {
@@ -47,29 +52,39 @@ export const NEXT_STEP_BANNER_HEADING = "הצעד הבא בתהליך שלך:";
 export const ARTICLE_TOOL_HEADING = "כלי עבודה משלים לנושא זה";
 
 export const SERVICE_INFO: Record<CanonicalServiceId, ServiceInfo> = {
-  cv: { title: "שדרוג קורות חיים", href: "/services/cv/", ctaLabel: "לשדרוג קורות חיים ←" },
-  interview: { title: "הכנה לראיון עבודה", href: "/services/interview-prep/", ctaLabel: "להכנה לראיון ←" },
-  database: { title: "מאגר לקוחות B2B", href: "/database/", ctaLabel: "למאגר לקוחות B2B ←" },
-  right_timing: { title: "הזמן הנכון", href: "/services/right-timing/", ctaLabel: "לבדיקת הזמן הנכון ←" },
-  field_calc: { title: "מחשבון סוכן שטח", href: "/services/field-agent-calculator/", ctaLabel: "למחשבון ←" },
-  driver_shield: { title: "מגן נהג", href: "/services/driver-shield/", ctaLabel: "למגן נהג ←" },
-  small_claims: { title: "תביעה קטנה", href: "/services/small-claim-filing/", ctaLabel: "לעריכת תביעה קטנה ←" },
-  goready: { title: "מגיעים מוכנים", href: "/goready/", ctaLabel: "לשירות מגיעים מוכנים ←" },
-  demand_letters: { title: "מכתבי דרישה והתראה", href: "/documents/letters/demand/", ctaLabel: "למכתבי דרישה ←" },
-  contracts: { title: "בדיקת חוזה לפני חתימה", href: "/services/before-you-sign/", ctaLabel: "לבדיקת חוזה ←" },
-  labor: { title: "מסמכי עבודה וזכויות עובדים", href: "/services/labor/", ctaLabel: "למסמכי עבודה ←" },
-  deadlines: { title: "מחשבון מועדים", href: "/tools/deadlines/", ctaLabel: "למחשבון המועדים ←" },
-  employers: { title: "שירותים למעסיקים", href: "/services/#employers", ctaLabel: "לשירותי מעסיקים ←" },
-  documents: { title: "כל מסמך ומסמך", href: "/documents/", ctaLabel: "למרכז המסמכים ←" },
-  knowledge: { title: "מרכז הידע", href: "/blog/", ctaLabel: "למרכז הידע ←" },
+  cv: { title: "שדרוג קורות חיים", href: "/services/cv/", ctaLabel: "לשדרוג קורות חיים ←", category: "cv" },
+  ats_check: { title: "בדיקת קורות חיים חינם (ATS)", href: "/tools/ats-check/", ctaLabel: "לבדיקת ATS חינם ←", category: "cv" },
+  cv_executive: { title: "קורות חיים לבכירים", href: "/services/executive-resume/", ctaLabel: "למסלול בכירים ←", category: "cv" },
+  interview: { title: "הכנה לראיון עבודה", href: "/services/interview-prep/", ctaLabel: "להכנה לראיון ←", category: "cv" },
+  database: { title: "מאגר לקוחות B2B", href: "/database/", ctaLabel: "למאגר לקוחות B2B ←", category: "business" },
+  right_timing: { title: "הזמן הנכון", href: "/services/right-timing/", ctaLabel: "לבדיקת הזמן הנכון ←", category: "business" },
+  field_calc: { title: "מחשבון סוכן שטח", href: "/services/field-agent-calculator/", ctaLabel: "למחשבון ←", category: "business" },
+  driver_shield: { title: "מגן נהג וערעורים", href: "/services/driver-shield/", ctaLabel: "למגן נהג וערעורים ←", category: "legal" },
+  small_claims: { title: "תביעה קטנה", href: "/services/small-claim-filing/", ctaLabel: "לעריכת תביעה קטנה ←", category: "legal" },
+  goready: { title: "מגיעים מוכנים", href: "/goready/", ctaLabel: "לשירות מגיעים מוכנים ←", category: "legal" },
+  demand_letters: { title: "מכתבי דרישה והתראה", href: "/documents/letters/demand/", ctaLabel: "למכתבי דרישה ←", category: "legal" },
+  contracts: { title: "בדיקת חוזה לפני חתימה", href: "/services/before-you-sign/", ctaLabel: "לבדיקת חוזה ←", category: "legal" },
+  labor: { title: "מסמכי עבודה וזכויות עובדים", href: "/services/labor/", ctaLabel: "למסמכי עבודה ←", category: "legal" },
+  deadlines: { title: "מחשבון מועדים", href: "/tools/deadlines/", ctaLabel: "למחשבון המועדים ←", category: "legal" },
+  employers: { title: "שירותים למעסיקים", href: "/services/#employers", ctaLabel: "לשירותי מעסיקים ←", category: "business" },
+  documents: { title: "מסמכים ותבניות", href: "/documents/", ctaLabel: "למרכז המסמכים ←", category: "legal" },
+  knowledge: { title: "מרכז הידע", href: "/blog/", ctaLabel: "למרכז הידע ←", category: "business" },
 };
 
 type RecSpec = { targetId: CanonicalServiceId; reason: string };
 
 const RECS: Record<CanonicalServiceId, [RecSpec, RecSpec]> = {
   cv: [
-    { targetId: "right_timing", reason: "לעיתוי הגשה ומו״מ: מתי נכון לשלוח את קורות החיים ולפתוח שיחת שכר." },
-    { targetId: "database", reason: "לכניסה מהירה לשטח: נקודות מכירה וקניינים לפי טריטוריה וענף." },
+    { targetId: "ats_check", reason: "בדיקה מהירה חינם בדפדפן האם מערכות הסינון (ATS) קוראות את הקובץ שלכם." },
+    { targetId: "cv_executive", reason: "למנהלי מכירות ובכירים: מסלול ייעודי עם דגש על P&L, ניהול צוותים ומדדים עסקיים." },
+  ],
+  ats_check: [
+    { targetId: "cv", reason: "מצאתם פערים ב-ATS? אפשר לשדרג או לכתוב קורות חיים מותאמים למשרה." },
+    { targetId: "cv_executive", reason: "למנהלים ובכירים: ניסוח ממוקד הישגים מסחריים והתאמת ATS." },
+  ],
+  cv_executive: [
+    { targetId: "ats_check", reason: "בדיקה חינם בדפדפן לוודא שמערכות הסינון קוראות את קורות החיים בצורה נקייה." },
+    { targetId: "cv", reason: "מסלול כתיבה ושדרוג קורות חיים לכל מקצוע ולסוכני שטח." },
   ],
   interview: [
     { targetId: "cv", reason: "קורות חיים מחודדים הם הבסיס לכל שאלה שתישאלו בראיון." },
@@ -252,6 +267,8 @@ export function getToolsForArticle(title: string, labels: readonly string[] = []
 
 const ARTICLE_REASONS: Record<CanonicalServiceId, string> = {
   cv: "להפוך את מה שלמדתם לקורות חיים שעוברים סינון ATS.",
+  ats_check: "בדיקת התאמת קורות החיים לסינון ATS בדפדפן, בחינם.",
+  cv_executive: "מסמך קורות חיים ייעודי למנהלים ולתפקידי בכירים.",
   interview: "תרגול השאלות שחוזרות בראיונות לתפקידי שטח ומכירות.",
   database: "נקודות מכירה וקניינים לפי טריטוריה וענף, לכניסה מהירה לשטח.",
   right_timing: "לסדר את ההחלטה ולבחור צעד ברור לשבועיים הקרובים.",

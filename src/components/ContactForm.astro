@@ -26,6 +26,9 @@ import ChoiceHelp from "./ChoiceHelp.astro";
       <button type="button" class="cf-cat-card min-h-[48px] rounded-xl border border-slate-200 bg-white hover:border-[#B5533C] hover:bg-[#F6E3DC] px-3 py-2 text-xs sm:text-sm font-bold text-[#1E293B] flex items-center gap-2 cursor-pointer transition-colors" data-cat="lectures">
         <span aria-hidden="true">🎤</span><span>הרצאות</span>
       </button>
+      <button type="button" class="cf-cat-card min-h-[48px] rounded-xl border border-slate-200 bg-white hover:border-[#B5533C] hover:bg-[#F6E3DC] px-3 py-2 text-xs sm:text-sm font-bold text-[#1E293B] flex items-center gap-2 cursor-pointer transition-colors" data-cat="lecture-updates">
+        <span aria-hidden="true">🔔</span><span>הרצאה – עדכון כשתהיה מוכנה</span>
+      </button>
       <button type="button" class="cf-cat-card min-h-[48px] rounded-xl border border-slate-200 bg-white hover:border-[#B5533C] hover:bg-[#F6E3DC] px-3 py-2 text-xs sm:text-sm font-bold text-[#1E293B] flex items-center gap-2 cursor-pointer transition-colors" data-cat="general">
         <span aria-hidden="true">💬</span><span>שאלה כללית</span>
       </button>
@@ -104,7 +107,7 @@ import ChoiceHelp from "./ChoiceHelp.astro";
       />
     </div>
 
-    <div>
+    <div id="cf-phone-wrap">
       <label for="phone" class="block font-bold text-sm text-[#222120] mb-1.5">טלפון ליצירת קשר *</label>
       <input
         type="tel"
@@ -133,7 +136,19 @@ import ChoiceHelp from "./ChoiceHelp.astro";
     />
   </div>
 
-  <div>
+  <div id="cf-company-wrap" class="hidden">
+    <label for="company_or_role" class="block font-bold text-sm text-[#222120] mb-1.5">חברה או תפקיד (רשות)</label>
+    <input
+      type="text"
+      id="company_or_role"
+      name="company_or_role"
+      maxlength="150"
+      autocomplete="organization"
+      class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#1A52A6] focus:ring-2 focus:ring-[#1A52A6]/20 outline-none transition text-sm font-medium"
+    />
+  </div>
+
+  <div id="cf-subject-wrap">
     <label for="subject" class="block font-bold text-sm text-[#222120] mb-1.5">נושא הפנייה *</label>
     <input
       type="text"
@@ -146,7 +161,7 @@ import ChoiceHelp from "./ChoiceHelp.astro";
     />
   </div>
 
-  <div>
+  <div id="cf-message-wrap">
     <label for="message" class="block font-bold text-sm text-[#222120] mb-1.5">תוכן ההודעה / פירוט הצורך *</label>
     <textarea
       id="message"
@@ -167,7 +182,7 @@ import ChoiceHelp from "./ChoiceHelp.astro";
   >
   </p>
 
-  <p class="text-xs text-slate-600 leading-relaxed">
+  <p id="cf-default-privacy-note" class="text-xs text-slate-600 leading-relaxed">
     בשליחת הפנייה אתם מסכימים ל<a href="/terms/" class="font-bold underline hover:text-[#1A52A6]">תנאי השימוש</a> ול<a href="/privacy/" class="font-bold underline hover:text-[#1A52A6]">מדיניות הפרטיות</a>.
   </p>
 
@@ -180,6 +195,10 @@ import ChoiceHelp from "./ChoiceHelp.astro";
   >
     שליחת פנייה
   </button>
+
+  <p id="cf-lecture-privacy-note" class="hidden text-xs text-slate-600 leading-relaxed m-0">
+    נשתמש בפרטים רק כדי לעדכן אותך על ההרצאה. <a href="/privacy/" class="font-bold underline hover:text-[#1A52A6]">מדיניות הפרטיות</a>
+  </p>
 </form>
 
 <script>
@@ -197,6 +216,19 @@ import ChoiceHelp from "./ChoiceHelp.astro";
   const catCards = Array.from(document.querySelectorAll<HTMLButtonElement>(".cf-cat-card"));
   const refundSubform = document.getElementById("refund-subform");
   const refundOrderInput = document.getElementById("refund_order_number") as HTMLInputElement | null;
+  const phoneWrap = document.getElementById("cf-phone-wrap");
+  const phoneInput = document.getElementById("phone") as HTMLInputElement | null;
+  const companyWrap = document.getElementById("cf-company-wrap");
+  const companyInput = document.getElementById("company_or_role") as HTMLInputElement | null;
+  const subjectWrap = document.getElementById("cf-subject-wrap");
+  const subjectInput = document.getElementById("subject") as HTMLInputElement | null;
+  const messageWrap = document.getElementById("cf-message-wrap");
+  const messageInput = document.getElementById("message") as HTMLTextAreaElement | null;
+  const defaultPrivacyNote = document.getElementById("cf-default-privacy-note");
+  const lecturePrivacyNote = document.getElementById("cf-lecture-privacy-note");
+
+  const LECTURE_UPDATE_LABEL = "הרצאה – עדכון כשתהיה מוכנה";
+  let refreshValidity: (() => void) | null = null;
 
   const CATEGORY_SUBJECTS: Record<string, Array<{ value: string; label: string }>> = {
     cv: [
@@ -221,6 +253,9 @@ import ChoiceHelp from "./ChoiceHelp.astro";
     lectures: [
       { value: "[מעסיקים] - ייעוץ והרצאות", label: "הרצאת על האספלט לצוות מכירות" },
       { value: "[הרצאות] - אחר", label: "אחר" },
+    ],
+    "lecture-updates": [
+      { value: LECTURE_UPDATE_LABEL, label: LECTURE_UPDATE_LABEL },
     ],
     general: [
       { value: "[שירות לקוחות] - בירור בנושא תשלום/חשבונית", label: "בירור תשלום או חשבונית" },
@@ -295,6 +330,7 @@ import ChoiceHelp from "./ChoiceHelp.astro";
 
   function syncSubforms() {
     const isRefund = Boolean(serviceSelect?.value.includes("החזר כספי") || serviceSelect?.value.includes("ביטול עסקה"));
+    const isLectureUpdate = categorySelect?.value === "lecture-updates";
 
     if (refundSubform) {
       if (isRefund) {
@@ -307,6 +343,30 @@ import ChoiceHelp from "./ChoiceHelp.astro";
         if (refundOrderInput) refundOrderInput.required = false;
       }
     }
+
+    phoneWrap?.classList.toggle("hidden", isLectureUpdate);
+    subjectWrap?.classList.toggle("hidden", isLectureUpdate);
+    messageWrap?.classList.toggle("hidden", isLectureUpdate);
+    companyWrap?.classList.toggle("hidden", !isLectureUpdate);
+    defaultPrivacyNote?.classList.toggle("hidden", isLectureUpdate);
+    lecturePrivacyNote?.classList.toggle("hidden", !isLectureUpdate);
+    if (isLectureUpdate) {
+      step2Wrap?.classList.add("hidden");
+    }
+
+    if (phoneInput) phoneInput.required = !isLectureUpdate;
+    if (subjectInput) {
+      subjectInput.required = !isLectureUpdate;
+      if (isLectureUpdate) subjectInput.value = LECTURE_UPDATE_LABEL;
+    }
+    if (messageInput) messageInput.required = !isLectureUpdate;
+
+    if (submitBtn) {
+      const nextIdle = isLectureUpdate ? "עדכנו אותי" : "שליחת פנייה";
+      submitBtn.dataset.idleLabel = nextIdle;
+      submitBtn.textContent = nextIdle;
+    }
+    refreshValidity?.();
   }
 
   // בדיקת פרמטרים מכתובת ה-URL (למשל ?service=match או ?service=refund או ?category=other)
@@ -326,7 +386,9 @@ import ChoiceHelp from "./ChoiceHelp.astro";
       if (subjectInput && !subjectInput.value) subjectInput.value = subjParam;
     }
 
-    if (serviceParam === "lectures" || categoryParam === "lectures") {
+    if (serviceParam === "lecture-updates" || categoryParam === "lecture-updates") {
+      updateServiceOptions("lecture-updates", LECTURE_UPDATE_LABEL);
+    } else if (serviceParam === "lectures" || categoryParam === "lectures") {
       updateServiceOptions("lectures", "[מעסיקים] - ייעוץ והרצאות");
     } else if (serviceParam === "refund" || categoryParam === "refund") {
       updateServiceOptions("general", "[בקשת החזר כספי] - ביטול עסקה");
@@ -373,11 +435,13 @@ import ChoiceHelp from "./ChoiceHelp.astro";
     const loadingLabel = submitBtn.dataset.loadingLabel ?? "שולח...";
 
     const updateDisabledState = bindValidityToggle(form, submitBtn);
+    refreshValidity = updateDisabledState;
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (!form.reportValidity()) return;
 
+      const isLectureUpdate = categorySelect?.value === "lecture-updates";
       submitBtn.disabled = true;
       submitBtn.textContent = loadingLabel;
       statusEl.classList.add("hidden");
@@ -388,6 +452,16 @@ import ChoiceHelp from "./ChoiceHelp.astro";
         fd.forEach((value, key) => {
           payloadObj[key] = value;
         });
+        if (isLectureUpdate) {
+          const companyVal = (companyInput?.value ?? "").trim();
+          payloadObj.category = "lecture-updates";
+          payloadObj.service = LECTURE_UPDATE_LABEL;
+          payloadObj.subject = LECTURE_UPDATE_LABEL;
+          payloadObj.phone = "";
+          payloadObj.message = companyVal
+            ? `חברה או תפקיד: ${companyVal}`
+            : "הרשמה לעדכון כשההרצאה תהיה מוכנה";
+        }
 
         const response = await fetch("/api/submit-contact", {
           method: "POST",
@@ -397,9 +471,19 @@ import ChoiceHelp from "./ChoiceHelp.astro";
 
         const result = (await response.json().catch(() => null)) as { ok?: boolean } | null;
         if (response.ok && result?.ok === true) {
-          showStatus(statusEl, "קיבלנו את פנייתכם. נחזור אליכם במייל.", "success");
+          showStatus(
+            statusEl,
+            isLectureUpdate
+              ? "תודה, נעדכן אותך כשההרצאה תהיה מוכנה."
+              : "קיבלנו את פנייתכם. נחזור אליכם במייל.",
+            "success",
+          );
           form.reset();
-          syncSubforms();
+          if (isLectureUpdate) {
+            updateServiceOptions("lecture-updates", LECTURE_UPDATE_LABEL);
+          } else {
+            syncSubforms();
+          }
         } else {
           showStatus(
             statusEl,
@@ -414,7 +498,7 @@ import ChoiceHelp from "./ChoiceHelp.astro";
           "error",
         );
       } finally {
-        submitBtn.textContent = idleLabel;
+        submitBtn.textContent = submitBtn.dataset.idleLabel ?? idleLabel;
         updateDisabledState();
       }
     });

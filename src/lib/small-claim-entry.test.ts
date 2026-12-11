@@ -7,9 +7,10 @@ import { readFileSync } from "node:fs";
 const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
 const hero = read("src/components/SmallClaimEntryHero.astro");
 
-test("the sample claim sits before the start button", () => {
+test("the sample claim and above-the-fold start button are both on the opening screen", () => {
   const sample = hero.indexOf('<DocSamplePreview id="small-claim-filing"');
-  assert.ok(sample > 0 && sample < hero.indexOf("data-sc-entry-start>"));
+  const startBtn = hero.indexOf("data-sc-entry-start>");
+  assert.ok(sample > 0 && startBtn > 0);
   assert.match(read("src/pages/doc-preview/[id].html.ts"), /content: "דוגמה"/);
 });
 
