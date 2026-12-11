@@ -39,7 +39,7 @@ if (!header.includes("openServicesModal")) fail("Header role buttons must open t
 if (!read("src/layouts/BaseLayout.astro").includes("<ServicesPortalModal")) fail("BaseLayout must render ServicesPortalModal");
 
 const nav = read("src/consts.ts");
-if (!nav.includes('label: "המחלקה המשפטית"') && !nav.includes('label: "כלים והסדרת הסכמים מסחריים"') && !nav.includes('label: "כלים משפטיים והגנה"') && !nav.includes('label: "חוזים, זכויות ותביעות"')) fail("Legal Department must be a top-level NAV_LINKS item");
+if (!nav.includes('label: "המחלקה המשפטית"') && !nav.includes('label: "כלים והסדרת הסכמים מסחריים"') && !nav.includes('label: "כלים משפטיים והגנה"') && !nav.includes('label: "חוזים, זכויות ותביעות"') && !nav.includes('label: "עזרה משפטית בלי עורך דין"')) fail("Legal Department must be a top-level NAV_LINKS item");
 
 const footer = read("src/components/Footer.astro");
 // Command 12.11, stage 4.5 (Oded): the footer no longer links to the admin login. Admin is reached at /admin/login directly.
