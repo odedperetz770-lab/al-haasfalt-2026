@@ -679,7 +679,7 @@ async function runRetentionSweep(env: Env): Promise<void> {
   const cutoff12m = new Date(Date.now() - 365 * 86400_000).toISOString();
   await env.DB.prepare(`DELETE FROM marketing_events WHERE created_at < ?`).bind(cutoff12m).run().catch(() => null);
   // 12-month (365-day) automatic cleanup of form inquiry tables, skipping rows where keep_requested = 1.
-  for (const tbl of ["contact_inquiries", "lecture_inquiries"]) {
+  for (const tbl of ["contacts", "driver_shield_requests", "cv_polish_requests", "before_sign_requests", "right_timing_requests", "contract_generation_requests", "refund_requests"]) {
     await env.DB.prepare(`DELETE FROM ${tbl} WHERE created_at < ? AND COALESCE(keep_requested, 0) = 0`).bind(cutoff12m).run().catch(() => null);
   }
   // Cases past their period (src/lib/retention-purge.ts): files, links and content go; the case row
