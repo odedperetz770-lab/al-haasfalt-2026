@@ -2,11 +2,17 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ServiceSchema from "../../components/ServiceSchema.astro";
 import CustomerAccountGate from "../../components/CustomerAccountGate.astro";
+import ShareBar from "../../components/ShareBar.astro";
+import { lectureStatus } from "../../config/navigation";
+import { LECTURE_COPY, getLectureCopy } from "../../content/lecture-copy";
 
-const lectureTitle = "על האספלט - מכירות שטח שבונות יחסים";
-const lectureMeta =
-  "הרצאת מכירות שטח לסוכנים ולמנהלים אצלכם בחברה: איך גורמים ללקוח להזמין דווקא אתכם ולא את המתחרה. מאת עודד פרץ, 25 שנים בשטח ובניהול.";
+const active = getLectureCopy(lectureStatus);
+const isSoon = active.isSoon;
+const lectureTitle = active.seo.pageTitle;
+const lectureMeta = active.seo.metaDescription;
+
 // Same Person as the About page (about.astro personSchema), referenced by url.
+// No offers, price, or startDate in JSON-LD (Item 31.9).
 const lectureSchemaExtra = {
   inLanguage: "he-IL",
   serviceType: "הרצאה למכירות שטח",
@@ -19,34 +25,10 @@ const lectureSchemaExtra = {
   },
 };
 
-const lectureFaqs = [
-  {
-    q: "למי ההרצאה מתאימה?",
-    a: "לסוכני שטח ולמנהלי המכירות שלהם, יחד באותו חדר, כדי לחבר בין ההנהלה, ה-Back Office והשטח.",
-  },
-  {
-    q: "האם ההרצאה מותאמת לענף שלנו?",
-    a: "כן. לפני ההרצאה מתקיימת שיחת תיאום עם מנהל המכירות או עם משאבי אנוש, כדי להתאים את הדוגמאות והדגשים לענף ולאתגרי החברה.",
-  },
-  {
-    q: "מה צריך לארגן?",
-    a: "ההרצאה מתקיימת בחברה שלכם או בכנס הצוות. נדרש חדר ישיבות או אולם עם מקרן, ומיקרופון לפי גודל הקבוצה.",
-  },
-];
-
-const ctaText = "רוצים את זה אצלכם? צור קשר";
 const ctaClass =
   "btn-lift lec-cta-primary inline-flex min-h-12 w-full sm:w-auto cursor-pointer items-center justify-center gap-2 rounded-xl px-6 py-3 text-base font-extrabold no-underline";
 const fieldClass =
   "lec-field w-full min-h-12 px-3.5 py-2.5 rounded-xl text-base";
-
-const axes = [
-  "שירות קודם: הלקוח זוכר מי פתר לו בעיה, לא מי הציג קטלוג",
-  "המילה שלך: מי שחוזר כשאמר שיחזור בונה אמון שמחיר זול לא קונה",
-  "זמינות וסבלנות: מי שלא קנה בשישה ביקורים יכול להזמין בשביעי, אם עדיין סומכים עליו",
-  "בלי לחץ ובלי תחבולות: לקוחות מנוסים מזהים טכניקה ובוחרים בסוכן ישר שמכיר את המוצר",
-  "כבוד מקצועי: גם כשהעסקה לא נסגרת, הלקוח חוזר למי שכיבד את הזמן שלו",
-];
 ---
 
 <BaseLayout
@@ -59,7 +41,7 @@ const axes = [
   nextStep={false}
 >
   <ServiceSchema
-    name="על האספלט - מכירות שטח שבונות יחסים"
+    name={LECTURE_COPY.brandTitle}
     description={lectureMeta}
     url="/services/lectures/"
     extra={lectureSchemaExtra}
@@ -67,152 +49,185 @@ const axes = [
   <main
     id="lec-main"
     data-pilot-family="database"
+    data-lecture-status={lectureStatus}
     class="lec-page pb-6 sm:pb-10"
     dir="rtl"
   >
-    <!-- 1. כותרת והבטחה -->
+    <!-- 31.1 אזור הפתיחה (Hero) -->
     <section class="lec-hero" aria-labelledby="lec-hero-title">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-6 sm:py-11">
-        <div class="grid lg:grid-cols-12 gap-7 lg:gap-12 items-center">
-          <div class="lg:col-span-7">
-            <p class="lec-eyebrow text-sm font-extrabold tracking-wide m-0 mb-2.5">
-              הרצאת מכירות שטח לסוכנים ולמנהלים
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-6 sm:py-10">
+        <div class="max-w-3xl">
+          <p class="text-xs sm:text-sm font-bold text-[#475569] m-0 mb-2">
+            {LECTURE_COPY.brandTitle}
+          </p>
+          <div class="flex flex-wrap items-center gap-2.5 mb-3">
+            {isSoon && (
+              <span class="lec-soon-badge">{LECTURE_COPY.hero.badgeSoon}</span>
+            )}
+            <p class="lec-eyebrow text-sm font-extrabold tracking-wide m-0">
+              {LECTURE_COPY.hero.eyebrow}
             </p>
-            <h1
-              id="lec-hero-title"
-              class="lec-hero-h1 font-black tracking-tight m-0"
-              style="font-size: clamp(1.75rem, 3.8vw, 2.75rem); line-height: 1.16;"
-            >
-              על האספלט - מכירות שטח שבונות יחסים
-            </h1>
-            <p class="lec-opening mt-4 m-0">
-              הלקוח לא קונה ממי שזול. הוא קונה ממי ש<span class="lec-opening-accent">סומכים</span> עליו.
-            </p>
-            <p class="lec-p mt-2 font-semibold m-0 max-w-xl">
-              מכירות שטח זה לא טכניקות סגירה. זה שירות, זמינות ואמון.
-            </p>
-            <p class="lec-lead mt-2 text-base leading-relaxed m-0 max-w-xl">
-              הרצאה לסוכני שטח ולמנהלי מכירות. 25 שנים בשטח, ומה שבאמת סוגר
-              עסקאות.
-            </p>
+          </div>
+          <h1
+            id="lec-hero-title"
+            class="lec-hero-h1 font-black tracking-tight m-0"
+            style="font-size: clamp(1.75rem, 3.8vw, 2.75rem); line-height: 1.16;"
+          >
+            {LECTURE_COPY.hero.h1}
+          </h1>
+          <p class="lec-lead mt-3.5 text-base sm:text-lg leading-relaxed m-0 max-w-2xl">
+            {LECTURE_COPY.hero.lead}
+          </p>
 
-            <div
-              class="lec-meta-line mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-bold"
-              aria-label="נתוני ההרצאה"
+          <div class="lec-hero-actions mt-5 flex flex-col sm:flex-row sm:items-center gap-3">
+            <a
+              href="#lecture-inquiry-form"
+              data-lec-focus-form
+              class={ctaClass}
             >
-              <span>25 שנים בשטח ובניהול</span>
-              <span class="lec-meta-sep" aria-hidden="true">
-                |
-              </span>
-              <span>לסוכנים ומנהלים יחד</span>
-              <span class="lec-meta-sep" aria-hidden="true">
-                |
-              </span>
-              <span>אצלכם בחברה</span>
-            </div>
-
-            <div class="lec-hero-actions cta-pair mt-6">
-              <a
-                href="#lecture-inquiry-form"
-                data-lec-focus-form
-                class={ctaClass}
-              >
-                <span>{ctaText}</span>
-                <span aria-hidden="true">←</span>
-              </a>
+              <span>{isSoon ? LECTURE_COPY.hero.ctaSoon : LECTURE_COPY.hero.ctaBooking}</span>
+              <span aria-hidden="true">←</span>
+            </a>
+            {!isSoon && (
               <a
                 href="#lec-topics-title"
                 class="btn-lift lec-cta-secondary inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-3 text-base font-bold no-underline"
               >
-                <span>מה הצוות לוקח משם</span>
+                <span>{LECTURE_COPY.hero.secondaryBooking}</span>
               </a>
-            </div>
+            )}
           </div>
+          {isSoon && (
+            <p class="mt-2.5 text-xs sm:text-sm font-medium text-[#475569] m-0">
+              {LECTURE_COPY.hero.ctaSoonNote}
+            </p>
+          )}
+        </div>
 
-          <div class="lg:col-span-5">
-            <figure class="lec-portrait-frame m-0 mx-auto max-w-[340px] sm:max-w-[380px] lg:max-w-none">
-              <picture>
-                <source
-                  srcset="/images/lectures/oded-lecture-poster-480.webp 480w, /images/lectures/oded-lecture-poster.webp 900w"
-                  sizes="(max-width: 768px) 340px, 420px"
-                  type="image/webp"
-                />
-                <img
-                  src="/images/lectures/oded-lecture-poster.jpg"
-                  alt="הרצאת מכירות שטח וניהול עם עודד פרץ: על האספלט, 25 שנות ניסיון בשטח"
-                  width="900"
-                  height="1200"
-                  fetchpriority="high"
-                  decoding="async"
-                  class="lec-portrait-img w-full h-auto block"
-                />
-              </picture>
-            </figure>
-          </div>
+        <!-- 31.2 פס העובדות מתחת לפתיחה -->
+        <div
+          class="lec-meta-line mt-6 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm font-bold"
+          aria-label="נתוני ההרצאה"
+        >
+          {active.facts.map((fact, idx) => (
+            <>
+              {idx > 0 && <span class="lec-meta-sep" aria-hidden="true">|</span>}
+              <span>{fact}</span>
+            </>
+          ))}
         </div>
       </div>
     </section>
 
-    <!-- 2. מה הצוות שלכם לוקח משם -->
-    <section class="lec-band lec-band-stone lec-band-divider" aria-labelledby="lec-topics-title">
+    <!-- 31.3 למה עוד הרצאת מכירות? -->
+    <section class="lec-band lec-band-paper lec-band-divider" aria-labelledby="lec-why-title">
       <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10">
-        <h2 data-reveal id="lec-topics-title" class="lec-h2">
-          מה הצוות שלכם לוקח משם
-        </h2>
-        <ol class="mt-5 m-0 p-0 list-none grid sm:grid-cols-2 gap-4" data-reveal-group>
-          {axes.map((line, idx) => (
-            <li class:list={["lec-card lec-axis-card", idx === axes.length - 1 && "sm:col-span-2"]}>
-              <span class="lec-axis-num" aria-hidden="true">
-                {idx + 1}
-              </span>
-              <strong class="lec-axis-text">{line}</strong>
-            </li>
-          ))}
-        </ol>
+        <div class="lec-panel max-w-3xl">
+          <h2 id="lec-why-title" class="lec-h2">
+            {LECTURE_COPY.whyBlock.heading}
+          </h2>
+          <p class="lec-p mt-3.5">
+            {LECTURE_COPY.whyBlock.paragraph}
+          </p>
+          <ul class="mt-4 m-0 p-0 list-none space-y-2">
+            {LECTURE_COPY.whyBlock.bullets.map((bullet) => (
+              <li class="lec-p font-bold">✓ {bullet}</li>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
 
-    <!-- 3. מה מקבלים -->
-    <section class="lec-band lec-band-paper lec-band-divider" aria-labelledby="lec-get-title">
+    <!-- 31.4 עם מה הצוות יוצא מהחדר -->
+    <section class="lec-band lec-band-stone lec-band-divider" aria-labelledby="lec-topics-title">
       <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10">
-        <div data-reveal class="lec-panel max-w-3xl">
-          <h2 id="lec-get-title" class="lec-h2">
-            מה מקבלים
+        <h2 data-reveal id="lec-topics-title" class="lec-h2">
+          {LECTURE_COPY.takeaways.heading}
+        </h2>
+        <ul class="mt-5 m-0 p-0 list-none grid sm:grid-cols-2 gap-4" data-reveal-group>
+          {LECTURE_COPY.takeaways.items.map((item, idx) => (
+            <li class:list={["lec-card lec-axis-card", idx === LECTURE_COPY.takeaways.items.length - 1 && "sm:col-span-2"]}>
+              <div class="min-w-0">
+                <strong class="lec-axis-text block">{item.title}</strong>
+                <p class="lec-p mt-1 mb-0 text-sm sm:text-base">{item.body}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- פוסטר ההרצאה (שמור ללא שינוי בתמונה) -->
+    <section class="lec-band lec-band-paper lec-band-divider" aria-label="פוסטר ההרצאה">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10">
+        <figure class="lec-portrait-frame m-0 mx-auto max-w-[340px] sm:max-w-[400px]">
+          <picture>
+            <source
+              srcset="/images/lectures/oded-lecture-poster-480.webp 480w, /images/lectures/oded-lecture-poster.webp 900w"
+              sizes="(max-width: 768px) 340px, 400px"
+              type="image/webp"
+            />
+            <img
+              src="/images/lectures/oded-lecture-poster.jpg"
+              alt={LECTURE_COPY.poster.alt}
+              width="900"
+              height="1200"
+              loading="lazy"
+              decoding="async"
+              class="lec-portrait-img w-full h-auto block"
+            />
+          </picture>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 31.5 מי מעביר את ההרצאה -->
+    <section class="lec-band lec-band-stone lec-band-divider" aria-labelledby="lec-speaker-title">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10">
+        <div class="lec-panel max-w-3xl">
+          <h2 id="lec-speaker-title" class="lec-h2">
+            {LECTURE_COPY.speaker.heading}
           </h2>
-          <ul class="mt-4 m-0 p-0 list-none space-y-2.5">
-            <li class="lec-line">סוכנים שעומדים במילה שלהם מול הלקוח</li>
-            <li class="lec-line">
-              מכירה שנשענת על שירות, זמינות ואמון ולא על הנחה
-            </li>
-            <li class="lec-line">
-              דרך עבודה בלי לחץ, שלקוחות מנוסים מעריכים
-            </li>
-            <li class="lec-line">
-              לקוחות שקונים גם שקט נפשי, לא רק מחיר
-            </li>
-          </ul>
-          <p class="lec-p mt-4">
-            עודד פרץ: 25 שנים בשטח ובניהול צוותי מכירות. כתב על כך מאמרים באתר
-            "על האספלט".
+          <p class="lec-p mt-3">
+            {LECTURE_COPY.speaker.bio}
           </p>
           <a
-            href="/about/"
-            class="lec-link inline-flex min-h-11 items-center gap-1.5 mt-2 text-base font-bold"
+            href={LECTURE_COPY.speaker.articlesHref}
+            class="lec-link inline-flex min-h-11 items-center gap-1.5 mt-3 text-base font-bold"
           >
-            עוד על עודד פרץ ←
+            {LECTURE_COPY.speaker.articlesLabel} ←
           </a>
         </div>
       </div>
     </section>
 
-    <!-- 4. שאלות נפוצות -->
+    <!-- 31.6 למי זה מתאים -->
+    <section class="lec-band lec-band-paper lec-band-divider" aria-labelledby="lec-audience-title">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10">
+        <h2 id="lec-audience-title" class="lec-h2">
+          {LECTURE_COPY.audience.heading}
+        </h2>
+        <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-4xl">
+          <div class="lec-card">
+            <h3 class="lec-h3 mb-2">{LECTURE_COPY.audience.agentsTitle}</h3>
+            <p class="lec-p">{LECTURE_COPY.audience.agentsBody}</p>
+          </div>
+          <div class="lec-card">
+            <h3 class="lec-h3 mb-2">{LECTURE_COPY.audience.managersTitle}</h3>
+            <p class="lec-p">{LECTURE_COPY.audience.managersBody}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 31.7 שאלות נפוצות -->
     <section class="lec-band lec-band-stone lec-band-divider" aria-labelledby="lec-faq-title">
       <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10">
         <h2 data-reveal id="lec-faq-title" class="lec-h2">
-          שאלות נפוצות
+          {LECTURE_COPY.faq.heading}
         </h2>
         <div class="mt-5 space-y-3 max-w-3xl" data-reveal-group>
-          {lectureFaqs.map((item) => (
+          {active.faqs.map((item) => (
             <details class="lec-card lec-faq">
               <summary class="lec-faq-summary font-bold text-base cursor-pointer">
                 <span>{item.q}</span>
@@ -227,7 +242,7 @@ const axes = [
       </div>
     </section>
 
-    <!-- 5. צור קשר -->
+    <!-- 31.8 טופס עדכון (soon) / פנייה (booking) -->
     <section
       class="lec-band lec-band-paper lec-band-divider"
       aria-labelledby="lec-contact-title"
@@ -235,107 +250,217 @@ const axes = [
       <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10">
         <div class="grid lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] gap-6 lg:gap-10 items-start">
           <div>
-            <h2 data-reveal id="lec-contact-title" class="lec-h2">
-              רוצים להביא את ההרצאה לצוות שלכם?
-            </h2>
-            <ol class="mt-3 m-0 pe-0 ps-5 list-decimal space-y-2 lec-p">
-              <li>משאירים פרטים בטופס.</li>
-              <li>שיחת תיאום: נכיר את הצוות ונתאים את ההרצאה אליו.</li>
-              <li>ההרצאה מתקיימת אצלכם בחברה, לסוכנים ולמנהלים יחד.</li>
-            </ol>
+            {isSoon ? (
+              <>
+                <h2 data-reveal id="lec-contact-title" class="lec-h2">
+                  {LECTURE_COPY.form.soon.heading}
+                </h2>
+                <p class="mt-3 lec-p">
+                  {LECTURE_COPY.form.soon.subline}
+                </p>
+              </>
+            ) : (
+              <>
+                <h2 data-reveal id="lec-contact-title" class="lec-h2">
+                  {LECTURE_COPY.form.booking.heading}
+                </h2>
+                <ol class="mt-3 m-0 pe-0 ps-5 list-decimal space-y-2 lec-p">
+                  {LECTURE_COPY.form.booking.steps.map((step) => (
+                    <li>{step}</li>
+                  ))}
+                </ol>
+              </>
+            )}
             <p class="mt-5 text-sm sm:text-base lec-p">
-              פרטי החברה ופרטי הקשר נשמרים בדיסקרטיות.
+              {LECTURE_COPY.form.discretionNote}
             </p>
           </div>
 
           <div>
             <CustomerAccountGate nextPath="/services/lectures/">
               <div class="lec-form-card p-5 sm:p-7 rounded-2xl">
-                <h3 class="lec-h3 mb-1">{ctaText}</h3>
-                <p class="lec-p mb-4">
-                  השאירו פרטי חברה ופרטי קשר ונחזור אליכם.
-                </p>
-                <form id="lecture-inquiry-form" class="space-y-4" novalidate>
-                  <div class="grid sm:grid-cols-2 gap-4">
-                    <div>
-                      <label for="lec-org" class="lec-label">
-                        שם החברה *
-                      </label>
-                      <input
-                        id="lec-org"
-                        type="text"
-                        name="organizationName"
-                        required
-                        minlength="2"
-                        maxlength="150"
-                        autocomplete="organization"
-                        class={fieldClass}
-                      />
-                    </div>
-                    <div>
-                      <label for="lec-name" class="lec-label">
-                        איש קשר *
-                      </label>
-                      <input
-                        id="lec-name"
-                        type="text"
-                        name="contactName"
-                        required
-                        minlength="2"
-                        maxlength="100"
-                        autocomplete="name"
-                        class={fieldClass}
-                      />
-                    </div>
-                  </div>
-                  <div class="grid sm:grid-cols-2 gap-4">
-                    <div>
-                      <label for="lec-phone" class="lec-label">
-                        טלפון (או מייל)
-                      </label>
-                      <input
-                        id="lec-phone"
-                        type="tel"
-                        name="contactPhone"
-                        minlength="9"
-                        maxlength="15"
-                        pattern="0[0-9\-]{8,14}"
-                        autocomplete="tel"
-                        class={fieldClass}
-                      />
-                    </div>
-                    <div>
-                      <label for="lec-email" class="lec-label">
-                        מייל (או טלפון)
-                      </label>
-                      <input
-                        id="lec-email"
-                        type="email"
-                        name="contactEmail"
-                        maxlength="150"
-                        autocomplete="email"
-                        class={fieldClass}
-                      />
-                    </div>
-                  </div>
-                  <p
-                    id="lecture-inquiry-status"
-                    role="status"
-                    aria-live="polite"
-                    class="hidden text-base font-medium px-4 py-3 rounded-lg"
-                  ></p>
-                  <button
-                    id="lecture-inquiry-submit"
-                    type="submit"
-                    class="btn-lift lec-submit w-full min-h-12 py-3.5 font-extrabold text-base rounded-xl cursor-pointer disabled:opacity-60 transition-colors"
-                  >
-                    {ctaText}
-                  </button>
-                </form>
+                {isSoon ? (
+                  <>
+                    <h3 class="lec-h3 mb-1">{LECTURE_COPY.form.soon.heading}</h3>
+                    <p class="lec-p mb-4 text-sm sm:text-base">
+                      {LECTURE_COPY.form.soon.subline}
+                    </p>
+                    <form
+                      id="lecture-inquiry-form"
+                      data-mode="soon"
+                      class="space-y-4"
+                      novalidate
+                    >
+                      <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                          <label for="lec-name" class="lec-label">
+                            שם *
+                          </label>
+                          <input
+                            id="lec-name"
+                            type="text"
+                            name="name"
+                            required
+                            minlength="2"
+                            maxlength="100"
+                            autocomplete="name"
+                            class={fieldClass}
+                          />
+                        </div>
+                        <div>
+                          <label for="lec-email" class="lec-label">
+                            מייל *
+                          </label>
+                          <input
+                            id="lec-email"
+                            type="email"
+                            name="email"
+                            required
+                            maxlength="150"
+                            autocomplete="email"
+                            class={fieldClass}
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label for="lec-company" class="lec-label">
+                          חברה/תפקיד (לא חובה)
+                        </label>
+                        <input
+                          id="lec-company"
+                          type="text"
+                          name="company_or_role"
+                          maxlength="150"
+                          autocomplete="organization"
+                          class={fieldClass}
+                        />
+                      </div>
+                      <p
+                        id="lecture-inquiry-status"
+                        role="status"
+                        aria-live="polite"
+                        class="hidden text-base font-medium px-4 py-3 rounded-lg"
+                      ></p>
+                      <button
+                        id="lecture-inquiry-submit"
+                        type="submit"
+                        class="btn-lift lec-submit w-full min-h-12 py-3.5 font-extrabold text-base rounded-xl cursor-pointer disabled:opacity-60 transition-colors"
+                      >
+                        {LECTURE_COPY.form.soon.submitLabel}
+                      </button>
+                      <p class="text-xs text-[#475569] m-0">
+                        {LECTURE_COPY.form.soon.privacyNote}{" "}
+                        <a href="/privacy/" class="font-bold underline text-[#1F5FBF] hover:text-[#1A52A6]">
+                          מדיניות הפרטיות
+                        </a>
+                      </p>
+                    </form>
+                  </>
+                ) : (
+                  <>
+                    <h3 class="lec-h3 mb-1">{LECTURE_COPY.form.booking.cardHeading}</h3>
+                    <p class="lec-p mb-4">
+                      {LECTURE_COPY.form.booking.cardSubline}
+                    </p>
+                    <form
+                      id="lecture-inquiry-form"
+                      data-mode="booking"
+                      class="space-y-4"
+                      novalidate
+                    >
+                      <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                          <label for="lec-org" class="lec-label">
+                            שם החברה *
+                          </label>
+                          <input
+                            id="lec-org"
+                            type="text"
+                            name="organizationName"
+                            required
+                            minlength="2"
+                            maxlength="150"
+                            autocomplete="organization"
+                            class={fieldClass}
+                          />
+                        </div>
+                        <div>
+                          <label for="lec-name" class="lec-label">
+                            איש קשר *
+                          </label>
+                          <input
+                            id="lec-name"
+                            type="text"
+                            name="contactName"
+                            required
+                            minlength="2"
+                            maxlength="100"
+                            autocomplete="name"
+                            class={fieldClass}
+                          />
+                        </div>
+                      </div>
+                      <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                          <label for="lec-phone" class="lec-label">
+                            טלפון (או מייל)
+                          </label>
+                          <input
+                            id="lec-phone"
+                            type="tel"
+                            name="contactPhone"
+                            minlength="9"
+                            maxlength="15"
+                            pattern="0[0-9\-]{8,14}"
+                            autocomplete="tel"
+                            class={fieldClass}
+                          />
+                        </div>
+                        <div>
+                          <label for="lec-email" class="lec-label">
+                            מייל (או טלפון)
+                          </label>
+                          <input
+                            id="lec-email"
+                            type="email"
+                            name="contactEmail"
+                            maxlength="150"
+                            autocomplete="email"
+                            class={fieldClass}
+                          />
+                        </div>
+                      </div>
+                      <p
+                        id="lecture-inquiry-status"
+                        role="status"
+                        aria-live="polite"
+                        class="hidden text-base font-medium px-4 py-3 rounded-lg"
+                      ></p>
+                      <button
+                        id="lecture-inquiry-submit"
+                        type="submit"
+                        class="btn-lift lec-submit w-full min-h-12 py-3.5 font-extrabold text-base rounded-xl cursor-pointer disabled:opacity-60 transition-colors"
+                      >
+                        {LECTURE_COPY.form.booking.submitLabel}
+                      </button>
+                    </form>
+                  </>
+                )}
               </div>
             </CustomerAccountGate>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- 31.9 שיתוף -->
+    <section class="lec-band lec-band-stone lec-band-divider" aria-label="שיתוף עמוד ההרצאה">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <ShareBar
+          title={LECTURE_COPY.brandTitle}
+          url="/services/lectures/"
+          message={LECTURE_COPY.shareText}
+        />
       </div>
     </section>
 
@@ -345,12 +470,14 @@ const axes = [
           .querySelectorAll("[data-lec-focus-form]")
           .forEach(function (btn) {
             btn.addEventListener("click", function (e) {
-              var org = document.getElementById("lec-org");
+              var firstInput =
+                document.getElementById("lec-org") ||
+                document.getElementById("lec-name");
               var form = document.getElementById("lecture-inquiry-form");
               if (form) {
                 e.preventDefault();
                 form.scrollIntoView({ behavior: "smooth", block: "center" });
-                if (org) org.focus({ preventScroll: true });
+                if (firstInput) firstInput.focus({ preventScroll: true });
               }
             });
           });
@@ -375,43 +502,79 @@ const axes = [
         form.addEventListener("submit", async function (e) {
           e.preventDefault();
           if (!form.reportValidity()) return;
+          var mode = form.getAttribute("data-mode") || "soon";
           var d = new FormData(form);
-          var phone = String(d.get("contactPhone") || "").trim();
-          var email = String(d.get("contactEmail") || "").trim();
-          if (!phone && !email) {
-            show("יש להזין טלפון או מייל כדי שנוכל לחזור אליכם.", "error");
-            var pEl = document.getElementById("lec-phone");
-            if (pEl) pEl.focus();
-            return;
-          }
-          var payload = {
-            contactName: d.get("contactName"),
-            contactPhone: phone,
-            contactEmail: email,
-            organizationName: d.get("organizationName"),
-            eventType: "הרצאה לצוות",
-            eventContext: "פנייה מעמוד ההרצאה",
-          };
           submit.disabled = true;
           var label = submit.textContent;
           submit.textContent = "שולח...";
+
           try {
-            var res = await fetch("/api/submit-lecture-inquiry", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(payload),
-            });
-            var body = await res.json().catch(function () {
-              return null;
-            });
-            if (res.ok && body && body.ok !== false) {
-              show("הפרטים נשלחו. נחזור אליכם בהקדם.", "success");
-              form.reset();
+            if (mode === "soon") {
+              var name = String(d.get("name") || "").trim();
+              var email = String(d.get("email") || "").trim();
+              var company = String(d.get("company_or_role") || "").trim();
+              var catLabel = "הרצאה – עדכון כשתהיה מוכנה";
+              var resSoon = await fetch("/api/submit-contact", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", Accept: "application/json" },
+                body: JSON.stringify({
+                  category: "lecture-updates",
+                  service: catLabel,
+                  subject: catLabel,
+                  name: name,
+                  email: email,
+                  phone: "",
+                  company_or_role: company,
+                  message: company
+                    ? "חברה או תפקיד: " + company
+                    : "הרשמה לעדכון כשההרצאה תהיה מוכנה",
+                }),
+              });
+              var bodySoon = await resSoon.json().catch(function () {
+                return null;
+              });
+              if (resSoon.ok && bodySoon && bodySoon.ok !== false) {
+                show("תודה. נעדכן אתכם כשההרצאה תהיה מוכנה.", "success");
+                form.reset();
+              } else {
+                show(
+                  (bodySoon && bodySoon.error) || "משהו השתבש. אפשר לנסות שוב.",
+                  "error",
+                );
+              }
             } else {
-              show(
-                (body && body.error) || "משהו השתבש. אפשר לנסות שוב.",
-                "error",
-              );
+              var phone = String(d.get("contactPhone") || "").trim();
+              var contactEmail = String(d.get("contactEmail") || "").trim();
+              if (!phone && !contactEmail) {
+                show("יש להזין טלפון או מייל כדי שנוכל לחזור אליכם.", "error");
+                var pEl = document.getElementById("lec-phone");
+                if (pEl) pEl.focus();
+                return;
+              }
+              var resBook = await fetch("/api/submit-lecture-inquiry", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  contactName: d.get("contactName"),
+                  contactPhone: phone,
+                  contactEmail: contactEmail,
+                  organizationName: d.get("organizationName"),
+                  eventType: "הרצאה לצוות",
+                  eventContext: "פנייה מעמוד ההרצאה",
+                }),
+              });
+              var bodyBook = await resBook.json().catch(function () {
+                return null;
+              });
+              if (resBook.ok && bodyBook && bodyBook.ok !== false) {
+                show("הפרטים נשלחו. נחזור אליכם בהקדם.", "success");
+                form.reset();
+              } else {
+                show(
+                  (bodyBook && bodyBook.error) || "משהו השתבש. אפשר לנסות שוב.",
+                  "error",
+                );
+              }
             }
           } catch (err) {
             show("משהו השתבש. אפשר לנסות שוב.", "error");
@@ -451,6 +614,18 @@ const axes = [
       background: linear-gradient(180deg, #faf6f0 0%, var(--lec-paper) 100%);
       color: var(--lec-ink);
       border-bottom: 1px solid var(--lec-line);
+    }
+    .lec-soon-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background-color: #1a52a6;
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      line-height: 1.35;
+      white-space: nowrap;
     }
     .lec-eyebrow {
       color: var(--lec-accent);
