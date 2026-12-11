@@ -31,39 +31,46 @@ const takeaways = [
     data-lecture-status={status}
     dir="rtl"
     aria-label={lectureTitle}
-    class="lec-hero-strip mt-4 sm:mt-5"
+    class:list={["work-sign", status === "soon" ? "work-sign--soon" : "work-sign--booking"]}
   >
-    <div class="lec-hero-strip-inner">
-      <div class="lec-hero-strip-copy">
-        <div class="lec-hero-strip-head">
-          <span class={status === "soon" ? "lec-strip-badge lec-strip-badge-soon" : "lec-strip-badge"}>
-            {status === "soon" ? "בקרוב" : "לחברות ולצוותי מכירות"}
-          </span>
-          <h2 class="lec-strip-title">{lectureTitle}</h2>
+    <div class="work-sign-inner">
+      {status === "soon" && <div class="work-sign-hazard" aria-hidden="true"></div>}
+      <div class="work-sign-body">
+        <div class="work-sign-copy">
+          <div class="work-sign-head">
+            <span class="work-sign-badge">
+              {status === "soon" ? "בקרוב" : "לחברות ולצוותי מכירות"}
+            </span>
+            <h2 class="work-sign-title">{lectureTitle}</h2>
+          </div>
+          <p class="work-sign-desc">
+            {status === "soon"
+              ? "הרצאה לצוותי מכירות שטח, מתוך 25 שנות ניסיון בשטח. רוצים לשמוע כשהיא מוכנה?"
+              : "הרצאה לצוותי מכירות שטח, מתוך 25 שנות ניסיון בשטח."}
+          </p>
         </div>
-        <p class="lec-strip-desc">
-          {status === "soon"
-            ? "הרצאה לצוותי מכירות שטח, מתוך 25 שנות ניסיון בשטח. רוצים לשמוע כשהיא מוכנה?"
-            : "הרצאה לצוותי מכירות שטח, מתוך 25 שנות ניסיון בשטח."}
-        </p>
-      </div>
-      <div class="lec-hero-strip-actions">
-        {status === "soon" ? (
-          <>
-            <a href="/contact/?category=lecture-updates" class="lec-strip-cta">
-              <span>עדכנו אותי</span>
-              <span aria-hidden="true">←</span>
+        <div class="work-sign-actions">
+          {status === "soon" ? (
+            <>
+              <a href="/contact/?category=lecture-updates" class="work-sign-cta">
+                <span>עדכנו אותי</span>
+                <svg class="sign-arrow-sm" width="20" height="14" viewBox="0 0 46 30" aria-hidden="true">
+                  <path d="M44 15H10M20 4 8 15l12 11" fill="none" stroke="currentColor" stroke-width="5" />
+                </svg>
+              </a>
+              <a href="/services/lectures/" class="work-sign-link">
+                מה יהיה בהרצאה
+              </a>
+            </>
+          ) : (
+            <a href="/services/lectures/" class="work-sign-cta work-sign-cta--booking">
+              <span>לפרטים ולהזמנה</span>
+              <svg class="sign-arrow-sm" width="20" height="14" viewBox="0 0 46 30" aria-hidden="true">
+                <path d="M44 15H10M20 4 8 15l12 11" fill="none" stroke="currentColor" stroke-width="5" />
+              </svg>
             </a>
-            <a href="/services/lectures/" class="lec-strip-link">
-              מה יהיה בהרצאה
-            </a>
-          </>
-        ) : (
-          <a href="/services/lectures/" class="lec-strip-cta">
-            <span>לפרטים ולהזמנה</span>
-            <span aria-hidden="true">←</span>
-          </a>
-        )}
+          )}
+        </div>
       </div>
     </div>
   </aside>
@@ -187,139 +194,185 @@ const takeaways = [
     padding: 20px 22px;
   }
 
-  /* Item 30: Homepage full-width lecture strip right below the Two Gates */
-  .lec-hero-strip {
-    background-color: #EEF4FC;
-    border: 1.5px solid #1F5FBF;
-    border-inline-start: 4px solid #1A52A6;
-    border-radius: 12px;
-    padding: 12px 16px;
-    color: #1C1713;
+  /* Item 32d: WorkSign (orange road-works sign in soon mode, blue road sign in booking mode) */
+  .work-sign {
+    width: 100%;
+    padding: 5px;
+    border-radius: var(--radius-sign, 9px);
+    box-sizing: border-box;
     text-align: right;
   }
-  @media (min-width: 1024px) {
-    .lec-hero-strip {
-      padding: 12px 20px;
-    }
+  .work-sign--soon {
+    background-color: var(--color-sign-orange);
+    color: #111111;
   }
-  .lec-hero-strip-inner {
+  .work-sign--booking {
+    background-color: var(--color-sign-blue);
+    color: #ffffff;
+  }
+  .work-sign-inner {
+    border-radius: var(--radius-sign-inner, 6px);
+    overflow: hidden;
+  }
+  .work-sign--soon .work-sign-inner {
+    border: 3px solid #111111;
+  }
+  .work-sign--booking .work-sign-inner {
+    border: 3px solid #ffffff;
+  }
+  .work-sign-hazard {
+    height: 12px;
+    width: 100%;
+    background-image: repeating-linear-gradient(
+      -45deg,
+      #111111 0 10px,
+      var(--color-sign-orange) 10px 20px
+    );
+  }
+  .work-sign-body {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    align-items: stretch;
+    gap: 12px;
+    padding: 14px;
   }
   @media (min-width: 1024px) {
-    .lec-hero-strip-inner {
+    .work-sign-body {
       flex-direction: row;
       align-items: center;
       justify-content: space-between;
       gap: 20px;
+      padding: 14px 18px;
     }
   }
-  .lec-hero-strip-copy {
+  .work-sign-copy {
     min-width: 0;
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
     gap: 4px;
   }
-  .lec-hero-strip-head {
+  .work-sign-head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
   }
-  .lec-strip-badge {
+  .work-sign-badge {
     display: inline-flex;
     align-items: center;
     padding: 2px 9px;
-    border-radius: 999px;
-    background-color: #1F5FBF;
-    color: #FFFFFF;
-    font-size: 0.75rem;
+    border-radius: 4px;
+    font-size: 14px;
     font-weight: 800;
-    line-height: 1.35;
+    line-height: 1.3;
     white-space: nowrap;
   }
-  .lec-strip-badge-soon {
-    background-color: #1A52A6;
+  .work-sign--soon .work-sign-badge {
+    background-color: #111111;
+    color: var(--color-sign-orange);
   }
-  :global(#main-content) .lec-strip-title {
+  .work-sign--booking .work-sign-badge {
+    background-color: #ffffff;
+    color: var(--color-sign-blue);
+  }
+  :global(#main-content) .work-sign-title {
     margin: 0 !important;
-    font-size: 0.96875rem !important;
-    font-weight: 900 !important;
-    line-height: 1.3 !important;
-    color: #111827 !important;
+    font-size: 21px !important;
+    font-weight: 800 !important;
+    line-height: 1.15 !important;
+    letter-spacing: -0.01em;
   }
   @media (min-width: 1024px) {
-    :global(#main-content) .lec-strip-title {
-      font-size: 1.03125rem !important;
+    :global(#main-content) .work-sign-title {
+      font-size: 24px !important;
     }
   }
-  :global(#main-content) .lec-strip-desc {
-    margin: 0 !important;
-    font-size: 0.84375rem !important;
-    font-weight: 500 !important;
-    line-height: 1.45 !important;
-    color: #334155 !important;
+  .work-sign--soon .work-sign-title {
+    color: #111111 !important;
   }
-  .lec-hero-strip-actions {
+  .work-sign--booking .work-sign-title {
+    color: #ffffff !important;
+  }
+  :global(#main-content) .work-sign-desc {
+    margin: 0 !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    line-height: 1.45 !important;
+  }
+  .work-sign--soon .work-sign-desc {
+    color: #111111 !important;
+  }
+  .work-sign--booking .work-sign-desc {
+    color: #ffffff !important;
+  }
+  .work-sign-actions {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 6px;
+    gap: 8px;
     flex-shrink: 0;
   }
   @media (min-width: 1024px) {
-    .lec-hero-strip-actions {
+    .work-sign-actions {
       flex-direction: row;
       align-items: center;
       gap: 14px;
     }
   }
-  .lec-strip-cta {
+  .work-sign-cta {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    min-height: 44px;
-    padding: 8px 18px;
-    border-radius: 8px;
-    background-color: #1F5FBF;
-    border: 1px solid #1F5FBF;
-    color: #FFFFFF !important;
-    font-size: 0.9rem;
+    gap: 8px;
+    min-height: 46px;
+    padding: 10px 20px;
+    border-radius: var(--radius-btn, 6px);
+    background-color: #111111;
+    color: #ffffff !important;
+    font-size: 1rem;
     font-weight: 800;
-    line-height: 1.25;
+    line-height: 1.2;
     text-decoration: none !important;
     white-space: nowrap;
-    transition: background-color 150ms ease, border-color 150ms ease;
+    transition: background-color 200ms ease-out, transform 200ms ease-out;
   }
-  .lec-strip-cta:hover,
-  .lec-strip-cta:focus-visible {
-    background-color: #1A52A6;
-    border-color: #1A52A6;
-    color: #FFFFFF !important;
+  .work-sign-cta:hover {
+    background-color: #27272a;
   }
-  .lec-strip-cta:focus-visible,
-  .lec-strip-link:focus-visible {
-    outline: 2px solid #1F5FBF;
-    outline-offset: 2px;
+  .work-sign-cta:active {
+    transform: scale(0.98);
   }
-  .lec-strip-link {
+  .work-sign-cta:focus-visible,
+  .work-sign-link:focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+  .work-sign-cta--booking {
+    background-color: #ffffff;
+    color: var(--color-sign-blue) !important;
+  }
+  .work-sign-cta--booking:hover {
+    background-color: var(--color-ground);
+  }
+  .work-sign-link {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     min-height: 36px;
-    font-size: 0.8125rem;
+    font-size: 0.9375rem;
     font-weight: 700;
-    color: #1A52A6 !important;
+    color: #111111 !important;
     text-decoration: underline;
     text-underline-offset: 3px;
     white-space: nowrap;
   }
-  .lec-strip-link:hover {
-    color: #1F5FBF !important;
+  @media (prefers-reduced-motion: reduce) {
+    .work-sign-cta {
+      transition: none !important;
+    }
+    .work-sign-cta:active {
+      transform: none !important;
+    }
   }
   .lec-exec-grid {
     display: grid;
