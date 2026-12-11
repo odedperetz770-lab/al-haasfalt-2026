@@ -287,7 +287,7 @@ export const WIZARD_SERVICES: Record<WizardServiceId, WizardServiceConfig> = {
 
   'driver-shield': {
     id: 'driver-shield',
-    title: 'מגן נהג שטח — מכתב ערעור / דו״ח (טיוטה)',
+    title: 'מגן נהג וערעורים — מכתב ערעור / דו״ח (טיוטה)',
     subtitle: 'ניסוח מכתב פנייה וערעור על דו״ח תנועה/חניה בשטח',
     status: 'disabled',
     statusNote: 'טיוטה פנימית — ממתין לאישור משפטי של עודד',

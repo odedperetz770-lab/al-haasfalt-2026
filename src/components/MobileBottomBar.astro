@@ -1,20 +1,19 @@
 ---
-// Phones: bottom navigation with 5 items (home, services, question, contact, accessibility), in the
-// desktop header's look: cream bar, dark brown labels, a terracotta line on the current section.
+// Phones: bottom navigation with 5 items (בית, ההרצאה, קורות חיים, שירותים, נגישות).
 // The accessibility item opens the same panel as the desktop floating button (AccessibilityWidget.astro).
 const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const isHome = currentPath === "/";
 const isLectures = currentPath.startsWith("/services/lectures");
 const isCv = currentPath.startsWith("/services/cv") || currentPath.startsWith("/services/executive-resume") || currentPath.startsWith("/tools/resume-builder");
 // Service pages outside lectures/CV mark "שירותים".
 const SERVICE_PREFIXES = ["/services", "/goready", "/database", "/tools", "/documents", "/ar/services", "/ar/goready"];
-const isServices = !isLectures && !isCv && SERVICE_PREFIXES.some((p) => currentPath.startsWith(p));
-const isContact = currentPath.startsWith("/contact");
+const isServices = !isHome && !isLectures && !isCv && SERVICE_PREFIXES.some((p) => currentPath.startsWith(p));
 
 const links = [
+  { key: "home", href: "/", label: "בית", active: isHome, icon: '<path d="M3 10.5L12 3l9 7.5" /><path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5" />' },
   { key: "lectures", href: "/services/lectures/", label: "ההרצאה", active: isLectures, icon: '<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><path d="M12 19v4" /><path d="M8 23h8" />' },
   { key: "cv", href: "/services/cv/", label: "קורות חיים", active: isCv, icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /><path d="M8 13h8" /><path d="M8 17h5" />' },
   { key: "services", href: "/services/", label: "שירותים", active: isServices, icon: '<rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" />' },
-  { key: "contact", href: "/contact/", label: "פניות", active: isContact, icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /><path d="M8 9h8" /><path d="M8 13h5" />' },
 ];
 ---
 
@@ -59,17 +58,19 @@ const links = [
     const here = location.pathname.replace(/\/+$/, "") || "/";
     const servicePrefixes = (document.getElementById("mobile-bottom-bar")?.dataset.servicePrefixes || "/services").split(",");
     document.querySelectorAll<HTMLAnchorElement>("[data-bottom-nav]").forEach((a) => {
-      const target = (a.getAttribute("href") || "/").replace(/\/+$/, "") || "/";
+      const isHomePath = here === "/";
       const isLec = here.startsWith("/services/lectures");
       const isCvPath = here.startsWith("/services/cv") || here.startsWith("/services/executive-resume") || here.startsWith("/tools/resume-builder");
       const active =
-        a.dataset.bottomNav === "lectures"
-          ? isLec
-          : a.dataset.bottomNav === "cv"
-            ? isCvPath
-            : a.dataset.bottomNav === "services"
-              ? !isLec && !isCvPath && servicePrefixes.some((p) => here.startsWith(p))
-              : here.startsWith(target);
+        a.dataset.bottomNav === "home"
+          ? isHomePath
+          : a.dataset.bottomNav === "lectures"
+            ? isLec
+            : a.dataset.bottomNav === "cv"
+              ? isCvPath
+              : a.dataset.bottomNav === "services"
+                ? !isHomePath && !isLec && !isCvPath && servicePrefixes.some((p) => here.startsWith(p))
+                : false;
       if (active) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     });
@@ -83,6 +84,9 @@ const links = [
     background-color: #FCFCFA;
     border-top: 1px solid #E5E4E0;
     box-shadow: 0 -6px 18px -12px rgba(34, 33, 32, 0.35);
+  }
+  :global(body.has-service-cta) #mobile-bottom-bar {
+    transform: translateY(100%);
   }
   .bottom-nav-link {
     position: relative;
@@ -98,7 +102,7 @@ const links = [
     padding: 4px 2px;
     color: #5E5C57;
     font: inherit;
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 700;
     line-height: 1;
     text-align: center;

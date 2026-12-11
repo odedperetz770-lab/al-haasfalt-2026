@@ -31,7 +31,7 @@ export function CookieBanner({ onAccept, onDismiss }: CookieBannerProps) {
             onClick={onDismiss}
             className="min-h-[44px] rounded-xl border border-slate-300 px-3 text-sm font-bold text-slate-700 cursor-pointer"
           >
-            סגירה
+            רק חיוניות
           </button>
         </div>
       </div>

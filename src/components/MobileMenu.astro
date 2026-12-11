@@ -1,6 +1,6 @@
 ---
-import { DOC_MODULES, DOCS_HUB_HREF, DOCS_SECTION_NAME, DOCS_STRIP, docItemHref, docModuleHref } from "../lib/documents-hub";
-// Compact mobile menu: every target appears once.
+import { DOCS_HUB_HREF } from "../lib/documents-hub";
+// Compact mobile menu (22א + 22ב): 6 main rows, single-open accordion, every target appears once.
 const current = Astro.url.pathname.replace(/\/+$/, "") || "/";
 const isArabic = current.startsWith("/ar");
 const isCurrent = (href: string) => {
@@ -8,46 +8,41 @@ const isCurrent = (href: string) => {
   return p !== "/" && (current === p || current.startsWith(`${p}/`));
 };
 
-// Order follows the desktop header (Header.astro): בית, השירותים (קורות חיים בתוכם), ידע ומאמרים, יש לי שאלה, צור קשר, כניסה.
-// 26.11.2026 (Oded): after בית come the three first items: knowledge, lecture, CV. The CV is not repeated in the services list.
 const navTop = [
-  { href: "/", label: "בית" },
-  { href: "/blog/", label: "ידע ומאמרים" },
+  { href: "/blog/", label: isArabic ? "مقالات ومعرفة" : "ידע ומאמרים" },
   ...(!isArabic ? [{ href: "/services/lectures/", label: "הרצאה למכירות שטח" }] : []),
-  { href: "/services/cv/", label: "קורות חיים" },
+  { href: isArabic ? "/ar/cv/" : "/services/cv/", label: isArabic ? "السيرة الذاتية" : "קורות חיים" },
 ];
-// Titles match the desktop service cards. Descriptions and prices stay on the pages, not in the menu.
-// Design proposal 20.11.2026: CV is one service among the others, not the first item of the whole menu.
+
 const services = [
   { href: "/services/small-claim-filing/", label: "תביעה קטנה: הגשה והגנה" },
-  { href: "/services/driver-shield/", label: "מגן נהג" },
+  { href: "/services/driver-shield/", label: "מגן נהג וערעורים" },
   { href: "/goready/", label: "מגיעים מוכנים" },
-  // 21.11.2026: the two home families that were missing from the menu (approved names, existing pages).
   { href: "/services/before-you-sign/", label: "לפני שחותמים · בדיקת חוזה" },
-  { href: "/documents/", label: "כל מסמך ומסמך: מכתבים והסכמים" },
   { href: "/services/right-timing/", label: "הזמן הנכון · ניתוח החלטה" },
   { href: "/database/", label: "מאגר עסקים B2B לפי אזור" },
 ];
-// Secondary links, grouped under collapsible sections. Labels are the existing ones.
-// Not repeated here: the proofreading and articles tools (they live in the documents section below),
-// and the small-claim and driver-shield services (they are in the services list above).
-const quickLinks = [
+
+const freeTools = [
   { href: "/tools/ats-check/", label: "בדיקת קו״ח חינם" },
   { href: "/tools/deadlines/", label: "מחשבון מועדים" },
 ];
+
+const docsLinks = [
+  { href: "/documents/agreements/", label: "הסכמים (3)" },
+  { href: "/documents/letters/", label: "מכתבים (4)" },
+  { href: "/services/labor/", label: "מכתבים לעובדים" },
+  { href: "/documents/proofreading/", label: "הגהה" },
+  { href: "/documents/articles/", label: "מאמרים" },
+];
+
 const rightsLinks = [
   { href: "/services/flight-compensation/", label: "פיצוי על טיסה" },
   { href: "/services/consumer/spam/", label: "פיצוי על ספאם" },
   { href: "/services/consumer/technician/", label: "איחור טכנאי" },
-  { href: "/services/labor/", label: "מכתבים לעובדים" },
   { href: "/services/demand-letter-response/", label: "מענה למכתב התראה" },
   { href: "/services/deposit-recovery/", label: "השבת פיקדון" },
 ];
-const navBottom = [
-  { href: "/ask/", label: "יש לי שאלה" },
-  { href: "/contact/", label: "צור קשר" },
-];
-const isHome = current === "/";
 ---
 
 <!-- The word "תפריט" next to the icon for non-technical users -->
@@ -57,48 +52,48 @@ const isHome = current === "/";
   class="site-menu-toggle inline-flex lg:hidden items-center gap-2 min-h-[44px] min-w-[44px] px-3 py-2 rounded-lg border border-[#E4E4E0] bg-white hover:bg-[#F7F7F5] text-[#222120] font-bold text-sm whitespace-nowrap shrink-0 cursor-pointer transition-colors"
   aria-expanded="false"
   aria-controls="mobile-menu"
-  aria-label="פתח תפריט ניווט"
+  aria-label={isArabic ? "فتح قائمة التنقل" : "פתח תפריט ניווט"}
 >
   <span class="site-menu-toggle-icon inline-flex flex-col gap-1" aria-hidden="true">
     <span class="hamburger-line block w-5 h-0.5 rounded-full bg-[#222120]"></span>
     <span class="hamburger-line block w-5 h-0.5 rounded-full bg-[#222120]"></span>
     <span class="hamburger-line block w-5 h-0.5 rounded-full bg-[#222120]"></span>
   </span>
-  <span id="mobile-menu-text" class="site-menu-toggle-label text-sm font-bold text-[#222120]">תפריט</span>
+  <span id="mobile-menu-text" class="site-menu-toggle-label text-sm font-bold text-[#222120]">{isArabic ? "القائمة" : "תפריט"}</span>
 </button>
 
 <div
   id="mobile-menu"
   dir="rtl"
-  class="mm-backdrop fixed inset-0 z-[80] bg-[#222120]/45 flex justify-start lg:hidden"
+  class="mm-backdrop fixed inset-0 z-[80] bg-[#222120]/45 flex justify-end lg:hidden"
   role="dialog"
   aria-modal="true"
-  aria-label="תפריט ניווט"
+  aria-label={isArabic ? "قائمة التنقل" : "תפריט ניווט"}
   aria-hidden="true"
   hidden
 >
-  <!-- Full-height Slide-over Drawer (RTL start edge) -->
-  <div class="mm-drawer w-[min(88vw,360px)] max-w-full h-[100dvh] bg-white flex flex-col overflow-hidden border-e border-[#E4E4E0]">
+  <!-- Full-height Slide-over Drawer (opens from left, same side as the menu button) -->
+  <div class="mm-drawer w-[min(88vw,360px)] max-w-full h-[100dvh] bg-white flex flex-col overflow-hidden border-s border-[#E4E4E0]">
 
     <!-- Top Header Bar with Title and clear 44px Close (X) button -->
-    <div class="flex items-center justify-between px-4 h-[60px] bg-white border-b border-[#E4E4E0] shrink-0">
-      <span id="mobile-drawer-title" class="text-base font-extrabold text-[#222120]">תפריט ניווט</span>
+    <div class="flex items-center justify-between px-4 h-[56px] bg-white border-b border-[#E4E4E0] shrink-0">
+      <span id="mobile-drawer-title" class="text-base font-extrabold text-[#222120]">{isArabic ? "قائمة التنقل" : "תפריט ניווט"}</span>
       <button
         type="button"
         id="mobile-menu-close-btn"
         class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-lg bg-[#F7F7F5] hover:bg-[#F2F1EE] text-[#222120] font-bold flex items-center justify-center transition-colors cursor-pointer border border-[#E4E4E0] text-lg leading-none"
-        aria-label="סגור תפריט"
+        aria-label={isArabic ? "إغلاق القائمة" : "סגור תפריט"}
       >
         ✕
       </button>
     </div>
 
-    <!-- Scrollable Links Body -->
-    <div class="flex-1 overflow-y-auto overscroll-contain px-4 py-4 space-y-4 pb-10">
+    <!-- Scrollable Links Body: 6 main rows fit cleanly above the fixed footer -->
+    <div class="flex-1 overflow-y-auto overscroll-contain px-4 py-3 space-y-2.5">
 
-      <nav class="mm-list" aria-label="ניווט ראשי">
+      <nav class="mm-list" aria-label={isArabic ? "التنقل الرئيسي" : "ניווט ראשי"}>
         {navTop.map((item) => {
-          const active = item.href === "/" ? isHome : isCurrent(item.href);
+          const active = isCurrent(item.href);
           return (
             <a
               href={item.href}
@@ -112,11 +107,11 @@ const isHome = current === "/";
         })}
       </nav>
 
-      <!-- Sub-category accordions (closed by default, tap to expand inline) -->
+      <!-- 3 single-open accordions (rows 4-6) -->
       <div class="mm-accordions space-y-2">
-        <details class="mm-fold">
+        <details class="mm-fold" name="mm-groups">
           <summary>
-            <span id="mm-services-heading">השירותים</span>
+            <span id="mm-services-heading">{isArabic ? "الخدمات" : "שירותים"}</span>
             <span class="mm-sign" aria-hidden="true"><span class="mm-sign-closed">+</span><span class="mm-sign-open">−</span></span>
           </summary>
           <nav class="mm-fold-body" aria-labelledby="mm-services-heading">
@@ -130,73 +125,67 @@ const isHome = current === "/";
                 <span>{item.label}</span><span class="mm-arrow" aria-hidden="true">←</span>
               </a>
             ))}
-            <a href="/services/" data-astro-prefetch="hover" class="mobile-menu-link mm-all">כל השירותים <span aria-hidden="true">←</span></a>
+            <div class="mm-free-row">
+              <span class="mm-free-label">כלים חינם:</span>
+              <div class="mm-free-links">
+                {freeTools.map((tool) => (
+                  <a href={tool.href} data-astro-prefetch="hover" class="mobile-menu-link mm-free-chip">
+                    {tool.label}
+                  </a>
+                ))}
+              </div>
+            </div>
+            <a href={isArabic ? "/ar/services/" : "/services/"} data-astro-prefetch="hover" class="mobile-menu-link mm-all">
+              {isArabic ? "جميع الخدمات" : "כל השירותים"} <span aria-hidden="true">←</span>
+            </a>
           </nav>
         </details>
 
-        <details class="mm-fold">
+        <details class="mm-fold" name="mm-groups">
           <summary>
-            <span>{DOCS_SECTION_NAME}</span>
+            <span>{isArabic ? "مستندات وقوالب" : "מסמכים ותבניות"}</span>
             <span class="mm-sign" aria-hidden="true"><span class="mm-sign-closed">+</span><span class="mm-sign-open">−</span></span>
           </summary>
           <div id="mm-docs-panel" class="mm-fold-body">
-            {DOC_MODULES.map((m) => (
-              <div class="mm-docs-group">
-                <a href={docModuleHref(m)} class="mobile-menu-link mm-docs-title"><span aria-hidden="true">{m.icon}</span> {m.title}</a>
-                <ul>
-                  {m.items.map((it) => (
-                    <li>
-                      <a href={docItemHref(m, it)} class="mobile-menu-link mm-docs-item">
-                        <span>{it.label}</span>
-                        {!it.href && <span class="mm-docs-soon">בקרוב</span>}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+            {docsLinks.map((d) => (
+              <a href={d.href} data-astro-prefetch="hover" class="mobile-menu-link mm-docs-item" aria-current={isCurrent(d.href) ? "page" : undefined}>
+                <span>{d.label}</span><span class="mm-arrow" aria-hidden="true">←</span>
+              </a>
             ))}
-            <p class="mm-docs-strip">
-              {DOCS_STRIP.map((s) => (<span><span aria-hidden="true">{s.icon}</span> {s.text}</span>))}
-            </p>
-            <a href={DOCS_HUB_HREF} class="mobile-menu-link mm-all">{DOCS_SECTION_NAME} <span aria-hidden="true">←</span></a>
+            <a href={isArabic ? "/ar/documents/" : DOCS_HUB_HREF} data-astro-prefetch="hover" class="mobile-menu-link mm-all">
+              {isArabic ? "لكل المستندات والقوالب" : "לכל המסמכים והתבניות"} <span aria-hidden="true">←</span>
+            </a>
           </div>
         </details>
 
-        <details class="mm-fold">
+        <details class="mm-fold" name="mm-groups">
           <summary>
-            <span>גישה מהירה</span>
-            <span class="mm-sign" aria-hidden="true"><span class="mm-sign-closed">+</span><span class="mm-sign-open">−</span></span>
-          </summary>
-          <div class="mm-fold-body">
-            {quickLinks.map((q) => (
-              <a href={q.href} class="mobile-menu-link mm-docs-item"><span>{q.label}</span><span class="mm-arrow" aria-hidden="true">←</span></a>
-            ))}
-          </div>
-        </details>
-
-        <details class="mm-fold">
-          <summary>
-            <span>זכויות ופיצויים</span>
+            <span>{isArabic ? "الحقوق والتعويضات" : "זכויות ופיצויים"}</span>
             <span class="mm-sign" aria-hidden="true"><span class="mm-sign-closed">+</span><span class="mm-sign-open">−</span></span>
           </summary>
           <div class="mm-fold-body">
             {rightsLinks.map((q) => (
-              <a href={q.href} class="mobile-menu-link mm-docs-item"><span>{q.label}</span><span class="mm-arrow" aria-hidden="true">←</span></a>
+              <a href={q.href} data-astro-prefetch="hover" class="mobile-menu-link mm-docs-item" aria-current={isCurrent(q.href) ? "page" : undefined}>
+                <span>{q.label}</span><span class="mm-arrow" aria-hidden="true">←</span>
+              </a>
             ))}
           </div>
         </details>
       </div>
 
-      <nav class="mm-list" aria-label="עוד באתר">
-        {navBottom.map((item) => (
-          <a href={item.href} data-astro-prefetch="hover" class="mobile-menu-link mm-row" aria-current={isCurrent(item.href) ? "page" : undefined}>
-            <span>{item.label}</span><span class="mm-arrow" aria-hidden="true">←</span>
-          </a>
-        ))}
-      </nav>
+    </div>
 
-      <a href="/account/" class="mobile-menu-link mm-login">ההזמנות והמסמכים שלי</a>
-
+    <!-- Fixed non-scrolling drawer footer -->
+    <div class="mm-footer shrink-0 border-t border-[#E4E4E0] bg-[#FCFCFA] px-4 py-3 space-y-2">
+      <a href="/ask/" data-astro-prefetch="hover" class="mobile-menu-link mm-footer-primary">
+        {isArabic ? "لدي سؤال" : "יש לי שאלה"}
+      </a>
+      <a href={isArabic ? "/ar/account/" : "/account/"} data-astro-prefetch="hover" class="mobile-menu-link mm-login">
+        {isArabic ? "طلباتي ومستنداتي" : "ההזמנות והמסמכים שלי"}
+      </a>
+      <a href="/contact/" data-astro-prefetch="hover" class="mobile-menu-link mm-footer-contact">
+        {isArabic ? "تواصل معنا" : "צור קשר"}
+      </a>
     </div>
 
   </div>
@@ -212,31 +201,90 @@ const isHome = current === "/";
   }
 
   const label = toggle?.querySelector(".site-menu-toggle-label");
+  const defaultLabel = label?.textContent || "תפריט";
 
   if (toggle && menu) {
+    let savedY = 0;
+
+    const behind = () => [...document.body.children].filter((el) => el !== menu);
+
+    const lockScroll = () => {
+      savedY = window.scrollY;
+      Object.assign(document.body.style, {
+        position: "fixed",
+        top: `-${savedY}px`,
+        left: "0",
+        right: "0",
+        width: "100%",
+      });
+    };
+
+    const unlockScroll = () => {
+      Object.assign(document.body.style, {
+        position: "",
+        top: "",
+        left: "",
+        right: "",
+        width: "",
+      });
+      window.scrollTo(0, savedY);
+    };
+
     const closeMenu = (restoreFocus = true) => {
       menu.classList.remove("is-open");
       menu.hidden = true;
       menu.setAttribute("aria-hidden", "true");
       toggle.setAttribute("aria-expanded", "false");
       toggle.classList.remove("is-open");
-      document.documentElement.classList.remove("overflow-hidden", "mobile-menu-open");
-      document.body.classList.remove("overflow-hidden", "mobile-menu-open");
-      if (label) label.textContent = "תפריט";
+      document.documentElement.classList.remove("mobile-menu-open");
+      document.body.classList.remove("mobile-menu-open");
+      behind().forEach((el) => el.removeAttribute("inert"));
+      unlockScroll();
+      if (label) label.textContent = defaultLabel;
       if (restoreFocus) toggle.focus();
     };
 
     const openMenu = () => {
+      lockScroll();
       menu.hidden = false;
       menu.setAttribute("aria-hidden", "false");
+      behind().forEach((el) => el.setAttribute("inert", ""));
       requestAnimationFrame(() => menu.classList.add("is-open"));
       toggle.setAttribute("aria-expanded", "true");
       toggle.classList.add("is-open");
-      document.documentElement.classList.add("overflow-hidden", "mobile-menu-open");
-      document.body.classList.add("overflow-hidden", "mobile-menu-open");
+      document.documentElement.classList.add("mobile-menu-open");
+      document.body.classList.add("mobile-menu-open");
       if (label) label.textContent = "סגירה";
       closeBtn?.focus();
     };
+
+    // Single-open accordion fallback for browsers without native <details name>
+    menu.querySelectorAll<HTMLDetailsElement>("details.mm-fold").forEach((d) => {
+      d.addEventListener("toggle", () => {
+        if (!d.open) return;
+        menu.querySelectorAll<HTMLDetailsElement>("details.mm-fold[open]").forEach((o) => {
+          if (o !== d) o.open = false;
+        });
+      });
+    });
+
+    // Focus trap inside drawer
+    menu.addEventListener("keydown", (e) => {
+      if (e.key !== "Tab") return;
+      const focusables = [...menu.querySelectorAll<HTMLElement>("a[href], button, summary")].filter(
+        (x) => x.offsetParent !== null,
+      );
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    });
 
     toggle.addEventListener("click", () => {
       const isOpen = toggle.getAttribute("aria-expanded") === "true";
@@ -245,7 +293,6 @@ const isHome = current === "/";
 
     closeBtn?.addEventListener("click", () => closeMenu());
 
-    // Close when clicking backdrop outside drawer
     menu.addEventListener("click", (e) => {
       if (e.target === menu) closeMenu();
     });
@@ -266,8 +313,9 @@ const isHome = current === "/";
   .mm-backdrop[hidden] { display: none !important; }
   .mm-drawer {
     background: #FFFFFF;
-    transform: translateX(100%);
+    transform: translateX(-100%);
     transition: transform 200ms ease;
+    padding-bottom: env(safe-area-inset-bottom);
   }
   .mm-backdrop.is-open .mm-drawer {
     transform: translateX(0);
@@ -294,13 +342,13 @@ const isHome = current === "/";
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 48px;
+    min-height: 46px;
     padding: 0 0.5rem;
     border-bottom: 1px solid #E4E4E0;
     background: #FFFFFF;
     color: #222120;
     font-weight: 700;
-    font-size: 1rem;
+    font-size: 0.96875rem;
     text-decoration: none;
     transition: background-color 150ms ease, color 150ms ease;
   }
@@ -342,12 +390,12 @@ const isHome = current === "/";
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 48px;
+    min-height: 46px;
     padding: 0 0.875rem;
     cursor: pointer;
     color: #222120;
     font-weight: 700;
-    font-size: 1rem;
+    font-size: 0.96875rem;
   }
   .mm-fold > summary::-webkit-details-marker { display: none; }
   .mm-fold > summary:focus-visible { outline: 2px solid #1F5FBF; outline-offset: -2px; }
@@ -373,18 +421,6 @@ const isHome = current === "/";
     flex-direction: column;
     gap: 0.125rem;
   }
-  .mm-docs-group { padding-top: 0.65rem; }
-  .mm-docs-title {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    min-height: 44px;
-    font-weight: 800;
-    font-size: 0.9375rem;
-    color: #222120;
-    text-decoration: none;
-  }
-  .mm-docs-group ul { list-style: none; margin: 0; padding: 0; }
   .mm-docs-item {
     display: flex;
     align-items: center;
@@ -402,33 +438,61 @@ const isHome = current === "/";
     background: #F2F1EE;
     color: #1F5FBF;
   }
-  .mm-docs-soon {
-    flex: none;
+  .mm-free-row {
+    margin-top: 0.4rem;
+    padding-top: 0.5rem;
+    border-top: 1px dashed #E4E4E0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .mm-free-label {
     font-size: 0.75rem;
-    font-weight: 700;
-    padding: 0.1rem 0.45rem;
-    border-radius: 6px;
-    color: #52545A;
-    background: #F2F1EE;
-    border: 1px solid #E4E4E0;
+    font-weight: 800;
+    color: #5E5C57;
+    padding: 0 0.5rem;
   }
-  .mm-docs-strip {
-    margin: 0.65rem 0 0;
-    padding: 0.55rem 0.75rem;
-    border-radius: 8px;
+  .mm-free-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0 0.25rem;
+  }
+  .mm-free-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.75rem;
+    border-radius: 999px;
+    border: 1px solid #E4E4E0;
     background: #FFFFFF;
-    border: 1px solid #E4E4E0;
-    display: grid;
-    gap: 0.2rem;
+    color: #222120;
     font-size: 0.8125rem;
-    font-weight: 600;
-    color: #3A3B3F;
+    font-weight: 700;
+    text-decoration: none;
   }
+  .mm-free-chip:hover {
+    border-color: #1F5FBF;
+    color: #1F5FBF;
+  }
+  .mm-footer-primary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    border-radius: 8px;
+    background: #1F5FBF;
+    color: #FFFFFF !important;
+    font-weight: 800;
+    font-size: 0.9375rem;
+    text-decoration: none;
+  }
+  .mm-footer-primary:hover { background: #1A52A6; }
   .mm-login {
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 46px;
+    min-height: 44px;
     border-radius: 8px;
     background: #FFFFFF;
     border: 1px solid #222120;
@@ -438,4 +502,15 @@ const isHome = current === "/";
     text-decoration: none;
   }
   .mm-login:hover { background: #F7F7F5; }
+  .mm-footer-contact {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    color: #1F5FBF;
+    font-weight: 700;
+    font-size: 0.875rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 </style>

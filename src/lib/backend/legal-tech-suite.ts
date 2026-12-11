@@ -85,7 +85,7 @@ export async function processSmartTriage(
   } else if (clean.includes("דוח") || clean.includes("תנועה") || clean.includes("קנס") || clean.includes("משטרה") || clean.includes("נקודות") || clean.includes("עיריי")) {
     serviceKey = "driver_shield";
     targetRoute = "/services/driver-shield/";
-    serviceTitle = "מגן נהג שטח — בדיקת כשלים בדו\"חות תנועה וחניה";
+    serviceTitle = "מגן נהג וערעורים — בדיקת כשלים בדו\"חות תנועה וחניה";
     summary = "בדיקת כשלים פרוצדורליים בדו\"ח לקראת בקשת ביטול או המרה באזהרה.";
     statutory = ["פקודת התעבורה [נוסח חדש]", "תקנות התעבורה, תשכ\"א-1961"];
     deadlineType = "traffic_ticket_appeal";

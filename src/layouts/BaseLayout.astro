@@ -331,7 +331,7 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
       ANALYTICS.gtmContainerId && (
         <script
           is:inline
-          set:html={`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${ANALYTICS.gtmContainerId}');`}
+          set:html={`(function(w,d,s,l,i){function loadGtm(){if(w.__ahGtmLoaded)return;w.__ahGtmLoaded=true;w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);}try{if(localStorage.getItem('asphalt_cookie_consent')==='accepted'){loadGtm();}}catch(_){}d.addEventListener('ah:consent-granted',loadGtm);})(window,document,'script','dataLayer','${ANALYTICS.gtmContainerId}');`}
         />
       )
     }
@@ -382,7 +382,7 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
       {showFamilyBanner && (
         <ServiceFamilyBanner pathname={Astro.url.pathname} isArabic={isArabicPage} />
       )}
-      {isDocServicePage && <MobileDocDesktopHint />}
+      {isDocServicePage && !isCvServicePage && <MobileDocDesktopHint />}
       <slot />
       {pageUpdated && <PageByline updated={pageUpdated} title={pageTitle} description={description} url={canonicalURL} />}
       {hasNextStep && (
