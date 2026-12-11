@@ -12,7 +12,7 @@ const labels = NAV_LINKS.filter((link) => !link.featured).map((link) => link.lab
 // first breadcrumb on every menu page.
 assert(labels.includes("סוכני שטח"), "field agents is in nav");
 assert(labels.includes("מעסיקים"), "employers is in nav");
-assert(labels.includes("כלים והסדרת הסכמים מסחריים") || labels.includes("המחלקה המשפטית") || labels.includes("כלים משפטיים והגנה") || labels.includes("חוזים, זכויות ותביעות"), "commercial agreements/legal is in nav");
+assert(labels.includes("כלים והסדרת הסכמים מסחריים") || labels.includes("המחלקה המשפטית") || labels.includes("כלים משפטיים והגנה") || labels.includes("חוזים, זכויות ותביעות") || labels.includes("עזרה משפטית בלי עורך דין"), "commercial agreements/legal is in nav");
 assert(labels.includes("ידע ומאמרים"), "knowledge/articles is in nav");
 assert(!labels.includes("דף הבית"), "home lives on the logo and breadcrumbs, not as a text item");
 assert(!labels.includes("הדרכות מקצועיות"), "trainings removed from nav");
@@ -22,7 +22,7 @@ const agentChildren = NAV_LINKS.find((link) => link.label === "סוכני שטח
 assert(!agentChildren?.some((c) => c.href === "/services/field-agent-calculator"), "calculator removed from nav");
 assert(agentChildren?.some((c) => c.href === "/database" || c.href === "/database/"), "B2B database reachable from the agents menu");
 
-const legalChildren = NAV_LINKS.find((link) => link.label === "כלים והסדרת הסכמים מסחריים" || link.label === "המחלקה המשפטית" || link.label === "כלים משפטיים והגנה" || link.label === "חוזים, זכויות ותביעות")?.children;
+const legalChildren = NAV_LINKS.find((link) => link.label === "כלים והסדרת הסכמים מסחריים" || link.label === "המחלקה המשפטית" || link.label === "כלים משפטיים והגנה" || link.label === "חוזים, זכויות ותביעות" || link.label === "עזרה משפטית בלי עורך דין")?.children;
 assert(!legalChildren?.some((c) => c.href === "/services/employer-claim"), "employer-claim removed from nav");
 assert(legalChildren?.some((c) => c.href.startsWith("/services/small-claim-filing")), "small claims is back in legal nav");
 for (const slug of ["worsened-terms", "deposit-recovery", "deal-cancellation"]) {

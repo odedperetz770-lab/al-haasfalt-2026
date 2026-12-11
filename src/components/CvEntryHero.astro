@@ -4,6 +4,7 @@ interface Props {
 }
 import { PRICES, priceLabel } from "../config/prices";
 import CvShowcase from "./CvShowcase.astro";
+import AtsQuickDropzone from "./AtsQuickDropzone.astro";
 const { priceIls = PRICES.cv_polish } = Astro.props;
 const execPriceIls = PRICES.cv_executive;
 // Session 2 design demo (19.11.2026): readable product excerpt instead of the tilted thumbnail.
@@ -67,23 +68,56 @@ const showcaseV2 = import.meta.env.PUBLIC_DESIGN_PREVIEW === "1";
       <div class="cv-opening">
         <h1>
           <span class="cv-h1-main" id="cve-h1-main">
-            הניסיון שלך.
-          </span>
-          <span class="cv-h1-sub" id="cve-h1-sub">
-            הצעד הבא.
+            כותבים ומשדרגים קורות חיים, עם בינה מלאכותית
           </span>
         </h1>
         <h2 class="cv-opening-sub" id="cve-subtitle">
-          קורות חיים לסוכני שטח ואנשי מכירות
+          לכל מקצוע, לסוכני שטח ולבכירים — מותאם למודעת הדרושים ולמערכות סינון (ATS).
         </h2>
         <p class="cv-opening-lead" id="cve-lead">
-          קורות חיים חדשים, שדרוג מסמך קיים או בדיקה חינמית. מתחילים מהמקום שבו
-          אתם נמצאים.
+          שמירה אוטומטית ל-14 יום, תצוגה חיה ואישור לפני הפקת קובצי PDF ו-Word.
         </p>
       </div>
 
-      <!-- Step 1: Explicit Choice (None Pre-Selected) -->
-      <div id="cve-chooser-view">
+      <!-- Item 26: Direct 1-click CTA + 2 secondary links (no intermediate "שלב 1 מתוך 2" step) -->
+      <div class="flex flex-col gap-3 mt-4">
+        <a
+          href="/services/cv-custom/?track=general&mode=scratch"
+          class="inline-flex items-center justify-center gap-2 min-h-[52px] w-full sm:w-auto px-6 py-3 rounded-xl bg-[#1F5FBF] hover:bg-[#1A52A6] text-white font-black text-base sm:text-lg no-underline transition-colors"
+        >
+          <span>מתחילים · <span data-live-price="cv_polish">{priceIls} ₪</span></span>
+          <span aria-hidden="true">←</span>
+        </a>
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-bold">
+          <a
+            href="/services/cv-custom/?track=general&mode=file"
+            class="inline-flex items-center min-h-[44px] text-[#1F5FBF] hover:text-[#1A52A6] underline underline-offset-4"
+          >
+            יש לי קורות חיים, להעלות ←
+          </a>
+          <a
+            href="#cv-ats-dropzone"
+            class="inline-flex items-center min-h-[44px] text-[#222120] hover:text-[#1F5FBF] underline underline-offset-4"
+          >
+            בדיקה חינם ↓
+          </a>
+          <a
+            href="/ar/services/cv-polish/"
+            lang="ar"
+            dir="rtl"
+            class="inline-flex items-center min-h-[44px] text-[#45474D] hover:text-[#1F5FBF]"
+            id="cve-ar-direct"
+          >
+            למסלול המלא בערבית ←
+          </a>
+        </div>
+      </div>
+
+      <!-- Item 28: Shared in-browser free ATS dropzone right below primary CTA -->
+      <AtsQuickDropzone id="cv-ats-dropzone" />
+
+      <!-- Hidden legacy chooser containers kept inert so existing language-switch scripts never throw -->
+      <div id="cve-chooser-view" hidden>
         <div class="cv-chooser-head">
           <h2 class="cv-chooser-title" id="cve-chooser-title">
             מאיפה מתחילים?
@@ -319,8 +353,8 @@ const showcaseV2 = import.meta.env.PUBLIC_DESIGN_PREVIEW === "1";
         arrow: "←",
         kickerLeft: "קריירה / קורות חיים",
         kickerRight: "הצעד הבא שלך",
-        h1Main: "הניסיון שלך.",
-        h1Sub: "הצעד הבא.",
+        h1Main: "כותבים ומשדרגים קורות חיים, עם בינה מלאכותית",
+        h1Sub: "",
         lead: "קורות חיים חדשים, שדרוג מסמך קיים או בדיקה חינמית. מתחילים מהמקום שבו אתם נמצאים.",
         chooserTitle: "מאיפה מתחילים?",
         chooserCount: "שלושה מסלולים",

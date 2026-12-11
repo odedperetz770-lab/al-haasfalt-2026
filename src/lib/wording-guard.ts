@@ -23,12 +23,18 @@ const BANNED: Array<{ rule: string; re: RegExp }> = [
 export const DISCLAIMER_RE = /(?:אינו|אינה|לא|איננו)\s+(?:מהווה\s+|מהווים\s+)?ייעוץ\s+משפטי/;
 
 /**
- * Exact factual sentences approved by Oded that would otherwise trip a rule. Kept to whole
- * sentences so the rule still catches every other use of the phrase.
+ * Exact factual sentences and Oded-approved UI labels that would otherwise trip a rule.
+ * Kept to whole phrases/sentences so the rule still catches every other use of the phrase.
  * - /ask/ "when to see a lawyer" (14.11.2026): rests on the verified fact small-claims-representation-s63
  *   (s.63(a) Courts Law: a lawyer represents in small claims only with the court's permission).
+ * - Homepage gate & legal track label (11.12.2026, Items 25 & 29): approved by Oded alongside explicit
+ *   "אנחנו לא עורכי דין / מידע כללי, לא ייעוץ משפטי" disclaimers.
  */
-const APPROVED_FACTUAL_SENTENCES = ["בתביעה קטנה אפשר להתנהל בלי עורך דין."];
+const APPROVED_FACTUAL_SENTENCES = [
+  "בתביעה קטנה אפשר להתנהל בלי עורך דין.",
+  "עזרה משפטית בלי עורך דין",
+  "כותבים קורות חיים שעוברים סינון, ומטפלים בדוח, בתביעה קטנה או במכתב דרישה בלי עורך דין.",
+];
 
 export function checkWording(text: string): WordingIssue[] {
   const issues: WordingIssue[] = [];

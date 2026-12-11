@@ -1,0 +1,96 @@
+---
+/**
+ * LegalWhatHappened.astro (Item 29)
+ * Shared "מה קרה לכם?" 4-button triage section for the citizen self-help legal track.
+ * Prices come exclusively from src/config/prices.ts (never hardcoded).
+ */
+import { PRICES } from "../config/prices";
+
+interface Props {
+  id?: string;
+  compact?: boolean;
+}
+
+const { id = "legal", compact = false } = Astro.props;
+
+const options = [
+  {
+    title: "קיבלתי דוח",
+    service: "מגן נהג וערעורים",
+    href: "/services/driver-shield/",
+    priceId: "driver_shield" as const,
+    price: `${PRICES.driver_shield} ₪`,
+  },
+  {
+    title: "חייבים לי כסף",
+    service: "תביעה קטנה",
+    href: "/services/small-claim-filing/",
+    priceId: "small_claim_filing" as const,
+    price: `${PRICES.small_claim_filing} ₪`,
+  },
+  {
+    title: "קיבלתי מכתב דרישה",
+    service: "מענה למכתב דרישה",
+    href: "/services/demand-letter-response/",
+    priceId: "demand_letter_response" as const,
+    price: `${PRICES.demand_letter_response} ₪`,
+  },
+  {
+    title: "רוצה לבדוק חוזה לפני שחותמים",
+    service: "לפני שחותמים",
+    href: "/services/before-you-sign/",
+    priceId: "before_you_sign" as const,
+    price: `${PRICES.before_you_sign} ₪`,
+  },
+];
+---
+
+<section
+  id={id}
+  class:list={[
+    "compact-block bg-white border-b border-[#E4E4E0] scroll-mt-20",
+    compact ? "py-6 sm:py-8" : "py-8 sm:py-12",
+  ]}
+  dir="rtl"
+  aria-labelledby={`${id}-heading`}
+>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="mb-4 sm:mb-6">
+      <p class="text-xs font-extrabold text-[#1F5FBF] m-0 mb-1">עזרה משפטית בלי עורך דין</p>
+      <h2 id={`${id}-heading`} class="text-xl sm:text-2xl font-black text-[#222120] m-0">
+        מה קרה לכם?
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      {options.map((opt) => (
+        <a
+          href={opt.href}
+          class="group flex flex-col justify-between gap-3 rounded-xl border border-[#E4E4E0] hover:border-[#1F5FBF] bg-[#FCFCFA] hover:bg-[#F5F8FD] p-4 sm:p-5 text-right no-underline transition-colors min-h-[112px]"
+        >
+          <div>
+            <span class="block text-base sm:text-lg font-black text-[#222120] group-hover:text-[#1A52A6] leading-snug">
+              {opt.title}
+            </span>
+            <span class="block text-xs sm:text-sm font-semibold text-[#45474D] mt-1">
+              {opt.service}
+            </span>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#ECEAE5]">
+            <span
+              class="inline-flex items-center rounded-md bg-[#EEF4FC] border border-[#BFD3F2] px-2.5 py-0.5 text-xs sm:text-sm font-extrabold text-[#1A52A6]"
+              data-live-price={opt.priceId}
+            >
+              {opt.price}
+            </span>
+            <span class="text-sm font-extrabold text-[#1F5FBF]" aria-hidden="true">←</span>
+          </div>
+        </a>
+      ))}
+    </div>
+
+    <p class="mt-4 text-xs sm:text-sm text-[#45474D] leading-relaxed m-0">
+      אנחנו לא עורכי דין. מקבלים מסמך מסודר ומגישים בעצמכם. מידע כללי, לא ייעוץ משפטי.
+    </p>
+  </div>
+</section>

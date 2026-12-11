@@ -111,7 +111,7 @@ export const NAV_LINKS: NavLink[] = [
   },
   {
     href: "/services/legal-tech/",
-    label: "חוזים, זכויות ותביעות",
+    label: "עזרה משפטית בלי עורך דין",
     children: [
       { href: "/services/small-claim-filing/", label: "מחולל תביעות קטנות והגנה", description: "סידור החומר שלכם לטיוטת כתב תביעה או כתב הגנה, בכלי AI", eyebrow: priceLabel("small_claim_filing"), icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 7h14"/><path d="m5 7-3 6a3 3 0 0 0 6 0z"/><path d="m19 7-3 6a3 3 0 0 0 6 0z"/><path d="M8 21h8"/></svg>` },
       { href: "/goready/", label: "מגיעים מוכנים", description: "לכל דיון: מעלים חומרים, מקבלים מסמך מסודר לדיון", eyebrow: priceLabel("goready"), icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>` },
