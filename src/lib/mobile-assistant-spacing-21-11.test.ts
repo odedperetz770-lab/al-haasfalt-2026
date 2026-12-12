@@ -80,7 +80,7 @@ test("assistant: permanent 48px pill on all pages — no compact circle, no wait
   assert.ok(w.includes('aria-label="העוזר החכם"'), "accessible name");
   assert.ok(w.includes('<span class="concierge-label">העוזר החכם</span>'), "visible label in the pill");
   assert.ok(!read("src/styles/global.css").includes("#legal-concierge-trigger-wrap"), "global.css must never hide #legal-concierge-trigger-wrap on mobile");
-  assert.ok(w.includes("bg-[#1F5FBF]"), "fixed #1F5FBF logo-blue color");
+  assert.ok(w.includes("bg-[var(--color-sign-blue)]") || w.includes("bg-[#1F5FBF]"), "fixed --color-sign-blue (#1F5FBF) logo-blue color");
   assert.ok(!w.includes("is-compact"), "no compact circle state");
   assert.ok(!w.includes("is-waiting"), "no waiting/hidden state");
   assert.ok(!w.includes("wrap.style.translate"), "no vertical jumping");
