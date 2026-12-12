@@ -184,7 +184,7 @@ const { mode, formSelector } = Astro.props;
       "</svg>";
 
     interface FieldSpec {
-      kind: "name" | "phone" | "email" | "role" | "summary" | "achievements" | "year" | "plate" | "generic";
+      kind: "name" | "phone" | "email" | "role" | "summary" | "achievements" | "year" | "plate" | "idnum" | "amount" | "date" | "generic";
       hint: string;
       example: string;
     }
@@ -216,7 +216,28 @@ const { mode, formSelector } = Astro.props;
           example: "דוגמה: 12345678 (ללא מקפים). מופיע בחלק העליון של הדוח.",
         };
       }
-      if (/fullname|^name$|f-driver-shield-1/.test(key)) {
+      if (mode === "legal" && /(^|[-_])(p-id|d-id|idnumber|id_number|tz)($|[-_])/.test(key)) {
+        return {
+          kind: "idnum",
+          hint: "מספר תעודת זהות (9 ספרות) או ח.פ. כפי שמופיע במסמכים.",
+          example: "דוגמה: 012345678 — 9 ספרות בלבד, בלי מקפים.",
+        };
+      }
+      if (mode === "legal" && /amount|demanded-sum|(^|[-_])sum($|[-_])/.test(key)) {
+        return {
+          kind: "amount",
+          hint: "סכום בש״ח בספרות בלבד, כפי שמופיע בחשבונית או במכתב.",
+          example: "דוגמה: 4200 (ספרות בלבד, בלי סימן ₪).",
+        };
+      }
+      if (mode === "legal" && (type === "date" || /date/.test(key))) {
+        return {
+          kind: "date",
+          hint: "תאריך האירוע או המכתב כפי שמופיע באסמכתא.",
+          example: "דוגמה: 10/09/2026 — מופיע בראש המכתב, החוזה או הקבלה.",
+        };
+      }
+      if (/fullname|^name$|f-driver-shield-1|p-name|user-name|contactname|sender-name/.test(key)) {
         return {
           kind: "name",
           hint: "שם פרטי ושם משפחה, בלי ספרות.",
@@ -282,6 +303,22 @@ const { mode, formSelector } = Astro.props;
         const d = val.replace(/\D/g, "");
         if (/^\d{7,8}$/.test(d)) return { state: "good", msg: "כל הכבוד! מספר הרישוי תקין." };
         return { state: "fix", msg: "מספר רישוי כולל 7 או 8 ספרות בלבד." };
+      }
+      if (spec.kind === "idnum") {
+        const d = val.replace(/\D/g, "");
+        if (/^\d{9}$/.test(d)) return { state: "good", msg: "כל הכבוד! המספר בפורמט תקין (9 ספרות)." };
+        return { state: "fix", msg: "בדקו שיש 9 ספרות (ללא מקפים או אותיות)." };
+      }
+      if (spec.kind === "amount") {
+        const num = Number(val.replace(/[,₪\s]/g, ""));
+        if (Number.isFinite(num) && num > 0) return { state: "good", msg: "מעולה! הסכום נקלט בפורמט תקין." };
+        return { state: "fix", msg: "כתבו סכום חיובי בספרות בלבד (למשל 4200)." };
+      }
+      if (spec.kind === "date") {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(val) || /^\d{1,2}[./-]\d{1,2}[./-]\d{2,4}$/.test(val)) {
+          return { state: "good", msg: "מעולה! התאריך בפורמט תקין." };
+        }
+        return { state: "fix", msg: "הזינו תאריך תקין (למשל 10/09/2026)." };
       }
       if (spec.kind === "year") {
         if (/^(19|20)\d{2}$/.test(val)) return { state: "good", msg: "מעולה! השנה בפורמט תקין." };
