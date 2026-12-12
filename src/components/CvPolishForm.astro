@@ -940,10 +940,10 @@ const STAGE3_COPY_AR = {
                 <!-- Contact Pills -->
                 <div class="flex flex-wrap items-center gap-2 mt-2.5 text-[10px] sm:text-[11px] text-slate-600">
                   <span class="inline-flex items-center gap-1 font-medium bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
-                    <span>📞</span> <span id="cv-pv-phone">050-0000000</span>
+                    <span>📞</span> <span id="cv-pv-phone" class="text-slate-400">הטלפון שלכם</span>
                   </span>
                   <span class="inline-flex items-center gap-1 font-medium bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
-                    <span>✉️</span> <span id="cv-pv-email">your@email.com</span>
+                    <span>✉️</span> <span id="cv-pv-email" class="text-slate-400">המייל שלכם</span>
                   </span>
                   <span class="inline-flex items-center gap-1 font-medium bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
                     <span>📍</span> <span id="cv-pv-location">מרכז / ארצי</span>
@@ -1038,7 +1038,7 @@ const STAGE3_COPY_AR = {
     <div class="flex items-center justify-between gap-3">
       <p class="m-0 flex items-baseline gap-1.5 text-[#222120]">
         <span class="text-[11px] font-bold text-[#5E5C57]">{STAGE3_COPY.stickyScoreLabel}</span>
-        <strong id="cvp-sticky-score" class="text-2xl font-black leading-none">0</strong>
+        <strong id="cvp-sticky-score" class="text-xs font-bold leading-snug text-[#5E5C57]">הציון יופיע אחרי העלאת קובץ</strong>
       </p>
       <button type="button" id="cvp-sticky-toggle" data-validate-skip class="min-h-[44px] px-5 rounded-xl bg-[#1F5FBF] hover:bg-[#174A96] text-white hover:text-white font-black text-sm cursor-pointer transition-colors">{STAGE3_COPY.stickyToPreview}</button>
     </div>
@@ -1266,10 +1266,16 @@ const STAGE3_COPY_AR = {
     if (pvRole) pvRole.textContent = roleVal || (track === "executive" ? (execGrade || "מנהל בכיר / סמנכ״ל") : track === "general" ? "התפקיד שאליו אתם מגישים" : "סוכן מכירות שטח B2B / מנהל תיקי לקוחות");
 
     const pvPhone = document.getElementById("cv-pv-phone");
-    if (pvPhone) pvPhone.textContent = phoneVal || "050-0000000";
+    if (pvPhone) {
+      pvPhone.textContent = phoneVal || "הטלפון שלכם";
+      pvPhone.classList.toggle("text-slate-400", !phoneVal);
+    }
 
     const pvEmail = document.getElementById("cv-pv-email");
-    if (pvEmail) pvEmail.textContent = emailVal || "your@email.com";
+    if (pvEmail) {
+      pvEmail.textContent = emailVal || "המייל שלכם";
+      pvEmail.classList.toggle("text-slate-400", !emailVal);
+    }
 
     const pvLocation = document.getElementById("cv-pv-location");
     if (pvLocation) pvLocation.textContent = [cityVal, areaVal].filter(Boolean).join(" · ") || "מרכז / ארצי";
@@ -2012,7 +2018,15 @@ const STAGE3_COPY_AR = {
       if (barToggle) barToggle.textContent = inPreview() ? COPY.stickyToForm : COPY.stickyToPreview;
     }
     window.addEventListener("cv-ats:score", (e) => {
-      if (barScore) barScore.textContent = String((e as CustomEvent<{ score: number }>).detail?.score ?? 0);
+      if (!barScore) return;
+      const sc = Number((e as CustomEvent<{ score?: number }>).detail?.score ?? 0);
+      if (sc > 0) {
+        barScore.textContent = String(sc);
+        barScore.className = "text-2xl font-black leading-none";
+      } else {
+        barScore.textContent = "הציון יופיע אחרי העלאת קובץ";
+        barScore.className = "text-xs font-bold leading-snug text-[#5E5C57]";
+      }
     });
     barToggle?.addEventListener("click", () => {
       document.getElementById(inPreview() ? "cv-tab-btn-form" : "cv-tab-btn-preview")?.click();

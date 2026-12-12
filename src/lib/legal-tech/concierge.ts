@@ -74,7 +74,7 @@ export function routeUserInquiryDeterministic(text: string): ConciergeRoutingRes
     return {
       ok: true,
       category: "driver_shield",
-      target_service_name: "מגן נהג שטח וערעור דוחות",
+      target_service_name: "מגן נהג וערעורים",
       target_url: "/services/driver-shield/",
       confidence: 0.92,
       summary_he: "זוהתה פנייה בנושא דו״ח תעבורה, נקודות רישיון או קנסות רכב שטח.",

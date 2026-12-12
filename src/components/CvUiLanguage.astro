@@ -1,15 +1,9 @@
 ---
 /**
  * Interface language for the CV service pages (the page and form, not the document).
- * The document's own language stays with DocumentLanguageSelector; the gallery's
- * "תצוגה בשפה" chips stay with CvTemplatePicker. Arabic text comes from
- * src/data/cv-ui-ar.json; switching back restores every original Hebrew string.
+ * The Arabic dictionary (~130KB) is served statically at /data/cv-ui-ar-dict.json and
+ * fetched lazily only when the user selects Arabic, keeping Hebrew HTML lean (Item 6 / ד).
  */
-import cvDict from "../data/cv-ui-ar.json";
-import { withEmojiFreeKeys } from "../lib/ar-dict";
-import chromeDict from "../data/site-chrome-ar.json";
-// The whole screen switches: page and form, plus the menu, bottom bar and footer.
-const dict = withEmojiFreeKeys({ ...chromeDict, ...cvDict });
 ---
 
 <div class="cvui" role="group" aria-label="שפת הממשק · لغة الواجهة" data-ui-keep>
@@ -18,7 +12,6 @@ const dict = withEmojiFreeKeys({ ...chromeDict, ...cvDict });
   <button type="button" class="cvui-btn" data-ui-lang="ar" aria-pressed="false">العربية</button>
   <span class="cvui-note">משנה את שפת הדף והטופס. את שפת המסמך בוחרים בטופס. · يغيّر لغة الصفحة والنموذج فقط.</span>
 </div>
-<script type="application/json" id="cv-ui-ar-dict" set:html={JSON.stringify(dict)}></script>
 
 <style>
   .cvui { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0 0.75rem; font-size: 0.85rem; }
@@ -29,69 +22,77 @@ const dict = withEmojiFreeKeys({ ...chromeDict, ...cvDict });
   .cvui-note { flex-basis: 100%; font-size: 0.75rem; color: #6B5B4D; }
 </style>
 
-<script is:inline>
+<script>
   (function () {
-    var KEY = "alhaasfalt_ui_lang";
-    var dictEl = document.getElementById("cv-ui-ar-dict");
-    var root = document.body;
-    if (!dictEl || !root) return;
-    var AR = {};
-    try { AR = JSON.parse(dictEl.textContent || "{}"); } catch (e) { return; }
-    var ATTRS = ["placeholder", "aria-label", "title"];
-    var done = []; // { node, attr?, he, ar }
-    var current = "he";
-    var observer = null;
+    const KEY = "alhaasfalt_ui_lang";
+    const root = document.body;
+    if (!root) return;
+    let AR: Record<string, string> | null = null;
+    let loadingDict: Promise<Record<string, string>> | null = null;
+    function loadArDict(): Promise<Record<string, string>> {
+      if (AR) return Promise.resolve(AR);
+      if (!loadingDict) {
+        loadingDict = fetch("/data/cv-ui-ar-dict.json")
+          .then((r) => (r.ok ? r.json() : {}))
+          .then((d) => { AR = (d && typeof d === "object" ? d : {}) as Record<string, string>; return AR; })
+          .catch(() => { AR = {}; return AR; });
+      }
+      return loadingDict;
+    }
+    const ATTRS = ["placeholder", "aria-label", "title"];
+    let done: Array<{ node: any; attr?: string; he: string; ar: string }> = [];
+    let current = "he";
+    let observer: MutationObserver | null = null;
 
-    function skip(el) {
+    function skip(el: Element | null) {
       if (!el) return true;
       if (el.closest("script,style,textarea,[data-ui-keep],[contenteditable]")) return true;
-      // An option without value="" submits its text: keep the Hebrew the server expects.
-      var opt = el.closest("option");
+      const opt = el.closest("option");
       if (opt && !opt.hasAttribute("value")) return true;
       return false;
     }
-    function tr(s) {
-      var t = s.trim();
-      if (!t || !Object.prototype.hasOwnProperty.call(AR, t)) return null;
+    function tr(s: string) {
+      const t = s.trim();
+      if (!t || !AR || !Object.prototype.hasOwnProperty.call(AR, t)) return null;
       return s.replace(t, AR[t]);
     }
-    function textNode(t) {
+    function textNode(t: Node) {
       if (skip(t.parentElement)) return;
-      var out = tr(t.nodeValue || "");
-      if (out !== null && out !== t.nodeValue) { done.push({ node: t, he: t.nodeValue, ar: out }); t.nodeValue = out; }
+      const out = tr(t.nodeValue || "");
+      if (out !== null && out !== t.nodeValue) { done.push({ node: t, he: t.nodeValue || "", ar: out }); t.nodeValue = out; }
     }
-    function attrsOnly(el) {
+    function attrsOnly(el: Element) {
       if (skip(el)) return;
       ATTRS.forEach(function (a) {
-        var v = el.getAttribute(a);
+        const v = el.getAttribute(a);
         if (v == null) return;
-        var o = tr(v);
+        const o = tr(v);
         if (o !== null && o !== v) { done.push({ node: el, attr: a, he: v, ar: o }); el.setAttribute(a, o); }
       });
     }
-    function translateTree(node) {
+    function translateTree(node: Node) {
       if (node.nodeType === 3) return textNode(node);
       if (node.nodeType !== 1) return;
-      attrsOnly(node);
-      var w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
-      var list = [];
-      for (var n = w.nextNode(); n; n = w.nextNode()) list.push(n);
-      list.forEach(function (x) { if (x.nodeType === 3) textNode(x); else attrsOnly(x); });
+      attrsOnly(node as Element);
+      const w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+      const list: Node[] = [];
+      for (let n = w.nextNode(); n; n = w.nextNode()) list.push(n);
+      list.forEach(function (x) { if (x.nodeType === 3) textNode(x); else attrsOnly(x as Element); });
     }
 
     function restore() {
-      for (var i = done.length - 1; i >= 0; i--) {
-        var d = done[i];
+      for (let i = done.length - 1; i >= 0; i--) {
+        const d = done[i];
         if (d.attr) { if (d.node.getAttribute(d.attr) === d.ar) d.node.setAttribute(d.attr, d.he); }
         else if (d.node.nodeValue === d.ar) d.node.nodeValue = d.he;
       }
       done = [];
     }
-    function paint(lang) {
+    function paint(lang: string) {
       document.querySelectorAll(".cvui-btn").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-ui-lang") === lang)); });
-      var box = document.querySelector(".cvui");
-      var lbl = document.querySelector(".cvui-label");
-      var note = document.querySelector(".cvui-note");
+      const box = document.querySelector(".cvui");
+      const lbl = document.querySelector(".cvui-label");
+      const note = document.querySelector(".cvui-note");
       if (lang === "ar") {
         if (box) box.setAttribute("aria-label", "لغة الواجهة");
         if (lbl) lbl.textContent = "لغة الواجهة:";
@@ -102,20 +103,20 @@ const dict = withEmojiFreeKeys({ ...chromeDict, ...cvDict });
         if (note) note.textContent = "משנה את שפת הדף והטופס. את שפת המסמך בוחרים בטופס. · يغيّر لغة الصفحة والنموذج فقط.";
       }
     }
-    function apply(lang) {
+    async function apply(lang: string) {
       if (lang === current) { paint(lang); return; }
       if (observer) { observer.disconnect(); observer = null; }
       if (lang === "ar") {
+        await loadArDict();
         translateTree(root);
         document.documentElement.setAttribute("lang", "ar");
-        // Text the page writes later (status lines, chosen template name) follows the choice.
         observer = new MutationObserver(function (muts) {
-          observer.disconnect();
+          observer?.disconnect();
           muts.forEach(function (m) {
             if (m.type === "characterData") translateTree(m.target);
             else m.addedNodes.forEach(function (n) { translateTree(n); });
           });
-          observer.observe(root, { childList: true, characterData: true, subtree: true });
+          observer?.observe(root, { childList: true, characterData: true, subtree: true });
         });
         observer.observe(root, { childList: true, characterData: true, subtree: true });
       } else {
@@ -124,15 +125,15 @@ const dict = withEmojiFreeKeys({ ...chromeDict, ...cvDict });
       }
       current = lang;
       paint(lang);
-      try { localStorage.setItem(KEY, lang); } catch (e) {}
+      try { localStorage.setItem(KEY, lang); } catch {}
     }
     document.querySelectorAll(".cvui-btn").forEach(function (b) {
       b.addEventListener("click", function () { apply(b.getAttribute("data-ui-lang") === "ar" ? "ar" : "he"); });
     });
-    var urlLang = null;
-    try { urlLang = new URLSearchParams(location.search).get("lang"); } catch (e) {}
-    var saved = null;
-    try { saved = localStorage.getItem(KEY); } catch (e) {}
+    let urlLang: string | null = null;
+    try { urlLang = new URLSearchParams(location.search).get("lang"); } catch {}
+    let saved: string | null = null;
+    try { saved = localStorage.getItem(KEY); } catch {}
     if (urlLang === "ar" || saved === "ar") {
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { apply("ar"); });
       else apply("ar");
