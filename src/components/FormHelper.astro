@@ -1,0 +1,492 @@
+---
+/**
+ * FormHelper.astro ("קונוס" — Item 7)
+ * Friendly in-flow road-cone form assistant.
+ * - Orange-red cone (#E8590C) with white stripes & asphalt base (#3A3D42), 40px, aria-hidden.
+ * - 4 states: idle, thinking, good (#0F7A4F check badge + gentle hop), fix (#F2C200 ! badge + gentle shake).
+ * - In-flow below the active field (never position: fixed), zero horizontal overflow at 360px.
+ * - Local browser validation only (0 network calls, 0 PII sent).
+ * - Toggle "העוזר קונוס" saved in localStorage.
+ */
+interface Props {
+  mode: "cv" | "legal";
+  formSelector: string;
+}
+
+const { mode, formSelector } = Astro.props;
+---
+
+<div
+  class="konus-bar mb-4 flex items-center justify-between gap-3 rounded-[9px] border border-[#E2E5E9] bg-[var(--color-ground)] px-3.5 py-2.5 text-right"
+  dir="rtl"
+  data-konus-root
+  data-konus-mode={mode}
+  data-konus-form={formSelector}
+>
+  <div class="flex items-center gap-2.5 min-w-0">
+    <svg class="w-9 h-9 shrink-0" viewBox="0 0 40 40" aria-hidden="true">
+      <rect x="6" y="33" width="28" height="4.5" rx="2" fill="#3A3D42" />
+      <path d="M18 6h4l8 27H10L18 6z" fill="#E8590C" />
+      <path d="M15.8 14h8.4l1.3 4.4H14.5L15.8 14z" fill="#FFFFFF" />
+      <path d="M13.2 22.8h13.6l1.3 4.2H11.9l1.3-4.2z" fill="#FFFFFF" />
+      <circle cx="17.5" cy="11.2" r="1.2" fill="#111111" />
+      <circle cx="22.5" cy="11.2" r="1.2" fill="#111111" />
+      <path d="M18.2 13c1 .7 2.6.7 3.6 0" fill="none" stroke="#111111" stroke-width="1.2" stroke-linecap="round" />
+    </svg>
+    <div class="min-w-0">
+      <p class="m-0 text-sm font-extrabold text-[var(--color-ink)] leading-tight">העוזר קונוס</p>
+      <p class="m-0 text-xs text-[var(--color-text)] leading-snug">מלווה אתכם שדה אחר שדה עם דוגמאות ובדיקה מקומית.</p>
+    </div>
+  </div>
+  <button
+    type="button"
+    data-konus-toggle
+    aria-pressed="true"
+    class="shrink-0 inline-flex items-center justify-center min-h-[44px] px-3.5 rounded-[6px] border border-[var(--color-ink)] bg-white text-xs font-extrabold text-[var(--color-ink)] cursor-pointer"
+  >
+    פעיל ✓
+  </button>
+</div>
+
+<style is:global>
+  .konus-bubble {
+    margin-top: 0.5rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding: 0.75rem 0.85rem;
+    border-radius: 9px;
+    border: 1.5px solid #e2e5e9;
+    background: #f8fafc;
+    color: #0f1a2b;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .konus-bubble[data-state="good"] {
+    background: #ecfdf5;
+    border-color: #0f7a4f;
+    color: #064e3b;
+  }
+  .konus-bubble[data-state="fix"] {
+    background: #fefce8;
+    border-color: #ca8a04;
+    color: #713f12;
+  }
+  .konus-avatar {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    flex: none;
+  }
+  .konus-badge {
+    position: absolute;
+    top: -4px;
+    inset-inline-end: -4px;
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 900;
+    line-height: 1;
+  }
+  .konus-bubble[data-state="good"] .konus-badge--good {
+    display: inline-flex;
+    background: #0f7a4f;
+    color: #ffffff;
+  }
+  .konus-bubble[data-state="fix"] .konus-badge--fix {
+    display: inline-flex;
+    background: #f2c200;
+    color: #111111;
+    border-radius: 4px;
+  }
+  .konus-bubble[data-state="good"] .konus-avatar {
+    animation: konus-hop 320ms ease-out;
+  }
+  .konus-bubble[data-state="fix"] .konus-avatar {
+    animation: konus-shake 360ms ease-out;
+  }
+  @keyframes konus-hop {
+    0%, 100% { transform: translateY(0); }
+    45% { transform: translateY(-5px); }
+  }
+  @keyframes konus-shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    50% { transform: translateX(4px); }
+    75% { transform: translateX(-2px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .konus-bubble[data-state="good"] .konus-avatar,
+    .konus-bubble[data-state="fix"] .konus-avatar {
+      animation: none !important;
+    }
+  }
+  .konus-help-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.5rem;
+    margin-inline-start: 0.4rem;
+    font-size: 0.8125rem;
+    font-weight: 800;
+    color: var(--color-sign-blue);
+    text-decoration: underline;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+  }
+  .konus-action-btn {
+    margin-top: 0.45rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.25rem 0.75rem;
+    border-radius: 6px;
+    border: 1.5px solid currentColor;
+    background: #ffffff;
+    color: inherit;
+    font-size: 0.875rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+</style>
+
+<script>
+  (function () {
+    const roots = document.querySelectorAll<HTMLElement>("[data-konus-root]");
+    if (!roots.length) return;
+    document.body.setAttribute("data-form-helper-page", "1");
+
+    const STORAGE_KEY = "alh_konus_enabled";
+    const EMAIL_TYPOS: Record<string, string> = {
+      "gmial.com": "gmail.com",
+      "gamil.com": "gmail.com",
+      "gmal.com": "gmail.com",
+      "hotmial.com": "hotmail.com",
+      "yaho.com": "yahoo.com",
+      "walla.co.li": "walla.co.il",
+    };
+
+    const CONE_SVG =
+      '<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">' +
+      '<rect x="6" y="33" width="28" height="4.5" rx="2" fill="#3A3D42" />' +
+      '<path d="M18 6h4l8 27H10L18 6z" fill="#E8590C" />' +
+      '<path d="M15.8 14h8.4l1.3 4.4H14.5L15.8 14z" fill="#FFFFFF" />' +
+      '<path d="M13.2 22.8h13.6l1.3 4.2H11.9l1.3-4.2z" fill="#FFFFFF" />' +
+      '<circle cx="17.5" cy="11.2" r="1.2" fill="#111111" />' +
+      '<circle cx="22.5" cy="11.2" r="1.2" fill="#111111" />' +
+      "</svg>";
+
+    interface FieldSpec {
+      kind: "name" | "phone" | "email" | "role" | "summary" | "achievements" | "year" | "plate" | "idnum" | "amount" | "date" | "generic";
+      hint: string;
+      example: string;
+    }
+
+    function classifyField(el: HTMLInputElement | HTMLTextAreaElement, mode: string): FieldSpec | null {
+      const id = (el.id || "").toLowerCase();
+      const name = (el.name || "").toLowerCase();
+      const type = (el.getAttribute("type") || "").toLowerCase();
+      const key = `${id} ${name}`;
+
+      if (type === "email" || /email/.test(key)) {
+        return {
+          kind: "email",
+          hint: "כתבו מייל פעיל — לשם נשלח הקובץ המוכן.",
+          example: "דוגמה: name@gmail.com (בדקו שאין טעות הקלדה בסיומת).",
+        };
+      }
+      if (type === "tel" || /phone/.test(key)) {
+        return {
+          kind: "phone",
+          hint: "מספר נייד של 10 ספרות שמתחיל ב-05.",
+          example: "דוגמה: 0501234567 — בלי רווחים או תווים מיוחדים.",
+        };
+      }
+      if (/vehicleplate|plate/.test(key)) {
+        return {
+          kind: "plate",
+          hint: "7 או 8 ספרות בלבד, כפי שמופיע על הדוח.",
+          example: "דוגמה: 12345678 (ללא מקפים). מופיע בחלק העליון של הדוח.",
+        };
+      }
+      if (mode === "legal" && /(^|[-_])(p-id|d-id|idnumber|id_number|tz)($|[-_])/.test(key)) {
+        return {
+          kind: "idnum",
+          hint: "מספר תעודת זהות (9 ספרות) או ח.פ. כפי שמופיע במסמכים.",
+          example: "דוגמה: 012345678 — 9 ספרות בלבד, בלי מקפים.",
+        };
+      }
+      if (mode === "legal" && /amount|demanded-sum|(^|[-_])sum($|[-_])/.test(key)) {
+        return {
+          kind: "amount",
+          hint: "סכום בש״ח בספרות בלבד, כפי שמופיע בחשבונית או במכתב.",
+          example: "דוגמה: 4200 (ספרות בלבד, בלי סימן ₪).",
+        };
+      }
+      if (mode === "legal" && (type === "date" || /date/.test(key))) {
+        return {
+          kind: "date",
+          hint: "תאריך האירוע או המכתב כפי שמופיע באסמכתא.",
+          example: "דוגמה: 10/09/2026 — מופיע בראש המכתב, החוזה או הקבלה.",
+        };
+      }
+      if (/fullname|^name$|f-driver-shield-1|p-name|user-name|contactname|sender-name/.test(key)) {
+        return {
+          kind: "name",
+          hint: "שם פרטי ושם משפחה, בלי ספרות.",
+          example: "דוגמה: ישראל ישראלי.",
+        };
+      }
+      if (/year/.test(key)) {
+        return {
+          kind: "year",
+          hint: "כתבו שנה ב-4 ספרות.",
+          example: "דוגמה: 2021.",
+        };
+      }
+      if (mode === "cv" && /about|summary/.test(key)) {
+        return {
+          kind: "summary",
+          hint: "2–3 משפטים קצרים על הניסיון והכיוון שלכם (60–600 תווים).",
+          example: "דוגמה: איש מכירות שטח עם 5 שנות ניסיון בענף המזון, ניהול 80 לקוחות וגיוס קווים חדשים.",
+        };
+      }
+      if (mode === "cv" && /role|title/.test(key)) {
+        return {
+          kind: "role",
+          hint: "כתבו תפקיד ממוקד ולא 'כל עבודה'.",
+          example: "דוגמה: סוכן מכירות שטח / מנהל תיקי לקוחות / טכנאי שירות.",
+        };
+      }
+      if (mode === "cv" && /achiev|desc|bullet/.test(key)) {
+        return {
+          kind: "achievements",
+          hint: "הוסיפו לפחות מספר אחד (לקוחות, אחוזי גידול או שנות ניסיון).",
+          example: "דוגמה: הגדלת מכירות ב-20% תוך שנה וגיוס 15 לקוחות חדשים.",
+        };
+      }
+      return null;
+    }
+
+    function validateField(el: HTMLInputElement | HTMLTextAreaElement, spec: FieldSpec): { state: "good" | "fix" | "idle"; msg: string; fixValue?: string } {
+      const val = (el.value || "").trim();
+      if (!val) return { state: "idle", msg: spec.hint };
+
+      if (spec.kind === "name") {
+        if (/\d/.test(val)) return { state: "fix", msg: "לא לא — בשם מלא לא כותבים ספרות." };
+        if (val.split(/\s+/).length < 2) return { state: "fix", msg: "כדאי לכתוב גם שם פרטי וגם שם משפחה." };
+        return { state: "good", msg: "כל הכבוד! השם נראה מצוין." };
+      }
+      if (spec.kind === "phone") {
+        const digits = val.replace(/\D/g, "");
+        if (/^05\d{8}$/.test(digits)) return { state: "good", msg: "כל הכבוד! מספר הנייד תקין." };
+        if (/^0[23489]\d{7}$/.test(digits)) return { state: "fix", msg: "זה נראה כמו טלפון קווי — עדיף נייד שמתחיל ב-05." };
+        return { state: "fix", msg: "בדקו שיש 10 ספרות שמתחילות ב-05." };
+      }
+      if (spec.kind === "email") {
+        const parts = val.split("@");
+        if (parts.length === 2 && EMAIL_TYPOS[parts[1].toLowerCase()]) {
+          const fixed = `${parts[0]}@${EMAIL_TYPOS[parts[1].toLowerCase()]}`;
+          return { state: "fix", msg: `אולי התכוונתם ל-${fixed}?`, fixValue: fixed };
+        }
+        if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val)) return { state: "good", msg: "כל הכבוד! כתובת המייל תקינה." };
+        return { state: "fix", msg: "כתובת המייל לא מלאה — בדקו שיש @ וסיומת." };
+      }
+      if (spec.kind === "plate") {
+        const d = val.replace(/\D/g, "");
+        if (/^\d{7,8}$/.test(d)) return { state: "good", msg: "כל הכבוד! מספר הרישוי תקין." };
+        return { state: "fix", msg: "מספר רישוי כולל 7 או 8 ספרות בלבד." };
+      }
+      if (spec.kind === "idnum") {
+        const d = val.replace(/\D/g, "");
+        if (/^\d{9}$/.test(d)) return { state: "good", msg: "כל הכבוד! המספר בפורמט תקין (9 ספרות)." };
+        return { state: "fix", msg: "בדקו שיש 9 ספרות (ללא מקפים או אותיות)." };
+      }
+      if (spec.kind === "amount") {
+        const num = Number(val.replace(/[,₪\s]/g, ""));
+        if (Number.isFinite(num) && num > 0) return { state: "good", msg: "מעולה! הסכום נקלט בפורמט תקין." };
+        return { state: "fix", msg: "כתבו סכום חיובי בספרות בלבד (למשל 4200)." };
+      }
+      if (spec.kind === "date") {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(val) || /^\d{1,2}[./-]\d{1,2}[./-]\d{2,4}$/.test(val)) {
+          return { state: "good", msg: "מעולה! התאריך בפורמט תקין." };
+        }
+        return { state: "fix", msg: "הזינו תאריך תקין (למשל 10/09/2026)." };
+      }
+      if (spec.kind === "year") {
+        if (/^(19|20)\d{2}$/.test(val)) return { state: "good", msg: "מעולה! השנה בפורמט תקין." };
+        return { state: "fix", msg: "כתבו שנה ב-4 ספרות (למשל 2022)." };
+      }
+      if (spec.kind === "role") {
+        if (/כל עבודה|הכל|מה שיש/.test(val)) return { state: "fix", msg: "כדאי לבחור תפקיד ספציפי במקום 'כל עבודה' — זה עוזר לעבור סינון." };
+        if (val.length >= 3) return { state: "good", msg: "כל הכבוד! תפקיד ברור וממוקד." };
+      }
+      if (spec.kind === "summary") {
+        if (val.length < 60) return { state: "fix", msg: `קצר מדי (${val.length} תווים) — הוסיפו עוד משפט כדי להגיע ל-60 תווים לפחות.` };
+        if (/אחראי|עובד קשה|חרוץ/.test(val) && !/\d/.test(val)) {
+          return { state: "fix", msg: "טיפ: במקום 'אחראי' או 'עובד קשה', הוסיפו דוגמה קצרה או מספר אמיתי מהעבודה." };
+        }
+        return { state: "good", msg: "כל הכבוד! פסקת הפתיחה ברורה ומשכנעת." };
+      }
+      if (spec.kind === "achievements") {
+        if (!/\d/.test(val)) return { state: "fix", msg: "טיפ קטן: הוסיפו מספר אחד (שנים, לקוחות או אחוזים) כדי לחזק את הניסוח." };
+        return { state: "good", msg: "מעולה! הישג עם מספר נראה מקצועי מאוד." };
+      }
+      return { state: "idle", msg: spec.hint };
+    }
+
+    roots.forEach((root) => {
+      const mode = root.dataset.konusMode || "cv";
+      const formSel = root.dataset.konusForm || "form";
+      const form = document.querySelector<HTMLFormElement>(formSel);
+      const toggle = root.querySelector<HTMLButtonElement>("[data-konus-toggle]");
+      if (!form || !toggle) return;
+
+      let enabled = true;
+      try {
+        if (localStorage.getItem(STORAGE_KEY) === "0") enabled = false;
+      } catch {}
+
+      function syncToggle() {
+        toggle!.setAttribute("aria-pressed", enabled ? "true" : "false");
+        toggle!.textContent = enabled ? "פעיל ✓" : "כבוי";
+        if (!enabled) {
+          form!.querySelectorAll<HTMLElement>(".konus-bubble, .konus-help-btn").forEach((el) => {
+            el.hidden = true;
+          });
+        } else {
+          form!.querySelectorAll<HTMLElement>(".konus-help-btn").forEach((el) => {
+            el.hidden = false;
+          });
+        }
+      }
+
+      toggle.addEventListener("click", () => {
+        enabled = !enabled;
+        try { localStorage.setItem(STORAGE_KEY, enabled ? "1" : "0"); } catch {}
+        syncToggle();
+      });
+
+      const fields = form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+        'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea',
+      );
+
+      fields.forEach((field, idx) => {
+        const spec = classifyField(field, mode);
+        if (!spec) return;
+
+        const bubbleId = `konus-b-${mode}-${idx}`;
+        const bubble = document.createElement("div");
+        bubble.id = bubbleId;
+        bubble.className = "konus-bubble";
+        bubble.setAttribute("role", "status");
+        bubble.setAttribute("aria-live", "polite");
+        bubble.hidden = true;
+        bubble.dataset.state = "idle";
+        bubble.innerHTML =
+          `<div class="konus-avatar" aria-hidden="true">${CONE_SVG}` +
+          `<span class="konus-badge konus-badge--good">✓</span>` +
+          `<span class="konus-badge konus-badge--fix">!</span></div>` +
+          `<div class="min-w-0 flex-1"><p class="m-0 font-bold" data-k-msg></p><div data-k-actions></div></div>`;
+        field.insertAdjacentElement("afterend", bubble);
+
+        const existingDesc = field.getAttribute("aria-describedby") || "";
+        field.setAttribute("aria-describedby", existingDesc ? `${existingDesc} ${bubbleId}` : bubbleId);
+
+        const msgEl = bubble.querySelector<HTMLElement>("[data-k-msg]")!;
+        const actEl = bubble.querySelector<HTMLElement>("[data-k-actions]")!;
+
+        function showBubble(state: "idle" | "thinking" | "good" | "fix", text: string, action?: { label: string; onClick: () => void }) {
+          if (!enabled) return;
+          bubble.dataset.state = state;
+          msgEl.textContent = text;
+          actEl.replaceChildren();
+          if (action) {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "konus-action-btn";
+            b.textContent = action.label;
+            b.addEventListener("click", action.onClick);
+            actEl.appendChild(b);
+          }
+          bubble.hidden = false;
+        }
+
+        // Add "מה לכתוב כאן?" button next to matching label
+        if (field.id) {
+          const lbl = form.querySelector<HTMLLabelElement>(`label[for="${CSS.escape(field.id)}"]`);
+          if (lbl && !lbl.querySelector(".konus-help-btn")) {
+            const helpBtn = document.createElement("button");
+            helpBtn.type = "button";
+            helpBtn.className = "konus-help-btn";
+            helpBtn.textContent = "מה לכתוב כאן?";
+            helpBtn.addEventListener("click", (e) => {
+              e.preventDefault();
+              showBubble("idle", `${spec.hint} ${spec.example}`, {
+                label: "הבנתי",
+                onClick: () => { bubble.hidden = true; field.focus(); },
+              });
+            });
+            lbl.appendChild(helpBtn);
+          }
+        }
+
+        let stuckTimer: number | null = null;
+        let typingTimer: number | null = null;
+        let hasValidated = false;
+
+        field.addEventListener("focus", () => {
+          if (!enabled) return;
+          if (!hasValidated) showBubble("idle", spec.hint);
+          if (stuckTimer) window.clearTimeout(stuckTimer);
+          stuckTimer = window.setTimeout(() => {
+            if (document.activeElement === field && !field.value.trim()) {
+              showBubble("idle", `נתקעתם? ${spec.hint} ${spec.example}`, {
+                label: "הבנתי",
+                onClick: () => { bubble.hidden = true; field.focus(); },
+              });
+            }
+          }, 12000);
+        });
+
+        function runCheck() {
+          hasValidated = true;
+          const res = validateField(field, spec);
+          if (res.fixValue) {
+            showBubble("fix", res.msg, {
+              label: `תקן ל-${res.fixValue}`,
+              onClick: () => {
+                field.value = res.fixValue!;
+                field.dispatchEvent(new Event("input", { bubbles: true }));
+                runCheck();
+              },
+            });
+          } else {
+            showBubble(res.state, res.msg);
+          }
+        }
+
+        field.addEventListener("blur", () => {
+          if (stuckTimer) window.clearTimeout(stuckTimer);
+          if (!enabled) return;
+          if (field.value.trim()) runCheck();
+        });
+
+        field.addEventListener("input", () => {
+          if (!enabled || !hasValidated) return;
+          if (typingTimer) window.clearTimeout(typingTimer);
+          typingTimer = window.setTimeout(runCheck, 700);
+        });
+      });
+
+      syncToggle();
+    });
+  })();
+</script>

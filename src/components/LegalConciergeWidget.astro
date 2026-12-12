@@ -29,16 +29,21 @@ const conciergeFixedJson = JSON.stringify(FIXED_CONFIG).replace(
   <button
     type="button"
     id="legal-concierge-trigger"
-    class="concierge-pulse relative inline-flex items-center justify-center gap-2 bg-[var(--color-sign-blue)] hover:bg-[var(--color-sign-blue-dark)] text-white min-h-[48px] min-w-[48px] px-4 py-2.5 rounded-full shadow-md border-2 border-white font-extrabold text-sm whitespace-nowrap transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-sign-blue)] focus-visible:ring-offset-2 cursor-pointer"
-    aria-label="העוזר החכם"
-    title="העוזר החכם"
+    class="concierge-pulse relative inline-flex items-center justify-center gap-2 max-md:bg-white max-md:hover:bg-slate-50 max-md:border-[#D9DDE3] max-md:text-[var(--color-ink)] md:bg-[var(--color-sign-blue)] md:hover:bg-[var(--color-sign-blue-dark)] md:text-white min-h-[48px] min-w-[48px] max-md:w-12 max-md:h-12 max-md:p-0 md:px-4 md:py-2.5 rounded-full shadow-md border-2 md:border-white font-extrabold text-sm whitespace-nowrap transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-sign-blue)] focus-visible:ring-offset-2 cursor-pointer"
+    aria-label="העוזר קונוס"
+    title="העוזר קונוס"
     aria-expanded="false"
     aria-controls="legal-concierge-panel"
   >
-    <span class="leading-none text-base" aria-hidden="true">
-      ✨
-    </span>
-    <span class="concierge-label">העוזר החכם</span>
+    <svg class="w-7 h-7 md:w-6 md:h-6 shrink-0" viewBox="0 0 40 40" aria-hidden="true">
+      <rect x="6" y="33" width="28" height="4.5" rx="2" fill="#3A3D42" />
+      <path d="M18 6h4l8 27H10L18 6z" fill="#E8590C" />
+      <path d="M15.8 14h8.4l1.3 4.4H14.5L15.8 14z" fill="#FFFFFF" />
+      <path d="M13.2 22.8h13.6l1.3 4.2H11.9l1.3-4.2z" fill="#FFFFFF" />
+      <circle cx="17.5" cy="11.2" r="1.1" fill="#111111" />
+      <circle cx="22.5" cy="11.2" r="1.1" fill="#111111" />
+    </svg>
+    <span class="concierge-label max-md:sr-only">העוזר החכם</span>
   </button>
 </div>
 <style is:global>
@@ -59,12 +64,28 @@ const conciergeFixedJson = JSON.stringify(FIXED_CONFIG).replace(
   #legal-concierge-trigger.concierge-pulse {
     box-shadow: 0 6px 16px -4px rgba(31, 95, 191, 0.28);
   }
-  /* Mobile (< 768px): fixed clear pill above #mobile-bottom-bar (and cookie banner via --mobile-float-bottom). */
+  /* Mobile (< 768px): small Konus-only button tucked in the bottom corner above #mobile-bottom-bar. */
   #legal-concierge-trigger-wrap {
     display: block;
-    left: 0.75rem;
-    bottom: calc(var(--mobile-float-bottom, 64px) + 12px);
+    left: 0.5rem;
+    bottom: calc(var(--mobile-bar-h, 58px) + 8px);
     transition: bottom 0.18s ease;
+  }
+  @media (max-width: 767px) {
+    #legal-concierge-trigger {
+      background: #ffffff !important;
+      border-color: #d9dde3 !important;
+      color: #0f1a2b !important;
+      width: 48px !important;
+      height: 48px !important;
+      padding: 0 !important;
+    }
+    #legal-concierge-trigger.concierge-pulse {
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18) !important;
+    }
+    #legal-concierge-trigger .concierge-label {
+      display: none !important;
+    }
   }
   /* Desktop (>= 768px): above the floating accessibility button (bottom +16px, 44px tall). */
   @media (min-width: 768px) {
@@ -102,7 +123,11 @@ const conciergeFixedJson = JSON.stringify(FIXED_CONFIG).replace(
   html.ah-stop-motion #legal-concierge-trigger.concierge-pulse {
     animation: none !important;
   }
-  html.mobile-menu-open #legal-concierge-trigger-wrap {
+  html.alh-cookie-open #legal-concierge-trigger-wrap,
+  body:has(#cookie-consent-banner:not(.hidden)) #legal-concierge-trigger-wrap,
+  html.mobile-menu-open #legal-concierge-trigger-wrap,
+  html.alh-field-focused #legal-concierge-trigger-wrap,
+  body[data-form-helper-page] #legal-concierge-trigger-wrap {
     display: none !important;
   }
 </style>
@@ -1064,10 +1089,24 @@ const conciergeFixedJson = JSON.stringify(FIXED_CONFIG).replace(
       window.visualViewport.addEventListener("resize", schedule);
       window.visualViewport.addEventListener("scroll", schedule);
     }
-    document.addEventListener("focusin", () => setTimeout(schedule, 80), true);
+    document.addEventListener("focusin", (e) => {
+      const t = e.target as HTMLElement | null;
+      if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && !t.closest("#legal-concierge-panel")) {
+        document.documentElement.classList.add("alh-field-focused");
+      }
+      setTimeout(schedule, 80);
+    }, true);
     document.addEventListener(
       "focusout",
-      () => setTimeout(schedule, 120),
+      () => {
+        setTimeout(() => {
+          const a = document.activeElement as HTMLElement | null;
+          if (!a || !/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.closest("#legal-concierge-panel")) {
+            document.documentElement.classList.remove("alh-field-focused");
+          }
+          schedule();
+        }, 120);
+      },
       true,
     );
     document.addEventListener("click", () => setTimeout(schedule, 60), true);
