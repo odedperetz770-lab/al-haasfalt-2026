@@ -138,7 +138,7 @@ export const SLOT_TEMPLATES: Record<MarketingSlot, PostTemplate[]> = {
       title: "חטפתם דוח תנועה או חניה בעבודה בשטח? אל תמהרו לשלם על אוטומט",
       articleUrl: "https://al-haasfalt.com/services/driver-shield/",
       serviceUrl: "https://al-haasfalt.com/services/driver-shield/",
-      serviceName: `מגן נהג — הגשת ערעור על דוחות תנועה וחניה ב-${priceLabel("driver_shield")}`,
+      serviceName: `מגן נהג וערעורים ב-${priceLabel("driver_shield")}`,
       hook: "עובדים בשטח וספגתם דוח חניה בפריקה וטעינה או דוח תנועה בעומס? עצרו רגע לפני התשלום.",
       insight: "למעלה מ-30% מדוחות התנועה והחניה העירוניים בישראל סובלים מפגמים מהותיים: היעדר תמרור כדין, צילום לקוי, זמני פריקה וטעינה חוקיים או אי-ציון נסיבות מקלות. ברגע שמשלמים — זו הודאה באשמה.",
       ctaText: `מערכת 'מגן נהג' באתר 'על האספלט' מנתחת את הדוח, בודקת פגמים פרוצדורליים ומייצרת מכתב ערעור רשמי — עכשיו ב-${priceLabel("driver_shield")}:`,

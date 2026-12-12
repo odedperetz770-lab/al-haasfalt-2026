@@ -59,7 +59,7 @@ export const QA_TOPICS: QaTopic[] = [
       { q: "איזה דוח קיבלת?", options: ["דוח חניה מהעירייה", "דוח משטרה / מצלמה", "הזמנה לבית משפט", "לא בטוח/ה"] },
       { q: "כמה זמן עבר מקבלת הדוח?", options: ["פחות מחודש", "1–3 חודשים", "יותר מ-3 חודשים"] },
     ],
-    referrals: [{ label: "מגן נהג — ערעור / בקשה להישפט על דוח", href: "/services/driver-shield/" }],
+    referrals: [{ label: "מגן נהג וערעורים", href: "/services/driver-shield/" }],
   },
   {
     id: "small_claims",
