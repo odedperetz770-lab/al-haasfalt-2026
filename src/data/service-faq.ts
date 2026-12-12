@@ -8,6 +8,7 @@
  * a team or a lawyer reviews a document — the service is automation and AI.
  */
 import { PRICES } from "../config/prices";
+import { lectureStatus } from "../config/navigation";
 import { REVISION_WINDOW_HOURS } from "../lib/revision-window";
 import { SMALL_CLAIMS_CEILING_ILS } from "../lib/small-claims-ceiling";
 import { MATCH_ENABLED, dropMatch } from "../lib/match-visibility.ts";
@@ -289,21 +290,33 @@ export const SERVICE_FAQ: Record<string, ServiceFaq[]> = {
   "/services/field-agent-calculator": calculator,
   "/services/consumer/spam": demand,
   "/services/consumer/technician": demand,
-  "/services/lectures": [
-    {
-      q: "למי מתאימה ההרצאה על מכירות שטח?",
-      a: "לסוכני מכירות שטח ולמנהלים שלהם, יחד באותו חדר. ההרצאה עוסקת במכירות שטח בלבד.",
-    },
-    {
-      q: "איך מזמינים הרצאה לחברה?",
-      a: "משאירים פרטים בטופס שבעמוד וחוזרים אליכם לקביעת מועד. ההרצאה מתקיימת אצלכם בחברה.",
-      links: [{ href: "/contact/", label: "יצירת קשר" }],
-    },
-    {
-      q: "היכן מתקיימת ההרצאה ומה נדרש מצד החברה?",
-      a: "עודד פרץ מגיע למשרדי החברה או לכנס הצוות בכל רחבי הארץ. נדרש חדר ישיבות או אולם עם מקרן ומיקרופון, לפי גודל הקבוצה.",
-    },
-  ],
+  "/services/lectures":
+    lectureStatus === "soon"
+      ? [
+          {
+            q: "מתי ההרצאה תהיה זמינה?",
+            a: "ההרצאה בשלבי סיום. השאירו פרטים בטופס שבעמוד, ונעדכן ברגע שאפשר יהיה להזמין.",
+          },
+          {
+            q: "האם ההרצאה מותאמת לענף שלנו?",
+            a: "כן. הדוגמאות והדגשים מותאמים מראש לענף ולאתגרי החברה, יחד עם מנהל המכירות או משאבי אנוש.",
+          },
+        ]
+      : [
+          {
+            q: "למי מתאימה ההרצאה על מכירות שטח?",
+            a: "לסוכני מכירות שטח ולמנהלים שלהם, יחד באותו חדר. ההרצאה עוסקת במכירות שטח בלבד.",
+          },
+          {
+            q: "איך מזמינים הרצאה לחברה?",
+            a: "משאירים פרטים בטופס שבעמוד וחוזרים אליכם לקביעת מועד. ההרצאה מתקיימת אצלכם בחברה.",
+            links: [{ href: "/contact/", label: "יצירת קשר" }],
+          },
+          {
+            q: "היכן מתקיימת ההרצאה ומה נדרש מצד החברה?",
+            a: "עודד פרץ מגיע למשרדי החברה או לכנס הצוות בכל רחבי הארץ. נדרש חדר ישיבות או אולם עם מקרן ומיקרופון, לפי גודל הקבוצה.",
+          },
+        ],
   "/documents": [
     {
       q: "אילו מסמכים אפשר להפיק ב'כל מסמך ומסמך'?",

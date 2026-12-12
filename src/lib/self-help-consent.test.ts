@@ -10,7 +10,7 @@ function assert(cond: unknown, message: string) {
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const worker = readFileSync(join(root, "src/worker.ts"), "utf8");
-const box = readFileSync(join(root, "src/components/ServicePaymentBox.astro"), "utf8");
+const box = readFileSync(join(root, "src/components/ServicePaymentBox.astro"), "utf8") + "\n" + readFileSync(join(root, "src/scripts/service-payment-box.ts"), "utf8");
 const ack = readFileSync(join(root, "src/components/SelfHelpAck.astro"), "utf8");
 
 const create = worker.slice(worker.indexOf("async function handleCreatePayPalOrder"), worker.indexOf("async function handleAdminPricesPage"));
