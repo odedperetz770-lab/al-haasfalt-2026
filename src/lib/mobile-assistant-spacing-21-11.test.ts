@@ -75,9 +75,10 @@ test("assistant: close inside the panel header, 48x48, spaced from the title; us
   assert.ok(w.includes('closeBtn?.addEventListener("click", closeToLauncher);'));
 });
 
-test("assistant: permanent 48px pill on all pages — no compact circle, no waiting/faded state, no scroll-hide, no top override", () => {
+test("assistant: mobile Konus-only corner circle, hidden while cookie banner is open, desktop pill intact", () => {
   const w = read("src/components/LegalConciergeWidget.astro");
-  assert.ok(w.includes('aria-label="העוזר החכם"'), "accessible name");
+  assert.ok(w.includes('aria-label="העוזר קונוס"'), "accessible name");
+  assert.ok(w.includes("html.alh-cookie-open #legal-concierge-trigger-wrap"), "hidden while cookie banner is open");
   assert.ok(/<span class="concierge-label[^"]*">העוזר החכם<\/span>/.test(w), "label in the launcher");
   assert.ok(!read("src/styles/global.css").includes("#legal-concierge-trigger-wrap"), "global.css must never hide #legal-concierge-trigger-wrap on mobile");
   assert.ok(w.includes("bg-[var(--color-sign-blue)]") || w.includes("bg-[#1F5FBF]"), "fixed --color-sign-blue (#1F5FBF) logo-blue color");

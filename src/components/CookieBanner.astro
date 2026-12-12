@@ -48,6 +48,7 @@ const isAr = Astro.url.pathname === "/ar" || Astro.url.pathname.startsWith("/ar/
 
   function hide(el: HTMLElement | null) {
     if (el) el.classList.add("hidden");
+    document.documentElement.classList.remove("alh-cookie-open");
   }
 
   function init() {
@@ -59,7 +60,10 @@ const isAr = Astro.url.pathname === "/ar" || Astro.url.pathname.startsWith("/ar/
     } catch {
       /* private mode */
     }
-    const show = () => banner.classList.remove("hidden");
+    const show = () => {
+      banner.classList.remove("hidden");
+      document.documentElement.classList.add("alh-cookie-open");
+    };
 
     const store = (value: "accepted" | "dismissed") => {
       let prev: string | null = null;
