@@ -237,6 +237,8 @@
       const name = document.createElement("span");
       name.textContent = steps[current].dataset.wizardStep || "";
       status.appendChild(name);
+      (window as any).__svcExternalProgress = { cur: current + 1, total: steps.length };
+      window.dispatchEvent(new Event("svc:progress"));
       dots.forEach((d, j) => {
         d.classList.toggle("done", j < current);
         d.classList.toggle("now", j === current);

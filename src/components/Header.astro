@@ -175,37 +175,8 @@ const DOCS_MEGA_CARDS: ReadonlyArray<{
         </button>
       </div>
 
-      <!-- Desktop Nav: Clean modern menu without emojis, clear active indication, unified services dropdown -->
+      <!-- Desktop Nav: קורות חיים · עזרה משפטית · מסמכים ותבניות · השירותים · ידע ומאמרים · הרצאות -->
       <nav class="audience-nav hidden lg:flex items-center gap-1.5 xl:gap-2.5" aria-label="ניווט ראשי">
-        <a
-          href="/blog/"
-          class:list={[
-            "desktop-nav-link relative inline-flex items-center min-h-[44px] px-3 py-2 text-[14.5px] transition-colors no-underline",
-            isCurrent("/blog")
-              ? "text-[#0F172A] font-black border-b-2 border-[var(--color-sign-blue)]"
-              : "text-[#0F172A] hover:bg-[#F8FAFC] rounded-lg font-bold"
-          ]}
-          aria-current={isCurrent("/blog") ? "page" : undefined}
-        >
-          {isArabic ? "مقالات ومعرفة" : "ידע ומאמרים"}
-        </a>
-
-        {!isArabic && (
-          <a
-            href="/services/lectures/"
-            class:list={[
-              "desktop-nav-link relative inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 text-[14.5px] transition-colors no-underline whitespace-nowrap",
-              isCurrent("/services/lectures")
-                ? "text-[#0F172A] font-black border-b-2 border-[var(--color-sign-blue)]"
-                : "text-[#0F172A] hover:bg-[#F8FAFC] rounded-lg font-bold"
-            ]}
-            aria-current={isCurrent("/services/lectures") ? "page" : undefined}
-          >
-            <span>הרצאות</span>
-            <span class="inline-block text-[10px] font-extrabold leading-none px-1.5 py-0.5 rounded bg-[#EEF4FC] text-[var(--color-sign-blue-dark)] border border-[#BFD3F2]">חדש</span>
-          </a>
-        )}
-
         <a
           href={isArabic ? "/ar/cv/" : "/services/cv/"}
           class:list={[
@@ -220,31 +191,49 @@ const DOCS_MEGA_CARDS: ReadonlyArray<{
           {isArabic ? "السيرة الذاتية" : "קורות חיים"}
         </a>
 
-        <!-- Unified Services Dropdown Trigger -->
-        <div class="relative flagship-portal-container shrink-0">
-          <button
-            type="button"
-            id="flagship-services-btn"
-            class:list={[
-              "desktop-nav-link relative min-h-[44px] px-3 py-2 text-[14.5px] transition-colors cursor-pointer flex items-center gap-1.5 bg-transparent border-0 no-underline",
-              ((isCurrent("/services") && !(isCurrent("/services/cv") || isCurrent("/services/cv-polish") || isCurrent("/services/cv-custom"))) || isCurrentFlagship)
-                ? "text-[#0F172A] font-black border-b-2 border-[var(--color-sign-blue)]"
-                : "text-[#0F172A] hover:bg-[#F8FAFC] rounded-lg font-bold"
-            ]}
-            aria-expanded="false"
-            aria-haspopup="dialog"
-            aria-controls="flagship-portal-dropdown"
-            title="שירותי האתר"
-            onclick="window.toggleFlagshipPortal(event)"
+        <!-- Legal Help dropdown (links to /#legal + 4 "מה קרה לכם?" + זכויות ופיצויים) -->
+        <div class="relative group shrink-0" data-legal-nav>
+          <a
+            href="/#legal"
+            class="desktop-nav-link relative inline-flex items-center gap-1 min-h-[44px] px-3 py-2 text-[14.5px] text-[#0F172A] hover:bg-[#F8FAFC] rounded-lg font-bold transition-colors no-underline whitespace-nowrap"
           >
-            <span>השירותים</span>
-            <svg class="chevron-icon w-3.5 h-3.5 text-[#334155] transition-transform duration-200 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <span>{isArabic ? "المساعدة القانونية" : "עזרה משפטית"}</span>
+            <svg class="w-3.5 h-3.5 text-[#334155] transition-transform duration-200 group-hover:rotate-180 group-focus-within:rotate-180 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
               <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
             </svg>
-          </button>
+          </a>
+          <div class="hidden group-hover:block group-focus-within:block absolute top-full right-0 pt-1.5 z-50 w-64">
+            <div class="bg-white border border-[#E2E5E9] rounded-[9px] shadow-lg p-2 flex flex-col gap-0.5 text-right">
+              <a href="/services/driver-shield/" class="px-3 py-2 rounded-md text-sm font-bold text-[var(--color-ink)] hover:bg-[var(--color-ground)] hover:text-[var(--color-sign-blue)] no-underline">
+                {isArabic ? "تلقيت مخالفة" : "קיבלתי דוח"}
+              </a>
+              <a href="/services/small-claim-filing/" class="px-3 py-2 rounded-md text-sm font-bold text-[var(--color-ink)] hover:bg-[var(--color-ground)] hover:text-[var(--color-sign-blue)] no-underline">
+                {isArabic ? "يدينون لي بمال (دعوى صغيرة)" : "חייבים לי כסף"}
+              </a>
+              <a href="/services/demand-letter-response/" class="px-3 py-2 rounded-md text-sm font-bold text-[var(--color-ink)] hover:bg-[var(--color-ground)] hover:text-[var(--color-sign-blue)] no-underline">
+                {isArabic ? "تلقيت إنذاراً قانونياً" : "קיבלתי מכתב דרישה"}
+              </a>
+              <a href="/services/before-you-sign/" class="px-3 py-2 rounded-md text-sm font-bold text-[var(--color-ink)] hover:bg-[var(--color-ground)] hover:text-[var(--color-sign-blue)] no-underline">
+                {isArabic ? "فحص عقد قبل التوقيع" : "בדיקת חוזה לפני שחותמים"}
+              </a>
+              <div class="my-1 border-t border-[#E2E5E9]"></div>
+              <a href="/services/flight-compensation/" class="px-3 py-1.5 rounded-md text-xs font-semibold text-[var(--color-text)] hover:bg-[var(--color-ground)] hover:text-[var(--color-sign-blue)] no-underline">
+                {isArabic ? "تعويض رحلة طيران" : "פיצוי על טיסה"}
+              </a>
+              <a href="/services/consumer/spam/" class="px-3 py-1.5 rounded-md text-xs font-semibold text-[var(--color-text)] hover:bg-[var(--color-ground)] hover:text-[var(--color-sign-blue)] no-underline">
+                {isArabic ? "تعويض رسائل سبام" : "פיצוי על ספאם"}
+              </a>
+              <a href="/services/consumer/technician/" class="px-3 py-1.5 rounded-md text-xs font-semibold text-[var(--color-text)] hover:bg-[var(--color-ground)] hover:text-[var(--color-sign-blue)] no-underline">
+                {isArabic ? "تأخر فني" : "איחור טכנאי"}
+              </a>
+              <a href="/services/deposit-recovery/" class="px-3 py-1.5 rounded-md text-xs font-semibold text-[var(--color-text)] hover:bg-[var(--color-ground)] hover:text-[var(--color-sign-blue)] no-underline">
+                {isArabic ? "استرداد تأمين إيجار" : "השבת פיקדון"}
+              </a>
+            </div>
+          </div>
         </div>
 
-        <!-- "כל מסמך ומסמך" mega menu: opens on hover, on keyboard focus and on the chevron button -->
+        <!-- "מסמכים ותבניות" mega menu: opens on hover, on keyboard focus and on the chevron button -->
         <div class="docs-mega-wrap shrink-0" data-docs-mega>
           <div class="flex items-center">
             <a
@@ -314,6 +303,58 @@ const DOCS_MEGA_CARDS: ReadonlyArray<{
             </div>
           </div>
         </div>
+
+        <!-- Unified Services Dropdown Trigger -->
+        <div class="relative flagship-portal-container shrink-0">
+          <button
+            type="button"
+            id="flagship-services-btn"
+            class:list={[
+              "desktop-nav-link relative min-h-[44px] px-3 py-2 text-[14.5px] transition-colors cursor-pointer flex items-center gap-1.5 bg-transparent border-0 no-underline",
+              ((isCurrent("/services") && !(isCurrent("/services/cv") || isCurrent("/services/cv-polish") || isCurrent("/services/cv-custom"))) || isCurrentFlagship)
+                ? "text-[#0F172A] font-black border-b-2 border-[var(--color-sign-blue)]"
+                : "text-[#0F172A] hover:bg-[#F8FAFC] rounded-lg font-bold"
+            ]}
+            aria-expanded="false"
+            aria-haspopup="dialog"
+            aria-controls="flagship-portal-dropdown"
+            title="שירותי האתר"
+            onclick="window.toggleFlagshipPortal(event)"
+          >
+            <span>{isArabic ? "الخدمات" : "השירותים"}</span>
+            <svg class="chevron-icon w-3.5 h-3.5 text-[#334155] transition-transform duration-200 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+            </svg>
+          </button>
+        </div>
+
+        <a
+          href="/blog/"
+          class:list={[
+            "desktop-nav-link relative inline-flex items-center min-h-[44px] px-3 py-2 text-[14.5px] transition-colors no-underline whitespace-nowrap",
+            isCurrent("/blog")
+              ? "text-[#0F172A] font-black border-b-2 border-[var(--color-sign-blue)]"
+              : "text-[#0F172A] hover:bg-[#F8FAFC] rounded-lg font-bold"
+          ]}
+          aria-current={isCurrent("/blog") ? "page" : undefined}
+        >
+          {isArabic ? "مقالات ومعرفة" : "ידע ומאמרים"}
+        </a>
+
+        {!isArabic && (
+          <a
+            href="/services/lectures/"
+            class:list={[
+              "desktop-nav-link relative inline-flex items-center min-h-[44px] px-3 py-2 text-[14.5px] transition-colors no-underline whitespace-nowrap",
+              isCurrent("/services/lectures")
+                ? "text-[#0F172A] font-black border-b-2 border-[var(--color-sign-blue)]"
+                : "text-[#0F172A] hover:bg-[#F8FAFC] rounded-lg font-bold"
+            ]}
+            aria-current={isCurrent("/services/lectures") ? "page" : undefined}
+          >
+            <span>הרצאות</span>
+          </a>
+        )}
       </nav>
     </div>
 

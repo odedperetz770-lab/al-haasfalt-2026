@@ -258,7 +258,7 @@ const pageDesc = isSenior
         <!-- The CV language, here too: same choices as the radios in the form (they stay the one state). Endonyms, kept as written. -->
         <div
           id="cv-start-lang"
-          class="cv-start-lang"
+          class="cv-start-lang hidden"
           role="group"
           aria-label="שפת קורות החיים"
           data-i18n-aria="lang_aria"
@@ -377,7 +377,7 @@ const pageDesc = isSenior
                   aria-label="בחירת מסלול קורות חיים"
                   data-i18n-aria="mode_aria"
                 >
-                  <label for="cv-photo-input" class="cv-opt-card" id="lbl-mode-file">
+                  <label class="cv-opt-card" id="lbl-mode-file">
                     <input
                       type="radio"
                       name="mode"
@@ -569,7 +569,7 @@ const pageDesc = isSenior
                       aria-live="polite"
                     ></p>
                   </div>
-                  <label for="sc-about" class="flex items-start gap-2 pt-1">
+                  <label for="cv-photo-consent" class="flex items-start gap-2 pt-1">
                     <input
                       type="checkbox"
                       id="cv-photo-consent"
@@ -600,7 +600,7 @@ const pageDesc = isSenior
                     העלאת קובץ קורות חיים קיים (PDF או Word)
                   </label>
                   <p id="cv-file-desc" class="text-xs text-[#3F4B46] mb-3">
-                    הקובץ נקרא ישירות במחשב/טלפון שלך לצורך בדיקת ATS וניסוח.
+                    הקובץ נקרא ישירות במחשב/טלפון שלך לצורך בדיקת מערכת סינון ממוחשבת (ATS) וניסוח.
                     שום דבר לא נשמר לפני השליחה.
                   </p>
                   <!-- TODO: תוכן ממתין לאישור עודד: הודעות פרטיות ליד העלאת קובץ ותמונה (21.11.2026) -->
@@ -669,8 +669,18 @@ const pageDesc = isSenior
                 <CvAtsPanel withJobMatch={false} idPrefix="cvc-ats" />
               </div>
 
-              <!-- מסלול מאפס: טופס מילוי קצר -->
+              <!-- מסלול מאפס: טופס מילוי בשלבים קצרים (פרטים אישיים -> ניסיון -> השכלה וכישורים) -->
               <div id="cv-box-scratch" class="space-y-4" hidden>
+                <div class="flex items-center justify-between gap-2 rounded-[9px] bg-[var(--color-ground)] border border-[#E2E5E9] px-4 py-2.5 text-sm font-extrabold text-[var(--color-ink)]" data-sc-step-bar>
+                  <span id="sc-step-status">חלק 1 מתוך 3: פרטים אישיים והיכרות</span>
+                  <div class="flex items-center gap-1.5" aria-hidden="true">
+                    <span data-sc-dot="1" class="w-2.5 h-2.5 rounded-full bg-[var(--color-sign-blue)]"></span>
+                    <span data-sc-dot="2" class="w-2.5 h-2.5 rounded-full bg-[#CBD5E1]"></span>
+                    <span data-sc-dot="3" class="w-2.5 h-2.5 rounded-full bg-[#CBD5E1]"></span>
+                  </div>
+                </div>
+
+                <div data-sc-panel="1" class="space-y-4">
                 <div>
                   <label
                     for="sc-about"
@@ -688,7 +698,15 @@ const pageDesc = isSenior
                     data-i18n-ph="sc_about_ph"
                   ></textarea>
                 </div>
+                <div class="flex justify-end">
+                  <button type="button" data-sc-go="2" class="btn-primary min-h-[46px] px-6 text-sm">
+                    <span>הבא: ניסיון תעסוקתי</span>
+                    <svg class="sign-arrow-sm" width="20" height="14" viewBox="0 0 46 30" aria-hidden="true"><path d="M44 15H10M20 4 8 15l12 11" fill="none" stroke="currentColor" stroke-width="5" /></svg>
+                  </button>
+                </div>
+                </div>
 
+                <div data-sc-panel="2" class="space-y-4" hidden>
                 <div id="sc-jobs" class="space-y-3">
                   <!-- Dynamically populated work experience cards -->
                 </div>
@@ -701,7 +719,16 @@ const pageDesc = isSenior
                 >
                   + הוספת עוד מקום עבודה
                 </button>
+                <div class="flex items-center justify-between gap-3 pt-2">
+                  <button type="button" data-sc-go="1" class="btn-secondary min-h-[46px] px-5 text-sm">חזרה</button>
+                  <button type="button" data-sc-go="3" class="btn-primary min-h-[46px] px-6 text-sm">
+                    <span>הבא: השכלה וכישורים</span>
+                    <svg class="sign-arrow-sm" width="20" height="14" viewBox="0 0 46 30" aria-hidden="true"><path d="M44 15H10M20 4 8 15l12 11" fill="none" stroke="currentColor" stroke-width="5" /></svg>
+                  </button>
+                </div>
+                </div>
 
+                <div data-sc-panel="3" class="space-y-4" hidden>
                 <div class="grid sm:grid-cols-3 gap-3 pt-2">
                   <div>
                     <label
@@ -859,9 +886,43 @@ const pageDesc = isSenior
                     />
                   </div>
                 </div>
+                <div class="flex items-center justify-between gap-3 pt-2">
+                  <button type="button" data-sc-go="2" class="btn-secondary min-h-[46px] px-5 text-sm">חזרה</button>
+                  <span class="text-xs font-bold text-[var(--color-text)]">מוכנים להמשיך לבחירת עיצוב ותצוגה מקדימה למטה</span>
+                </div>
+                </div>
               </div>
-
-              <!-- מודעת הדרושים (Job Ad - להתאמה מושלמת למשרה) -->
+              <script>
+                (function () {
+                  const box = document.getElementById("cv-box-scratch");
+                  if (!box) return;
+                  const LABELS: Record<string, string> = {
+                    "1": "חלק 1 מתוך 3: פרטים אישיים והיכרות",
+                    "2": "חלק 2 מתוך 3: ניסיון תעסוקתי",
+                    "3": "חלק 3 מתוך 3: השכלה וכישורים",
+                  };
+                  const status = document.getElementById("sc-step-status");
+                  function showStep(n: string) {
+                    box!.querySelectorAll<HTMLElement>("[data-sc-panel]").forEach((p) => {
+                      p.hidden = p.getAttribute("data-sc-panel") !== n;
+                    });
+                    box!.querySelectorAll<HTMLElement>("[data-sc-dot]").forEach((d) => {
+                      const active = d.getAttribute("data-sc-dot") === n;
+                      d.style.background = active ? "var(--color-sign-blue)" : "#CBD5E1";
+                    });
+                    if (status && LABELS[n]) status.textContent = LABELS[n];
+                  }
+                  box.querySelectorAll<HTMLButtonElement>("[data-sc-go]").forEach((btn) => {
+                    btn.addEventListener("click", () => {
+                      const target = btn.getAttribute("data-sc-go");
+                      if (target) {
+                        showStep(target);
+                        box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                      }
+                    });
+                  });
+                })();
+              </script>
               <div class="border-b border-[#DFE4E0] pb-6 space-y-3">
                 <div class="flex items-center justify-between">
                   <label

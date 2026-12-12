@@ -8,22 +8,24 @@ const isCurrent = (href: string) => {
   return p !== "/" && (current === p || current.startsWith(`${p}/`));
 };
 
-const navTop = [
-  { href: "/blog/", label: isArabic ? "مقالات ومعرفة" : "ידע ומאמרים" },
-  ...(!isArabic ? [{ href: "/services/lectures/", label: "הרצאה למכירות שטח" }] : []),
-  { href: isArabic ? "/ar/cv/" : "/services/cv/", label: isArabic ? "السيرة الذاتية" : "קורות חיים" },
+const legalHelpLinks = [
+  { href: "/services/driver-shield/", label: isArabic ? "تلقيت مخالفة (درع السائق)" : "קיבלתי דוח" },
+  { href: "/services/small-claim-filing/", label: isArabic ? "يدينون لي بمال (دعوى صغيرة)" : "חייבים לי כסף" },
+  { href: "/services/demand-letter-response/", label: isArabic ? "تلقيت إنذاراً قانونياً" : "קיבלתי מכתב דרישה" },
+  { href: "/services/before-you-sign/", label: isArabic ? "فحص عقد قبل التوقيع" : "בדיקת חוזה לפני שחותמים" },
+  { href: "/services/flight-compensation/", label: isArabic ? "تعويض رحلة طيران" : "פיצוי על טיסה" },
+  { href: "/services/consumer/spam/", label: isArabic ? "تعويض رسائل سبام" : "פיצוי על ספאם" },
+  { href: "/services/consumer/technician/", label: isArabic ? "تأخر فني" : "איחור טכנאי" },
+  { href: "/services/deposit-recovery/", label: isArabic ? "استرداد تأمين إيجار" : "השבת פיקדון" },
 ];
 
 const services = [
-  { href: "/services/small-claim-filing/", label: "תביעה קטנה: הגשה והגנה" },
-  { href: "/services/driver-shield/", label: "מגן נהג וערעורים" },
-  { href: "/goready/", label: "מגיעים מוכנים" },
-  { href: "/services/before-you-sign/", label: "לפני שחותמים · בדיקת חוזה" },
+  { href: "/goready/", label: isArabic ? "الاستعداد للجلسة" : "מגיעים מוכנים" },
 ];
 
 const freeTools = [
-  { href: "/tools/ats-check/", label: "בדיקת קו״ח חינם" },
-  { href: "/tools/deadlines/", label: "מחשבון מועדים" },
+  { href: "/tools/ats-check/", label: isArabic ? "فحص سيرة ذاتية مجاني" : "בדיקת קו״ח חינם" },
+  { href: "/tools/deadlines/", label: isArabic ? "حاسبة المواعيد" : "מחשבון מועדים" },
 ];
 
 const docsLinks = [
@@ -34,12 +36,9 @@ const docsLinks = [
   { href: "/documents/articles/", label: "מאמרים" },
 ];
 
-const rightsLinks = [
-  { href: "/services/flight-compensation/", label: "פיצוי על טיסה" },
-  { href: "/services/consumer/spam/", label: "פיצוי על ספאם" },
-  { href: "/services/consumer/technician/", label: "איחור טכנאי" },
-  { href: "/services/demand-letter-response/", label: "מענה למכתב התראה" },
-  { href: "/services/deposit-recovery/", label: "השבת פיקדון" },
+const navBottomLinks = [
+  { href: "/blog/", label: isArabic ? "مقالات ومعرفة" : "ידע ומאמרים" },
+  ...(!isArabic ? [{ href: "/services/lectures/", label: "הרצאה למכירות שטח" }] : []),
 ];
 ---
 
@@ -89,52 +88,33 @@ const rightsLinks = [
     <!-- Scrollable Links Body: 6 main rows fit cleanly above the fixed footer -->
     <div class="flex-1 overflow-y-auto overscroll-contain px-4 py-3 space-y-2.5">
 
+      <!-- Row 1: CV direct link -->
       <nav class="mm-list" aria-label={isArabic ? "التنقل الرئيسي" : "ניווט ראשי"}>
-        {navTop.map((item) => {
-          const active = isCurrent(item.href);
-          return (
-            <a
-              href={item.href}
-              data-astro-prefetch="hover"
-              class="mobile-menu-link mm-row"
-              aria-current={active ? "page" : undefined}
-            >
-              <span>{item.label}</span><span class="mm-arrow" aria-hidden="true">←</span>
-            </a>
-          );
-        })}
+        <a
+          href={isArabic ? "/ar/cv/" : "/services/cv/"}
+          data-astro-prefetch="hover"
+          class="mobile-menu-link mm-row"
+          aria-current={isCurrent(isArabic ? "/ar/cv/" : "/services/cv/") ? "page" : undefined}
+        >
+          <span>{isArabic ? "السيرة الذاتية" : "קורות חיים"}</span><span class="mm-arrow" aria-hidden="true">←</span>
+        </a>
       </nav>
 
-      <!-- 3 single-open accordions (rows 4-6) -->
+      <!-- Rows 2-4: 3 single-open accordions (עזרה משפטית, מסמכים ותבניות, שירותים) -->
       <div class="mm-accordions space-y-2">
-        <details class="mm-fold" name="mm-groups">
+        <details class="mm-fold" name="mm-groups" data-mm-legal>
           <summary>
-            <span id="mm-services-heading">{isArabic ? "الخدمات" : "שירותים"}</span>
+            <span id="mm-legal-heading">{isArabic ? "المساعدة القانونية" : "עזרה משפטית"}</span>
             <span class="mm-sign" aria-hidden="true"><span class="mm-sign-closed">+</span><span class="mm-sign-open">−</span></span>
           </summary>
-          <nav class="mm-fold-body" aria-labelledby="mm-services-heading">
-            {services.map((item) => (
-              <a
-                href={item.href}
-                data-astro-prefetch="hover"
-                class="mobile-menu-link mm-docs-item"
-                aria-current={isCurrent(item.href) ? "page" : undefined}
-              >
-                <span>{item.label}</span><span class="mm-arrow" aria-hidden="true">←</span>
+          <nav class="mm-fold-body" aria-labelledby="mm-legal-heading">
+            {legalHelpLinks.map((q) => (
+              <a href={q.href} data-astro-prefetch="hover" class="mobile-menu-link mm-docs-item" aria-current={isCurrent(q.href) ? "page" : undefined}>
+                <span>{q.label}</span><span class="mm-arrow" aria-hidden="true">←</span>
               </a>
             ))}
-            <div class="mm-free-row">
-              <span class="mm-free-label">כלים חינם:</span>
-              <div class="mm-free-links">
-                {freeTools.map((tool) => (
-                  <a href={tool.href} data-astro-prefetch="hover" class="mobile-menu-link mm-free-chip">
-                    {tool.label}
-                  </a>
-                ))}
-              </div>
-            </div>
-            <a href={isArabic ? "/ar/services/" : "/services/"} data-astro-prefetch="hover" class="mobile-menu-link mm-all">
-              {isArabic ? "جميع الخدمات" : "כל השירותים"} <span aria-hidden="true">←</span>
+            <a href="/#legal" class="mobile-menu-link mm-all">
+              {isArabic ? "كل خيارات المساعدة القانونية" : "למה קרה לכם? (עזרה משפטית)"} <span aria-hidden="true">←</span>
             </a>
           </nav>
         </details>
@@ -158,18 +138,53 @@ const rightsLinks = [
 
         <details class="mm-fold" name="mm-groups">
           <summary>
-            <span>{isArabic ? "الحقوق والتعويضات" : "זכויות ופיצויים"}</span>
+            <span id="mm-services-heading">{isArabic ? "الخدمات" : "שירותים"}</span>
             <span class="mm-sign" aria-hidden="true"><span class="mm-sign-closed">+</span><span class="mm-sign-open">−</span></span>
           </summary>
-          <div class="mm-fold-body">
-            {rightsLinks.map((q) => (
-              <a href={q.href} data-astro-prefetch="hover" class="mobile-menu-link mm-docs-item" aria-current={isCurrent(q.href) ? "page" : undefined}>
-                <span>{q.label}</span><span class="mm-arrow" aria-hidden="true">←</span>
+          <nav class="mm-fold-body" aria-labelledby="mm-services-heading">
+            {services.map((item) => (
+              <a
+                href={item.href}
+                data-astro-prefetch="hover"
+                class="mobile-menu-link mm-docs-item"
+                aria-current={isCurrent(item.href) ? "page" : undefined}
+              >
+                <span>{item.label}</span><span class="mm-arrow" aria-hidden="true">←</span>
               </a>
             ))}
-          </div>
+            <div class="mm-free-row">
+              <span class="mm-free-label">{isArabic ? "أدوات مجانية:" : "כלים חינם:"}</span>
+              <div class="mm-free-links">
+                {freeTools.map((tool) => (
+                  <a href={tool.href} data-astro-prefetch="hover" class="mobile-menu-link mm-free-chip">
+                    {tool.label}
+                  </a>
+                ))}
+              </div>
+            </div>
+            <a href={isArabic ? "/ar/services/" : "/services/"} data-astro-prefetch="hover" class="mobile-menu-link mm-all">
+              {isArabic ? "جميع الخدمات" : "כל השירותים"} <span aria-hidden="true">←</span>
+            </a>
+          </nav>
         </details>
       </div>
+
+      <!-- Rows 5-6: Knowledge & Lectures -->
+      <nav class="mm-list" aria-label={isArabic ? "مقالات ومحاضرات" : "ידע והרצאות"}>
+        {navBottomLinks.map((item) => {
+          const active = isCurrent(item.href);
+          return (
+            <a
+              href={item.href}
+              data-astro-prefetch="hover"
+              class="mobile-menu-link mm-row"
+              aria-current={active ? "page" : undefined}
+            >
+              <span>{item.label}</span><span class="mm-arrow" aria-hidden="true">←</span>
+            </a>
+          );
+        })}
+      </nav>
 
     </div>
 

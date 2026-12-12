@@ -129,25 +129,26 @@ const OCR_COPY = {
               <span class="font-black text-[#222120] text-base">🚔 {TRACK_LABELS.police}</span>
               <span class="track-check hidden shrink-0 rounded-full bg-[var(--service-accent,#9A3412)] px-2.5 py-0.5 text-xs font-black text-white">✓ נבחר</span>
             </span>
-            <span class="block text-xs text-slate-600 mt-2">משטרת ישראל: מהירות, מצלמות, רמזור, טלפון, נת״צ. נקודות, בקשה לביטול או בקשה להישפט מול מפנ״א ובית המשפט לתעבורה.</span>
+            <span class="block text-xs text-slate-600 mt-2">משטרת ישראל: מהירות, מצלמות, רמזור, טלפון, נתיב תחבורה ציבורית. נקודות, בקשה לביטול או בקשה להישפט מול מרכז פניות נהגים (מפנ״א) ובית המשפט לתעבורה.</span>
           </button>
           <button type="button" data-gated-cta data-track="municipal" aria-pressed="false" class="track-card text-right p-5 rounded-[9px] border-2 border-slate-200 bg-white cursor-pointer hover:-translate-y-0.5 hover:border-[var(--service-accent,#9A3412)] focus-visible:outline-2 focus-visible:outline-[var(--service-accent,#9A3412)] transition shadow-sm min-h-[124px] h-full">
             <span class="flex items-center justify-between gap-2">
               <span class="font-black text-[#222120] text-base">🏛️ {TRACK_LABELS.municipal}</span>
               <span class="track-check hidden shrink-0 rounded-full bg-[var(--service-accent,#9A3412)] px-2.5 py-0.5 text-xs font-black text-white">✓ נבחר</span>
             </span>
-            <span class="block text-xs text-slate-600 mt-2">עירייה / מועצה: חניה, אדום-לבן, פריקה וטעינה, חוקי עזר. בלי נקודות. ההשגה מוגשת לרשות שהוציאה את הדוח.</span>
+            <span class="block text-xs text-slate-600 mt-2">עירייה / מועצה: חניה, אדום-לבן, פריקה וטעינה, חוקי עזר. בלי נקודות. ההשגה (בקשה לבטל את הדוח) מוגשת לרשות שהוציאה את הדוח.</span>
           </button>
         </div>
       </div>
       <ChoiceHelp>
         דוח משטרה ודוח עירוני הם שני מסלולים שונים: גורם אחר, מועדים אחרים ופורטל הגשה אחר. אחרי הבחירה רואים רק את השדות וההנחיות של המסלול שבחרתם. אפשר להחליף מסלול בכל שלב.
       </ChoiceHelp>
-      <DriverShieldRoutes />
-      <DriverShieldWarningCheck />
+      <div data-track-only="police" class="hidden">
+        <DriverShieldRoutes />
+        <DriverShieldWarningCheck />
+      </div>
 
       <CustomerAccountGate nextPath="/services/driver-shield/" class="scroll-mt-28">
-      <p id="muni-sync" class="hidden text-xs text-slate-500 mb-4" data-track-only="municipal">מתבצע סנכרון מול data.gov.il לרשויות מקומיות…</p>
 
       <div id="track-pick-first" class="mb-6 rounded-[9px] border-2 border-dashed border-[#BDBAB2] bg-white p-5 text-center">
         <p class="font-black text-[#222120]">קודם בוחרים סוג דוח</p>
@@ -172,7 +173,7 @@ const OCR_COPY = {
             <span class="text-2xl shrink-0 mt-0.5">⚠️</span>
             <div>
               <strong class="block text-sm sm:text-base font-black text-amber-950 mb-1">
-                אזהרת מרוץ התיישנות ומועדים סטטוטוריים
+                שימו לב למועדים: אחרי תאריך מסוים כבר אי אפשר להגיש
               </strong>
               <p class="text-xs sm:text-sm text-amber-900 leading-relaxed font-semibold">
                 שימו לב: הגשת בקשה לביטול דוח {cancelDays ? `(תוך ${cancelDays} יום) ` : ""}אינה עוצרת אוטומטית את מועד התשלום או את המועד לבקשה להישפט{trialDays ? ` (${trialDays} יום)` : ""}, והנפקת המכתב באתר אינה משגרת אותו לרשות – השליחה בדואר רשום/מקוון באחריותכם בלבד.
@@ -453,15 +454,18 @@ const OCR_COPY = {
             disclaimer={["הטיוטה נשלחת למייל לאחר עיבוד וניתוח במערכות AI — הפקה אוטומטית אחרי אימות התשלום, ושליחה למייל.", "ההגשה במשטרה או בעירייה היא עליכם. למטה כתוב לאן, לפי סוג הדוח."]}
           />
         </PaymentGate>
-        <div id="guide-police" data-guide-police="driver-police" data-track-only="police" class="mt-8 hidden">
-          <InteractiveSubmissionGuide initialChannel="police" onlyChannel />
-        </div>
-        <div id="guide-municipal" data-guide-municipal="driver-municipal" data-track-only="municipal" class="mt-8 hidden">
-          <InteractiveSubmissionGuide initialChannel="municipal" onlyChannel />
-        </div>
-        <div class="mt-8 hidden" data-track-only-any>
-          <ReportTypeSection />
-        </div>
+        <details class="svc-acc mt-6" data-track-only-any>
+          <summary>איך זה עובד?</summary>
+          <div class="svc-acc-body space-y-6">
+            <div id="guide-police" data-guide-police="driver-police" data-track-only="police" class="hidden">
+              <InteractiveSubmissionGuide initialChannel="police" onlyChannel />
+            </div>
+            <div id="guide-municipal" data-guide-municipal="driver-municipal" data-track-only="municipal" class="hidden">
+              <InteractiveSubmissionGuide initialChannel="municipal" onlyChannel />
+            </div>
+            <ReportTypeSection />
+          </div>
+        </details>
         <NextSteps
           primaryLabel="חזרה לבחירת סוג הדוח"
           primaryHref="#appeal-track-cards"
@@ -807,20 +811,11 @@ const OCR_COPY = {
   fetch('/api/system/municipalities')
     .then((r) => r.json())
     .then((data) => {
-      const el = document.getElementById('muni-sync');
-      if (!el) return;
       if (data && data.ok) {
-        el.textContent = 'סנכרון data.gov.il פעיל — נמצאו ' + (data.count || 0) + ' רשומות רשויות מקומיות בקטלוג הפתוח (מפנ״א: gov.il ערעור דוח תנועה).';
-        el.classList.remove('text-slate-500');
-        el.classList.add('text-emerald-700');
-      } else {
-        el.textContent = 'לא ניתן לאמת כרגע את קטלוג הרשויות ב-data.gov.il. ערוצי הערעור הרשמיים עדיין מוצגים.';
+        console.debug('[driver-shield] data.gov.il municipalities synced:', data.count || 0);
       }
     })
-    .catch(() => {
-      const el = document.getElementById('muni-sync');
-      if (el) el.textContent = 'לא ניתן לאמת סטטוס קטלוג הרשויות כרגע.';
-    });
+    .catch(() => {});
 </script>
 
 <script>
