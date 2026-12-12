@@ -21,9 +21,17 @@ const {
   items,
   allowCustom = false,
 } = Astro.props;
+const compactItems = items.map((item) =>
+  item.value === item.label ? item.label : [item.value, item.label],
+);
 ---
 
-<div class="searchable-choice relative" data-searchable-choice data-allow-custom={allowCustom ? "1" : "0"}>
+<div
+  class="searchable-choice relative"
+  data-searchable-choice
+  data-allow-custom={allowCustom ? "1" : "0"}
+  data-sc-items={JSON.stringify(compactItems)}
+>
   <input
     type="search"
     id={`${id}-q`}
@@ -37,38 +45,55 @@ const {
   <ul
     class="hidden relative z-30 mt-1 max-h-48 w-full overflow-auto rounded-xl border border-gray-200 bg-white text-sm shadow-md"
     role="listbox"
-  >
-    {
-      items.map((item) => (
-        <li>
-          <button
-            type="button"
-            class="block w-full px-3 py-2 text-right hover:bg-[#BDBAB2]/15"
-            data-value={item.value}
-            data-label={item.label}
-          >
-            {item.label}
-          </button>
-        </li>
-      ))
-    }
-  </ul>
+  ></ul>
 </div>
 
 <script>
   (function() {
-    window.__syncSearchableChoice = function(root) {
+    function ensureRows(root: HTMLElement): HTMLButtonElement[] {
+      const list = root.querySelector("ul");
+      if (!list) return [];
+      if (list.dataset.hydrated === "1") {
+        return Array.from(list.querySelectorAll<HTMLButtonElement>("button[data-value]"));
+      }
+      list.dataset.hydrated = "1";
+      let raw: Array<string | [string, string]> = [];
+      try {
+        raw = JSON.parse(root.dataset.scItems || "[]");
+      } catch {
+        raw = [];
+      }
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < raw.length; i++) {
+        const entry = raw[i];
+        const value = Array.isArray(entry) ? entry[0] : entry;
+        const label = Array.isArray(entry) ? entry[1] : entry;
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "block w-full px-3 py-2 text-right hover:bg-[#BDBAB2]/15";
+        btn.dataset.value = value;
+        btn.dataset.label = label;
+        btn.textContent = label;
+        li.appendChild(btn);
+        frag.appendChild(li);
+      }
+      list.appendChild(frag);
+      return Array.from(list.querySelectorAll<HTMLButtonElement>("button[data-value]"));
+    }
+
+    (window as any).__syncSearchableChoice = function(root: HTMLElement | null) {
       if (!root) return;
-      var query = root.querySelector("input[type='search']");
-      var hidden = root.querySelector("input[type='hidden']");
-      var list = root.querySelector("ul");
-      var chosen = root.querySelector("[data-chosen]");
-      var allowCustom = root.dataset.allowCustom === "1";
+      const query = root.querySelector<HTMLInputElement>("input[type='search']");
+      const hidden = root.querySelector<HTMLInputElement>("input[type='hidden']");
+      const list = root.querySelector("ul");
+      const chosen = root.querySelector("[data-chosen]");
+      const allowCustom = root.dataset.allowCustom === "1";
       if (!query || !hidden || !list) return;
 
-      var rows = Array.from(list.querySelectorAll("button[data-value]"));
-      var q = query.value.trim();
-      var needle = q.toLowerCase();
+      const rows = ensureRows(root);
+      const q = query.value.trim();
+      const needle = q.toLowerCase();
       if (!needle) {
         hidden.value = "";
         if (chosen) chosen.textContent = "מתחילים להקליד — הרשימה מצטמצמת.";
@@ -77,7 +102,7 @@ const {
         return;
       }
 
-      var exact = rows.find(function(b) {
+      const exact = rows.find(function(b) {
         return (b.dataset.label || "").toLowerCase() === needle || (b.dataset.value || "").toLowerCase() === needle;
       });
       if (exact) {
@@ -88,8 +113,8 @@ const {
         return;
       }
 
-      var close = rows.find(function(b) { return (b.dataset.label || "").toLowerCase().indexOf(needle) === 0; }) ||
-                  rows.find(function(b) { return (b.dataset.label || "").toLowerCase().indexOf(needle) !== -1; });
+      const close = rows.find(function(b) { return (b.dataset.label || "").toLowerCase().indexOf(needle) === 0; }) ||
+                    rows.find(function(b) { return (b.dataset.label || "").toLowerCase().indexOf(needle) !== -1; });
       if (close && !allowCustom) {
         hidden.value = close.dataset.value || "";
       } else if (allowCustom) {
@@ -100,29 +125,28 @@ const {
       hidden.dispatchEvent(new Event("input", { bubbles: true }));
     };
 
-    function bindSearchable(root) {
+    function bindSearchable(root: HTMLElement) {
       if (!root || root.dataset.bound === "1") return;
       root.dataset.bound = "1";
-      var query = root.querySelector("input[type='search']");
-      var hidden = root.querySelector("input[type='hidden']");
-      var list = root.querySelector("ul");
-      var chosen = root.querySelector("[data-chosen]");
+      const query = root.querySelector<HTMLInputElement>("input[type='search']");
+      const hidden = root.querySelector<HTMLInputElement>("input[type='hidden']");
+      const list = root.querySelector("ul");
+      const chosen = root.querySelector("[data-chosen]");
       if (!query || !hidden || !list) return;
 
-      var rows = Array.from(list.querySelectorAll("button[data-value]"));
-
-      var syncMatch = function() {
-        window.__syncSearchableChoice(root);
+      const syncMatch = function() {
+        (window as any).__syncSearchableChoice(root);
       };
 
-      var filter = function() {
-        var q = query.value.trim();
-        var needle = q.toLowerCase();
-        var shown = 0;
-        for (var i = 0; i < rows.length; i++) {
-          var btn = rows[i];
-          var label = (btn.dataset.label || "").toLowerCase();
-          var hit = !needle || label.indexOf(needle) !== -1;
+      const filter = function() {
+        const rows = ensureRows(root);
+        const q = query.value.trim();
+        const needle = q.toLowerCase();
+        let shown = 0;
+        for (let i = 0; i < rows.length; i++) {
+          const btn = rows[i];
+          const label = (btn.dataset.label || "").toLowerCase();
+          const hit = !needle || label.indexOf(needle) !== -1;
           if (btn.parentElement) btn.parentElement.classList.toggle("hidden", !hit);
           if (hit) shown += 1;
         }
@@ -140,7 +164,8 @@ const {
       });
 
       list.addEventListener("click", function(event) {
-        var btn = event.target.closest("button[data-value]");
+        const target = event.target as HTMLElement | null;
+        const btn = target?.closest<HTMLButtonElement>("button[data-value]");
         if (!btn) return;
         hidden.value = btn.dataset.value || "";
         query.value = btn.dataset.label || "";
@@ -152,7 +177,7 @@ const {
       });
 
       document.addEventListener("click", function(event) {
-        if (!root.contains(event.target)) list.classList.add("hidden");
+        if (!root.contains(event.target as Node | null)) list.classList.add("hidden");
       });
 
       if (query.value.trim() && !hidden.value.trim()) {
@@ -161,7 +186,7 @@ const {
     }
 
     function initAll() {
-      document.querySelectorAll("[data-searchable-choice]").forEach(bindSearchable);
+      document.querySelectorAll<HTMLElement>("[data-searchable-choice]").forEach(bindSearchable);
     }
 
     if (document.readyState === "loading") {

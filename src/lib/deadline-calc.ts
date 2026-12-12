@@ -26,7 +26,7 @@ export interface DeadlineRule {
 
 const WS = "https://he.wikisource.org/wiki/";
 const CPA = `${WS}חוק_סדר_הדין_הפלילי#סעיף_229`;
-const DRIVER = { label: "מגן נהג — הכנת המכתב", href: "/services/driver-shield/" };
+const DRIVER = { label: "מגן נהג וערעורים", href: "/services/driver-shield/" };
 
 export const DEADLINE_RULES: DeadlineRule[] = [
   {
