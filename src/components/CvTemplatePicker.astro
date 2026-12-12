@@ -20,6 +20,38 @@ const {
 } = Astro.props;
 
 const TEMPLATES = CV_TEMPLATE_CATALOG;
+
+const HEBREW_TEMPLATE_NAMES: Record<string, string> = {
+  classic: "קלאסי",
+  clean: "מודרני ונקי",
+  sidebar: "עם עמודת צד",
+  asphalt: "אספלט כהה",
+  timeline: "ציר זמן",
+  executive: "בכירים",
+  ats: "מותאם למערכת סינון",
+  compact: "קומפקטי",
+  monochrome: "שחור-לבן",
+  corporate: "עסקי ותאגידי",
+  field: "אנשי שטח",
+  boardroom: "הנהלה בכירה",
+  summit: "פסגה",
+  ledger: "פיננסי ומסודר",
+  atlas: "אטלס",
+  vertex: "מודרני חד",
+  junior: "מתחילים ובוגרים",
+  hybrid: "משולב",
+  agency: "יצירתי",
+  scorecard: "ממוקד תוצאות",
+  atelier: "מינימליסטי",
+  care: "חם ואנושי",
+  route: "מסלול שטח",
+  rail: "פס צד צר",
+};
+const hebrewNameOf = (tmpl: CvTemplateCard) => HEBREW_TEMPLATE_NAMES[tmpl.id] || tmpl.name;
+
+const PRIMARY_IDS = new Set(["classic", "clean", "sidebar"]);
+const PRIMARY_TEMPLATES = TEMPLATES.filter((t) => PRIMARY_IDS.has(t.id));
+const EXTRA_TEMPLATES = TEMPLATES.filter((t) => !PRIMARY_IDS.has(t.id));
 ---
 
 <div
@@ -46,8 +78,8 @@ const TEMPLATES = CV_TEMPLATE_CATALOG;
     </div>
   )}
 
-  <!-- CONTROL BAR: LANGUAGE DISPLAY & PHOTO TOGGLE (STEEL-BLUE / CHARCOAL THEME) -->
-  <div class="mb-5 flex flex-wrap items-center justify-between gap-4 p-3.5 bg-slate-50/90 rounded-2xl border border-slate-200">
+  <!-- CONTROL BAR: hidden when final=true (language & photo are already asked once in the form) -->
+  <div class={final ? "hidden" : "mb-5 flex flex-wrap items-center justify-between gap-4 p-3.5 bg-slate-50/90 rounded-2xl border border-slate-200"}>
     <!-- Language Selector: [ עברית | English | العربية ] -->
     <div
       class="flex items-center gap-2 text-sm flex-wrap"
@@ -127,19 +159,17 @@ const TEMPLATES = CV_TEMPLATE_CATALOG;
     </div>
   </div>
 
-  <!-- TEMPLATE CARDS GRID -->
+  <!-- 3 RECOMMENDED TEMPLATES (Hebrew names) -->
   <div
-    class="cv-tmpl-row flex gap-3 overflow-x-auto snap-x snap-mandatory -mx-2 px-2 pb-2 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-4 sm:overflow-visible text-right"
+    class="cv-tmpl-row flex gap-3 overflow-x-auto snap-x snap-mandatory -mx-2 px-2 pb-2 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible text-right"
     role="radiogroup"
-    aria-label="תבניות קורות חיים"
+    aria-label="תבניות קורות חיים מומלצות"
     data-pi-aria="tmpl_aria"
   >
-    {TEMPLATES.map((tmpl) => (
+    {PRIMARY_TEMPLATES.map((tmpl) => (
       <label
-        class="cv-tmpl-card relative shrink-0 w-[76%] snap-start sm:w-auto flex flex-col justify-between rounded-2xl border-2 p-4 cursor-pointer transition-all hover:shadow-md active:scale-[0.99] group select-none"
+        class="cv-tmpl-card relative shrink-0 w-[76%] snap-start sm:w-auto flex flex-col justify-between rounded-[9px] border-2 p-4 cursor-pointer transition-all hover:shadow-md active:scale-[0.99] group select-none"
         data-template-id={tmpl.id}
-        data-exec-only={tmpl.id === "executive" ? "1" : undefined}
-        hidden={tmpl.id === "executive" && selectedTemplate !== "executive" ? true : undefined}
         style={`--active-border: ${tmpl.accentColor}`}
       >
         <input
@@ -151,7 +181,6 @@ const TEMPLATES = CV_TEMPLATE_CATALOG;
           onchange="this.checked && window.selectCvTemplate && window.selectCvTemplate(this.value)"
         />
 
-        <!-- CARD TOP: BADGE & CHECK -->
         <div>
           <div class="flex items-center justify-between gap-2 mb-2.5">
             {tmpl.badge ? (
@@ -169,7 +198,6 @@ const TEMPLATES = CV_TEMPLATE_CATALOG;
             </span>
           </div>
 
-          <!-- REAL PREVIEW: the design rendered with sample CV (/cv-preview/{id}.html) -->
           <div class="cv-thumb" aria-hidden="true">
             <iframe
               data-pv={tmpl.id}
@@ -188,18 +216,17 @@ const TEMPLATES = CV_TEMPLATE_CATALOG;
             onclick="event.stopPropagation()"
           >
             <span data-pi="open">🔍 לצפייה בדוגמה מלאה</span>
-            <span class="sr-only" data-pi="open_sr" data-pi-name={tmpl.name}>
+            <span class="sr-only" data-pi="open_sr" data-pi-name={hebrewNameOf(tmpl)}>
               {" "}
-              של תבנית {tmpl.name} (נפתח בלשונית חדשה)
+              של תבנית {hebrewNameOf(tmpl)} (נפתח בלשונית חדשה)
             </span>
           </a>
 
-          <!-- TITLE & TAGLINE -->
           <h4
             data-pk="name"
-            class="text-sm font-black text-[#222120] group-hover:text-[#1A52A6] transition-colors"
+            class="text-sm font-black text-[#222120] group-hover:text-[var(--color-sign-blue-dark)] transition-colors"
           >
-            {tmpl.name}
+            {hebrewNameOf(tmpl)}
           </h4>
           {tmpl.tagline && (
             <div
@@ -219,7 +246,6 @@ const TEMPLATES = CV_TEMPLATE_CATALOG;
           )}
         </div>
 
-        <!-- FOOTER: BEST FOR -->
         {tmpl.bestFor && (
           <div class="cv-tmpl-for pt-2 border-t border-slate-100 text-[10px] text-slate-600">
             <strong class="text-slate-800 block" data-pi="for">
@@ -229,11 +255,10 @@ const TEMPLATES = CV_TEMPLATE_CATALOG;
           </div>
         )}
 
-        <!-- SELECTED INDICATOR & CTA BUTTON -->
         <div class="cv-selected-badge mt-2.5 pt-2 border-t border-blue-200">
           <button
             type="button"
-            class="cv-continue-to-form-btn w-full min-h-[44px] py-1.5 px-3 rounded-xl bg-[#1F5FBF] hover:bg-[#174A96] active:bg-[#174A96] text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
+            class="cv-continue-to-form-btn w-full min-h-[44px] py-1.5 px-3 rounded-xl bg-[var(--color-sign-blue)] hover:bg-[var(--color-sign-blue-dark)] text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
           >
             <span data-pi="cta_card">נבחרה ✓ — המשך למילוי פרטים ↓</span>
           </button>
@@ -242,6 +267,121 @@ const TEMPLATES = CV_TEMPLATE_CATALOG;
     ))}
   </div>
 
+  <!-- EXTRA TEMPLATES INSIDE COLLAPSED "עוד עיצובים" -->
+  <details class="mt-4 rounded-[9px] border border-[#E2E5E9] bg-[var(--color-ground)]/50 p-4" open={!PRIMARY_IDS.has(selectedTemplate) ? true : undefined}>
+    <summary class="cursor-pointer list-none flex items-center justify-between min-h-[44px] text-sm font-extrabold text-[var(--color-ink)]">
+      <span>עוד עיצובים ({EXTRA_TEMPLATES.length})</span>
+      <span aria-hidden="true" class="text-base">+</span>
+    </summary>
+    <div
+      class="mt-3 cv-tmpl-row flex gap-3 overflow-x-auto snap-x snap-mandatory -mx-2 px-2 pb-2 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-4 sm:overflow-visible text-right"
+      role="radiogroup"
+      aria-label="עוד עיצובים לקורות חיים"
+    >
+      {EXTRA_TEMPLATES.map((tmpl) => (
+        <label
+          class="cv-tmpl-card relative shrink-0 w-[76%] snap-start sm:w-auto flex flex-col justify-between rounded-[9px] border-2 p-4 cursor-pointer transition-all hover:shadow-md active:scale-[0.99] group select-none bg-white"
+          data-template-id={tmpl.id}
+          data-exec-only={tmpl.id === "executive" ? "1" : undefined}
+          hidden={tmpl.id === "executive" && selectedTemplate !== "executive" ? true : undefined}
+          style={`--active-border: ${tmpl.accentColor}`}
+        >
+          <input
+            type="radio"
+            name="cv_selected_template"
+            value={tmpl.id}
+            checked={tmpl.id === selectedTemplate}
+            class="sr-only cv-tmpl-input"
+            onchange="this.checked && window.selectCvTemplate && window.selectCvTemplate(this.value)"
+          />
+
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              {tmpl.badge ? (
+                <span
+                  data-pk="badge"
+                  class={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${tmpl.badgeColor}`}
+                >
+                  {tmpl.badge}
+                </span>
+              ) : (
+                <span></span>
+              )}
+              <span class="cv-check-indicator w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center text-xs font-bold text-transparent group-hover:border-slate-400">
+                ✓
+              </span>
+            </div>
+
+            <div class="cv-thumb" aria-hidden="true">
+              <iframe
+                data-pv={tmpl.id}
+                src={`${cvPreviewUrl(tmpl.id)}?photo=none`}
+                loading="lazy"
+                tabindex="-1"
+                title=""
+              ></iframe>
+            </div>
+            <a
+              data-pv={tmpl.id}
+              href={`${cvPreviewUrl(tmpl.id)}?photo=none`}
+              target="_blank"
+              rel="noopener"
+              class="cv-thumb-open"
+              onclick="event.stopPropagation()"
+            >
+              <span data-pi="open">🔍 לצפייה בדוגמה מלאה</span>
+              <span class="sr-only" data-pi="open_sr" data-pi-name={hebrewNameOf(tmpl)}>
+                {" "}
+                של תבנית {hebrewNameOf(tmpl)} (נפתח בלשונית חדשה)
+              </span>
+            </a>
+
+            <h4
+              data-pk="name"
+              class="text-sm font-black text-[#222120] group-hover:text-[var(--color-sign-blue-dark)] transition-colors"
+            >
+              {hebrewNameOf(tmpl)}
+            </h4>
+            {tmpl.tagline && (
+              <div
+                data-pk="tagline"
+                class="text-[11px] font-bold text-slate-700 mb-1.5"
+              >
+                {tmpl.tagline}
+              </div>
+            )}
+            {tmpl.description && (
+              <p
+                data-pk="description"
+                class="text-[11px] text-slate-500 leading-relaxed mb-2.5"
+              >
+                {tmpl.description}
+              </p>
+            )}
+          </div>
+
+          {tmpl.bestFor && (
+            <div class="cv-tmpl-for pt-2 border-t border-slate-100 text-[10px] text-slate-600">
+              <strong class="text-slate-800 block" data-pi="for">
+                מתאים ל:
+              </strong>
+              <span data-pk="bestFor">{tmpl.bestFor}</span>
+            </div>
+          )}
+
+          <div class="cv-selected-badge mt-2.5 pt-2 border-t border-blue-200">
+            <button
+              type="button"
+              class="cv-continue-to-form-btn w-full min-h-[44px] py-1.5 px-3 rounded-xl bg-[var(--color-sign-blue)] hover:bg-[var(--color-sign-blue-dark)] text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
+            >
+              <span data-pi="cta_card">נבחרה ✓ — המשך למילוי פרטים ↓</span>
+            </button>
+          </div>
+        </label>
+      ))}
+    </div>
+  </details>
+
   <!-- ACTIVE SELECTION CONFIRMATION BAR -->
   <div class="mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs text-slate-700 flex-wrap gap-2">
     <div class="flex items-center gap-2">
@@ -249,7 +389,7 @@ const TEMPLATES = CV_TEMPLATE_CATALOG;
       <span>
         <span data-pi="sel_prefix">התבנית שנבחרה:</span>{" "}
         <strong id="cv-selected-tmpl-name" class="text-[#222120]">
-          Classic B2B (קלאסי שטח ומכירות)
+          קלאסי (קלאסי שטח ומכירות)
         </strong>
       </span>
     </div>
