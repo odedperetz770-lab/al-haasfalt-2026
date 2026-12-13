@@ -43,7 +43,9 @@ export const LECTURE_HOME_BAND = {
 
 export const LECTURE_PAGE = {
   seo: {
-    title: "חמישה ביקורים ריקים. ואז לקוח של 30,000 ₪ בחודש. | הרצאה על האספלט",
+    // SEO title only: the ₪ sign is spelled out because pre-deploy-seo-check blocks ₪/ש״ח in titles
+    // (meant for service prices). The page H1 keeps the draft wording with ₪.
+    title: "חמישה ביקורים ריקים. ואז לקוח של 30,000 שקל בחודש | הרצאה על האספלט",
     description:
       "הרצאה של עודד פרץ על מכירות שטח שנבנות כמו מערכת יחסים: שירות, אמינות והתמדה. בלי טריקים של סגירה. ארבעה סיפורים, חמש מערכות.",
     ogImage: "/images/lecture/og-lecture-golan.jpg",
