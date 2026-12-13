@@ -1,0 +1,240 @@
+---
+/**
+ * 13.12.2026: home "השירותים המרכזיים" carousel. Five services that are neither CV nor one of the four
+ * "מה קרה לכם?" cards, each with its own light photo (public/images/services/<name>-640.webp).
+ * One title per card, no description.
+ *
+ * Motion: every 5 seconds the row moves one card and the photo of the card that comes into view
+ * zooms out slowly. It stops on hover, touch or keyboard focus, and with the visible pause button.
+ * With prefers-reduced-motion (or the site's "עצירת אנימציות" mode) nothing moves: the row is a
+ * plain horizontal scroller that snaps to cards.
+ */
+import { serviceAccentInlineStyle, type ServiceAccentId } from "../lib/service-accents";
+
+interface Card {
+  href: string;
+  title: string;
+  img: string;
+  alt: string;
+  accent: ServiceAccentId;
+  focus?: string;
+}
+
+const CARDS: Card[] = [
+  { href: "/services/statement-of-defense/", title: "כתב הגנה", img: "defense", alt: "ידיים מחזיקות מכתב שהתקבל ליד מחברת עם נקודות", accent: "statement-of-defense" },
+  { href: "/services/flight-compensation/", title: "פיצוי על טיסה", img: "flight", alt: "מזוודה ליד חלון בשדה התעופה ומטוס על המסלול", accent: "flight-compensation" },
+  { href: "/services/deposit-recovery/", title: "השבת פיקדון", img: "deposit", alt: "מפתחות דירה על שיש בדירה שפונתה", accent: "demand-letter" },
+  { href: "/services/employer-claim/", title: "עובד מול מעסיק", img: "field-car", alt: "תיק דוגמאות ומחברת הזמנות ברכב של סוכן שטח", accent: "labor", focus: "50% 55%" },
+  { href: "/database/", title: "מאגר עסקים B2B", img: "database", alt: "טאבלט עם מפה ונקודות על מושב רכב של סוכן שטח", accent: "database" },
+];
+---
+
+<div class="hsc" data-hsc dir="rtl">
+  <div class="hsc-viewport" data-hsc-viewport>
+    <ul class="hsc-track" data-hsc-track role="list" aria-label="שירותים נוספים">
+      {CARDS.map((c) => (
+        <li class="hsc-item">
+          <a href={c.href} class="hsc-card" style={serviceAccentInlineStyle(c.accent)}>
+            <span class="hsc-media">
+              <img
+                src={`/images/services/${c.img}-640.webp`}
+                alt={c.alt}
+                width="640"
+                height="360"
+                loading="lazy"
+                decoding="async"
+                style={c.focus ? `object-position:${c.focus}` : undefined}
+              />
+            </span>
+            <span class="hsc-title">{c.title} <span aria-hidden="true">←</span></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <button type="button" class="hsc-pause" data-hsc-pause aria-pressed="false" hidden>
+    <span class="hsc-pause-icon" aria-hidden="true"></span>
+    <span data-hsc-pause-label>עצירת התנועה</span>
+  </button>
+</div>
+
+<style>
+  .hsc { --hsc-gap: 12px; --hsc-per-view: 2; position: relative; }
+  @media (min-width: 768px) { .hsc { --hsc-gap: 16px; --hsc-per-view: 3; } }
+  @media (min-width: 1024px) { .hsc { --hsc-per-view: 4; } }
+
+  /* Static mode (reduced motion, no JS, keyboard use): a row that scrolls and snaps to cards. */
+  .hsc-viewport {
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .hsc-viewport::-webkit-scrollbar { display: none; }
+  .hsc-track { display: flex; gap: var(--hsc-gap); margin: 0; padding: 0; list-style: none; }
+  .hsc-item {
+    flex: 0 0 calc((100% - (var(--hsc-per-view) - 1) * var(--hsc-gap)) / var(--hsc-per-view));
+    min-width: 0; scroll-snap-align: start;
+  }
+
+  .hsc-card {
+    display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: 10px;
+    background: #FFFFFF; border: 1px solid #E4E4E0; border-top: 4px solid var(--service-accent, #1F5FBF);
+    color: #222120; text-decoration: none !important;
+    transition: border-color 200ms ease;
+  }
+  .hsc-card:hover { border-color: var(--service-accent-border, #C8DBF5); border-top-color: var(--service-accent, #1F5FBF); }
+  .hsc-card:focus-visible { outline: 3px solid var(--service-accent, #1F5FBF); outline-offset: 2px; }
+  .hsc-media { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: #E9E8E3; }
+  .hsc-media img { display: block; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 50%; }
+  .hsc-title {
+    display: block; padding: 10px 12px 12px; font-size: 0.9375rem; font-weight: 800; line-height: 1.3; color: #0F172A;
+  }
+  .hsc-title span { color: var(--service-accent, #1F5FBF); }
+  @media (min-width: 768px) { .hsc-title { padding: 12px 14px 14px; font-size: 1.0625rem; } }
+
+  /* Moving mode (set by the script only when motion is allowed). */
+  .hsc[data-hsc-moving] .hsc-viewport { overflow: hidden; scroll-snap-type: none; }
+  .hsc[data-hsc-moving] .hsc-track { will-change: transform; }
+  .hsc-item.is-zooming .hsc-media img { animation: hsc-zoom-out 6s cubic-bezier(.25,.6,.3,1) both; }
+  @keyframes hsc-zoom-out {
+    from { transform: scale(1.1); }
+    to { transform: scale(1); }
+  }
+
+  .hsc-pause {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 8px; padding: 6px 12px;
+    border: 1px solid #D6D6D1; border-radius: 999px; background: #FFFFFF; color: #45474D;
+    font-size: 0.875rem; font-weight: 700; cursor: pointer;
+  }
+  .hsc-pause[hidden] { display: none; }
+  .hsc-pause:hover { border-color: #1F5FBF; color: #1F5FBF; }
+  .hsc-pause:focus-visible { outline: 3px solid #1F5FBF; outline-offset: 2px; }
+  .hsc-pause-icon { width: 10px; height: 12px; border-inline: 3px solid currentColor; box-sizing: border-box; }
+  .hsc-pause[aria-pressed="true"] .hsc-pause-icon {
+    border: 0; width: 0; height: 0; border-block: 6px solid transparent; border-inline-end: 10px solid currentColor;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hsc-item.is-zooming .hsc-media img { animation: none; }
+  }
+  :global(html.ah-stop-motion) .hsc-item.is-zooming .hsc-media img { animation: none; }
+</style>
+
+<script>
+  const STEP_MS = 5000;
+  const SLIDE_MS = 700;
+  const RESUME_AFTER_TOUCH_MS = 6000;
+
+  function motionAllowed() {
+    return !matchMedia("(prefers-reduced-motion: reduce)").matches
+      && !document.documentElement.classList.contains("ah-stop-motion");
+  }
+
+  function init() {
+    document.querySelectorAll<HTMLElement>("[data-hsc]").forEach((root) => {
+      if (root.dataset.hscReady !== undefined) return;
+      root.dataset.hscReady = "";
+      const viewport = root.querySelector<HTMLElement>("[data-hsc-viewport]");
+      const track = root.querySelector<HTMLElement>("[data-hsc-track]");
+      const btn = root.querySelector<HTMLButtonElement>("[data-hsc-pause]");
+      const label = root.querySelector<HTMLElement>("[data-hsc-pause-label]");
+      if (!viewport || !track || !btn || !label || !motionAllowed()) return;
+
+      root.toggleAttribute("data-hsc-moving", true);
+      btn.hidden = false;
+
+      let pausedByButton = false;
+      let hovering = false;
+      let touchUntil = 0;
+      let inView = false;
+      let busy = false;
+      let stopped = false;
+
+      const perView = () => Math.max(1, Math.round(viewport.clientWidth / (track.children[0] as HTMLElement).offsetWidth));
+      const stepPx = () => {
+        const a = track.children[0] as HTMLElement;
+        const b = track.children[1] as HTMLElement;
+        return Math.abs(a.offsetLeft - b.offsetLeft);
+      };
+      const zoom = (li: Element | undefined) => {
+        if (!li) return;
+        li.classList.remove("is-zooming");
+        void (li as HTMLElement).offsetWidth;
+        li.classList.add("is-zooming");
+      };
+      Array.from(track.children).slice(0, perView()).forEach(zoom);
+
+      // RTL: the row starts on the right, so the next card slides in from the left (track moves right).
+      const forward = () => {
+        if (busy) return;
+        busy = true;
+        track.style.transition = `transform ${SLIDE_MS}ms cubic-bezier(.4,0,.2,1)`;
+        track.style.transform = `translateX(${stepPx()}px)`;
+        window.setTimeout(() => {
+          track.style.transition = "none";
+          track.appendChild(track.children[0]);
+          track.style.transform = "translateX(0)";
+          zoom(track.children[perView() - 1]);
+          busy = false;
+        }, SLIDE_MS);
+      };
+      const back = () => {
+        if (busy) return;
+        busy = true;
+        track.style.transition = "none";
+        track.insertBefore(track.lastElementChild as Element, track.children[0]);
+        track.style.transform = `translateX(${stepPx()}px)`;
+        void track.offsetWidth;
+        track.style.transition = `transform ${SLIDE_MS}ms cubic-bezier(.4,0,.2,1)`;
+        track.style.transform = "translateX(0)";
+        zoom(track.children[0]);
+        window.setTimeout(() => { busy = false; }, SLIDE_MS);
+      };
+
+      const paused = () => pausedByButton || hovering || Date.now() < touchUntil || !inView || document.hidden;
+      const timer = window.setInterval(() => {
+        if (stopped || !document.body.contains(root)) return window.clearInterval(timer);
+        if (!motionAllowed()) return toStatic();
+        if (!paused()) forward();
+      }, STEP_MS);
+
+      // Keyboard users get the plain scroller, so every card can be reached and stays put.
+      const toStatic = () => {
+        stopped = true;
+        window.clearInterval(timer);
+        track.style.transition = "none";
+        track.style.transform = "";
+        root.removeAttribute("data-hsc-moving");
+        btn.hidden = true;
+      };
+
+      new IntersectionObserver(([e]) => { inView = e.isIntersecting; }, { threshold: 0.4 }).observe(root);
+      viewport.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hovering = true; });
+      viewport.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") hovering = false; });
+      root.addEventListener("focusin", (e) => { if ((e.target as HTMLElement).closest(".hsc-card")) toStatic(); });
+
+      // Touch: stop on contact; a sideways swipe moves one card.
+      let x0 = 0, y0 = 0;
+      viewport.addEventListener("touchstart", (e) => {
+        touchUntil = Date.now() + RESUME_AFTER_TOUCH_MS;
+        x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+      }, { passive: true });
+      viewport.addEventListener("touchend", (e) => {
+        touchUntil = Date.now() + RESUME_AFTER_TOUCH_MS;
+        const dx = e.changedTouches[0].clientX - x0;
+        const dy = e.changedTouches[0].clientY - y0;
+        if (stopped || Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+        // RTL: swiping right brings the next card in from the left.
+        dx > 0 ? forward() : back();
+      }, { passive: true });
+
+      const setPaused = (p: boolean) => {
+        pausedByButton = p;
+        btn.setAttribute("aria-pressed", String(p));
+        label.textContent = p ? "הפעלת התנועה" : "עצירת התנועה";
+      };
+      btn.addEventListener("click", () => setPaused(!pausedByButton));
+    });
+  }
+  init();
+  document.addEventListener("astro:page-load", init);
+</script>

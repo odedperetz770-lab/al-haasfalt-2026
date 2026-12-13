@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>הדמיה מקומית — קרוסלת קטגוריה בעמוד השירותים | על האספלט</title>
+  <style>
+    @font-face {
+      font-family: "Heebo";
+      src: url("../../public/fonts/heebo/heebo-hebrew.woff2") format("woff2");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --bg-canvas: #F7F7F5;
+      --bg-card: #FFFFFF;
+      --bg-soft: #FAFAF8;
+      --border: #E4E4E0;
+      --ink: #222120;
+      --ink-muted: #45474D;
+      --accent: #1F5FBF;
+      --accent-soft: #EEF4FC;
+      --accent-border: #C8DBF5;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background: #E9E8E3;
+      color: var(--ink);
+      font-family: "Heebo", "Segoe UI", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .device-shell {
+      width: 100%;
+      max-width: 390px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg-canvas);
+      box-shadow: 0 0 0 1px rgba(34, 33, 32, 0.08);
+      padding-bottom: 32px;
+    }
+
+    .top-bar {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .proto-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      padding: 3px 10px;
+    }
+
+    .hero {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 16px 16px;
+    }
+
+    .kicker {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .hero h1 {
+      font-size: 24px;
+      font-weight: 900;
+      color: #0F172A;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+
+    .hero p {
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    .groups {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .acc {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .acc-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      background: var(--bg-card);
+    }
+
+    .acc-open .acc-head {
+      border-bottom: 1px solid #ECEAE5;
+    }
+
+    .acc-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .acc-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .acc-count {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      background: #F2F1EE;
+      border-radius: 999px;
+      padding: 2px 9px;
+    }
+
+    .acc-chev {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .acc-body {
+      padding: 12px 0 16px;
+      background: var(--bg-soft);
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 14px 10px;
+    }
+
+    .toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .toggle-btn:hover,
+    .toggle-btn:focus-visible {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .toggle-btn[aria-pressed="true"] {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .status-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #5E5C57;
+      text-align: left;
+    }
+
+    /* Carousel horizontal track — manual swipe always enabled */
+    .carousel-rail {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      gap: 12px;
+      padding: 2px 14px 6px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline-start: 14px;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+    }
+
+    .carousel-rail::-webkit-scrollbar {
+      display: none;
+    }
+
+    .carousel-rail.is-animating {
+      scroll-snap-type: none;
+    }
+
+    .svc-card {
+      flex: 0 0 272px;
+      scroll-snap-align: start;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      text-decoration: none;
+      color: var(--ink);
+      transition: border-color 150ms ease;
+    }
+
+    .svc-card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      border-color: var(--accent);
+    }
+
+    .svc-card-media {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #EAE7DF;
+      overflow: hidden;
+      border-bottom: 1px solid #ECEAE5;
+    }
+
+    .svc-card-media img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .svc-card-body {
+      padding: 13px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .svc-card-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.25;
+      margin-bottom: 4px;
+    }
+
+    .svc-card-desc {
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+      min-height: 39px;
+    }
+
+    .svc-card-cta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 9px;
+      border-top: 1px solid #F0EFEA;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .dots-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding-top: 10px;
+    }
+
+    .dot-btn {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      border: 0;
+      background: #CFCBC1;
+      cursor: pointer;
+      padding: 0;
+      transition: width 220ms ease, background-color 220ms ease;
+    }
+
+    .dot-btn[aria-current="true"] {
+      width: 22px;
+      background: var(--accent);
+    }
+
+    .dot-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .proto-note {
+      margin: 4px 16px 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px dashed #CBC7BC;
+      background: #FFFFFF;
+      font-size: 12px;
+      color: #5E5C57;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="device-shell">
+    <div class="top-bar">
+      <span class="brand">על האספלט</span>
+      <span class="proto-badge">הדמיה מקומית · ללא שינוי באתר</span>
+    </div>
+
+    <header class="hero">
+      <p class="kicker">מרכז השירותים והפתרונות — על האספלט</p>
+      <h1>כל הכלים והשירותים</h1>
+      <p>הדמיית קרוסלה לקטגוריה אחת פתוחה עם התקדמות עדינה (~7 שנ׳), עצירה מלאה בשימוש והחלקה ידנית.</p>
+    </header>
+
+    <div class="groups">
+      <!-- Single open category with accessible auto + manual carousel -->
+      <section
+        id="career-carousel-region"
+        class="acc acc-open"
+        role="region"
+        aria-roledescription="קרוסלה"
+        aria-label="אנשים וקריירה"
+      >
+        <div class="acc-head">
+          <div class="acc-title-wrap">
+            <span class="acc-title">אנשים וקריירה</span>
+            <span class="acc-count">6 שירותים</span>
+          </div>
+          <span class="acc-chev" aria-hidden="true">▾</span>
+        </div>
+
+        <div class="acc-body">
+          <div class="controls-row">
+            <button
+              type="button"
+              id="carousel-toggle"
+              class="toggle-btn"
+              aria-pressed="false"
+              aria-label="עצור תנועה אוטומטית"
+            >
+              <span id="toggle-icon" aria-hidden="true">⏸</span>
+              <span id="toggle-label">עצור תנועה</span>
+            </button>
+            <span id="carousel-status" class="status-pill" aria-live="polite">מתקדם כל 7 שנ׳</span>
+          </div>
+
+          <div id="carousel-rail" class="carousel-rail" tabindex="0" aria-label="רשימת שירותי אנשים וקריירה">
+            <a href="#cv" class="svc-card" data-idx="0">
+              <div class="svc-card-media">
+                <img src="../../public/images/services/resume-640.webp" alt="קורות חיים" width="640" height="360" />
+              </div>
+              <div class="svc-card-body">
+                <div>
+                  <h2 class="svc-card-title">קורות חיים</h2>
+                  <p class="svc-card-desc">שדרוג או בנייה מאפס לסוכני שטח, מנהלים וכל מקצוע.</p>
+                </div>
+                <div class="svc-card-cta">
+                  <span>כניסה לשירות</span>
+                  <span aria-hidden="true">←</span>
+                </div>
+              </div>
+            </a>
+
+            <a href="#executive-resume" class="svc-card" data-idx="1">
+              <div class="svc-card-media">
+                <img src="../../public/images/services/interview-640.webp" alt="קורות חיים לבכירים" width="640" height="360" />
+              </div>
+              <div class="svc-card-body">
+                <div>
+                  <h2 class="svc-card-title">קורות חיים לבכירים</h2>
+                  <p class="svc-card-desc">מיצוב מנהלים בכירים ומנהלי מכירות עם מדדים עסקיים.</p>
+                </div>
+                <div class="svc-card-cta">
+                  <span>כניסה לשירות</span>
+                  <span aria-hidden="true">←</span>
+                </div>
+              </div>
+            </a>
+
+            <a href="#ats-check" class="svc-card" data-idx="2">
+              <div class="svc-card-media">
+                <img src="../../public/images/services/proofreading-640.webp" alt="בדיקת ATS חינם" width="640" height="360" />
+              </div>
+              <div class="svc-card-body">
+                <div>
+                  <h2 class="svc-card-title">בדיקת ATS חינם</h2>
+                  <p class="svc-card-desc">בדיקה מהירה של קובץ קורות החיים מול מערכות סינון.</p>
+                </div>
+                <div class="svc-card-cta">
+                  <span>כניסה לשירות</span>
+                  <span aria-hidden="true">←</span>
+                </div>
+              </div>
+            </a>
+
+            <a href="#resume-builder" class="svc-card" data-idx="3">
+              <div class="svc-card-media">
+                <img src="../../public/images/services/binder-640.webp" alt="מחולל קורות חיים" width="640" height="360" />
+              </div>
+              <div class="svc-card-body">
+                <div>
+                  <h2 class="svc-card-title">מחולל קורות חיים</h2>
+                  <p class="svc-card-desc">בנייה עצמית חופשית עם תצוגה מקדימה ושמירה ל-PDF.</p>
+                </div>
+                <div class="svc-card-cta">
+                  <span>כניסה לשירות</span>
+                  <span aria-hidden="true">←</span>
+                </div>
+              </div>
+            </a>
+
+            <a href="#right-timing" class="svc-card" data-idx="4">
+              <div class="svc-card-media">
+                <img src="../../public/images/services/crossroads-640.webp" alt="הזמן הנכון" width="640" height="360" />
+              </div>
+              <div class="svc-card-body">
+                <div>
+                  <h2 class="svc-card-title">הזמן הנכון</h2>
+                  <p class="svc-card-desc">ניתוח מיקוד החלטה ותוכנית פעולה ל-14 יום.</p>
+                </div>
+                <div class="svc-card-cta">
+                  <span>כניסה לשירות</span>
+                  <span aria-hidden="true">←</span>
+                </div>
+              </div>
+            </a>
+
+            <a href="#field-agent-calculator" class="svc-card" data-idx="5">
+              <div class="svc-card-media">
+                <img src="../../public/images/services/invoices-640.webp" alt="מחשבון סוכן שטח" width="640" height="360" />
+              </div>
+              <div class="svc-card-body">
+                <div>
+                  <h2 class="svc-card-title">מחשבון סוכן שטח</h2>
+                  <p class="svc-card-desc">בדיקת שכר, עמלות, רכב ותנאי שטח מול הצעת עבודה.</p>
+                </div>
+                <div class="svc-card-cta">
+                  <span>כניסה לשירות</span>
+                  <span aria-hidden="true">←</span>
+                </div>
+              </div>
+            </a>
+          </div>
+
+          <div id="dots-bar" class="dots-bar" role="tablist" aria-label="בחירת כרטיס">
+            <button type="button" class="dot-btn" data-dot="0" aria-current="true" aria-label="כרטיס 1: קורות חיים"></button>
+            <button type="button" class="dot-btn" data-dot="1" aria-current="false" aria-label="כרטיס 2: קורות חיים לבכירים"></button>
+            <button type="button" class="dot-btn" data-dot="2" aria-current="false" aria-label="כרטיס 3: בדיקת ATS חינם"></button>
+            <button type="button" class="dot-btn" data-dot="3" aria-current="false" aria-label="כרטיס 4: מחולל קורות חיים"></button>
+            <button type="button" class="dot-btn" data-dot="4" aria-current="false" aria-label="כרטיס 5: הזמן הנכון"></button>
+            <button type="button" class="dot-btn" data-dot="5" aria-current="false" aria-label="כרטיס 6: מחשבון סוכן שטח"></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Other categories remain collapsed / untouched -->
+      <section class="acc" aria-label="מסמכים והגנה">
+        <div class="acc-head">
+          <div class="acc-title-wrap">
+            <span class="acc-title">מסמכים והגנה</span>
+            <span class="acc-count">11 שירותים</span>
+          </div>
+          <span class="acc-chev" aria-hidden="true">◂</span>
+        </div>
+      </section>
+
+      <section class="acc" aria-label="עסקים">
+        <div class="acc-head">
+          <div class="acc-title-wrap">
+            <span class="acc-title">עסקים</span>
+            <span class="acc-count">5 שירותים</span>
+          </div>
+          <span class="acc-chev" aria-hidden="true">◂</span>
+        </div>
+      </section>
+    </div>
+
+    <p class="proto-note">
+      תמונות זמניות קיימות (יחס 16:9, ללא טקסט מוטמע) לצורך הדמיה מקומית בלבד.
+    </p>
+  </div>
+
+  <script>
+    (function () {
+      const AUTO_INTERVAL_MS = 7000;   // ~7s gentle cadence
+      const READING_GRACE_MS = 11000;  // extra reading time after manual swipe
+      const SLIDE_DURATION_MS = 850;   // gentle ease-in-out glide
+
+      const region = document.getElementById("career-carousel-region");
+      const rail = document.getElementById("carousel-rail");
+      const toggleBtn = document.getElementById("carousel-toggle");
+      const toggleIcon = document.getElementById("toggle-icon");
+      const toggleLabel = document.getElementById("toggle-label");
+      const statusEl = document.getElementById("carousel-status");
+      const cards = Array.from(rail.querySelectorAll(".svc-card"));
+      const dots = Array.from(document.querySelectorAll(".dot-btn"));
+
+      const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let reducedMotion = reducedMotionQuery.matches;
+      let userPaused = reducedMotion;
+      let isHovering = false;
+      let isTouching = false;
+      let isFocused = false;
+      let isReadingGrace = false;
+      let activeIndex = 0;
+      let animRaf = null;
+      let autoTimer = null;
+      let graceTimer = null;
+      let scrollDetectTimer = null;
+      let programmaticScroll = false;
+
+      // In RTL Chrome/Safari/Firefox, scrollLeft is 0 at start (rightmost) and decreases negatively toward left.
+      function targetScrollLeftFor(idx) {
+        const card = cards[idx];
+        if (!card) return 0;
+        const railRect = rail.getBoundingClientRect();
+        const cardRect = card.getBoundingClientRect();
+        // Align card's right edge with rail's inner right padding (14px)
+        const rightPadding = 14;
+        const delta = (cardRect.right - (railRect.right - rightPadding));
+        return rail.scrollLeft + delta;
+      }
+
+      function computeActiveIndex() {
+        const railRect = rail.getBoundingClientRect();
+        const anchorRight = railRect.right - 14;
+        let bestIdx = 0;
+        let bestDist = Infinity;
+        cards.forEach((card, i) => {
+          const dist = Math.abs(card.getBoundingClientRect().right - anchorRight);
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestIdx = i;
+          }
+        });
+        return bestIdx;
+      }
+
+      function updateDots(idx) {
+        activeIndex = idx;
+        dots.forEach((dot, i) => {
+          dot.setAttribute("aria-current", i === idx ? "true" : "false");
+        });
+      }
+
+      function cancelAnimation() {
+        if (animRaf !== null) {
+          cancelAnimationFrame(animRaf);
+          animRaf = null;
+          programmaticScroll = false;
+          rail.classList.remove("is-animating");
+        }
+      }
+
+      function smoothScrollToIndex(idx, instant) {
+        cancelAnimation();
+        const start = rail.scrollLeft;
+        const target = targetScrollLeftFor(idx);
+        updateDots(idx);
+
+        if (instant || reducedMotion || Math.abs(target - start) < 1) {
+          programmaticScroll = true;
+          rail.scrollLeft = target;
+          requestAnimationFrame(() => { programmaticScroll = false; });
+          return;
+        }
+
+        programmaticScroll = true;
+        rail.classList.add("is-animating");
+        const startTime = performance.now();
+        const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+        function step(now) {
+          const elapsed = now - startTime;
+          const progress = Math.min(1, elapsed / SLIDE_DURATION_MS);
+          rail.scrollLeft = start + (target - start) * easeInOutCubic(progress);
+          if (progress < 1) {
+            animRaf = requestAnimationFrame(step);
+          } else {
+            animRaf = null;
+            rail.classList.remove("is-animating");
+            setTimeout(() => { programmaticScroll = false; }, 60);
+          }
+        }
+        animRaf = requestAnimationFrame(step);
+      }
+
+      function isPaused() {
+        return reducedMotion || userPaused || isHovering || isTouching || isFocused || isReadingGrace;
+      }
+
+      function syncUi() {
+        toggleBtn.setAttribute("aria-pressed", userPaused ? "true" : "false");
+        if (userPaused) {
+          toggleIcon.textContent = "▶";
+          toggleLabel.textContent = "הפעל תנועה";
+          toggleBtn.setAttribute("aria-label", "הפעל תנועה אוטומטית");
+        } else {
+          toggleIcon.textContent = "⏸";
+          toggleLabel.textContent = "עצור תנועה";
+          toggleBtn.setAttribute("aria-label", "עצור תנועה אוטומטית");
+        }
+
+        if (reducedMotion && userPaused) {
+          statusEl.textContent = "הפחתת תנועה פעילה";
+        } else if (userPaused) {
+          statusEl.textContent = "תנועה נעצרה";
+        } else if (isTouching || isHovering || isFocused) {
+          statusEl.textContent = "מושהה בזמן שימוש";
+        } else if (isReadingGrace) {
+          statusEl.textContent = "זמן קריאה לפני המשך";
+        } else {
+          statusEl.textContent = "מתקדם כל 7 שנ׳";
+        }
+      }
+
+      function clearTimers() {
+        if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+      }
+
+      function scheduleNext() {
+        clearTimers();
+        syncUi();
+        if (isPaused()) return;
+        autoTimer = setTimeout(() => {
+          if (isPaused()) return;
+          const next = (computeActiveIndex() + 1) % cards.length;
+          smoothScrollToIndex(next, false);
+          scheduleNext();
+        }, AUTO_INTERVAL_MS);
+      }
+
+      function triggerReadingGrace() {
+        if (graceTimer) clearTimeout(graceTimer);
+        if (userPaused || reducedMotion) {
+          syncUi();
+          return;
+        }
+        isReadingGrace = true;
+        clearTimers();
+        syncUi();
+        graceTimer = setTimeout(() => {
+          isReadingGrace = false;
+          graceTimer = null;
+          scheduleNext();
+        }, READING_GRACE_MS);
+      }
+
+      // Pause / Play button
+      toggleBtn.addEventListener("click", () => {
+        userPaused = !userPaused;
+        if (!userPaused) {
+          // User explicitly asked to play even if reduced motion was initially set
+          reducedMotion = false;
+          isReadingGrace = false;
+          if (graceTimer) { clearTimeout(graceTimer); graceTimer = null; }
+        } else {
+          cancelAnimation();
+        }
+        scheduleNext();
+      });
+
+      // Dot navigation
+      dots.forEach((dot) => {
+        dot.addEventListener("click", () => {
+          const idx = Number(dot.dataset.dot);
+          smoothScrollToIndex(idx, false);
+          triggerReadingGrace();
+        });
+      });
+
+      // Prevent dead hash navigation from jumping page in prototype
+      cards.forEach((card) => {
+        card.addEventListener("click", (e) => e.preventDefault());
+      });
+
+      // Pause on hover
+      region.addEventListener("mouseenter", () => {
+        isHovering = true;
+        cancelAnimation();
+        scheduleNext();
+      });
+      region.addEventListener("mouseleave", () => {
+        isHovering = false;
+        scheduleNext();
+      });
+
+      // Pause on touch / pointer down
+      rail.addEventListener("touchstart", () => {
+        isTouching = true;
+        cancelAnimation();
+        scheduleNext();
+      }, { passive: true });
+      rail.addEventListener("touchend", () => {
+        isTouching = false;
+        triggerReadingGrace();
+      }, { passive: true });
+      rail.addEventListener("pointerdown", () => {
+        isTouching = true;
+        cancelAnimation();
+        scheduleNext();
+      }, { passive: true });
+      window.addEventListener("pointerup", () => {
+        if (!isTouching) return;
+        isTouching = false;
+        triggerReadingGrace();
+      }, { passive: true });
+
+      // Pause on keyboard focus inside carousel
+      region.addEventListener("focusin", (e) => {
+        if (e.target === toggleBtn) return;
+        isFocused = true;
+        cancelAnimation();
+        scheduleNext();
+      });
+      region.addEventListener("focusout", (e) => {
+        if (!region.contains(e.relatedTarget)) {
+          isFocused = false;
+          scheduleNext();
+        }
+      });
+
+      // Detect manual scroll and grant reading grace period
+      rail.addEventListener("scroll", () => {
+        if (programmaticScroll) return;
+        if (scrollDetectTimer) clearTimeout(scrollDetectTimer);
+        scrollDetectTimer = setTimeout(() => {
+          updateDots(computeActiveIndex());
+          triggerReadingGrace();
+        }, 120);
+      }, { passive: true });
+
+      // React to OS reduced-motion changes
+      reducedMotionQuery.addEventListener("change", (ev) => {
+        reducedMotion = ev.matches;
+        if (reducedMotion) {
+          userPaused = true;
+          cancelAnimation();
+        }
+        scheduleNext();
+      });
+
+      // Expose state for automated verification
+      window.__carouselDebug = () => ({
+        activeIndex: computeActiveIndex(),
+        scrollLeft: Math.round(rail.scrollLeft),
+        userPaused,
+        reducedMotion,
+        isHovering,
+        isTouching,
+        isFocused,
+        isReadingGrace,
+        status: statusEl.textContent,
+      });
+
+      scheduleNext();
+    })();
+  </script>
+</body>
+</html>
