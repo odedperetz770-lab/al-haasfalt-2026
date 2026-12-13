@@ -75,9 +75,11 @@ test("assistant: close inside the panel header, 48x48, spaced from the title; us
   assert.ok(w.includes('closeBtn?.addEventListener("click", closeToLauncher);'));
 });
 
-test("assistant: mobile Konus-only corner circle, hidden while cookie banner is open, desktop pill intact", () => {
+test("assistant: smart assistant (not Konus) in the bottom-left corner, hidden while cookie banner is open, desktop pill intact", () => {
   const w = read("src/components/LegalConciergeWidget.astro");
-  assert.ok(w.includes('aria-label="העוזר קונוס"'), "accessible name");
+  assert.ok(w.includes('aria-label="העוזר החכם"'), "accessible name: the smart assistant, not Konus (13.12.2026)");
+  assert.ok(!w.includes("קונוס"), "Konus is only the form helper (FormHelper.astro), never the site assistant");
+  assert.ok(!/@media \(max-width: 767px\) \{\s*#legal-concierge-trigger-wrap \{\s*top:/.test(w), "not in the mobile header (PR #9 placement undone)");
   assert.ok(w.includes("html.alh-cookie-open #legal-concierge-trigger-wrap"), "hidden while cookie banner is open");
   assert.ok(/<span class="concierge-label[^"]*">העוזר החכם<\/span>/.test(w), "label in the launcher");
   assert.ok(!read("src/styles/global.css").includes("#legal-concierge-trigger-wrap"), "global.css must never hide #legal-concierge-trigger-wrap on mobile");

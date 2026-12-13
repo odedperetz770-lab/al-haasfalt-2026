@@ -6,9 +6,10 @@ import { join } from "node:path";
 
 const src = readFileSync(join(import.meta.dirname, "..", "components", "PilotServiceStrip.astro"), "utf8");
 
-test("strip: static wrapped chips, no auto-scroll marquee animation", () => {
+test("strip: static full-width rows of the same size, no auto-scroll marquee animation", () => {
   assert.ok(src.includes('data-mode="static-swipe"'), "static mode enabled");
-  assert.ok(src.includes("flex-wrap: wrap"), "wrapped chips so none clip horizontally");
+  assert.ok(src.includes("grid-template-columns: minmax(0, 1fr)"), "one full-width column on phones so none clip horizontally");
+  assert.ok(!/badge: `מ-/.test(src), "one price format: no 'מ-' prefix (13.12.2026)");
   assert.ok(!/@keyframes\s+pilot-strip-scroll/.test(src), "no auto-scroll marquee keyframes");
   assert.ok(!/scrollLeft\s*[+\-]?=/.test(src), "no JS auto-scrolling");
 });

@@ -17,7 +17,7 @@ const EMPLOYER_CLAIM: InternalLink = { href: "/services/employer-claim/", title:
 const GOREADY: InternalLink = { href: "/goready/", title: "מגיעים מוכנים - מערך הראיות המוגן של עודד פרץ" };
 const DATABASE: InternalLink = { href: "/database/", title: "מאגר הנתונים המסחרי הארצי B2B" };
 const CALC: InternalLink = { href: "/services/field-agent-calculator/", title: "מחשבון סוכני שטח ושווי רכב" };
-const DRIVER: InternalLink = { href: "/services/driver-shield/", title: "מגן נהג - פענוח והקלה בדוחות תעבורה" };
+const DRIVER: InternalLink = { href: "/services/driver-shield/", title: "מגן נהג וערעורים - פענוח והקלה בדוחות תעבורה" };
 const MATCH_EMPLOYER: InternalLink = { href: "/services/match-employer/", title: "גיוס סוכני שטח B2B למעסיקים" };
 const MATCH_CANDIDATE: InternalLink = { href: "/services/match-candidate/", title: "פרופיל דיסקרטי לסוכני שטח" };
 

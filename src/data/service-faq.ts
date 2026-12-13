@@ -359,7 +359,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
   },
   {
     title: "דוחות תנועה וחניה",
-    services: [{ label: "מגן נהג – ערעור על דוח", href: "/services/driver-shield/", key: "/services/driver-shield" }],
+    services: [{ label: "מגן נהג וערעורים", href: "/services/driver-shield/", key: "/services/driver-shield" }],
   },
   {
     title: "קורות חיים וקריירה",
