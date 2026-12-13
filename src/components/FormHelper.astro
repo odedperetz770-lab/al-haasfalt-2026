@@ -1,26 +1,18 @@
 ---
 /**
- * FormHelper.astro ("קונוס" — Item 7)
- * Friendly in-flow road-cone form assistant.
- * - Orange-red cone (#E8590C) with white stripes & asphalt base (#3A3D42), 40px, aria-hidden.
- * - 4 states: idle, thinking, good (#0F7A4F check badge + gentle hop), fix (#F2C200 ! badge + gentle shake).
- * - In-flow below the active field (never position: fixed), zero horizontal overflow at 360px.
- * - Local browser validation only (0 network calls, 0 PII sent).
- * - Each tip has a "הסתרה" button (saved in localStorage); "מה לכתוב כאן?" next to a label turns it back on.
- * - Only on form pages, never a bar at the top of the page or above headings (13.12.2026).
+ * FormHelper.astro ("קונוס"): the form-filling helper. Rendered once by BaseLayout; it acts only on forms.
+ * Oded, 13.12.2026: Konus appears next to the active field the moment a field is clicked, on every form page,
+ * with a short tip for each step, and it can be hidden. Never a bar at the top of the page or above headings,
+ * never floating (in-flow, right under the field). Not the site assistant (ConciergeLauncher.astro).
+ * - Attaches to every form inside <main> that has at least 2 fields to fill, and to service wizards whose
+ *   steps are not in a <form> (svc-flow). Not the service feedback box. A form can opt out with data-konus-off.
+ * - Known fields (name, phone, email, plate, ID, amount, date, year, CV role/summary/achievements) get a
+ *   specific tip and a local format check; any other field gets a general tip (its own hint text if it has one).
+ * - "הסתרה" in each tip hides Konus (saved in localStorage); while hidden, a small "הצגת טיפים" button sits
+ *   under the active field so it can always come back.
+ * - Local browser checks only (0 network calls, 0 personal data sent).
  */
-interface Props {
-  mode: "cv" | "legal";
-  formSelector: string;
-}
-
-const { mode, formSelector } = Astro.props;
 ---
-
-<!-- 13.12.2026 (Oded: "קונוס הוא עזרה בהליך המילוי"): no bar at the top of the form or above headings.
-     This hidden marker only tells the script which form to help with. Konus shows up only as a short tip
-     right under the field the user is in, and each tip has its own "הסתרה" button. -->
-<div hidden data-konus-root data-konus-mode={mode} data-konus-form={formSelector}></div>
 
 <style is:global>
   .konus-bubble {
@@ -132,6 +124,25 @@ const { mode, formSelector } = Astro.props;
   .konus-hide-btn:focus-visible {
     color: #0f1a2b;
   }
+  .konus-restore {
+    margin-top: 0.4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    color: #475569;
+  }
+  .konus-restore-btn {
+    min-height: 36px;
+    padding: 0 0.65rem;
+    border: 1px solid #d9dde3;
+    border-radius: 6px;
+    background: #ffffff;
+    color: var(--color-sign-blue);
+    font-size: 0.8125rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
   .konus-action-btn {
     margin-top: 0.45rem;
     display: inline-flex;
@@ -150,11 +161,9 @@ const { mode, formSelector } = Astro.props;
 
 <script>
   (function () {
-    const roots = document.querySelectorAll<HTMLElement>("[data-konus-root]");
-    if (!roots.length) return;
-    document.body.setAttribute("data-form-helper-page", "1");
-
-    const STORAGE_KEY = "alh_konus_enabled";
+    const HIDE_KEY = "alh_konus_hidden_v2"; // the old "alh_konus_enabled" (removed top-bar toggle) is ignored on purpose
+    const FIELD_SEL =
+      'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="submit"]):not([type="button"]):not([type="search"]), textarea, select';
     const EMAIL_TYPOS: Record<string, string> = {
       "gmial.com": "gmail.com",
       "gamil.com": "gmail.com",
@@ -175,12 +184,12 @@ const { mode, formSelector } = Astro.props;
       "</svg>";
 
     interface FieldSpec {
-      kind: "name" | "phone" | "email" | "role" | "summary" | "achievements" | "year" | "plate" | "idnum" | "amount" | "date" | "generic";
+      kind: "name" | "phone" | "email" | "role" | "summary" | "achievements" | "year" | "plate" | "idnum" | "amount" | "date" | "choice" | "generic";
       hint: string;
       example: string;
     }
 
-    function classifyField(el: HTMLInputElement | HTMLTextAreaElement, mode: string): FieldSpec | null {
+    function classifyField(el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement, mode: string): FieldSpec | null {
       const id = (el.id || "").toLowerCase();
       const name = (el.name || "").toLowerCase();
       const type = (el.getAttribute("type") || "").toLowerCase();
@@ -228,7 +237,7 @@ const { mode, formSelector } = Astro.props;
           example: "דוגמה: 10/09/2026 — מופיע בראש המכתב, החוזה או הקבלה.",
         };
       }
-      if (/fullname|^name$|f-driver-shield-1|p-name|user-name|contactname|sender-name/.test(key)) {
+      if (/fullname|^name$|f-driver-shield-1|p-name|user-name|contactname/.test(key)) {
         return {
           kind: "name",
           hint: "שם פרטי ושם משפחה, בלי ספרות.",
@@ -266,7 +275,7 @@ const { mode, formSelector } = Astro.props;
       return null;
     }
 
-    function validateField(el: HTMLInputElement | HTMLTextAreaElement, spec: FieldSpec): { state: "good" | "fix" | "idle"; msg: string; fixValue?: string } {
+    function validateField(el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement, spec: FieldSpec): { state: "good" | "fix" | "idle"; msg: string; fixValue?: string } {
       const val = (el.value || "").trim();
       if (!val) return { state: "idle", msg: spec.hint };
 
@@ -333,145 +342,260 @@ const { mode, formSelector } = Astro.props;
       return { state: "idle", msg: spec.hint };
     }
 
-    roots.forEach((root) => {
-      const mode = root.dataset.konusMode || "cv";
-      const formSel = root.dataset.konusForm || "form";
-      const form = document.querySelector<HTMLFormElement>(formSel);
-      if (!form) return;
+    type Field = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+    const mode = /\/(cv|executive-resume|resume|ats)/.test(location.pathname) ? "cv" : "legal";
 
-      let enabled = true;
-      try {
-        if (localStorage.getItem(STORAGE_KEY) === "0") enabled = false;
-      } catch {}
+    let hidden = false;
+    try {
+      hidden = localStorage.getItem(HIDE_KEY) === "1";
+    } catch {}
 
-      function setEnabled(on: boolean) {
-        enabled = on;
-        try { localStorage.setItem(STORAGE_KEY, on ? "1" : "0"); } catch {}
-        if (!on) {
-          form!.querySelectorAll<HTMLElement>(".konus-bubble").forEach((el) => {
-            el.hidden = true;
-          });
-        }
+    // A "form" is a real <form>, or a service wizard whose steps are not inside one (svc-flow).
+    const FLOW_SEL = "form, [data-svc-flow], .svc-flow, [data-wizard]";
+    function containerOf(field: Element): HTMLElement | null {
+      return field.closest<HTMLElement>("form") || field.closest<HTMLElement>(FLOW_SEL);
+    }
+    const eligibleCache = new WeakMap<HTMLElement, boolean>();
+    function isEligible(form: HTMLElement | null): form is HTMLElement {
+      if (!form || !form.closest("main") || form.closest("[data-konus-off]") || form.closest("#legal-concierge-panel")) return false;
+      if (form.closest("[data-service-feedback]")) return false;
+      let ok = eligibleCache.get(form);
+      if (ok === undefined) {
+        ok = form.querySelectorAll(FIELD_SEL).length >= 2;
+        eligibleCache.set(form, ok);
       }
+      return ok;
+    }
 
-      const fields = form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
-        'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea',
-      );
+    /** Short tip for a field the rules do not know: its own hint text when it has one, else a general tip. */
+    function genericSpec(field: Field): FieldSpec {
+      if (field instanceof HTMLSelectElement) {
+        return { kind: "choice", hint: "בחרו את האפשרות שמתאימה לכם. אפשר לשנות אחר כך.", example: "" };
+      }
+      const ids = (field.getAttribute("aria-describedby") || "").split(/\s+/).filter((id) => id && !id.startsWith("konus-"));
+      const own = ids.map((id) => document.getElementById(id)?.textContent?.trim() || "").find((t) => t.length > 3 && t.length < 160);
+      if (own) return { kind: "generic", hint: own, example: "" };
+      return { kind: "generic", hint: "כתבו בקצרה ובמילים שלכם. אפשר לחזור ולתקן לפני התשלום.", example: "" };
+    }
 
-      fields.forEach((field, idx) => {
-        const spec = classifyField(field, mode);
-        if (!spec) return;
+    /** Where the tip goes: right after the field, or after its row when the field shares a row
+     *  (day/month/year date picker, a number with +/- buttons), so the tip never squeezes into the row. */
+    function anchorFor(field: Field): HTMLElement {
+      const dateGroup = field.closest<HTMLElement>(".adf-group");
+      if (dateGroup) return dateGroup;
+      const parent = field.parentElement;
+      if (parent && parent.children.length > 1 && parent.tagName !== "LABEL" && parent.tagName !== "FORM") {
+        const cs = getComputedStyle(parent);
+        if ((cs.display === "flex" || cs.display === "inline-flex") && !cs.flexDirection.startsWith("column")) return parent;
+      }
+      return field;
+    }
 
-        const bubbleId = `konus-b-${mode}-${idx}`;
-        const bubble = document.createElement("div");
-        bubble.id = bubbleId;
-        bubble.className = "konus-bubble";
-        bubble.setAttribute("role", "status");
-        bubble.setAttribute("aria-live", "polite");
-        bubble.hidden = true;
-        bubble.dataset.state = "idle";
-        bubble.innerHTML =
-          `<div class="konus-avatar" aria-hidden="true">${CONE_SVG}` +
-          `<span class="konus-badge konus-badge--good">✓</span>` +
-          `<span class="konus-badge konus-badge--fix">!</span></div>` +
-          `<div class="min-w-0 flex-1"><p class="m-0 font-bold" data-k-msg></p><div data-k-actions></div></div>` +
-          `<button type="button" class="konus-hide-btn" data-k-hide aria-label="הסתרת העוזר קונוס">הסתרה</button>`;
-        field.insertAdjacentElement("afterend", bubble);
+    interface State {
+      spec: FieldSpec;
+      bubble: HTMLDivElement;
+      msgEl: HTMLElement;
+      actEl: HTMLElement;
+      hasValidated: boolean;
+      stuckTimer: number | null;
+      typingTimer: number | null;
+    }
+    const states = new WeakMap<Field, State>();
+    let seq = 0;
+    let restoreChip: HTMLDivElement | null = null;
 
-        const existingDesc = field.getAttribute("aria-describedby") || "";
-        field.setAttribute("aria-describedby", existingDesc ? `${existingDesc} ${bubbleId}` : bubbleId);
+    function hideAllBubbles(except?: HTMLElement) {
+      document.querySelectorAll<HTMLElement>(".konus-bubble").forEach((b) => {
+        if (b !== except && b.dataset.state !== "fix") b.hidden = true;
+      });
+    }
 
-        const msgEl = bubble.querySelector<HTMLElement>("[data-k-msg]")!;
-        const actEl = bubble.querySelector<HTMLElement>("[data-k-actions]")!;
-        bubble.querySelector<HTMLButtonElement>("[data-k-hide]")!.addEventListener("click", () => {
-          setEnabled(false);
-          field.focus();
-        });
+    function setHidden(on: boolean) {
+      hidden = on;
+      try {
+        localStorage.setItem(HIDE_KEY, on ? "1" : "0");
+      } catch {}
+      if (on) document.querySelectorAll<HTMLElement>(".konus-bubble").forEach((b) => (b.hidden = true));
+    }
 
-        function showBubble(state: "idle" | "thinking" | "good" | "fix", text: string, action?: { label: string; onClick: () => void }) {
-          if (!enabled) return;
-          bubble.dataset.state = state;
-          msgEl.textContent = text;
-          actEl.replaceChildren();
-          if (action) {
-            const b = document.createElement("button");
-            b.type = "button";
-            b.className = "konus-action-btn";
-            b.textContent = action.label;
-            b.addEventListener("click", action.onClick);
-            actEl.appendChild(b);
+    function showRestoreChip(field: Field) {
+      if (!restoreChip) {
+        restoreChip = document.createElement("div");
+        restoreChip.className = "konus-restore";
+        restoreChip.innerHTML =
+          '<span class="konus-restore-label">קונוס מוסתר</span>' +
+          '<button type="button" class="konus-restore-btn">הצגת טיפים</button>';
+        restoreChip.querySelector("button")!.addEventListener("click", () => {
+          const target = (restoreChip as HTMLDivElement & { _field?: Field })._field || null;
+          setHidden(false);
+          restoreChip!.remove();
+          if (target && states.has(target)) {
+            const st = states.get(target)!;
+            showBubble(target, st, "idle", `${st.spec.hint} ${st.spec.example}`.trim());
+            target.focus();
           }
-          bubble.hidden = false;
-        }
-
-        // Add "מה לכתוב כאן?" button next to matching label
-        if (field.id) {
-          const lbl = form.querySelector<HTMLLabelElement>(`label[for="${CSS.escape(field.id)}"]`);
-          if (lbl && !lbl.querySelector(".konus-help-btn")) {
-            const helpBtn = document.createElement("button");
-            helpBtn.type = "button";
-            helpBtn.className = "konus-help-btn";
-            helpBtn.textContent = "מה לכתוב כאן?";
-            helpBtn.addEventListener("click", (e) => {
-              e.preventDefault();
-              if (!enabled) setEnabled(true);
-              showBubble("idle", `${spec.hint} ${spec.example}`, {
-                label: "הבנתי",
-                onClick: () => { bubble.hidden = true; field.focus(); },
-              });
-            });
-            lbl.appendChild(helpBtn);
-          }
-        }
-
-        let stuckTimer: number | null = null;
-        let typingTimer: number | null = null;
-        let hasValidated = false;
-
-        field.addEventListener("focus", () => {
-          if (!enabled) return;
-          if (!hasValidated) showBubble("idle", spec.hint);
-          if (stuckTimer) window.clearTimeout(stuckTimer);
-          stuckTimer = window.setTimeout(() => {
-            if (document.activeElement === field && !field.value.trim()) {
-              showBubble("idle", `נתקעתם? ${spec.hint} ${spec.example}`, {
-                label: "הבנתי",
-                onClick: () => { bubble.hidden = true; field.focus(); },
-              });
-            }
-          }, 12000);
         });
+      }
+      restoreChip.dataset.for = field.id || "";
+      (restoreChip as HTMLDivElement & { _field?: Field })._field = field;
+      anchorFor(field).insertAdjacentElement("afterend", restoreChip);
+    }
 
-        function runCheck() {
-          hasValidated = true;
-          const res = validateField(field, spec);
-          if (res.fixValue) {
-            showBubble("fix", res.msg, {
-              label: `תקן ל-${res.fixValue}`,
+    function ensureState(field: Field): State {
+      let st = states.get(field);
+      if (st) return st;
+      const dateGroup = field.closest<HTMLElement>(".adf-group");
+      const spec: FieldSpec = dateGroup
+        ? { kind: "date", hint: "בחרו יום, חודש ושנה.", example: "" }
+        : classifyField(field, mode) || genericSpec(field);
+      const bubble = document.createElement("div");
+      bubble.id = `konus-b-${++seq}`;
+      bubble.className = "konus-bubble";
+      bubble.setAttribute("role", "status");
+      bubble.setAttribute("aria-live", "polite");
+      bubble.hidden = true;
+      bubble.dataset.state = "idle";
+      bubble.innerHTML =
+        `<div class="konus-avatar" aria-hidden="true">${CONE_SVG}` +
+        `<span class="konus-badge konus-badge--good">✓</span>` +
+        `<span class="konus-badge konus-badge--fix">!</span></div>` +
+        `<div class="min-w-0 flex-1"><p class="m-0 font-bold" data-k-msg></p><div data-k-actions></div></div>` +
+        `<button type="button" class="konus-hide-btn" data-k-hide aria-label="הסתרת העוזר קונוס">הסתרה</button>`;
+      anchorFor(field).insertAdjacentElement("afterend", bubble);
+      const existingDesc = field.getAttribute("aria-describedby") || "";
+      field.setAttribute("aria-describedby", existingDesc ? `${existingDesc} ${bubble.id}` : bubble.id);
+      st = {
+        spec,
+        bubble,
+        msgEl: bubble.querySelector<HTMLElement>("[data-k-msg]")!,
+        actEl: bubble.querySelector<HTMLElement>("[data-k-actions]")!,
+        hasValidated: false,
+        stuckTimer: null,
+        typingTimer: null,
+      };
+      states.set(field, st);
+      bubble.querySelector<HTMLButtonElement>("[data-k-hide]")!.addEventListener("click", () => {
+        setHidden(true);
+        field.focus();
+      });
+      field.addEventListener("blur", () => {
+        const s2 = states.get(field)!;
+        if (s2.stuckTimer) window.clearTimeout(s2.stuckTimer);
+        if (!hidden && fieldValue(field) && s2.spec.kind !== "generic" && s2.spec.kind !== "choice") runCheck(field, s2);
+      });
+      field.addEventListener("input", () => {
+        const s2 = states.get(field)!;
+        if (hidden || !s2.hasValidated) return;
+        if (s2.typingTimer) window.clearTimeout(s2.typingTimer);
+        s2.typingTimer = window.setTimeout(() => runCheck(field, s2), 700);
+      });
+      return st;
+    }
+
+    function fieldValue(field: Field): string {
+      return (field.value || "").trim();
+    }
+
+    function showBubble(field: Field, st: State, state: "idle" | "good" | "fix", text: string, action?: { label: string; onClick: () => void }) {
+      if (hidden) return;
+      st.bubble.dataset.state = state;
+      st.msgEl.textContent = text;
+      st.actEl.replaceChildren();
+      if (action) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "konus-action-btn";
+        b.textContent = action.label;
+        b.addEventListener("click", action.onClick);
+        st.actEl.appendChild(b);
+      }
+      st.bubble.hidden = false;
+    }
+
+    function runCheck(field: Field, st: State) {
+      st.hasValidated = true;
+      const res = validateField(field, st.spec);
+      if (res.fixValue) {
+        showBubble(field, st, "fix", res.msg, {
+          label: `תקן ל-${res.fixValue}`,
+          onClick: () => {
+            field.value = res.fixValue!;
+            field.dispatchEvent(new Event("input", { bubbles: true }));
+            runCheck(field, st);
+          },
+        });
+      } else {
+        showBubble(field, st, res.state === "idle" ? "idle" : res.state, res.msg);
+      }
+    }
+
+    // One listener for the whole page: works for every form, every step and fields added later.
+    document.addEventListener("focusin", (e) => {
+      const field = e.target as Field | null;
+      if (!field || !(field instanceof HTMLElement) || !field.matches(FIELD_SEL)) return;
+      if (field.closest("[data-service-feedback]") || !isEligible(containerOf(field))) return;
+      if (field.disabled || (field as HTMLInputElement).readOnly) return;
+      const st = ensureState(field);
+      if (hidden) {
+        hideAllBubbles();
+        showRestoreChip(field);
+        return;
+      }
+      restoreChip?.remove();
+      hideAllBubbles(st.bubble);
+      if (!st.hasValidated || st.bubble.dataset.state !== "fix") {
+        showBubble(field, st, "idle", st.spec.hint);
+      }
+      if (st.stuckTimer) window.clearTimeout(st.stuckTimer);
+      if (st.spec.example) {
+        st.stuckTimer = window.setTimeout(() => {
+          if (document.activeElement === field && !fieldValue(field)) {
+            showBubble(field, st, "idle", `נתקעתם? ${st.spec.hint} ${st.spec.example}`, {
+              label: "הבנתי",
               onClick: () => {
-                field.value = res.fixValue!;
-                field.dispatchEvent(new Event("input", { bubbles: true }));
-                runCheck();
+                st.bubble.hidden = true;
+                field.focus();
               },
             });
-          } else {
-            showBubble(res.state, res.msg);
           }
-        }
+        }, 12000);
+      }
+    });
 
-        field.addEventListener("blur", () => {
-          if (stuckTimer) window.clearTimeout(stuckTimer);
-          if (!enabled) return;
-          if (field.value.trim()) runCheck();
-        });
-
-        field.addEventListener("input", () => {
-          if (!enabled || !hasValidated) return;
-          if (typingTimer) window.clearTimeout(typingTimer);
-          typingTimer = window.setTimeout(runCheck, 700);
+    // "מה לכתוב כאן?" next to the labels of known fields (with an example), in every eligible form.
+    function addHelpButtons() {
+      document.querySelectorAll<HTMLElement>(`main :is(${FLOW_SEL})`).forEach((form) => {
+        if (!isEligible(form)) return;
+        document.body.setAttribute("data-form-helper-page", "1");
+        form.querySelectorAll<Field>(FIELD_SEL).forEach((field) => {
+          if (!field.id) return;
+          const spec = classifyField(field, mode);
+          if (!spec || !spec.example) return;
+          const lbl = form.querySelector<HTMLLabelElement>(`label[for="${CSS.escape(field.id)}"]`);
+          if (!lbl || lbl.querySelector(".konus-help-btn")) return;
+          const helpBtn = document.createElement("button");
+          helpBtn.type = "button";
+          helpBtn.className = "konus-help-btn";
+          helpBtn.textContent = "מה לכתוב כאן?";
+          helpBtn.addEventListener("click", (ev) => {
+            ev.preventDefault();
+            if (hidden) setHidden(false);
+            restoreChip?.remove();
+            const st = ensureState(field);
+            hideAllBubbles(st.bubble);
+            showBubble(field, st, "idle", `${st.spec.hint} ${st.spec.example}`, {
+              label: "הבנתי",
+              onClick: () => {
+                st.bubble.hidden = true;
+                field.focus();
+              },
+            });
+          });
+          lbl.appendChild(helpBtn);
         });
       });
-
-    });
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", addHelpButtons);
+    else addHelpButtons();
   })();
 </script>
