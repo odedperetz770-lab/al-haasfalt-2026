@@ -315,7 +315,6 @@ import LineIcon from "./LineIcon.astro";
           id="cv-flow"
           class="mx-auto max-w-6xl grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_390px]"
         >
-<h1 class="sr-only">{pageTitle}</h1>
           <div class="min-w-0">
             <FormAutosave
               target="#cv-unified-form"
@@ -1660,11 +1659,18 @@ import LineIcon from "./LineIcon.astro";
   }
   /* Focus mode (a path was chosen): no H1 / masthead, no breadcrumb, no top banner, no side path nav.
      Every option stays reachable: "החלפת מסלול" in the mode bar, the language radios in the form, and Back. */
-  #cv-main:not([data-cv-start="start"]) #cv-start,
   #cv-main:not([data-cv-start="start"]) .cvc-path-wrap,
   html.cvf-on .site-crumbs-strip,
   html.cvf-on .svc-family-banner-wrap {
     display: none !important;
+  }
+  /* 13.12.2026 (leftovers, item 5): once the form opens, the opening screen goes but its H1 stays for screen readers,
+     so the page keeps exactly one H1 (the pre-deploy SEO check counts them) and the form's H2s follow it. */
+  #cv-main:not([data-cv-start="start"]) #cv-start > :not(#cv-page-title) { display: none !important; }
+  #cv-main:not([data-cv-start="start"]) #cv-start { margin: 0 !important; padding: 0 !important; border: 0 !important; }
+  #cv-main:not([data-cv-start="start"]) #cv-page-title {
+    position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important;
+    overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important;
   }
   .cvf-bar {
     position: sticky;
