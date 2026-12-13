@@ -71,17 +71,27 @@ const conciergeFixedJson = JSON.stringify(FIXED_CONFIG).replace(
     bottom: calc(var(--mobile-bar-h, 58px) + 8px);
     transition: bottom 0.18s ease;
   }
+  /* 13.12.2026 (Oded): on phones a floating button covered card text and buttons. Konus now sits in the
+     sticky header (61px tall), next to the "תפריט" button (x 20-113px), so it never covers content. */
   @media (max-width: 767px) {
+    #legal-concierge-trigger-wrap {
+      top: 8px;
+      bottom: auto;
+      left: 121px;
+      z-index: 60;
+    }
     #legal-concierge-trigger {
       background: #ffffff !important;
       border-color: #d9dde3 !important;
       color: #0f1a2b !important;
-      width: 48px !important;
-      height: 48px !important;
+      width: 46px !important;
+      height: 46px !important;
+      min-height: 46px !important;
       padding: 0 !important;
     }
     #legal-concierge-trigger.concierge-pulse {
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18) !important;
+      box-shadow: none !important;
+      animation: none !important;
     }
     #legal-concierge-trigger .concierge-label {
       display: none !important;
@@ -137,6 +147,8 @@ const conciergeFixedJson = JSON.stringify(FIXED_CONFIG).replace(
     var btn = document.getElementById("legal-concierge-trigger");
     if (!wrap || !btn) return;
     var KEY = "ah-concierge-pos-v1";
+    // Phones: Konus is fixed in the header (see the CSS above), so it is not draggable there.
+    var phone = window.matchMedia("(max-width: 767px)");
     var M = 8;
     var dragged = false;
     var start = null;
@@ -168,6 +180,11 @@ const conciergeFixedJson = JSON.stringify(FIXED_CONFIG).replace(
       } catch (e) {}
     }
     function restore() {
+      if (phone.matches) {
+        wrap.classList.remove("is-dragged");
+        wrap.style.left = wrap.style.top = wrap.style.bottom = "";
+        return;
+      }
       try {
         var p = JSON.parse(localStorage.getItem(KEY) || "null");
         if (p && isFinite(p.fx) && isFinite(p.fy))
@@ -176,10 +193,11 @@ const conciergeFixedJson = JSON.stringify(FIXED_CONFIG).replace(
     }
     restore();
     window.addEventListener("resize", function () {
-      if (wrap.classList.contains("is-dragged")) restore();
+      if (wrap.classList.contains("is-dragged") || phone.matches) restore();
     });
     btn.addEventListener("pointerdown", function (e) {
       if (e.button != null && e.button !== 0) return;
+      if (phone.matches) return;
       var r = wrap.getBoundingClientRect();
       start = {
         px: e.clientX,

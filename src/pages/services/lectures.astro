@@ -2,8 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ServiceSchema from "../../components/ServiceSchema.astro";
 import CustomerAccountGate from "../../components/CustomerAccountGate.astro";
-import ShareBar from "../../components/ShareBar.astro";
-import RoadDivider from "../../components/RoadDivider.astro";
+import RoadStrip from "../../components/RoadStrip.astro";
 import { lectureStatus } from "../../config/navigation";
 import { LECTURE_COPY, getLectureCopy } from "../../content/lecture-copy";
 
@@ -27,9 +26,9 @@ const lectureSchemaExtra = {
 };
 
 const ctaClass =
-  "btn-primary w-full sm:w-auto px-6 py-3 text-base";
+  "lec-yellow-cta inline-flex w-full sm:w-auto min-h-[52px] items-center justify-center gap-2.5 rounded-[6px] bg-[#F6A800] hover:bg-[#E09800] text-[#111111] border-2 border-[#111111] px-6 py-3 text-base sm:text-lg font-black no-underline transition-transform active:scale-[0.98]";
 const fieldClass =
-  "lec-field w-full min-h-12 px-3.5 py-2.5 rounded-xl text-base";
+  "lec-field w-full min-h-[48px] px-3.5 py-2.5 rounded-[6px] text-base bg-white text-[#111111] border-2 border-[#111111]/80";
 ---
 
 <BaseLayout
@@ -54,133 +53,147 @@ const fieldClass =
     class="lec-page pb-6 sm:pb-10"
     dir="rtl"
   >
-    <!-- 31.1 אזור הפתיחה (Hero) -->
-    <section class="lec-hero" aria-labelledby="lec-hero-title">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-6 sm:py-10">
-        <div class="max-w-3xl">
-          <p class="text-xs sm:text-sm font-bold text-[#475569] m-0 mb-2">
-            {LECTURE_COPY.brandTitle}
-          </p>
-          <div class="flex flex-wrap items-center gap-2.5 mb-3">
-            {isSoon && (
-              <span class="lec-soon-badge">{LECTURE_COPY.hero.badgeSoon}</span>
-            )}
-            <p class="lec-eyebrow text-sm font-extrabold tracking-wide m-0">
-              {LECTURE_COPY.hero.eyebrow}
-            </p>
+    <!-- 2. אזור הפתיחה "עודד בחזית": רקע בהיר כמו פתיחת דף הבית, פס עבודות צהוב-שחור למעלה -->
+    <section class="lec-hero-asphalt bg-white text-[var(--color-ink)] overflow-x-clip" aria-labelledby="lec-hero-title">
+      <div class="lec-hazard-bar" aria-hidden="true"></div>
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-6 sm:py-10">
+        <div class="grid grid-cols-1 md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] gap-5 md:gap-8 items-center">
+          <!-- Photo first on mobile (top, face never cropped), left column on desktop -->
+          <div class="order-1 md:order-2">
+            <div class="lec-hero-photo-wrap relative rounded-[6px] overflow-hidden border border-[#E2E5E9] bg-[#E9E8E3]">
+              <img
+                src="/images/lectures/oded-peretz.webp"
+                alt="עודד פרץ, מרצה על מכירות שטח"
+                width="1200"
+                height="795"
+                decoding="async"
+                fetchpriority="high"
+                class="w-full h-[220px] sm:h-[280px] md:h-[360px] object-cover object-top block"
+              />
+            </div>
           </div>
-          <h1
-            id="lec-hero-title"
-            class="lec-hero-h1 font-black tracking-tight m-0"
-            style="font-size: clamp(1.75rem, 3.8vw, 2.75rem); line-height: 1.16;"
-          >
-            {LECTURE_COPY.hero.h1}
-          </h1>
-          <p class="lec-lead mt-3.5 text-base sm:text-lg leading-relaxed m-0 max-w-2xl">
-            {LECTURE_COPY.hero.lead}
-          </p>
 
-          <div class="lec-hero-actions mt-5 flex flex-col sm:flex-row sm:items-center gap-3">
-            <a
-              href="#lecture-inquiry-form"
-              data-lec-focus-form
-              class={ctaClass}
+          <!-- Text column -->
+          <div class="order-2 md:order-1 text-right">
+            <div class="flex flex-wrap items-center gap-2 mb-2.5">
+              {isSoon && (
+                <span class="inline-block rounded-[4px] bg-[#F6A800] text-[#111111] px-2.5 py-1 text-xs font-black tracking-wide">
+                  {LECTURE_COPY.hero.badgeSoon}
+                </span>
+              )}
+              <span class="text-xs sm:text-sm font-bold text-[#45474D]">
+                עודד פרץ · 25 שנים בשטח ובניהול צוותי מכירות
+              </span>
+            </div>
+            <h1
+              id="lec-hero-title"
+              class="font-extrabold tracking-tight text-[var(--color-ink)] m-0"
+              style="font-size: clamp(2rem, 8.2vw, 2.75rem); line-height: 1.1; text-wrap: balance;"
             >
-              <span>{isSoon ? LECTURE_COPY.hero.ctaSoon : LECTURE_COPY.hero.ctaBooking}</span>
-              <span aria-hidden="true">←</span>
-            </a>
-            {!isSoon && (
+              {LECTURE_COPY.hero.h1}
+            </h1>
+            <p class="mt-3 text-[17px] sm:text-lg leading-relaxed text-[#45474D] m-0 max-w-2xl">
+              {LECTURE_COPY.hero.lead}
+            </p>
+
+            <div class="lec-hero-actions mt-5 flex flex-col sm:flex-row sm:items-center gap-3">
               <a
-                href="#lec-topics-title"
-                class="btn-lift lec-cta-secondary inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-3 text-base font-bold no-underline"
+                href="#lecture-inquiry-form"
+                data-lec-focus-form
+                class={ctaClass}
               >
-                <span>{LECTURE_COPY.hero.secondaryBooking}</span>
+                <span>{isSoon ? LECTURE_COPY.hero.ctaSoon : LECTURE_COPY.hero.ctaBooking}</span>
+                <svg class="sign-arrow-sm" width="20" height="14" viewBox="0 0 46 30" aria-hidden="true"><path d="M44 15H10M20 4 8 15l12 11" fill="none" stroke="currentColor" stroke-width="5" /></svg>
               </a>
+              {!isSoon && (
+                <a
+                  href="#lec-topics-title"
+                  class="inline-flex min-h-[52px] cursor-pointer items-center justify-center gap-2 rounded-[6px] border-2 border-[var(--color-ink)] text-[var(--color-ink)] px-5 py-3 text-base font-bold no-underline"
+                >
+                  <span>{LECTURE_COPY.hero.secondaryBooking}</span>
+                </a>
+              )}
+            </div>
+            {isSoon && (
+              <p class="mt-2.5 text-xs sm:text-sm font-medium text-[#5B5E64] m-0">
+                {LECTURE_COPY.hero.ctaSoonNote}
+              </p>
             )}
           </div>
-          {isSoon && (
-            <p class="mt-2.5 text-xs sm:text-sm font-medium text-[#475569] m-0">
-              {LECTURE_COPY.hero.ctaSoonNote}
-            </p>
-          )}
         </div>
+      </div>
+    </section>
 
-        <!-- 31.2 פס העובדות מתחת לפתיחה -->
-        <div
-          class="lec-meta-line mt-6 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm font-bold"
-          aria-label="נתוני ההרצאה"
-        >
+    <RoadStrip />
+
+    <!-- שלוש העובדות כשלושה שלטי דרך קטנים (כחול, ירוק, לבן) -->
+    <section class="bg-[var(--color-ground)] border-b border-[#E2E5E9] py-6 sm:py-8" aria-label="נתוני ההרצאה">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
           {active.facts.map((fact, idx) => (
-            <>
-              {idx > 0 && <span class="lec-meta-sep" aria-hidden="true">|</span>}
-              <span>{fact}</span>
-            </>
+            <div
+              class:list={[
+                "rounded-[9px] p-[4px]",
+                idx === 0 && "bg-[var(--color-sign-blue)] text-white",
+                idx === 1 && "bg-[var(--color-sign-green)] text-white",
+                idx === 2 && "bg-[#111111] text-[var(--color-ink)]",
+              ]}
+            >
+              <div
+                class:list={[
+                  "rounded-[6px] px-4 py-3.5 text-center font-extrabold text-base leading-snug h-full flex items-center justify-center",
+                  idx < 2 ? "border-2 border-white" : "bg-white border-2 border-white text-[var(--color-ink)]",
+                ]}
+              >
+                {fact}
+              </div>
+            </div>
           ))}
         </div>
       </div>
     </section>
 
-    <RoadDivider />
-
-    <!-- 31.3 למה עוד הרצאת מכירות? -->
-    <section class="lec-band lec-band-paper lec-band-divider" aria-labelledby="lec-why-title">
+    <!-- 31.3 למה עוד הרצאת מכירות? טיפוגרפיה גדולה -->
+    <section class="lec-band bg-white border-b border-[#E2E5E9]" aria-labelledby="lec-why-title">
       <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10">
-        <div class="lec-panel max-w-3xl">
-          <h2 id="lec-why-title" class="lec-h2">
-            {LECTURE_COPY.whyBlock.heading}
+        <div class="max-w-3xl">
+          <h2 id="lec-why-title" class="m-0 font-extrabold text-[var(--color-ink)] tracking-tight" style="font-size: clamp(1.65rem, 6vw, 2.35rem); line-height: 1.2;">
+            רוב הרצאות המכירות מלמדות{" "}
+            <span class="text-[#64748B] line-through decoration-[#DC2626] decoration-[3px]">איך לסגור</span>.{" "}
+            זאת מלמדת{" "}
+            <span class="inline-block bg-[#F6A800] text-[#111111] px-2 py-0.5 rounded-[4px]">למה קונים</span>.
           </h2>
-          <p class="lec-p mt-3.5">
+          <p class="lec-p mt-4 text-[17px] leading-relaxed">
             {LECTURE_COPY.whyBlock.paragraph}
           </p>
-          <ul class="mt-4 m-0 p-0 list-none space-y-2">
+          <ul class="mt-4 m-0 p-0 list-none space-y-2.5">
             {LECTURE_COPY.whyBlock.bullets.map((bullet) => (
-              <li class="lec-p font-bold">✓ {bullet}</li>
+              <li class="text-base font-bold text-[var(--color-ink)]">✓ {bullet}</li>
             ))}
           </ul>
         </div>
       </div>
     </section>
 
-    <!-- 31.4 עם מה הצוות יוצא מהחדר -->
-    <section class="lec-band lec-band-stone lec-band-divider" aria-labelledby="lec-topics-title">
+    <!-- 31.4 עם מה הצוות יוצא מהחדר: רקע בהיר, 5 שלטי מעוין צהובים, שורות שטוחות בלי כרטיסים -->
+    <section class="bg-[var(--color-ground)] border-b border-[#E2E5E9]" aria-labelledby="lec-topics-title">
       <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10">
-        <h2 data-reveal id="lec-topics-title" class="lec-h2">
+        <h2 data-reveal id="lec-topics-title" class="text-2xl sm:text-3xl font-extrabold text-[var(--color-ink)] m-0">
           {LECTURE_COPY.takeaways.heading}
         </h2>
-        <ul class="mt-5 m-0 p-0 list-none grid sm:grid-cols-2 gap-4" data-reveal-group>
+        <ul class="mt-5 m-0 p-0 list-none max-w-3xl border-t border-[#D9DDE3]" data-reveal-group>
           {LECTURE_COPY.takeaways.items.map((item, idx) => (
-            <li class:list={["lec-card lec-axis-card", idx === LECTURE_COPY.takeaways.items.length - 1 && "sm:col-span-2"]}>
+            <li class="flex items-start gap-3.5 py-4 border-b border-[#D9DDE3]">
+              <span class="lec-diamond shrink-0 mt-1" aria-hidden="true">
+                <span>{idx + 1}</span>
+              </span>
               <div class="min-w-0">
-                <strong class="lec-axis-text block">{item.title}</strong>
-                <p class="lec-p mt-1 mb-0 text-sm sm:text-base">{item.body}</p>
+                <strong class="block text-base sm:text-lg font-extrabold text-[var(--color-ink)]">{item.title}</strong>
+                <p class="mt-1 mb-0 text-base text-[#45474D] leading-relaxed">{item.body}</p>
               </div>
             </li>
           ))}
         </ul>
-      </div>
-    </section>
-
-    <!-- פוסטר ההרצאה (שמור ללא שינוי בתמונה) -->
-    <section class="lec-band lec-band-paper lec-band-divider" aria-label="פוסטר ההרצאה">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10">
-        <figure class="lec-portrait-frame m-0 mx-auto max-w-[340px] sm:max-w-[400px]">
-          <picture>
-            <source
-              srcset="/images/lectures/oded-lecture-poster-480.webp 480w, /images/lectures/oded-lecture-poster.webp 900w"
-              sizes="(max-width: 768px) 340px, 400px"
-              type="image/webp"
-            />
-            <img
-              src="/images/lectures/oded-lecture-poster.jpg"
-              alt={LECTURE_COPY.poster.alt}
-              width="900"
-              height="1200"
-              loading="lazy"
-              decoding="async"
-              class="lec-portrait-img w-full h-auto block"
-            />
-          </picture>
-        </figure>
       </div>
     </section>
 
@@ -244,47 +257,23 @@ const fieldClass =
       </div>
     </section>
 
-    <!-- 31.8 טופס עדכון (soon) / פנייה (booking) -->
+    <!-- 31.8 טופס עדכון (שלט עבודה צהוב עם כותרת אחת בלבד) -->
     <section
-      class="lec-band lec-band-paper lec-band-divider"
+      class="lec-band bg-[var(--color-ground)] border-t border-[#E2E5E9]"
       aria-labelledby="lec-contact-title"
     >
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10">
-        <div class="grid lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] gap-6 lg:gap-10 items-start">
-          <div>
-            {isSoon ? (
-              <>
-                <h2 data-reveal id="lec-contact-title" class="lec-h2">
-                  {LECTURE_COPY.form.soon.heading}
-                </h2>
-                <p class="mt-3 lec-p">
-                  {LECTURE_COPY.form.soon.subline}
-                </p>
-              </>
-            ) : (
-              <>
-                <h2 data-reveal id="lec-contact-title" class="lec-h2">
-                  {LECTURE_COPY.form.booking.heading}
-                </h2>
-                <ol class="mt-3 m-0 pe-0 ps-5 list-decimal space-y-2 lec-p">
-                  {LECTURE_COPY.form.booking.steps.map((step) => (
-                    <li>{step}</li>
-                  ))}
-                </ol>
-              </>
-            )}
-            <p class="mt-5 text-sm sm:text-base lec-p">
-              {LECTURE_COPY.form.discretionNote}
-            </p>
-          </div>
-
-          <div>
-            <CustomerAccountGate nextPath="/services/lectures/">
-              <div class="lec-form-card p-5 sm:p-7 rounded-[9px]">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10">
+        <CustomerAccountGate nextPath="/services/lectures/">
+          <div class="rounded-[9px] bg-[#F6A800] p-[5px] text-[#111111]">
+            <div class="rounded-[6px] border-[3px] border-[#111111] overflow-hidden bg-[#F6A800]">
+              <div class="lec-hazard-bar" aria-hidden="true"></div>
+              <div class="p-5 sm:p-7">
                 {isSoon ? (
                   <>
-                    <h3 class="lec-h3 mb-1">{LECTURE_COPY.form.soon.heading}</h3>
-                    <p class="lec-p mb-4 text-sm sm:text-base">
+                    <h2 id="lec-contact-title" class="text-xl sm:text-2xl font-black text-[#111111] m-0 mb-1.5">
+                      {LECTURE_COPY.form.soon.heading}
+                    </h2>
+                    <p class="text-base font-semibold text-[#111111]/90 mb-5 m-0">
                       {LECTURE_COPY.form.soon.subline}
                     </p>
                     <form
@@ -295,7 +284,7 @@ const fieldClass =
                     >
                       <div class="grid sm:grid-cols-2 gap-4">
                         <div>
-                          <label for="lec-name" class="lec-label">
+                          <label for="lec-name" class="block text-sm font-black text-[#111111] mb-1">
                             שם *
                           </label>
                           <input
@@ -310,7 +299,7 @@ const fieldClass =
                           />
                         </div>
                         <div>
-                          <label for="lec-email" class="lec-label">
+                          <label for="lec-email" class="block text-sm font-black text-[#111111] mb-1">
                             מייל *
                           </label>
                           <input
@@ -325,7 +314,7 @@ const fieldClass =
                         </div>
                       </div>
                       <div>
-                        <label for="lec-company" class="lec-label">
+                        <label for="lec-company" class="block text-sm font-black text-[#111111] mb-1">
                           חברה/תפקיד (לא חובה)
                         </label>
                         <input
@@ -341,18 +330,18 @@ const fieldClass =
                         id="lecture-inquiry-status"
                         role="status"
                         aria-live="polite"
-                        class="hidden text-base font-medium px-4 py-3 rounded-lg"
+                        class="hidden text-base font-bold px-4 py-3 rounded-[6px]"
                       ></p>
                       <button
                         id="lecture-inquiry-submit"
                         type="submit"
-                        class="btn-lift lec-submit w-full min-h-12 py-3.5 font-extrabold text-base rounded-xl cursor-pointer disabled:opacity-60 transition-colors"
+                        class="w-full min-h-[52px] py-3.5 bg-[#111111] hover:bg-[#222222] text-white font-black text-base rounded-[6px] cursor-pointer disabled:opacity-60 transition-colors border-0"
                       >
                         {LECTURE_COPY.form.soon.submitLabel}
                       </button>
-                      <p class="text-xs text-[#475569] m-0">
+                      <p class="text-xs font-bold text-[#111111]/85 m-0">
                         {LECTURE_COPY.form.soon.privacyNote}{" "}
-                        <a href="/privacy/" class="font-bold underline text-[var(--color-sign-blue)] hover:text-[var(--color-sign-blue-dark)]">
+                        <a href="/privacy/" class="font-black underline text-[#111111]">
                           מדיניות הפרטיות
                         </a>
                       </p>
@@ -360,10 +349,14 @@ const fieldClass =
                   </>
                 ) : (
                   <>
-                    <h3 class="lec-h3 mb-1">{LECTURE_COPY.form.booking.cardHeading}</h3>
-                    <p class="lec-p mb-4">
-                      {LECTURE_COPY.form.booking.cardSubline}
-                    </p>
+                    <h2 id="lec-contact-title" class="text-xl sm:text-2xl font-black text-[#111111] m-0 mb-2">
+                      {LECTURE_COPY.form.booking.heading}
+                    </h2>
+                    <ol class="mt-2 mb-4 m-0 pe-0 ps-5 list-decimal space-y-1.5 text-sm font-bold text-[#111111]">
+                      {LECTURE_COPY.form.booking.steps.map((step) => (
+                        <li>{step}</li>
+                      ))}
+                    </ol>
                     <form
                       id="lecture-inquiry-form"
                       data-mode="booking"
@@ -372,7 +365,7 @@ const fieldClass =
                     >
                       <div class="grid sm:grid-cols-2 gap-4">
                         <div>
-                          <label for="lec-org" class="lec-label">
+                          <label for="lec-org" class="block text-sm font-black text-[#111111] mb-1">
                             שם החברה *
                           </label>
                           <input
@@ -387,7 +380,7 @@ const fieldClass =
                           />
                         </div>
                         <div>
-                          <label for="lec-name" class="lec-label">
+                          <label for="lec-name" class="block text-sm font-black text-[#111111] mb-1">
                             איש קשר *
                           </label>
                           <input
@@ -404,7 +397,7 @@ const fieldClass =
                       </div>
                       <div class="grid sm:grid-cols-2 gap-4">
                         <div>
-                          <label for="lec-phone" class="lec-label">
+                          <label for="lec-phone" class="block text-sm font-black text-[#111111] mb-1">
                             טלפון (או מייל)
                           </label>
                           <input
@@ -419,7 +412,7 @@ const fieldClass =
                           />
                         </div>
                         <div>
-                          <label for="lec-email" class="lec-label">
+                          <label for="lec-email" class="block text-sm font-black text-[#111111] mb-1">
                             מייל (או טלפון)
                           </label>
                           <input
@@ -436,33 +429,25 @@ const fieldClass =
                         id="lecture-inquiry-status"
                         role="status"
                         aria-live="polite"
-                        class="hidden text-base font-medium px-4 py-3 rounded-lg"
+                        class="hidden text-base font-bold px-4 py-3 rounded-[6px]"
                       ></p>
                       <button
                         id="lecture-inquiry-submit"
                         type="submit"
-                        class="btn-lift lec-submit w-full min-h-12 py-3.5 font-extrabold text-base rounded-xl cursor-pointer disabled:opacity-60 transition-colors"
+                        class="w-full min-h-[52px] py-3.5 bg-[#111111] hover:bg-[#222222] text-white font-black text-base rounded-[6px] cursor-pointer disabled:opacity-60 transition-colors border-0"
                       >
                         {LECTURE_COPY.form.booking.submitLabel}
                       </button>
                     </form>
                   </>
                 )}
+                <p class="mt-4 text-xs font-bold text-[#111111]/85 m-0">
+                  {LECTURE_COPY.form.discretionNote}
+                </p>
               </div>
-            </CustomerAccountGate>
+            </div>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 31.9 שיתוף -->
-    <section class="lec-band lec-band-stone lec-band-divider" aria-label="שיתוף עמוד ההרצאה">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        <ShareBar
-          title={LECTURE_COPY.brandTitle}
-          url="/services/lectures/"
-          message={LECTURE_COPY.shareText}
-        />
+        </CustomerAccountGate>
       </div>
     </section>
 
@@ -676,20 +661,17 @@ const fieldClass =
       border-inline-start: 3px solid var(--lec-accent);
       border-radius: 0.85rem;
       padding: 1.35rem 1.45rem;
-      box-shadow: 0 2px 10px rgba(28, 23, 19, 0.045);
     }
     .lec-axis-card {
       display: flex;
       align-items: center;
       gap: 0.95rem;
       border-inline-start: 3px solid var(--lec-accent);
-      box-shadow: 0 2px 10px rgba(28, 23, 19, 0.05);
-      transition: transform 200ms ease, box-shadow 200ms ease;
+      transition: transform 200ms ease;
     }
     @media (hover: hover) and (pointer: fine) {
       .lec-axis-card:hover {
         transform: translateY(-2px);
-        box-shadow: 0 6px 16px rgba(28, 23, 19, 0.08);
       }
     }
     .lec-axis-num {
@@ -795,7 +777,6 @@ const fieldClass =
       background: #fdfbf7;
       border: 1px solid var(--lec-line);
       border-top: 3px solid var(--lec-accent);
-      box-shadow: 0 4px 16px rgba(28, 23, 19, 0.06);
     }
     .lec-label {
       display: block;
@@ -812,7 +793,8 @@ const fieldClass =
     .lec-field:focus {
       outline: none;
       border-color: var(--lec-accent);
-      box-shadow: 0 0 0 3px rgba(31, 95, 191, 0.25);
+      outline: 3px solid rgba(31, 95, 191, 0.35);
+      outline-offset: 1px;
     }
     .lec-submit {
       background: var(--lec-accent);
@@ -831,15 +813,13 @@ const fieldClass =
       transition:
         background-color 200ms ease,
         border-color 200ms ease,
-        transform 200ms ease,
-        box-shadow 200ms ease;
+        transform 200ms ease;
     }
     :global(html #main-content) .lec-cta-primary:is(:hover, :focus-visible) {
       background-color: var(--lec-accent-hover);
       border-color: var(--lec-accent-hover);
       color: #ffffff !important;
       transform: translateY(-2px) !important;
-      box-shadow: 0 8px 18px -6px rgba(28, 23, 19, 0.22);
     }
     .lec-cta-secondary {
       box-sizing: border-box;
@@ -863,7 +843,6 @@ const fieldClass =
       border-radius: 0.85rem;
       border: 1px solid var(--lec-line);
       background: #fdfbf7;
-      box-shadow: 0 6px 20px rgba(28, 23, 19, 0.08);
     }
     .lec-portrait-img {
       display: block;
@@ -924,6 +903,33 @@ const fieldClass =
       opacity: 1 !important;
       transform: none !important;
       transition: none !important;
+    }
+    .lec-hazard-bar {
+      height: 10px;
+      width: 100%;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        #111111 0 10px,
+        #f6a800 10px 20px
+      );
+    }
+    .lec-diamond {
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      background: #f6a800;
+      border: 2px solid #111111;
+      color: #111111;
+      transform: rotate(45deg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.85rem;
+    }
+    .lec-diamond > span {
+      transform: rotate(-45deg);
+      line-height: 1;
     }
   </style>
 </BaseLayout>
