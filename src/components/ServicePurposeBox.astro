@@ -27,6 +27,7 @@ const shareCard = shareCardFor(Astro.url.pathname);
 const faqCount = faqForPath(Astro.url.pathname)?.length ?? 0;
 const time = Astro.props.time ?? (price ? "הפקה אוטומטית אחרי אימות התשלום, ושליחה למייל" : undefined);
 const timeNote = Astro.props.time ? undefined : price ? SLA_EMAIL_PAREN : undefined;
+import LineIcon from "./LineIcon.astro";
 ---
 
 <div class="bg-white p-4 sm:p-6 rounded-[9px] border border-slate-200/75 shadow-sm mb-6 text-[15px] leading-relaxed text-[#222120]" dir="rtl">
@@ -38,23 +39,23 @@ const timeNote = Astro.props.time ? undefined : price ? SLA_EMAIL_PAREN : undefi
   {price || time ? (
     <dl class="spb-glance">
       {price ? (
-        <div><dt>💰 מחיר</dt><dd><span class="whitespace-nowrap" data-live-price={serviceId}>{price}</span></dd></div>
+        <div><dt><LineIcon name="coins" class="me-1" /> מחיר</dt><dd><span class="whitespace-nowrap" data-live-price={serviceId}>{price}</span></dd></div>
       ) : null}
       {time ? (
-        <div><dt>⏱️ מתי מקבלים</dt><dd title={timeNote}>{time}</dd></div>
+        <div><dt><LineIcon name="clock" class="me-1" /> מתי מקבלים</dt><dd title={timeNote}>{time}</dd></div>
       ) : null}
     </dl>
   ) : null}
   {prepare?.length ? (
     <details class="spb-prepare">
-      <summary class="spb-prepare-title">📋 מה כדאי להכין לפני שמתחילים ({prepare.length})</summary>
+      <summary class="spb-prepare-title"><LineIcon name="clipboard" class="me-1" /> מה כדאי להכין לפני שמתחילים ({prepare.length})</summary>
       <ul>{prepare.map((item) => <li>{item}</li>)}</ul>
     </details>
   ) : null}
   {startHref || faqCount ? (
     <div class="spb-actions">
       {startHref ? <a href={startHref} class="spb-start">להתחיל למלא ↓</a> : null}
-      {faqCount ? <a href="#sfaq" class="spb-faq" data-open-faq aria-label={`שאלות ותשובות על השירות (${faqCount})`}>❓ שאלות ({faqCount})</a> : null}
+      {faqCount ? <a href="#sfaq" class="spb-faq" data-open-faq aria-label={`שאלות ותשובות על השירות (${faqCount})`}><LineIcon name="question" class="me-1" /> שאלות ({faqCount})</a> : null}
     </div>
   ) : null}
   {shareCard ? (

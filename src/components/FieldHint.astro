@@ -10,10 +10,19 @@ const { kind = "upload", text, example, tone = "light" } = Astro.props;
 const prefix =
   kind === "upload" ? "מה להעלות" : kind === "write" ? "מה לכתוב" : kind === "how" ? "איך להעלות" : "איך לבחור";
 const color = tone === "dark" ? "text-sky-300/90" : "text-slate-500";
+// 13.12.2026 (final round, item 2): a "write" hint moves into the Konus tip of its field (FormHelper reads it),
+// so a field shows one help at a time. A required format (e.g. "9 ספרות") stays visible as a short line.
+const isFormat = /\d+\s*(ספרות|תווים|digits)/.test(text) && text.length <= 60;
+const toKonus = kind === "write" && !isFormat;
 ---
 
-<p class:list={["mt-1.5 text-[11px] leading-relaxed", color]}>
+<p class:list={["mt-1.5 text-[11px] leading-relaxed", color, toKonus && "field-hint--konus"]} data-field-hint={toKonus ? "konus" : undefined}>
   <span class="font-semibold">{prefix}:</span>
   {" "}{text}
   {example ? <span class="mt-0.5 block opacity-90">{example}</span> : null}
 </p>
+
+<style is:global>
+  /* Shown inside the Konus tip instead (the text stays in the page for screen readers via aria-describedby). */
+  .field-hint--konus[data-konus-linked] { display: none; }
+</style>

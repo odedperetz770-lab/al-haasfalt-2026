@@ -2,7 +2,7 @@
 /**
  * 13.12.2026: home "השירותים המרכזיים" carousel. Five services that are neither CV nor one of the four
  * "מה קרה לכם?" cards, each with its own light photo (public/images/services/<name>-640.webp).
- * One title per card, no description.
+ * Since 13.12.2026 (final round): name, one sentence and the price on each card; visible H2 on the home page.
  *
  * Motion: every 5 seconds the row moves one card and the photo of the card that comes into view
  * zooms out slowly. It stops on hover, touch or keyboard focus, and with the visible pause button.
@@ -10,6 +10,8 @@
  * plain horizontal scroller that snaps to cards.
  */
 import { serviceAccentInlineStyle, type ServiceAccentId } from "../lib/service-accents";
+import { priceLabel, type PriceId } from "../config/prices";
+import databaseCounts from "../data/database_counts.json";
 
 interface Card {
   href: string;
@@ -18,20 +20,27 @@ interface Card {
   alt: string;
   accent: ServiceAccentId;
   focus?: string;
+  /** One sentence: the same approved line as the service card on /services/. */
+  desc: string;
+  priceId: PriceId;
+  /** Shown after the price, e.g. "לקטגוריה" for the database (priced per category). */
+  priceNote?: string;
 }
 
+// 13.12.2026 (final round, item 4): name, one sentence and price per card ("X ₪ כולל מע״מ", like "מה קרה לכם?").
+// The B2B database card stays (Oded 13.12.2026); its sentence is the one on /services/, its price is per category.
 const CARDS: Card[] = [
-  { href: "/services/statement-of-defense/", title: "כתב הגנה", img: "defense", alt: "ידיים מחזיקות מכתב שהתקבל ליד מחברת עם נקודות", accent: "statement-of-defense" },
-  { href: "/services/flight-compensation/", title: "פיצוי על טיסה", img: "flight", alt: "מזוודה ליד חלון בשדה התעופה ומטוס על המסלול", accent: "flight-compensation" },
-  { href: "/services/deposit-recovery/", title: "השבת פיקדון", img: "deposit", alt: "מפתחות דירה על שיש בדירה שפונתה", accent: "demand-letter" },
-  { href: "/services/employer-claim/", title: "עובד מול מעסיק", img: "field-car", alt: "תיק דוגמאות ומחברת הזמנות ברכב של סוכן שטח", accent: "labor", focus: "50% 55%" },
-  { href: "/database/", title: "מאגר עסקים B2B", img: "database", alt: "טאבלט עם מפה ונקודות על מושב רכב של סוכן שטח", accent: "database" },
+  { href: "/services/statement-of-defense/", title: "כתב הגנה", desc: "מענה מסודר ומנומק כנתבע בתוך חלון 30 הימים.", priceId: "statement_of_defense", img: "defense", alt: "ידיים מחזיקות מכתב שהתקבל ליד מחברת עם נקודות", accent: "statement-of-defense" },
+  { href: "/services/flight-compensation/", title: "פיצוי על טיסה", desc: "בדיקה וניסוח פנייה לפיצוי על עיכוב או ביטול טיסה.", priceId: "flight_compensation", img: "flight", alt: "מזוודה ליד חלון בשדה התעופה ומטוס על המסלול", accent: "flight-compensation" },
+  { href: "/services/deposit-recovery/", title: "השבת פיקדון", desc: "מכתב דרישה מסודר להחזר ערבות ופיקדון בתום שכירות.", priceId: "deposit_recovery", img: "deposit", alt: "מפתחות דירה על שיש בדירה שפונתה", accent: "demand-letter" },
+  { href: "/services/employer-claim/", title: "עובד מול מעסיק", desc: "סידור זכויות עבודה, שכר ופיצויים לפני פנייה או תביעה.", priceId: "employer_claim", img: "field-car", alt: "תיק דוגמאות ומחברת הזמנות ברכב של סוכן שטח", accent: "labor", focus: "50% 55%" },
+  { href: "/database/", title: "מאגר עסקים B2B", desc: `${databaseCounts.total.toLocaleString("he-IL")} נקודות מכירה וקניינים לפי אזור.`, priceId: "database_access", priceNote: "לקטגוריה", img: "database", alt: "טאבלט עם מפה ונקודות על מושב רכב של סוכן שטח", accent: "database" },
 ];
 ---
 
 <div class="hsc" data-hsc dir="rtl">
   <div class="hsc-viewport" data-hsc-viewport>
-    <ul class="hsc-track" data-hsc-track role="list" aria-label="שירותים נוספים">
+    <ul class="hsc-track" data-hsc-track role="list" aria-labelledby="home-core-services-title">
       {CARDS.map((c) => (
         <li class="hsc-item">
           <a href={c.href} class="hsc-card" style={serviceAccentInlineStyle(c.accent)}>
@@ -46,7 +55,11 @@ const CARDS: Card[] = [
                 style={c.focus ? `object-position:${c.focus}` : undefined}
               />
             </span>
-            <span class="hsc-title">{c.title} <span aria-hidden="true">←</span></span>
+            <span class="hsc-body">
+              <span class="hsc-title">{c.title} <span aria-hidden="true">←</span></span>
+              <span class="hsc-desc">{c.desc}</span>
+              <span class="hsc-price"><span data-live-price={c.priceId}>{priceLabel(c.priceId)}</span>{c.priceNote && ` ${c.priceNote}`}</span>
+            </span>
           </a>
         </li>
       ))}
@@ -85,11 +98,16 @@ const CARDS: Card[] = [
   .hsc-card:focus-visible { outline: 3px solid var(--service-accent, #1F5FBF); outline-offset: 2px; }
   .hsc-media { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: #E9E8E3; }
   .hsc-media img { display: block; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 50%; }
-  .hsc-title {
-    display: block; padding: 10px 12px 12px; font-size: 0.9375rem; font-weight: 800; line-height: 1.3; color: #0F172A;
-  }
+  .hsc-body { display: flex; flex-direction: column; gap: 4px; flex: 1; padding: 10px 12px 12px; }
+  .hsc-title { display: block; font-size: 0.9375rem; font-weight: 800; line-height: 1.3; color: #0F172A; }
   .hsc-title span { color: var(--service-accent, #1F5FBF); }
-  @media (min-width: 768px) { .hsc-title { padding: 12px 14px 14px; font-size: 1.0625rem; } }
+  .hsc-desc { display: block; font-size: 0.8125rem; line-height: 1.45; color: #45474D; }
+  .hsc-price { display: block; margin-top: auto; padding-top: 4px; font-size: 0.875rem; font-weight: 800; color: #222120; }
+  @media (min-width: 768px) {
+    .hsc-body { padding: 12px 14px 14px; }
+    .hsc-title { font-size: 1.0625rem; }
+    .hsc-desc { font-size: 0.875rem; }
+  }
 
   /* Moving mode (set by the script only when motion is allowed). */
   .hsc[data-hsc-moving] .hsc-viewport { overflow: hidden; scroll-snap-type: none; }

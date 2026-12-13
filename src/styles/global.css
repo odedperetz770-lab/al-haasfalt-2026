@@ -4721,7 +4721,7 @@ body {
   .svc-flag-desc,
   .road-gate-desc,
   .doc-specimen-caption
-):not(.text-lg):not(.text-xl):not(.text-2xl):not(.text-3xl):not(.text-4xl):not(.text-5xl):not(.lec-hero-h1) {
+):not(.text-lg):not(.text-xl):not(.text-2xl):not(.text-3xl):not(.text-4xl):not(.text-5xl):not(.lec-hero-h1):not(:where(.ah-compact, .ah-compact *)) {
   font-size: var(--readability-font-size);
   line-height: var(--readability-line-height);
 }
@@ -4754,7 +4754,7 @@ body {
   [class*="text-[11px]"],
   [class*="text-[12px]"],
   [class*="text-[13px]"]
-):not(h1):not(h2):not(h3):not(h4):not([aria-hidden="true"]),
+):not(h1):not(h2):not(h3):not(h4):not([aria-hidden="true"]):not(:where(.ah-compact, .ah-compact *)),
 [data-wizard-step] :is(
   p,
   li,
@@ -4767,10 +4767,14 @@ body {
   .text-sm,
   [class*="text-[11px]"],
   [class*="text-[12px]"]
-):not(h1):not(h2):not(h3):not(h4):not([aria-hidden="true"]) {
+):not(h1):not(h2):not(h3):not(h4):not([aria-hidden="true"]):not(:where(.ah-compact, .ah-compact *)) {
   font-size: var(--readability-font-size);
   line-height: 1.55;
 }
+/* 13.12.2026 (final round, item 1): short folded lines above a form (self-help line, autosave + deadline,
+   required-fields note, document language note, form tip) keep a compact 14px so the first field shows sooner.
+   Their opened full text is 15px. */
+#main-content .ah-compact { font-size: 0.875rem; line-height: 1.5; }
 
 /* Ensure crisp dark ink on light surfaces (AA >= 4.5:1) without touching dark sections */
 #main-content :is(
@@ -5019,7 +5023,7 @@ section[id],
     display: none;
   }
   .mobile-ed-accordion > summary::after {
-    content: "+";
+    content: "+" / "";
     font-size: 1.25rem;
     font-weight: 700;
     color: var(--warm-blue);
@@ -5027,7 +5031,7 @@ section[id],
     flex-shrink: 0;
   }
   .mobile-ed-accordion[open] > summary::after {
-    content: "−";
+    content: "−" / "";
   }
   .mobile-ed-accordion[open] > summary {
     border-bottom: 1px solid var(--border-subtle);
@@ -5111,3 +5115,6 @@ body.mobile-menu-open {
 }
 
 
+
+/* Final round 13.12.2026, item 1: the document-language note is one short line under the choice. */
+#main-content .doc-lang-note.ah-compact { font-size: 0.75rem; line-height: 1.4; }

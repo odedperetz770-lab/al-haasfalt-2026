@@ -67,6 +67,13 @@ export function setupStepWizard(form: HTMLFormElement, opts: StepWizardOptions =
       }
     }
 
+    // Inside a service page shell, the sticky bar shows this wizard's step ("שלב X מתוך Y"): one counter per page
+    // (final round 13.12.2026, item 1). Same contract the small claim wizard and FormWizard use.
+    if (form.closest("[data-svc-flow], .svc-flow")) {
+      (window as unknown as { __svcExternalProgress?: { cur: number; total: number } }).__svcExternalProgress = { cur: step, total: panels.length };
+      window.dispatchEvent(new Event("svc:progress"));
+    }
+
     if (opts.onStepChange) {
       opts.onStepChange(step);
     }

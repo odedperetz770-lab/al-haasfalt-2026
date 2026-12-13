@@ -8,7 +8,7 @@
  *
  * Architecture:
  * - Desktop: Split-screen (50% Form Right, 50% Sticky Live A4 Preview Left)
- * - Mobile: Segmented tab switcher [ ✍️ עריכה ] | [ 👁️ תצוגה מקדימה ]
+ * - Mobile: Segmented tab switcher [ עריכה ] | [ תצוגה מקדימה ]
  * - 0ms client-side reactive synchronization
  * - Hebrew font stack: 'Heebo', 'Rubik', Arial, sans-serif, RTL, isolate
  * - Brand palette: #222120 (Navy), #BDBAB2 (Gold), #222120 (Slate), #FFFFFF
@@ -23,38 +23,39 @@ import { SMALL_CLAIM_TOPICS, SMALL_CLAIM_TOPICS_LIVE } from "../lib/small-claim-
 import { PARTIAL_PREVIEW_LOCK_TEXT, PARTIAL_PREVIEW_WATERMARK } from "../lib/legal-tech/small-claim-dual-engine";
 const ceilingText = SMALL_CLAIM_MAX_AMOUNT_ILS.toLocaleString("he-IL");
 const feePhrase = smallClaimsFeePhrase();
+import LineIcon from "./LineIcon.astro";
 ---
 
 <div id="small-claim-wizard-card" data-no-price-swap class="rounded-[9px] border border-slate-200 bg-white p-3.5 sm:p-6 shadow-sm w-full" dir="rtl">
   <LegalHeaderNotice />
   <!-- 3-STEP ONLINE FILING RIBBON -->
-  <div class="mb-4 p-3 sm:p-4 rounded-[9px] bg-[#F8FAFC] border border-[#E2E8F0]">
+  <!-- 13.12.2026 (final round, item 1): folded so the form starts sooner; content unchanged. -->
+  <details class="sc-ribbon mb-3 border-y border-[#E2E8F0]">
+    <summary class="flex min-h-[44px] cursor-pointer list-none items-center gap-2 text-xs sm:text-sm font-black text-slate-900">
+      <svg aria-hidden="true" viewBox="0 0 20 20" class="h-4 w-4 flex-none text-[var(--color-sign-blue)]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10H6M10 5l-5 5 5 5"/></svg>
+      <span>מהמילוי ועד ההגשה</span>
+      <span class="ms-1 font-bold text-[var(--color-sign-blue)]">פרטים</span>
+    </summary>
+    <div class="pb-3">
     <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
-      <div class="flex items-center gap-2">
-        <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#222120] text-white text-xs font-bold">✓</span>
-        <h4 class="text-xs sm:text-sm font-black text-slate-900">מהמילוי ועד ההגשה:</h4>
-      </div>
       <span class="text-[11px] font-bold text-[#222120] bg-[#BDBAB2]/20 border border-[#BDBAB2]/40 px-2.5 py-0.5 rounded-full">
         עריכה מקצועית לפי תקנות שיפוט בתביעות קטנות
       </span>
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs text-slate-700">
       <div class="flex items-center gap-2 p-2 rounded-xl bg-white border border-[#E2E8F0]">
-        <span class="text-base">📝</span>
         <div>
           <strong class="block font-bold text-slate-900 text-[11px]">1. שאלון כרונולוגי (5 דק')</strong>
           <span class="text-[10px] text-slate-500">פרטי הצדדים, עובדות וסעדים</span>
         </div>
       </div>
       <div class="flex items-center gap-2 p-2 rounded-xl bg-white border border-[#E2E8F0]">
-        <span class="text-base">📄</span>
         <div>
           <strong class="block font-bold text-slate-900 text-[11px]">2. תצוגה חיה A4 ו-PDF</strong>
           <span class="text-[10px] text-slate-500">מסודר לפי כללי בית המשפט</span>
         </div>
       </div>
       <div class="flex items-center gap-2 p-2 rounded-xl bg-white border border-[#E2E8F0]">
-        <span class="text-base">🌐</span>
         <div>
           <strong class="block font-bold text-slate-900 text-[11px]">3. העלאה לנט המשפט</strong>
           <span class="text-[10px] text-slate-500">אתם מעלים את ה-PDF באזור האישי (GovID)</span>
@@ -62,17 +63,18 @@ const feePhrase = smallClaimsFeePhrase();
       </div>
     </div>
   </div>
+  </details>
 
   <!-- DUAL GATEWAY CHOICE -->
-  <div class="mb-6 p-1.5 bg-slate-100 rounded-[9px] grid grid-cols-2 items-stretch gap-1.5 max-w-xl mx-auto border border-slate-200" role="tablist">
+  <div class="ah-compact mb-4 p-1 bg-slate-100 rounded-[9px] grid grid-cols-2 items-stretch gap-1 max-w-xl mx-auto border border-slate-200" role="tablist">
     <button
       type="button"
       id="mode-claim-btn"
-      class="h-full min-w-0 py-3 px-3 sm:px-4 rounded-xl font-black text-xs sm:text-sm transition-all text-center bg-[#222120] text-white shadow-sm cursor-pointer"
+      class="h-full min-w-0 min-h-[44px] py-2 px-2 sm:px-4 rounded-[7px] font-black text-[13px] sm:text-sm leading-tight transition-all text-center bg-[#222120] text-white cursor-pointer"
       role="tab"
       aria-selected="true"
     >
-      <span class="block text-base mb-0.5">⚖️</span>
+      <svg aria-hidden="true" viewBox="0 0 24 24" class="inline-block align-[-3px] me-1 h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7l-2.5 6a3 3 0 0 0 5 0L5 7zM19 7l-2.5 6a3 3 0 0 0 5 0L19 7z"/></svg>
       <span>אני רוצה לתבוע (תביעה)</span>
       <span class="block text-[10px] font-normal text-slate-300 mt-0.5">עד {ceilingText} ₪ בחוק</span>
     </button>
@@ -80,38 +82,36 @@ const feePhrase = smallClaimsFeePhrase();
     <button
       type="button"
       id="mode-defense-btn"
-      class="h-full min-w-0 py-3 px-3 sm:px-4 rounded-xl font-black text-xs sm:text-sm transition-all text-center text-slate-600 hover:text-slate-900 cursor-pointer"
+      class="h-full min-w-0 min-h-[44px] py-2 px-2 sm:px-4 rounded-[7px] font-black text-[13px] sm:text-sm leading-tight transition-all text-center text-slate-600 hover:text-slate-900 cursor-pointer"
       role="tab"
       aria-selected="false"
     >
-      <span class="block text-base mb-0.5">🛡️</span>
+      <svg aria-hidden="true" viewBox="0 0 24 24" class="inline-block align-[-3px] me-1 h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/></svg>
       <span>תבעו אותי (אני נתבע)</span>
       <span class="block text-[10px] font-normal text-slate-500 mt-0.5">מענה, הגנה והכחשת חוב</span>
     </button>
   </div>
 
   <!-- 5-STEP PROGRESS STEPPER (CLAIM MODE: 1 -> 2 -> 3 -> 4 -> 5) -->
-  <div id="sc-steps-header-claim" class="mb-6 bg-white p-3.5 sm:p-5 rounded-[9px] border border-slate-200/90 shadow-xs" aria-label="שלבי התהליך">
+  <div id="sc-steps-header-claim" class="mb-0 sm:mb-4 bg-white p-0 sm:p-5 rounded-[9px] border-0 sm:border border-slate-200/90" aria-label="שלבי התהליך">
     <!-- Top Exit & Autosave Bar -->
     <div class="sc-exit-bar flex items-center justify-between pb-2 mb-2 sm:mb-4 border-b border-slate-100 text-xs">
-      <div class="flex items-center gap-1.5 text-slate-500 font-medium">
-        <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true"></span>
-        <span class="text-[11px] text-slate-600">שמירה אוטומטית פעילה</span>
-      </div>
+      <span class="text-[11px] text-slate-600 font-medium">הפרטים נשמרים אוטומטית.</span>
       <a href="/services/small-claim-filing/" class="min-h-[44px] text-[11px] text-slate-500 hover:text-slate-800 flex items-center gap-1 font-semibold no-underline transition-colors" title="שמור וצא מהטופס">
-        <span>✕</span>
+        <svg aria-hidden="true" viewBox="0 0 12 12" class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>
         <span>שמור וצא</span>
       </a>
     </div>
 
-    <!-- Mobile Stepper (Screen < sm) -->
-    <div class="sm:hidden space-y-2">
+    <!-- Mobile Stepper (Screen < sm). 13.12.2026 (final round, item 1): the sticky bar above already shows the step and its
+         progress, and the step heading shows its name, so on phones this stays for screen readers only. -->
+    <div class="sr-only">
       <div class="flex items-center justify-between gap-2 px-0.5">
         <div class="flex items-center gap-2 min-w-0">
           <span id="sc-mobile-step-badge" class="w-6 h-6 rounded-full flex items-center justify-center font-black text-xs bg-[#222120] text-white shrink-0">1</span>
           <span id="sc-mobile-step-title" class="text-xs font-bold text-slate-900 truncate">פרטי התובע/ת (שלך)</span>
         </div>
-        <span class="text-[11px] text-slate-500 font-medium shrink-0">שלב <span data-sc-step-num>1</span> מתוך 5</span>
+        <span class="sr-only">שלב <span data-sc-step-num>1</span> מתוך 5</span>
       </div>
       <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
         <div id="sc-mobile-progress-bar" class="bg-[#BDBAB2] h-1.5 transition-all duration-300 rounded-full" style="width: 20%;"></div>
@@ -125,7 +125,7 @@ const feePhrase = smallClaimsFeePhrase();
 
       <!-- Step 1 Button -->
       <button type="button" class="sc-step-indicator relative z-10 flex flex-col items-center gap-1.5 focus:outline-none cursor-pointer" data-step="1">
-        <div id="sc-step-badge-1" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-black text-xs sm:text-sm transition-all duration-200 bg-[#222120] text-white ring-4 ring-[#BDBAB2]/40 shadow-md">
+        <div id="sc-step-badge-1" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-black text-xs sm:text-sm transition-all duration-200 bg-[#222120] text-white ring-4 ring-[#BDBAB2]/40">
           1
         </div>
         <span id="sc-step-text-1" class="text-[11px] sm:text-xs font-black text-[#222120]">פרטי התובע/ת</span>
@@ -166,10 +166,10 @@ const feePhrase = smallClaimsFeePhrase();
   </div>
 
   <!-- STEPPER HEADER (DEFENSE MODE) -->
-  <div id="sc-steps-header-defense" class="mb-6 hidden bg-white p-4 sm:p-5 rounded-[9px] border border-slate-200/90 shadow-xs" aria-label="שלבי כתב הגנה">
+  <div id="sc-steps-header-defense" class="mb-6 hidden bg-white p-4 sm:p-5 rounded-[9px] border border-slate-200/90" aria-label="שלבי כתב הגנה">
     <div class="flex items-center justify-between max-w-xl mx-auto relative">
       <div class="sc-def-indicator flex-1 text-center" data-def-indicator="1">
-        <div class="mx-auto w-10 h-10 rounded-full flex items-center justify-center font-black text-sm bg-amber-600 text-white shadow-md">1</div>
+        <div class="mx-auto w-10 h-10 rounded-full flex items-center justify-center font-black text-sm bg-amber-600 text-white">1</div>
         <span class="text-xs font-bold mt-1.5 block text-slate-900">סוג האיום ושמות</span>
       </div>
       <div class="h-0.5 flex-1 bg-slate-200 -mt-4"></div>
@@ -189,12 +189,12 @@ const feePhrase = smallClaimsFeePhrase();
   <!-- Hidden until the last step (syncPreviewVisibility) -->
   <div id="sc-mobile-tabs" class="md:hidden hidden rounded-[9px] bg-slate-100 p-1.5 border border-slate-200 shadow-inner mb-6">
     <button type="button" id="sc-tab-btn-form" class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-black transition flex items-center justify-center gap-1.5 bg-[#222120] text-white shadow-sm">
-      <span>✍️</span>
+      <span><LineIcon name="pencil" /></span>
       <span>עריכה</span>
       <span class="text-[11px] font-normal opacity-90">(שלב <span data-sc-step-num>1</span>/5)</span>
     </button>
     <button type="button" id="sc-tab-btn-preview" class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-black transition flex items-center justify-center gap-1.5 text-slate-700 hover:text-slate-900">
-      <span>👁️</span>
+      <span><LineIcon name="eye" /></span>
       <span>תצוגה מקדימה</span>
       <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#BDBAB2]/20 text-[#222120] border border-[#BDBAB2]/40">A4 חי</span>
     </button>
@@ -212,7 +212,7 @@ const feePhrase = smallClaimsFeePhrase();
         <!-- STEP 1: PLAINTIFF DETAILS (אתה / את) -->
         <div id="sc-step-1" class="sc-step-pane space-y-5">
           <div class="border-b border-slate-200 pb-3">
-            <h3 class="text-base sm:text-lg font-black text-[#222120]">שלב 1 מתוך 5: פרטי התובע/ת (שלך)</h3>
+            <h3 class="text-base sm:text-lg font-black text-[#222120]"><span class="sr-only">שלב 1 מתוך 5: </span>פרטי התובע/ת (שלך)</h3>
             <p class="text-xs text-slate-500">הזינו את פרטיכם האישיים. הנתונים מתעדכנים מיידית בטיוטת כתב התביעה.</p>
           </div>
 
@@ -249,7 +249,7 @@ const feePhrase = smallClaimsFeePhrase();
           </div>
 
           <div class="pt-2 flex justify-end">
-            <button type="button" class="sc-next-btn btn-lift w-full sm:w-auto py-3.5 px-6 rounded-[9px] bg-[#222120] hover:bg-[var(--color-sign-blue-dark)] border-b-4 border-[#BDBAB2] text-white font-black text-xs sm:text-sm shadow-md transition-all cursor-pointer">
+            <button type="button" class="sc-next-btn btn-lift w-full sm:w-auto py-3.5 px-6 rounded-[9px] bg-[#222120] hover:bg-[var(--color-sign-blue-dark)] border-b-4 border-[#BDBAB2] text-white font-black text-xs sm:text-sm transition-all cursor-pointer">
               המשך לשלב 2: פרטי הנתבע/ת ובית המשפט <span aria-hidden="true">←</span></button>
           </div>
         </div>
@@ -257,7 +257,7 @@ const feePhrase = smallClaimsFeePhrase();
         <!-- STEP 2: DEFENDANT & COURT VENUE -->
         <div id="sc-step-2" class="sc-step-pane hidden space-y-5">
           <div class="border-b border-slate-200 pb-3">
-            <h3 class="text-base sm:text-lg font-black text-[#222120]">שלב 2 מתוך 5: פרטי הנתבע/ת ובית המשפט המוסמך</h3>
+            <h3 class="text-base sm:text-lg font-black text-[#222120]"><span class="sr-only">שלב 2 מתוך 5: </span>פרטי הנתבע/ת ובית המשפט המוסמך</h3>
             <p class="text-xs text-slate-500">נגד מי מוגשת התביעה ובאיזו עיר? הסמכות המקומית נקבעת לרוב לפי מקום עסקי הנתבע או מקום ביצוע העסקה.</p>
           </div>
 
@@ -296,7 +296,7 @@ const feePhrase = smallClaimsFeePhrase();
             <label for="sc-court-city" class="block text-xs font-bold text-slate-800 mb-1">עיר בית המשפט המועדפת</label>
             <input type="text" id="sc-court-city" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-[#222120] focus:border-[#222120] outline-none" placeholder="תל אביב / ירושלים / חיפה / באר שבע (או השאירו ריק לקביעה בנט המשפט)" />
             <p class="text-[11px] text-slate-500 leading-relaxed">
-              💡 <strong>כללי סמכות מקומית:</strong> ככלל, מגישים בבית המשפט באזור שבו הנתבע גר/עובד, או שבו בוצעה העסקה/נמסר המוצר.
+              <LineIcon name="bulb" /> <strong>כללי סמכות מקומית:</strong> ככלל, מגישים בבית המשפט באזור שבו הנתבע גר/עובד, או שבו בוצעה העסקה/נמסר המוצר.
             </p>
           </div>
 
@@ -304,7 +304,7 @@ const feePhrase = smallClaimsFeePhrase();
             <button type="button" class="sc-prev-btn py-3 px-5 rounded-[9px] border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition-colors cursor-pointer">
               → חזרה לשלב 1
             </button>
-            <button type="button" class="sc-next-btn btn-lift flex-1 sm:flex-none py-3.5 px-6 rounded-[9px] bg-[#222120] hover:bg-[var(--color-sign-blue-dark)] border-b-4 border-[#BDBAB2] text-white font-black text-xs sm:text-sm shadow-md transition-all cursor-pointer">
+            <button type="button" class="sc-next-btn btn-lift flex-1 sm:flex-none py-3.5 px-6 rounded-[9px] bg-[#222120] hover:bg-[var(--color-sign-blue-dark)] border-b-4 border-[#BDBAB2] text-white font-black text-xs sm:text-sm transition-all cursor-pointer">
               המשך לשלב 3: עובדות המקרה וציר הזמן <svg class="sign-arrow-sm" width="20" height="14" viewBox="0 0 46 30" aria-hidden="true"><path d="M44 15H10M20 4 8 15l12 11" fill="none" stroke="currentColor" stroke-width="5" /></svg></button>
           </div>
         </div>
@@ -312,13 +312,13 @@ const feePhrase = smallClaimsFeePhrase();
         <!-- STEP 3: FACTS & TIMELINE -->
         <div id="sc-step-3" class="sc-step-pane hidden space-y-5">
           <div class="border-b border-slate-200 pb-3">
-            <h3 class="text-base sm:text-lg font-black text-[#222120]">שלב 3 מתוך 5: תיאור עובדות המקרה וציר הזמן</h3>
+            <h3 class="text-base sm:text-lg font-black text-[#222120]"><span class="sr-only">שלב 3 מתוך 5: </span>תיאור עובדות המקרה וציר הזמן</h3>
             <p class="text-xs text-slate-500">תארו בשפה שלכם מה קרה. הדברים יסודרו בסעיפים עובדתיים מנומקים בטיוטת ה-A4.</p>
           </div>
 
           <div class="p-3.5 rounded-[9px] bg-amber-50/90 border border-amber-200 text-amber-950 text-xs space-y-1">
             <div class="font-bold flex items-center gap-1.5">
-              <span>💡</span>
+              <span><LineIcon name="bulb" /></span>
               <span>טיפים לכתיבה עובדתית:</span>
             </div>
             <p class="text-amber-900 leading-relaxed pr-2">
@@ -364,7 +364,7 @@ const feePhrase = smallClaimsFeePhrase();
             <button type="button" class="sc-prev-btn py-3 px-5 rounded-[9px] border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition-colors cursor-pointer">
               → חזרה לשלב 2
             </button>
-            <button type="button" class="sc-next-btn btn-lift flex-1 sm:flex-none py-3.5 px-6 rounded-[9px] bg-[#222120] hover:bg-[var(--color-sign-blue-dark)] border-b-4 border-[#BDBAB2] text-white font-black text-xs sm:text-sm shadow-md transition-all cursor-pointer">
+            <button type="button" class="sc-next-btn btn-lift flex-1 sm:flex-none py-3.5 px-6 rounded-[9px] bg-[#222120] hover:bg-[var(--color-sign-blue-dark)] border-b-4 border-[#BDBAB2] text-white font-black text-xs sm:text-sm transition-all cursor-pointer">
               המשך לשלב 4: סכום התביעה ופירוט הנזק <svg class="sign-arrow-sm" width="20" height="14" viewBox="0 0 46 30" aria-hidden="true"><path d="M44 15H10M20 4 8 15l12 11" fill="none" stroke="currentColor" stroke-width="5" /></svg></button>
           </div>
         </div>
@@ -372,7 +372,7 @@ const feePhrase = smallClaimsFeePhrase();
         <!-- STEP 4: DAMAGES & COURT FEE -->
         <div id="sc-step-4" class="sc-step-pane hidden space-y-5">
           <div class="border-b border-slate-200 pb-3">
-            <h3 class="text-base sm:text-lg font-black text-[#222120]">שלב 4 מתוך 5: סכום התביעה ופירוט רכיבי הנזק</h3>
+            <h3 class="text-base sm:text-lg font-black text-[#222120]"><span class="sr-only">שלב 4 מתוך 5: </span>סכום התביעה ופירוט רכיבי הנזק</h3>
             <p class="text-xs text-slate-500">הגדירו את סכום הפיצוי המבוקש. המערכת תחשב אוטומטית את אגרת בית המשפט.</p>
           </div>
 
@@ -427,7 +427,7 @@ const feePhrase = smallClaimsFeePhrase();
             <!-- Clarification box: ceiling -->
             <div class="p-3 rounded-xl bg-blue-50/80 border border-blue-200/90 text-xs text-blue-950 leading-relaxed">
               <div class="flex items-start gap-2">
-                <span class="text-base shrink-0">ℹ️</span>
+                <span class="text-base shrink-0"><LineIcon name="info" /></span>
                 <div>
                   <strong class="font-bold block text-blue-900 mb-0.5">תקרת הסכום בתביעות קטנות:</strong>
                   נכון לשנת 2026, תקרת הסמכות הרשמית בתביעות קטנות עומדת על <strong>{ceilingText} ₪</strong> (לפי צו בתי המשפט המעודכן).
@@ -460,7 +460,7 @@ const feePhrase = smallClaimsFeePhrase();
             <button type="button" class="sc-prev-btn py-3 px-5 rounded-[9px] border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition-colors cursor-pointer">
               → חזרה לשלב 3
             </button>
-            <button type="button" class="sc-next-btn btn-lift flex-1 sm:flex-none py-3.5 px-6 rounded-[9px] bg-[#222120] hover:bg-[var(--color-sign-blue-dark)] border-b-4 border-[#BDBAB2] text-white font-black text-xs sm:text-sm shadow-md transition-all cursor-pointer">
+            <button type="button" class="sc-next-btn btn-lift flex-1 sm:flex-none py-3.5 px-6 rounded-[9px] bg-[#222120] hover:bg-[var(--color-sign-blue-dark)] border-b-4 border-[#BDBAB2] text-white font-black text-xs sm:text-sm transition-all cursor-pointer">
               המשך לשלב 5: בדיקה סופית, הצהרה והפקה <svg class="sign-arrow-sm" width="20" height="14" viewBox="0 0 46 30" aria-hidden="true"><path d="M44 15H10M20 4 8 15l12 11" fill="none" stroke="currentColor" stroke-width="5" /></svg></button>
           </div>
         </div>
@@ -468,7 +468,7 @@ const feePhrase = smallClaimsFeePhrase();
         <!-- STEP 5: REVIEW, SELF-HELP DECLARATION & SUBMIT -->
         <div id="sc-step-5" class="sc-step-pane hidden space-y-5">
           <div class="border-b border-slate-200 pb-3">
-            <h3 class="text-base sm:text-lg font-black text-[#222120]">שלב 5 מתוך 5: בדיקה סופית, אישור והפקת כתב התביעה</h3>
+            <h3 class="text-base sm:text-lg font-black text-[#222120]"><span class="sr-only">שלב 5 מתוך 5: </span>בדיקה סופית, אישור והפקת כתב התביעה</h3>
             <p class="text-xs text-slate-500">בדקו את תמצית הפרטים, אשרו את השימוש בשירות עצמי והפיקו את כתב התביעה הסופי (PDF).</p>
           </div>
 
@@ -476,7 +476,7 @@ const feePhrase = smallClaimsFeePhrase();
           <div id="sc-claim-review-summary" class="p-4 sm:p-5 rounded-[9px] bg-slate-50 border border-slate-200 space-y-3 text-xs sm:text-sm">
             <div class="flex items-center justify-between border-b border-slate-200 pb-2">
               <h4 class="font-black text-slate-900 flex items-center gap-2">
-                <span>📋</span>
+                <span><LineIcon name="clipboard" /></span>
                 <span>סיכום נתוני כתב התביעה</span>
               </h4>
               <span class="text-[11px] text-slate-500 font-medium">בדקו שהפרטים נכונים</span>
@@ -520,20 +520,20 @@ const feePhrase = smallClaimsFeePhrase();
           <!-- Incomplete Checklist ("מה חסר כדי להתקדם") -->
           <div id="sc-missing-items-box" class="p-4 rounded-[9px] bg-amber-50/90 border border-amber-200 space-y-2 hidden">
             <div class="flex items-center gap-2 text-amber-950 font-bold text-xs sm:text-sm">
-              <span>⚠️</span>
+              <span><LineIcon name="warning" /></span>
               <span>מה נשאר להשלים כדי להפיק את כתב התביעה:</span>
             </div>
             <ul id="sc-missing-items-list" class="space-y-1.5 text-xs text-amber-900 pr-2">
             </ul>
           </div>
           <div id="sc-ready-notice" class="p-3.5 rounded-[9px] bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold flex items-center gap-2 hidden">
-            <span>✓</span>
+            <span aria-hidden="true">✓</span>
             <span>כל שדות החובה הושלמו במלואם. ניתן להפיק את כתב התביעה.</span>
           </div>
 
           <!-- REPRESENTATION RULES BADGE -->
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 text-xs flex items-start gap-2">
-            <span class="text-base shrink-0">ℹ️</span>
+            <span class="text-base shrink-0"><LineIcon name="info" /></span>
             <div class="leading-relaxed">
               <span>בתביעות קטנות, ככלל, הצדדים מופיעים בעצמם. ייצוג על ידי עורך דין אפשרי רק באישור בית המשפט, ותאגיד מיוצג בדרך כלל על ידי נציג מטעמו. מומלץ לבדוק את הכללים העדכניים באתר בתי המשפט.</span>
             </div>
@@ -577,7 +577,7 @@ const feePhrase = smallClaimsFeePhrase();
             <label class="cursor-pointer border-2 border-slate-200 hover:border-amber-500 rounded-[9px] p-3 flex flex-col justify-between bg-white text-xs has-checked:border-amber-600 has-checked:bg-amber-50/50">
               <input type="radio" name="threat_type" value="small_claim" class="sr-only" checked />
               <div>
-                <span class="text-xl block mb-1">⚖️</span>
+                <span class="text-xl block mb-1"><LineIcon name="scale" /></span>
                 <strong class="text-xs text-slate-900 block font-bold">כתב תביעה</strong>
                 <p class="text-[10px] text-slate-500 mt-0.5">יש להגיש הגנה תוך 30 יום (פטור מאגרה).</p>
               </div>
@@ -585,7 +585,7 @@ const feePhrase = smallClaimsFeePhrase();
             <label class="cursor-pointer border-2 border-slate-200 hover:border-amber-500 rounded-[9px] p-3 flex flex-col justify-between bg-white text-xs has-checked:border-amber-600 has-checked:bg-amber-50/50">
               <input type="radio" name="threat_type" value="demand_letter" class="sr-only" />
               <div>
-                <span class="text-xl block mb-1">✉️</span>
+                <span class="text-xl block mb-1"><LineIcon name="mail" /></span>
                 <strong class="text-xs text-slate-900 block font-bold">מכתב מעו״ד</strong>
                 <p class="text-[10px] text-slate-500 mt-0.5">תבנית פנייה מוקדמת / דרישת תשלום עצמית.</p>
               </div>
@@ -593,7 +593,7 @@ const feePhrase = smallClaimsFeePhrase();
             <label class="cursor-pointer border-2 border-slate-200 hover:border-amber-500 rounded-[9px] p-3 flex flex-col justify-between bg-white text-xs has-checked:border-amber-600 has-checked:bg-amber-50/50">
               <input type="radio" name="threat_type" value="collection_notice" class="sr-only" />
               <div>
-                <span class="text-xl block mb-1">📋</span>
+                <span class="text-xl block mb-1"><LineIcon name="clipboard" /></span>
                 <strong class="text-xs text-slate-900 block font-bold">דרישת גבייה</strong>
                 <p class="text-[10px] text-slate-500 mt-0.5">דרישת תשלום מספק או חברת גבייה.</p>
               </div>
@@ -688,7 +688,7 @@ const feePhrase = smallClaimsFeePhrase();
 
           <div id="def-dropzone" class="border-2 border-dashed border-amber-300 hover:border-amber-500 bg-amber-50/40 rounded-[9px] p-6 text-center cursor-pointer transition">
             <input type="file" id="def-file-input" class="hidden" accept=".pdf,.png,.jpg,.jpeg" />
-            <span class="text-3xl block mb-2">📄</span>
+            <span class="text-3xl block mb-2"><LineIcon name="doc" /></span>
             <strong class="text-xs sm:text-sm text-slate-900 block font-bold">לחצו או גררו לכאן את קובץ התביעה / המכתב</strong>
             <p class="text-[11px] text-slate-500 mt-1">PDF או תמונה עד 15MB</p>
             <div id="def-file-name-badge" class="mt-2 hidden inline-block bg-amber-200 text-amber-900 font-bold text-xs px-2.5 py-1 rounded-lg"></div>
@@ -771,7 +771,7 @@ const feePhrase = smallClaimsFeePhrase();
       <div id="sc-result-pane" class="hidden space-y-5 pt-4">
         <div class="p-4 rounded-[9px] bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-center justify-between flex-wrap gap-2">
           <div class="flex items-center gap-3">
-            <span class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-base">✓</span>
+            <span aria-hidden="true" class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-base">✓</span>
             <div>
               <h4 class="font-black text-xs sm:text-sm" id="result-status-title">התצוגה החלקית מוכנה</h4>
               <p class="text-[11px] text-emerald-700" id="result-status-subtitle">זו תצוגה חלקית של הטיוטה. המסמך המלא נשלח אחרי תשלום.</p>
@@ -787,7 +787,7 @@ const feePhrase = smallClaimsFeePhrase();
         <!-- GovID callout -->
         <div class="p-4 rounded-[9px] bg-blue-50/80 border border-blue-200 text-blue-950 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
           <div class="flex items-center gap-2.5">
-            <span class="text-xl">🏛️</span>
+            <span class="text-xl"><LineIcon name="building" /></span>
             <div>
               <strong class="font-black text-blue-900 block text-xs sm:text-sm">איך מגישים אחרי שמקבלים את המסמך?</strong>
               <span class="text-[var(--color-sign-blue-dark)] text-[11px]">נכנסים לנט המשפט (הזדהות לאומית GovID) ומעלים את ה-PDF שתקבלו אחרי התשלום.</span>
@@ -815,7 +815,7 @@ const feePhrase = smallClaimsFeePhrase();
         <div id="sc-contextual-upsell" class="pt-4 border-t border-slate-200">
           <div class="p-4 sm:p-5 rounded-[9px] bg-amber-50/80 border border-amber-200/90 text-right flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs">
             <div class="flex items-start sm:items-center gap-3">
-              <span class="text-2xl shrink-0 mt-0.5 sm:mt-0">📅</span>
+              <span class="text-2xl shrink-0 mt-0.5 sm:mt-0"><LineIcon name="calendar" /></span>
               <div>
                 <strong class="block text-xs sm:text-sm font-black text-slate-900">
                   יש לך כבר תאריך לדיון? התכונן ליום המשפט עם מגיעים מוכנים
@@ -1560,9 +1560,9 @@ const feePhrase = smallClaimsFeePhrase();
     resultPane?.classList.add("hidden");
 
     if (mode === "claim") {
-      modeClaimBtn?.classList.add("bg-[#222120]", "text-white", "shadow-sm");
+      modeClaimBtn?.classList.add("bg-[#222120]", "text-white");
       modeClaimBtn?.classList.remove("text-slate-600");
-      modeDefenseBtn?.classList.remove("bg-[#222120]", "text-white", "shadow-sm");
+      modeDefenseBtn?.classList.remove("bg-[#222120]", "text-white");
       modeDefenseBtn?.classList.add("text-slate-600");
 
       claimStepsHdr?.classList.remove("hidden");
@@ -1571,9 +1571,9 @@ const feePhrase = smallClaimsFeePhrase();
       defForm?.classList.add("hidden");
       showClaimStep(claimStep);
     } else {
-      modeDefenseBtn?.classList.add("bg-[#222120]", "text-white", "shadow-sm");
+      modeDefenseBtn?.classList.add("bg-[#222120]", "text-white");
       modeDefenseBtn?.classList.remove("text-slate-600");
-      modeClaimBtn?.classList.remove("bg-[#222120]", "text-white", "shadow-sm");
+      modeClaimBtn?.classList.remove("bg-[#222120]", "text-white");
       modeClaimBtn?.classList.add("text-slate-600");
 
       claimStepsHdr?.classList.add("hidden");

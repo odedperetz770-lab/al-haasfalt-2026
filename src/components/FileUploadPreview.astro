@@ -198,14 +198,14 @@
   function kindOf(file: File): Kind {
     const name = file.name.toLowerCase();
     const type = file.type;
-    if (type.startsWith("image/") || /\.(heic|heif)$/.test(name)) return { icon: "🖼️", label: "תמונה" };
-    if (type === "application/pdf" || name.endsWith(".pdf")) return { icon: "📄", label: "PDF" };
-    if (/\.(docx?|rtf|odt)$/.test(name)) return { icon: "📝", label: "WORD" };
-    if (/\.(xlsx?|csv|ods)$/.test(name)) return { icon: "📊", label: "טבלה" };
-    if (type.startsWith("audio/") || /\.(mp3|wav|m4a|ogg|aac)$/.test(name)) return { icon: "🎧", label: "הקלטה" };
-    if (type.startsWith("video/") || /\.(mp4|mov|webm|avi)$/.test(name)) return { icon: "🎬", label: "וידאו" };
-    if (/\.(txt|md)$/.test(name)) return { icon: "📃", label: "טקסט" };
-    return { icon: "📎", label: "קובץ" };
+    if (type.startsWith("image/") || /\.(heic|heif)$/.test(name)) return { icon: "", label: "תמונה" };
+    if (type === "application/pdf" || name.endsWith(".pdf")) return { icon: "", label: "PDF" };
+    if (/\.(docx?|rtf|odt)$/.test(name)) return { icon: "", label: "WORD" };
+    if (/\.(xlsx?|csv|ods)$/.test(name)) return { icon: "", label: "טבלה" };
+    if (type.startsWith("audio/") || /\.(mp3|wav|m4a|ogg|aac)$/.test(name)) return { icon: "mic", label: "הקלטה" };
+    if (type.startsWith("video/") || /\.(mp4|mov|webm|avi)$/.test(name)) return { icon: "image", label: "וידאו" };
+    if (/\.(txt|md)$/.test(name)) return { icon: "", label: "טקסט" };
+    return { icon: "", label: "קובץ" };
   }
 
   function sizeLabel(bytes: number): string {
@@ -269,11 +269,11 @@
       img.src = URL.createObjectURL(file);
       img.onload = () => URL.revokeObjectURL(img.src);
       img.onerror = () => {
-        thumb.textContent = kind.icon;
+        thumb.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M9.5 12h5M9.5 15.5h5"/></svg>';
       };
       thumb.appendChild(img);
     } else {
-      thumb.textContent = kind.icon;
+      thumb.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M9.5 12h5M9.5 15.5h5"/></svg>';
     }
     const ext = document.createElement("span");
     ext.className = "fup-ext";
@@ -350,7 +350,7 @@
       sub.textContent = input.multiple ? tx("לחצו כדי להוסיף עוד קבצים", "Click to add more files", "انقر لإضافة ملفات أخرى") : tx("לחצו כדי להחליף קובץ", "Click to replace the file", "انقر لاستبدال الملف");
     } else {
       wrap.classList.remove("fup-has");
-      ic.textContent = input.multiple ? "📎" : "📄";
+      ic.textContent = input.multiple ? "" : "";
       title.textContent = input.multiple ? tx("לחצו לבחירת קבצים", "Click to choose files", "انقر لاختيار الملفات") : tx("לחצו לבחירת קובץ", "Click to choose a file", "انقر لاختيار ملف");
       sub.textContent = tx(`או גררו לכאן · ${acceptHint(input)} · אפשר גם לצלם מהטלפון`, `or drag it here · ${acceptHint(input)} · you can also take a photo with your phone`, `أو اسحبه إلى هنا · ${acceptHint(input)} · ويمكنك أيضًا التصوير بالهاتف`);
     }
@@ -412,7 +412,7 @@
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "fup-cam";
-    btn.textContent = tx("📷 צלם עכשיו במצלמה", "📷 Take a photo now", "📷 صوّر الآن بالكاميرا");
+    btn.textContent = tx("צלם עכשיו במצלמה", "Take a photo now", "صوّر الآن بالكاميرا");
     btn.addEventListener("click", () => {
       input.setAttribute("capture", "environment");
       input.click();
@@ -434,7 +434,7 @@
       const input = wrap.querySelector<HTMLInputElement>('input[type="file"]');
       if (input) setFace(wrap, input, shown.get(input) ?? Array.from(input.files ?? []));
     });
-    document.querySelectorAll<HTMLElement>(".fup-cam").forEach((b) => { b.textContent = tx("📷 צלם עכשיו במצלמה", "📷 Take a photo now", "📷 صوّر الآن بالكاميرا"); });
+    document.querySelectorAll<HTMLElement>(".fup-cam").forEach((b) => { b.textContent = tx("צלם עכשיו במצלמה", "Take a photo now", "صوّر الآن بالكاميرا"); });
   });
   let pending = 0;
   new MutationObserver(() => {
