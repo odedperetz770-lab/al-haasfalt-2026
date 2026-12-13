@@ -67,7 +67,7 @@ if (!INTERVIEW_PREP_LIVE) {
   assert.match(page, /\{!live && \(/, "page shows the neutral notice when off");
   assert.match(page, /noIndex=\{!live\}/, "page is noindex when off");
   assert.match(page, /<InterviewPrepForm \/>/, "form code is kept, not deleted");
-  assert.match(read("pages/index.astro"), /\{INTERVIEW_PREP_LIVE && \(\s*<li>\s*<a\s+href="\/services\/interview-prep\/"/, "home link gated");
+  assert.match(read("pages/shetach/index.astro"), /\{INTERVIEW_PREP_LIVE && \(\s*<li>\s*<a\s+href="\/services\/interview-prep\/"/, "home link gated");
   assert.match(read("pages/tools/interview-questions.astro"), /\{INTERVIEW_PREP_LIVE && \(\s*<p class="text-sm"><a href="\/services\/interview-prep\/"/, "guide link gated");
   assert.match(read("components/ContactForm.astro"), /INTERVIEW_PREP_LIVE \? \[\{ value: "\[סוכני שטח\] - הכנה לראיון שטח"/, "contact option gated");
   const worker = read("worker.ts");

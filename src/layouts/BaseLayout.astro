@@ -2,6 +2,7 @@
 import { existsSync } from "node:fs";
 import Breadcrumbs from "../components/Breadcrumbs.astro";
 import Header from "../components/Header.astro";
+import { siteForPath } from "../config/site-areas";
 import Footer from "../components/Footer.astro";
 import AccessibilityWidget from "../components/AccessibilityWidget.astro";
 import SchemaOrg from "../components/SchemaOrg.astro";
@@ -85,6 +86,8 @@ const {
   ownBreadcrumbs = false,
   quietChrome = false,
 } = Astro.props;
+// 13.12.2026: "/" is the junction (no menu, no floating helpers). Other pages belong to אספלט שטח or אספלט ליגל.
+const isJunction = siteForPath(Astro.url.pathname) === "junction";
 const nextStepService = nextStep === false ? null : nextStep ? normalizeServiceKey(nextStep) : autoBannerServiceForPath(Astro.url.pathname);
 const serviceAccent = resolveServiceAccent(Astro.url.pathname);
 // NextStepBanner renders nothing when the service has no recommendations; its wrapper must not reserve space then.
@@ -389,9 +392,9 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
     >
       דלג לתוכן הראשי
     </a>
-    <ScrollRoad />
+    {!isJunction && <ScrollRoad />}
     <Header />
-    {!/^\/404\/?$/.test(Astro.url.pathname) && <ConciergeLauncher />}
+    {!isJunction && !/^\/404\/?$/.test(Astro.url.pathname) && <ConciergeLauncher />}
     <main
       id="main-content"
       class="flex-1 w-full max-w-[100vw] overflow-x-clip pb-6 md:pb-0"
@@ -427,12 +430,12 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
     </main>
     <Footer />
     <RecommendedBadges />
-    <MobileBottomBar />
+    {!isJunction && <MobileBottomBar />}
     <CookieBanner />
     {isArabicPage && <SiteChromeAr />}
     {isServicePage && !isCvServicePage && !quietChrome && <LegalTechDisclaimerModal />}
     {/* The assistant button is on every page, Arabic included (its label is translated by SiteChromeAr). */}
-    {!/^\/404\/?$/.test(Astro.url.pathname) && <LegalConciergeWidget />}
+    {!isJunction && !/^\/404\/?$/.test(Astro.url.pathname) && <LegalConciergeWidget />}
     {/* Konus (form helper): acts only on forms in <main>, next to the active field. */}
     <FormHelper />
     {!quietChrome && <ServicesPortalModal />}

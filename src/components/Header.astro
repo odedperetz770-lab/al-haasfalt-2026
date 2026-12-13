@@ -1,6 +1,7 @@
 ---
 import BrandMark from "./BrandMark.astro";
 import MobileMenu from "./MobileMenu.astro";
+import { siteForPath } from "../config/site-areas";
 import databaseCounts from "../data/database_counts.json";
 import { DOCS_HUB_HREF, DOCS_SECTION_NAME, DOCS_STRIP } from "../lib/documents-hub";
 import { SERVICE_ACCENTS, type ServiceAccentId } from "../lib/service-accents";
@@ -9,6 +10,14 @@ import { SERVICE_ACCENTS, type ServiceAccentId } from "../lib/service-accents";
 const current = Astro.url.pathname.replace(/\/+$/, "") || "/";
 const pathOf = (href: string) => href.split("#")[0].replace(/\/+$/, "") || "/";
 const isArabic = current.startsWith("/ar");
+// 13.12.2026 (junction): the menu shows only the items of the current site, אספלט שטח or אספלט ליגל.
+// "/" shows the logo only. Arabic pages keep their previous menu.
+const site = siteForPath(Astro.url.pathname);
+const showCv = isArabic || site === "shetach";
+const showLegalNav = isArabic || site === "legal";
+const showFlagshipMenu = isArabic;
+const showShetachNav = !isArabic && site === "shetach";
+const showBlog = isArabic || site === "shetach";
 const isCurrent = (href: string) => {
   const p = pathOf(href);
   return p !== "/" && (current === p || current.startsWith(`${p}/`));
@@ -175,8 +184,9 @@ const DOCS_MEGA_CARDS: ReadonlyArray<{
         </button>
       </div>
 
-      <!-- Desktop Nav: קורות חיים · עזרה משפטית · מסמכים ותבניות · השירותים · ידע ומאמרים · הרצאות -->
+      {site !== "junction" && (
       <nav class="audience-nav hidden lg:flex items-center gap-1.5 xl:gap-2.5" aria-label="ניווט ראשי">
+        {showCv && (
         <a
           href={isArabic ? "/ar/cv/" : "/services/cv/"}
           class:list={[
@@ -190,14 +200,32 @@ const DOCS_MEGA_CARDS: ReadonlyArray<{
         >
           {isArabic ? "السيرة الذاتية" : "קורות חיים"}
         </a>
+        )}
 
-        <!-- Legal Help dropdown (links to /#legal + 4 "מה קרה לכם?" + זכויות ופיצויים) -->
+        {/* Database link, אספלט שטח only (13.12.2026) */}
+        {showShetachNav && (
+          <a
+            href="/database/"
+            class:list={[
+              "desktop-nav-link relative inline-flex items-center min-h-[44px] px-3 py-2 text-[14.5px] transition-colors no-underline whitespace-nowrap",
+              isCurrent("/database")
+                ? "text-[#0F172A] font-black border-b-2 border-[var(--color-sign-blue)]"
+                : "text-[#0F172A] hover:bg-[#F8FAFC] rounded-lg font-bold"
+            ]}
+            aria-current={isCurrent("/database") ? "page" : undefined}
+          >
+            מאגר עסקים
+          </a>
+        )}
+
+        {showLegalNav && (<>
+        <!-- Legal Help dropdown (links to /legal/ + 4 "מה קרה לכם?" + זכויות ופיצויים) -->
         <div class="relative group shrink-0" data-legal-nav>
           <a
-            href="/#legal"
+            href="/legal/"
             class="desktop-nav-link relative inline-flex items-center gap-1 min-h-[44px] px-3 py-2 text-[14.5px] text-[#0F172A] hover:bg-[#F8FAFC] rounded-lg font-bold transition-colors no-underline whitespace-nowrap"
           >
-            <span>{isArabic ? "المساعدة القانونية" : "עזרה משפטית"}</span>
+            <span>{isArabic ? "المساعدة القانونية" : "אספלט ליגל"}</span>
             <svg class="w-3.5 h-3.5 text-[#334155] transition-transform duration-200 group-hover:rotate-180 group-focus-within:rotate-180 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
               <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
             </svg>
@@ -304,7 +332,10 @@ const DOCS_MEGA_CARDS: ReadonlyArray<{
           </div>
         </div>
 
-        <!-- Unified Services Dropdown Trigger -->
+        </>)}
+
+        <!-- Unified Services Dropdown Trigger (kept for Arabic pages only) -->
+        {showFlagshipMenu && (
         <div class="relative flagship-portal-container shrink-0">
           <button
             type="button"
@@ -327,7 +358,9 @@ const DOCS_MEGA_CARDS: ReadonlyArray<{
             </svg>
           </button>
         </div>
+        )}
 
+        {showBlog && (
         <a
           href="/blog/"
           class:list={[
@@ -340,8 +373,9 @@ const DOCS_MEGA_CARDS: ReadonlyArray<{
         >
           {isArabic ? "مقالات ومعرفة" : "ידע ומאמרים"}
         </a>
+        )}
 
-        {!isArabic && (
+        {showShetachNav && (
           <a
             href="/services/lectures/"
             class:list={[
@@ -356,15 +390,16 @@ const DOCS_MEGA_CARDS: ReadonlyArray<{
           </a>
         )}
       </nav>
+      )}
     </div>
 
     <!-- Header Actions (End / Left side in RTL) -->
     <div class="site-header-cta flex items-center gap-3 shrink-0">
-      <MobileMenu />
+      {site !== "junction" && <MobileMenu />}
     </div>
   </div>
 
-  <!-- סרגל שירותי הדגל רוחבי (Mega-Bar Ribbon) -->
+  {showFlagshipMenu && (
   <div
     id="flagship-portal-dropdown"
     class="hidden w-full bg-white border-t border-b border-[#E2E8F0] shadow-md z-[60] text-[#0F172A]"
@@ -498,6 +533,7 @@ const DOCS_MEGA_CARDS: ReadonlyArray<{
       </div>
     </div>
   </div>
+  )}
 
   <!-- Mobile audience tabs: הוסתר לפי הנחיות UX/UI לאיחוד ממשק ללא הפרדה בין סוכנים למעסיקים -->
   <div class="aud-tabs sm:hidden" style="display: none !important;" role="group" aria-label="בחירת פורטל: סוכני שטח או מעסיקים">

@@ -1,0 +1,177 @@
+---
+/**
+ * Home page junction (13.12.2026). The two blue signs are real HTML over the photo, not part of the image.
+ * Entrance, once: the photo slowly closes in (1.12 → 1, ~4s), after about a second the signs "light up"
+ * (rise + fade, the left one a little later), and the road dashes drift for a while and stop.
+ * Hover / touch: the sign lifts 3px and its shadow gets stronger.
+ * prefers-reduced-motion: no movement at all, everything shown at rest.
+ */
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import {
+  JUNCTION as J,
+  JUNCTION_IMAGE_PUBLIC_PATH,
+  JUNCTION_IMAGE_SRC,
+  JUNCTION_FALLBACK_SRC,
+  JUNCTION_FALLBACK_SRCSET,
+} from "../../content/junction-page";
+
+const hasJunctionImage = existsSync(join(process.cwd(), JUNCTION_IMAGE_PUBLIC_PATH));
+---
+
+<section class="jx" id="junction" dir="rtl" aria-labelledby="jx-title" data-junction>
+  {hasJunctionImage ? (
+    <img class="jx-img" src={JUNCTION_IMAGE_SRC} width="1920" height="1080" alt="" fetchpriority="high" decoding="async" />
+  ) : (
+    <img class="jx-img" src={JUNCTION_FALLBACK_SRC} srcset={JUNCTION_FALLBACK_SRCSET} sizes="100vw" width="1280" height="720" alt="" fetchpriority="high" decoding="async" />
+  )}
+  <div class="jx-in">
+    <h1 id="jx-title" class="jx-brand">{J.brand}<small>{J.byline}</small></h1>
+    <div class="jx-signs">
+      {J.signs.map((s, i) => (
+        <div class={`jx-col jx-col--${i}`}>
+          <a class:list={["jx-sg", s.side === "left" && "jx-sg--l"]} href={s.href} data-junction-sign={s.id}>
+            <span class="jx-ar" aria-hidden="true">{s.arrow}</span>
+            <span class="jx-tx"><b>{s.title}</b><span>{s.subtitle}</span></span>
+          </a>
+          <nav class="jx-qk" aria-label={s.linksLabel}>
+            {s.links.map((l) => <a href={l.href}>{l.label}</a>)}
+          </nav>
+        </div>
+      ))}
+    </div>
+  </div>
+  <div class="jx-dash" aria-hidden="true"></div>
+</section>
+
+<style>
+  .jx {
+    --jx-sign: #1f5fbf;
+    --jx-yel: #f5c518;
+    position: relative;
+    overflow: hidden;
+    min-height: calc(100svh - 60px);
+    display: grid;
+    place-items: center;
+    padding: 28px 16px 70px;
+    background: #1d1f22;
+    color: #fff;
+  }
+  .jx-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform-origin: 50% 62%;
+    animation: jx-zoom 4s cubic-bezier(0.22, 0.6, 0.2, 1) both;
+  }
+  .jx::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(15, 16, 18, 0.55), rgba(15, 16, 18, 0.18) 45%, rgba(15, 16, 18, 0.78));
+  }
+  .jx-in {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 980px;
+    text-align: center;
+  }
+  #junction .jx-brand {
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    font-size: clamp(30px, 6vw, 52px);
+    line-height: 1.1;
+    margin: 0;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5);
+  }
+  .jx-brand small {
+    display: block;
+    margin-top: 6px;
+    font-weight: 400;
+    letter-spacing: 0;
+    font-size: clamp(16px, 2.4vw, 20px);
+    color: #efeae2;
+  }
+  .jx-signs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: 18px;
+    margin-top: 30px;
+    align-items: start;
+  }
+  .jx-col {
+    display: grid;
+    gap: 10px;
+    animation: jx-rise 0.8s ease-out both;
+  }
+  .jx-col--0 { animation-delay: 1s; }
+  .jx-col--1 { animation-delay: 1.35s; }
+  .jx-sg {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 150px;
+    padding: 26px;
+    text-align: start;
+    text-decoration: none;
+    color: #fff;
+    background: var(--jx-sign);
+    border-radius: 12px;
+    box-shadow: inset 0 0 0 4px var(--jx-sign), inset 0 0 0 7px #fff, 0 14px 30px rgba(0, 0, 0, 0.4);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .jx-sg--l { flex-direction: row-reverse; justify-content: flex-end; }
+  .jx-sg:hover,
+  .jx-sg:focus-visible,
+  .jx-sg:active {
+    transform: translateY(-3px);
+    box-shadow: inset 0 0 0 4px var(--jx-sign), inset 0 0 0 7px #fff, 0 22px 42px rgba(0, 0, 0, 0.55);
+  }
+  .jx-sg:focus-visible { outline: 3px solid var(--jx-yel); outline-offset: 4px; }
+  .jx-ar { font-size: 64px; font-weight: 800; line-height: 1; flex: none; }
+  .jx-tx { display: block; }
+  .jx-tx b { display: block; font-size: clamp(32px, 5.5vw, 46px); line-height: 1; font-weight: 800; }
+  .jx-tx span { display: block; margin-top: 8px; font-size: 17px; color: #dbe6f7; }
+  .jx-qk { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .jx-qk a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 14px;
+    color: #fff;
+    font-weight: 700;
+    font-size: 16px;
+    text-decoration: none;
+    border: 2px solid rgba(255, 255, 255, 0.7);
+    border-radius: 6px;
+    background: rgba(15, 16, 18, 0.45);
+  }
+  .jx-qk a:hover,
+  .jx-qk a:focus-visible { background: #fff; color: #111; }
+  .jx-qk a:focus-visible { outline: 3px solid var(--jx-yel); outline-offset: 2px; }
+  .jx-dash {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 1;
+    height: 8px;
+    opacity: 0.75;
+    background: repeating-linear-gradient(90deg, #fff 0 46px, transparent 46px 86px);
+    animation: jx-drive 14s linear 1s both;
+  }
+  @keyframes jx-zoom { from { transform: scale(1.12); } to { transform: scale(1); } }
+  @keyframes jx-rise { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes jx-drive { from { background-position: 0 0; } to { background-position: 344px 0; } }
+  @media (max-width: 420px) {
+    .jx-sg { padding: 22px 20px; min-height: 130px; }
+    .jx-ar { font-size: 52px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .jx-img, .jx-col, .jx-dash { animation: none; }
+    .jx-sg { transition: none; }
+  }
+</style>
