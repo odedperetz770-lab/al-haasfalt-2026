@@ -1,0 +1,182 @@
+---
+/**
+ * Home page lecture band (13.12.2026, replaces the "בקרוב" work sign after the hero).
+ * Plays once on load: unfolds from the centre (clip-path), the photo zooms out slowly,
+ * the sign rises, the road dashes run for a few seconds and stop. No popup, no overlay.
+ * prefers-reduced-motion: everything shown at rest.
+ */
+import { LECTURE_HOME_BAND as B, LECTURE_IMAGES, lectureSrc, lectureSrcset } from "../../content/lecture-page";
+const img = LECTURE_IMAGES.asphalt;
+---
+
+<section class="lhb" aria-labelledby="lhb-title" dir="rtl" data-lecture-home-band>
+  <img
+    class="lhb-img"
+    src={lectureSrc(img)}
+    srcset={lectureSrcset(img)}
+    sizes="100vw"
+    width="640"
+    height={img.h640}
+    alt=""
+    loading="lazy"
+    decoding="async"
+  />
+  <div class="lhb-in">
+    <div class="lhb-sign">
+      <p class="lhb-kick">{B.kicker}</p>
+      <h2 id="lhb-title" class="lhb-title">{B.title}</h2>
+      <p class="lhb-text">{B.text}</p>
+      <div class="lhb-btns">
+        <a class="lhb-btn lhb-btn--y" href={B.primary.href}>{B.primary.label} <span aria-hidden="true">←</span></a>
+        <a class="lhb-btn lhb-btn--w" href={B.secondary.href}>{B.secondary.label}</a>
+      </div>
+    </div>
+  </div>
+  <div class="lhb-dash" aria-hidden="true"></div>
+</section>
+
+<style>
+  .lhb {
+    --lhb-asph: #1d1f22;
+    position: relative;
+    overflow: hidden;
+    background: var(--lhb-asph);
+    color: #fff;
+    clip-path: inset(0 50% 0 50%);
+    animation: lhb-unfold 1.1s cubic-bezier(0.2, 0.7, 0.1, 1) 0.3s forwards;
+  }
+  .lhb-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.55;
+    transform: scale(1.15);
+    animation: lhb-zoom 6s ease-out 0.3s forwards;
+  }
+  .lhb::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(15, 16, 18, 0.2), rgba(15, 16, 18, 0.85));
+  }
+  .lhb-in {
+    position: relative;
+    z-index: 1;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 34px 18px 46px;
+  }
+  .lhb-sign {
+    max-width: 640px;
+    background: var(--color-sign-blue);
+    color: #fff;
+    border-radius: 12px;
+    box-shadow: inset 0 0 0 3px var(--color-sign-blue), inset 0 0 0 5px #fff;
+    padding: 18px 22px 20px;
+    opacity: 0;
+    transform: translateY(16px);
+    animation: lhb-rise 0.7s ease-out 1.2s forwards;
+  }
+  .lhb-kick {
+    margin: 0;
+    color: var(--color-edge-yellow);
+    font-weight: 800;
+    font-size: 15px;
+  }
+  /* !important: home.css forces "#222120 !important" on h2 inside ".home-canvas > section > div > div" */
+  #lhb-title {
+    margin: 2px 0 6px;
+    font-size: clamp(30px, 7vw, 54px);
+    line-height: 1.05;
+    font-weight: 900;
+    color: #fff !important;
+  }
+  .lhb-text {
+    margin: 0 0 14px;
+    font-size: clamp(17px, 2.4vw, 20px);
+    line-height: 1.5;
+    color: #fff;
+  }
+  .lhb-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .lhb-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 22px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 17px;
+    text-decoration: none;
+  }
+  .lhb-btn--y {
+    background: var(--color-edge-yellow);
+    color: #111;
+  }
+  .lhb-btn--w {
+    background: transparent;
+    color: #fff;
+    box-shadow: inset 0 0 0 2px #fff;
+  }
+  .lhb-btn:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+  }
+  .lhb-dash {
+    position: absolute;
+    bottom: 16px;
+    inset-inline: 0;
+    height: 6px;
+    z-index: 1;
+    background: repeating-linear-gradient(90deg, #fff 0 46px, transparent 46px 86px);
+    opacity: 0.8;
+    animation: lhb-drive 1.2s linear 0.3s 3;
+  }
+  @media (max-width: 420px) {
+    .lhb-btn {
+      flex: 1 1 100%;
+    }
+  }
+  @keyframes lhb-unfold {
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  @keyframes lhb-zoom {
+    to {
+      transform: scale(1);
+    }
+  }
+  @keyframes lhb-rise {
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes lhb-drive {
+    to {
+      background-position: 86px 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lhb,
+    .lhb-img,
+    .lhb-sign,
+    .lhb-dash {
+      animation: none !important;
+      clip-path: none;
+      opacity: 1;
+      transform: none;
+    }
+    .lhb-img {
+      opacity: 0.55;
+    }
+  }
+</style>

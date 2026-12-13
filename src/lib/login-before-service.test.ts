@@ -73,8 +73,12 @@ const origin = readFileSync(join(root, "lib/public-site-origin.ts"), "utf8");
 assert(origin.includes("/api/match/auth/google/callback/"), "OAuth comments list trailing-slash callback");
 assert(origin.includes("/api/match/auth/google/start"), "OAuth comments name the start path");
 
+// 13.12.2026 (lecture-command-v4): /services/lectures/ is an open landing page; its update form
+// (category=lecture-updates) is shown without the account login form, by Oded's decision.
+const lecturesPage = readFileSync(join(root, "pages/services/lectures.astro"), "utf8");
+assert(!lecturesPage.includes("<CustomerAccountGate"), "lectures page has no login form");
+assert(lecturesPage.includes('id="lecture-inquiry-form"'), "lectures page keeps the update form");
 const gatedForms = [
-  ["lectures.astro", "lecture-inquiry-form"],
   ["field-agent-calculator.astro", "calc-form"],
 ];
 for (const [file, formId] of gatedForms) {

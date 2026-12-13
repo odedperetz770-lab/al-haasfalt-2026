@@ -62,6 +62,8 @@ interface Props {
   nextStep?: string | false;
   /** The page renders its own <Breadcrumbs> with JSON-LD (e.g. blog post: home > blog > post); skip the generic list here so there is exactly one. */
   ownBreadcrumbs?: boolean;
+  /** Landing page without the other services' modals (services portal, document preview, disclaimer). Used by /services/lectures/ only. */
+  quietChrome?: boolean;
 }
 
 const {
@@ -81,6 +83,7 @@ const {
   ogImageHeight,
   nextStep,
   ownBreadcrumbs = false,
+  quietChrome = false,
 } = Astro.props;
 const nextStepService = nextStep === false ? null : nextStep ? normalizeServiceKey(nextStep) : autoBannerServiceForPath(Astro.url.pathname);
 const serviceAccent = resolveServiceAccent(Astro.url.pathname);
@@ -427,13 +430,13 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
     <MobileBottomBar />
     <CookieBanner />
     {isArabicPage && <SiteChromeAr />}
-    {isServicePage && !isCvServicePage && <LegalTechDisclaimerModal />}
+    {isServicePage && !isCvServicePage && !quietChrome && <LegalTechDisclaimerModal />}
     {/* The assistant button is on every page, Arabic included (its label is translated by SiteChromeAr). */}
     {!/^\/404\/?$/.test(Astro.url.pathname) && <LegalConciergeWidget />}
     {/* Konus (form helper): acts only on forms in <main>, next to the active field. */}
     <FormHelper />
-    <ServicesPortalModal />
-    {isServicePage && <DocumentPreviewModal />}
+    {!quietChrome && <ServicesPortalModal />}
+    {isServicePage && !quietChrome && <DocumentPreviewModal />}
     {needsFormAssets && (
       <>
         <FieldValidation />
