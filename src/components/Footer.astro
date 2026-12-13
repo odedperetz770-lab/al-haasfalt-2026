@@ -1,10 +1,24 @@
 ---
 import SocialLinks from "./SocialLinks.astro";
 import { SITE_NAME } from "../consts";
+import { siteForPath } from "../config/site-areas";
 const year = new Date().getFullYear();
 const isAr = Astro.url.pathname === "/ar" || Astro.url.pathname.startsWith("/ar/");
+// 13.12.2026 (junction): "/" gets a short footer; אספלט שטח and אספלט ליגל each link to the other one.
+const site = siteForPath(Astro.url.pathname);
+const linkCls = "inline-flex items-center min-h-[44px] text-[14.5px] text-[#262D35] hover:text-[var(--color-sign-blue)] hover:underline underline-offset-4 transition-colors";
 ---
 
+{site === "junction" ? (
+<footer class="site-asphalt-footer bg-[#F4F5F7] text-[var(--color-ink)] border-t border-t-[#D5D9DF] py-5 overflow-x-clip" dir="rtl" data-junction-footer>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-0.5 text-[13.5px]">
+    <span class="text-[#4E5763]">&copy; {year} {SITE_NAME}</span>
+    <a href="/terms/" class={linkCls}>תקנון</a>
+    <a href="/privacy/" class={linkCls}>פרטיות</a>
+    <a href="/accessibility/" class={linkCls}>נגישות</a>
+  </div>
+</footer>
+) : (
 <footer class="site-asphalt-footer bg-[#F4F5F7] text-[var(--color-ink)] border-t border-t-[#D5D9DF] pt-8 pb-28 sm:pt-10 md:pb-10 overflow-x-clip" dir="rtl">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="grid gap-x-4 gap-y-6 md:gap-10 grid-cols-2 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 text-right min-w-0">
@@ -85,6 +99,7 @@ const isAr = Astro.url.pathname === "/ar" || Astro.url.pathname.startsWith("/ar/
         </details>
       ) : (
       <nav class="ft-links grid grid-cols-1 sm:grid-cols-2 gap-x-6 min-w-0" aria-label="קישורים לשירותים">
+        {site === "shetach" && (
         <details class="ft-group flex flex-col min-w-0">
           <summary class="ft-summary"><h3 class="font-bold text-[var(--color-ink)] text-[16px]">קורות חיים</h3></summary>
           <ul class="flex flex-col gap-0.5 mt-3">
@@ -94,8 +109,10 @@ const isAr = Astro.url.pathname === "/ar" || Astro.url.pathname.startsWith("/ar/
             <li><a href="/services/executive-resume/" class="inline-flex items-center min-h-[44px] text-[14.5px] text-[#262D35] hover:text-[var(--color-sign-blue)] hover:underline underline-offset-4 transition-colors font-semibold no-underline">קורות חיים לבכירים</a></li>
           </ul>
         </details>
+        )}
+        {site === "legal" && (
         <details class="ft-group flex flex-col min-w-0">
-          <summary class="ft-summary"><h3 class="font-bold text-[var(--color-ink)] text-[16px]">עזרה משפטית</h3></summary>
+          <summary class="ft-summary"><h3 class="font-bold text-[var(--color-ink)] text-[16px]">אספלט ליגל</h3></summary>
           <ul class="flex flex-col gap-0.5 mt-3">
             <li><a href="/services/driver-shield/" class="inline-flex items-center min-h-[44px] text-[14.5px] text-[#262D35] hover:text-[var(--color-sign-blue)] hover:underline underline-offset-4 transition-colors font-semibold no-underline">מגן נהג וערעורים</a></li>
             <li><a href="/services/small-claim-filing/" class="inline-flex items-center min-h-[44px] text-[14.5px] text-[#262D35] hover:text-[var(--color-sign-blue)] hover:underline underline-offset-4 transition-colors font-semibold no-underline">תביעה קטנה</a></li>
@@ -103,9 +120,11 @@ const isAr = Astro.url.pathname === "/ar" || Astro.url.pathname.startsWith("/ar/
             <li><a href="/services/before-you-sign/" class="inline-flex items-center min-h-[44px] text-[14.5px] text-[#262D35] hover:text-[var(--color-sign-blue)] hover:underline underline-offset-4 transition-colors font-semibold no-underline">בדיקת חוזה עבודה</a></li>
           </ul>
         </details>
+        )}
         <ul class="flex flex-col gap-0.5 mt-1 sm:col-span-2 sm:flex-row sm:gap-6">
-          <li><a href="/services/lectures/" class="inline-flex items-center min-h-[44px] text-[14.5px] text-[#262D35] hover:text-[var(--color-sign-blue)] hover:underline underline-offset-4 transition-colors font-semibold no-underline">הרצאות לצוותי מכירות שטח</a></li>
-          <li><a href="/services/" class="inline-flex items-center min-h-[44px] text-[14.5px] text-[#262D35] hover:text-[var(--color-sign-blue)] hover:underline underline-offset-4 transition-colors font-semibold no-underline">כל השירותים</a></li>
+          {site === "shetach" && <li><a href="/services/lectures/" class={linkCls}>הרצאות לצוותי מכירות שטח</a></li>}
+          {site === "shetach" && <li><a href="/legal/" class={linkCls}>אספלט ליגל</a></li>}
+          {site === "legal" && <li><a href="/shetach/" class={linkCls}>אספלט שטח</a></li>}
         </ul>
       </nav>
       )}
@@ -158,6 +177,7 @@ const isAr = Astro.url.pathname === "/ar" || Astro.url.pathname.startsWith("/ar/
     </div>
   </div>
 </footer>
+)}
 
 <style is:global>
   .site-asphalt-footer {

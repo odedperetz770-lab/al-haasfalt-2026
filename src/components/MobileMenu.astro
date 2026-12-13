@@ -1,8 +1,13 @@
 ---
 import { DOCS_HUB_HREF } from "../lib/documents-hub";
+import { siteForPath } from "../config/site-areas";
 // Compact mobile menu (22א + 22ב): 6 main rows, single-open accordion, every target appears once.
 const current = Astro.url.pathname.replace(/\/+$/, "") || "/";
 const isArabic = current.startsWith("/ar");
+// 13.12.2026 (junction): only the items of the current site. Arabic pages keep their previous menu.
+const site = siteForPath(Astro.url.pathname);
+const isLegalSite = !isArabic && site === "legal";
+const isShetachSite = !isArabic && site === "shetach";
 const isCurrent = (href: string) => {
   const p = href.replace(/\/+$/, "") || "/";
   return p !== "/" && (current === p || current.startsWith(`${p}/`));
@@ -36,10 +41,17 @@ const docsLinks = [
   { href: "/documents/articles/", label: "מאמרים" },
 ];
 
-const navBottomLinks = [
-  { href: "/blog/", label: isArabic ? "مقالات ومعرفة" : "ידע ומאמרים" },
-  ...(!isArabic ? [{ href: "/services/lectures/", label: "הרצאה למכירות שטח" }] : []),
-];
+const navBottomLinks = isLegalSite
+  ? []
+  : [
+      { href: "/blog/", label: isArabic ? "مقالات ومعرفة" : "ידע ומאמרים" },
+      ...(!isArabic ? [{ href: "/services/lectures/", label: "הרצאה למכירות שטח" }] : []),
+    ];
+
+const legalDocsLinks = docsLinks.filter((d) => d.href !== "/documents/proofreading/" && d.href !== "/documents/articles/");
+const siteTools = isLegalSite
+  ? { title: "כלים", items: [{ href: "/goready/", label: "מגיעים מוכנים" }, { href: "/tools/deadlines/", label: "מחשבון מועדים" }, { href: "/tools/debt-calculator/", label: "מחשבון חוב וריבית" }] }
+  : { title: "שירותי שטח", items: [{ href: "/database/", label: "מאגר עסקים" }, { href: "/documents/proofreading/", label: "הגהה" }, { href: "/documents/articles/", label: "מאמרים" }, { href: "/tools/ats-check/", label: "בדיקת קו״ח חינם" }] };
 ---
 
 <!-- The word "תפריט" next to the icon for non-technical users -->
@@ -89,6 +101,7 @@ const navBottomLinks = [
     <div class="flex-1 overflow-y-auto overscroll-contain px-4 py-3 space-y-2.5">
 
       <!-- Row 1: CV direct link -->
+      {!isLegalSite && (
       <nav class="mm-list" aria-label={isArabic ? "التنقل الرئيسي" : "ניווט ראשי"}>
         <a
           href={isArabic ? "/ar/cv/" : "/services/cv/"}
@@ -99,12 +112,14 @@ const navBottomLinks = [
           <span>{isArabic ? "السيرة الذاتية" : "קורות חיים"}</span><span class="mm-arrow" aria-hidden="true">←</span>
         </a>
       </nav>
+      )}
 
       <!-- Rows 2-4: 3 single-open accordions (עזרה משפטית, מסמכים ותבניות, שירותים) -->
       <div class="mm-accordions space-y-2">
+        {(isArabic || isLegalSite) && (
         <details class="mm-fold" name="mm-groups" data-mm-legal>
           <summary>
-            <span id="mm-legal-heading">{isArabic ? "المساعدة القانونية" : "עזרה משפטית"}</span>
+            <span id="mm-legal-heading">{isArabic ? "المساعدة القانونية" : "אספלט ליגל"}</span>
             <span class="mm-sign" aria-hidden="true"><span aria-hidden="true" class="mm-sign-closed">+</span><span aria-hidden="true" class="mm-sign-open">−</span></span>
           </summary>
           <nav class="mm-fold-body" aria-labelledby="mm-legal-heading">
@@ -113,19 +128,21 @@ const navBottomLinks = [
                 <span>{q.label}</span><span class="mm-arrow" aria-hidden="true">←</span>
               </a>
             ))}
-            <a href="/#legal" class="mobile-menu-link mm-all">
-              {isArabic ? "كل خيارات المساعدة القانونية" : "למה קרה לכם? (עזרה משפטית)"} <span aria-hidden="true">←</span>
+            <a href="/legal/" class="mobile-menu-link mm-all">
+              {isArabic ? "كل خيارات المساعدة القانونية" : "מה קרה לכם?"} <span aria-hidden="true">←</span>
             </a>
           </nav>
         </details>
+        )}
 
+        {(isArabic || isLegalSite) && (
         <details class="mm-fold" name="mm-groups">
           <summary>
             <span>{isArabic ? "مستندات وقوالب" : "מסמכים ותבניות"}</span>
             <span class="mm-sign" aria-hidden="true"><span aria-hidden="true" class="mm-sign-closed">+</span><span aria-hidden="true" class="mm-sign-open">−</span></span>
           </summary>
           <div id="mm-docs-panel" class="mm-fold-body">
-            {docsLinks.map((d) => (
+            {(isLegalSite ? legalDocsLinks : docsLinks).map((d) => (
               <a href={d.href} data-astro-prefetch="hover" class="mobile-menu-link mm-docs-item" aria-current={isCurrent(d.href) ? "page" : undefined}>
                 <span>{d.label}</span><span class="mm-arrow" aria-hidden="true">←</span>
               </a>
@@ -135,7 +152,25 @@ const navBottomLinks = [
             </a>
           </div>
         </details>
+        )}
 
+        {!isArabic && (
+        <details class="mm-fold" name="mm-groups">
+          <summary>
+            <span id="mm-tools-heading">{siteTools.title}</span>
+            <span class="mm-sign" aria-hidden="true"><span aria-hidden="true" class="mm-sign-closed">+</span><span aria-hidden="true" class="mm-sign-open">−</span></span>
+          </summary>
+          <nav class="mm-fold-body" aria-labelledby="mm-tools-heading">
+            {siteTools.items.map((item) => (
+              <a href={item.href} data-astro-prefetch="hover" class="mobile-menu-link mm-docs-item" aria-current={isCurrent(item.href) ? "page" : undefined}>
+                <span>{item.label}</span><span class="mm-arrow" aria-hidden="true">←</span>
+              </a>
+            ))}
+          </nav>
+        </details>
+        )}
+
+        {isArabic && (
         <details class="mm-fold" name="mm-groups">
           <summary>
             <span id="mm-services-heading">{isArabic ? "الخدمات" : "שירותים"}</span>
@@ -167,9 +202,11 @@ const navBottomLinks = [
             </a>
           </nav>
         </details>
+        )}
       </div>
 
       <!-- Rows 5-6: Knowledge & Lectures -->
+      {navBottomLinks.length > 0 && (
       <nav class="mm-list" aria-label={isArabic ? "مقالات ومحاضرات" : "ידע והרצאות"}>
         {navBottomLinks.map((item) => {
           const active = isCurrent(item.href);
@@ -185,6 +222,7 @@ const navBottomLinks = [
           );
         })}
       </nav>
+      )}
 
     </div>
 

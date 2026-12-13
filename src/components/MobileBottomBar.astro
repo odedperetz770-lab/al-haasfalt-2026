@@ -1,6 +1,7 @@
 ---
 // Phones: bottom navigation with 5 items (בית, קורות חיים, עזרה משפטית, שירותים, נגישות).
 // The accessibility item opens the same panel as the desktop floating button (AccessibilityWidget.astro).
+import { siteForPath } from "../config/site-areas";
 const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
 const isArabic = currentPath === "/ar" || currentPath.startsWith("/ar/");
 const isHome = currentPath === "/";
@@ -11,12 +12,29 @@ const isLegal = LEGAL_PREFIXES.some((p) => currentPath.startsWith(p));
 const SERVICE_PREFIXES = ["/services", "/goready", "/database", "/tools", "/documents", "/ar/services", "/ar/goready"];
 const isServices = !isHome && !isCv && !isLegal && SERVICE_PREFIXES.some((p) => currentPath.startsWith(p));
 
-const links = [
+const baseLinks = [
   { key: "home", href: "/", label: isArabic ? "الرئيسية" : "בית", active: isHome, icon: '<path d="M3 10.5L12 3l9 7.5" /><path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5" />' },
   { key: "cv", href: isArabic ? "/ar/cv/" : "/services/cv/", label: isArabic ? "السيرة الذاتية" : "קורות חיים", active: isCv, icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /><path d="M8 13h8" /><path d="M8 17h5" />' },
-  { key: "legal", href: "/#legal", label: isArabic ? "مساعدة قانونية" : "עזרה משפטית", active: isLegal, icon: '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>' },
+  { key: "legal", href: "/legal/", label: isArabic ? "مساعدة قانونية" : "עזרה משפטית", active: isLegal, icon: '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>' },
   { key: "services", href: isArabic ? "/ar/services/" : "/services/", label: isArabic ? "الخدمات" : "שירותים", active: isServices, icon: '<rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" />' },
 ];
+
+// 13.12.2026 (junction): each site has its own bottom bar. Arabic pages keep the previous one.
+const site = siteForPath(currentPath);
+const icon = (key: string) => baseLinks.find((l) => l.key === key)!.icon;
+const shetachLinks = [
+  { key: "home", href: "/shetach/", label: "בית", active: currentPath === "/shetach", icon: icon("home") },
+  { key: "cv", href: "/services/cv/", label: "קורות חיים", active: isCv, icon: icon("cv") },
+  { key: "db", href: "/database/", label: "מאגר עסקים", active: currentPath.startsWith("/database"), icon: icon("services") },
+  { key: "lecture", href: "/services/lectures/", label: "הרצאה", active: currentPath.startsWith("/services/lectures"), icon: icon("services") },
+];
+const legalLinks = [
+  { key: "home", href: "/legal/", label: "בית", active: currentPath === "/legal", icon: icon("home") },
+  { key: "ticket", href: "/services/driver-shield/", label: "קיבלתי דוח", active: currentPath.startsWith("/services/driver-shield"), icon: icon("legal") },
+  { key: "owed", href: "/legal/#owed", label: "חייבים לי כסף", active: ["/services/small-claim", "/services/deposit-recovery", "/services/flight-compensation", "/services/consumer"].some((p) => currentPath.startsWith(p)), icon: icon("legal") },
+  { key: "contract", href: "/services/before-you-sign/", label: "בדיקת חוזה", active: currentPath.startsWith("/services/before-you-sign"), icon: icon("legal") },
+];
+const links = isArabic ? baseLinks : site === "legal" ? legalLinks : shetachLinks;
 ---
 
 <div
@@ -60,7 +78,7 @@ const links = [
     const here = location.pathname.replace(/\/+$/, "") || "/";
     const servicePrefixes = (document.getElementById("mobile-bottom-bar")?.dataset.servicePrefixes || "/services").split(",");
     document.querySelectorAll<HTMLAnchorElement>("[data-bottom-nav]").forEach((a) => {
-      const isHomePath = here === "/";
+      const isHomePath = here === "/" || here === "/shetach" || here === "/legal";
       const isCvPath = here.startsWith("/services/cv") || here.startsWith("/services/executive-resume") || here.startsWith("/tools/resume-builder") || here.startsWith("/ar/cv");
       const legalPrefixes = ["/services/driver-shield", "/services/small-claim", "/services/statement-of-defense", "/services/demand-letter", "/services/before-you-sign", "/services/flight-compensation", "/services/deposit-recovery", "/services/consumer", "/services/labor", "/appeal", "/ar/services/driver-shield", "/ar/services/small-claim"];
       const isLegalPath = legalPrefixes.some((p) => here.startsWith(p));
@@ -71,7 +89,17 @@ const links = [
             ? isCvPath
             : a.dataset.bottomNav === "legal"
               ? isLegalPath
-              : a.dataset.bottomNav === "services"
+              : a.dataset.bottomNav === "db"
+                ? here.startsWith("/database")
+                : a.dataset.bottomNav === "lecture"
+                  ? here.startsWith("/services/lectures")
+                  : a.dataset.bottomNav === "ticket"
+                    ? here.startsWith("/services/driver-shield")
+                    : a.dataset.bottomNav === "owed"
+                      ? ["/services/small-claim", "/services/deposit-recovery", "/services/flight-compensation", "/services/consumer"].some((p) => here.startsWith(p))
+                      : a.dataset.bottomNav === "contract"
+                        ? here.startsWith("/services/before-you-sign")
+                        : a.dataset.bottomNav === "services"
                 ? !isHomePath && !isCvPath && !isLegalPath && servicePrefixes.some((p) => here.startsWith(p))
                 : false;
       if (active) a.setAttribute("aria-current", "page");

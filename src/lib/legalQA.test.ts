@@ -97,10 +97,11 @@ test("CHECK 6: Live Document Preview displays security watermark prior to paymen
 });
 
 test("CHECK 7: 'GoReady', 'Small Claims', and 'Statement of Defense' function as independent, unbundled routes", () => {
-  const indexSrc = readFileSync(join(root, "src/pages/index.astro"), "utf8");
-  assert.ok(indexSrc.includes('href="/services/small-claim-filing/"'), "Card A must route directly to /services/small-claim-filing/ (not the old alias)");
-  assert.ok(indexSrc.includes('href="/services/statement-of-defense/"'), "Card B must route directly to /services/statement-of-defense/");
-  assert.ok(indexSrc.includes('href="/goready/"'), "Card C must route directly to /goready/");
+  // 13.12.2026: these cards moved from the home page to the /legal/ page data (junction command).
+  const indexSrc = readFileSync(join(root, "src/content/legal-page.ts"), "utf8");
+  assert.ok(indexSrc.includes('href: "/services/small-claim-filing/"'), "Card A must route directly to /services/small-claim-filing/ (not the old alias)");
+  assert.ok(indexSrc.includes('href: "/services/statement-of-defense/"'), "Card B must route directly to /services/statement-of-defense/");
+  assert.ok(indexSrc.includes('href: "/goready/"'), "Card C must route directly to /goready/");
 
   // Ensure no click hijacking redirects Small Claims directly to GoReady
   assert.ok(!indexSrc.includes('href="/services/small-claim-filing/" data-force-redirect="/services/goready"'));

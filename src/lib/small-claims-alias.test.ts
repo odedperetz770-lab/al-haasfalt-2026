@@ -33,7 +33,8 @@ test("worker: exact keys only; neighbouring small-claims paths are not caught, a
 });
 
 test("internal links go straight to /services/small-claim-filing/: home card, save-and-exit, smart router, how-it-works", () => {
-  assert.ok(read("src/pages/index.astro").includes('href="/services/small-claim-filing/"'));
+  // 13.12.2026: the home card moved to the /legal/ page data (junction command).
+  assert.ok(read("src/content/legal-page.ts").includes('href: "/services/small-claim-filing/"'));
   assert.ok(read("src/components/SmallClaimWizard.astro").includes('<a href="/services/small-claim-filing/" class='), "save-and-exit");
   assert.ok(read("src/components/SmartRouterWizard.astro").includes('href="/services/small-claim-filing/"'));
   assert.ok(read("src/pages/how-it-works.astro").includes('href="/services/small-claim-filing/"'));

@@ -1,0 +1,92 @@
+---
+/**
+ * /legal/ , אספלט ליגל home (13.12.2026, junction command).
+ * "מה קרה לכם?" picker from the old home page, then the groups. No CV or lecture services here.
+ * The group with id="owed" is the target of the junction link "חייבים לי כסף".
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import LegalWhatHappened from "../../components/LegalWhatHappened.astro";
+import { LEGAL_PAGE as P } from "../../content/legal-page";
+---
+
+<BaseLayout title={P.seo.title} titleExact includeLocalBusiness={false} description={P.seo.description}>
+  <div id="legal-main" class="lgl" dir="rtl">
+    <header class="lgl-head">
+      <div class="lgl-in">
+        <p class="lgl-kick">על האספלט</p>
+        <h1 class="lgl-title">{P.title}</h1>
+        <p class="lgl-sub">{P.subtitle}</p>
+      </div>
+    </header>
+
+    <LegalWhatHappened id="what-happened" />
+
+    <div class="lgl-groups">
+      <div class="lgl-in">
+        {P.groups.map((g) => (
+          <section id={g.id} class="lgl-grp" aria-labelledby={`${g.id}-title`}>
+            <h2 id={`${g.id}-title`} class="lgl-gh">{g.title}</h2>
+            <ul class="lgl-list" role="list">
+              {g.items.map((it) => (
+                <li>
+                  <a class="lgl-row" href={it.href}>
+                    <span class="lgl-rt">
+                      <b>{it.label}</b>
+                      {it.desc && <span>{it.desc}</span>}
+                    </span>
+                    <span class="lgl-ar" aria-hidden="true">←</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .lgl { background: #f7f7f5; color: #222120; }
+  .lgl-in { max-width: 72rem; margin: 0 auto; padding: 0 16px; }
+  .lgl-head { background: #1f5fbf; color: #fff; padding: 28px 0 26px; box-shadow: inset 0 -4px 0 #fff; }
+  .lgl-kick { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: #dbe6f7; }
+  #legal-main .lgl-title { margin: 0; color: #fff; font-size: clamp(32px, 6vw, 48px); line-height: 1.1; font-weight: 800; }
+  .lgl-sub { margin: 8px 0 0; font-size: 17px; color: #dbe6f7; }
+  .lgl-groups { padding: 8px 0 40px; }
+  .lgl-grp { margin-top: 28px; scroll-margin-top: 80px; }
+  #legal-main .lgl-gh {
+    margin: 0 0 12px;
+    padding: 10px 14px;
+    display: inline-block;
+    color: #fff;
+    background: #1f5fbf;
+    border-radius: 8px;
+    box-shadow: inset 0 0 0 2px #1f5fbf, inset 0 0 0 4px #fff;
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+  .lgl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+  .lgl-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 64px;
+    padding: 14px 16px;
+    color: #0f172a;
+    text-decoration: none;
+    background: #fff;
+    border: 1px solid #e4e4e0;
+    border-radius: 10px;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .lgl-row:hover, .lgl-row:focus-visible { border-color: #1f5fbf; transform: translateY(-2px); }
+  .lgl-row:focus-visible { outline: 3px solid #f5c518; outline-offset: 2px; }
+  .lgl-rt { display: grid; gap: 2px; min-width: 0; }
+  .lgl-rt b { font-size: 17px; font-weight: 800; }
+  .lgl-rt span { font-size: 14.5px; color: #334155; line-height: 1.4; }
+  .lgl-ar { flex: none; color: #1f5fbf; font-weight: 800; font-size: 20px; }
+  @media (prefers-reduced-motion: reduce) { .lgl-row { transition: none; } }
+</style>
