@@ -1,0 +1,194 @@
+---
+/**
+ * 13.12.2026: home "השירותים המרכזיים" strip. One small card per service, each with its own light photo
+ * (public/images/services/<name>-640.webp, 15-50 KB). Replaces the single oversized featured card.
+ *
+ * Motion: on devices with a mouse the strip drifts slowly and loops; hovering or focusing the strip
+ * stops it, and the hovered card's photo zooms out gently. A visible pause button stops the drift
+ * (kept for the visit in sessionStorage). On touch screens and with prefers-reduced-motion there is
+ * no drift at all: the row scrolls with a finger and snaps to cards.
+ */
+import { serviceAccentInlineStyle, type ServiceAccentId } from "../lib/service-accents";
+import { lectureStatus } from "../config/navigation";
+
+interface Card {
+  href: string;
+  title: string;
+  desc: string;
+  img: string;
+  alt: string;
+  accent: ServiceAccentId;
+  focus?: string;
+}
+
+const CARDS: Card[] = [
+  { href: "/services/cv/", title: "קורות חיים", desc: "שדרוג או בנייה מאפס, לכל מקצוע.", img: "cv-field-agent", alt: "סוכן מכירות שטח נוהג בדרך לפגישה", accent: "cv", focus: "50% 22%" },
+  { href: "/services/before-you-sign/", title: "לפני שחותמים", desc: "בדיקת חוזה עבודה מול מה שסוכם.", img: "before-you-sign-pen", alt: "עט נובע מעל מסמך חוזה לבדיקה לפני חתימה", accent: "before-you-sign", focus: "50% 30%" },
+  { href: "/services/small-claim-filing/", title: "הגשת תביעה קטנה", desc: "טיוטת כתב תביעה מסודרת עם נספחים.", img: "small-claim", alt: "ערימת מסמכים, קבלות ותמונות כראיות על שולחן עץ", accent: "small-claim" },
+  { href: "/services/statement-of-defense/", title: "כתב הגנה", desc: "מענה מסודר כנתבע בתביעה קטנה.", img: "defense", alt: "ידיים מחזיקות מכתב שהתקבל ליד מחברת עם נקודות", accent: "statement-of-defense" },
+  { href: "/services/driver-shield/", title: "מגן נהג", desc: "ערעור או בקשה להישפט בדוח תנועה וחניה.", img: "parking", alt: "דוח חניה מתחת למגב של רכב חונה", accent: "driver-shield" },
+  { href: "/services/flight-compensation/", title: "פיצוי על טיסה", desc: "פנייה לפיצוי על עיכוב או ביטול טיסה.", img: "flight", alt: "מזוודה ליד חלון בשדה התעופה ומטוס על המסלול", accent: "flight-compensation" },
+  { href: "/services/demand-letter-response/", title: "מענה למכתב דרישה", desc: "תשובה מסודרת למכתב התראה שקיבלתם.", img: "letter", alt: "מעטפה פתוחה ומכתב מקופל ליד משקפי קריאה", accent: "demand-letter" },
+  { href: "/services/deposit-recovery/", title: "השבת פיקדון", desc: "מכתב דרישה להחזר פיקדון שכירות.", img: "deposit", alt: "מפתחות דירה על שיש בדירה שפונתה", accent: "demand-letter" },
+  { href: "/services/employer-claim/", title: "עובד מול מעסיק", desc: "סידור זכויות שכר ופיצויים לפני פנייה.", img: "field-car", alt: "תיק דוגמאות ומחברת הזמנות ברכב של סוכן שטח", accent: "labor", focus: "50% 55%" },
+  { href: "/services/consumer/spam/", title: "תביעת ספאם", desc: "הודעות פרסום שלא אישרתם.", img: "spam", alt: "טלפון עם ערימת התראות על המסך", accent: "consumer", focus: "50% 60%" },
+  { href: "/goready/", title: "מגיעים מוכנים", desc: "ראיות, ציר זמן ותרגול לפני דיון.", img: "binder", alt: "קלסר מסודר עם חוצצים צבעוניים", accent: "goready" },
+  { href: "/documents/proofreading/", title: "הגהה וליטוש", desc: "שיפור בהירות ודיוק לפני שליחה.", img: "proofreading", alt: "עמוד מודפס בעריכה עם עט ליד ספל קפה", accent: "documents" },
+  { href: "/services/right-timing/", title: "הזמן הנכון", desc: "מיקוד החלטה ותוכנית ל-14 יום.", img: "crossroads", alt: "אדם בפיצול דרכים כפרית בשקיעה", accent: "right-timing" },
+  { href: "/database/", title: "מאגר עסקים B2B", desc: "נקודות מכירה לפי טריטוריה וענף.", img: "database", alt: "טאבלט עם מפה ונקודות על מושב רכב של סוכן שטח", accent: "database" },
+];
+if (lectureStatus === "booking") {
+  CARDS.splice(2, 0, { href: "/services/lectures/", title: "הרצאה למכירות שטח", desc: "לסוכנים ולמנהלים יחד.", img: "lecture-field-sales", alt: "הרצאה למכירות שטח", accent: "lectures" });
+}
+---
+
+<div class="hsc" data-hsc dir="rtl">
+  <div class="hsc-head">
+    <button type="button" class="hsc-pause" data-hsc-pause aria-pressed="false">
+      <span class="hsc-pause-icon" aria-hidden="true"></span>
+      <span data-hsc-pause-label>עצירת התנועה</span>
+    </button>
+  </div>
+  <div class="hsc-viewport" data-hsc-viewport>
+    <ul class="hsc-track" data-hsc-track role="list" aria-label="השירותים שלנו">
+      {CARDS.map((c, i) => (
+        <li class="hsc-item">
+          <a href={c.href} class="hsc-card" style={serviceAccentInlineStyle(c.accent)}>
+            <span class="hsc-media">
+              <img
+                src={`/images/services/${c.img}-640.webp`}
+                alt={c.alt}
+                width="640"
+                height="360"
+                loading={i < 4 ? "eager" : "lazy"}
+                decoding="async"
+                style={c.focus ? `object-position:${c.focus}` : undefined}
+              />
+            </span>
+            <span class="hsc-body">
+              <span class="hsc-title">{c.title} <span aria-hidden="true">←</span></span>
+              <span class="hsc-desc">{c.desc}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</div>
+
+<style>
+  .hsc { position: relative; }
+  .hsc-head { display: none; justify-content: flex-start; margin-bottom: 10px; }
+  .hsc-pause {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px;
+    border: 1px solid #C9CDD3; border-radius: 999px; background: #FFFFFF; color: #222120;
+    font-size: 0.9375rem; font-weight: 700; cursor: pointer;
+  }
+  .hsc-pause:hover { border-color: #1F5FBF; color: #1F5FBF; }
+  .hsc-pause:focus-visible { outline: 3px solid #1F5FBF; outline-offset: 2px; }
+  .hsc-pause-icon { width: 10px; height: 12px; border-inline: 3px solid currentColor; box-sizing: border-box; }
+  .hsc-pause[aria-pressed="true"] .hsc-pause-icon {
+    border: 0; width: 0; height: 0; border-block: 6px solid transparent; border-inline-end: 10px solid currentColor;
+  }
+
+  /* Default (touch, reduced motion, no JS): a row that scrolls with a finger and snaps to cards. */
+  .hsc-viewport {
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px;
+  }
+  .hsc-viewport::-webkit-scrollbar { display: none; }
+  .hsc-track { display: flex; margin: 0; padding: 4px 0 8px; list-style: none; width: max-content; }
+  .hsc-item { flex: 0 0 auto; width: 248px; padding-inline-end: 14px; scroll-snap-align: start; }
+
+  .hsc-card {
+    display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: 12px;
+    background: #FFFFFF; border: 1px solid #E4E4E0; border-top: 4px solid var(--service-accent, #1F5FBF);
+    color: #222120; text-decoration: none !important;
+    transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+  }
+  .hsc-media { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: #E9E8E3; }
+  .hsc-media img {
+    display: block; width: 100%; height: 100%; object-fit: cover;
+    transform: scale(1.12); transition: transform 900ms cubic-bezier(.2,.7,.2,1);
+  }
+  .hsc-body { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px 14px; }
+  .hsc-title { font-size: 1.0625rem; font-weight: 800; color: #0F172A; line-height: 1.3; }
+  .hsc-title span { color: var(--service-accent, #1F5FBF); }
+  .hsc-desc { font-size: 0.9375rem; color: #334155; line-height: 1.45; }
+
+  .hsc-card:hover, .hsc-card:focus-visible {
+    border-color: var(--service-accent-border, #C8DBF5);
+    border-top-color: var(--service-accent, #1F5FBF);
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.10);
+  }
+  .hsc-card:focus-visible { outline: 3px solid var(--service-accent, #1F5FBF); outline-offset: 2px; }
+  /* Zoom out: the photo starts slightly enlarged and eases back to its full frame. */
+  .hsc-card:hover .hsc-media img, .hsc-card:focus-visible .hsc-media img { transform: scale(1); }
+
+  @media (min-width: 768px) {
+    .hsc-item { width: 272px; padding-inline-end: 18px; }
+  }
+
+  /* Drift: only with a mouse, motion allowed and JS ready (the script sets data-hsc-ready). */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .hsc[data-hsc-ready] .hsc-head { display: flex; }
+    .hsc[data-hsc-ready] .hsc-viewport {
+      overflow: hidden; scroll-snap-type: none; margin-inline: 0; padding-inline: 0;
+      -webkit-mask-image: linear-gradient(to left, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%);
+      mask-image: linear-gradient(to left, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%);
+    }
+    .hsc[data-hsc-ready] .hsc-track { animation: hsc-drift var(--hsc-duration, 70s) linear infinite; }
+    .hsc[data-hsc-ready]:hover .hsc-track,
+    .hsc[data-hsc-ready]:focus-within .hsc-track,
+    .hsc[data-hsc-paused] .hsc-track { animation-play-state: paused; }
+  }
+  /* RTL: the row starts on the right, so moving it right by one copy's width loops seamlessly. */
+  @keyframes hsc-drift {
+    from { transform: translateX(0); }
+    to { transform: translateX(50%); }
+  }
+  html.ah-stop-motion .hsc-track { animation: none !important; }
+  @media (prefers-reduced-motion: reduce) {
+    .hsc-media img, .hsc-card { transition: none; }
+    .hsc-media img { transform: none; }
+  }
+</style>
+
+<script>
+  const KEY = "alh_hsc_paused";
+  function init() {
+    document.querySelectorAll<HTMLElement>("[data-hsc]").forEach((root) => {
+      if (root.dataset.hscReady !== undefined) return;
+      const track = root.querySelector<HTMLElement>("[data-hsc-track]");
+      const btn = root.querySelector<HTMLButtonElement>("[data-hsc-pause]");
+      const label = root.querySelector<HTMLElement>("[data-hsc-pause-label]");
+      if (!track || !btn || !label) return;
+      const canDrift = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches;
+      if (canDrift) {
+        // A second copy makes the loop seamless; it is hidden from screen readers and from Tab.
+        Array.from(track.children).forEach((li) => {
+          const copy = li.cloneNode(true) as HTMLElement;
+          copy.setAttribute("aria-hidden", "true");
+          copy.querySelectorAll("a").forEach((a) => a.setAttribute("tabindex", "-1"));
+          copy.querySelectorAll("img").forEach((img) => { img.setAttribute("alt", ""); img.loading = "lazy"; });
+          track.appendChild(copy);
+        });
+        const count = track.children.length / 2;
+        track.style.setProperty("--hsc-duration", `${Math.max(40, count * 5)}s`);
+      }
+      const setPaused = (paused: boolean) => {
+        root.toggleAttribute("data-hsc-paused", paused);
+        btn.setAttribute("aria-pressed", String(paused));
+        label.textContent = paused ? "הפעלת התנועה" : "עצירת התנועה";
+        try { paused ? sessionStorage.setItem(KEY, "1") : sessionStorage.removeItem(KEY); } catch {}
+      };
+      let stored = false;
+      try { stored = sessionStorage.getItem(KEY) === "1"; } catch {}
+      setPaused(stored);
+      btn.addEventListener("click", () => setPaused(!root.hasAttribute("data-hsc-paused")));
+      root.dataset.hscReady = "";
+    });
+  }
+  init();
+  document.addEventListener("astro:page-load", init);
+</script>
