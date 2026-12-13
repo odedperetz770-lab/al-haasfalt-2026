@@ -22,15 +22,18 @@ interface Card {
   /** One sentence: the same approved line as the service card on /services/. */
   desc: string;
   priceId: PriceId;
+  /** Shown after the price, e.g. "לקטגוריה" for the database (priced per category). */
+  priceNote?: string;
 }
 
 // 13.12.2026 (final round, item 4): name, one sentence and price per card ("X ₪ כולל מע״מ", like "מה קרה לכם?").
-// The B2B database card left the carousel (it is neither CV nor legal help); it stays on /services/ under "עסקים".
+// The B2B database card stays (Oded 13.12.2026); its sentence is the one on /services/, its price is per category.
 const CARDS: Card[] = [
   { href: "/services/statement-of-defense/", title: "כתב הגנה", desc: "מענה מסודר ומנומק כנתבע בתוך חלון 30 הימים.", priceId: "statement_of_defense", img: "defense", alt: "ידיים מחזיקות מכתב שהתקבל ליד מחברת עם נקודות", accent: "statement-of-defense" },
   { href: "/services/flight-compensation/", title: "פיצוי על טיסה", desc: "בדיקה וניסוח פנייה לפיצוי על עיכוב או ביטול טיסה.", priceId: "flight_compensation", img: "flight", alt: "מזוודה ליד חלון בשדה התעופה ומטוס על המסלול", accent: "flight-compensation" },
   { href: "/services/deposit-recovery/", title: "השבת פיקדון", desc: "מכתב דרישה מסודר להחזר ערבות ופיקדון בתום שכירות.", priceId: "deposit_recovery", img: "deposit", alt: "מפתחות דירה על שיש בדירה שפונתה", accent: "demand-letter" },
   { href: "/services/employer-claim/", title: "עובד מול מעסיק", desc: "סידור זכויות עבודה, שכר ופיצויים לפני פנייה או תביעה.", priceId: "employer_claim", img: "field-car", alt: "תיק דוגמאות ומחברת הזמנות ברכב של סוכן שטח", accent: "labor", focus: "50% 55%" },
+  // 13.12.2026 (leftovers, item 7): the B2B database card left this carousel again; it stays on /services/ under "עסקים".
 ];
 ---
 
@@ -54,7 +57,7 @@ const CARDS: Card[] = [
             <span class="hsc-body">
               <span class="hsc-title">{c.title} <span aria-hidden="true">←</span></span>
               <span class="hsc-desc">{c.desc}</span>
-              <span class="hsc-price" data-live-price={c.priceId}>{priceLabel(c.priceId)}</span>
+              <span class="hsc-price"><span data-live-price={c.priceId}>{priceLabel(c.priceId)}</span>{c.priceNote && ` ${c.priceNote}`}</span>
             </span>
           </a>
         </li>
