@@ -1,22 +1,21 @@
 ---
+/**
+ * /services/lectures/ (rebuilt 13.12.2026 from lecture-draft/draft-lecture-page.html, lecture-command-v4).
+ * Copy: src/content/lecture-page.ts (exact draft wording). No lecture duration anywhere.
+ * The draft's "three first companies" pilot block is left out until Oded approves it.
+ */
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ServiceSchema from "../../components/ServiceSchema.astro";
-import CustomerAccountGate from "../../components/CustomerAccountGate.astro";
-import RoadStrip from "../../components/RoadStrip.astro";
+import LectureQuoteMedia from "../../components/lecture/LectureQuoteMedia.astro";
 import { lectureStatus } from "../../config/navigation";
-import { LECTURE_COPY, getLectureCopy } from "../../content/lecture-copy";
-
-const active = getLectureCopy(lectureStatus);
-const isSoon = active.isSoon;
-const lectureTitle = active.seo.pageTitle;
-const lectureMeta = active.seo.metaDescription;
+import { LECTURE_COPY } from "../../content/lecture-copy";
+import { LECTURE_PAGE as P, LECTURE_IMAGES, lectureSrc, lectureSrcset } from "../../content/lecture-page";
 
 // Same Person as the About page (about.astro personSchema), referenced by url.
 // No offers, price, or startDate in JSON-LD (Item 31.9).
 const lectureSchemaExtra = {
   inLanguage: "he-IL",
   serviceType: "הרצאה למכירות שטח",
-  audience: { "@type": "Audience", audienceType: "סוכני מכירות שטח ומנהליהם" },
   areaServed: { "@type": "Country", name: "Israel" },
   provider: {
     "@type": "Person",
@@ -25,911 +24,372 @@ const lectureSchemaExtra = {
   },
 };
 
-const ctaClass =
-  "lec-yellow-cta inline-flex w-full sm:w-auto min-h-[52px] items-center justify-center gap-2.5 rounded-[6px] bg-[#F6A800] hover:bg-[#E09800] text-[#111111] border-2 border-[#111111] px-6 py-3 text-base sm:text-lg font-black no-underline transition-transform active:scale-[0.98]";
-const fieldClass =
-  "lec-field w-full min-h-[48px] px-3.5 py-2.5 rounded-[6px] text-base bg-white text-[#111111] border-2 border-[#111111]/80";
+const hero = LECTURE_IMAGES.golan;
+const office = LECTURE_IMAGES.officeField;
 ---
 
 <BaseLayout
-  title={lectureTitle}
-  description={lectureMeta}
-  image="/og/lectures-poster-og.jpg"
+  title={P.seo.title}
+  description={P.seo.description}
+  image={P.seo.ogImage}
   ogImageWidth={1200}
   ogImageHeight={630}
   titleExact
   nextStep={false}
+  quietChrome
 >
   <ServiceSchema
     name={LECTURE_COPY.brandTitle}
-    description={lectureMeta}
+    description={P.seo.description}
     url="/services/lectures/"
     extra={lectureSchemaExtra}
   />
-  <div
-    id="lec-main"
-    data-pilot-family="database"
-    data-lecture-status={lectureStatus}
-    class="lec-page pb-6 sm:pb-10"
-    dir="rtl"
-  >
-    <!-- 2. אזור הפתיחה "עודד בחזית": רקע בהיר כמו פתיחת דף הבית, פס עבודות צהוב-שחור למעלה -->
-    <section class="lec-hero-asphalt bg-white text-[var(--color-ink)] overflow-x-clip" aria-labelledby="lec-hero-title">
-      <div class="lec-hazard-bar" aria-hidden="true"></div>
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-6 sm:py-10">
-        <div class="grid grid-cols-1 md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] gap-5 md:gap-8 items-center">
-          <!-- Photo first on mobile (top, face never cropped), left column on desktop -->
-          <div class="order-1 md:order-2">
-            <div class="lec-hero-photo-wrap relative rounded-[6px] overflow-hidden border border-[#E2E5E9] bg-[#E9E8E3]">
-              <img
-                src="/images/lectures/oded-peretz.webp"
-                alt="עודד פרץ, מרצה על מכירות שטח"
-                width="1200"
-                height="795"
-                decoding="async"
-                fetchpriority="high"
-                class="w-full h-[220px] sm:h-[280px] md:h-[360px] object-cover object-top block"
-              />
-            </div>
-          </div>
+  <link rel="preload" as="image" href={lectureSrc(hero)} imagesrcset={lectureSrcset(hero)} imagesizes="100vw" fetchpriority="high" slot="head" />
 
-          <!-- Text column -->
-          <div class="order-2 md:order-1 text-right">
-            <div class="flex flex-wrap items-center gap-2 mb-2.5">
-              {isSoon && (
-                <span class="inline-block rounded-[4px] bg-[#F6A800] text-[#111111] px-2.5 py-1 text-xs font-black tracking-wide">
-                  {LECTURE_COPY.hero.badgeSoon}
-                </span>
-              )}
-              <span class="text-xs sm:text-sm font-bold text-[#45474D]">
-                עודד פרץ · 25 שנים בשטח ובניהול צוותי מכירות
-              </span>
-            </div>
-            <h1
-              id="lec-hero-title"
-              class="font-extrabold tracking-tight text-[var(--color-ink)] m-0"
-              style="font-size: clamp(2rem, 8.2vw, 2.75rem); line-height: 1.1; text-wrap: balance;"
-            >
-              {LECTURE_COPY.hero.h1}
-            </h1>
-            <p class="mt-3 text-[17px] sm:text-lg leading-relaxed text-[#45474D] m-0 max-w-2xl">
-              {LECTURE_COPY.hero.lead}
-            </p>
-
-            <div class="lec-hero-actions mt-5 flex flex-col sm:flex-row sm:items-center gap-3">
-              <a
-                href="#lecture-inquiry-form"
-                data-lec-focus-form
-                class={ctaClass}
-              >
-                <span>{isSoon ? LECTURE_COPY.hero.ctaSoon : LECTURE_COPY.hero.ctaBooking}</span>
-                <svg class="sign-arrow-sm" width="20" height="14" viewBox="0 0 46 30" aria-hidden="true"><path d="M44 15H10M20 4 8 15l12 11" fill="none" stroke="currentColor" stroke-width="5" /></svg>
-              </a>
-              {!isSoon && (
-                <a
-                  href="#lec-topics-title"
-                  class="inline-flex min-h-[52px] cursor-pointer items-center justify-center gap-2 rounded-[6px] border-2 border-[var(--color-ink)] text-[var(--color-ink)] px-5 py-3 text-base font-bold no-underline"
-                >
-                  <span>{LECTURE_COPY.hero.secondaryBooking}</span>
-                </a>
-              )}
-            </div>
-            {isSoon && (
-              <p class="mt-2.5 text-xs sm:text-sm font-medium text-[#5B5E64] m-0">
-                {LECTURE_COPY.hero.ctaSoonNote}
-              </p>
-            )}
-          </div>
+  <div id="lec-main" class="lp" dir="rtl" data-lecture-status={lectureStatus}>
+    <!-- א. Hero -->
+    <header class="lp-hero" aria-labelledby="lp-title">
+      <img
+        class="lp-hero-img"
+        src={lectureSrc(hero)}
+        srcset={lectureSrcset(hero)}
+        sizes="100vw"
+        width="640"
+        height={hero.h640}
+        alt={hero.alt}
+        fetchpriority="high"
+        decoding="async"
+      />
+      <div class="lp-wrap lp-hero-in">
+        <span class="lp-kick">{P.hero.kicker}</span>
+        <h1 id="lp-title">{P.hero.titleA} <em>{P.hero.titleB}</em></h1>
+        <p class="lp-hero-lead">{P.hero.lead}</p>
+        <div class="lp-btns">
+          <a class="lp-btn lp-btn--y" href={P.hero.primary.href}>{P.hero.primary.label} <span aria-hidden="true">←</span></a>
+          <a class="lp-btn lp-btn--w" href={P.hero.secondary.href}>{P.hero.secondary.label}</a>
         </div>
+        <ul class="lp-km" role="list">
+          {P.hero.tags.map((t) => <li>{t}</li>)}
+        </ul>
       </div>
-    </section>
+    </header>
 
-    <RoadStrip />
-
-    <!-- שלוש העובדות כשלושה שלטי דרך קטנים (כחול, ירוק, לבן) -->
-    <section class="bg-[var(--color-ground)] border-b border-[#E2E5E9] py-6 sm:py-8" aria-label="נתוני ההרצאה">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          {active.facts.map((fact, idx) => (
-            <div
-              class:list={[
-                "rounded-[9px] p-[4px]",
-                idx === 0 && "bg-[var(--color-sign-blue)] text-white",
-                idx === 1 && "bg-[var(--color-sign-green)] text-white",
-                idx === 2 && "bg-[#111111] text-[var(--color-ink)]",
-              ]}
-            >
-              <div
-                class:list={[
-                  "rounded-[6px] px-4 py-3.5 text-center font-extrabold text-base leading-snug h-full flex items-center justify-center",
-                  idx < 2 ? "border-2 border-white" : "bg-white border-2 border-white text-[var(--color-ink)]",
-                ]}
-              >
-                {fact}
+    <!-- ב. ארבעה סיפורים -->
+    <section id="stories" class="lp-sec" aria-labelledby="lp-stories-title">
+      <div class="lp-wrap">
+        <h2 id="lp-stories-title" class="lp-t">{P.stories.title}</h2>
+        <p class="lp-lead">{P.stories.lead}</p>
+        <div class="lp-stories">
+          {P.stories.items.map((s) => (
+            <article class="lp-st">
+              <img
+                src={lectureSrc(s.img)}
+                srcset={lectureSrcset(s.img)}
+                sizes="(min-width: 1180px) 280px, (min-width: 600px) 50vw, 100vw"
+                width="640"
+                height={s.img.h640}
+                alt={s.name}
+                loading="lazy"
+                decoding="async"
+              />
+              <div class="lp-st-sign">
+                <h3>{s.name}</h3>
+                <span>{s.place}</span>
               </div>
-            </div>
+              <p><strong>{s.line1}</strong>{s.line2}</p>
+            </article>
           ))}
         </div>
       </div>
     </section>
 
-    <!-- 31.3 למה עוד הרצאת מכירות? טיפוגרפיה גדולה -->
-    <section class="lec-band bg-white border-b border-[#E2E5E9]" aria-labelledby="lec-why-title">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10">
-        <div class="max-w-3xl">
-          <h2 id="lec-why-title" class="m-0 font-extrabold text-[var(--color-ink)] tracking-tight" style="font-size: clamp(1.65rem, 6vw, 2.35rem); line-height: 1.2;">
-            רוב הרצאות המכירות מלמדות{" "}
-            <span class="text-[#64748B] line-through decoration-[#DC2626] decoration-[3px]">איך לסגור</span>.{" "}
-            זאת מלמדת{" "}
-            <span class="inline-block bg-[#F6A800] text-[#111111] px-2 py-0.5 rounded-[4px]">למה קונים</span>.
-          </h2>
-          <p class="lec-p mt-4 text-[17px] leading-relaxed">
-            {LECTURE_COPY.whyBlock.paragraph}
-          </p>
-          <ul class="mt-4 m-0 p-0 list-none space-y-2.5">
-            {LECTURE_COPY.whyBlock.bullets.map((bullet) => (
-              <li class="text-base font-bold text-[var(--color-ink)]">✓ {bullet}</li>
+    <!-- ג. חמש מערכות: שלט הכוונה אחד -->
+    <section class="lp-acts" aria-labelledby="lp-acts-title">
+      <img
+        class="lp-acts-img"
+        src={lectureSrc(office)}
+        srcset={lectureSrcset(office)}
+        sizes="100vw"
+        width="640"
+        height={office.h640}
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+      <div class="lp-wrap lp-acts-in">
+        <div class="lp-dir">
+          <h2 id="lp-acts-title">{P.acts.title}</h2>
+          <p>{P.acts.lead}</p>
+          <ol role="list">
+            {P.acts.items.map(([title, text], i) => (
+              <li>
+                <div><b>{title}</b><span>{text}</span></div>
+                <span class="lp-ex">יציאה {i + 1}</span>
+              </li>
             ))}
-          </ul>
+          </ol>
         </div>
       </div>
     </section>
 
-    <!-- 31.4 עם מה הצוות יוצא מהחדר: רקע בהיר, 5 שלטי מעוין צהובים, שורות שטוחות בלי כרטיסים -->
-    <section class="bg-[var(--color-ground)] border-b border-[#E2E5E9]" aria-labelledby="lec-topics-title">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10">
-        <h2 data-reveal id="lec-topics-title" class="text-2xl sm:text-3xl font-extrabold text-[var(--color-ink)] m-0">
-          {LECTURE_COPY.takeaways.heading}
-        </h2>
-        <ul class="mt-5 m-0 p-0 list-none max-w-3xl border-t border-[#D9DDE3]" data-reveal-group>
-          {LECTURE_COPY.takeaways.items.map((item, idx) => (
-            <li class="flex items-start gap-3.5 py-4 border-b border-[#D9DDE3]">
-              <span class="lec-diamond shrink-0 mt-1" aria-hidden="true">
-                <span>{idx + 1}</span>
-              </span>
-              <div class="min-w-0">
-                <strong class="block text-base sm:text-lg font-extrabold text-[var(--color-ink)]">{item.title}</strong>
-                <p class="mt-1 mb-0 text-base text-[#45474D] leading-relaxed">{item.body}</p>
-              </div>
-            </li>
+    <!-- ד. מה הצוות לוקח מחר בבוקר -->
+    <section class="lp-sec" aria-labelledby="lp-tools-title">
+      <div class="lp-wrap">
+        <h2 id="lp-tools-title" class="lp-t">{P.tools.title}</h2>
+        <p class="lp-lead">{P.tools.lead}</p>
+        <ul class="lp-tools" role="list">
+          {P.tools.items.map((t) => (
+            <li><span class="lp-arr" aria-hidden="true">←</span><div>{t}</div></li>
           ))}
         </ul>
       </div>
     </section>
 
-    <!-- 31.5 מי מעביר את ההרצאה -->
-    <section class="lec-band lec-band-stone lec-band-divider" aria-labelledby="lec-speaker-title">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10">
-        <div class="lec-panel max-w-3xl">
-          <h2 id="lec-speaker-title" class="lec-h2">
-            {LECTURE_COPY.speaker.heading}
-          </h2>
-          <p class="lec-p mt-3">
-            {LECTURE_COPY.speaker.bio}
-          </p>
-          <a
-            href={LECTURE_COPY.speaker.articlesHref}
-            class="lec-link inline-flex min-h-11 items-center gap-1.5 mt-3 text-base font-bold"
-          >
-            {LECTURE_COPY.speaker.articlesLabel} <svg class="sign-arrow-sm" width="20" height="14" viewBox="0 0 46 30" aria-hidden="true"><path d="M44 15H10M20 4 8 15l12 11" fill="none" stroke="currentColor" stroke-width="5" /></svg></a>
+    <!-- ה. ציטוט (יוחלף בעתיד בסרטון) + מי מעביר את ההרצאה -->
+    <section class="lp-sec lp-sec--flush" aria-labelledby="lp-speaker-title">
+      <div class="lp-wrap lp-split">
+        <LectureQuoteMedia />
+        <div>
+          <h2 id="lp-speaker-title" class="lp-t">{P.speaker.title}</h2>
+          <p class="lp-lead lp-lead--tight">{P.speaker.lead}</p>
+          <ul class="lp-ind" role="list">
+            {P.speaker.tags.map((t) => <li>{t}</li>)}
+          </ul>
+          <p class="lp-note">{P.speaker.note}</p>
         </div>
       </div>
     </section>
 
-    <!-- 31.6 למי זה מתאים -->
-    <section class="lec-band lec-band-paper lec-band-divider" aria-labelledby="lec-audience-title">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10">
-        <h2 id="lec-audience-title" class="lec-h2">
-          {LECTURE_COPY.audience.heading}
-        </h2>
-        <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-4xl">
-          <div class="lec-card">
-            <h3 class="lec-h3 mb-2">{LECTURE_COPY.audience.agentsTitle}</h3>
-            <p class="lec-p">{LECTURE_COPY.audience.agentsBody}</p>
-          </div>
-          <div class="lec-card">
-            <h3 class="lec-h3 mb-2">{LECTURE_COPY.audience.managersTitle}</h3>
-            <p class="lec-p">{LECTURE_COPY.audience.managersBody}</p>
-          </div>
+    <!-- ו. טופס -->
+    <section class="lp-cta" id="join" aria-labelledby="lp-join-title">
+      <div class="lp-wrap lp-cta-in">
+        <div>
+          <h2 id="lp-join-title" class="lp-t">{P.join.title}</h2>
+          <p class="lp-cta-lead">{P.join.lead}</p>
+          <small>{P.join.small}</small>
         </div>
-      </div>
-    </section>
-
-    <!-- 31.7 שאלות נפוצות -->
-    <section class="lec-band lec-band-stone lec-band-divider" aria-labelledby="lec-faq-title">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10">
-        <h2 data-reveal id="lec-faq-title" class="lec-h2">
-          {LECTURE_COPY.faq.heading}
-        </h2>
-        <div class="mt-5 space-y-3 max-w-3xl" data-reveal-group>
-          {active.faqs.map((item) => (
-            <details class="lec-card lec-faq">
-              <summary class="lec-faq-summary font-bold text-base cursor-pointer">
-                <span>{item.q}</span>
-                <span class="lec-faq-icon" aria-hidden="true">
-                  +
-                </span>
-              </summary>
-              <p class="lec-p mt-2 mb-0">{item.a}</p>
-            </details>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <!-- 31.8 טופס עדכון (שלט עבודה צהוב עם כותרת אחת בלבד) -->
-    <section
-      class="lec-band bg-[var(--color-ground)] border-t border-[#E2E5E9]"
-      aria-labelledby="lec-contact-title"
-    >
-      <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10">
-        <CustomerAccountGate nextPath="/services/lectures/">
-          <div class="rounded-[9px] bg-[#F6A800] p-[5px] text-[#111111]">
-            <div class="rounded-[6px] border-[3px] border-[#111111] overflow-hidden bg-[#F6A800]">
-              <div class="lec-hazard-bar" aria-hidden="true"></div>
-              <div class="p-5 sm:p-7">
-                {isSoon ? (
-                  <>
-                    <h2 id="lec-contact-title" class="text-xl sm:text-2xl font-black text-[#111111] m-0 mb-1.5">
-                      {LECTURE_COPY.form.soon.heading}
-                    </h2>
-                    <p class="text-base font-semibold text-[#111111]/90 mb-5 m-0">
-                      {LECTURE_COPY.form.soon.subline}
-                    </p>
-                    <form
-                      id="lecture-inquiry-form"
-                      data-mode="soon"
-                      class="space-y-4"
-                      novalidate
-                    >
-                      <div class="grid sm:grid-cols-2 gap-4">
-                        <div>
-                          <label for="lec-name" class="block text-sm font-black text-[#111111] mb-1">
-                            שם *
-                          </label>
-                          <input
-                            id="lec-name"
-                            type="text"
-                            name="name"
-                            required
-                            minlength="2"
-                            maxlength="100"
-                            autocomplete="name"
-                            class={fieldClass}
-                          />
-                        </div>
-                        <div>
-                          <label for="lec-email" class="block text-sm font-black text-[#111111] mb-1">
-                            מייל *
-                          </label>
-                          <input
-                            id="lec-email"
-                            type="email"
-                            name="email"
-                            required
-                            maxlength="150"
-                            autocomplete="email"
-                            class={fieldClass}
-                          />
-                        </div>
-                      </div>
-                      <div>
-                        <label for="lec-company" class="block text-sm font-black text-[#111111] mb-1">
-                          חברה/תפקיד (לא חובה)
-                        </label>
-                        <input
-                          id="lec-company"
-                          type="text"
-                          name="company_or_role"
-                          maxlength="150"
-                          autocomplete="organization"
-                          class={fieldClass}
-                        />
-                      </div>
-                      <p
-                        id="lecture-inquiry-status"
-                        role="status"
-                        aria-live="polite"
-                        class="hidden text-base font-bold px-4 py-3 rounded-[6px]"
-                      ></p>
-                      <button
-                        id="lecture-inquiry-submit"
-                        type="submit"
-                        class="w-full min-h-[52px] py-3.5 bg-[#111111] hover:bg-[#222222] text-white font-black text-base rounded-[6px] cursor-pointer disabled:opacity-60 transition-colors border-0"
-                      >
-                        {LECTURE_COPY.form.soon.submitLabel}
-                      </button>
-                      <p class="text-xs font-bold text-[#111111]/85 m-0">
-                        {LECTURE_COPY.form.soon.privacyNote}{" "}
-                        <a href="/privacy/" class="font-black underline text-[#111111]">
-                          מדיניות הפרטיות
-                        </a>
-                      </p>
-                    </form>
-                  </>
-                ) : (
-                  <>
-                    <h2 id="lec-contact-title" class="text-xl sm:text-2xl font-black text-[#111111] m-0 mb-2">
-                      {LECTURE_COPY.form.booking.heading}
-                    </h2>
-                    <ol class="mt-2 mb-4 m-0 pe-0 ps-5 list-decimal space-y-1.5 text-sm font-bold text-[#111111]">
-                      {LECTURE_COPY.form.booking.steps.map((step) => (
-                        <li>{step}</li>
-                      ))}
-                    </ol>
-                    <form
-                      id="lecture-inquiry-form"
-                      data-mode="booking"
-                      class="space-y-4"
-                      novalidate
-                    >
-                      <div class="grid sm:grid-cols-2 gap-4">
-                        <div>
-                          <label for="lec-org" class="block text-sm font-black text-[#111111] mb-1">
-                            שם החברה *
-                          </label>
-                          <input
-                            id="lec-org"
-                            type="text"
-                            name="organizationName"
-                            required
-                            minlength="2"
-                            maxlength="150"
-                            autocomplete="organization"
-                            class={fieldClass}
-                          />
-                        </div>
-                        <div>
-                          <label for="lec-name" class="block text-sm font-black text-[#111111] mb-1">
-                            איש קשר *
-                          </label>
-                          <input
-                            id="lec-name"
-                            type="text"
-                            name="contactName"
-                            required
-                            minlength="2"
-                            maxlength="100"
-                            autocomplete="name"
-                            class={fieldClass}
-                          />
-                        </div>
-                      </div>
-                      <div class="grid sm:grid-cols-2 gap-4">
-                        <div>
-                          <label for="lec-phone" class="block text-sm font-black text-[#111111] mb-1">
-                            טלפון (או מייל)
-                          </label>
-                          <input
-                            id="lec-phone"
-                            type="tel"
-                            name="contactPhone"
-                            minlength="9"
-                            maxlength="15"
-                            pattern="0[0-9\-]{8,14}"
-                            autocomplete="tel"
-                            class={fieldClass}
-                          />
-                        </div>
-                        <div>
-                          <label for="lec-email" class="block text-sm font-black text-[#111111] mb-1">
-                            מייל (או טלפון)
-                          </label>
-                          <input
-                            id="lec-email"
-                            type="email"
-                            name="contactEmail"
-                            maxlength="150"
-                            autocomplete="email"
-                            class={fieldClass}
-                          />
-                        </div>
-                      </div>
-                      <p
-                        id="lecture-inquiry-status"
-                        role="status"
-                        aria-live="polite"
-                        class="hidden text-base font-bold px-4 py-3 rounded-[6px]"
-                      ></p>
-                      <button
-                        id="lecture-inquiry-submit"
-                        type="submit"
-                        class="w-full min-h-[52px] py-3.5 bg-[#111111] hover:bg-[#222222] text-white font-black text-base rounded-[6px] cursor-pointer disabled:opacity-60 transition-colors border-0"
-                      >
-                        {LECTURE_COPY.form.booking.submitLabel}
-                      </button>
-                    </form>
-                  </>
-                )}
-                <p class="mt-4 text-xs font-bold text-[#111111]/85 m-0">
-                  {LECTURE_COPY.form.discretionNote}
-                </p>
-              </div>
+        <div class="lp-box">
+          <form id="lecture-inquiry-form" class="lp-form" novalidate>
+            <div class="lp-field">
+              <label for="lec-name">שם</label>
+              <input id="lec-name" name="name" type="text" required minlength="2" maxlength="100" autocomplete="name" />
             </div>
-          </div>
-        </CustomerAccountGate>
+            <div class="lp-field">
+              <label for="lec-email">מייל</label>
+              <input id="lec-email" name="email" type="email" required maxlength="150" autocomplete="email" />
+            </div>
+            <div class="lp-field">
+              <label for="lec-company">חברה</label>
+              <input id="lec-company" name="company_or_role" type="text" maxlength="150" autocomplete="organization" />
+            </div>
+            <button id="lecture-inquiry-submit" class="lp-btn lp-btn--y lp-submit" type="submit">{P.join.submit} <span aria-hidden="true">←</span></button>
+            <p id="lecture-inquiry-status" class="lp-status" role="status" aria-live="polite" hidden></p>
+            <p class="lp-privacy">{P.join.small} <a href="/privacy/">מדיניות הפרטיות</a></p>
+          </form>
+        </div>
       </div>
     </section>
 
-    <script is:inline>
-      (function () {
-        document
-          .querySelectorAll("[data-lec-focus-form]")
-          .forEach(function (btn) {
-            btn.addEventListener("click", function (e) {
-              var firstInput =
-                document.getElementById("lec-org") ||
-                document.getElementById("lec-name");
-              var form = document.getElementById("lecture-inquiry-form");
-              if (form) {
-                e.preventDefault();
-                form.scrollIntoView({ behavior: "smooth", block: "center" });
-                if (firstInput) firstInput.focus({ preventScroll: true });
-              }
-            });
-          });
-        var form = document.getElementById("lecture-inquiry-form");
-        var statusEl = document.getElementById("lecture-inquiry-status");
-        var submit = document.getElementById("lecture-inquiry-submit");
-        if (!form) return;
-        function show(text, kind) {
-          statusEl.classList.remove(
-            "hidden",
-            "bg-red-50",
-            "text-red-700",
-            "bg-green-50",
-            "text-green-700",
-          );
-          statusEl.classList.add(
-            kind === "error" ? "bg-red-50" : "bg-green-50",
-            kind === "error" ? "text-red-700" : "text-green-700",
-          );
-          statusEl.textContent = text;
-        }
-        form.addEventListener("submit", async function (e) {
-          e.preventDefault();
-          if (!form.reportValidity()) return;
-          var mode = form.getAttribute("data-mode") || "soon";
-          var d = new FormData(form);
-          submit.disabled = true;
-          var label = submit.textContent;
-          submit.textContent = "שולח...";
-
-          try {
-            if (mode === "soon") {
-              var name = String(d.get("name") || "").trim();
-              var email = String(d.get("email") || "").trim();
-              var company = String(d.get("company_or_role") || "").trim();
-              var catLabel = "הרצאה – עדכון כשתהיה מוכנה";
-              var resSoon = await fetch("/api/submit-contact", {
-                method: "POST",
-                headers: { "Content-Type": "application/json", Accept: "application/json" },
-                body: JSON.stringify({
-                  category: "lecture-updates",
-                  service: catLabel,
-                  subject: catLabel,
-                  name: name,
-                  email: email,
-                  phone: "",
-                  company_or_role: company,
-                  message: company
-                    ? "חברה או תפקיד: " + company
-                    : "הרשמה לעדכון כשההרצאה תהיה מוכנה",
-                }),
-              });
-              var bodySoon = await resSoon.json().catch(function () {
-                return null;
-              });
-              if (resSoon.ok && bodySoon && bodySoon.ok !== false) {
-                show("תודה. נעדכן אתכם כשההרצאה תהיה מוכנה.", "success");
-                form.reset();
-              } else {
-                show(
-                  (bodySoon && bodySoon.error) || "משהו השתבש. אפשר לנסות שוב.",
-                  "error",
-                );
-              }
-            } else {
-              var phone = String(d.get("contactPhone") || "").trim();
-              var contactEmail = String(d.get("contactEmail") || "").trim();
-              if (!phone && !contactEmail) {
-                show("יש להזין טלפון או מייל כדי שנוכל לחזור אליכם.", "error");
-                var pEl = document.getElementById("lec-phone");
-                if (pEl) pEl.focus();
-                return;
-              }
-              var resBook = await fetch("/api/submit-lecture-inquiry", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  contactName: d.get("contactName"),
-                  contactPhone: phone,
-                  contactEmail: contactEmail,
-                  organizationName: d.get("organizationName"),
-                  eventType: "הרצאה לצוות",
-                  eventContext: "פנייה מעמוד ההרצאה",
-                }),
-              });
-              var bodyBook = await resBook.json().catch(function () {
-                return null;
-              });
-              if (resBook.ok && bodyBook && bodyBook.ok !== false) {
-                show("הפרטים נשלחו. נחזור אליכם בהקדם.", "success");
-                form.reset();
-              } else {
-                show(
-                  (bodyBook && bodyBook.error) || "משהו השתבש. אפשר לנסות שוב.",
-                  "error",
-                );
-              }
-            }
-          } catch (err) {
-            show("משהו השתבש. אפשר לנסות שוב.", "error");
-          } finally {
-            submit.disabled = false;
-            submit.textContent = label;
-          }
-        });
-      })();
-    </script>
+    <!-- ז. שאלות -->
+    <section class="lp-sec" aria-labelledby="lp-faq-title">
+      <div class="lp-wrap lp-faq">
+        <h2 id="lp-faq-title" class="lp-t">{P.faq.title}</h2>
+        {P.faq.items.map(([q, a]) => (
+          <details>
+            <summary>{q}</summary>
+            <p>{a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
   </div>
 
-  <style>
-    /* Hide duplicate BaseLayout FAQ bar, page-byline, and hidden login gate auth block on /services/lectures/ only */
-    :global(#sfaq),
-    :global(.page-byline),
-    :global(#customer-account-gate [data-cag-auth]) {
-      display: none !important;
-    }
-    /* Warm light editorial palette: graphite #1C1713, warm paper #FAF6F0/#F7F3EC, logo blue var(--color-sign-blue), deep gold #B8860B subtle detail. */
-    .lec-page {
-      --lec-bg: #1c1713;
-      --lec-surface: #27221e;
-      --lec-paper: #f7f3ec;
-      --lec-stone: #efe9df;
-      --lec-line: #d6cec2;
-      --lec-ink: #1c1713;
-      --lec-muted: #3f3832;
-      --lec-accent: var(--color-sign-blue);
-      --lec-accent-hover: var(--color-sign-blue-dark);
-      --lec-gold: #b8860b;
-      overflow-x: clip;
-      background: var(--lec-paper);
-      color: var(--lec-ink);
-    }
-    .lec-hero {
-      background: linear-gradient(180deg, #faf6f0 0%, var(--lec-paper) 100%);
-      color: var(--lec-ink);
-      border-bottom: 1px solid var(--lec-line);
-    }
-    .lec-soon-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background-color: var(--color-sign-blue-dark);
-      color: #ffffff;
-      font-size: 0.78rem;
-      font-weight: 800;
-      line-height: 1.35;
-      white-space: nowrap;
-    }
-    .lec-eyebrow {
-      color: var(--lec-accent);
-      font-weight: 800;
-      border-inline-start: 3px solid var(--lec-gold);
-      padding-inline-start: 0.65rem;
-    }
-    .lec-hero-h1 {
-      color: var(--lec-ink) !important;
-    }
-    .lec-opening {
-      font-size: clamp(1.2rem, 2.2vw, 1.45rem);
-      font-weight: 800;
-      line-height: 1.38;
-      color: var(--lec-ink);
-    }
-    .lec-opening-accent {
-      color: var(--lec-accent);
-    }
-    .lec-lead {
-      color: var(--lec-muted);
-      font-weight: 400;
-    }
-    .lec-meta-line {
-      border-top: 1px solid var(--lec-line);
-      border-bottom: 1px solid var(--lec-line);
-      padding: 0.6rem 0;
-      color: var(--lec-ink);
-    }
-    .lec-meta-sep {
-      color: var(--lec-accent);
-      font-weight: 900;
-    }
-    .lec-band-paper {
-      background: var(--lec-paper);
-    }
-    .lec-band-stone {
-      background: var(--lec-stone);
-    }
-    .lec-band-divider {
-      border-top: 1px solid var(--lec-line);
-    }
-    .lec-panel {
-      background: #fdfbf7;
-      border: 1px solid var(--lec-line);
-      border-inline-start: 3px solid var(--lec-accent);
-      border-radius: 0.85rem;
-      padding: 1.35rem 1.45rem;
-    }
-    .lec-axis-card {
-      display: flex;
-      align-items: center;
-      gap: 0.95rem;
-      border-inline-start: 3px solid var(--lec-accent);
-      transition: transform 200ms ease;
-    }
-    @media (hover: hover) and (pointer: fine) {
-      .lec-axis-card:hover {
-        transform: translateY(-2px);
+  <script is:inline define:vars={{ thanks: P.join.thanks }}>
+    (function () {
+      var form = document.getElementById("lecture-inquiry-form");
+      var statusEl = document.getElementById("lecture-inquiry-status");
+      var submit = document.getElementById("lecture-inquiry-submit");
+      if (!form || !statusEl || !submit) return;
+      function show(text, kind) {
+        statusEl.hidden = false;
+        statusEl.className = "lp-status lp-status--" + kind;
+        statusEl.textContent = text;
       }
-    }
-    .lec-axis-num {
-      flex-shrink: 0;
-      min-width: 2.1rem;
-      text-align: center;
-      font-size: 2rem;
-      font-weight: 900;
-      line-height: 1;
-      color: var(--lec-accent);
-      font-variant-numeric: tabular-nums;
-    }
-    .lec-axis-text {
-      font-size: 1.0625rem;
-      font-weight: 800;
-      line-height: 1.45;
-      color: var(--lec-ink);
-    }
-    .lec-h2 {
-      font-size: 1.45rem;
-      font-weight: 900;
-      color: var(--lec-ink);
-      margin: 0;
-    }
-    .lec-h3 {
-      font-size: 1.125rem;
-      font-weight: 900;
-      color: var(--lec-ink);
-      margin: 0;
-    }
-    .lec-p {
-      font-size: 1rem;
-      line-height: 1.65;
-      color: var(--lec-ink);
-      margin: 0;
-    }
-    @media (min-width: 640px) {
-      .lec-h2 {
-        font-size: 1.5rem;
-      }
-      .lec-h3 {
-        font-size: 1.1875rem;
-      }
-      .lec-p {
-        font-size: 1.0625rem;
-      }
-    }
-    .lec-line {
-      font-size: 1.0625rem;
-      font-weight: 800;
-      line-height: 1.5;
-      color: var(--lec-ink);
-      padding-bottom: 0.55rem;
-      border-bottom: 1px solid var(--lec-line);
-    }
-    .lec-card {
-      background: #fdfbf7;
-      border: 1px solid var(--lec-line);
-      border-radius: 0.75rem;
-      padding: 1rem 1.1rem;
-    }
-    @media (min-width: 640px) {
-      .lec-card {
-        padding: 1.1rem 1.25rem;
-      }
-    }
-    .lec-faq {
-      padding: 0.4rem 1rem;
-    }
-    .lec-faq-summary {
-      list-style: none;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      min-height: 44px;
-      padding: 0.35rem 0;
-      color: var(--lec-ink);
-    }
-    .lec-faq-summary::-webkit-details-marker {
-      display: none;
-    }
-    .lec-faq-icon {
-      color: var(--lec-accent);
-      font-size: 1.25rem;
-      font-weight: 900;
-      line-height: 1;
-      flex-shrink: 0;
-      transition: transform 160ms ease;
-    }
-    .lec-faq[open] .lec-faq-icon {
-      transform: rotate(45deg);
-    }
-    .lec-faq[open] {
-      padding-bottom: 0.9rem;
-    }
-    .lec-link {
-      color: var(--lec-accent);
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-    .lec-form-card {
-      background: #fdfbf7;
-      border: 1px solid var(--lec-line);
-      border-top: 3px solid var(--lec-accent);
-    }
-    .lec-label {
-      display: block;
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--lec-ink);
-      margin-bottom: 0.25rem;
-    }
-    .lec-field {
-      background: #fff;
-      color: var(--lec-ink);
-      border: 1px solid #8a8176;
-    }
-    .lec-field:focus {
-      outline: none;
-      border-color: var(--lec-accent);
-      outline: 3px solid rgba(31, 95, 191, 0.35);
-      outline-offset: 1px;
-    }
-    .lec-submit {
-      background: var(--lec-accent);
-      color: #ffffff !important;
-    }
-    .lec-submit:hover {
-      background: var(--lec-accent-hover);
-    }
-    .lec-cta-primary {
-      box-sizing: border-box;
-      min-height: 48px;
-      border: 2px solid var(--lec-accent);
-      background-color: var(--lec-accent);
-      color: #ffffff !important;
-      font-weight: 800;
-      transition:
-        background-color 200ms ease,
-        border-color 200ms ease,
-        transform 200ms ease;
-    }
-    :global(html #main-content) .lec-cta-primary:is(:hover, :focus-visible) {
-      background-color: var(--lec-accent-hover);
-      border-color: var(--lec-accent-hover);
-      color: #ffffff !important;
-      transform: translateY(-2px) !important;
-    }
-    .lec-cta-secondary {
-      box-sizing: border-box;
-      min-height: 48px;
-      background-color: transparent;
-      border: 2px solid var(--lec-ink);
-      color: var(--lec-ink) !important;
-      transition:
-        background-color 200ms ease,
-        border-color 200ms ease,
-        transform 200ms ease;
-    }
-    :global(html #main-content) .lec-cta-secondary:is(:hover, :focus-visible) {
-      background-color: rgba(28, 23, 19, 0.06);
-      border-color: var(--lec-accent);
-      color: var(--lec-ink) !important;
-      transform: translateY(-2px) !important;
-    }
-    .lec-portrait-frame {
-      overflow: hidden;
-      border-radius: 0.85rem;
-      border: 1px solid var(--lec-line);
-      background: #fdfbf7;
-    }
-    .lec-portrait-img {
-      display: block;
-      width: 100%;
-      height: auto;
-      aspect-ratio: 3 / 4;
-    }
-    @media (max-width: 768px) {
-      :global(html #main-content) .lec-hero {
-        padding-bottom: 0 !important;
-      }
-      .lec-hero > div {
-        padding-bottom: 0.75rem !important;
-      }
-      .lec-portrait-img {
-        width: 100%;
-        height: auto;
-        aspect-ratio: 3 / 4;
-      }
-      .lec-cta-secondary {
-        display: none;
-      }
-    }
-    .lec-page a:focus-visible,
-    .lec-page button:focus-visible,
-    .lec-page input:focus-visible,
-    .lec-page summary:focus-visible {
-      outline: 3px solid var(--lec-accent);
-      outline-offset: 2px;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      :global(html #main-content) :is(.lec-cta-primary, .lec-cta-secondary) {
-        transition:
-          background-color 120ms ease,
-          border-color 120ms ease !important;
-        transform: none !important;
-      }
-      .lec-reveal-ready,
-      .lec-axis-card {
-        opacity: 1 !important;
-        transform: none !important;
-        transition: none !important;
-      }
-    }
-    :global(html.ah-stop-motion #main-content)
-      .lec-page
-      :is(.lec-cta-primary, .lec-cta-secondary),
-    :global(html.ah-stop-motion)
-      .lec-page
-      :is(.lec-cta-primary, .lec-cta-secondary) {
-      transition:
-        background-color 120ms ease,
-        border-color 120ms ease !important;
-      transform: none !important;
-    }
-    :global(html.ah-stop-motion) .lec-reveal-ready,
-    :global(html.ah-stop-motion) .lec-axis-card {
-      opacity: 1 !important;
-      transform: none !important;
-      transition: none !important;
-    }
-    .lec-hazard-bar {
-      height: 10px;
-      width: 100%;
-      background-image: repeating-linear-gradient(
-        -45deg,
-        #111111 0 10px,
-        #f6a800 10px 20px
-      );
-    }
-    .lec-diamond {
-      width: 28px;
-      height: 28px;
-      border-radius: 4px;
-      background: #f6a800;
-      border: 2px solid #111111;
-      color: #111111;
-      transform: rotate(45deg);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 0.85rem;
-    }
-    .lec-diamond > span {
-      transform: rotate(-45deg);
-      line-height: 1;
-    }
-  </style>
+      form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        if (!form.reportValidity()) return;
+        var d = new FormData(form);
+        var name = String(d.get("name") || "").trim();
+        var email = String(d.get("email") || "").trim();
+        var company = String(d.get("company_or_role") || "").trim();
+        // Same request as the previous lecture-updates form (category, labels, fields).
+        var catLabel = "הרצאה – עדכון כשתהיה מוכנה";
+        var label = submit.innerHTML;
+        submit.disabled = true;
+        submit.textContent = "שולח...";
+        try {
+          var res = await fetch("/api/submit-contact", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({
+              category: "lecture-updates",
+              service: catLabel,
+              subject: catLabel,
+              name: name,
+              email: email,
+              phone: "",
+              company_or_role: company,
+              message: company ? "חברה או תפקיד: " + company : "הרשמה לעדכון כשההרצאה תהיה מוכנה",
+            }),
+          });
+          var body = await res.json().catch(function () { return null; });
+          if (res.ok && body && body.ok !== false) {
+            show(thanks, "ok");
+            form.reset();
+          } else {
+            show((body && body.error) || "משהו השתבש. אפשר לנסות שוב.", "error");
+          }
+        } catch (err) {
+          show("אין חיבור כרגע. אפשר לנסות שוב.", "error");
+        } finally {
+          submit.disabled = false;
+          submit.innerHTML = label;
+        }
+      });
+    })();
+  </script>
 </BaseLayout>
+
+<style is:global>
+  /* This page only: no "סליקה ב-5 שניות" strip in the documents mega menu. */
+  .docs-mega-strip { display: none !important; }
+</style>
+
+<style>
+  .lp {
+    --lp-yel: var(--color-edge-yellow);
+    --lp-sign: var(--color-sign-blue);
+    --lp-asph: #1d1f22;
+    --lp-ink: #15171a;
+    --lp-paper: #f4f2ee;
+    --lp-line: #d9d4cb;
+    background: var(--lp-paper);
+    color: var(--lp-ink);
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  .lp img { display: block; max-width: 100%; }
+  .lp-wrap { max-width: 1180px; margin: 0 auto; padding: 0 18px; }
+  /* beats the global "#main-content h1/h2/h3" ink colour so headings follow their section */
+  #lec-main h1, #lec-main h2, #lec-main h3 { color: inherit; }
+
+  /* buttons */
+  .lp-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+  .lp-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 48px; padding: 0 22px; border-radius: 10px; border: 0;
+    font: inherit; font-weight: 800; font-size: 17px; text-decoration: none; cursor: pointer;
+  }
+  .lp-btn--y { background: var(--lp-yel); color: #111; }
+  .lp-btn--w { background: transparent; color: #fff; box-shadow: inset 0 0 0 2px #fff; }
+  .lp-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .lp-btn:disabled { opacity: 0.6; cursor: default; }
+  .lp-kick {
+    display: inline-flex; align-items: center; background: var(--lp-yel); color: #111;
+    font-weight: 800; font-size: 15px; padding: 4px 12px; border-radius: 6px;
+  }
+
+  /* א. hero */
+  .lp-hero { position: relative; min-height: 88vh; min-height: 88svh; display: flex; align-items: flex-end; color: #fff; background: var(--lp-asph); }
+  .lp-hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .lp-hero::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(0deg, rgba(15, 16, 18, 0.92) 0%, rgba(15, 16, 18, 0.55) 45%, rgba(15, 16, 18, 0.1) 100%);
+  }
+  .lp-hero-in { position: relative; z-index: 1; padding-top: 40px; padding-bottom: 40px; width: 100%; }
+  .lp-hero h1 { font-size: clamp(34px, 7.4vw, 64px); line-height: 1.04; margin: 14px 0 12px; max-width: 16ch; font-weight: 900; color: #fff; }
+  .lp-hero h1 em { font-style: normal; color: var(--lp-yel); }
+  .lp-hero-lead { font-size: clamp(18px, 2.6vw, 22px); max-width: 40ch; margin: 0 0 20px; color: #ece9e3; }
+  .lp-km { display: flex; gap: 10px; flex-wrap: wrap; margin: 22px 0 0; padding: 0; list-style: none; }
+  .lp-km li { background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 999px; padding: 4px 12px; font-size: 15px; }
+
+  /* sections */
+  .lp-sec { padding: 56px 0; }
+  .lp-sec--flush { padding-top: 0; }
+  .lp-t { font-size: clamp(28px, 5vw, 44px); line-height: 1.08; margin: 0 0 10px; font-weight: 900; }
+  .lp-lead { font-size: 19px; color: #4b473f; max-width: 60ch; margin: 0 0 28px; }
+  .lp-lead--tight { margin-bottom: 8px; }
+
+  /* ב. stories */
+  .lp-stories { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 18px; }
+  .lp-st { background: #fff; border-radius: 6px; overflow: hidden; border: 1px solid var(--lp-line); display: flex; flex-direction: column; }
+  .lp-st img { aspect-ratio: 16 / 10; object-fit: cover; width: 100%; height: auto; }
+  .lp-st-sign { background: var(--lp-sign); color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+  .lp-st-sign h3 { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.3; }
+  .lp-st-sign span { font-size: 13px; opacity: 0.85; white-space: nowrap; }
+  .lp-st p { margin: 0; padding: 14px 16px 18px; font-size: 17px; }
+  .lp-st p strong { display: block; font-size: 20px; line-height: 1.25; margin-bottom: 4px; }
+
+  /* ג. five acts: one blue direction sign */
+  .lp-acts { position: relative; color: #fff; background: var(--lp-asph); }
+  .lp-acts-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.45; }
+  .lp-acts-in { position: relative; padding-top: 56px; padding-bottom: 56px; }
+  .lp-dir {
+    max-width: 760px; background: var(--lp-sign); border-radius: 10px;
+    box-shadow: inset 0 0 0 4px var(--lp-sign), inset 0 0 0 7px #fff, 0 18px 40px rgba(0, 0, 0, 0.35);
+    padding: 10px 14px;
+  }
+  .lp-dir h2 { margin: 6px 10px 4px; font-size: clamp(26px, 4.6vw, 40px); line-height: 1.1; font-weight: 900; color: #fff; }
+  .lp-dir > p { margin: 0 10px 10px; color: #dbe6f7; }
+  .lp-dir ol { list-style: none; margin: 0; padding: 0; }
+  .lp-dir li { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 14px 10px; border-top: 3px solid #fff; }
+  .lp-dir li b { display: block; font-size: clamp(19px, 2.6vw, 23px); line-height: 1.2; }
+  .lp-dir li div span { display: block; color: #dbe6f7; font-size: 15px; margin-top: 2px; }
+  .lp-ex { font-weight: 800; font-size: 14px; border: 2px solid #fff; border-radius: 4px; padding: 2px 8px; white-space: nowrap; }
+
+  /* ד. tools */
+  .lp-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .lp-tools li { display: grid; grid-template-columns: 40px 1fr; gap: 12px; padding: 14px 0; border-top: 2px solid var(--lp-ink); font-size: 18px; }
+  .lp-arr { color: var(--lp-sign); font-weight: 800; font-size: 24px; line-height: 1.2; }
+
+  /* ה. speaker */
+  .lp-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 28px; align-items: start; }
+  .lp-ind { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; padding: 0; list-style: none; }
+  .lp-ind li { background: var(--lp-sign); color: #fff; border-radius: 6px; padding: 4px 12px; font-weight: 700; }
+  .lp-note { margin: 0 0 14px; }
+
+  /* ו. form */
+  .lp-cta { background: var(--lp-sign); color: #fff; padding: 56px 0; scroll-margin-top: 80px; }
+  .lp-cta-in { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 28px; align-items: center; }
+  .lp-cta .lp-t { color: #fff; }
+  .lp-cta-lead { font-size: 19px; margin: 0 0 8px; }
+  .lp-cta small { color: #e4ecf8; font-size: 15px; }
+  .lp-box { background: #fff; color: var(--lp-ink); border-radius: 6px; padding: 22px; }
+  .lp-form { display: grid; gap: 12px; }
+  .lp-field { display: grid; gap: 4px; }
+  .lp-form label { font-weight: 700; font-size: 15px; }
+  .lp-form input {
+    font: inherit; font-size: 16px; min-height: 48px; border: 1px solid #bbb5aa; border-radius: 10px;
+    padding: 0 12px; background: #fff; color: var(--lp-ink); width: 100%;
+  }
+  .lp-form input:focus-visible { outline: 3px solid var(--lp-sign); outline-offset: 1px; }
+  .lp-submit { width: 100%; }
+  .lp-submit:focus-visible { outline-color: var(--lp-sign); }
+  .lp-status { margin: 0; font-weight: 800; padding: 10px 12px; border-radius: 6px; }
+  .lp-status--ok { background: #eaf6ee; color: #0b6b2e; }
+  .lp-status--error { background: #fdecec; color: #a11a1a; }
+  .lp-privacy { margin: 0; font-size: 14px; color: #4b473f; }
+  .lp-privacy a { color: var(--lp-sign); font-weight: 700; }
+
+  /* ז. faq */
+  .lp-faq { max-width: 820px; }
+  .lp-faq details { background: #fff; border: 1px solid var(--lp-line); border-radius: 6px; padding: 14px 16px; margin-bottom: 10px; }
+  .lp-faq summary { font-weight: 800; cursor: pointer; min-height: 28px; }
+  .lp-faq details p { margin: 8px 0 0; }
+
+  @media (max-width: 420px) {
+    .lp-btns .lp-btn { flex: 1 1 100%; }
+    .lp-dir { padding: 8px 10px; }
+    .lp-dir li { padding: 12px 6px; }
+  }
+</style>

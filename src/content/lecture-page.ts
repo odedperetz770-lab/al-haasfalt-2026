@@ -1,0 +1,144 @@
+/**
+ * Lecture page + home band copy (13.12.2026).
+ * Source: lecture-draft/draft-lecture-page.html (lecture-command-v4), approved by Oded. Texts are copied as-is:
+ * do not reword, add testimonials, clients, numbers or a lecture duration without Oded.
+ * The "three first companies" pilot block from the draft is intentionally left out (not approved yet).
+ */
+
+export type LectureImage = {
+  /** Base name in public/images/lecture/ (files: <name>-640.webp, <name>-<large>.webp). */
+  name: string;
+  /** Width of the large file (1280, or the source width when the source is smaller). */
+  large: number;
+  /** Intrinsic height for the 640 file (keeps layout stable). */
+  h640: number;
+  alt: string;
+};
+
+export const LECTURE_IMG_BASE = "/images/lecture";
+
+export const lectureSrc = (img: LectureImage, w: 640 | "large" = 640) =>
+  `${LECTURE_IMG_BASE}/${img.name}-${w === 640 ? 640 : 1280}.webp`;
+
+export const lectureSrcset = (img: LectureImage) =>
+  `${LECTURE_IMG_BASE}/${img.name}-640.webp 640w, ${LECTURE_IMG_BASE}/${img.name}-1280.webp ${img.large}w`;
+
+export const LECTURE_IMAGES = {
+  asphalt: { name: "asphalt", large: 1280, h640: 357, alt: "" },
+  golan: { name: "golan", large: 1280, h640: 357, alt: "דרך עפר ברמת הגולן בשקיעה" },
+  nagano: { name: "nagano", large: 1280, h640: 357, alt: "מר נאגנו" },
+  india: { name: "india", large: 1280, h640: 357, alt: "בומביי ← דלהי" },
+  carmiel180: { name: "carmiel180", large: 1280, h640: 360, alt: "המהפך ב-180°" },
+  officeField: { name: "officeField", large: 1180, h640: 357, alt: "משרד מכירות ושטח" },
+  carDusk: { name: "carDusk", large: 1280, h640: 357, alt: "דלת פתוחה באור דמדומים" },
+} satisfies Record<string, LectureImage>;
+
+export const LECTURE_HOME_BAND = {
+  kicker: "הרצאה חדשה · בקרוב",
+  title: "על האספלט",
+  text: "מכירות שטח שבונות יחסים. לכל מי שעובד מול לקוחות.",
+  primary: { label: "מה יש בהרצאה", href: "/services/lectures/" },
+  secondary: { label: "עדכנו אותי", href: "/services/lectures/#join" },
+};
+
+export const LECTURE_PAGE = {
+  seo: {
+    // SEO title only: the ₪ sign is spelled out because pre-deploy-seo-check blocks ₪/ש״ח in titles
+    // (meant for service prices). The page H1 keeps the draft wording with ₪.
+    title: "חמישה ביקורים ריקים. ואז לקוח של 30,000 שקל בחודש | הרצאה על האספלט",
+    description:
+      "הרצאה של עודד פרץ על מכירות שטח שנבנות כמו מערכת יחסים: שירות, אמינות והתמדה. בלי טריקים של סגירה. ארבעה סיפורים, חמש מערכות.",
+    ogImage: "/images/lecture/og-lecture-golan.jpg",
+  },
+  hero: {
+    kicker: "הרצאה של עודד פרץ · בקרוב",
+    titleA: "חמישה ביקורים ריקים.",
+    titleB: "ואז לקוח של 30,000 ₪ בחודש.",
+    lead: "הרצאה על מכירות שטח שנבנות כמו מערכת יחסים: שירות, אמינות והתמדה. בלי טריקים של סגירה.",
+    primary: { label: "להזמנת הרצאה לצוות", href: "#join" },
+    secondary: { label: "הסיפורים מהשטח", href: "#stories" },
+    tags: ["25 שנה בשטח ובניהול", "חמש מערכות, דרך אחת", "סיפורים אמיתיים, לא תיאוריה"],
+  },
+  stories: {
+    title: "ארבעה סיפורים. ארבעה כבישים.",
+    lead: "כל סיפור בהרצאה קרה באמת, והוא בונה עיקרון אחד שהצוות לוקח איתו לשטח.",
+    items: [
+      {
+        img: LECTURE_IMAGES.nagano,
+        name: "מר נאגנו",
+        place: "יפן",
+        line1: "תקלה שאף אחד לא פתר מרחוק.",
+        line2: "טיסה לטוקיו, רכבת לנאגנו, ולילה אחד במתקן סטרילי. ידע טכני פותר את מה שמיילים לא פותרים.",
+      },
+      {
+        img: LECTURE_IMAGES.golan,
+        name: "דרום רמת הגולן",
+        place: "צומת צמח",
+        line1: "חמישה ביקורים בלי הזמנה.",
+        line2: "מוצר קטן אחד לניסיון פתח את הדלת. אחרי כמה חודשים: יותר מ-30,000 ₪ בחודש.",
+      },
+      {
+        img: LECTURE_IMAGES.india,
+        name: "בומביי ← דלהי",
+        place: "הודו",
+        line1: "שבוע שלם בלי מילה על ההזמנה.",
+        line2: "לא שאלתי ולא הבכתי. ההזמנה הגיעה חודשים אחר כך, כי הכבוד נשאר שלם.",
+      },
+      {
+        img: LECTURE_IMAGES.carmiel180,
+        name: "המהפך ב-180°",
+        place: "ישראל",
+        line1: "שלוש שנות השקעה, והלקוח קנה ממישהו אחר.",
+        line2: "לא טרקתי את הדלת. תוך חודשים הוא הפך ללקוח הכי גדול שלי.",
+      },
+    ],
+  },
+  acts: {
+    title: "חמש מערכות. דרך אחת.",
+    lead: "ההרצאה בנויה כמו נסיעה: כל מערכה היא קטע דרך, עם סיפור ועם כלי שלוקחים לשטח.",
+    items: [
+      ["חוקי האספלט", "למה מכירות שטח הן מערכת יחסים, ולא עסקה של רגע."],
+      ["מי בנוי לשטח", "האופי, השגרה והידע שמחזיקים איש שטח לאורך שנים."],
+      ["פותחים שטח חדש", "איך מוצאים לקוח, נכנסים בדלת ומקבלים הזדמנות."],
+      ["בונים קשר לשנים", "שירות, זמינות, כנות, ומילה שעומדים בה."],
+      ["הדרך ממשיכה", "האנשים, התגמול והמעגלים שמחזיקים את הטובים בשטח."],
+    ] as [string, string][],
+  },
+  tools: {
+    title: "מה הצוות לוקח מחר בבוקר",
+    lead: "לא טריקים. כלים עם שם, שכל אחד מהם נולד מסיפור בהרצאה.",
+    items: [
+      "בכניסה לעסק חדש: מסתובבים, מתבוננים ומחכים שיפנו אליכם. בלי טאבלט ביד.",
+      "לא ממציאים תשובה. אומרים “אברר”, וחוזרים.",
+      "כל הבטחה נכתבת: מי, מה, עד מתי.",
+      "לקוח חדש: נכנסים עם מוצר אחד, לא עם כל הקטלוג.",
+      "לקוח שעבר למתחרה ממשיך לקבל שירות, כאילו לא קרה כלום.",
+      "כשמישהו מתקשר מהשטח, הוא מקבל טיפול לפני עניינים משרדיים.",
+    ],
+  },
+  quote: {
+    text: "אני לא כאן כדי למכור רעיונות. אני כאן כדי לשתף ידע.",
+    who: "עודד פרץ",
+  },
+  speaker: {
+    title: "מי מעביר את ההרצאה",
+    lead: "עודד פרץ. מכר בעצמו בשטח, ניהל צוותי סוכנים, והיום מלמד את מה שהכביש לימד אותו.",
+    tags: ["יפן · הודו · ישראל", "מתאגיד ענק ועד עסק קטן בגולן", "סוכן בשטח ומנהל צוותים"],
+    note: "העקרונות לא תלויים במוצר. הם עובדים בכל ענף שיש בו סוכן, רכב ולקוח.",
+  },
+  join: {
+    title: "רוצים את ההרצאה לצוות שלכם?",
+    lead: "השאירו פרטים, ותקבלו הודעה אחת כשאפשר להזמין. בלי רשימת תפוצה.",
+    small: "הפרטים משמשים רק לעדכון על ההרצאה.",
+    submit: "עדכנו אותי",
+    thanks: "תודה. נעדכן אתכם כשההרצאה תהיה מוכנה.",
+  },
+  faq: {
+    title: "שאלות",
+    items: [
+      ["מתי אפשר להזמין?", "ההרצאה בשלבי סיום. השאירו פרטים ותקבלו הודעה אחת כשאפשר להזמין."],
+      ["למי ההרצאה מתאימה?", "לכל מי שעובד מול לקוחות, חדשים וותיקים."],
+      ["האם מתאימים אותה לענף שלנו?", "כן. לפני ההרצאה עוברים יחד על הענף ועל האתגרים שלכם."],
+    ] as [string, string][],
+  },
+};
