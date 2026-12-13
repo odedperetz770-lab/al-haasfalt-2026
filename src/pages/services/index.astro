@@ -40,7 +40,7 @@ const MOBILE_SERVICE_GROUPS = [
   {
     heading: "עסקים",
     items: [
-      { href: "/database/", title: "מאגר עסקים B2B", desc: `${databaseCounts.total.toLocaleString("he-IL")} נקודות מכירה וקניינים לפי טריטוריה וענף.`, icon: "M4 6c0 1.7 3.6 3 8 3s8-1.3 8-3-3.6-3-8-3-8 1.3-8 3z M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6 M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6" },
+      { href: "/database/", title: "מאגר עסקים B2B", dbCount: true, desc: "נקודות מכירה וקניינים לפי טריטוריה וענף.", icon: "M4 6c0 1.7 3.6 3 8 3s8-1.3 8-3-3.6-3-8-3-8 1.3-8 3z M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6 M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6" },
       { href: "/services/lectures/", title: "הרצאה למכירות שטח", desc: "לסוכנים ולמנהלים יחד: איך אמון ושירות הופכים להזמנות.", icon: "M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z M19 10v2a7 7 0 0 1-14 0v-2 M12 19v4 M8 23h8" },
       { href: "/tools/onboarding-checklist/", title: "צ׳קליסט קליטת סוכן שטח", desc: "סדר פעולות לקליטה מקצועית של סוכן חדש בארגון.", icon: "M9 11l3 3L22 4 M3 6h10 M3 12h6 M3 18h10" },
       { href: "/ask/", title: "יש לי שאלה", desc: "שאלה קצרה וממוקדת לניתוב אל הכלי המתאים באתר.", icon: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" },
@@ -52,14 +52,14 @@ import LineIcon from "../../components/LineIcon.astro";
 ---
 
 <BaseLayout
-  title="כל הכלים והשירותים לסוכני שטח ולמעסיקים"
-  description="כל הכלים לסוכני שטח B2B ולמעסיקים: קורות חיים, בדיקת חוזה, מסמכי תביעה והגנה ומאגר עסקים לפי אזור."
+  title="כל השירותים"
+  description="קורות חיים שמביאים ראיונות, ומסמכים משפטיים שמכינים לבד, בשירות עצמי."
 >
   <SchemaOrg
     slot="head"
     type="Service"
-    title="כל הכלים והשירותים לסוכני שטח ולמעסיקים"
-    description={MATCH_ENABLED ? "MATCH מחבר סוכני שטח B2B למעסיקים. איתור סוכנים, בדיקת חוזים ומאגר B2B." : "כלים לסוכני שטח B2B ולמעסיקים: פתיחת לקוח בשטח, עוזר וואטסאפ, כרטיס ביקור דיגיטלי, בדיקת חוזים ומאגר B2B."}
+    title="כל השירותים"
+    description={MATCH_ENABLED ? "MATCH מחבר סוכני שטח B2B למעסיקים. איתור סוכנים, בדיקת חוזים ומאגר B2B." : "קורות חיים שמביאים ראיונות, ומסמכים משפטיים שמכינים לבד, בשירות עצמי."}
     url="https://al-haasfalt.com/services/"
   />
 
@@ -320,6 +320,8 @@ import LineIcon from "../../components/LineIcon.astro";
                             {item.title}
                           </span>
                           <span class="block text-sm text-[#4B5563] leading-snug mt-0.5">
+                            {/* 13.12.2026 (leftovers, item 4): the count is the live one, like every other database count on the page. */}
+                            {"dbCount" in item && item.dbCount && <><span data-db-count="full">{databaseCounts.total.toLocaleString("he-IL")}</span>{" "}</>}
                             {item.desc}
                           </span>
                         </span>
