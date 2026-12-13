@@ -49,6 +49,7 @@ const service = LEGAL_DEMAND_SERVICES[kind];
 const pagePath = `/services/${service.slug}/`;
 const sessionKey = `${service.slug}-service-request-id`;
 const endpoint = `/api/submit-${service.slug}`;
+import LineIcon from "./LineIcon.astro";
 ---
 
 <BaseLayout
@@ -83,7 +84,7 @@ const endpoint = `/api/submit-${service.slug}`;
         <div class="bg-white p-6 sm:p-8 rounded-[9px] border border-slate-200 shadow-sm space-y-5 scroll-mt-28" id="demand-form" data-wizard>
           <LegalHeaderNotice />
           <h2 class="text-xl font-bold text-primary-dark">פרטי המכתב</h2>
-          <div data-wizard-step="הפרטים שלכם" data-step-icon="👤" class="space-y-5">
+          <div data-wizard-step="הפרטים שלכם" class="space-y-5">
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
@@ -109,7 +110,7 @@ const endpoint = `/api/submit-${service.slug}`;
 
           </div>
 
-          <div data-wizard-step="הצד השני" data-step-icon="🏢" class="space-y-5">
+          <div data-wizard-step="הצד השני" class="space-y-5">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-bold text-primary-dark mb-1" for="ld-addressee">{addresseeLabel}</label>
@@ -142,7 +143,7 @@ const endpoint = `/api/submit-${service.slug}`;
 
           </div>
 
-          <div data-wizard-step="מה קרה" data-step-icon="📝" class="space-y-5">
+          <div data-wizard-step="מה קרה" class="space-y-5">
           <div>
             <label class="block text-xs font-bold text-primary-dark mb-1" for="ld-account">מה קרה? במילים שלכם *</label>
             <textarea id="ld-account" rows="6" required minlength="30" placeholder={accountPlaceholder} class="w-full p-3 border border-gray-300 rounded-xl text-sm resize-y"></textarea>
@@ -156,7 +157,7 @@ const endpoint = `/api/submit-${service.slug}`;
             <HowToUpload />
 
             <div class="flex flex-wrap items-center gap-3">
-              <button type="button" id="ld-rec-btn" class="min-h-[44px] px-4 rounded-xl border border-slate-300 bg-white text-sm font-bold text-primary-dark">🎙️ הקלטה מהדפדפן</button>
+              <button type="button" id="ld-rec-btn" class="min-h-[44px] px-4 rounded-xl border border-slate-300 bg-white text-sm font-bold text-primary-dark"><LineIcon name="mic" class="me-1" /> הקלטה מהדפדפן</button>
               <span id="ld-rec-status" class="text-xs text-gray-600" aria-live="polite"></span>
             </div>
             <ul id="ld-file-list" class="space-y-2"></ul>
@@ -164,7 +165,7 @@ const endpoint = `/api/submit-${service.slug}`;
 
           </div>
 
-          <div data-wizard-step="סיכום ושליחה" data-step-icon="✅" class="space-y-5">
+          <div data-wizard-step="סיכום ושליחה" class="space-y-5">
           <div class="rounded-[9px] border border-slate-200 bg-slate-50 p-4">
             <p class="mb-2 text-base font-black text-slate-900">זה מה שמילאתם. נכון?</p>
             <div data-wizard-summary></div>
@@ -338,11 +339,11 @@ const endpoint = `/api/submit-${service.slug}`;
           const file = new File([blob], `הקלטה-${items.length + 1}.${ext}`, { type: type.split(";")[0] });
           if (items.length < 12) items.push({ file, note: "הקלטה מהדפדפן" });
           render();
-          recBtn.textContent = "🎙️ הקלטה מהדפדפן";
+          recBtn.textContent = "הקלטה מהדפדפן";
           if (recStatus) recStatus.textContent = "ההקלטה נוספה כנספח.";
         });
         recorder.start();
-        recBtn.textContent = "⏹ עצירת הקלטה";
+        recBtn.textContent = "עצירת הקלטה";
         if (recStatus) recStatus.textContent = "מקליט…";
       } catch {
         if (recStatus) recStatus.textContent = "אין גישה למיקרופון. אפשר להעלות קובץ הקלטה במקום.";

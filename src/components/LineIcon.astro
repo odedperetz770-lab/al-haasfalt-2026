@@ -1,0 +1,40 @@
+---
+/**
+ * LineIcon.astro: one thin-line SVG icon family for the whole site (final round, item 3, 13.12.2026).
+ * Replaces emoji in user-visible text. Stroke-only, currentColor, 1.6px, so it takes the colour of the text
+ * around it (site ink or sign blue). Decorative by default (aria-hidden); pass label to make it meaningful.
+ */
+import { LINE_ICONS, type LineIconName } from "../lib/line-icons";
+
+interface Props {
+  name: LineIconName | string;
+  class?: string;
+  /** Accessible name when the icon carries meaning on its own; otherwise it is hidden from screen readers. */
+  label?: string;
+  size?: number;
+}
+
+const { name, class: className = "", label, size } = Astro.props;
+const body = LINE_ICONS[name as LineIconName] ?? LINE_ICONS.dot;
+const style = size ? `width:${size}px;height:${size}px` : undefined;
+---
+
+<svg
+  class:list={["line-icon", className]}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.6"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  style={style}
+  aria-hidden={label ? undefined : "true"}
+  role={label ? "img" : undefined}
+  aria-label={label}
+  focusable="false"
+  set:html={body}
+/>
+
+<style is:global>
+  .line-icon { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.2em; flex: none; }
+</style>

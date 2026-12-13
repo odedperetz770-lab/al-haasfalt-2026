@@ -41,3 +41,12 @@ test("konus: can be hidden and always brought back; old top-bar 'off' value is i
   assert.ok(helper.includes("הצגת טיפים"), "restore button under the active field while hidden");
   assert.ok(helper.includes('"alh_konus_hidden_v2"') && !helper.includes('getItem("alh_konus_enabled")'), "new storage key");
 });
+
+test("konus: one help per field (final round item 2)", () => {
+  const hint = read("src/components/FieldHint.astro");
+  assert.ok(hint.includes('data-field-hint={toKonus ? "konus" : undefined}'), "write hints are handed to Konus");
+  assert.ok(hint.includes(".field-hint--konus[data-konus-linked] { display: none; }"), "hidden only once Konus linked it");
+  assert.ok(/ספרות\|תווים/.test(hint), "a required format stays visible");
+  assert.ok(helper.includes("html:not([data-konus-hidden]) .konus-help-btn { display: none; }"), "'מה לכתוב כאן?' only after hiding");
+  assert.ok(helper.includes("const own = hintOf.get(field);"), "the field's own hint text becomes the tip");
+});

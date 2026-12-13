@@ -93,6 +93,9 @@
       animation: none !important;
     }
   }
+  /* 13.12.2026 (final round, item 2): one help per field. "מה לכתוב כאן?" shows only after Konus was hidden,
+     as the way to bring it back; while Konus is on, its tip next to the active field is the help. */
+  html:not([data-konus-hidden]) .konus-help-btn { display: none; }
   .konus-help-btn {
     display: inline-flex;
     align-items: center;
@@ -349,6 +352,7 @@
     try {
       hidden = localStorage.getItem(HIDE_KEY) === "1";
     } catch {}
+    document.documentElement.toggleAttribute("data-konus-hidden", hidden);
 
     // A "form" is a real <form>, or a service wizard whose steps are not inside one (svc-flow).
     const FLOW_SEL = "form, [data-svc-flow], .svc-flow, [data-wizard]";
@@ -391,6 +395,32 @@
       return field;
     }
 
+    /** The fixed "מה לכתוב" line (FieldHint) of a field, if any: it now lives in the field's Konus tip. */
+    function findHint(field: Field): HTMLElement | null {
+      let el: HTMLElement | null = anchorFor(field);
+      for (let depth = 0; el && depth < 3; depth++) {
+        for (let sib = el.nextElementSibling; sib; sib = sib.nextElementSibling) {
+          if (sib.matches('[data-field-hint="konus"]')) return sib as HTMLElement;
+          if (sib.matches(FIELD_SEL) || sib.querySelector(FIELD_SEL)) return null;
+        }
+        if (el.parentElement?.querySelectorAll(FIELD_SEL).length !== 1) return null;
+        el = el.parentElement;
+      }
+      return null;
+    }
+    const hintOf = new WeakMap<Field, string>();
+    let hintSeq = 0;
+    function linkHint(field: Field) {
+      if (hintOf.has(field)) return;
+      const h = findHint(field);
+      if (!h) return;
+      if (!h.id) h.id = `konus-hint-${++hintSeq}`;
+      h.setAttribute("data-konus-linked", "");
+      const d = field.getAttribute("aria-describedby") || "";
+      if (!d.split(/\s+/).includes(h.id)) field.setAttribute("aria-describedby", d ? `${d} ${h.id}` : h.id);
+      hintOf.set(field, (h.textContent || "").replace(/\s+/g, " ").trim());
+    }
+
     interface State {
       spec: FieldSpec;
       bubble: HTMLDivElement;
@@ -412,6 +442,7 @@
 
     function setHidden(on: boolean) {
       hidden = on;
+      document.documentElement.toggleAttribute("data-konus-hidden", on);
       try {
         localStorage.setItem(HIDE_KEY, on ? "1" : "0");
       } catch {}
@@ -445,9 +476,13 @@
       let st = states.get(field);
       if (st) return st;
       const dateGroup = field.closest<HTMLElement>(".adf-group");
-      const spec: FieldSpec = dateGroup
+      linkHint(field);
+      const base: FieldSpec = dateGroup
         ? { kind: "date", hint: "בחרו יום, חודש ושנה.", example: "" }
         : classifyField(field, mode) || genericSpec(field);
+      // The page's own "מה לכתוב" line for this field wins: it was written for this exact field.
+      const own = hintOf.get(field);
+      const spec: FieldSpec = own ? { ...base, hint: own, example: "" } : base;
       const bubble = document.createElement("div");
       bubble.id = `konus-b-${++seq}`;
       bubble.className = "konus-bubble";
@@ -457,7 +492,7 @@
       bubble.dataset.state = "idle";
       bubble.innerHTML =
         `<div class="konus-avatar" aria-hidden="true">${CONE_SVG}` +
-        `<span class="konus-badge konus-badge--good">✓</span>` +
+        `<span aria-hidden="true" class="konus-badge konus-badge--good">✓</span>` +
         `<span class="konus-badge konus-badge--fix">!</span></div>` +
         `<div class="min-w-0 flex-1"><p class="m-0 font-bold" data-k-msg></p><div data-k-actions></div></div>` +
         `<button type="button" class="konus-hide-btn" data-k-hide aria-label="הסתרת העוזר קונוס">הסתרה</button>`;
@@ -538,7 +573,10 @@
       const st = ensureState(field);
       if (hidden) {
         hideAllBubbles();
-        showRestoreChip(field);
+        const lbl = field.id ? document.querySelector(`label[for="${CSS.escape(field.id)}"]`) : null;
+        // One help per field: a field whose label has "מה לכתוב כאן?" uses that link to bring Konus back.
+        if (lbl?.querySelector(".konus-help-btn")) restoreChip?.remove();
+        else showRestoreChip(field);
         return;
       }
       restoreChip?.remove();
@@ -568,9 +606,10 @@
         if (!isEligible(form)) return;
         document.body.setAttribute("data-form-helper-page", "1");
         form.querySelectorAll<Field>(FIELD_SEL).forEach((field) => {
+          linkHint(field);
           if (!field.id) return;
           const spec = classifyField(field, mode);
-          if (!spec || !spec.example) return;
+          if (!hintOf.has(field) && (!spec || !spec.example)) return;
           const lbl = form.querySelector<HTMLLabelElement>(`label[for="${CSS.escape(field.id)}"]`);
           if (!lbl || lbl.querySelector(".konus-help-btn")) return;
           const helpBtn = document.createElement("button");
@@ -583,7 +622,7 @@
             restoreChip?.remove();
             const st = ensureState(field);
             hideAllBubbles(st.bubble);
-            showBubble(field, st, "idle", `${st.spec.hint} ${st.spec.example}`, {
+            showBubble(field, st, "idle", `${st.spec.hint} ${st.spec.example}`.trim(), {
               label: "הבנתי",
               onClick: () => {
                 st.bubble.hidden = true;

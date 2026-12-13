@@ -10,22 +10,41 @@ interface Props {
 }
 
 const { class: className = "", customText } = Astro.props;
+const LABEL = "מערכת עזר טכנולוגית לשימוש עצמי (Self-Help):";
+// Some pages pass a text that already starts with the label: show the label once.
+const body = customText ? customText.replace(LABEL, "").trim() : undefined;
 
 const defaultText =
   "מערכת עזר טכנולוגית לשימוש עצמי (Self-Help): כלים אלה נועדו לסייע בארגון עובדות, ניסוח טיוטה וסידור נספחים בלבד. המערכת פועלת על בסיס הנתונים שהזנת, אינה מספקת ייעוץ משפטי, אינה מעריכה סיכויי תביעה ואינה מחליפה ייעוץ משפטי מקצועי.";
 ---
 
+<!-- 13.12.2026 (final round, item 1): one visible line with the full wording one tap away ("לנוסח המלא").
+     The wording itself is unchanged. SelfHelpAck (the checkbox before payment) is a different component and is untouched. -->
 <aside
-  class={`legal-header-notice w-full rounded-[9px] bg-amber-50/80 border border-amber-200/90 p-3.5 sm:p-4 text-slate-800 text-xs sm:text-sm leading-relaxed mb-6 shadow-xs ${className}`}
+  class={`legal-header-notice ah-compact w-full text-slate-800 text-sm leading-relaxed mb-3 ${className}`}
   role="note"
   aria-label="הבהרת שירות עצמי"
   dir="rtl"
 >
-  <div class="flex items-start gap-2.5">
-    <span class="text-base select-none shrink-0 mt-0.5" aria-hidden="true">ℹ️</span>
-    <p class="m-0 font-medium text-slate-800">
-      <strong class="font-bold text-amber-950">מערכת עזר טכנולוגית לשימוש עצמי (Self-Help):</strong>{" "}
-      {customText ?? "כלים אלה נועדו לסייע בארגון עובדות, ניסוח טיוטה וסידור נספחים בלבד. המערכת פועלת על בסיס הנתונים שהזנת, אינה מספקת ייעוץ משפטי, אינה מעריכה סיכויי תביעה ואינה מחליפה ייעוץ משפטי מקצועי."}
+  <details class="lhn">
+    <summary class="lhn-sum">
+      <svg aria-hidden="true" viewBox="0 0 20 20" class="lhn-icon" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7.5" /><path d="M10 9v5" stroke-linecap="round" /><circle cx="10" cy="6.3" r="0.9" fill="currentColor" stroke="none" /></svg>
+      <span class="font-semibold text-[#222120]">מערכת עזר טכנולוגית לשימוש עצמי (Self-Help)</span>
+      <span class="lhn-more">לנוסח המלא</span>
+    </summary>
+    <p class="lhn-body">
+      <strong class="font-bold">מערכת עזר טכנולוגית לשימוש עצמי (Self-Help):</strong>{" "}
+      {body ?? "כלים אלה נועדו לסייע בארגון עובדות, ניסוח טיוטה וסידור נספחים בלבד. המערכת פועלת על בסיס הנתונים שהזנת, אינה מספקת ייעוץ משפטי, אינה מעריכה סיכויי תביעה ואינה מחליפה ייעוץ משפטי מקצועי."}
     </p>
-  </div>
+  </details>
 </aside>
+
+<style>
+  .lhn { border-inline-start: 4px solid #a3a09a; background: #fff; padding: 0.2rem 0.7rem; }
+  .lhn-sum { list-style: none; cursor: pointer; min-height: 44px; display: block; padding: 0.6rem 0; font-size: 0.8125rem; line-height: 1.5; }
+  .lhn-sum > * { vertical-align: middle; }
+  .lhn-sum::-webkit-details-marker { display: none; }
+  .lhn-icon { display: inline-block; width: 0.95rem; height: 0.95rem; margin-inline-end: 0.3rem; color: #475569; }
+  .lhn-more { margin-inline-start: 0.35rem; white-space: nowrap; font-weight: 800; color: var(--color-sign-blue, #1d4ed8); }
+  .lhn-body { margin: 0 0 0.5rem; font-size: 0.9375rem; line-height: 1.6; color: #1f2937; }
+</style>
