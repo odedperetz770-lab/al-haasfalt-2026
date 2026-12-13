@@ -6,7 +6,8 @@
  * - 4 states: idle, thinking, good (#0F7A4F check badge + gentle hop), fix (#F2C200 ! badge + gentle shake).
  * - In-flow below the active field (never position: fixed), zero horizontal overflow at 360px.
  * - Local browser validation only (0 network calls, 0 PII sent).
- * - Toggle "העוזר קונוס" saved in localStorage.
+ * - Each tip has a "הסתרה" button (saved in localStorage); "מה לכתוב כאן?" next to a label turns it back on.
+ * - Only on form pages, never a bar at the top of the page or above headings (13.12.2026).
  */
 interface Props {
   mode: "cv" | "legal";
@@ -16,37 +17,10 @@ interface Props {
 const { mode, formSelector } = Astro.props;
 ---
 
-<div
-  class="konus-bar mb-4 flex items-center justify-between gap-3 rounded-[9px] border border-[#E2E5E9] bg-[var(--color-ground)] px-3.5 py-2.5 text-right"
-  dir="rtl"
-  data-konus-root
-  data-konus-mode={mode}
-  data-konus-form={formSelector}
->
-  <div class="flex items-center gap-2.5 min-w-0">
-    <svg class="w-9 h-9 shrink-0" viewBox="0 0 40 40" aria-hidden="true">
-      <rect x="6" y="33" width="28" height="4.5" rx="2" fill="#3A3D42" />
-      <path d="M18 6h4l8 27H10L18 6z" fill="#E8590C" />
-      <path d="M15.8 14h8.4l1.3 4.4H14.5L15.8 14z" fill="#FFFFFF" />
-      <path d="M13.2 22.8h13.6l1.3 4.2H11.9l1.3-4.2z" fill="#FFFFFF" />
-      <circle cx="17.5" cy="11.2" r="1.2" fill="#111111" />
-      <circle cx="22.5" cy="11.2" r="1.2" fill="#111111" />
-      <path d="M18.2 13c1 .7 2.6.7 3.6 0" fill="none" stroke="#111111" stroke-width="1.2" stroke-linecap="round" />
-    </svg>
-    <div class="min-w-0">
-      <p class="m-0 text-sm font-extrabold text-[var(--color-ink)] leading-tight">העוזר קונוס</p>
-      <p class="m-0 text-xs text-[var(--color-text)] leading-snug">מלווה אתכם שדה אחר שדה עם דוגמאות ובדיקה מקומית.</p>
-    </div>
-  </div>
-  <button
-    type="button"
-    data-konus-toggle
-    aria-pressed="true"
-    class="shrink-0 inline-flex items-center justify-center min-h-[44px] px-3.5 rounded-[6px] border border-[var(--color-ink)] bg-white text-xs font-extrabold text-[var(--color-ink)] cursor-pointer"
-  >
-    פעיל ✓
-  </button>
-</div>
+<!-- 13.12.2026 (Oded: "קונוס הוא עזרה בהליך המילוי"): no bar at the top of the form or above headings.
+     This hidden marker only tells the script which form to help with. Konus shows up only as a short tip
+     right under the field the user is in, and each tip has its own "הסתרה" button. -->
+<div hidden data-konus-root data-konus-mode={mode} data-konus-form={formSelector}></div>
 
 <style is:global>
   .konus-bubble {
@@ -140,6 +114,23 @@ const { mode, formSelector } = Astro.props;
     background: transparent;
     border: 0;
     cursor: pointer;
+  }
+  .konus-hide-btn {
+    flex: none;
+    align-self: flex-start;
+    min-height: 32px;
+    margin: -0.25rem -0.35rem 0 0;
+    padding: 0 0.5rem;
+    border: 0;
+    background: transparent;
+    color: #475569;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .konus-hide-btn:hover,
+  .konus-hide-btn:focus-visible {
+    color: #0f1a2b;
   }
   .konus-action-btn {
     margin-top: 0.45rem;
@@ -346,33 +337,22 @@ const { mode, formSelector } = Astro.props;
       const mode = root.dataset.konusMode || "cv";
       const formSel = root.dataset.konusForm || "form";
       const form = document.querySelector<HTMLFormElement>(formSel);
-      const toggle = root.querySelector<HTMLButtonElement>("[data-konus-toggle]");
-      if (!form || !toggle) return;
+      if (!form) return;
 
       let enabled = true;
       try {
         if (localStorage.getItem(STORAGE_KEY) === "0") enabled = false;
       } catch {}
 
-      function syncToggle() {
-        toggle!.setAttribute("aria-pressed", enabled ? "true" : "false");
-        toggle!.textContent = enabled ? "פעיל ✓" : "כבוי";
-        if (!enabled) {
-          form!.querySelectorAll<HTMLElement>(".konus-bubble, .konus-help-btn").forEach((el) => {
+      function setEnabled(on: boolean) {
+        enabled = on;
+        try { localStorage.setItem(STORAGE_KEY, on ? "1" : "0"); } catch {}
+        if (!on) {
+          form!.querySelectorAll<HTMLElement>(".konus-bubble").forEach((el) => {
             el.hidden = true;
-          });
-        } else {
-          form!.querySelectorAll<HTMLElement>(".konus-help-btn").forEach((el) => {
-            el.hidden = false;
           });
         }
       }
-
-      toggle.addEventListener("click", () => {
-        enabled = !enabled;
-        try { localStorage.setItem(STORAGE_KEY, enabled ? "1" : "0"); } catch {}
-        syncToggle();
-      });
 
       const fields = form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
         'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea',
@@ -394,7 +374,8 @@ const { mode, formSelector } = Astro.props;
           `<div class="konus-avatar" aria-hidden="true">${CONE_SVG}` +
           `<span class="konus-badge konus-badge--good">✓</span>` +
           `<span class="konus-badge konus-badge--fix">!</span></div>` +
-          `<div class="min-w-0 flex-1"><p class="m-0 font-bold" data-k-msg></p><div data-k-actions></div></div>`;
+          `<div class="min-w-0 flex-1"><p class="m-0 font-bold" data-k-msg></p><div data-k-actions></div></div>` +
+          `<button type="button" class="konus-hide-btn" data-k-hide aria-label="הסתרת העוזר קונוס">הסתרה</button>`;
         field.insertAdjacentElement("afterend", bubble);
 
         const existingDesc = field.getAttribute("aria-describedby") || "";
@@ -402,6 +383,10 @@ const { mode, formSelector } = Astro.props;
 
         const msgEl = bubble.querySelector<HTMLElement>("[data-k-msg]")!;
         const actEl = bubble.querySelector<HTMLElement>("[data-k-actions]")!;
+        bubble.querySelector<HTMLButtonElement>("[data-k-hide]")!.addEventListener("click", () => {
+          setEnabled(false);
+          field.focus();
+        });
 
         function showBubble(state: "idle" | "thinking" | "good" | "fix", text: string, action?: { label: string; onClick: () => void }) {
           if (!enabled) return;
@@ -429,6 +414,7 @@ const { mode, formSelector } = Astro.props;
             helpBtn.textContent = "מה לכתוב כאן?";
             helpBtn.addEventListener("click", (e) => {
               e.preventDefault();
+              if (!enabled) setEnabled(true);
               showBubble("idle", `${spec.hint} ${spec.example}`, {
                 label: "הבנתי",
                 onClick: () => { bubble.hidden = true; field.focus(); },
@@ -486,7 +472,6 @@ const { mode, formSelector } = Astro.props;
         });
       });
 
-      syncToggle();
     });
   })();
 </script>

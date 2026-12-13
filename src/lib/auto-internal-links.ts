@@ -63,11 +63,11 @@ export const ANCHOR_MATRIX: AnchorRule[] = [
   { phrase: "חישוב עמלות", href: "/services/field-agent-calculator/", title: "מחשבון סוכני שטח ושווי רכב" },
   { phrase: "מחשבון שכר", href: "/services/field-agent-calculator/", title: "מחשבון סוכני שטח ושווי רכב" },
 
-  { phrase: "נקודות תעבורה", href: "/services/driver-shield/", title: "מגן נהג - פענוח והקלה בדוחות תעבורה" },
-  { phrase: "מצלמת מהירות", href: "/services/driver-shield/", title: "מגן נהג - פענוח והקלה בדוחות תעבורה" },
-  { phrase: "דוח מהירות", href: "/services/driver-shield/", title: "מגן נהג - פענוח והקלה בדוחות תעבורה" },
-  { phrase: "דוח תנועה", href: "/services/driver-shield/", title: "מגן נהג - פענוח והקלה בדוחות תעבורה" },
-  { phrase: "מגן נהג", href: "/services/driver-shield/", title: "מגן נהג - פענוח והקלה בדוחות תעבורה" },
+  { phrase: "נקודות תעבורה", href: "/services/driver-shield/", title: "מגן נהג וערעורים - פענוח והקלה בדוחות תעבורה" },
+  { phrase: "מצלמת מהירות", href: "/services/driver-shield/", title: "מגן נהג וערעורים - פענוח והקלה בדוחות תעבורה" },
+  { phrase: "דוח מהירות", href: "/services/driver-shield/", title: "מגן נהג וערעורים - פענוח והקלה בדוחות תעבורה" },
+  { phrase: "דוח תנועה", href: "/services/driver-shield/", title: "מגן נהג וערעורים - פענוח והקלה בדוחות תעבורה" },
+  { phrase: "מגן נהג", href: "/services/driver-shield/", title: "מגן נהג וערעורים - פענוח והקלה בדוחות תעבורה" },
 
   { phrase: "הוכחת עמלות", href: "/goready/", title: "מגיעים מוכנים - מערך הראיות המוגן של עודד פרץ" },
   { phrase: "תיעוד מעסיק", href: "/goready/", title: "מגיעים מוכנים - מערך הראיות המוגן של עודד פרץ" },

@@ -1,7 +1,11 @@
 ---
 /**
- * LegalWhatHappened.astro (Item 29)
- * Shared "מה קרה לכם?" 4-button triage section for the citizen self-help legal track.
+ * LegalWhatHappened.astro (Item 29, compacted 13.12.2026)
+ * Shared "מה קרה לכם?" list for the citizen self-help legal track: used as-is on the home page (#legal)
+ * and at the top of /services/, so both look the same.
+ * One compact row per situation: small photo (same Nano Banana set as the home carousel) + one sentence
+ * + price + arrow. The service name is not repeated as a second line (Oded: "רשימה מבלבלת"); it stays
+ * in the link's accessible name only.
  * Prices come exclusively from src/config/prices.ts (never hardcoded).
  */
 import { PRICES } from "../config/prices";
@@ -20,6 +24,7 @@ const options = [
     href: "/services/driver-shield/",
     priceId: "driver_shield" as const,
     price: `${PRICES.driver_shield} ₪`,
+    img: "parking",
   },
   {
     title: "חייבים לי כסף",
@@ -27,6 +32,7 @@ const options = [
     href: "/services/small-claim-filing/",
     priceId: "small_claim_filing" as const,
     price: `${PRICES.small_claim_filing} ₪`,
+    img: "small-claim",
   },
   {
     title: "קיבלתי מכתב דרישה",
@@ -34,6 +40,7 @@ const options = [
     href: "/services/demand-letter-response/",
     priceId: "demand_letter_response" as const,
     price: `${PRICES.demand_letter_response} ₪`,
+    img: "letter",
   },
   {
     title: "רוצה לבדוק חוזה לפני שחותמים",
@@ -41,6 +48,7 @@ const options = [
     href: "/services/before-you-sign/",
     priceId: "before_you_sign" as const,
     price: `${PRICES.before_you_sign} ₪`,
+    img: "contract",
   },
 ];
 ---
@@ -49,50 +57,107 @@ const options = [
   id={id}
   class:list={[
     "compact-block bg-white border-b border-[#E4E4E0] scroll-mt-20",
-    compact ? "py-6 sm:py-8" : "py-8 sm:py-12",
+    compact ? "py-6 sm:py-8" : "py-7 sm:py-10",
   ]}
   dir="rtl"
   aria-labelledby={`${id}-heading`}
 >
   <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="mb-4 sm:mb-6">
+    <div class="mb-3 sm:mb-4">
       <p class="text-xs font-extrabold text-[var(--color-sign-blue)] m-0 mb-1">עזרה משפטית בלי עורך דין</p>
       <h2 id={`${id}-heading`} class="text-xl sm:text-2xl font-extrabold text-[var(--color-ink)] m-0">
         מה קרה לכם?
       </h2>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+    <ul class="lwh-list" role="list">
       {options.map((opt) => (
-        <a
-          href={opt.href}
-          class="group flex flex-col justify-between gap-3 rounded-[8px] border border-[#E2E5E9] hover:border-[var(--color-sign-blue)] bg-white p-4 sm:p-5 text-right no-underline transition-colors min-h-[112px]"
-        >
-          <div>
-            <span class="block text-base sm:text-lg font-extrabold text-[var(--color-ink)] group-hover:text-[var(--color-sign-blue-dark)] leading-snug">
-              {opt.title}
-            </span>
-            <span class="block text-xs sm:text-sm font-semibold text-[var(--color-text)] mt-1">
-              {opt.service}
-            </span>
-          </div>
-          <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#E2E5E9]">
-            <span
-              class="inline-flex items-center rounded-md bg-[var(--color-ground)] border border-[#E2E5E9] px-2.5 py-0.5 text-xs sm:text-sm font-extrabold text-[var(--color-sign-blue-dark)]"
-              data-live-price={opt.priceId}
-            >
-              {opt.price}
-            </span>
-            <svg class="sign-arrow-sm text-[var(--color-sign-blue)]" width="20" height="14" viewBox="0 0 46 30" aria-hidden="true">
+        <li>
+          <a href={opt.href} class="lwh-row group" aria-label={`${opt.title}: ${opt.service}, ${opt.price}`}>
+            <img
+              class="lwh-thumb"
+              src={`/images/services/${opt.img}-160.webp`}
+              alt=""
+              width="160"
+              height="120"
+              loading="lazy"
+              decoding="async"
+            />
+            <span class="lwh-title">{opt.title}</span>
+            <span class="lwh-price" data-live-price={opt.priceId}>{opt.price}</span>
+            <svg class="lwh-arrow sign-arrow-sm" width="20" height="14" viewBox="0 0 46 30" aria-hidden="true">
               <path d="M44 15H10M20 4 8 15l12 11" fill="none" stroke="currentColor" stroke-width="5" />
             </svg>
-          </div>
-        </a>
+          </a>
+        </li>
       ))}
-    </div>
+    </ul>
 
-    <p class="mt-4 text-xs sm:text-sm text-[var(--color-text)] leading-relaxed m-0">
+    <p class="mt-3 text-xs sm:text-sm text-[var(--color-text)] leading-relaxed m-0">
       אנחנו לא עורכי דין. מקבלים מסמך מסודר ומגישים בעצמכם. מידע כללי, לא ייעוץ משפטי.
     </p>
   </div>
 </section>
+
+<style>
+  /* One list, not four blocks: a single bordered frame with hairline dividers; two columns from 640px. */
+  .lwh-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid #e2e5e9;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #ffffff;
+  }
+  .lwh-list > li + li { border-top: 1px solid #e2e5e9; }
+  @media (min-width: 640px) {
+    .lwh-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lwh-list > li + li { border-top: 0; }
+    .lwh-list > li:nth-child(n + 3) { border-top: 1px solid #e2e5e9; }
+    .lwh-list > li:nth-child(even) { border-inline-start: 1px solid #e2e5e9; }
+  }
+  .lwh-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 64px;
+    padding: 8px 12px 8px 14px;
+    color: var(--color-ink);
+    text-decoration: none !important;
+    transition: background-color 160ms ease;
+  }
+  .lwh-row:hover { background: #f4f7fb; }
+  .lwh-row:focus-visible { outline: 3px solid var(--color-sign-blue); outline-offset: -3px; }
+  .lwh-thumb {
+    flex: 0 0 auto;
+    width: 64px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 4px;
+    background: #e9e8e3;
+  }
+  .lwh-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+  .lwh-row:hover .lwh-title { color: var(--color-sign-blue-dark); }
+  .lwh-price {
+    flex: 0 0 auto;
+    font-size: 0.9375rem;
+    font-weight: 800;
+    color: var(--color-sign-blue-dark);
+    white-space: nowrap;
+  }
+  .lwh-arrow { flex: 0 0 auto; color: var(--color-sign-blue); }
+  @media (min-width: 1024px) {
+    .lwh-row { min-height: 72px; padding: 10px 14px 10px 18px; }
+    .lwh-thumb { width: 72px; height: 54px; }
+    .lwh-title { font-size: 1.0625rem; }
+  }
+</style>

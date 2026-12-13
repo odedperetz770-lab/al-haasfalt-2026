@@ -50,8 +50,9 @@ test("spacing: the CV shell collapses only in the intro state, only on phones; t
 test("assistant: one pill named 'העוזר החכם', no standalone X, no hiding on the home page", () => {
   const w = read("src/components/LegalConciergeWidget.astro");
   assert.ok(!w.includes('id="legal-concierge-dismiss"'), "standalone X removed");
-  assert.ok(/<span class="concierge-label[^"]*">העוזר החכם<\/span>/.test(w), "accessible/visible name");
-  assert.ok(/id="legal-concierge-trigger"[\s\S]{0,60}class="[^"]*min-h-\[48px\][^"]*min-w-\[48px\]/.test(w));
+  const l = read("src/components/ConciergeLauncher.astro");
+  assert.ok(/<span class="concierge-label[^"]*">העוזר החכם<\/span>/.test(l), "accessible/visible name");
+  assert.ok(/\.concierge-launch \{[\s\S]*?min-height: 44px;/.test(l), "44px touch target");
   assert.ok(!/const isHiddenOnMobile =\s*currentPath === "\/" \|\|/.test(w), "home not in the phone-hide list");
   assert.ok(!w.includes('const shouldHideMobile = p === "/" ||'), "home not in the client-side hide list");
   const css = read("src/styles/pilot-theme.css");
@@ -75,24 +76,20 @@ test("assistant: close inside the panel header, 48x48, spaced from the title; us
   assert.ok(w.includes('closeBtn?.addEventListener("click", closeToLauncher);'));
 });
 
-test("assistant: mobile Konus-only corner circle, hidden while cookie banner is open, desktop pill intact", () => {
+test("assistant: fixed strip under the site header (Oded 13.12.2026), in the page flow, speech bubble not Konus", () => {
   const w = read("src/components/LegalConciergeWidget.astro");
-  assert.ok(w.includes('aria-label="העוזר קונוס"'), "accessible name");
-  assert.ok(w.includes("html.alh-cookie-open #legal-concierge-trigger-wrap"), "hidden while cookie banner is open");
-  assert.ok(/<span class="concierge-label[^"]*">העוזר החכם<\/span>/.test(w), "label in the launcher");
-  assert.ok(!read("src/styles/global.css").includes("#legal-concierge-trigger-wrap"), "global.css must never hide #legal-concierge-trigger-wrap on mobile");
-  assert.ok(w.includes("bg-[var(--color-sign-blue)]") || w.includes("bg-[#1F5FBF]"), "fixed --color-sign-blue (#1F5FBF) logo-blue color");
-  assert.ok(!w.includes("is-compact"), "no compact circle state");
-  assert.ok(!w.includes("is-waiting"), "no waiting/hidden state");
-  assert.ok(!w.includes("wrap.style.translate"), "no vertical jumping");
-  const css = read("src/styles/pilot-theme.css");
-  assert.ok(!css.includes(".is-compact"), "no compact circle CSS");
-  assert.ok(!css.includes(".is-waiting"), "no waiting/hidden CSS");
+  const l = read("src/components/ConciergeLauncher.astro");
+  const layout = read("src/layouts/BaseLayout.astro");
+  assert.ok(l.includes('aria-label="העוזר החכם"'), "accessible name: the smart assistant");
+  assert.ok(!l.includes("קונוס") && !w.includes('aria-label="העוזר קונוס"'), "Konus is only the form helper (FormHelper.astro)");
+  assert.ok(/<Header \/>\s*\{[^}]*<ConciergeLauncher \/>\}\s*<main/.test(layout), "rendered right under the header, before <main>");
+  assert.ok(!/position:\s*(fixed|sticky|absolute)/.test(l) && !/class="[^"]*\b(fixed|sticky)\b/.test(l), "in the page flow: not floating, not following the scroll");
+  assert.ok(!w.includes('id="legal-concierge-trigger"'), "no second (floating) launcher in the widget");
+  assert.ok(!w.includes("initMobileOverlapGuard") && !w.includes("ah-concierge-pos-v1"), "no dodging or dragging code left");
+  assert.ok(!read("src/styles/global.css").includes("#legal-concierge-trigger-wrap"), "global.css never hides the launcher");
   const stack = read("src/lib/mobile-float-stack.ts");
   assert.ok(!/querySelectorAll[\s\S]{0,160}#legal-concierge-trigger-wrap/.test(stack), "never hidden on scroll");
   assert.ok(stack.includes('#legal-concierge-panel'), "concierge modal focus does not slide bottom bar");
-  assert.ok(!read("src/pages/services/small-claim-filing.astro").includes("#legal-concierge-trigger-wrap"), "no top override on small-claim-filing");
-  assert.ok(!read("src/pages/services/statement-of-defense.astro").includes("#legal-concierge-trigger-wrap"), "no top override on statement-of-defense");
 });
 
 test("documents menu strip: no 'from 5 ₪' / full-scan promise in the shared strip or the menus", () => {
