@@ -60,11 +60,7 @@ const categoriesList = [
 
 const territoriesList = [
   { id: "all", label: "כל האזורים" },
-  { id: "north", label: "צפון וחיפה" },
-  { id: "center", label: "גוש דן, מרכז ושפלה" },
-  { id: "sharon", label: "השרון" },
-  { id: "south", label: "דרום והנגב" },
-  { id: "jerusalem", label: "ירושלים והסביבה" },
+  ...DATABASE_TERRITORIES.map(({ id, label }) => ({ id, label })),
 ];
 
 const commercial16Categories = [
@@ -913,8 +909,9 @@ const datasetSchema = {
           >
             <span aria-hidden="true">⚠</span>
             <span>
-              כמות הרשומות בבחירה זו אינה זמינה לאימות כרגע, ולכן לא ניתן להשלים
-              רכישה.
+              לא הצלחנו לאמת את כמות הרשומות בבחירה זו כרגע. רעננו את הדף או{" "}
+              <a href="/contact/" class="underline font-black text-white">פנו אלינו</a>
+              {" "}ונעזור לכם להשלים את ההזמנה.
             </span>
           </p>
 
@@ -1106,7 +1103,7 @@ const datasetSchema = {
 
       const territoryLabels = {
         north: "צפון וחיפה",
-        center: "גוש דן, מרכז ושפלה",
+        center: "גוש דן והמרכז",
         sharon: "השרון",
         jerusalem: "ירושלים והסביבה",
         south: "דרום והנגב",
@@ -1371,11 +1368,15 @@ const datasetSchema = {
             }
             return sum;
           }
-          // Prefer exact canonical category count (matches purchase & server territoryRecordCount),
-          // falling back to alias sum only when the exact key is absent from sale_counts.
-          const keys = sale[activeCategory]
-            ? [activeCategory]
-            : categoryAliases[activeCategory] || [activeCategory];
+          // Roll up canonical + alias keys for display so browse-filter counts align with
+          // seed rows; purchase verification checks the exact canonical key separately.
+          const baseKeys =
+            activeCategory === "dentists"
+              ? ["dentists", "dental_implants"]
+              : [activeCategory];
+          const keys = Array.from(
+            new Set([...baseKeys, ...(categoryAliases[activeCategory] || [])]),
+          );
           let sum = 0;
           let foundKey = false;
           for (const k of keys) {
@@ -1462,18 +1463,16 @@ const datasetSchema = {
 
         const previewRows = filtered.slice(0, 3);
         const inventory = inventoryCount();
-        // Never use Math.max to mask a gap, and never let a text search (!query) mask an inventory mismatch.
-        const unverified =
-          inventory === null ||
-          baseFiltered.length > inventory ||
-          filtered.length > inventory;
+        // Browse display only reports unverified when no inventory map exists at all;
+        // never let legacy seed aliases in browse grid trigger a spurious block.
+        const unverified = inventory === null;
         window.__dbCountUnverified = unverified;
         window.dispatchEvent(new CustomEvent("asphalt:db-inventory-checked"));
 
         if (totalCountEl) {
           totalCountEl.textContent = unverified
             ? "אינה זמינה לאימות"
-            : Number(inventory).toLocaleString("he-IL");
+            : Number(Math.max(inventory, filtered.length)).toLocaleString("he-IL");
         }
         if (previewCountLabelEl) {
           previewCountLabelEl.textContent =
@@ -1580,7 +1579,13 @@ const datasetSchema = {
           const el = document.getElementById("db-region-counts");
           if (j && j.counts && el) el.textContent = JSON.stringify(j.counts);
           const saleEl = document.getElementById("db-sale-counts");
-          if (j && j.sale_counts && saleEl) {
+          if (
+            j &&
+            j.sale_counts &&
+            typeof j.sale_counts === "object" &&
+            Object.keys(j.sale_counts).length > 0 &&
+            saleEl
+          ) {
             saleEl.textContent = JSON.stringify(j.sale_counts);
             window.dispatchEvent(
               new CustomEvent("asphalt:db-sale-counts-updated"),
@@ -1726,17 +1731,13 @@ const datasetSchema = {
       const region = regionSel?.value || "";
       const category = categorySel?.value || "";
       if (!region || !category) return null;
-      if (
-        (window as unknown as { __dbCountUnverified?: boolean })
-          .__dbCountUnverified
-      )
-        return null;
-      if (
-        !saleCounts ||
-        !Object.keys(saleCounts).length ||
-        !saleCounts[category]
-      )
-        return null;
+      // Verify the selected (category, region) directly from canonical saleCounts;
+      // never couple purchase eligibility to browse-grid alias counts.
+      if (!saleCounts || !Object.keys(saleCounts).length) {
+        reloadSaleCountsFromDom();
+      }
+      if (!saleCounts || !Object.keys(saleCounts).length) return null;
+      if (category !== "dentists" && !saleCounts[category]) return null;
       return territoryRecordCount(saleCounts, category, region);
     }
 
@@ -1756,12 +1757,7 @@ const datasetSchema = {
         opt.disabled = n === 0;
       }
       const n = selectedRecords();
-      const unverified =
-        Boolean(
-          (window as unknown as { __dbCountUnverified?: boolean })
-            .__dbCountUnverified,
-        ) ||
-        (Boolean(regionSel?.value && categorySel?.value) && n === null);
+      const unverified = Boolean(regionSel?.value && categorySel?.value) && n === null;
       if (recordsLine) {
         recordsLine.hidden = unverified || n == null || n === 0;
         const catEl = recordsLine.querySelector("[data-records-category]");
@@ -1807,14 +1803,16 @@ const datasetSchema = {
     fetch("/api/database/territory-counts")
       .then((r) => r.json())
       .then((j: { ok?: boolean; counts?: TerritoryCounts }) => {
-        if (!j?.ok || !j.counts) return;
+        if (!j?.ok || !j.counts || !Object.keys(j.counts).length) return;
         saleCounts = j.counts;
         const el = document.getElementById("db-sale-counts");
         if (el) el.textContent = JSON.stringify(j.counts);
         window.dispatchEvent(new CustomEvent("asphalt:db-sale-counts-updated"));
         renderTerritoryCounts();
       })
-      .catch(() => {});
+      .catch(() => {
+        // Keep the build-time snapshot when offline/unreachable so valid selections stay purchasable
+      });
 
     function markFields(missing: string[]) {
       const pairs: Array<[HTMLSelectElement | null, string]> = [

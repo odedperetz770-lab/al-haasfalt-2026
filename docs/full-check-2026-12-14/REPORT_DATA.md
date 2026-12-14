@@ -89,3 +89,17 @@
 | `cv-summary` | 2–3 משפטים קצרים על הניסיון והכיוון שלכם (60–600 תווים). | למשל: `איש מכירות שטח עם 5 שנות ניסיון בענף המזון, ניהול 80 לקוחות וגיוס קווים חדשים.` |
 | `cv-role` | כתבו תפקיד ממוקד ולא 'כל עבודה'. | למשל: `סוכן מכירות שטח / מנהל תיקי לקוחות / טכנאי שירות.` |
 | `cv-achievements` | הוסיפו לפחות מספר אחד (לקוחות, אחוזי גידול או שנות ניסיון). | למשל: `הגדלת מכירות ב-20% תוך שנה וגיוס 15 לקוחות חדשים.` |
+
+---
+
+## סעיף 0.9: תיקון באג אימות הרכישה במאגר B2B
+
+- **שורש התקלה (3 גורמים שהצטברו):**
+  1. פונקציית תצוגת הסינון `updateGrid()` ב-`src/pages/database/index.astro` השוותה את מספר הרשומות של `seed_businesses.json` לפי רשימת כינויים רחבה (`categoryAliases` — למשל 7 מפתחות ישנים תחת `work_tools` ו-4 תחת `claddings`) מול מפתח בודד ב-`sale_counts` (למשל `sale['work_tools']`), ולכן `baseFiltered.length > inventory` הרים `window.__dbCountUnverified = true`.
+  2. פונקציית הרכישה `selectedRecords()` של `#agent-unlock` חסמה רכישה בכל פעם ש-`window.__dbCountUnverified` היה `true` — גם כשבתיבת הרכישה נבחרו קטגוריה וטריטוריה תקינות לחלוטין. בנוסף, תגובת ריקון `{}` מ-`/api/database-stats` עלולה הייתה לדרוס את ה-`saleCounts` הבנוי.
+  3. חוסר אחידות בתווית האזור `"גוש דן והמרכז"` (שבקובץ `database-access.ts`) מול `"גוש דן, מרכז ושפלה"` ב-`database/index.astro`.
+- **התיקון:**
+  1. הפרדה מלאה בין ספירת תצוגת החיפוש לבין אימות הרכישה (`selectedRecords()` מאמת ישירות `(category, region)` מול `saleCounts` דרך `territoryRecordCount`).
+  2. איחוד ספירת התצוגה (`inventoryCount()`) כך שתסכום את אותם מפתחות כינוי שבהם משתמש הסינון, ומניעת דריסה כש-`/api/database-stats` או `/api/database/territory-counts` מחזירים מפה ריקה.
+  3. איחוד שמות הטריטוריות מתוך `DATABASE_TERRITORIES` (`גוש דן והמרכז`).
+  4. במקרה של כשל שרת אמיתי ב-`/api/database-stats` או `/api/database/territory-counts`: החזרת הודעה ברורה בעברית פשוטה + שליחת התראה במייל לתמיכה (`TO_EMAIL`) דרך `sendEmail`, והוספת בדיקת יחידה `src/lib/database-territory-verification.test.ts` על כל 16×5 = 80 הצירופים.

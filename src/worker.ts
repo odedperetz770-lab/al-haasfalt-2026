@@ -14192,7 +14192,13 @@ const worker = {
           },
         });
       } catch (e: any) {
-        return Response.json({ ok: false, error: e.message || String(e) }, { status: 500 });
+        const errMsg = e?.message || String(e);
+        await sendEmail(env, {
+          to: TO_EMAIL,
+          subject: "התראת אימות מאגר עסקים — /api/database-stats נכשל",
+          html: `<div dir="rtl" style="font-family:Arial,sans-serif"><p>בקשת האימות <code>/api/database-stats</code> נכשלה בשרת.</p><p>שגיאה: ${escapeHtml(errMsg)}</p></div>`,
+        }).catch(() => null);
+        return Response.json({ ok: false, error: errMsg, userMessage: "לא הצלחנו לאמת את ספירת הרשומות מול השרת כרגע." }, { status: 500 });
       }
     }
 
@@ -14214,7 +14220,13 @@ const worker = {
         }
         return Response.json({ ok: true, counts, lastUpdated }, { headers: { "Content-Type": "application/json" } });
       } catch (e: any) {
-        return Response.json({ ok: false, error: e.message || String(e) }, { status: 500 });
+        const errMsg = e?.message || String(e);
+        await sendEmail(env, {
+          to: TO_EMAIL,
+          subject: "התראת אימות מאגר עסקים — /api/database/territory-counts נכשל",
+          html: `<div dir="rtl" style="font-family:Arial,sans-serif"><p>בקשת האימות <code>/api/database/territory-counts</code> נכשלה בשרת.</p><p>שגיאה: ${escapeHtml(errMsg)}</p></div>`,
+        }).catch(() => null);
+        return Response.json({ ok: false, error: errMsg, userMessage: "לא הצלחנו לאמת את ספירת הרשומות מול השרת כרגע." }, { status: 500 });
       }
     }
 
