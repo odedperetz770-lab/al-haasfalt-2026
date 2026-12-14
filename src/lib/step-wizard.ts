@@ -102,7 +102,8 @@ export function setupStepWizard(form: HTMLFormElement, opts: StepWizardOptions =
     for (const field of fields) {
       if (!field.checkValidity()) {
         field.reportValidity();
-        field.focus();
+        field.scrollIntoView({ behavior: "smooth", block: "center" });
+        field.focus({ preventScroll: true });
         return false;
       }
     }

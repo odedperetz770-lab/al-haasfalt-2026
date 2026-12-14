@@ -7768,37 +7768,56 @@ async function handleSendAppeal(request: Request, env: Env): Promise<Response> {
 
     // 3. בניית תוכן המכתב המשפטי
     const legalInfo = LEGAL_DATABASE[LEGAL_KEY_ALIASES[department] || department];
-    const emailSubject = `ערעור ובקשה לביטול ${dept.name.startsWith("דוח") ? dept.name : `דוח ${dept.name}`} מס' ${doh_number} - ${full_name}`;
+    const cleanCity = String(city || "").trim();
+    const cityDisplay = /^(עיריית|מועצה|רשות)/.test(cleanCity)
+      ? cleanCity
+      : cleanCity
+        ? `עיריית/רשות מקומית ${cleanCity}`
+        : "[להשלים: שם הרשות המקומית]";
+    const cleanDohNumber = String(doh_number || "").trim() || "[להשלים: מספר דוח]";
+    const cleanFullName = String(full_name || "").trim() || "[להשלים: שם מלא]";
+    const rawDohDate = String(doh_date || "").trim();
+    const dohMatch = /^(\d{4})-(\d{2})-(\d{2})/.exec(rawDohDate);
+    const formattedDohDate = dohMatch
+      ? `${dohMatch[3]}.${dohMatch[2]}.${dohMatch[1]}`
+      : rawDohDate || new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jerusalem", day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date()).replace(/\//g, ".");
+
+    const emailSubject = `ערעור ובקשה לביטול ${dept.name.startsWith("דוח") ? dept.name : `דוח ${dept.name}`} מס' ${cleanDohNumber} - ${cleanFullName}`;
+
+    const senderLines = [
+      `- שם מלא: ${cleanFullName}`,
+      user_id ? `- ת.ז.: ${String(user_id).trim()}` : "",
+      address ? `- כתובת למשלוח דואר: ${String(address).trim()}` : "",
+      user_phone ? `- טלפון: ${String(user_phone).trim()}` : "",
+      user_email ? `- דוא"ל: ${String(user_email).trim()}` : "",
+    ].filter(Boolean).join("\n");
+
+    const hasAttachments = Boolean(data.hasAttachments || (Array.isArray(data.attachments) && data.attachments.length > 0));
+    const attachmentsBlock = hasAttachments
+      ? `\n\nראיות ומסמכים מצורפים:\n1. צילום הודעת תשלום הקנס (דוח מס' ${cleanDohNumber}).\n2. מסמכים וראיות התומכים בטענותיי (מצורפים להודעה זו).`
+      : "";
 
     const emailBody = `לכבוד:
-מחלקת ${dept.name}, עיריית/רשות מקומית ${city}
+מחלקת ${dept.name}, ${cityDisplay}
 
-הנדון: ערעור ובקשה לביטול דוח מס' ${doh_number}
-תאריך רישום הדוח: ${doh_date || new Date().toLocaleDateString('he-IL')}
+הנדון: ערעור ובקשה לביטול דוח מס' ${cleanDohNumber}
+תאריך רישום הדוח: ${formattedDohDate}
 
 שלום רב,
 
 אבקש בזאת לבטל את הדוח שבנדון בהתאם להוראות ${legalInfo?.primaryLaw || 'הדין'}:
 
 פרטי הפונה:
-- שם מלא: ${full_name}
-- ת.ז.: ${user_id}
-- כתובת למשלוח דואר: ${address}
-- טלפון: ${user_phone}
-- דוא"ל: ${user_email || 'לא צוין'}
+${senderLines}
 
 נימוקי הערעור:
-${reasons}
-
-ראיות ומסמכים מצורפים:
-1. צילום הודעת תשלום הקנס (דוח מס' ${doh_number}).
-2. מסמכים וראיות התומכים בטענותיי (מצורפים להודעה זו).
+${String(reasons || "").trim() || "[להשלים: פירוט נימוקי הערעור]"}${attachmentsBlock}
 
 לאור האמור לעיל, אבקש להורות על ביטול הדוח.
 
 בכבוד רב,
-${full_name}
-(נשלח באמצעות מערכת מגן נהג - אסמכתא: ${sessionId})`;
+${cleanFullName}
+(אסמכתא: ${sessionId})`;
 
     // 4. שמירת הפנייה ב-D1
     try {

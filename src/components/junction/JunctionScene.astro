@@ -17,11 +17,15 @@ import {
 } from "../../content/junction-page";
 
 const hasJunctionImage = existsSync(join(process.cwd(), JUNCTION_IMAGE_PUBLIC_PATH));
+const signBgMap: Record<string, string> = {
+  shetach: "/images/home/sign-shetach.webp",
+  legal: "/images/home/sign-legal.webp",
+};
 ---
 
 <section class="jx" id="junction" dir="rtl" aria-labelledby="jx-title" data-junction>
   {hasJunctionImage ? (
-    <img class="jx-img" src={JUNCTION_IMAGE_SRC} width="1920" height="1080" alt="" fetchpriority="high" decoding="async" />
+    <img class="jx-img" src={JUNCTION_IMAGE_SRC} srcset={JUNCTION_FALLBACK_SRCSET} sizes="100vw" width="1280" height="720" alt="" fetchpriority="high" decoding="async" />
   ) : (
     <img class="jx-img" src={JUNCTION_FALLBACK_SRC} srcset={JUNCTION_FALLBACK_SRCSET} sizes="100vw" width="1280" height="720" alt="" fetchpriority="high" decoding="async" />
   )}
@@ -30,7 +34,11 @@ const hasJunctionImage = existsSync(join(process.cwd(), JUNCTION_IMAGE_PUBLIC_PA
     <div class="jx-signs">
       {J.signs.map((s, i) => (
         <div class={`jx-col jx-col--${i}`}>
-          <a class:list={["jx-sg", s.side === "left" && "jx-sg--l"]} href={s.href} data-junction-sign={s.id}>
+          <a class:list={["jx-sg", `jx-sg--${s.id}`, s.side === "left" && "jx-sg--l"]} href={s.href} data-junction-sign={s.id}>
+            {signBgMap[s.id] && (
+              <img class="jx-sg-bg" src={signBgMap[s.id]} width="1344" height="756" alt="" aria-hidden="true" loading="eager" decoding="async" />
+            )}
+            <span class="jx-sg-tint" aria-hidden="true"></span>
             <span class="jx-ar" aria-hidden="true">{s.arrow}</span>
             <span class="jx-tx"><b>{s.title}</b><span>{s.subtitle}</span></span>
           </a>
@@ -46,14 +54,16 @@ const hasJunctionImage = existsSync(join(process.cwd(), JUNCTION_IMAGE_PUBLIC_PA
 
 <style>
   .jx {
-    --jx-sign: #1f5fbf;
+    --jx-sign: #1b56b0;
+    --jx-sign-shetach: #1b56b0;
+    --jx-sign-legal: #2570cc;
     --jx-yel: #f5c518;
     position: relative;
     overflow: hidden;
     min-height: calc(100svh - 60px);
     display: grid;
     place-items: center;
-    padding: 28px 16px 70px;
+    padding: 32px 16px 70px;
     background: #1d1f22;
     color: #fff;
   }
@@ -64,13 +74,12 @@ const hasJunctionImage = existsSync(join(process.cwd(), JUNCTION_IMAGE_PUBLIC_PA
     height: 100%;
     object-fit: cover;
     transform-origin: 50% 62%;
-    animation: jx-zoom 4s cubic-bezier(0.22, 0.6, 0.2, 1) both;
   }
   .jx::after {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(15, 16, 18, 0.55), rgba(15, 16, 18, 0.18) 45%, rgba(15, 16, 18, 0.78));
+    background: linear-gradient(180deg, rgba(15, 16, 18, 0.58), rgba(15, 16, 18, 0.22) 45%, rgba(15, 16, 18, 0.78));
   }
   .jx-in {
     position: relative;
@@ -78,15 +87,21 @@ const hasJunctionImage = existsSync(join(process.cwd(), JUNCTION_IMAGE_PUBLIC_PA
     width: 100%;
     max-width: 980px;
     text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
   #junction .jx-brand {
+    position: relative;
+    z-index: 2;
     color: #fff;
     font-weight: 800;
     letter-spacing: 0.02em;
     font-size: clamp(30px, 6vw, 52px);
-    line-height: 1.1;
-    margin: 0;
-    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5);
+    line-height: 1.12;
+    margin: 0 auto 28px;
+    text-align: center;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
   }
   .jx-brand small {
     display: block;
@@ -97,20 +112,20 @@ const hasJunctionImage = existsSync(join(process.cwd(), JUNCTION_IMAGE_PUBLIC_PA
     color: #efeae2;
   }
   .jx-signs {
+    width: 100%;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
     gap: 18px;
-    margin-top: 30px;
+    margin-top: 0;
     align-items: start;
   }
   .jx-col {
     display: grid;
     gap: 10px;
-    animation: jx-rise 0.8s ease-out both;
   }
-  .jx-col--0 { animation-delay: 1s; }
-  .jx-col--1 { animation-delay: 1.35s; }
   .jx-sg {
+    position: relative;
+    overflow: hidden;
     display: flex;
     align-items: center;
     gap: 16px;
@@ -124,6 +139,30 @@ const hasJunctionImage = existsSync(join(process.cwd(), JUNCTION_IMAGE_PUBLIC_PA
     box-shadow: inset 0 0 0 4px var(--jx-sign), inset 0 0 0 7px #fff, 0 14px 30px rgba(0, 0, 0, 0.4);
     transition: transform 0.18s ease, box-shadow 0.18s ease;
   }
+  .jx-sg--shetach {
+    --jx-sign: var(--jx-sign-shetach);
+  }
+  .jx-sg--legal {
+    --jx-sign: var(--jx-sign-legal);
+  }
+  .jx-sg-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.28;
+    pointer-events: none;
+  }
+  .jx-sg-tint {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(16, 48, 108, 0.46), rgba(16, 48, 108, 0.26));
+    pointer-events: none;
+  }
+  .jx-sg--legal .jx-sg-tint {
+    background: linear-gradient(135deg, rgba(25, 86, 175, 0.42), rgba(25, 86, 175, 0.22));
+  }
   .jx-sg--l { flex-direction: row-reverse; justify-content: flex-end; }
   .jx-sg:hover,
   .jx-sg:focus-visible,
@@ -132,10 +171,10 @@ const hasJunctionImage = existsSync(join(process.cwd(), JUNCTION_IMAGE_PUBLIC_PA
     box-shadow: inset 0 0 0 4px var(--jx-sign), inset 0 0 0 7px #fff, 0 22px 42px rgba(0, 0, 0, 0.55);
   }
   .jx-sg:focus-visible { outline: 3px solid var(--jx-yel); outline-offset: 4px; }
-  .jx-ar { font-size: 64px; font-weight: 800; line-height: 1; flex: none; }
-  .jx-tx { display: block; }
-  .jx-tx b { display: block; font-size: clamp(32px, 5.5vw, 46px); line-height: 1; font-weight: 800; }
-  .jx-tx span { display: block; margin-top: 8px; font-size: 17px; color: #dbe6f7; }
+  .jx-ar { position: relative; z-index: 1; font-size: 64px; font-weight: 800; line-height: 1; flex: none; }
+  .jx-tx { position: relative; z-index: 1; display: block; }
+  .jx-tx b { display: block; font-size: clamp(32px, 5.5vw, 46px); line-height: 1; font-weight: 800; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.28); }
+  .jx-tx span { display: block; margin-top: 8px; font-size: 17px; color: #f2f7ff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.28); }
   .jx-qk { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
   .jx-qk a {
     display: inline-flex;
@@ -164,14 +203,13 @@ const hasJunctionImage = existsSync(join(process.cwd(), JUNCTION_IMAGE_PUBLIC_PA
     animation: jx-drive 14s linear 1s both;
   }
   @keyframes jx-zoom { from { transform: scale(1.12); } to { transform: scale(1); } }
-  @keyframes jx-rise { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes jx-drive { from { background-position: 0 0; } to { background-position: 344px 0; } }
   @media (max-width: 420px) {
     .jx-sg { padding: 22px 20px; min-height: 130px; }
     .jx-ar { font-size: 52px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .jx-img, .jx-col, .jx-dash { animation: none; }
+    .jx-img, .jx-dash { animation: none; }
     .jx-sg { transition: none; }
   }
 </style>

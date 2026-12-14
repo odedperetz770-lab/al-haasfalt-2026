@@ -243,10 +243,6 @@
       if (!form || (!submittedForms.has(form) && !form.dataset.fxSubmitted)) {
         return;
       }
-      // If user is currently focused on a field typing, do not steal focus
-      if (document.activeElement && isField(document.activeElement) && document.activeElement !== el) {
-        return;
-      }
 
       showErr(el);
       if (!pending) {
@@ -263,7 +259,9 @@
           const target = all.find((f) => f.getClientRects().length > 0) ?? all[0];
           if (!target) return;
           if (form) {
-            const count = Array.from(form.querySelectorAll<HTMLElement>(".fx-bad")).filter((f) => f.getClientRects().length > 0).length || 1;
+            const fxBad = Array.from(form.querySelectorAll<HTMLElement>(".fx-bad")).filter((f) => f.getClientRects().length > 0);
+            const fvBad = Array.from(form.querySelectorAll<HTMLElement>(".fv-invalid")).filter((f) => f.getClientRects().length > 0 && !f.classList.contains("fx-bad"));
+            const count = (fxBad.length + fvBad.length) || all.length || 1;
             let sum = form.querySelector<HTMLElement>(".fx-summary");
             if (!sum) {
               sum = document.createElement("p");
@@ -275,11 +273,8 @@
               ? tx(`חסרים או לא תקינים ${count} שדות. סימנו אותם באדום.`, `${count} fields are missing or invalid. We marked them in red.`, `هناك ${count} حقول ناقصة أو غير صحيحة. علّمناها بالأحمر.`)
               : tx("חסר שדה אחד. סימנו אותו באדום.", "One field is missing. We marked it in red.", "ينقص حقل واحد. علّمناه بالأحمر.");
           }
-          // Only move focus on explicit submit if user isn't already typing in another valid field
-          if (!document.activeElement || !isField(document.activeElement) || document.activeElement === target) {
-            target.scrollIntoView({ behavior: "smooth", block: "center" });
-            if (typeof target.focus === "function") target.focus({ preventScroll: true });
-          }
+          target.scrollIntoView({ behavior: "smooth", block: "center" });
+          if (typeof target.focus === "function") target.focus({ preventScroll: true });
         });
       } else {
         pending.push(el);
@@ -309,10 +304,11 @@
   document.addEventListener("input", onFieldInput, true);
   document.addEventListener("change", onFieldInput, true);
 
-  // Blur after dirty: when leaving an interacted field that is invalid, highlight it (without moving page scroll)
+  // Blur after dirty: when leaving an interacted field that is invalid, highlight it (without moving page scroll or shifting Next buttons)
   document.addEventListener(
     "blur",
     (e) => {
+      if ((window as any).__alhNavPointerDown) return;
       const el = e.target;
       if (!isField(el) || el.closest(FORM_SKIP) || el.hasAttribute("data-fx-skip")) return;
       if (el.dataset.fxDirty === "1") {

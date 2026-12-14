@@ -85,8 +85,8 @@
       if (!check(el, true) && !first) first = el;
     }
     if (first) {
-      first.focus();
       first.scrollIntoView({ behavior: "smooth", block: "center" });
+      first.focus({ preventScroll: true });
       return false;
     }
     return true;
@@ -105,6 +105,7 @@
   }
 
   document.addEventListener("focusout", (e) => {
+    if ((window as any).__alhNavPointerDown) return;
     if (e.target instanceof HTMLInputElement) check(e.target, true);
   }, true);
 
@@ -125,7 +126,7 @@
   // JS wizards move on with plain buttons, not form submit.
   window.addEventListener("click", (e) => {
     const target = e.target instanceof Element ? e.target : null;
-    const trigger = target?.closest("button[type='submit'], input[type='submit'], [data-wizard-next], [data-step-next]");
+    const trigger = target?.closest("button[type='submit'], input[type='submit'], [data-wizard-next], [data-step-next], .fw-next");
     if (!trigger || trigger.closest("[data-payment-widget], [data-validate-skip], header, nav, footer")) return;
     const label = (trigger.textContent || (trigger as HTMLInputElement).value || trigger.getAttribute("aria-label") || "").trim();
     if (!label || BACK_WORDS.test(label)) return;

@@ -31,7 +31,6 @@ import LineIcon from "../../components/LineIcon.astro";
 <BaseLayout
   title="הזמן הנכון – מיקוד החלטה ותוכנית פעולה"
   description="עושים סדר בהחלטה. בוחרים את הצעד הבא. שירות למיקוד החלטה מקצועית או עסקית, עם המלצה מנומקת ותוכנית פעולה לשבועיים."
-  image="/images/services/right-timing.jpg"
 >
   <SchemaOrg
     slot="head"
@@ -41,7 +40,7 @@ import LineIcon from "../../components/LineIcon.astro";
     url="https://al-haasfalt.com/services/right-timing"
     price={PRICES.right_timing}
   />
-  <main class="min-h-screen bg-slate-50 py-6 sm:py-10 text-slate-900" dir="rtl" data-pilot-family="timing" data-mobile-tight>
+  <div class="min-h-screen bg-slate-50 py-6 sm:py-10 text-slate-900" dir="rtl" data-pilot-family="timing" data-mobile-tight>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       {/* TODO: תוכן ממתין לאישור עודד: מסך הפתיחה, שורת המחיר וכותרות האקורדיון (שלב 4, 12.11) */}
       <ServiceStartShell
@@ -456,9 +455,9 @@ import LineIcon from "../../components/LineIcon.astro";
 
                   <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div class="md:col-span-2">
-                      <label for="birthTime" class="block text-xs font-bold text-gray-700 mb-2">
+                      <span id="gregorianDob-lbl" class="block text-xs font-bold text-gray-700 mb-2">
                         תאריך לידה <span aria-hidden="true" class="text-rose-600">*</span>
-                      </label>
+                      </span>
                       <HebrewDateFields id="gregorianDob" name="gregorianDob" />
                       <p
                         id="error-gregorianDob"
@@ -1015,7 +1014,6 @@ import LineIcon from "../../components/LineIcon.astro";
         <details class="svc-acc">
           <summary>עוד שירותים ומאמרים</summary>
           <div class="svc-acc-body">
-            <NextStepBanner service="right_timing" />
             <RelatedArticles labels={["קריירה", "החלטות"]} />
           </div>
         </details>
@@ -1025,7 +1023,7 @@ import LineIcon from "../../components/LineIcon.astro";
         <PilotServiceStrip activeFamily="timing" />
       </div>
     </div>
-  </main>
+  </div>
 </BaseLayout>
 
 <script is:inline>
@@ -1458,13 +1456,15 @@ import LineIcon from "../../components/LineIcon.astro";
       // If validation failed, scroll to first invalid field and stop
       if (hasErrors) {
         if (firstInvalidEl) {
-          firstInvalidEl.scrollIntoView({
-            behavior: "smooth",
-            block: "center",
-          });
-          if (typeof firstInvalidEl.focus === "function") {
-            firstInvalidEl.focus();
-          }
+          setTimeout(() => {
+            firstInvalidEl.scrollIntoView({
+              behavior: "smooth",
+              block: "center",
+            });
+            if (typeof firstInvalidEl.focus === "function") {
+              firstInvalidEl.focus({ preventScroll: true });
+            }
+          }, 80);
         }
         return;
       }

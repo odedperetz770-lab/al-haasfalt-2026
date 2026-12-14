@@ -423,13 +423,13 @@ import LineIcon from "../../components/LineIcon.astro";
                       <textarea id="cc-nonCompete" name="nonCompete" rows="2" placeholder="תקופת אי-תחרות ואי-פנייה ללקוחות המעסיק (אם רלוונטי)" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm"></textarea>
                     </div>
                     <div class="pt-1">
-                      <label for="f-contract-construction-25" class="flex items-center gap-2 cursor-pointer">
+                      <label class="flex items-center gap-2 cursor-pointer">
                         <input type="checkbox" name="confidentiality" checked class="rounded text-[#222120] focus:ring-[#BDBAB2]" />
                         <span class="text-xs font-bold text-slate-800">לכלול סעיף שמירת סודיות וסודות מסחריים סטנדרטי</span>
                       </label>
                     </div>
                     <div>
-                      <label class="block text-xs font-bold text-gray-700 mb-1.5">תנאים והערות נוספות</label>
+                      <label for="f-contract-construction-25" class="block text-xs font-bold text-gray-700 mb-1.5">תנאים והערות נוספות</label>
                       <textarea id="f-contract-construction-25" name="additionalTerms" rows="2" placeholder="תנאים מיוחדים שתרצו שיופיעו בטיוטה (אופציונלי)" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm"></textarea>
                     </div>
                   </div>
@@ -582,23 +582,22 @@ import LineIcon from "../../components/LineIcon.astro";
                         <!-- Article 5: Vacation & Benefits -->
                         <div class="border-b border-slate-100 pb-1">
                           <span class="font-bold text-[#222120]">5. תנאים סוציאליים וחופשה:</span>
-                          <span> זכאות ל-</span>
-                          <span id="pv-vacation" class="font-bold text-slate-800">[ימי חופשה כחוק]</span>
-                          <span> ימי חופשה שנתית. הפרשות פנסיוניות וסוציאליות: </span>
-                          <span id="pv-benefits" class="text-slate-700">[קרן השתלמות ופנסיה]</span>.
+                          <span> ימי חופשה שנתית: </span>
+                          <span id="pv-vacation" class="font-bold text-slate-800">[להשלים: ימי חופשה]</span>.
+                          <span> הפרשות פנסיוניות וסוציאליות: </span>
+                          <span id="pv-benefits" class="text-slate-700">[להשלים: תנאים סוציאליים]</span>.
                         </div>
 
                         <!-- Article 6: Probation & Termination -->
                         <div class="border-b border-slate-100 pb-1">
                           <span class="font-bold text-[#222120]">6. תקופת ניסיון וסיום יחסי עבודה:</span>
-                          <span> תקופת ניסיון בת </span>
-                          <span id="pv-probation" class="font-bold text-slate-800">[חודשי ניסיון]</span>
-                          <span>. הודעה מוקדמת: </span>
-                          <span id="pv-notice" class="font-bold text-slate-800">[ימי הודעה מוקדמת]</span>
-                          <span>. הגבלת תחרות ואי-שידול: </span>
-                          <span id="pv-non-compete" class="text-slate-700">[אי-שידול לקוחות]</span>
-                          <span>. </span>
-                          <span id="pv-confidentiality" class="text-slate-700">[חל סעיף סודיות מלא]</span>.
+                          <span> תקופת ניסיון: </span>
+                          <span id="pv-probation" class="font-bold text-slate-800">[להשלים: תקופת ניסיון]</span>.
+                          <span> הודעה מוקדמת: </span>
+                          <span id="pv-notice" class="font-bold text-slate-800">[להשלים: ימי הודעה מוקדמת]</span>.
+                          <span> הגבלת תחרות ואי-שידול: </span>
+                          <span id="pv-non-compete" class="text-slate-700">[להשלים: לפי בחירה]</span>.
+                          <span id="pv-confidentiality" class="text-slate-700">חל סעיף סודיות מלא</span>.
                         </div>
 
                         <!-- Article 7: Additional Terms -->
@@ -988,47 +987,51 @@ import LineIcon from "../../components/LineIcon.astro";
     let formattedStartDate = '';
     if (rawStartDate) {
       const parts = rawStartDate.split('-');
-      if (parts.length === 3) formattedStartDate = `${parts[2]}/${parts[1]}/${parts[0]}`;
+      if (parts.length === 3) formattedStartDate = `${parts[2]}.${parts[1]}.${parts[0]}`;
     }
-    setPv('pv-start-date', formattedStartDate, '[תאריך תחילת עבודה]');
+    setPv('pv-start-date', formattedStartDate, '[להשלים: תאריך תחילת עבודה]');
 
     const empTypeVal = form?.querySelector('[name="employmentType"]')?.value;
-    const empTypeText = empTypeVal === 'part_time' ? 'משרה חלקית' : 'משרה מלאה';
-    setPv('pv-employment-type', empTypeText, 'משרה מלאה');
+    const empTypeText = empTypeVal === 'part_time' ? 'משרה חלקית' : empTypeVal === 'full_time' ? 'משרה מלאה' : '';
+    setPv('pv-employment-type', empTypeText, '[להשלים: היקף משרה]');
 
     const workDays = form?.querySelector('[name="workDays"]')?.value || '';
-    setPv('pv-work-days', workDays, 'ימי ושעות עבודה כפי שיוגדרו');
+    setPv('pv-work-days', workDays, '[להשלים: ימי ושעות עבודה]');
 
-    const baseSalary = form?.querySelector('[name="baseSalary"]')?.value || '';
-    setPv('pv-base-salary', baseSalary, '[שכר בסיס ברוטו]');
+    const rawBaseSalary = (form?.querySelector('[name="baseSalary"]')?.value || '').trim();
+    const baseNum = Number(rawBaseSalary.replace(/[,₪\s]/g, ''));
+    const formattedSalary = rawBaseSalary && Number.isFinite(baseNum) && baseNum > 0
+      ? `${baseNum.toLocaleString('he-IL')} ₪`
+      : rawBaseSalary;
+    setPv('pv-base-salary', formattedSalary, '[להשלים: שכר בסיס ברוטו]');
 
     const vehicleTerms = form?.querySelector('[name="vehicleTerms"]')?.value || '';
-    setPv('pv-vehicle', vehicleTerms, 'רכב חברה / החזר הוצאות דלק ונסיעות כמקובל');
+    setPv('pv-vehicle', vehicleTerms, '[להשלים: הסדר רכב והוצאות נסיעה]');
 
     // Step 3 values
     const commission = form?.querySelector('[name="commissionSummary"]')?.value || '';
-    setPv('pv-commission', commission, 'עמלות ובונוסים בהתאם לעמידה ביעדי מכירה חודשיים');
+    setPv('pv-commission', commission, '[להשלים: מודל עמלות ובונוסים]');
 
     const vacationDays = form?.querySelector('[name="vacationDays"]')?.value || '';
-    setPv('pv-vacation', vacationDays ? `${vacationDays} ימים` : '', 'כקבוע בחוק');
+    setPv('pv-vacation', vacationDays ? `${vacationDays} ימים` : '', '[להשלים: ימי חופשה]');
 
     const benefits = form?.querySelector('[name="benefitsSummary"]')?.value || '';
-    setPv('pv-benefits', benefits, 'קרן השתלמות, הפרשות לפנסיה ופיצויים כחוק');
+    setPv('pv-benefits', benefits, '[להשלים: תנאים סוציאליים]');
 
     const probation = form?.querySelector('[name="probationMonths"]')?.value || '';
-    setPv('pv-probation', probation ? `${probation} חודשים` : '', 'ללא תקופת ניסיון מיוחדת');
+    setPv('pv-probation', probation ? `${probation} חודשים` : '', '[להשלים: תקופת ניסיון]');
 
     const notice = form?.querySelector('[name="noticePeriodDays"]')?.value || '';
-    setPv('pv-notice', notice ? `${notice} ימים` : '', 'כקבוע בחוק הודעה מוקדמת');
+    setPv('pv-notice', notice ? `${notice} ימים` : '', '[להשלים: ימי הודעה מוקדמת]');
 
     const nonCompete = form?.querySelector('[name="nonCompete"]')?.value || '';
-    setPv('pv-non-compete', nonCompete, 'אי-שידול לקוחות וספקים');
+    setPv('pv-non-compete', nonCompete, '[להשלים: הגבלת תחרות ואי-שידול]');
 
     const confidentialityChecked = form?.querySelector('[name="confidentiality"]')?.checked;
     setPv('pv-confidentiality', confidentialityChecked ? 'חל סעיף סודיות מסחרית מלא' : 'ללא סעיף סודיות ייעודי', 'חל סעיף סודיות');
 
     const additionalTerms = form?.querySelector('[name="additionalTerms"]')?.value || '';
-    setPv('pv-additional-terms', additionalTerms, 'תנאי עבודה סטנדרטיים');
+    setPv('pv-additional-terms', additionalTerms, '[להשלים: תנאים נוספים]');
   }
 
   // Reactive listeners for 0ms live updating

@@ -10,7 +10,7 @@ import "../../styles/pilot-theme.css";
   title="מחשבון מועדים — עד מתי אפשר להגיש?"
   description="מחשבון חינמי: דוח תנועה (ביטול, בקשה להישפט), כתב הגנה בתביעה קטנה וביטול קנייה מרחוק. מקלידים מתי קיבלתם — ומקבלים את התאריך האחרון, עם הסעיף בחוק."
 >
-  <main class="min-h-screen bg-slate-50 py-6 sm:py-10 text-slate-900" dir="rtl" data-pilot-family="tools">
+  <div class="min-h-screen bg-slate-50 py-6 sm:py-10 text-slate-900" dir="rtl" data-pilot-family="tools">
     <div class="mx-auto max-w-3xl px-4 sm:px-6">
       <h1 class="text-2xl sm:text-3xl font-black text-slate-900 mb-2">מחשבון מועדים — עד מתי אפשר להגיש?</h1>
       <p class="text-slate-700 mb-5">בוחרים מה רוצים להגיש, מקלידים מתי קיבלתם את המסמך, ומקבלים את התאריך האחרון — עם הסעיף בחוק. חינם, בלי הרשמה.</p>
@@ -50,7 +50,7 @@ import "../../styles/pilot-theme.css";
         <p>מידע כללי, לא ייעוץ משפטי. <a href="/submission-guides/" class="font-bold text-[#1F5FBF] underline">איך ולאן מגישים</a></p>
       </div>
     </div>
-  </main>
+  </div>
 </BaseLayout>
 
 <script>
@@ -98,7 +98,11 @@ import "../../styles/pilot-theme.css";
     const svc = $<HTMLAnchorElement>("dl-service");
     $("dl-service-wrap").hidden = !r.service;
     if (r.service) { svc.textContent = r.service.label + " ←"; svc.href = r.service.href; }
-    $("dl-result").hidden = false;
+    const dlRes = $("dl-result");
+    dlRes.hidden = false;
+    dlRes.setAttribute("tabindex", "-1");
+    dlRes.scrollIntoView({ behavior: "smooth", block: "start" });
+    try { dlRes.focus({ preventScroll: true }); } catch {}
   }
   $("dl-run").addEventListener("click", run);
   start.addEventListener("input", () => start.setCustomValidity(""));

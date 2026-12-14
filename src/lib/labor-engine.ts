@@ -13,6 +13,7 @@
  */
 
 import { logConsentAudit } from "./auditLogger.ts";
+import { formatDateIL, todayIL } from "./format-date-il.ts";
 
 export interface AdvanceNoticeResult {
   days: number;
@@ -151,21 +152,25 @@ export function buildStandardResignationLetter(data: {
   const payKind = data.payKind || "salary";
   const tenure = data.tenureMonths ?? 12;
   const advance = calculateAdvanceNotice(payKind, tenure, data.deliveryDate);
-  const lastDay = data.effectiveLastDay || advance.calculatedLastDay;
+  const lastDay = formatDateIL(data.effectiveLastDay || advance.calculatedLastDay);
+  const deliveryDateStr = formatDateIL(data.deliveryDate);
+  const empName = data.employeeName?.trim() || "[להשלים: שם העובד/ת]";
+  const employerName = data.employerName?.trim() || "[להשלים: שם המעסיק]";
+  const roleTitle = data.roleTitle?.trim() || "[להשלים: תפקיד]";
 
   const sections: Array<{ heading?: string; content: string[] }> = [
     {
       content: [
-        `לכבוד: ${data.employerName}`,
-        `מאת: ${data.employeeName}${data.employeeId ? ` (ת.ז. ${data.employeeId})` : ""}`,
-        `תאריך מסירה: ${data.deliveryDate}`,
+        `לכבוד: ${employerName}`,
+        `מאת: ${empName}${data.employeeId ? ` (ת.ז. ${data.employeeId})` : ""}`,
+        `תאריך מסירה: ${deliveryDateStr}`,
       ],
     },
     {
       heading: "הודעה על התפטרות מהעבודה ומתן הודעה מוקדמת כחוק",
       content: [
-        `1. הריני להודיעכם על סיום עבודתי בחברה/בעסק בתפקיד ${data.roleTitle}.`,
-        `2. הודעה זו נמסרת ביום ${data.deliveryDate}, בהתאם לחוק הודעה מוקדמת לפיטורים ולהתפטרות, התשס"א-2001 (${advance.statutoryRule}).`,
+        `1. הריני להודיעכם על סיום עבודתי בחברה/בעסק בתפקיד ${roleTitle}.`,
+        `2. הודעה זו נמסרת ביום ${deliveryDateStr}, בהתאם לחוק הודעה מוקדמת לפיטורים ולהתפטרות, התשס"א-2001 (${advance.statutoryRule}).`,
         `3. יום עבודתי האחרון בפועל יהיה יום ${lastDay}. עד למועד זה אמשיך במילוי תפקידי כרגיל ובביצוע חפיפה מסודרת ככל שיידרש.`,
       ],
     },
@@ -241,36 +246,47 @@ export function buildSection11aLetter(data: {
   statutoryFooter: string;
 } {
   const curePeriod = data.cureDays ?? 10;
+  const empName = data.employeeName?.trim() || "[להשלים: שם העובד/ת]";
+  const employerName = data.employerName?.trim() || "[להשלים: שם המעסיק]";
+  const roleTitle = data.roleTitle?.trim() || "[להשלים: תפקיד]";
+  const currentDateStr = formatDateIL(data.currentDate) || todayIL();
+  const warningDateStr = formatDateIL(data.warningDate) || "[להשלים: תאריך מכתב ההתראה]";
 
   if (data.step === "warning") {
+    const warnParagraphs: string[] = [
+      `1. הריני פונה אליכם במכתב זה בהתאם לפסיקת בתי הדין לעבודה, המחייבת עובד להעמיד את מעסיקו על הפגמים והפרות הזכויות ולאפשר לו שהות סבירה לתקנם בטרם יממש את זכותו להתפטר בדין מפוטר.`,
+      `2. בתקופת העסקתי חלו ההפרות המהותיות והרעת התנאים המוחשית הבאות בתנאי עבודתי:`,
+      ...data.breachesList.map((b, i) => `   (${i + 1}) ${b}`),
+    ];
+    let clauseNum = 3;
+    if (data.evidenceSummary?.trim()) {
+      warnParagraphs.push(`${clauseNum++}. פירוט וראיות עובדתיות: ${data.evidenceSummary.trim()}`);
+    }
+    warnParagraphs.push(
+      `${clauseNum++}. מצב דברים זה מהווה הרעת תנאים מוחשית ואי-קיום תנאי עבודה יסודיים שאין לדרוש מעובד להמשיך לעבוד בהם.`,
+      `${clauseNum++}. אי לכך, ניתנת לכם בזה ארכה של ${curePeriod} ימים מקבלת מכתב זה לרפא את ההפרות המפורטות לעיל, לתקן את תנאי העבודה ולשלם את מלוא התשלומים המגיעים לי כדין.`,
+      `${clauseNum++}. ככל שההפרות לא יתוקנו במלואן בתוך המועד הנקוב, לא תיוותר בידי ברירה אלא לסיים את העסקתי בהתפטרות בדין מפוטר לפי סעיף 11(א) לחוק פיצויי פיטורים, על כל המשתמע מכך לעניין זכאות מלאה לפיצויי פיטורים ודמי אבטלה.`,
+    );
     return {
       title: "מכתב התראה לפני התפטרות בדין מפוטר (סעיף 11(א) לחוק פיצויי פיטורים)",
-      subject: `דרישה לתיקון הרעת תנאים מוחשית והפרת זכויות עבודה – ${data.employeeName}`,
+      subject: `דרישה לתיקון הרעת תנאים מוחשית והפרת זכויות עבודה – ${empName}`,
       sections: [
         {
           content: [
-            `לכבוד: הנהלת ${data.employerName}`,
-            `מאת: ${data.employeeName}${data.employeeId ? ` (ת.ז. ${data.employeeId})` : ""}`,
-            `תפקיד: ${data.roleTitle}`,
-            `תאריך: ${data.currentDate}`,
+            `לכבוד: הנהלת ${employerName}`,
+            `מאת: ${empName}${data.employeeId ? ` (ת.ז. ${data.employeeId})` : ""}`,
+            `תפקיד: ${roleTitle}`,
+            `תאריך: ${currentDateStr}`,
           ],
         },
         {
           heading: "התראה טרם התפטרות בדין מפוטר עקב הרעת תנאים מוחשית – סעיף 11(א) לחוק פיצויי פיטורים, תשכ\"ג-1963",
-          content: [
-            `1. הריני פונה אליכם במכתב זה בהתאם לפסיקת בתי הדין לעבודה, המחייבת עובד להעמיד את מעסיקו על הפגמים והפרות הזכויות ולאפשר לו שהות סבירה לתקנם בטרם יממש את זכותו להתפטר בדין מפוטר.`,
-            `2. בתקופת העסקתי חלו ההפרות המהותיות והרעת התנאים המוחשית הבאות בתנאי עבודתי:`,
-            ...data.breachesList.map((b, i) => `   (${i + 1}) ${b}`),
-            ...(data.evidenceSummary ? [`3. פירוט וראיות עובדתיות: ${data.evidenceSummary}`] : []),
-            `4. מצב דברים זה מהווה הרעת תנאים מוחשית ואי-קיום תנאי עבודה יסודיים שאין לדרוש מעובד להמשיך לעבוד בהם.`,
-            `5. אי לכך, ניתנת לכם בזה ארכה של ${curePeriod} ימים מקבלת מכתב זה לרפא את ההפרות המפורטות לעיל, לתקן את תנאי העבודה ולשלם את מלוא התשלומים המגיעים לי כדין.`,
-            `6. ככל שההפרות לא יתוקנו במלואן בתוך המועד הנקוב, לא תיוותר בידי ברירה אלא לסיים את העסקתי בהתפטרות בדין מפוטר לפי סעיף 11(א) לחוק פיצויי פיטורים, על כל המשתמע מכך לעניין זכאות מלאה לפיצויי פיטורים ודמי אבטלה.`,
-          ],
+          content: warnParagraphs,
         },
         {
           content: [
             `בכבוד רב,`,
-            `${data.employeeName}`,
+            `${empName}`,
             `חתימה: ____________________`,
           ],
         },
@@ -282,20 +298,20 @@ export function buildSection11aLetter(data: {
   // Step 2: Final Notice
   return {
     title: "הודעת התפטרות בדין מפוטר (סעיף 11(א) לחוק פיצויי פיטורים)",
-    subject: `סיום עבודה בדין מפוטר עקב אי-תיקון הרעת תנאים – ${data.employeeName}`,
+    subject: `סיום עבודה בדין מפוטר עקב אי-תיקון הרעת תנאים – ${empName}`,
     sections: [
       {
         content: [
-          `לכבוד: הנהלת ${data.employerName}`,
-          `מאת: ${data.employeeName}${data.employeeId ? ` (ת.ז. ${data.employeeId})` : ""}`,
-          `תפקיד: ${data.roleTitle}`,
-          `תאריך: ${data.currentDate}`,
+          `לכבוד: הנהלת ${employerName}`,
+          `מאת: ${empName}${data.employeeId ? ` (ת.ז. ${data.employeeId})` : ""}`,
+          `תפקיד: ${roleTitle}`,
+          `תאריך: ${currentDateStr}`,
         ],
       },
       {
         heading: "הודעה על התפטרות בדין מפוטר לפי סעיף 11(א) לחוק פיצויי פיטורים, תשכ\"ג-1963",
         content: [
-          `1. בהמשך למכתב ההתראה שנמסר לכם ביום ${data.warningDate || "[תאריך מכתב ההתראה]"}, שבו נדרשתם לתקן בתוך תקופה קצובה את הרעת התנאים המוחשית והפרת זכויות העבודה:`,
+          `1. בהמשך למכתב ההתראה שנמסר לכם ביום ${warningDateStr}, שבו נדרשתם לתקן בתוך תקופה קצובה את הרעת התנאים המוחשית והפרת זכויות העבודה:`,
           ...data.breachesList.map((b, i) => `   (${i + 1}) ${b}`),
           `2. הואיל והמועד שהוקצב במכתב ההתראה חלף וההפרות טרם תוקנו, הריני להודיעכם על סיום עבודתי בחברה.`,
           `3. נסיבות אלו נכנסות באופן מובהק לגדרו של סעיף 11(א) לחוק פיצויי פיטורים, התשכ"ג-1963, הקובע כי התפטרות בנסיבות שבהן אין לדרוש מהעובד להמשיך בעבודתו מזכה את העובד במלוא פיצויי הפיטורים כאילו פוטר.`,
@@ -361,19 +377,21 @@ export function buildSpecialStatutoryResignation(data: {
   if (data.causeType === "medical") {
     statutoryAnchor = "סעיף 6 לחוק פיצויי פיטורים, תשכ\"ג-1963 (התפטרות לרגל מצב בריאות)";
     causeTitle = "הודעה על התפטרות לרגל מצב בריאותי (סעיף 6 לחוק פיצויי פיטורים)";
-    const relationStr = data.medicalDetails?.patientRelation === "family" ? "בן משפחה מדרגה ראשונה" : "שלי";
+    const relationStr = data.medicalDetails?.patientRelation === "family" ? "של בן משפחה מדרגה ראשונה" : "שלי";
+    const certDate = formatDateIL(data.medicalDetails?.certificateDate) || "[להשלים: תאריך האישור]";
     causeParagraphs = [
-      `1. הריני להודיע על התפטרותי מתפקידי כ${data.roleTitle} לרגל מצב בריאותי לקוי ${relationStr}.`,
+      `1. הריני להודיע על התפטרותי מתפקידי כ${data.roleTitle || "[להשלים: תפקיד]"} לרגל מצב בריאותי לקוי ${relationStr}.`,
       `2. בהתאם לסעיף 6 לחוק פיצויי פיטורים, התשכ"ג-1963, התפטרות זו נעשית לאור ממצאים רפואיים המונעים המשך עבודה בתנאים הקיימים.`,
-      `3. מצורף בזה אישור רפואי עדכני מיום ${data.medicalDetails?.certificateDate || "[תאריך האישור]"}${data.medicalDetails?.physicianName ? ` מאת ${data.medicalDetails.physicianName}` : ""}.`,
+      `3. מצורף בזה אישור רפואי עדכני מיום ${certDate}${data.medicalDetails?.physicianName ? ` מאת ${data.medicalDetails.physicianName}` : ""}.`,
       `4. בהתאם להוראות החוק, התפטרות בנסיבות אלו מזכה במלוא פיצויי הפיטורים כדין מפוטר.`,
     ];
   } else if (data.causeType === "childcare") {
     statutoryAnchor = "סעיף 7 לחוק פיצויי פיטורים, תשכ\"ג-1963 (התפטרות לשם טיפול בילד)";
     causeTitle = "הודעה על התפטרות לשם טיפול בילד (סעיף 7 לחוק פיצויי פיטורים)";
+    const bDate = formatDateIL(data.childcareDetails?.birthDate) || "[להשלים: תאריך לידה]";
     causeParagraphs = [
-      `1. הריני להודיע על התפטרותי מתפקידי כ${data.roleTitle} לשם טיפול בילדי/בתי${data.childcareDetails?.childName ? ` (${data.childcareDetails.childName})` : ""}.`,
-      `2. לידת הילד/ה התרחשה ביום ${data.childcareDetails?.birthDate || "[תאריך לידה]"}, ומועד מסירת הודעה זו חל בתוך תשעת החודשים מיום הלידה.`,
+      `1. הריני להודיע על התפטרותי מתפקידי כ${data.roleTitle || "[להשלים: תפקיד]"} לשם טיפול בילדי/בתי${data.childcareDetails?.childName ? ` (${data.childcareDetails.childName})` : ""}.`,
+      `2. לידת הילד/ה התרחשה ביום ${bDate}, ומועד מסירת הודעה זו חל בתוך תשעת החודשים מיום הלידה.`,
       `3. בהתאם לסעיף 7 לחוק פיצויי פיטורים, התשכ"ג-1963, התפטרות זו נחשבת כדין פיטורים לכל דבר ועניין, ומזכה במלוא פיצויי הפיטורים.`,
     ];
   } else {
@@ -384,10 +402,11 @@ export function buildSpecialStatutoryResignation(data: {
       : data.relocationDetails?.relocationReason === "marriage"
       ? "לרגל נישואין"
       : "בעקבות העתקת מקום עבודתו של בן/בת הזוג";
+    const relocDate = formatDateIL(data.relocationDetails?.relocationDate) || "[להשלים: תאריך מעבר]";
 
     causeParagraphs = [
-      `1. הריני להודיע על התפטרותי מתפקידי כ${data.roleTitle} לרגל העתקת מקום מגורי ל${data.relocationDetails?.newCity || "[יישוב חדש]"} (${reasonText}).`,
-      `2. מעבר המגורים מתוכנן ליום ${data.relocationDetails?.relocationDate || "[תאריך מעבר]"}, ומרחק המגורים החדש אינו מאפשר המשך עבודה סדירה.`,
+      `1. הריני להודיע על התפטרותי מתפקידי כ${data.roleTitle || "[להשלים: תפקיד]"} לרגל העתקת מקום מגורי ל${data.relocationDetails?.newCity || "[להשלים: יישוב חדש]"} (${reasonText}).`,
+      `2. מעבר המגורים מתוכנן ליום ${relocDate}, ומרחק המגורים החדש אינו מאפשר המשך עבודה סדירה.`,
       `3. בהתאם לסעיף 8 לחוק פיצויי פיטורים ותקנות פיצויי פיטורים (חישוב הפיצויים והתפטרות שרואים אותה כפיטורים), התשכ"ד-1964, הנני זכאי/ת למלוא פיצויי הפיטורים כאילו פוטרתי.`,
     ];
   }
@@ -398,10 +417,10 @@ export function buildSpecialStatutoryResignation(data: {
     sections: [
       {
         content: [
-          `לכבוד: ${data.employerName}`,
-          `מאת: ${data.employeeName}${data.employeeId ? ` (ת.ז. ${data.employeeId})` : ""}`,
-          `תאריך מסירה: ${data.deliveryDate}`,
-          `תאריך כניסה לתוקף (יום אחרון): ${data.effectiveDate}`,
+          `לכבוד: ${data.employerName?.trim() || "[להשלים: שם המעסיק]"}`,
+          `מאת: ${data.employeeName?.trim() || "[להשלים: שם העובד/ת]"}${data.employeeId ? ` (ת.ז. ${data.employeeId})` : ""}`,
+          `תאריך מסירה: ${formatDateIL(data.deliveryDate) || todayIL()}`,
+          `תאריך כניסה לתוקף (יום אחרון): ${formatDateIL(data.effectiveDate) || "[להשלים: תאריך סיום]"}`,
         ],
       },
       {
@@ -451,29 +470,39 @@ export function buildWageDemandLetter(data: {
   statutoryFooter: string;
 } {
   const days = data.ultimatumDays ?? 7;
+  const empName = data.employeeName?.trim() || "[להשלים: שם העובד/ת]";
+  const employerName = data.employerName?.trim() || "[להשלים: שם המעסיק]";
+  const currentDateStr = formatDateIL(data.currentDate) || todayIL();
+  const wageDue = Number(data.totalWageDue);
+  const wageText = Number.isFinite(wageDue) && wageDue > 0 ? `${wageDue.toLocaleString("he-IL")} ₪` : "[להשלים: סכום שכר מולן]";
+  const deductAmt = Number(data.illegalDeductionsAmount);
+  const hasDeduct = Number.isFinite(deductAmt) && deductAmt > 0;
+  const totalCombined = (Number.isFinite(wageDue) && wageDue > 0 ? wageDue : 0) + (hasDeduct ? deductAmt : 0);
+
   const sections: Array<{ heading?: string; content: string[] }> = [
     {
       content: [
-        `לכבוד: הנהלת ${data.employerName}`,
-        `מאת: ${data.employeeName}${data.employeeId ? ` (ת.ז. ${data.employeeId})` : ""}`,
-        `תאריך: ${data.currentDate}`,
+        `לכבוד: הנהלת ${employerName}`,
+        `מאת: ${empName}${data.employeeId ? ` (ת.ז. ${data.employeeId})` : ""}`,
+        `תאריך: ${currentDateStr}`,
       ],
     },
     {
       heading: "התראה דחופה לפני נקיטת הליכים בגין הלנת שכר עבודה וניכויים אסורים",
       content: [
         `1. פנייתי זו מועברת אליכם בדרישה מיידית לתשלום שכר עבודה שהולן שלא כדין, בהתאם להוראות חוק הגנת השכר, תשי"ח-1958.`,
-        `2. נכון למועד מכתב זה, טרם שולם לי מלוא שכר העבודה עבור התקופות הבאות: ${data.unpaidMonths.join(", ")}.`,
-        `3. סך כל שכר העבודה המולן עומד על ${data.totalWageDue.toLocaleString("he-IL")} ₪.`,
+        `2. נכון למועד מכתב זה, טרם שולם לי מלוא שכר העבודה עבור התקופות הבאות: ${data.unpaidMonths.length ? data.unpaidMonths.join(", ") : "[להשלים: תקופת השכר]"}.`,
+        `3. סך כל שכר העבודה המולן עומד על ${wageText}.`,
+        ...(hasDeduct && totalCombined > 0 ? [`4. סך הכול לתשלום מיידי (שכר מולן + ניכויים להשבה): ${totalCombined.toLocaleString("he-IL")} ₪.`] : []),
       ],
     },
   ];
 
-  if (data.illegalDeductionsAmount && data.illegalDeductionsAmount > 0) {
+  if (hasDeduct) {
     sections.push({
       heading: "ניכויים אסורים מהשכר (סעיף 25 לחוק הגנת השכר)",
       content: [
-        `בנוסף, נוכה משכרי סך של ${data.illegalDeductionsAmount.toLocaleString("he-IL")} ₪ בגין: ${data.illegalDeductionsReason || "ניכוי ללא הסכמה מפורשת או היתר כדין"}.`,
+        `בנוסף, נוכה משכרי סך של ${deductAmt.toLocaleString("he-IL")} ₪ בגין: ${data.illegalDeductionsReason || "ניכוי ללא הסכמה מפורשת או היתר כדין"}.`,
         `סעיף 25 לחוק הגנת השכר קובע רשימה סגורה וממצה של ניכויים מותרים. ניכוי שכר שאינו מנוי בחוק או בהסכם קיבוצי מהווה עבירה על החוק.`,
       ],
     });
@@ -498,7 +527,7 @@ export function buildWageDemandLetter(data: {
 
   return {
     title: "מכתב התראה לפני תביעה בגין הלנת שכר",
-    subject: `דרישה מיידית לתשלום שכר מולן וניכויים אסורים – ${data.employeeName}`,
+    subject: `דרישה מיידית לתשלום שכר מולן וניכויים אסורים – ${empName}`,
     sections,
     statutoryFooter: "מסמך זה הופק באמצעות כלי עזר טכנולוגי למילוי עצמי (Self-Help) על בסיס הנתונים שהזין המשתמש בלבד, ואינו מהווה ייעוץ משפטי.",
   };
@@ -531,7 +560,7 @@ export function buildHearingNoticeDocument(data: {
     sections: [
       {
         content: [
-          `תאריך: ${data.currentDate}`,
+          `תאריך: ${formatDateIL(data.currentDate) || todayIL()}`,
           `לכבוד: ${data.employeeName}${data.employeeId ? ` (ת.ז. ${data.employeeId})` : ""}`,
           `מאת: הנהלת ${data.employerName}`,
         ],
@@ -604,7 +633,7 @@ export function buildTermsOfEmploymentDocument(data: {
         content: [
           `שם המעסיק: ${data.employerName} (ח.פ/ע.מ: ${data.employerIdOrHp})`,
           `שם העובד/ת: ${data.employeeName} (ת.ז: ${data.employeeId})`,
-          `תאריך תחילת העבודה: ${data.startDate}`,
+          `תאריך תחילת העבודה: ${formatDateIL(data.startDate) || "[להשלים: תאריך תחילת עבודה]"}`,
         ],
       },
       {

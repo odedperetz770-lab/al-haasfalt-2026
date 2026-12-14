@@ -62,7 +62,7 @@ const office = LECTURE_IMAGES.officeField;
       />
       <div class="lp-wrap lp-hero-in">
         <span class="lp-kick">{P.hero.kicker}</span>
-        <h1 id="lp-title">{P.hero.titleA} <em>{P.hero.titleB}</em></h1>
+        <h1 id="lp-title">{P.hero.titleA}<span class="lp-hero-sub">{P.hero.titleB}</span></h1>
         <p class="lp-hero-lead">{P.hero.lead}</p>
         <div class="lp-btns">
           <a class="lp-btn lp-btn--y" href={P.hero.primary.href}>{P.hero.primary.label} <span aria-hidden="true">←</span></a>
@@ -166,16 +166,16 @@ const office = LECTURE_IMAGES.officeField;
         <div>
           <h2 id="lp-join-title" class="lp-t">{P.join.title}</h2>
           <p class="lp-cta-lead">{P.join.lead}</p>
-          <small>{P.join.small}</small>
         </div>
         <div class="lp-box">
           <form id="lecture-inquiry-form" class="lp-form" novalidate>
+            <p class="lp-req-note">השדות המסומנים ב-<span aria-hidden="true">*</span> הם חובה.</p>
             <div class="lp-field">
-              <label for="lec-name">שם</label>
+              <label for="lec-name">שם <span class="lp-req" aria-hidden="true">*</span></label>
               <input id="lec-name" name="name" type="text" required minlength="2" maxlength="100" autocomplete="name" />
             </div>
             <div class="lp-field">
-              <label for="lec-email">מייל</label>
+              <label for="lec-email">מייל <span class="lp-req" aria-hidden="true">*</span></label>
               <input id="lec-email" name="email" type="email" required maxlength="150" autocomplete="email" />
             </div>
             <div class="lp-field">
@@ -295,18 +295,26 @@ const office = LECTURE_IMAGES.officeField;
   }
 
   /* א. hero */
-  .lp-hero { position: relative; min-height: 88vh; min-height: 88svh; display: flex; align-items: flex-end; color: #fff; background: var(--lp-asph); }
+  .lp-hero { position: relative; min-height: 440px; max-height: 540px; display: flex; align-items: flex-end; color: #fff; background: var(--lp-asph); overflow: hidden; }
   .lp-hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .lp-hero::after {
     content: ""; position: absolute; inset: 0;
-    background: linear-gradient(0deg, rgba(15, 16, 18, 0.92) 0%, rgba(15, 16, 18, 0.55) 45%, rgba(15, 16, 18, 0.1) 100%);
+    background: linear-gradient(0deg, rgba(15, 16, 18, 0.92) 0%, rgba(15, 16, 18, 0.58) 50%, rgba(15, 16, 18, 0.16) 100%);
   }
-  .lp-hero-in { position: relative; z-index: 1; padding-top: 40px; padding-bottom: 40px; width: 100%; }
-  .lp-hero h1 { font-size: clamp(34px, 7.4vw, 64px); line-height: 1.04; margin: 14px 0 12px; max-width: 16ch; font-weight: 900; color: #fff; }
-  .lp-hero h1 em { font-style: normal; color: var(--lp-yel); }
-  .lp-hero-lead { font-size: clamp(18px, 2.6vw, 22px); max-width: 40ch; margin: 0 0 20px; color: #ece9e3; }
-  .lp-km { display: flex; gap: 10px; flex-wrap: wrap; margin: 22px 0 0; padding: 0; list-style: none; }
-  .lp-km li { background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 999px; padding: 4px 12px; font-size: 15px; }
+  .lp-hero-in { position: relative; z-index: 1; padding-top: 28px; padding-bottom: 28px; width: 100%; }
+  .lp-hero h1 { font-size: clamp(26px, 5.2vw, 48px); line-height: 1.08; margin: 10px 0 8px; max-width: 24ch; font-weight: 900; color: #fff; }
+  .lp-hero-sub { display: block; margin-top: 6px; font-size: clamp(19px, 3vw, 26px); font-weight: 800; color: var(--lp-yel); }
+  .lp-hero-lead { font-size: clamp(16px, 2.3vw, 20px); max-width: 44ch; margin: 0 0 16px; color: #ece9e3; }
+  .lp-km { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 0; padding: 0; list-style: none; }
+  .lp-km li { background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 999px; padding: 3px 10px; font-size: 14px; }
+  @media (max-width: 767px) {
+    .lp-hero { min-height: 0; max-height: 60svh; }
+    .lp-hero-in { padding-top: 18px; padding-bottom: 18px; }
+    .lp-hero h1 { font-size: clamp(23px, 6vw, 30px); margin: 8px 0 6px; }
+    .lp-hero-sub { font-size: 17px; margin-top: 3px; }
+    .lp-hero-lead { font-size: 15px; margin-bottom: 12px; }
+    .lp-km { display: none; }
+  }
 
   /* sections */
   .lp-sec { padding: 56px 0; }
@@ -363,6 +371,8 @@ const office = LECTURE_IMAGES.officeField;
   .lp-form { display: grid; gap: 12px; }
   .lp-field { display: grid; gap: 4px; }
   .lp-form label { font-weight: 700; font-size: 15px; }
+  .lp-req-note { margin: 0 0 2px; font-size: 13px; color: #4b473f; }
+  .lp-req { color: #b91c1c; font-weight: 800; }
   .lp-form input {
     font: inherit; font-size: 16px; min-height: 48px; border: 1px solid #bbb5aa; border-radius: 10px;
     padding: 0 12px; background: #fff; color: var(--lp-ink); width: 100%;
