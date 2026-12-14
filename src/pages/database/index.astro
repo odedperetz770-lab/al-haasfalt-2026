@@ -31,8 +31,14 @@ import NextStepBanner from "../../components/NextStepBanner.astro";
 const regionCategoryCounts: Record<string, number> = territoryCounts.counts;
 // Active records by category and sales territory: shown on each territory option before checkout.
 const saleCounts: TerritoryCounts = territoryCounts.sale_counts ?? {};
+const countsByCategory: Record<string, number> =
+  databaseCounts.categories || {};
+const categorySumCount = Object.values(countsByCategory).reduce(
+  (sum, n) => sum + Number(n || 0),
+  0,
+);
 const totalBusinessesCount =
-  databaseCounts.total || seedBusinessesData.length || 5648;
+  categorySumCount || databaseCounts.total || seedBusinessesData.length || 5648;
 const lastUpdatedDateFormatted = new Date(
   databaseCounts.last_updated,
 ).toLocaleDateString("he-IL", {
@@ -40,8 +46,6 @@ const lastUpdatedDateFormatted = new Date(
   month: "2-digit",
   year: "numeric",
 });
-const countsByCategory: Record<string, number> =
-  databaseCounts.categories || {};
 
 // מיון נתוני העסקים המאוחדים
 const allBusinesses = seedBusinessesData as BusinessData[];
@@ -63,115 +67,32 @@ const territoriesList = [
   ...DATABASE_TERRITORIES.map(({ id, label }) => ({ id, label })),
 ];
 
-const commercial16Categories = [
-  {
-    id: "ceramics_sanitary",
-    name: "קרמיקה וכלים סניטריים",
-    icon: "🧱",
-    count: countsByCategory["ceramics_sanitary"] ?? 1389,
-    desc: "אולמות תצוגה לקרמיקה, מגרשי ריצוף, שיש, סניטריה וחיפויים",
-    route: "/database/ceramics_sanitary/",
-  },
-  {
-    id: "work_tools",
-    name: "אספקה טכנית וחומרי בניין",
-    icon: "🔧",
-    count: countsByCategory["work_tools"] ?? 1042,
-    desc: "טמבוריות, חנויות אספקה טכנית, כלי עבודה, צבע ואיטום",
-    route: "/database/work_tools/",
-  },
-  {
-    id: "cnc_machining",
-    name: "עיבוד שבבי CNC ותעשייה",
-    icon: "⚙️",
-    count: countsByCategory["cnc_machining"] ?? 880,
-    desc: "כרסום, חריטה, עיבוד שבבי מדויק, לייזר וזיווד אלקטרוני",
-    route: "/database/cnc_machining/",
-  },
-  {
-    id: "claddings",
-    name: "שיש, אבן וחיפוי מבנים",
-    icon: "🧱",
-    count: countsByCategory["claddings"] ?? 400,
-    desc: "מפעלי שיש, עיבוד אבן טבעית, חיפויי חוץ וזיווד תעשייתי",
-    route: "/database/claddings/",
-  },
-  {
-    id: "spare_parts_motorcycles",
-    name: "חלקי חילוף לאופנועים",
-    icon: "🏍️",
-    count: countsByCategory["spare_parts_motorcycles"] ?? 325,
-    desc: "מוסכים וספקי חלפים לדו-גלגלי, קטנועים ואביזרים",
-    route: "/database/spare_parts_motorcycles/",
-  },
-  {
-    id: "dentists",
-    name: "מרפאות שיניים, שתלים וציוד דנטלי",
-    icon: "🪥",
-    count:
-      (countsByCategory["dentists"] ?? 465) +
-      (countsByCategory["dental_implants"] ?? 74),
-    desc: "רשתות שיניים, מעבדות שיניים, יצרני ומשווקי שתלים וציוד דנטלי",
-    route: "/database/dentists/",
-  },
-  {
-    id: "spare_parts_automotive",
-    name: "חלקי חילוף לרכב ומוסכים",
-    icon: "🚗",
-    count: countsByCategory["spare_parts_automotive"] ?? 238,
-    desc: "ספקי חלפים לרכב מסחרי, מוסכים מורשים וחשמלאות רכב",
-    route: "/database/spare_parts_automotive/",
-  },
-  {
-    id: "iron_metals",
-    name: "ברזל, מתכות ומסגריות",
-    icon: "🏗️",
-    count: countsByCategory["iron_metals"] ?? 215,
-    desc: "מחסני ברזל, חיתוך וכיפוף פחים, קונסטרוקציה וגילוון",
-    route: "/database/iron_metals/",
-  },
-  {
-    id: "industrial_cleaning",
-    name: "חומרי ניקוי תעשייתיים ודבקים",
-    icon: "🧪",
-    count: countsByCategory["industrial_cleaning"] ?? 184,
-    desc: "כימיקלים, דבקים מוסדיים וחומרי ניקוי למפעלים",
-    route: "/database/industrial_cleaning/",
-  },
+const CATEGORY_DESCRIPTIONS: Record<string, string> = {
+  ceramics_sanitary: "אולמות תצוגה לקרמיקה, מגרשי ריצוף, שיש, סניטריה וחיפויים",
+  work_tools: "טמבוריות, חנויות אספקה טכנית, כלי עבודה, צבע ואיטום",
+  claddings: "מפעלי שיש, עיבוד אבן טבעית, חיפויי חוץ וזיווד תעשייתי",
+  cnc_machining: "כרסום, חריטה, עיבוד שבבי מדויק, לייזר וזיווד אלקטרוני",
+  fuels_oils: "ספקי דלקים, שמני סיכה, גריז ודלקנים לציוד כבד",
+  spare_parts_automotive: "ספקי חלפים לרכב מסחרי, מוסכים מורשים וחשמלאות רכב",
+  spare_parts_tractors: "ספקי חלקי חילוף לטרקטורים, מיכון חקלאי וציוד מכני הנדסי",
+  spare_parts_motorcycles: "מוסכים וספקי חלפים לדו-גלגלי, קטנועים ואביזרים",
+  spare_parts_cranes: "ספקי חלפים, שירות ואחזקה לעגורנים, מנופים ובמות הרמה",
+  storage_products: "מחסנים, פתרונות מידוף כבד, קופסאות ומשטחים",
+  medical_equipment: "אספקה לבתי חולים, מכשור רפואי וציוד דיאגנוסטי",
+  dental_implants: "יצרנים ומשווקים של שתלים דנטליים, ציוד וחומרים למרפאות",
+  industrial_cleaning: "כימיקלים, דבקים מוסדיים וחומרי ניקוי למפעלים",
+  industrial_machines: 'רובוטיקה, מיכון כבד, צמ"ה וציוד ייצור למפעלים',
+  iron_metals: "מחסני ברזל, חיתוך וכיפוף פחים, קונסטרוקציה וגילוון",
+  dentists: "מרפאות שיניים, רשתות שיניים ומעבדות שיניים ברחבי הארץ",
+};
 
-  {
-    id: "fuels_oils",
-    name: "דלקים ושמנים תעשייתיים",
-    icon: "⛽",
-    count: countsByCategory["fuels_oils"] ?? 68,
-    desc: "ספקי דלקים, שמני סיכה, גריז ודלקנים לציוד כבד",
-    route: "/database/fuels_oils/",
-  },
-  {
-    id: "industrial_machines",
-    name: "מכונות תעשייה וקווי ייצור",
-    icon: "🏭",
-    count: countsByCategory["industrial_machines"] ?? 64,
-    desc: 'רובוטיקה, מיכון כבד, צמ"ה וציוד ייצור למפעלים',
-    route: "/database/industrial_machines/",
-  },
-  {
-    id: "medical_equipment",
-    name: "ציוד רפואי ומעבדות",
-    icon: "🩺",
-    count: countsByCategory["medical_equipment"] ?? 54,
-    desc: "אספקה לבתי חולים, מכשור רפואי וציוד דיאגנוסטי",
-    route: "/database/medical_equipment/",
-  },
-  {
-    id: "storage_products",
-    name: "מוצרי אחסון ומידוף תעשייתי",
-    icon: "📦",
-    count: countsByCategory["storage_products"] ?? 28,
-    desc: "מחסנים, פתרונות מידוף כבד, קופסאות ומשטחים",
-    route: "/database/storage_products/",
-  },
-];
+const commercial16Categories = MATCH_CATEGORIES.map(([id, name]) => ({
+  id,
+  name,
+  count: countsByCategory[id] ?? 0,
+  desc: CATEGORY_DESCRIPTIONS[id] ?? name,
+  route: `/database/${id}/`,
+}));
 
 const CATEGORY_HEBREW_MAP: Record<string, string> = {
   cnc_machining: "עיבוד שבבי ותעשייה (CNC)",
@@ -283,7 +204,7 @@ const datasetSchema = {
             ></span>
             <span>
               <span data-db-total data-db-count="full" id="db-stat-total">
-                {databaseCounts.total.toLocaleString("he-IL")}
+                {totalBusinessesCount.toLocaleString("he-IL")}
               </span>{" "}
               רשומות פעילות
             </span>
@@ -295,12 +216,16 @@ const datasetSchema = {
             </span>
           </span>
         </div>
-        <p class="mt-1.5 max-w-3xl text-xs sm:text-sm leading-relaxed text-slate-700">
-          חיפוש וסינון לפי טריטוריה וענף ·{" "}
-          <span data-live-price="database_access">
-            {priceLabel("database_access")}
-          </span>{" "}
-          לקטגוריה בטריטוריה (30 יום) · עדכון:{" "}
+        <p class="mt-2 text-sm sm:text-base font-extrabold text-slate-900">
+          סוכן חדש בטריטוריה? קבלו מאגר לקוחות מוכן עבורכם, לפי אזור ולפי תחום.
+        </p>
+        <ul class="mt-1.5 grid grid-cols-1 sm:grid-cols-3 gap-1.5 text-xs sm:text-sm text-slate-700 list-none p-0 m-0">
+          <li><strong>מה מקבלים:</strong> שם, כתובת, טלפון ישיר וניווט Waze</li>
+          <li><strong>כמה זה עולה:</strong> <span data-live-price="database_access">{priceLabel("database_access")}</span> לקטגוריה בטריטוריה</li>
+          <li><strong>לכמה זמן:</strong> גישה מלאה באתר ל־30 יום</li>
+        </ul>
+        <p class="mt-2 max-w-3xl text-xs sm:text-sm leading-relaxed text-slate-700">
+          חיפוש וסינון לפי טריטוריה וענף · עדכון:{" "}
           <strong id="stat-last-sync">{lastUpdatedDateFormatted}</strong>
           <span class="block mt-1 text-xs text-slate-600">
             עסק שרוצה להסיר את הפרטים יכול לפנות דרך{" "}
@@ -318,7 +243,7 @@ const datasetSchema = {
           </span>
           <span id="stat-recent" class="sr-only">
             <span data-db-total data-db-count="full">
-              {databaseCounts.total.toLocaleString("he-IL")}
+              {totalBusinessesCount.toLocaleString("he-IL")}
             </span>{" "}
             רשומות
           </span>
@@ -347,7 +272,7 @@ const datasetSchema = {
             <span class="text-slate-400">|</span>
             <span>רשומות במלאי לרכישה:</span>
             <span id="biz-total-count" class="font-black text-[#0F766E]">
-              {databaseCounts.total.toLocaleString("he-IL")}
+              {totalBusinessesCount.toLocaleString("he-IL")}
             </span>
           </div>
         </div>
@@ -471,11 +396,11 @@ const datasetSchema = {
                         {subcatLabel}
                       </span>
                       <span class="rounded bg-slate-100 border border-slate-200 px-1.5 py-0.2 font-semibold text-slate-700">
-                        📍 {territoryName}
+                        {territoryName}
                       </span>
                       {biz.city ? (
                         <span class="rounded bg-slate-100 border border-slate-200 px-1.5 py-0.2 font-semibold text-slate-700">
-                          🏙️ {biz.city}
+                          {biz.city}
                         </span>
                       ) : null}
                     </div>
@@ -508,12 +433,10 @@ const datasetSchema = {
                         href={`tel:${biz.phone.replace(/[^0-9+]/g, "")}`}
                         class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2 py-1 text-[11px] transition-all shadow-2xs no-underline"
                       >
-                        <span>📞</span>
                         <span>חיוג ({biz.phone})</span>
                       </a>
                     ) : (
                       <span class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg bg-slate-100 text-slate-600 font-semibold px-2 py-1 text-[11px]">
-                        <span>📞</span>
                         <span>טלפון מאומת · נפתח ברכישה</span>
                       </span>
                     )}
@@ -527,7 +450,6 @@ const datasetSchema = {
                           class="inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-700 transition-colors no-underline"
                           title="ניווט ב-Waze"
                         >
-                          <span>🚗</span>
                           <span>Waze</span>
                         </a>
                       )}
@@ -543,7 +465,7 @@ const datasetSchema = {
                           class="inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-700 transition-colors no-underline"
                           title="אתר החברה"
                         >
-                          <span>🌐</span>
+                          <span>אתר</span>
                         </a>
                       )}
                     </div>
@@ -562,7 +484,7 @@ const datasetSchema = {
           <div class="mb-3 flex items-center justify-between text-xs text-slate-500 font-medium px-1">
             <span>יתר הרשומות בטריטוריה (מ-4 והלאה) — נעולות בגישת סוכן</span>
             <span class="text-blue-900 font-bold">
-              🔒 נדרשת רכישת גישה לטריטוריה
+              נדרשת רכישת גישה לטריטוריה
             </span>
           </div>
 
@@ -591,7 +513,7 @@ const datasetSchema = {
                         )}
                       </h4>
                       <span class="inline-flex items-center gap-0.5 rounded-full bg-slate-100 border border-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-600 shrink-0">
-                        🔒 נעול
+                        נעול
                       </span>
                     </div>
                     <div class="flex flex-wrap items-center gap-1 mb-2 text-[11px]">
@@ -599,7 +521,7 @@ const datasetSchema = {
                         {catLabel}
                       </span>
                       <span class="rounded bg-slate-100 border border-slate-200 px-1.5 py-0.5 font-semibold text-slate-700">
-                        📍 {territoryName}
+                        {territoryName}
                       </span>
                     </div>
                     <p class="text-xs text-slate-500 mb-1 line-clamp-1 flex items-start gap-1">
@@ -615,7 +537,6 @@ const datasetSchema = {
                   </div>
                   <div class="pt-2.5 mt-2 border-t border-slate-100 flex items-center justify-between gap-1.5">
                     <span class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg bg-slate-100 text-slate-500 font-bold px-2.5 py-1.5 text-xs">
-                      <span>📞</span>
                       <span>050-XXXXXXX</span>
                     </span>
                   </div>
@@ -704,12 +625,7 @@ const datasetSchema = {
                     {cat.name}
                   </h3>
                   <span class="text-xs font-bold text-[#0F766E] shrink-0">
-                    <span
-                      data-cat-keys={(cat.id === "dentists"
-                        ? ["dentists", "dental_implants"]
-                        : [cat.id]
-                      ).join(",")}
-                    >
+                    <span data-cat-keys={cat.id}>
                       {cat.count.toLocaleString("he-IL")}
                     </span>{" "}
                     רשומות
@@ -1013,7 +929,7 @@ const datasetSchema = {
   <script is:inline>
     // 1. Live Stats and Real-Time Cloudflare D1 Telemetry
     (async () => {
-      const totalEls = document.querySelectorAll("[data-db-total]");
+      const totalEls = document.querySelectorAll("[data-db-total], [data-db-count='full']");
       const recentEl = document.getElementById("stat-recent");
       const lastSyncEl = document.getElementById("stat-last-sync");
       const recentBadge = document.getElementById("db-stat-recent-badge");
@@ -1245,15 +1161,15 @@ const datasetSchema = {
         const phoneClean = phoneVal.replace(/[^0-9+]/g, "");
 
         const phoneHtml = phoneVal
-          ? `<a href="tel:${phoneClean}" class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2 py-1 text-[11px] transition-all shadow-2xs no-underline"><span>📞</span><span>חיוג (${escapeHtml(phoneVal)})</span></a>`
-          : `<span class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg bg-slate-100 text-slate-600 font-semibold px-2 py-1 text-[11px]"><span>📞</span><span>טלפון מאומת · נפתח ברכישה</span></span>`;
+          ? `<a href="tel:${phoneClean}" class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2 py-1 text-[11px] transition-all shadow-2xs no-underline"><span>חיוג (${escapeHtml(phoneVal)})</span></a>`
+          : `<span class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg bg-slate-100 text-slate-600 font-semibold px-2 py-1 text-[11px]"><span>טלפון מאומת · נפתח ברכישה</span></span>`;
 
         const wazeHtml = biz.address
-          ? `<a href="https://waze.com/ul?q=${encodeURIComponent(biz.address)}&navigate=yes" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-700 transition-colors no-underline" title="ניווט ב-Waze"><span>🚗</span><span>Waze</span></a>`
+          ? `<a href="https://waze.com/ul?q=${encodeURIComponent(biz.address)}&navigate=yes" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-700 transition-colors no-underline" title="ניווט ב-Waze"><span>Waze</span></a>`
           : "";
 
         const websiteHtml = biz.website
-          ? `<a href="${biz.website.startsWith("http") ? escapeHtml(biz.website) : "https://" + escapeHtml(biz.website)}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-700 transition-colors no-underline" title="אתר החברה"><span>🌐</span></a>`
+          ? `<a href="${biz.website.startsWith("http") ? escapeHtml(biz.website) : "https://" + escapeHtml(biz.website)}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-700 transition-colors no-underline" title="אתר החברה"><span>אתר</span></a>`
           : "";
 
         const contactHtml =
@@ -1262,11 +1178,11 @@ const datasetSchema = {
             : "";
 
         const empBadge = biz.employees
-          ? `<span class="rounded bg-slate-50 border border-slate-200 px-1.5 py-0.2 font-medium text-slate-700">👥 ${escapeHtml(biz.employees)}</span>`
+          ? `<span class="rounded bg-slate-50 border border-slate-200 px-1.5 py-0.2 font-medium text-slate-700">${escapeHtml(biz.employees)}</span>`
           : "";
 
         const yearBadge = biz.yearEstablished
-          ? `<span class="rounded bg-slate-50 border border-slate-200 px-1.5 py-0.2 font-medium text-slate-600">📅 ${escapeHtml(biz.yearEstablished)}</span>`
+          ? `<span class="rounded bg-slate-50 border border-slate-200 px-1.5 py-0.2 font-medium text-slate-600">${escapeHtml(biz.yearEstablished)}</span>`
           : "";
 
         return `
@@ -1285,9 +1201,9 @@ const datasetSchema = {
                   ${escapeHtml(subcatLabel)}
                 </span>
                 <span class="rounded bg-slate-100 border border-slate-200 px-1.5 py-0.2 font-semibold text-slate-700">
-                  📍 ${escapeHtml(territoryName)}
+                  ${escapeHtml(territoryName)}
                 </span>
-                ${biz.city ? `<span class="rounded bg-slate-100 border border-slate-200 px-1.5 py-0.2 font-semibold text-slate-700">🏙️ ${escapeHtml(biz.city)}</span>` : ""}
+                ${biz.city ? `<span class="rounded bg-slate-100 border border-slate-200 px-1.5 py-0.2 font-semibold text-slate-700">${escapeHtml(biz.city)}</span>` : ""}
                 ${empBadge}
                 ${yearBadge}
               </div>
@@ -1313,11 +1229,11 @@ const datasetSchema = {
             <div>
               <div class="flex items-start justify-between gap-1.5 mb-1.5">
                 <h4 class="font-bold text-slate-900 text-sm line-clamp-1">${escapeHtml(String(biz.name || "עסק מסחרי מאומת").replace(/~/g, '"'))}</h4>
-                <span class="inline-flex items-center gap-0.5 rounded-full bg-slate-100 border border-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-600 shrink-0">🔒 נעול</span>
+                <span class="inline-flex items-center gap-0.5 rounded-full bg-slate-100 border border-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-600 shrink-0">נעול</span>
               </div>
               <div class="flex flex-wrap items-center gap-1 mb-2 text-[11px]">
                 <span class="rounded bg-slate-100 border border-slate-200 px-1.5 py-0.5 font-bold text-slate-700">${escapeHtml(catLabel)}</span>
-                <span class="rounded bg-slate-100 border border-slate-200 px-1.5 py-0.5 font-semibold text-slate-700">📍 ${escapeHtml(territoryName)}</span>
+                <span class="rounded bg-slate-100 border border-slate-200 px-1.5 py-0.5 font-semibold text-slate-700">${escapeHtml(territoryName)}</span>
               </div>
               <p class="text-xs text-slate-500 mb-1 line-clamp-1 flex items-start gap-1">
                 <span class="text-slate-400 shrink-0">כתובת:</span>
@@ -1329,7 +1245,6 @@ const datasetSchema = {
             </div>
             <div class="pt-2.5 mt-2 border-t border-slate-100 flex items-center justify-between gap-1.5">
               <span class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg bg-slate-100 text-slate-500 font-bold px-2.5 py-1.5 text-xs">
-                <span>📞</span>
                 <span>050-XXXXXXX</span>
               </span>
             </div>

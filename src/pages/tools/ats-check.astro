@@ -123,8 +123,15 @@ import "../../styles/pilot-theme.css";
     status.textContent = "קוראים את הקובץ בדפדפן…";
     try {
       const r = await extractResumeText(file);
-      text.value = r.text.slice(0, 40000);
-      status.textContent = r.empty ? "לא נקרא טקסט מהקובץ." : "✓ הקובץ נקרא. אפשר ללחוץ «לבדוק».";
+      const extracted = (r.text || "").trim();
+      if (r.empty || !extracted) {
+        status.textContent = text.value.trim()
+          ? "לא הצלחנו לקרוא טקסט מהקובץ (ייתכן שזה צילום סרוק). השארנו את הטקסט שהדבקתם."
+          : "לא נקרא טקסט מהקובץ (ייתכן שזה צילום סרוק). אפשר להדביק כאן טקסט ידנית.";
+        return;
+      }
+      text.value = extracted.slice(0, 40000);
+      status.textContent = "✓ הקובץ נקרא. אפשר ללחוץ «לבדוק».";
       run();
     } catch {
       status.textContent = "סוג הקובץ לא נתמך. העלו PDF או Word, או הדביקו את הטקסט.";
@@ -175,6 +182,7 @@ import "../../styles/pilot-theme.css";
     $("ats-verdict-text").textContent = r.verdict.text;
     $("ats-score").textContent = `${r.passed} מתוך ${r.checks.filter((c) => !c.advice).length} בדיקות עברו.`;
     const parts = [
+      `שם: ${r.found.name ?? "לא זוהה"}`,
       `טלפון: ${r.found.phone ?? "לא נמצא"}`,
       `מייל: ${r.found.email ?? "לא נמצא"}`,
     ];

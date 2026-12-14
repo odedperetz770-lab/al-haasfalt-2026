@@ -109,20 +109,23 @@ const maxMb = Math.round(MAX_FILE_BYTES / (1024 * 1024));
             return;
           }
           const report = checkAts(clean);
+          const scored = (report.checks || []).filter((c) => !c.advice);
+          const totalScored = Math.max(1, scored.length);
+          const pct = Math.round((report.passed / totalScored) * 100);
           statusEl.textContent = `✓ נבדק בדפדפן (${file.name}) — הקובץ לא נשמר אצלנו.`;
-          if (scoreEl) scoreEl.textContent = `ציון ATS: ${report.score}/100`;
-          if (verdictEl) verdictEl.textContent = report.verdict || "הבדיקה הושלמה";
+          if (scoreEl) scoreEl.textContent = `ציון ATS: ${pct}/100 (${report.passed}/${totalScored} בדיקות עברו)`;
+          if (verdictEl) verdictEl.textContent = report.verdict?.text || "הבדיקה הושלמה";
           if (tipsEl) {
             tipsEl.textContent = "";
-            const issues = (report.checks || []).filter((c: any) => !c.ok).slice(0, 3);
+            const issues = (report.actions || []).slice(0, 3);
             if (!issues.length) {
               const li = document.createElement("li");
               li.textContent = "הקובץ קריא ומסודר היטב למערכות סינון.";
               tipsEl.appendChild(li);
             } else {
-              issues.forEach((c: any) => {
+              issues.forEach((msg) => {
                 const li = document.createElement("li");
-                li.textContent = c.fix || c.label || c.message || "";
+                li.textContent = msg;
                 tipsEl.appendChild(li);
               });
             }

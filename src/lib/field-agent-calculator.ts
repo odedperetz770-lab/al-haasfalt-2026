@@ -23,11 +23,25 @@ export interface FieldCalcResult {
   health: number;
   employeePension: number;
   net: number;
+  carRealCost: number;
   carBenefitShown: number;
+  fuelShown: number;
   disclaimer: string;
 }
 
 const CREDIT_POINTS_MONTHLY = 2.25 * 242;
+const BL_LOWER_BRACKET_2026 = 7522;
+const BL_MAX_INSURABLE_2026 = 49030;
+
+function calcBituahLeumiAndHealth(taxable: number): { bituahLeumi: number; health: number } {
+  const capped = Math.min(Math.max(0, taxable), BL_MAX_INSURABLE_2026);
+  const lower = Math.min(capped, BL_LOWER_BRACKET_2026);
+  const upper = Math.max(0, capped - BL_LOWER_BRACKET_2026);
+  return {
+    bituahLeumi: lower * 0.0104 + upper * 0.07,
+    health: lower * 0.031 + upper * 0.05,
+  };
+}
 
 function incomeTaxOnMonthly(taxable: number): number {
   const annual = Math.max(0, taxable) * 12;
@@ -67,15 +81,18 @@ export function estimateFieldAgentNet(input: FieldCalcInput): FieldCalcResult {
   const grossTotal = base + commissions;
   const taxable = grossTotal + carTax;
   const incomeTax = incomeTaxOnMonthly(taxable);
-  const avgWageShare = Math.min(taxable, 12623);
-  const rest = Math.max(0, taxable - 12623);
-  const bituahLeumi = avgWageShare * 0.0104 + rest * 0.07;
-  const health = avgWageShare * 0.031 + rest * 0.05;
+  const { bituahLeumi, health } = calcBituahLeumiAndHealth(taxable);
+  const baseTax = incomeTaxOnMonthly(grossTotal);
+  const baseBlHealth = calcBituahLeumiAndHealth(grossTotal);
+  const carRealCost = carTax > 0
+    ? Math.max(0, incomeTax + bituahLeumi + health - (baseTax + baseBlHealth.bituahLeumi + baseBlHealth.health))
+    : 0;
   const pensionBase = input.pensionOnCommissions ? grossTotal : base;
   const employeePension = pensionBase * 0.06;
-  const fuelShown = input.fuelCardUnlimited ? 4200 : input.carBenefitType === "company_full" ? 2800 : 0;
+  const fuelShown = input.fuelCardUnlimited ? 4200 : 0;
   const carBenefitShown = carTax + fuelShown;
-  const net = grossTotal - incomeTax - bituahLeumi - health - employeePension - carTax;
+  // Cash net is gross pay minus statutory deductions and pension (carTax is notional taxable benefit, never cash taken from pay).
+  const net = grossTotal - incomeTax - bituahLeumi - health - employeePension;
 
   return {
     commissions: Math.round(commissions),
@@ -86,7 +103,9 @@ export function estimateFieldAgentNet(input: FieldCalcInput): FieldCalcResult {
     health: Math.round(health),
     employeePension: Math.round(employeePension),
     net: Math.round(net),
+    carRealCost: Math.round(carRealCost),
     carBenefitShown: Math.round(carBenefitShown),
+    fuelShown: Math.round(fuelShown),
     disclaimer: "אומדן חינוכי בלבד לפי מדרגות מעוגלות. אינו ייעוץ מס ואינו מחליף רואה חשבון או תלוש שכר.",
   };
 }

@@ -93,6 +93,7 @@ import CustomerAccountGate from "../../components/CustomerAccountGate.astro";
     e.preventDefault();
     if (!form.reportValidity()) return;
     const d = new FormData(form);
+    const fuelSelected = d.get("fuel_card_unlimited") === "on";
     const r = estimateFieldAgentNet({
       baseGross: Number(d.get("base_gross_salary")),
       commissionStructure: (d.get("commission_structure") || "flat_percent") as "flat_percent",
@@ -100,20 +101,32 @@ import CustomerAccountGate from "../../components/CustomerAccountGate.astro";
       commissionPercent: Number(d.get("commission_percentage") || 0),
       carBenefitType: (d.get("car_benefit_type") || "none") as "none",
       carValueTax: Number(d.get("car_value_tax") || 0),
-      fuelCardUnlimited: d.get("fuel_card_unlimited") === "on",
+      fuelCardUnlimited: fuelSelected,
       pensionOnCommissions: d.get("pension_on_commissions") === "on",
     });
     if (!out) return;
     out.classList.remove("hidden");
+    const carLine =
+      r.taxable > r.grossTotal
+        ? `<p><strong>הכנסה חייבת במס (כולל שווי שימוש):</strong> ${r.taxable.toLocaleString("he-IL")} ₪</p>
+           <p><strong>כמה הרכב עולה לכם בפועל (תוספת מס וביטוחים):</strong> ${r.carRealCost.toLocaleString("he-IL")} ₪ לחודש</p>`
+        : "";
+    const fuelLine = fuelSelected
+      ? `<p><strong>שווי דלקן משוער להמחשה:</strong> ${r.fuelShown.toLocaleString("he-IL")} ₪</p>`
+      : "";
     out.innerHTML = `
       <p><strong>עמלות משוערות:</strong> ${r.commissions.toLocaleString("he-IL")} ₪</p>
       <p><strong>ברוטו כולל:</strong> ${r.grossTotal.toLocaleString("he-IL")} ₪</p>
+      ${carLine}
+      ${fuelLine}
       <p><strong>מס הכנסה (אומדן):</strong> ${r.incomeTax.toLocaleString("he-IL")} ₪</p>
       <p><strong>ביטוח לאומי:</strong> ${r.bituahLeumi.toLocaleString("he-IL")} ₪ · <strong>בריאות:</strong> ${r.health.toLocaleString("he-IL")} ₪</p>
       <p><strong>הפרשת עובד לפנסיה (אומדן 6%):</strong> ${r.employeePension.toLocaleString("he-IL")} ₪</p>
-      <p><strong>שווי רכב/דלקן שמוצג להמחשה:</strong> ${r.carBenefitShown.toLocaleString("he-IL")} ₪</p>
       <p class="text-lg font-black">נטו משוער לחשבון: ${r.net.toLocaleString("he-IL")} ₪</p>
       <p class="text-xs text-gray-500">${r.disclaimer}</p>
     `;
+    out.setAttribute("tabindex", "-1");
+    out.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    try { out.focus({ preventScroll: true }); } catch {}
   });
 </script>

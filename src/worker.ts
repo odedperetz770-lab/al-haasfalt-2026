@@ -14184,7 +14184,7 @@ const worker = {
           counts,
           sale_counts: saleCounts,
           lastUpdatedAt,
-          timestamp: lastUpdatedAt ?? new Date().toISOString(),
+          timestamp: lastUpdatedAt,
         }, {
           headers: {
             "Content-Type": "application/json",
