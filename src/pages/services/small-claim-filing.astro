@@ -55,7 +55,6 @@ import {
 import ServiceProcessVisualizer from "../../components/ServiceProcessVisualizer.astro";
 import FormAutosave from "../../components/FormAutosave.astro";
 import SmallClaimWizard from "../../components/SmallClaimWizard.astro";
-import ConversionOffers from "../../components/ConversionOffers.astro";
 
 // X4 stage 8: the venue-basis choice shows only once the venue rule is a verified legal fact.
 const venueRuleVerified = verifiedFactText('small-claims-venue-rule') !== null;
@@ -514,11 +513,8 @@ import LineIcon from "../../components/LineIcon.astro";
         <details class="svc-acc">
           <summary>עוד שירותים ומאמרים</summary>
           <div class="svc-acc-body">
-        <div class="mt-8">
-          <ConversionOffers serviceSlug="small-claim-filing" audience="job_seeker" />
-        </div>
-      <RelatedArticles labels={["תביעות קטנות", "כתב הגנה", "מכתב התראה", "גבייה", "זכויות עובדים"]} />
-<EmptyColumnPromos pageHref="/services/small-claim-filing" labels={["סוכני שטח", "זכויות עובדים", "תביעה"]} />
+      <RelatedArticles labels={["תביעות קטנות", "כתב הגנה", "מכתב התראה", "גבייה", "זכויות צרכנים"]} />
+<EmptyColumnPromos pageHref="/services/small-claim-filing" labels={["תביעות קטנות", "כתב הגנה", "צרכנות"]} />
           </div>
         </details>
         </Fragment>
@@ -798,9 +794,19 @@ import LineIcon from "../../components/LineIcon.astro";
       if (subjectBtn && subjectBtn.getAttribute('aria-pressed') !== 'true') {
         subjectBtn.click();
       }
+      const topicChip = document.querySelector<HTMLButtonElement>(
+        `#sc-topics .sc-topic-chip[data-topic="${match.subject}"], #sc-topics .sc-topic-chip[data-topic="consumer"]`
+      );
+      if (topicChip && topicChip.getAttribute('aria-checked') !== 'true') {
+        topicChip.click();
+      }
       const freeTextEl = document.getElementById('sc-free-text') as HTMLTextAreaElement | null;
       if (freeTextEl && !freeTextEl.value.trim()) {
         freeTextEl.value = match.text + '\n';
+      }
+      const scStoryEl = document.getElementById('sc-story') as HTMLTextAreaElement | null;
+      if (scStoryEl && !scStoryEl.value.trim()) {
+        scStoryEl.value = match.text + '\n';
       }
     }
   }

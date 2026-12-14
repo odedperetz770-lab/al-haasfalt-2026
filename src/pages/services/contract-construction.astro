@@ -67,7 +67,7 @@ import LineIcon from "../../components/LineIcon.astro";
         <ProcessSteps
           jumpHref="#contract-role-gate"
           steps={[
-            { title: "ממלאים שאלון", description: "מעסיק או סוכן — לחצן אחד. אין העלאת קובץ בשאלון הזה." },
+            { title: "ממלאים שאלון", description: "מעסיק או סוכן — צד אחד בלבד. אין העלאת קובץ בשאלון הזה." },
             { title: "שליחה", description: "הפרטים נשמרים במערכת." },
             { title: "בדיקות איכות אוטומטיות", description: SLA_DELIVERY_LINE },
           ]}
@@ -81,18 +81,18 @@ import LineIcon from "../../components/LineIcon.astro";
       <div class="bg-white p-6 sm:p-8 rounded-[9px] border border-gray-200 shadow-md">
         <!-- ROLE GATE (לפני בחירת צד) -->
         <div id="contract-role-gate" class:list={["space-y-4", requestedByPrefill && "hidden"]}>
-          <p class="text-sm font-bold text-gray-800">מי ממלא את הבקשה? לחצן אחד — לא את שניהם.</p>
+          <p class="text-sm font-bold text-gray-800">מי ממלא את הבקשה? בוחרים צד אחד — לא את שניהם.</p>
           <ChoiceHelp>
             בוחרים מעסיק או סוכן. הטיוטה חוזרת רק למייל של מי שמילא כאן — אין משלוח אוטומטי לצד השני.
           </ChoiceHelp>
           <div class="grid sm:grid-cols-2 gap-4">
             <button type="button" data-contract-role="employer" class="contract-role-btn min-h-[138px] text-right rounded-[9px] border border-gray-300 p-5 hover:border-secondary-blue hover:bg-slate-50 transition-colors">
-              <span class="block text-xs font-bold text-secondary-blue mb-1">לחצן מעסיק</span>
+              <span class="block text-xs font-bold text-secondary-blue mb-1">מעסיק</span>
               <span class="block text-base font-black text-primary-dark">אני מעסיק — מפיק חוזה לסוכן</span>
               <span class="mt-2 block text-xs text-gray-500">הטיוטה חוזרת רק למייל של המעסיק שמילא כאן</span>
             </button>
             <button type="button" data-contract-role="agent" class="contract-role-btn min-h-[138px] text-right rounded-[9px] border border-gray-300 p-5 hover:border-secondary-blue hover:bg-slate-50 transition-colors">
-              <span class="block text-xs font-bold text-secondary-blue mb-1">לחצן סוכן</span>
+              <span class="block text-xs font-bold text-secondary-blue mb-1">סוכן שטח</span>
               <span class="block text-base font-black text-primary-dark">אני סוכן שטח — מבקש טיוטה להסכם שלי</span>
               <span class="mt-2 block text-xs text-gray-500">הטיוטה חוזרת רק למייל של הסוכן שמילא כאן</span>
             </button>
@@ -228,7 +228,7 @@ import LineIcon from "../../components/LineIcon.astro";
                       <div class="grid sm:grid-cols-2 gap-4">
                         <div>
                           <label for="f-contract-construction-5" class="block text-xs font-bold text-gray-700 mb-1.5">טלפון לקבלת הטיוטה *</label>
-                          <input id="f-contract-construction-5" type="tel" name="emp_contactPhone" data-req="true" minlength="9" maxlength="15" pattern={IL_PHONE_PATTERN} title={IL_PHONE_TITLE} placeholder="050-0000000" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm" />
+                          <input id="f-contract-construction-5" type="tel" name="emp_contactPhone" data-req="true" minlength="9" maxlength="15" pattern={IL_PHONE_PATTERN} title={IL_PHONE_TITLE} placeholder="050-1234567" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm" />
                           <FieldHint kind="write" text={IL_PHONE_TITLE} />
                         </div>
                         <div>
@@ -495,12 +495,12 @@ import LineIcon from "../../components/LineIcon.astro";
                   </div>
                   <div class="flex items-center gap-2">
                     <span class="text-[10px] sm:text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">פורמט A4 תקני</span>
-                    <span class="text-[10px] sm:text-[11px] font-bold text-amber-900 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">0ms סנכרון</span>
+                    <span class="text-[10px] sm:text-[11px] font-bold text-amber-900 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">מתעדכן מיד</span>
                   </div>
                 </div>
 
-                <!-- Scrollable Viewport for the A4 Sheet -->
-                <div class="bg-slate-100/90 rounded-[9px] p-3 sm:p-4 border border-slate-200 overflow-y-auto max-h-[720px] shadow-inner">
+                <!-- A4 Sheet Viewport (no inner scroll trap) -->
+                <div class="bg-slate-100/90 rounded-[9px] p-3 sm:p-4 border border-slate-200 shadow-inner">
                   <!-- The A4 Paper Document -->
                   <div data-ui-keep class="contract-a4-preview aspect-[1/1.414] bg-white rounded shadow-xl border border-slate-200/90 p-5 sm:p-7 md:p-8 text-slate-800 text-[11px] sm:text-xs leading-relaxed relative flex flex-col justify-between select-text mx-auto w-full" style="font-family: 'Heebo', 'Rubik', Arial, sans-serif; direction: rtl; unicode-bidi: isolate;">
                     <!-- Faint Watermark -->
@@ -515,7 +515,7 @@ import LineIcon from "../../components/LineIcon.astro";
 
                       <!-- Document Title -->
                       <div class="text-center pb-2.5 border-b border-slate-300">
-                        <div class="text-[9px] tracking-wider text-[#BDBAB2] font-bold uppercase mb-0.5">על האספלט · מחולל הסכמים מסחריים לשטח</div>
+                        <div class="text-[9px] tracking-wider text-slate-600 font-bold uppercase mb-0.5">על האספלט · טיוטת הסכם עבודה אישי לסוכן שטח</div>
                         <h3 class="text-sm sm:text-base font-black text-[#222120]">הסכם עבודה אישי ותנאי העסקה</h3>
                         <div class="text-[9px] sm:text-[10px] text-slate-500 mt-0.5">
                           נערך ונחתם ביום: <span id="pv-today-date" class="font-bold text-slate-700">--/--/----</span>
@@ -527,13 +527,13 @@ import LineIcon from "../../components/LineIcon.astro";
                         <div>
                           <strong>בין:</strong> <span id="pv-employer-name" class="font-bold text-[#222120]">[שם המעסיק / החברה]</span>,
                           ח.פ/ת.ז: <span id="pv-employer-id" class="font-bold text-slate-700">[מספר ח.פ]</span>,
-                          כתובת: <span id="pv-employer-address" class="text-slate-700">[כתובת רשומה]</span>
+                          כתובת: <span id="pv-employer-address" class="text-slate-700">[כתובת רשומה]</span>{" "}
                           <span class="text-slate-500 font-semibold">(להלן: "המעסיק") מצד אחד;</span>
                         </div>
                         <div>
                           <strong>לבין:</strong> <span id="pv-employee-name" class="font-bold text-[#222120]">[שם סוכן השטח]</span>,
                           ת.ז: <span id="pv-employee-id" class="font-bold text-slate-700">[ת.ז סוכן]</span>,
-                          כתובת / קשר: <span id="pv-employee-address" class="text-slate-700">[כתובת/טלפון]</span>
+                          כתובת / קשר: <span id="pv-employee-address" class="text-slate-700">[כתובת/טלפון]</span>{" "}
                           <span class="text-slate-500 font-semibold">(להלן: "העובד") מצד שני;</span>
                         </div>
                       </div>
@@ -604,7 +604,13 @@ import LineIcon from "../../components/LineIcon.astro";
                         <div id="pv-row-additional" class="border-b border-slate-100 pb-1">
                           <span class="font-bold text-[#222120]">7. תנאים נוספים:</span>
                           <span> </span>
-                          <span id="pv-additional-terms" class="text-slate-700">[תנאים מוסכמים נוספים ככל שצוינו]</span>
+                          <span id="pv-additional-terms" class="text-slate-700">[להשלים: תנאים מוסכמים נוספים]</span>
+                        </div>
+
+                        <!-- Article 8: Notice to Employee Law -->
+                        <div class="border-b border-slate-100 pb-1">
+                          <span class="font-bold text-[#222120]">8. פרטים שהחוק דורש בהודעה לעובד (סעיף 2(א)):</span>
+                          <span class="text-slate-600"> זהות הצדדים, תאריך תחילת עבודה, עיקרי התפקיד, סך התשלומים ומועד התשלום, שעות עבודה ויום מנוחה שבועי, והפרשות סוציאליות — כלולים בטיוטה המלאה להשלמה לפני חתימה.</span>
                         </div>
                       </div>
                     </div>
@@ -677,7 +683,7 @@ import LineIcon from "../../components/LineIcon.astro";
 
 <script is:inline>
   const form = document.getElementById('contract-gen-form');
-  // Phones may be typed as on the example (050-0000000): keep the digits, so the form accepts them.
+  // Normalize phone formatting while keeping digits only:
   form?.querySelectorAll('input[type="tel"]').forEach((input) => {
     input.addEventListener('change', () => { input.value = input.value.replace(/[\s-]/g, ''); });
   });
@@ -1079,7 +1085,7 @@ import LineIcon from "../../components/LineIcon.astro";
       const data = new FormData(form);
       const activeRole = roleInput ? roleInput.value : '';
       if (activeRole !== 'employer' && activeRole !== 'agent' && activeRole !== 'employee') {
-        showStatus('יש לבחור לחצן מעסיק או לחצן סוכן לפני השליחה.', 'error');
+        showStatus('יש לבחור מסלול מעסיק או מסלול סוכן לפני השליחה.', 'error');
         return;
       }
 

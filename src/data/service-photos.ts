@@ -26,7 +26,7 @@ const PHOTOS: Array<[RegExp, ServicePhoto]> = [
   [/^\/services\/labor\/hearing-notice\/?$/, { name: "letter", alt: "מעטפה פתוחה ומכתב מקופל על שולחן ליד משקפי קריאה" }],
   [/^\/appeal\/(?!tracker\/?$)/, { name: "parking", alt: "דוח חניה מתחת למגב של רכב חונה ברחוב אבן" }],
   [/^\/services\/(before-you-sign|legal-tech\/contract-check)\/?$|^\/documents\/agreements\//, { name: "before-you-sign-pen", alt: "לפני שחותמים — עט נובע מעל מסמך חוזה לבדיקה לפני חתימה", focus: "50% 30%" }],
-  [/^\/services\/executive-resume\/?$/, { name: "cv-field-agent", alt: "קורות חיים לסוכני שטח — סוכן מכירות שטח נוהג בדרך לפגישה", focus: "50% 22%" }],
+  [/^\/services\/executive-resume\/?$/, { name: "interview", alt: "ראיון ופגישת הנהלה במשרד מואר — קורות חיים לבכירים ומנהלים", focus: "50% 35%" }],
   [/^\/services\/consumer\/spam\/?$/, { name: "spam", alt: "טלפון על משטח מטבח עם ערימת התראות על המסך", focus: "50% 60%" }],
   [/^\/services\/consumer\/technician\/?$/, { name: "technician", alt: "כניסה לדירה עם שעון קיר ודלת סגורה, בהמתנה לטכנאי" }],
   [/^\/services\/demand-letter-response\/?$|^\/documents\/letters\//, { name: "letter", alt: "מעטפה פתוחה ומכתב מקופל על שולחן ליד משקפי קריאה" }],

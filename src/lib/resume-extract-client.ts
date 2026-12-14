@@ -93,7 +93,7 @@ async function extractDocxText(file: File): Promise<ExtractResult> {
 }
 
 export async function extractResumeText(file: File): Promise<ExtractResult> {
-  if (file.type === "application/pdf") {
+  if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
     return extractPdfText(file);
   }
   if (

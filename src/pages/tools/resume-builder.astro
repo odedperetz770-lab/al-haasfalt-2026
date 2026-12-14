@@ -216,10 +216,10 @@ import "../../styles/pilot-theme.css";
                 </div>
                 <div>
                   <label for="rb-job1-desc" class="block text-xs font-bold text-slate-600 mb-1">תיאור אחריות והישגים</label>
-                  <textarea id="rb-job1-desc" rows="3" placeholder="• פירוט אחריות, היקף לקוחות והישגים מדידים (KPIs)..." class="job-desc w-full bg-white border border-slate-300 rounded-lg p-2.5 text-xs text-slate-200 leading-relaxed"></textarea>
+                  <textarea id="rb-job1-desc" rows="3" placeholder="• פירוט אחריות, היקף לקוחות והישגים מדידים (KPIs)..." class="job-desc w-full bg-white border border-slate-300 rounded-lg p-2.5 text-xs text-slate-900 leading-relaxed"></textarea>
                   <div class="flex flex-wrap items-center justify-between gap-2 mt-2">
                     <button type="button" data-rb-suggest class="min-h-[38px] px-3 py-1 rounded-lg border text-xs font-bold cursor-pointer bg-white border-[#1F5FBF]/40 text-[#1F5FBF]">✨ הצע ניסוח משופר</button>
-                    <button type="button" data-rb-remove-job class="min-h-[38px] px-2.5 py-1 rounded-lg text-rose-400 hover:underline text-xs font-bold cursor-pointer">✕ הסר מקום עבודה</button>
+                    <button type="button" data-rb-remove-job class="min-h-[38px] px-2.5 py-1 rounded-lg text-rose-700 hover:underline text-xs font-bold cursor-pointer">✕ הסר מקום עבודה</button>
                   </div>
                   <div data-rb-suggest-out class="mt-2 text-xs"></div>
                 </div>
@@ -243,10 +243,10 @@ import "../../styles/pilot-theme.css";
                 </div>
                 <div>
                   <label for="rb-job2-desc" class="block text-xs font-bold text-slate-600 mb-1">תיאור אחריות והישגים</label>
-                  <textarea id="rb-job2-desc" rows="3" placeholder="• פירוט אחריות, היקף לקוחות והישגים מדידים (KPIs)..." class="job-desc w-full bg-white border border-slate-300 rounded-lg p-2.5 text-xs text-slate-200 leading-relaxed"></textarea>
+                  <textarea id="rb-job2-desc" rows="3" placeholder="• פירוט אחריות, היקף לקוחות והישגים מדידים (KPIs)..." class="job-desc w-full bg-white border border-slate-300 rounded-lg p-2.5 text-xs text-slate-900 leading-relaxed"></textarea>
                   <div class="flex flex-wrap items-center justify-between gap-2 mt-2">
                     <button type="button" data-rb-suggest class="min-h-[38px] px-3 py-1 rounded-lg border text-xs font-bold cursor-pointer bg-white border-[#1F5FBF]/40 text-[#1F5FBF]">✨ הצע ניסוח משופר</button>
-                    <button type="button" data-rb-remove-job class="min-h-[38px] px-2.5 py-1 rounded-lg text-rose-400 hover:underline text-xs font-bold cursor-pointer">✕ הסר מקום עבודה</button>
+                    <button type="button" data-rb-remove-job class="min-h-[38px] px-2.5 py-1 rounded-lg text-rose-700 hover:underline text-xs font-bold cursor-pointer">✕ הסר מקום עבודה</button>
                   </div>
                   <div data-rb-suggest-out class="mt-2 text-xs"></div>
                 </div>
@@ -482,32 +482,56 @@ import "../../styles/pilot-theme.css";
               out.innerHTML = '<p class="text-[#24282C] font-bold">הקלידו לפחות 10 תווים כדי לקבל הצעת ניסוח.</p>';
               return;
             }
+            const jobTitle = card?.querySelector<HTMLInputElement>('.job-title')?.value?.trim() || '';
             const clean = orig.replace(/^[-•*▪▫►]+\s*/, '').replace(/\s+/g, ' ').trim();
-            const suggestion = clean.endsWith('.') ? `אחריות שוטפת וביצוע בפועל: ${clean}` : `אחריות שוטפת וביצוע בפועל: ${clean}.`;
-            // Static markup only: the visitor's text goes in through textContent/value below,
-            // and the metric hint is a fixed element shown or hidden (no interpolation at all).
-            out.innerHTML = `
-              <div class="rounded-xl border border-slate-300 bg-white p-3 space-y-2">
-                <div class="text-[11px] font-bold text-slate-600">המקור שלך:</div>
-                <div class="text-xs text-slate-700 bg-[#F7F7F8] p-2 rounded-lg" data-rb-orig></div>
-                <div class="text-[11px] font-bold text-[#1F5FBF]">הצעה משופרת (ניתנת לעריכה):</div>
-                <textarea data-rb-edit rows="2" class="w-full rounded-lg border border-slate-300 bg-[#F7F7F8] p-2 text-xs text-[#24282C]"></textarea>
-                <p data-rb-metric-hint hidden class="text-[#24282C] font-bold m-0">חסר מדד מספרי (לקוחות, אזור או % עמידה ביעד) — מומלץ להוסיף בלי להמציא.</p>
-                <div class="flex gap-2">
-                  <button type="button" data-rb-apply class="px-3 py-1 rounded-lg bg-[#1F5FBF] text-white text-xs font-bold cursor-pointer">החל</button>
-                  <button type="button" data-rb-reject class="px-3 py-1 rounded-lg border border-slate-600 text-slate-700 text-xs font-bold cursor-pointer">דחה (השאר מקור)</button>
+            sugBtn.disabled = true;
+            out.innerHTML = '<p class="text-xs text-slate-600 font-bold m-0">מכין הצעה לניסוח משופר…</p>';
+            void (async () => {
+              let suggestion = '';
+              let sourceNote = '';
+              try {
+                const res = await fetch('/api/cv/achievement-variants', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ text: clean.slice(0, 600), role: jobTitle, kind: 'description' }),
+                });
+                const body = await res.json().catch(() => null) as { variants?: unknown; source?: string } | null;
+                const variants = Array.isArray(body?.variants) ? body.variants.filter((v): v is string => typeof v === 'string' && v.trim().length > 0) : [];
+                if (res.ok && variants.length > 0) {
+                  suggestion = variants[0];
+                  sourceNote = body?.source === 'llm' ? 'נוסח בעזרת מודל שפה — בדקו לפני שמאשרים.' : 'ניסוח מובנה מהפרטים שכתבתם.';
+                }
+              } catch {}
+              sugBtn.disabled = false;
+              if (!suggestion) {
+                out.innerHTML = '<p class="text-xs text-amber-900 font-bold m-0">שירות הניסוח המתקדם אינו זמין כרגע — אפשר לבחור ישירות מתבניות ההישגים למעלה או לערוך ידנית.</p>';
+                return;
+              }
+              out.innerHTML = `
+                <div class="rounded-xl border border-slate-300 bg-white p-3 space-y-2">
+                  <div class="text-[11px] font-bold text-slate-600">המקור שלך:</div>
+                  <div class="text-xs text-slate-700 bg-[#F7F7F8] p-2 rounded-lg" data-rb-orig></div>
+                  <div class="text-[11px] font-bold text-[#1F5FBF]">הצעה משופרת (ניתנת לעריכה):</div>
+                  <textarea data-rb-edit rows="2" class="w-full rounded-lg border border-slate-300 bg-[#F7F7F8] p-2 text-xs text-[#24282C]"></textarea>
+                  <p data-rb-metric-hint hidden class="text-[#24282C] font-bold m-0">חסר מדד מספרי (לקוחות, אזור או % עמידה ביעד) — מומלץ להוסיף בלי להמציא.</p>
+                  <p class="text-[10px] text-slate-500 m-0" data-rb-src></p>
+                  <div class="flex gap-2">
+                    <button type="button" data-rb-apply class="px-3 py-1 rounded-lg bg-[#1F5FBF] text-white text-xs font-bold cursor-pointer">החל</button>
+                    <button type="button" data-rb-reject class="px-3 py-1 rounded-lg border border-slate-600 text-slate-700 text-xs font-bold cursor-pointer">דחה (השאר מקור)</button>
+                  </div>
                 </div>
-              </div>
-            `;
-            out.querySelector<HTMLElement>('[data-rb-orig]')!.textContent = orig;
-            out.querySelector<HTMLTextAreaElement>('[data-rb-edit]')!.value = suggestion;
-            out.querySelector<HTMLElement>('[data-rb-metric-hint]')!.hidden = /\d/.test(orig);
-            out.querySelector('[data-rb-apply]')?.addEventListener('click', () => {
-              ta.value = out.querySelector<HTMLTextAreaElement>('[data-rb-edit]')!.value.trim() || orig;
-              out.innerHTML = '';
-              updatePreview();
-            });
-            out.querySelector('[data-rb-reject]')?.addEventListener('click', () => { out.innerHTML = ''; });
+              `;
+              out.querySelector<HTMLElement>('[data-rb-orig]')!.textContent = orig;
+              out.querySelector<HTMLTextAreaElement>('[data-rb-edit]')!.value = suggestion;
+              out.querySelector<HTMLElement>('[data-rb-src]')!.textContent = sourceNote;
+              out.querySelector<HTMLElement>('[data-rb-metric-hint]')!.hidden = /\d/.test(orig);
+              out.querySelector('[data-rb-apply]')?.addEventListener('click', () => {
+                ta.value = '• ' + (out.querySelector<HTMLTextAreaElement>('[data-rb-edit]')!.value.trim().replace(/^[•\-*\s]+/, '') || clean);
+                out.innerHTML = '';
+                updatePreview();
+              });
+              out.querySelector('[data-rb-reject]')?.addEventListener('click', () => { out.innerHTML = ''; });
+            })();
           }
         });
         $('rb-add-work')?.addEventListener('click', () => {
@@ -530,12 +554,13 @@ import "../../styles/pilot-theme.css";
           const years = (card.querySelector('.job-years') as HTMLInputElement)?.value || '';
           const desc = (card.querySelector('.job-desc') as HTMLTextAreaElement)?.value || '';
 
+          const companyBadge = company ? ' · ' + company : '';
           const jobEl = document.createElement('div');
           jobEl.className = 'space-y-1 border-b border-slate-100 pb-2.5 last:border-0 last:pb-0';
           jobEl.innerHTML = `
             <div class="flex items-center justify-between flex-wrap gap-1">
-              <span class="font-black text-xs text-slate-900">${escapeHtml(title)} | <span class="text-blue-900">${escapeHtml(company)}</span></span>
-              <span class="text-[11px] font-bold text-slate-500 tabular-nums">${escapeHtml(years)}</span>
+              <span class="font-bold text-sm text-slate-900">${escapeHtml(title)}<span class="text-[#1F5FBF]">${escapeHtml(companyBadge)}</span></span>
+              <span class="text-xs font-bold text-slate-500 tabular-nums">${escapeHtml(years)}</span>
             </div>
             <div class="text-xs text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(desc)}</div>
           `;

@@ -138,24 +138,27 @@ const EXTRA_TEMPLATES = TEMPLATES.filter((t) => !PRIMARY_IDS.has(t.id));
         <button
           type="button"
           id="cvp-photo-toggle-none"
-          class="cvp-photo min-h-[44px] px-3 py-1 rounded-lg font-bold text-xs sm:text-sm transition-all cursor-pointer flex items-center justify-center text-center"
+          class="cvp-photo min-h-[44px] px-3 py-1 rounded-lg font-bold text-xs sm:text-sm transition-all cursor-pointer flex items-center justify-center text-center gap-1"
           data-photo="none"
           aria-checked="true"
           role="radio"
         >
-          <span data-pi="photo_none">✓ ללא תמונה (המקובל בישראל)</span>
+          <span class="cvp-check" aria-hidden="true">✓</span>
+          <span data-pi="photo_none">ללא תמונה (המקובל בישראל)</span>
         </button>
         <button
           type="button"
           id="cvp-photo-toggle-upload"
-          class="cvp-photo min-h-[44px] px-3 py-1 rounded-lg font-bold text-xs sm:text-sm transition-all cursor-pointer flex items-center justify-center text-center"
+          class="cvp-photo min-h-[44px] px-3 py-1 rounded-lg font-bold text-xs sm:text-sm transition-all cursor-pointer flex items-center justify-center text-center gap-1"
           data-photo="upload"
           aria-checked="false"
           role="radio"
         >
-          <span data-pi="photo_upload">📷 עם תמונה</span>
+          <span class="cvp-check" aria-hidden="true">✓</span>
+          <span data-pi="photo_upload">עם תמונה</span>
         </button>
       </div>
+      <span class="w-full text-[11px] text-slate-500" data-pi="photo_note">בתבניות ATS, שחור-לבן וקומפקטי העיצוב נשמר ללא תמונה.</span>
     </div>
   </div>
 
@@ -444,6 +447,12 @@ const EXTRA_TEMPLATES = TEMPLATES.filter((t) => !PRIMARY_IDS.has(t.id));
     background: #f5eef2;
   }
   .cvp-lang[aria-pressed="true"],
+  .cvp-photo .cvp-check {
+    display: none;
+  }
+  .cvp-photo[aria-checked="true"] .cvp-check {
+    display: inline;
+  }
   .cvp-photo[aria-checked="true"] {
     background: #1a52a6 !important;
     border-color: #1a52a6 !important;
@@ -573,11 +582,16 @@ const EXTRA_TEMPLATES = TEMPLATES.filter((t) => !PRIMARY_IDS.has(t.id));
       photo_label: ["תמונת פרופיל:", "Profile photo:", "الصورة الشخصية:"],
       photo_aria: ["תמונת פרופיל", "Profile photo", "الصورة الشخصية"],
       photo_none: [
-        "✓ ללא תמונה (המקובל בישראל)",
-        "✓ No photo (Israeli norm)",
-        "✓ بدون صورة (المتعارف في إسرائيل)",
+        "ללא תמונה (המקובל בישראל)",
+        "No photo (Israeli norm)",
+        "بدون صورة (المتعارف في إسرائيل)",
       ],
-      photo_upload: ["📷 עם תמונה", "📷 With photo", "📷 مع صورة"],
+      photo_upload: ["עם תמונה", "With photo", "مع صورة"],
+      photo_note: [
+        "בתבניות ATS, שחור-לבן וקומפקטי העיצוב נשמר ללא תמונה.",
+        "ATS, monochrome and compact templates remain photo-free.",
+        "في قوالب ATS والأسود والأبيض والمضغوط يبقى التصميم بدون صورة.",
+      ],
       tmpl_aria: ["תבניות קורות חיים", "CV templates", "قوالب السيرة الذاتية"],
       open: [
         "🔍 לצפייה בדוגמה מלאה",

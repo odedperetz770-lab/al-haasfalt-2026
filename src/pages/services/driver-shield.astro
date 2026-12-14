@@ -46,6 +46,7 @@ import EscalationCta from "../../components/EscalationCta.astro";
 import DriverShieldWarningCheck from "../../components/DriverShieldWarningCheck.astro";
 import ServiceStartShell from "../../components/ServiceStartShell.astro";
 import ServiceLivePreviewPane from "../../components/ServiceLivePreviewPane.astro";
+import PilotServiceStrip from "../../components/PilotServiceStrip.astro";
 import "../../styles/pilot-theme.css";
 
 // X3 stage 5. Everything new and visible below is gated by this flag.
@@ -147,6 +148,8 @@ import LineIcon from "../../components/LineIcon.astro";
       </ChoiceHelp>
       <div data-track-only="police" class="hidden">
         <DriverShieldRoutes />
+      </div>
+      <div id="driver-warning-check-wrap" class="hidden">
         <DriverShieldWarningCheck />
       </div>
 
@@ -441,13 +444,15 @@ import LineIcon from "../../components/LineIcon.astro";
           />
         </PaymentGate>
         <details class="svc-acc mt-6" data-track-only-any>
-          <summary>איך זה עובד?</summary>
+          <summary>לאן ואיך מגישים אחרי הפקת הטיוטה?</summary>
           <div class="svc-acc-body space-y-6">
             <div id="guide-police" data-guide-police="driver-police" data-track-only="police" class="hidden">
               <InteractiveSubmissionGuide initialChannel="police" onlyChannel />
+              <div class="mt-4"><FilingGuide guide="driver-police" /></div>
             </div>
             <div id="guide-municipal" data-guide-municipal="driver-municipal" data-track-only="municipal" class="hidden">
               <InteractiveSubmissionGuide initialChannel="municipal" onlyChannel />
+              <div class="mt-4"><FilingGuide guide="driver-municipal" /></div>
             </div>
             <ReportTypeSection />
           </div>
@@ -560,6 +565,9 @@ import LineIcon from "../../components/LineIcon.astro";
         </details>
         </Fragment>
       </ServiceStartShell>
+      <div class="mt-8">
+        <PilotServiceStrip activeFamily="legal" />
+      </div>
 
     </div>
   </div>
@@ -715,8 +723,10 @@ import LineIcon from "../../components/LineIcon.astro";
     const track = document.getElementById('appealTrack')?.value;
     const req = document.getElementById('requestTypePolice')?.value;
     const wf = document.getElementById('driver-warning-fieldset');
-    if (!wf) return;
+    const warnCheckWrap = document.getElementById('driver-warning-check-wrap');
     const show = track === 'police' && req === 'warning';
+    if (warnCheckWrap) warnCheckWrap.classList.toggle('hidden', !show);
+    if (!wf) return;
     wf.disabled = !show;
     wf.classList.toggle('hidden', !show);
     wf.toggleAttribute('data-wizard-summary-skip', !show);

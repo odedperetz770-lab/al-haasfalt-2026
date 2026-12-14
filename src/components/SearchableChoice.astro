@@ -138,13 +138,39 @@ const compactItems = items.map((item) =>
         (window as any).__syncSearchableChoice(root);
       };
 
+      const scoreMatch = function(btn: HTMLButtonElement, needle: string) {
+        const label = (btn.dataset.label || "").trim().toLowerCase();
+        if (!needle) return 0;
+        if (
+          label === needle ||
+          label === `עיריית ${needle}` ||
+          label === `המועצה המקומית ${needle}` ||
+          label === `מועצה אזורית ${needle}` ||
+          label === `משטרת ישראל — ${needle}`
+        ) {
+          return 0;
+        }
+        if (label.startsWith(needle)) return 1;
+        return 2;
+      };
+
       const filter = function() {
         const rows = ensureRows(root);
         const q = query.value.trim();
         const needle = q.toLowerCase();
+        if (!rows.length) return;
+        const sorted = [...rows].sort((a, b) => {
+          const sa = scoreMatch(a, needle);
+          const sb = scoreMatch(b, needle);
+          if (sa !== sb) return sa - sb;
+          return rows.indexOf(a) - rows.indexOf(b);
+        });
+        sorted.forEach((btn) => {
+          if (btn.parentElement) list.appendChild(btn.parentElement);
+        });
         let shown = 0;
-        for (let i = 0; i < rows.length; i++) {
-          const btn = rows[i];
+        for (let i = 0; i < sorted.length; i++) {
+          const btn = sorted[i];
           const label = (btn.dataset.label || "").toLowerCase();
           const hit = !needle || label.indexOf(needle) !== -1;
           if (btn.parentElement) btn.parentElement.classList.toggle("hidden", !hit);

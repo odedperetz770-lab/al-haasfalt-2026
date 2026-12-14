@@ -104,6 +104,17 @@ export function getPillarBadge(pillar: "sales" | "legal" | "ceramics"): {
 /** The card label for a post (same as the blog list): its pillar's badge label. 28.11.2026: cards that passed no
  *  category fell back to "מכירות שטח", so porcelain posts were labelled as sales posts on the hub and in related rows. */
 export function postCardCategory(post: { data: { title: string; labels?: string[] } & Record<string, unknown>; body?: string }): string {
+  const title = post.data.title || "";
+  const cat = ((post.data as { category?: string }).category || "").trim();
+  const labels = post.data.labels || [];
+  const all = `${title} ${cat} ${labels.join(" ")}`.toLowerCase();
+  if (
+    /תביע(?:ה|ות)\s*קטנ(?:ה|ות)|כתב הגנה|מכתב התראה|צרכנ|ספאם|טיסה|טכנאי|פיקדון שכירו|דירת מגורים|נט המשפט|גבייה/.test(
+      all,
+    )
+  ) {
+    return "תביעות קטנות וצרכנות";
+  }
   return getPillarBadge(
     getPostPillar({ title: post.data.title, category: (post.data as { category?: string }).category, labels: post.data.labels, body: post.body }),
   ).label;

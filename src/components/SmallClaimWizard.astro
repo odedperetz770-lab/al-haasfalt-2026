@@ -70,7 +70,7 @@ import LineIcon from "./LineIcon.astro";
     <button
       type="button"
       id="mode-claim-btn"
-      class="h-full min-w-0 min-h-[44px] py-2 px-2 sm:px-4 rounded-[7px] font-black text-[13px] sm:text-sm leading-tight transition-all text-center bg-[#222120] text-white cursor-pointer"
+      class="h-full min-w-0 min-h-[44px] py-2 px-2 sm:px-4 rounded-[7px] font-black text-[13px] sm:text-sm leading-tight transition-all text-center bg-[var(--color-sign-blue)] text-white cursor-pointer"
       role="tab"
       aria-selected="true"
     >
@@ -282,7 +282,7 @@ import LineIcon from "./LineIcon.astro";
             <div class="grid sm:grid-cols-2 gap-3.5">
               <div>
                 <label for="sc-d-phone" class="block text-xs font-bold text-slate-700 mb-1">טלפון הנתבע (אם ידוע)</label>
-                <input type="tel" id="sc-d-phone" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-[#222120] focus:border-[#222120] outline-none" placeholder="03-1234567 / 050-0000000" />
+                <input type="tel" id="sc-d-phone" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-[#222120] focus:border-[#222120] outline-none" placeholder="03-1234567 / 050-1234567" />
               </div>
               <div>
                 <label for="sc-d-email" class="block text-xs font-bold text-slate-700 mb-1">אימייל הנתבע (אם ידוע)</label>
@@ -1555,32 +1555,36 @@ import LineIcon from "./LineIcon.astro";
   modeClaimBtn?.addEventListener("click", () => switchMode("claim"));
   modeDefenseBtn?.addEventListener("click", () => switchMode("defense"));
 
-  function switchMode(mode: "claim" | "defense") {
+  function switchMode(mode: "claim" | "defense", skipPush = false) {
     currentMode = mode;
     resultPane?.classList.add("hidden");
 
     if (mode === "claim") {
-      modeClaimBtn?.classList.add("bg-[#222120]", "text-white");
+      modeClaimBtn?.classList.add("bg-[var(--color-sign-blue)]", "text-white");
       modeClaimBtn?.classList.remove("text-slate-600");
-      modeDefenseBtn?.classList.remove("bg-[#222120]", "text-white");
+      modeClaimBtn?.setAttribute("aria-selected", "true");
+      modeDefenseBtn?.classList.remove("bg-[var(--color-sign-blue)]", "text-white");
       modeDefenseBtn?.classList.add("text-slate-600");
+      modeDefenseBtn?.setAttribute("aria-selected", "false");
 
       claimStepsHdr?.classList.remove("hidden");
       defenseStepsHdr?.classList.add("hidden");
       claimForm?.classList.remove("hidden");
       defForm?.classList.add("hidden");
-      showClaimStep(claimStep);
+      showClaimStep(claimStep, skipPush);
     } else {
-      modeDefenseBtn?.classList.add("bg-[#222120]", "text-white");
+      modeDefenseBtn?.classList.add("bg-[var(--color-sign-blue)]", "text-white");
       modeDefenseBtn?.classList.remove("text-slate-600");
-      modeClaimBtn?.classList.remove("bg-[#222120]", "text-white");
+      modeDefenseBtn?.setAttribute("aria-selected", "true");
+      modeClaimBtn?.classList.remove("bg-[var(--color-sign-blue)]", "text-white");
       modeClaimBtn?.classList.add("text-slate-600");
+      modeClaimBtn?.setAttribute("aria-selected", "false");
 
       claimStepsHdr?.classList.add("hidden");
       defenseStepsHdr?.classList.remove("hidden");
       claimForm?.classList.add("hidden");
       defForm?.classList.remove("hidden");
-      showDefStep(defStep);
+      showDefStep(defStep, skipPush);
     }
     updateCourtPreview();
   }
@@ -2231,8 +2235,24 @@ import LineIcon from "./LineIcon.astro";
     else window.location.href = "/services/small-claim-filing/#upload-section";
   });
 
-  showClaimStep(1);
-  updateCourtPreview();
+  {
+    const rawHash = window.location.hash || "";
+    const dm = rawHash.match(/^#def(?:ense)?-step-(\d+)$/i);
+    const cm = rawHash.match(/^#claim-step-(\d+)$/i);
+    const modeParam = new URLSearchParams(window.location.search).get("mode");
+    if (dm) {
+      defStep = Math.min(3, Math.max(1, parseInt(dm[1], 10)));
+      switchMode("defense", true);
+    } else if (modeParam === "defense") {
+      switchMode("defense", true);
+    } else if (cm) {
+      claimStep = Math.min(5, Math.max(1, parseInt(cm[1], 10)));
+      switchMode("claim", true);
+    } else {
+      showClaimStep(1, true);
+      updateCourtPreview();
+    }
+  }
 
   document.getElementById("sc-declaration-checkbox")?.addEventListener("change", () => {
     if (claimStep === 5) updateMissingItemsChecklist();
@@ -2301,10 +2321,9 @@ import LineIcon from "./LineIcon.astro";
     text-align: center;
   }
 
-  /* On mobile, when wizard is actively used, suppress sticky bottom bar to avoid keyboard collisions and form clutter */
+  /* On mobile, hide sticky bottom bar only while the user is actively in focused service flow */
   @media (max-width: 768px) {
-    body:has(#small-claim-wizard-card) #mobile-bottom-bar,
-    body:has(#sc-wizard-section) #mobile-bottom-bar {
+    html.svc-focus #mobile-bottom-bar {
       display: none !important;
     }
   }

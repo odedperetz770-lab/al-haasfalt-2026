@@ -71,7 +71,7 @@ export const WIZARD_SERVICES: Record<WizardServiceId, WizardServiceConfig> = {
             label: 'טלפון נייד',
             type: 'tel',
             required: true,
-            placeholder: '050-0000000',
+            placeholder: '050-1234567',
             colSpan: 1,
             pattern: '0[0-9\\-]{8,14}',
           },

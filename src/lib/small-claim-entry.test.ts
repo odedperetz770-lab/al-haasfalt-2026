@@ -14,9 +14,9 @@ test("the sample claim and above-the-fold start button are both on the opening s
   assert.match(read("src/pages/doc-preview/[id].html.ts"), /content: "דוגמה"/);
 });
 
-test("included / not included: exact approved wording, right after the price", () => {
-  const block = hero.slice(hero.indexOf("data-sc-included"), hero.indexOf('class="doc-entry-grid"'));
-  assert.ok(hero.indexOf("data-sc-included") > hero.indexOf("doc-entry-price"));
+test("included / not included: exact approved wording, right after the H1", () => {
+  const block = hero.slice(hero.indexOf("data-sc-included"), hero.indexOf("data-hero-cta"));
+  assert.ok(hero.indexOf("data-sc-included") > hero.indexOf("<h1"));
   assert.deepEqual(
     [...block.matchAll(/<d[td]>([^<]+)<\/d[td]>/g)].map((m) => m[1]),
     ["כלול", "מסמך תביעה מוכן להגשה, תצוגה מקדימה חינם", "לא כלול", "הגשה לבית המשפט (הלקוח מגיש בנט המשפט), ייעוץ משפטי"],

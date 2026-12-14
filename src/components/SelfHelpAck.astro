@@ -68,16 +68,32 @@ const { id = "self-help-ack", label, name = "selfHelpAck", hideAiNote = false } 
         return found;
       };
 
+      const wrap = checkbox.closest("label");
+      let hintEl = wrap?.parentElement?.querySelector<HTMLElement>("[data-self-help-disabled-hint]") || null;
+      if (!hintEl && wrap?.parentElement) {
+        hintEl = document.createElement("p");
+        hintEl.setAttribute("data-self-help-disabled-hint", "1");
+        hintEl.className = "mt-1.5 text-xs font-bold text-amber-800 m-0";
+        hintEl.textContent = "סמנו את תיבת האישור למעלה כדי להפעיל את כפתור ההפקה והתשלום.";
+        wrap.insertAdjacentElement("afterend", hintEl);
+      }
+
       const syncButtons = () => {
         const buttons = findSubmitButtons();
         buttons.forEach((btn) => {
           if ("disabled" in btn) {
             (btn as HTMLButtonElement).disabled = !checkbox.checked;
           }
+          if (!checkbox.checked) {
+            btn.setAttribute("title", "יש לסמן תחילה את תיבת ההצהרה והאישור למעלה");
+          } else {
+            btn.removeAttribute("title");
+          }
           btn.classList.toggle("opacity-40", !checkbox.checked);
           btn.classList.toggle("cursor-not-allowed", !checkbox.checked);
           btn.classList.toggle("pointer-events-none", !checkbox.checked);
         });
+        if (hintEl) hintEl.hidden = checkbox.checked;
       };
 
       checkbox.addEventListener("change", syncButtons);

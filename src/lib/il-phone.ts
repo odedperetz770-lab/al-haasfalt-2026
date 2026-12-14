@@ -39,6 +39,7 @@ function digitsToIlPhone(candidate: string): string | null {
   if (international && !d.startsWith("0")) d = `0${d}`;
   // "+972 (0)52 ..." leaves a doubled zero.
   if (international && d.startsWith("00")) d = d.slice(1);
+  if (/^(\d)\1{6}$/.test(d.slice(-7))) return null; // repeated dummy subscriber digits (e.g. 050-0000000)
   if (/^0(5\d|7\d)\d{7}$/.test(d)) return d; // mobile and 07x: 10 digits
   if (/^0[23489]\d{7}$/.test(d)) return d; // landline: 9 digits
   return null;

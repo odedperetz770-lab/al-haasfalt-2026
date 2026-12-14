@@ -85,24 +85,27 @@ const showcaseV2 = import.meta.env.PUBLIC_DESIGN_PREVIEW === "1";
       <!-- Item 26: Direct 1-click CTA + 2 secondary links (no intermediate "שלב 1 מתוך 2" step) -->
       <div class="flex flex-col gap-3 mt-4">
         <a
+          id="cve-cta-start"
           href="/services/cv-custom/?track=general&mode=scratch"
           class="btn-primary w-full sm:w-auto px-6 py-3 text-base sm:text-lg"
         >
-          <span>מתחילים למלא · משלמים רק בסוף</span>
+          <span id="cve-cta-start-label">מתחילים למלא · משלמים רק בסוף</span>
           <svg class="sign-arrow-sm" width="20" height="14" viewBox="0 0 46 30" aria-hidden="true">
             <path d="M44 15H10M20 4 8 15l12 11" fill="none" stroke="currentColor" stroke-width="5" />
           </svg>
         </a>
-        <p class="m-0 text-xs sm:text-sm font-bold text-[var(--color-text)]">
+        <p id="cve-price-line" class="m-0 text-xs sm:text-sm font-bold text-[var(--color-text)]">
           החל מ-<span data-live-price="cv_polish">{priceIls} ₪</span> בכרטיס אשראי רגיל · רואים תצוגה מקדימה לפני שמשלמים.
         </p>
         <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-bold">
           <a
+            id="cve-cta-upload"
             href="/services/cv-custom/?track=general&mode=file"
             class="inline-flex items-center min-h-[44px] text-[var(--color-sign-blue)] hover:text-[var(--color-sign-blue-dark)] underline underline-offset-4"
           >
-            יש לי קורות חיים, להעלות <svg class="sign-arrow-sm" width="20" height="14" viewBox="0 0 46 30" aria-hidden="true"><path d="M44 15H10M20 4 8 15l12 11" fill="none" stroke="currentColor" stroke-width="5" /></svg></a>
+            <span id="cve-cta-upload-label">יש לי קורות חיים, להעלות</span> <svg class="sign-arrow-sm" width="20" height="14" viewBox="0 0 46 30" aria-hidden="true"><path d="M44 15H10M20 4 8 15l12 11" fill="none" stroke="currentColor" stroke-width="5" /></svg></a>
           <a
+            id="cve-cta-free"
             href="#cv-ats-dropzone"
             class="inline-flex items-center min-h-[44px] text-[#222120] hover:text-[var(--color-sign-blue)] underline underline-offset-4"
           >
@@ -207,6 +210,10 @@ const showcaseV2 = import.meta.env.PUBLIC_DESIGN_PREVIEW === "1";
       kickerRight: string;
       h1Main: string;
       lead: string;
+      ctaStart: string;
+      priceLine: string;
+      ctaUpload: string;
+      ctaFree: string;
       arDirect: string;
       specLeft: string;
       specRight: string;
@@ -229,6 +236,10 @@ const showcaseV2 = import.meta.env.PUBLIC_DESIGN_PREVIEW === "1";
         kickerRight: "הצעד הבא שלך",
         h1Main: "כותבים ומשדרגים קורות חיים, עם בינה מלאכותית",
         lead: "קורות חיים חדשים, שדרוג מסמך קיים או בדיקה חינמית. מתחילים מהמקום שבו אתם נמצאים.",
+        ctaStart: "מתחילים למלא · משלמים רק בסוף",
+        priceLine: `החל מ-${priceIls} ₪ בכרטיס אשראי רגיל · רואים תצוגה מקדימה לפני שמשלמים.`,
+        ctaUpload: "יש לי קורות חיים, להעלות",
+        ctaFree: "בדיקה חינם ↓",
         arDirect: "למסלול המלא בערבית ←",
         specLeft: "מילים שמקבלות צורה.",
         specRight: "תבנית Clean הקיימת באתר",
@@ -251,6 +262,10 @@ const showcaseV2 = import.meta.env.PUBLIC_DESIGN_PREVIEW === "1";
         kickerRight: "خطوتك التالية",
         h1Main: "خبرتك.",
         lead: "سيرة ذاتية جديدة، ترقية مستند حالي أو فحص مجاني. نبدأ من النقطة التي تقف عندها.",
+        ctaStart: "ابدأ التعبئة · ادفع في النهاية فقط",
+        priceLine: `ابتداءً من ${priceIls} ₪ ببطاقة ائتمان عادية · معاينة قبل الدفع.`,
+        ctaUpload: "لدي سيرة ذاتية، للرفع",
+        ctaFree: "فحص مجاني ↓",
         arDirect: "الانتقال إلى الصفحة العربية الكاملة ←",
         specLeft: "كلمات تأخذ شكلها.",
         specRight: "قالب Clean الموجود في الموقع",
@@ -273,6 +288,10 @@ const showcaseV2 = import.meta.env.PUBLIC_DESIGN_PREVIEW === "1";
         kickerRight: "Your next step",
         h1Main: "Your experience.",
         lead: "A new CV from scratch, an upgrade to an existing file, or a free initial check. Start where you are.",
+        ctaStart: "Start Filling · Pay Only at the End",
+        priceLine: `From ${priceIls} ₪ by regular credit card · Live preview before payment.`,
+        ctaUpload: "I have a CV, upload now",
+        ctaFree: "Free ATS check ↓",
         arDirect: "Full Arabic service page ←",
         specLeft: "Words taking shape.",
         specRight: "Existing Clean template on site",
@@ -293,7 +312,9 @@ const showcaseV2 = import.meta.env.PUBLIC_DESIGN_PREVIEW === "1";
     let lang: "he" | "ar" | "en" = "he";
     try {
       const qLang = new URLSearchParams(location.search).get("lang");
-      if (qLang === "ar" || qLang === "en" || qLang === "he") lang = qLang;
+      const savedLang = localStorage.getItem("alh_cv_ui_lang");
+      const picked = qLang || savedLang;
+      if (picked === "ar" || picked === "en" || picked === "he") lang = picked;
     } catch {}
 
     function setText(id: string, value: string | undefined) {
@@ -301,10 +322,50 @@ const showcaseV2 = import.meta.env.PUBLIC_DESIGN_PREVIEW === "1";
       if (el && value !== undefined) el.textContent = value;
     }
 
+    function applyGlobalChrome(cur: "he" | "ar" | "en", dir: "rtl" | "ltr") {
+      try { localStorage.setItem("alh_cv_ui_lang", cur); } catch {}
+      document.documentElement.lang = cur;
+      document.documentElement.dir = dir;
+      if (cur === "he") delete document.documentElement.dataset.uiLang;
+      else document.documentElement.dataset.uiLang = cur;
+
+      const t = (he: string, ar: string, en: string) => (cur === "ar" ? ar : cur === "en" ? en : he);
+      const bHome = document.querySelector('[data-bottom-nav="home"] .nav-label-span');
+      if (bHome) bHome.textContent = t("בית", "الرئيسية", "Home");
+      const bServices = document.querySelector('[data-bottom-nav="services"] .nav-label-span');
+      if (bServices) bServices.textContent = t("שירותים", "الخدمات", "Services");
+      const bAsk = document.querySelector('[data-bottom-nav="ask"] .nav-label-span');
+      if (bAsk) bAsk.textContent = t("יש לי שאלה", "لدي سؤال", "Ask");
+      const bContact = document.querySelector('[data-bottom-nav="contact"] .nav-label-span');
+      if (bContact) bContact.textContent = t("פניות", "تواصل", "Contact");
+      const bA11y = document.querySelector("[data-a11y-toggle] .nav-label-span");
+      if (bA11y) bA11y.textContent = t("נגישות", "إمكانية الوصول", "Accessibility");
+
+      const dHome = document.querySelector('nav[aria-label="ניווט ראשי"] a[href="/"]');
+      if (dHome) dHome.textContent = t("בית", "الرئيسية", "Home");
+      const dCv = document.querySelector('nav[aria-label="ניווט ראשי"] a[href="/services/cv/"]');
+      if (dCv) dCv.textContent = t("קורות חיים", "سيرة ذاتية", "CV");
+      const dFlag = document.querySelector("#flagship-services-btn span");
+      if (dFlag) dFlag.textContent = t("השירותים", "الخدمات", "Services");
+      const dBlog = document.querySelector('nav[aria-label="ניווט ראשי"] a[href="/blog/"]');
+      if (dBlog) dBlog.textContent = t("ידע ומאמרים", "المعرفة والمقالات", "Articles");
+      const dAsk = document.querySelector('nav[aria-label="ניווט ראשי"] a[href="/ask/"]');
+      if (dAsk) dAsk.textContent = t("יש לי שאלה", "لدي سؤال", "Ask a question");
+      const dContact = document.querySelector('nav[aria-label="ניווט ראשי"] a[href="/contact/"]');
+      if (dContact) dContact.textContent = t("צור קשר", "تواصل", "Contact");
+
+      const conciergeWrap = document.getElementById("legal-concierge-trigger-wrap");
+      if (conciergeWrap) conciergeWrap.style.display = cur === "he" ? "" : "none";
+      const pageShell = root!.closest<HTMLElement>(".cv-entry-page");
+      if (pageShell) pageShell.setAttribute("dir", dir);
+    }
+
     function render() {
       const t = COPY[lang] || COPY.he;
       root!.setAttribute("lang", lang);
       root!.setAttribute("dir", t.dir);
+      applyGlobalChrome(lang, t.dir);
+
       const langRow = root!.querySelector(".cv-lang-row");
       if (langRow) {
         langRow.setAttribute(
@@ -317,6 +378,29 @@ const showcaseV2 = import.meta.env.PUBLIC_DESIGN_PREVIEW === "1";
       setText("cve-kicker-right", t.kickerRight);
       setText("cve-h1-main", t.h1Main);
       setText("cve-lead", t.lead);
+      setText("cve-cta-start-label", t.ctaStart);
+      setText("cve-cta-upload-label", t.ctaUpload);
+      setText("cve-cta-free", t.ctaFree);
+      const priceEl = document.getElementById("cve-price-line");
+      if (priceEl) {
+        if (lang === "he") {
+          priceEl.innerHTML = `החל מ-<span data-live-price="cv_polish">${priceIls} ₪</span> בכרטיס אשראי רגיל · רואים תצוגה מקדימה לפני שמשלמים.`;
+        } else {
+          priceEl.textContent = t.priceLine;
+        }
+      }
+      const ctaStart = document.getElementById("cve-cta-start") as HTMLAnchorElement | null;
+      if (ctaStart) {
+        ctaStart.href = lang === "he"
+          ? "/services/cv-custom/?track=general&mode=scratch"
+          : `/services/cv-custom/?track=general&mode=scratch&lang=${lang}`;
+      }
+      const ctaUpload = document.getElementById("cve-cta-upload") as HTMLAnchorElement | null;
+      if (ctaUpload) {
+        ctaUpload.href = lang === "he"
+          ? "/services/cv-custom/?track=general&mode=file"
+          : `/services/cv-custom/?track=general&mode=file&lang=${lang}`;
+      }
       const subEl = document.getElementById("cve-subtitle");
       if (subEl) subEl.hidden = lang !== "he";
       setText("cve-ar-direct", t.arDirect);
@@ -338,6 +422,9 @@ const showcaseV2 = import.meta.env.PUBLIC_DESIGN_PREVIEW === "1";
       root!.querySelectorAll("[data-cve-arrow]").forEach((el) => {
         el.textContent = t.arrow;
       });
+      root!.querySelectorAll<HTMLElement>(".sign-arrow-sm").forEach((svg) => {
+        svg.style.transform = t.dir === "ltr" ? "scaleX(-1)" : "";
+      });
 
       root!.querySelectorAll(".cv-lang-btn").forEach((b) => {
         b.setAttribute(
@@ -345,6 +432,7 @@ const showcaseV2 = import.meta.env.PUBLIC_DESIGN_PREVIEW === "1";
           b.getAttribute("data-cve-lang") === lang ? "true" : "false",
         );
       });
+      document.dispatchEvent(new CustomEvent("cve:lang-change", { detail: { lang, dir: t.dir } }));
     }
 
     root.querySelectorAll(".cv-lang-btn").forEach((b) => {

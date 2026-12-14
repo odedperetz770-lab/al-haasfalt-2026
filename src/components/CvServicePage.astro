@@ -158,15 +158,29 @@ import LineIcon from "./LineIcon.astro";
           var label = document.getElementById("cvf-label");
           var fill = document.getElementById("cvf-fill");
           var prog = document.getElementById("cvf-progress");
-          var he = function () { return (root.lang || "he").indexOf("he") === 0; };
+          var uiCode = function () {
+            var l = (root.lang || "he").toLowerCase();
+            return l.startsWith("ar") ? "ar" : l.startsWith("en") ? "en" : "he";
+          };
           function step() {
+            if (document.querySelector("dialog.cfp[open]")) return;
             var vh = window.innerHeight;
+            var cvTextEl = document.getElementById("cv-text");
+            var hasContent = cvTextEl && (cvTextEl.value || "").trim().length >= 200;
             var s = 1;
-            [["cv-match-preview", 2], ["cv-payment-step", 3]].forEach(function (p) {
-              var el = document.getElementById(p[0]);
-              if (el && el.offsetHeight > 0 && el.getBoundingClientRect().top < vh * 0.6) s = p[1];
-            });
-            if (label) label.textContent = he() ? "שלב " + s + " מתוך 3" : "Step " + s + " of 3";
+            var mp = document.getElementById("cv-match-preview");
+            var ps = document.getElementById("cv-payment-step");
+            if (hasContent && mp && mp.offsetHeight > 0 && mp.getBoundingClientRect().top < vh * 0.45) s = 2;
+            if (hasContent && ps && ps.offsetHeight > 0 && ps.getBoundingClientRect().top < vh * 0.6) s = 3;
+            var code = uiCode();
+            if (label) {
+              label.textContent =
+                code === "ar"
+                  ? "الخطوة " + s + " من 3"
+                  : code === "en"
+                    ? "Step " + s + " of 3"
+                    : "שלב " + s + " מתוך 3";
+            }
             if (fill) fill.style.width = Math.round((s / 3) * 100) + "%";
             if (prog) prog.setAttribute("aria-valuenow", String(s));
           }
@@ -350,7 +364,7 @@ import LineIcon from "./LineIcon.astro";
                   type="button"
                   data-cfp-open
                   data-validate-skip
-                  class="cv-link-btn cv-link-btn--green lg:hidden"
+                  class="cv-link-btn cv-link-btn--brand lg:hidden"
                   data-i18n="live_btn"
                 >
                   תצוגה חיה
@@ -451,7 +465,7 @@ import LineIcon from "./LineIcon.astro";
                       class="text-[11px] font-medium text-slate-500 mb-2 mt-0"
                       data-i18n="lang_sync_note"
                     >
-                      אותה בחירה כמו בראש הדף (מסונכרנת אוטומטית)
+                      הממשק ושפת המסמך מתעדכנים מיד לפי הבחירה
                     </p>
                     <div
                       class="grid grid-cols-2 gap-2"
@@ -632,10 +646,36 @@ import LineIcon from "./LineIcon.astro";
                   />
                   <p
                     id="cv-file-status"
-                    class="mt-2 text-xs font-bold text-[#0F4C3A]"
+                    class="mt-2 text-xs font-bold text-[#1F5FBF]"
                     role="status"
                     aria-live="polite"
                   ></p>
+                  <div
+                    id="cv-replace-draft-prompt"
+                    class="hidden mt-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-right space-y-2"
+                    role="region"
+                    aria-label="החלפת טיוטה קודמת"
+                  >
+                    <p class="m-0 text-xs font-bold text-amber-950">
+                      קיימת טיוטה קודמת בטופס. להחליף את הטיוטה הקודמת בקובץ החדש?
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        id="cv-replace-draft-yes"
+                        class="min-h-[38px] px-3 py-1 rounded-lg bg-[#1F5FBF] hover:bg-[#174A96] text-white text-xs font-bold cursor-pointer"
+                      >
+                        כן, להחליף בקובץ החדש
+                      </button>
+                      <button
+                        type="button"
+                        id="cv-replace-draft-no"
+                        class="min-h-[38px] px-3 py-1 rounded-lg border border-slate-300 bg-white text-slate-800 text-xs font-bold cursor-pointer"
+                      >
+                        להשאיר גם את הטיוטה הקודמת
+                      </button>
+                    </div>
+                  </div>
                 </div>
 
                 <div>
@@ -662,7 +702,7 @@ import LineIcon from "./LineIcon.astro";
                     placeholder="הדביקו כאן את הטקסט של קורות החיים, או העלו קובץ למעלה..."
                   ></textarea>
                   <div class="flex items-center justify-end text-[11px] text-slate-500 mt-1">
-                    <span id="cv-text-counter" class="font-bold text-slate-700">
+                    <span id="cv-text-counter" dir="ltr" class="font-bold text-slate-700">
                       0 / 200
                     </span>
                   </div>
@@ -1001,7 +1041,7 @@ import LineIcon from "./LineIcon.astro";
                   <button
                     type="button"
                     data-cfp-open
-                    class="px-3.5 py-1.5 min-h-[44px] rounded-xl border border-[#0F4C3A] bg-[#0F4C3A] hover:bg-[#0C3B2D] text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
+                    class="px-3.5 py-1.5 min-h-[44px] rounded-xl border border-[#1A52A6] bg-[#1F5FBF] hover:bg-[#174A96] text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
                   >
                     <span id="cv-preview-btn-text">תצוגה מקדימה של הקובץ</span>
                   </button>
@@ -1060,7 +1100,7 @@ import LineIcon from "./LineIcon.astro";
                       maxlength="15"
                       autocomplete="tel"
                       class="w-full rounded-xl border border-slate-300 p-2.5 text-sm"
-                      placeholder="050-0000000"
+                      placeholder="050-1234567"
                     />
                   </div>
                   <div>
@@ -1161,7 +1201,7 @@ import LineIcon from "./LineIcon.astro";
                   <button
                     id="cv-submit"
                     type="submit"
-                    class="w-full min-h-[54px] bg-[#0F4C3A] hover:bg-[#0C3B2D] text-white font-black text-base sm:text-lg rounded-xl transition-all active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer"
+                    class="w-full min-h-[54px] bg-[#1F5FBF] hover:bg-[#174A96] text-white font-black text-base sm:text-lg rounded-xl transition-all active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <span id="cv-submit-text">
                       המשך לתשלום מאובטח ({priceLabel("cv_custom")}) ←
@@ -1898,6 +1938,7 @@ import LineIcon from "./LineIcon.astro";
 
 <script>
   import { extractResumeText } from "../lib/resume-extract-client";
+  import { extractCvIntakeFields } from "../lib/cv-intake-extract";
   import { parseJobAd, matchCvToJob } from "../lib/cv-job-match";
   import type { CvData } from "../lib/cv-model";
   import { domainForTrack } from "../lib/cv-ats-score";
@@ -1930,9 +1971,9 @@ import LineIcon from "./LineIcon.astro";
       "لغة المستند (متزامنة مع الاختيار في النموذج):",
     ],
     lang_sync_note: [
-      "אותה בחירה כמו בראש הדף (מסונכרנת אוטומטית)",
-      "Same choice as at the top of the page (synced automatically)",
-      "نفس الاختيار كما في أعلى الصفحة (متزامن تلقائيًا)",
+      "הממשק ושפת המסמך מתעדכנים מיד לפי הבחירה",
+      "The page UI and document language update immediately",
+      "تتحدّث واجهة الصفحة ولغة المستند فورًا حسب الاختيار",
     ],
     start_file: ["העלו קובץ", "Upload a file", "ارفع ملفًا"],
     start_scratch: ["התחילו מאפס", "Start from scratch", "ابدأ من الصفر"],
@@ -2548,14 +2589,85 @@ import LineIcon from "./LineIcon.astro";
           fileStatus.textContent = T("m_file_short");
           return;
         }
-        text.value = r.text.slice(0, 40000);
-        text.dispatchEvent(new Event("input", { bubbles: true }));
-        fileStatus.className = "mt-2 text-xs font-bold text-emerald-700";
-        fileStatus.textContent = T("m_file_ok", {
-          n: r.text.length.toLocaleString(
-            curUi === "he" ? "he-IL" : curUi === "ar" ? "ar" : "en-US",
-          ),
-        });
+        const extractedFull = r.text.slice(0, 40000);
+        const parsed = extractCvIntakeFields(extractedFull);
+        const applyExtracted = (clearPrevious: boolean) => {
+          if (clearPrevious) {
+            for (const id of ["cv-name", "cv-phone", "cv-email", "cv-job-title", "sc-about", "sc-edu", "sc-skills"]) {
+              const el = document.getElementById(id) as HTMLInputElement | HTMLTextAreaElement | null;
+              if (el) el.value = "";
+            }
+            for (let n = 1; n <= 5; n++) {
+              for (const p of ["co", "role", "from", "to", "done"]) {
+                const el = document.getElementById(`sc-${p}-${n}`) as HTMLInputElement | HTMLTextAreaElement | null;
+                if (el) el.value = "";
+              }
+              const nowCb = document.getElementById(`sc-now-${n}`) as HTMLInputElement | null;
+              if (nowCb) nowCb.checked = false;
+            }
+          }
+          text.value = extractedFull;
+          const setIfBlank = (id: string, val?: string) => {
+            const el = document.getElementById(id) as HTMLInputElement | HTMLTextAreaElement | null;
+            if (el && val && (clearPrevious || !el.value.trim())) el.value = val;
+          };
+          setIfBlank("cv-name", parsed.name);
+          setIfBlank("cv-phone", parsed.phone);
+          setIfBlank("cv-email", parsed.email);
+          setIfBlank("cv-job-title", parsed.work[0]?.roleTitle);
+          if (parsed.education?.field || parsed.education?.institution) {
+            setIfBlank("sc-edu", [parsed.education.degree, parsed.education.field, parsed.education.institution].filter(Boolean).join(" · "));
+          }
+          if (parsed.skills?.length) setIfBlank("sc-skills", parsed.skills.join(", "));
+          const workSlice = parsed.work.slice(0, 5);
+          while (jobCount < workSlice.length && jobCount < 5) addJob();
+          workSlice.forEach((w, idx) => {
+            const n = idx + 1;
+            setIfBlank(`sc-co-${n}`, w.workplace || w.roleTitle);
+            setIfBlank(`sc-role-${n}`, w.roleTitle);
+            setIfBlank(`sc-from-${n}`, w.fromYear);
+            setIfBlank(`sc-to-${n}`, w.toYear);
+            const doneParts = [w.roleDescription, w.achievements].filter(Boolean).join("\n");
+            setIfBlank(`sc-done-${n}`, doneParts);
+          });
+          text.dispatchEvent(new Event("input", { bubbles: true }));
+          renderMatchPreview();
+          scheduleLive();
+        };
+
+        const hasExistingDraft = Boolean(
+          text.value.trim().length > 20 ||
+            (document.getElementById("cv-name") as HTMLInputElement | null)?.value?.trim() ||
+            (document.getElementById("sc-co-1") as HTMLInputElement | null)?.value?.trim() ||
+            (document.getElementById("sc-about") as HTMLTextAreaElement | null)?.value?.trim(),
+        );
+        const replacePrompt = document.getElementById("cv-replace-draft-prompt");
+        if (hasExistingDraft && replacePrompt) {
+          applyExtracted(false);
+          replacePrompt.classList.remove("hidden");
+          const yesBtn = document.getElementById("cv-replace-draft-yes");
+          const noBtn = document.getElementById("cv-replace-draft-no");
+          yesBtn?.addEventListener(
+            "click",
+            () => {
+              applyExtracted(true);
+              replacePrompt.classList.add("hidden");
+            },
+            { once: true },
+          );
+          noBtn?.addEventListener(
+            "click",
+            () => {
+              replacePrompt.classList.add("hidden");
+            },
+            { once: true },
+          );
+        } else {
+          replacePrompt?.classList.add("hidden");
+          applyExtracted(true);
+        }
+
+        const extractedBits = [parsed.name ? "שם" : "", parsed.phone ? "טלפון" : "", parsed.email ? "מייל" : "", parsed.work.length ? `${parsed.work.length} תפקידים` : ""].filter(Boolean);
         fileStatus.className =
           "mt-2 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5";
         fileStatus.textContent =
@@ -2564,6 +2676,7 @@ import LineIcon from "./LineIcon.astro";
               curUi === "he" ? "he-IL" : curUi === "ar" ? "ar" : "en-US",
             ),
           }) +
+          (extractedBits.length ? ` (זוהו: ${extractedBits.join(", ")})` : "") +
           " — " +
           (curUi === "ar"
             ? "يرجى مراجعة وتأكيد الحقول المستخرجة (الاسم، الهاتف، البريد، الخبرة والتعليم) وإكمال أي حقل فارغ يدوياً قبل المتابعة."
@@ -2975,6 +3088,7 @@ import LineIcon from "./LineIcon.astro";
     const t = (he: string, ar: string, en: string) =>
       ui === "ar" ? ar : ui === "en" ? en : he;
     curUi = ui;
+    try { localStorage.setItem("alh_cv_ui_lang", ui); } catch {}
     document.documentElement.lang = ui;
     document.documentElement.dir = ui === "en" ? "ltr" : "rtl";
     // Language hook for the shared components (path menu, ATS panel, form and draft messages, payment gate).
@@ -3303,9 +3417,9 @@ import LineIcon from "./LineIcon.astro";
     } catch {}
   });
 
-  // /services/cv/ links here with ?lang=en|ar: check that CV language on arrival.
+  // /services/cv/ links here with ?lang=en|ar (or saved preference): check that CV language on arrival.
   try {
-    const wantLang = new URLSearchParams(location.search).get("lang");
+    const wantLang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("alh_cv_ui_lang");
     if (wantLang === "en" || wantLang === "ar") {
       const r = form?.querySelector<HTMLInputElement>(
         `input[name="lang"][value="${wantLang}"]`,
