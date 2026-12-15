@@ -1,4 +1,4 @@
-import { BLOG_DUPLICATE_CANONICAL, blogCanonicalPath, getCoverAlt, getSeoDescription } from "./seo-content.ts";
+import { BLOG_DUPLICATE_CANONICAL, blogCanonicalPath, getCoverAlt, getSeoDescription, resolveBlogDescription } from "./seo-content.ts";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -18,6 +18,12 @@ const desc = getSeoDescription("כותרת חוזרת", sample);
 assert(!desc.startsWith("כותרת חוזרת"), `description should skip repeated H1, got ${desc}`);
 assert(desc.includes("איש מכירות שטח"), "description should keep first real paragraph");
 assert(desc.length <= 160, `description too long: ${desc.length}`);
+
+assert(!desc.endsWith("…"), `description should not end with ellipsis, got ${desc}`);
+const longSample = "זהו משפט פתיחה ראשון שמסביר בצורה ברורה וישירה מה הבעיה בשטח. במשפט השני מוסיפים עוד פירוט ארוך מאוד שגולש הרבה מעבר למאה חמישים וחמישה תווים כדי לבדוק חיתוך נקי בלי שלוש נקודות בסוף.";
+const cleanLongDesc = getSeoDescription("אחר", longSample);
+assert(!cleanLongDesc.endsWith("…") && cleanLongDesc.endsWith("."), `should cut on first complete sentence, got ${cleanLongDesc}`);
+assert(resolveBlogDescription("תיאור מותאם אישית מהפרונטמטר באורך מספיק עבור הבדיקה הזו.", "כותרת", sample).startsWith("תיאור מותאם"), "resolveBlogDescription prefers frontmatter description");
 
 const alt = getCoverAlt("כותרת", "![לחיצת יד בין שני אנשים](/images/x.png)\n\nטקסט");
 assert(alt === "לחיצת יד בין שני אנשים", `alt from markdown, got ${alt}`);

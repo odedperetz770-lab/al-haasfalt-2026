@@ -10,13 +10,98 @@ export function getStaticPaths() {
 const { format } = Astro.props as { format: DocumentFormat };
 // Drafts (the car / apartment memoranda): reachable by URL only, not indexed.
 const draft = isDraftFormat(format.id);
+
+interface TemplateSeoConfig {
+  title: string;
+  description: string;
+  titleExact?: boolean;
+  faqs?: Array<{ q: string; a: string }>;
+}
+
+const TEMPLATE_SEO: Record<string, TemplateSeoConfig> = {
+  "memorandum-of-understanding": {
+    title: "מה זה MOU? זיכרון דברים לדוגמה להורדה חינם | על האספלט",
+    description: "מה זה זיכרון דברים (MOU), מתי הוא מחייב ומה כותבים בו. ממלאים, רואים ומורידים Word או PDF, חינם ובלי הרשמה.",
+    titleExact: true,
+    faqs: [
+      {
+        q: "האם זיכרון דברים מחייב?",
+        a: "הוא יכול להיות מחייב, אם יש בו את כל הפרטים המהותיים של העסקה וברור שהצדדים התכוונו להתחייב. אם רוצים שלא יחייב, כותבים זאת במפורש.",
+      },
+      {
+        q: "מה ההבדל בין זיכרון דברים לחוזה?",
+        a: "זיכרון דברים קצר ומסכם את העיקר. החוזה המפורט מוסיף את כל התנאים. בזיכרון דברים כדאי לקבוע עד מתי חותמים על החוזה המלא.",
+      },
+      {
+        q: "מה כותבים בזיכרון דברים?",
+        a: "מי הצדדים, מה העסקה, המחיר ותנאי התשלום, מקדמה אם יש, תנאים מתלים, ועד מתי חותמים על חוזה מפורט.",
+      },
+    ],
+  },
+  "b2b-freelance-sales-agreement": {
+    title: "הסכם סוכן מכירות עצמאי (עמלות): להורדה חינם, Word ו-PDF | על האספלט",
+    description: "הסכם לסוכן מכירות עצמאי שעובד מול חשבונית: עמלות או ריטיינר, בלעדיות וסיום התקשרות. ממלאים ומורידים Word או PDF, חינם.",
+    titleExact: true,
+  },
+};
+
+const seoCfg = TEMPLATE_SEO[format.id];
+const pageTitle = seoCfg?.title ?? `${format.title} – פורמט חינמי`;
+const pageDescription = seoCfg?.description ?? `${format.short} חינם, בלי הרשמה: ממלאים, רואים ומורידים Word או PDF.`;
+const templateFaqs = seoCfg?.faqs ?? [];
+const templateFaqSchema = templateFaqs.length
+  ? {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: templateFaqs.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.a,
+        },
+      })),
+    }
+  : null;
 ---
 
-<BaseLayout noIndex={draft} title={`${format.title} – פורמט חינמי`} description={`${format.short} חינם, בלי הרשמה: ממלאים, רואים ומורידים Word או PDF.`}>
+<BaseLayout noIndex={draft} title={pageTitle} titleExact={seoCfg?.titleExact ?? false} description={pageDescription}>
+  {templateFaqSchema && <script slot="head" type="application/ld+json" set:html={JSON.stringify(templateFaqSchema)} />}
   <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12" dir="rtl" data-format-id={format.id}>
     <p class="text-sm mb-2"><a href="/templates/" class="font-bold text-[#1F5FBF] underline">← כל הפורמטים</a></p>
-    <h1 class="text-3xl font-black text-[#222120] mb-2">{format.title}</h1>
+    {format.id === "memorandum-of-understanding" ? (
+      <h1 class="text-3xl font-black text-[#222120] mb-2">זיכרון דברים (<bdi dir="ltr">MOU</bdi>): מה זה ודוגמה להורדה</h1>
+    ) : format.id === "b2b-freelance-sales-agreement" ? (
+      <h1 class="text-3xl font-black text-[#222120] mb-2">הסכם סוכן מכירות עצמאי</h1>
+    ) : (
+      <h1 class="text-3xl font-black text-[#222120] mb-2">{format.title}</h1>
+    )}
     <p class="text-slate-700 mb-3">{format.short}</p>
+    {format.id === "memorandum-of-understanding" && (
+      <section class="mb-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs space-y-2.5 text-right" aria-labelledby="mou-intro-title">
+        <h2 id="mou-intro-title" class="text-xl font-black text-[#222120]">מה זה <bdi dir="ltr">MOU</bdi></h2>
+        <p class="text-sm sm:text-base text-slate-700 leading-relaxed m-0">
+          <bdi dir="ltr">MOU</bdi> (<bdi dir="ltr">Memorandum of Understanding</bdi>) הוא זיכרון דברים: מסמך קצר שבו שני צדדים רושמים את מה שסיכמו, לפני שחותמים על חוזה מפורט. משתמשים בו בעסקאות, בשיתופי פעולה, ברכישה ובשכירות.
+        </p>
+        <p class="text-sm sm:text-base text-slate-700 leading-relaxed m-0">
+          חשוב לדעת: זיכרון דברים יכול להיות מחייב כמו חוזה, אם יש בו כל הפרטים המהותיים וברור ששני הצדדים התכוונו להתחייב. לכן כותבים בו רק מה שבאמת סוכם.
+        </p>
+      </section>
+    )}
+    {format.id === "b2b-freelance-sales-agreement" && (
+      <section class="mb-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs space-y-2.5 text-right" aria-labelledby="freelance-check-title">
+        <h2 id="freelance-check-title" class="text-xl font-black text-[#222120]">מה בודקים לפני שחותמים</h2>
+        <p class="text-sm sm:text-base text-slate-700 leading-relaxed m-0">סוכן מכירות עצמאי עובד מול חשבונית, ולא כעובד. לכן כל מה שחשוב לו צריך להיות כתוב בהסכם:</p>
+        <ul class="list-disc ps-5 space-y-1.5 text-sm sm:text-base text-slate-700 leading-relaxed m-0">
+          <li><strong>עמלות:</strong> על מה משולמת העמלה, מתי, ומה קורה בהחזרות ובלקוח שלא שילם.</li>
+          <li><strong>בלעדיות:</strong> האם הטריטוריה או הלקוחות שייכים רק לכם.</li>
+          <li><strong>סיום התקשרות:</strong> כמה זמן הודעה מראש, ומה קורה עם עמלות על הזמנות שנסגרו לפני הסיום.</li>
+        </ul>
+        <p class="text-sm text-slate-700 leading-relaxed m-0">
+          עוד באותו נושא: <a href="/blog/field-sales-commission-structure-guide/" class="font-bold text-[#1F5FBF] underline">מדריך מבנה עמלות לסוכני שטח</a>, ו<a href="/blog/freelance-field-sales-agreement-checklist/" class="font-bold text-[#1F5FBF] underline">צ'קליסט להסכם סוכן עצמאי</a>.
+        </p>
+      </section>
+    )}
     <p class="mb-5 lg:hidden"><a href="#fmt-preview" class="inline-flex items-center min-h-[44px] font-bold text-[#1F5FBF] underline">↓ לתצוגת המסמך ולהורדה</a></p>
 
     <div class="grid gap-6 lg:grid-cols-2">
@@ -82,6 +167,25 @@ const draft = isDraftFormat(format.id);
         )}
       </div>
     </div>
+
+    {templateFaqs.length > 0 && (
+      <section id="template-faq" class="mt-8 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xs text-right" aria-labelledby="template-faq-title">
+        <h2 id="template-faq-title" class="text-xl font-black text-[#222120] mb-3">שאלות נפוצות</h2>
+        <div class="space-y-2.5">
+          {templateFaqs.map((item) => (
+            <details class="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3">
+              <summary class="cursor-pointer font-bold text-sm sm:text-base text-[#222120] flex items-center justify-between gap-3 min-h-[44px] list-none">
+                <span>{item.q}</span>
+                <span aria-hidden="true" class="text-[#1F5FBF] font-black">+</span>
+              </summary>
+              <p class="mt-2.5 pt-2.5 border-t border-slate-200 text-sm text-slate-700 leading-relaxed m-0">
+                {item.a}
+              </p>
+            </details>
+          ))}
+        </div>
+      </section>
+    )}
   </div>
 </BaseLayout>
 
