@@ -23,6 +23,7 @@ const BANNERS = {
     width: 1200,
     height: 514,
     href: "/services/cv/",
+    shortLabel: "שדרוג קורות חיים — מותאם ל-ATS ולשטח",
     alt: "משדרגים את קורות החיים — שירות כתיבת קורות חיים מקצועיים מותאם למערכות ATS וכתיבה מקצועית",
   },
   database: {
@@ -30,6 +31,7 @@ const BANNERS = {
     width: 1200,
     height: 150,
     href: "/database/",
+    shortLabel: "מאגר עסקים מוכן לפי אזור וקטגוריה",
     alt: "מאגר עסקים מוכן — עסקים מפולחים לפי טריטוריה וקטגוריה, רשימות מדויקות לעבודה מהירה בשטח",
   },
   driver_shield: {
@@ -37,6 +39,7 @@ const BANNERS = {
     width: 1200,
     height: 150,
     href: "/services/driver-shield/",
+    shortLabel: "מגן נהג וערעורים — דוחות תנועה וחניה",
     alt: "מגן נהג — התמודדות עם דוחות תנועה ודוחות מוניציפליים בלי בירוקרטיה מיותרת",
   },
   goready: {
@@ -44,6 +47,7 @@ const BANNERS = {
     width: 1200,
     height: 150,
     href: "/goready/",
+    shortLabel: "מגיעים מוכנים — הכנה מסודרת לדיון",
     alt: "הולכים מוכנים — הכנה מלאה לדיון משפטי בלי בירוקרטיה מיותרת",
   },
   small_claims: {
@@ -51,13 +55,15 @@ const BANNERS = {
     width: 1200,
     height: 150,
     href: "/services/small-claim-filing/",
+    shortLabel: "תביעה קטנה — הכנת כתב תביעה מסודר",
     alt: "תביעות קטנות — הגשת תביעה קטנה בקלות ובמהירות בלי בירוקרטיה מיותרת",
   },
   statement_of_defense: {
     src: "/images/upsale/statement-of-defense.webp",
     width: 1200,
     height: 150,
-    href: "/services/statement-of-defense/",
+    href: "/services/statement-of-defense/#def-step-1",
+    shortLabel: "כתב הגנה לתביעה קטנה — מענה מסודר",
     alt: "התגוננות מתביעה קטנה — הכנת כתב הגנה ברור ומדויק בלי בירוקרטיה מיותרת",
   },
   lectures: {
@@ -65,6 +71,7 @@ const BANNERS = {
     width: 1200,
     height: 514,
     href: "/services/lectures/",
+    shortLabel: "על האספלט — הרצאה לצוותי מכירות שטח",
     alt: "על האספלט — מכירות שטח שבונות יחסים, ההרצאה המעשית על מכירות בשטח, שריינו מקום",
   },
 } as const;
@@ -72,8 +79,10 @@ const BANNERS = {
 const { service, class: className = "", eager = true } = Astro.props;
 const item = BANNERS[service];
 const currentNorm = Astro.url.pathname.replace(/\/+$/, "") || "/";
-const targetNorm = item.href.replace(/\/+$/, "") || "/";
-const show = item && currentNorm !== targetNorm;
+const targetNorm = item.href.split("#")[0].replace(/\/+$/, "") || "/";
+// 15.12.2026 (item 3.3): pause cv banner until Oded decides on its copy ("הוסף להזמנה עכשיו! במחיר מיוחד").
+const show = Boolean(item) && service !== "cv" && currentNorm !== targetNorm;
+const isNarrow = Boolean(item) && item.height === 150;
 ---
 
 {show && (
@@ -94,5 +103,11 @@ const show = item && currentNorm !== targetNorm;
       decoding="async"
       class="block w-full h-auto object-contain"
     />
+    {isNarrow && (
+      <span class="flex min-[600px]:hidden items-center justify-between gap-2 px-3 py-2 bg-[#F8FAFC] border-t border-slate-200 text-xs font-extrabold text-[#1F5FBF]" dir="rtl">
+        <span>{item.shortLabel}</span>
+        <span aria-hidden="true">←</span>
+      </span>
+    )}
   </a>
 )}

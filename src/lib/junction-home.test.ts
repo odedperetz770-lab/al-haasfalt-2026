@@ -49,30 +49,42 @@ test("home page: no menu on the junction, old #legal link redirects to /legal/, 
   assert.ok(!header.includes('href="/#legal"'));
 });
 
-test("legal page: group id=owed, five owed services, no CV or lecture items", () => {
+test("legal page: six situational exits with Driver Shield, sued, owed, and no shetach items", () => {
   const owed = LEGAL_PAGE.groups.find((g) => g.id === "owed");
   assert.ok(owed);
   assert.deepEqual(owed!.items.map((i) => i.href), [
-    "/services/small-claim-filing/", "/services/deposit-recovery/", "/services/flight-compensation/", "/services/consumer/spam/", "/services/consumer/technician/",
+    "/documents/letters/demand/",
+    "/services/small-claim-filing/",
+    "/services/deposit-recovery/",
+    "/services/flight-compensation/",
+    "/services/consumer/spam/",
+    "/services/consumer/technician/",
+    "/tools/debt-calculator/",
   ]);
   const all = LEGAL_PAGE.groups.flatMap((g) => g.items.map((i) => i.href));
   assert.ok(!all.some((h) => h.includes("/cv") || h.includes("lectures") || h.includes("/database")));
-  assert.deepEqual(LEGAL_PAGE.groups.map((g) => g.title), ["קיבלתי דוח", "חייבים לי כסף", "קיבלתי מכתב דרישה", "לפני שחותמים", "מסמכים והסכמים", "מחשבונים"]);
-  assert.match(read("src/pages/legal/index.astro"), /<LegalWhatHappened id="what-happened"/);
+  assert.deepEqual(
+    LEGAL_PAGE.groups.map((g) => g.title),
+    ["קיבלתי דוח", "חייבים לי כסף", "קיבלתי מכתב דרישה", "תבעו אותי", "לפני שחותמים", "בעבודה"],
+  );
+  const legalAstro = read("src/pages/legal/index.astro");
+  assert.match(legalAstro, /<RoadJunctionSign/);
+  assert.match(legalAstro, /<DriverShieldCard/);
 });
 
-test("shetach page: lecture band right after the opening, no legal sections", () => {
+test("shetach page: five career exits, lecture band inside exit 5, Driver Shield card, no legal-only tools", () => {
   const s = read("src/pages/shetach/index.astro");
-  assert.ok(s.indexOf("<LectureHomeBand />") > s.indexOf('id="home-road-signs"'));
-  assert.ok(s.indexOf("<LectureHomeBand />") < s.indexOf('id="home-work"'));
+  assert.ok(s.indexOf("על האספלט – מכירות שטח שבונות יחסים") > s.indexOf('heading="איפה אתה בדרך?"'));
   assert.ok(!s.includes("<LegalWhatHappened"));
   assert.ok(!s.includes("HomeServicesCarousel"));
   assert.ok(!s.includes("/tools/deadlines/") && !s.includes("/tools/debt-calculator/"));
+  assert.match(s, /<DriverShieldCard/);
 });
 
-test("footer: junction has a short footer; shetach and legal link to each other", () => {
+test("footer: junction keeps short footer; non-junction footer is unified 3-column with home link and both wings", () => {
   const f = read("src/components/Footer.astro");
   assert.match(f, /data-junction-footer/);
-  assert.match(f, /site === "shetach" && <li><a href="\/legal\/"/);
-  assert.match(f, /site === "legal" && <li><a href="\/shetach\/"/);
+  assert.match(f, /href="\/shetach\/"/);
+  assert.match(f, /href="\/legal\/"/);
+  assert.match(f, /דף הבית/);
 });

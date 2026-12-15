@@ -140,20 +140,39 @@ const FLAGSHIP_MENU_CARDS = [
   class="site-header sticky top-0 z-50 w-full backdrop-blur-md bg-slate-900/90 border-b border-slate-800/80 transition-all text-slate-100"
   data-current-audience="agent"
 >
-  <div class="site-header-bar flex items-center justify-between gap-2 sm:gap-3 px-4 sm:px-6 lg:px-8 min-h-14 md:min-h-[4.25rem] max-w-7xl mx-auto w-full min-w-0">
+  <div class="site-header-bar flex items-center justify-between gap-1.5 sm:gap-3 px-2.5 sm:px-6 lg:px-8 min-h-14 md:min-h-[4.25rem] max-w-7xl mx-auto w-full min-w-0">
     <!-- Brand & Audience Switcher & Desktop Nav Group -->
-    <div class="flex items-center gap-4 lg:gap-6 shrink-0">
+    <div class="flex items-center gap-1.5 sm:gap-4 lg:gap-5 shrink-0 min-w-0">
+      {site !== "junction" && (
+        <a
+          href={isArabic ? "/ar/services/" : "/"}
+          class="inline-flex items-center gap-1 min-h-[34px] sm:min-h-[36px] px-2 sm:px-3 py-1 rounded-md bg-[#1F5FBF] hover:bg-[#174A96] text-white font-bold text-[11.5px] sm:text-[13px] whitespace-nowrap shrink-0 no-underline transition-colors border border-[#1A52A6]"
+          aria-label={isArabic ? "الرئيسية" : "דף הבית"}
+          aria-current={current === "/" ? "page" : undefined}
+        >
+          <span class="hidden min-[380px]:inline" aria-hidden="true">⌂</span>
+          <span>{isArabic ? "الرئيسية" : "דף הבית"}</span>
+        </a>
+      )}
       <a
         href="/"
-        class="site-brand inline-flex items-center gap-2.5 py-1.5 pe-2 lg:pe-3 text-white font-black text-lg shrink-0 no-underline hover:opacity-90 transition-opacity rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#222120]"
+        class="site-brand inline-flex items-center gap-2 py-1 sm:py-1.5 pe-0.5 sm:pe-2 text-white font-black text-[14.5px] sm:text-lg shrink-0 no-underline hover:opacity-90 transition-opacity rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#222120]"
         aria-label="על האספלט — מעבר לדף הבית"
         aria-current={current === "/" ? "page" : undefined}
       >
-        <BrandMark class="h-8 w-8 shrink-0 text-[#F2F1EE]" />
+        <BrandMark class="hidden sm:block h-7 w-7 sm:h-8 sm:w-8 shrink-0 text-[#F2F1EE]" />
         <span class="site-brand-name font-black tracking-tight text-white">
           על האספלט
         </span>
       </a>
+      {!isArabic && (site === "shetach" || site === "legal") && (
+        <a
+          href={site === "legal" ? "/legal/" : "/shetach/"}
+          class="hidden sm:inline-flex items-center min-h-[32px] px-2.5 py-0.5 rounded-md border border-slate-700 bg-slate-800/75 text-slate-100 hover:bg-slate-800 hover:text-white text-xs font-extrabold whitespace-nowrap shrink-0 no-underline transition-colors"
+        >
+          {site === "legal" ? "אספלט ליגל" : "אספלט שטח"}
+        </a>
+      )}
 
       <!-- מתג תפקיד מעוצב (הוסתר לפי הנחיות UX/UI לאיחוד ממשק ללא הפרדה בין סוכנים למעסיקים) -->
       <div
@@ -368,10 +387,10 @@ const FLAGSHIP_MENU_CARDS = [
     </div>
 
     <!-- Header Actions (End / Left side in RTL) -->
-    <div class="site-header-cta flex items-center gap-2 shrink-0">
+    <div class="site-header-cta flex items-center gap-1.5 sm:gap-2 shrink-0">
       {site !== "junction" && (
         <div
-          class="inline-flex items-center rounded-lg border border-[#E4E4E0] bg-[#F8FAFC] p-0.5 text-xs font-bold shrink-0"
+          class="inline-flex items-center rounded-lg border border-[#E4E4E0] bg-[#F8FAFC] p-0.5 text-[11px] sm:text-xs font-bold shrink-0"
           role="navigation"
           aria-label="בחירת שפה"
           data-header-lang-bar
@@ -382,7 +401,7 @@ const FLAGSHIP_MENU_CARDS = [
             data-header-lang="he"
             aria-current={!isArabic ? "page" : undefined}
             class:list={[
-              "inline-flex items-center justify-center min-h-[34px] px-2 rounded-md no-underline transition-colors whitespace-nowrap",
+              "inline-flex items-center justify-center min-h-[32px] sm:min-h-[34px] px-1.5 sm:px-2 rounded-md no-underline transition-colors whitespace-nowrap",
               !isArabic
                 ? "bg-[#1F5FBF] text-white font-black"
                 : "text-[#222120] hover:bg-white",
@@ -397,7 +416,7 @@ const FLAGSHIP_MENU_CARDS = [
             data-header-lang="ar"
             aria-current={isArabic ? "page" : undefined}
             class:list={[
-              "inline-flex items-center justify-center min-h-[34px] px-2 rounded-md no-underline transition-colors whitespace-nowrap",
+              "inline-flex items-center justify-center min-h-[32px] sm:min-h-[34px] px-1.5 sm:px-2 rounded-md no-underline transition-colors whitespace-nowrap",
               isArabic
                 ? "bg-[#1F5FBF] text-white font-black"
                 : "text-[#222120] hover:bg-white",
@@ -410,7 +429,7 @@ const FLAGSHIP_MENU_CARDS = [
               type="button"
               data-header-lang="en"
               aria-label="English"
-              class="inline-flex items-center justify-center min-h-[34px] px-2 rounded-md bg-transparent border-0 text-[#222120] hover:bg-white font-bold cursor-pointer whitespace-nowrap"
+              class="inline-flex items-center justify-center min-h-[32px] sm:min-h-[34px] px-1.5 sm:px-2 rounded-md bg-transparent border-0 text-[#222120] hover:bg-white font-bold cursor-pointer whitespace-nowrap"
             >
               EN
             </button>
@@ -422,7 +441,7 @@ const FLAGSHIP_MENU_CARDS = [
               data-header-lang="en"
               aria-label="English"
               title="English — CV Services"
-              class="inline-flex items-center justify-center min-h-[34px] px-2 rounded-md no-underline text-[#222120] hover:bg-white font-bold transition-colors whitespace-nowrap"
+              class="inline-flex items-center justify-center min-h-[32px] sm:min-h-[34px] px-1.5 sm:px-2 rounded-md no-underline text-[#222120] hover:bg-white font-bold transition-colors whitespace-nowrap"
             >
               EN
             </a>
@@ -588,6 +607,18 @@ const FLAGSHIP_MENU_CARDS = [
           <span style="color:#D3D1CB">·</span>
           <a href="/tools/ats-check/" class="fc-quick-link">
             בדיקת קו״ח חינם
+          </a>
+          <span style="color:#D3D1CB">·</span>
+          <a href="/tools/interview-questions/" class="fc-quick-link">
+            שאלות לראיון שטח
+          </a>
+          <span style="color:#D3D1CB">·</span>
+          <a href="/services/field-agent-calculator/" class="fc-quick-link">
+            מחשבון שכר לסוכן שטח
+          </a>
+          <span style="color:#D3D1CB">·</span>
+          <a href="/tools/onboarding-checklist/" class="fc-quick-link">
+            צ׳קליסט חפיפה
           </a>
           <span style="color:#D3D1CB">·</span>
           <a href="/tools/deadlines/" class="fc-quick-link">

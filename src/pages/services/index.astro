@@ -5,7 +5,8 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import SchemaOrg from "../../components/SchemaOrg.astro";
 import RelatedArticles from "../../components/RelatedArticles.astro";
 import ServiceListIcon from "../../components/ServiceListIcon.astro";
-import LegalWhatHappened from "../../components/LegalWhatHappened.astro";
+import RoadJunctionSign from "../../components/road-signs/RoadJunctionSign.astro";
+import { LEGAL_EXITS } from "../../data/road-sign-exits";
 import RoadDivider from "../../components/RoadDivider.astro";
 import { resolveServiceAccent, serviceAccentInlineStyle } from "../../lib/service-accents";
 
@@ -49,6 +50,13 @@ const MOBILE_SERVICE_GROUPS = [
   },
 ];
 import LineIcon from "../../components/LineIcon.astro";
+const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
+  n: ex.n,
+  href: `/legal/#${ex.id}`,
+  title: ex.title,
+  subtitle: ex.subtitle,
+  color: ex.color,
+}));
 ---
 
 <BaseLayout
@@ -194,8 +202,13 @@ import LineIcon from "../../components/LineIcon.astro";
 
   <RoadDivider />
 
-  <!-- Item 29: Shared "מה קרה לכם?" legal self-help section -->
-  <LegalWhatHappened id="services-legal" compact />
+  <!-- Item 4.3: Shared "מה קרה לכם?" road junction sign linking to /legal/ exits -->
+  <section id="services-legal" class="compact-block bg-[#F7F7F5] border-b border-[#E4E4E0] py-6 sm:py-8 scroll-mt-20" dir="rtl" aria-labelledby="services-legal-heading">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 id="services-legal-heading" class="sr-only">מה קרה לכם?</h2>
+      <RoadJunctionSign heading="מה קרה לכם?" ariaLabel="מה קרה לכם" exits={servicesLegalExits} />
+    </div>
+  </section>
 
   <!-- Mobile-only visual flagship strip (horizontal snap row, 1:1 no crop) -->
   <section

@@ -1,0 +1,190 @@
+---
+import { priceLabel } from "../../config/prices";
+import { verifiedFactValue } from "../../lib/legal-facts";
+
+interface Props {
+  color?: string;
+  headingId?: string;
+}
+
+const { color = "var(--c, #1f5fbf)", headingId = "ds-card-title" } = Astro.props;
+const cancelDays = verifiedFactValue<number>("traffic-cancel-request-days") ?? 30;
+const trialDays = verifiedFactValue<number>("traffic-trial-request-days") ?? 90;
+const price = priceLabel("driver_shield");
+---
+
+<article class="rs-shield" style={`--c:${color}`} aria-labelledby={headingId} dir="rtl">
+  <div class="rs-shield-bar">
+    <h3 id={headingId}>
+      <svg width="28" height="32" viewBox="0 0 30 34" aria-hidden="true">
+        <path d="M15 2 27 6v10c0 8-5.5 13.5-12 16C8.5 29.5 3 24 3 16V6z" fill="none" stroke="#fff" stroke-width="2.8" />
+        <path d="m9.5 17 4 4 7-8" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span>מגן נהג וערעורים</span>
+    </h3>
+    <span class="rs-shield-price" data-live-price="driver_shield">{price}</span>
+  </div>
+
+  <p class="rs-shield-hook">
+    נוסעים כל היום? דוח הוא חלק מהדרך. מגן נהג מכין לכם בקשה מסודרת לביטול או לערעור, לפני שמשלמים.
+  </p>
+
+  <div class="rs-shield-cols">
+    <div>
+      <h4>אילו דוחות</h4>
+      <ul>
+        <li><b>חניה ודוחות עירוניים:</b> חניה, אדום-לבן, פריקה וטעינה וחוקי עזר. ערעור לרשות שהוציאה את הדוח.</li>
+        <li><b>דוחות משטרה:</b> מהירות, מצלמות, רמזור, טלפון ונתיב תחבורה ציבורית.</li>
+      </ul>
+    </div>
+    <div>
+      <h4>מה מקבלים</h4>
+      <ul>
+        <li>טיוטת בקשה מסודרת לביטול או לערעור, להגשה עצמאית.</li>
+        <li>ניתוח של הטענות האפשריות לביטול או להמרה באזהרה.</li>
+        <li>הכתובת והפורטל להגשה לרשות הנכונה.</li>
+        <li>תזכורת למועדים: {cancelDays} יום לבקשת ביטול, {trialDays} יום לבקשה להישפט.</li>
+      </ul>
+    </div>
+    <div>
+      <h4>איך זה עובד</h4>
+      <ol>
+        <li>מעלים צילום של הדוח ובוחרים משטרה או עירוני.</li>
+        <li>ממלאים פרטים ומצרפים ראיות.</li>
+        <li>מקבלים את הטיוטה במייל ומגישים בפורטל הרשמי.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="rs-shield-foot">
+    <small>
+      תשלום הקנס נחשב הודאה, לכן כדאי לבדוק לפני שמשלמים. השירות מכין את הבקשה ואתם מגישים בעצמכם, בלי ייעוץ משפטי ובלי הבטחה לביטול.
+    </small>
+    <a class="rs-shield-btn" href="/services/driver-shield/">
+      מתחילים למלא · משלמים רק בסוף ←
+    </a>
+  </div>
+</article>
+
+<style>
+  .rs-shield {
+    grid-column: 1 / -1;
+    background: #ffffff;
+    border: 2px solid var(--c, #1f5fbf);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .rs-shield-bar {
+    background: var(--c, #1f5fbf);
+    color: #ffffff;
+    padding: 14px 18px;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .rs-shield-bar h3 {
+    margin: 0;
+    color: #ffffff !important;
+    font-size: clamp(22px, 3.6vw, 28px);
+    line-height: 1.15;
+    font-weight: 800;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .rs-shield-price {
+    background: #ffffff;
+    color: var(--c, #1f5fbf);
+    font-weight: 800;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 16px;
+    white-space: nowrap;
+  }
+  .rs-shield-hook {
+    padding: 16px 18px 0;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.45;
+    margin: 0;
+    color: #1b1d21;
+  }
+  .rs-shield-cols {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    padding: 14px 18px 6px;
+  }
+  .rs-shield-cols h4 {
+    margin: 0 0 6px;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--c, #1f5fbf);
+  }
+  .rs-shield-cols ul,
+  .rs-shield-cols ol {
+    margin: 0;
+    padding-inline-start: 20px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #1b1d21;
+  }
+  .rs-shield-cols li {
+    margin-bottom: 5px;
+  }
+  .rs-shield-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 18px 18px;
+    border-top: 1px solid #d9e0ea;
+    margin-top: 8px;
+  }
+  .rs-shield-foot small {
+    color: #4b4f57;
+    font-size: 14px;
+    line-height: 1.45;
+    max-width: 62ch;
+  }
+  .rs-shield-btn {
+    background: var(--color-sign-blue, #1f5fbf);
+    color: #ffffff !important;
+    font-weight: 800;
+    font-size: 15px;
+    text-decoration: none;
+    border-radius: 8px;
+    padding: 12px 18px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    transition: background-color 140ms ease;
+  }
+  .rs-shield-btn:hover {
+    background: var(--color-sign-blue-dark, #164894);
+    color: #ffffff !important;
+  }
+  .rs-shield-btn:focus-visible {
+    outline: 3px solid var(--color-sign-blue, #1f5fbf);
+    outline-offset: 2px;
+  }
+  @media (max-width: 820px) {
+    .rs-shield-cols {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .rs-shield-btn {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rs-shield-btn {
+      transition: none;
+    }
+  }
+</style>

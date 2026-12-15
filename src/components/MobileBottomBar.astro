@@ -24,15 +24,15 @@ const site = siteForPath(currentPath);
 const icon = (key: string) => baseLinks.find((l) => l.key === key)!.icon;
 const shetachLinks = [
   { key: "home", href: "/", label: "בית", active: isHome, icon: icon("home") },
+  { key: "shetach", href: "/shetach/", label: "אספלט שטח", active: currentPath === "/shetach", icon: icon("services") },
   { key: "cv", href: "/services/cv/", label: "קורות חיים", active: isCv, icon: icon("cv") },
   { key: "db", href: "/database/", label: "מאגר עסקים", active: currentPath.startsWith("/database"), icon: icon("services") },
-  { key: "lecture", href: "/services/lectures/", label: "הרצאה", active: currentPath.startsWith("/services/lectures"), icon: icon("services") },
 ];
 const legalLinks = [
   { key: "home", href: "/", label: "בית", active: isHome, icon: icon("home") },
+  { key: "legal", href: "/legal/", label: "אספלט ליגל", active: currentPath === "/legal", icon: icon("legal") },
   { key: "ticket", href: "/services/driver-shield/", label: "קיבלתי דוח", active: currentPath.startsWith("/services/driver-shield"), icon: icon("legal") },
   { key: "owed", href: "/legal/#owed", label: "חייבים לי כסף", active: ["/services/small-claim", "/services/deposit-recovery", "/services/flight-compensation", "/services/consumer"].some((p) => currentPath.startsWith(p)), icon: icon("legal") },
-  { key: "contract", href: "/services/before-you-sign/", label: "בדיקת חוזה", active: currentPath.startsWith("/services/before-you-sign"), icon: icon("legal") },
 ];
 const links = isArabic ? baseLinks : site === "legal" ? legalLinks : shetachLinks;
 ---
@@ -85,23 +85,25 @@ const links = isArabic ? baseLinks : site === "legal" ? legalLinks : shetachLink
       const active =
         a.dataset.bottomNav === "home"
           ? isHomePath
-          : a.dataset.bottomNav === "cv"
-            ? isCvPath
-            : a.dataset.bottomNav === "legal"
-              ? isLegalPath
-              : a.dataset.bottomNav === "db"
-                ? here.startsWith("/database")
-                : a.dataset.bottomNav === "lecture"
-                  ? here.startsWith("/services/lectures")
-                  : a.dataset.bottomNav === "ticket"
-                    ? here.startsWith("/services/driver-shield")
-                    : a.dataset.bottomNav === "owed"
-                      ? ["/services/small-claim", "/services/deposit-recovery", "/services/flight-compensation", "/services/consumer"].some((p) => here.startsWith(p))
-                      : a.dataset.bottomNav === "contract"
-                        ? here.startsWith("/services/before-you-sign")
-                        : a.dataset.bottomNav === "services"
-                ? !isHomePath && !isCvPath && !isLegalPath && servicePrefixes.some((p) => here.startsWith(p))
-                : false;
+          : a.dataset.bottomNav === "shetach"
+            ? here === "/shetach"
+            : a.dataset.bottomNav === "cv"
+              ? isCvPath
+              : a.dataset.bottomNav === "legal"
+                ? here === "/legal" || isLegalPath
+                : a.dataset.bottomNav === "db"
+                  ? here.startsWith("/database")
+                  : a.dataset.bottomNav === "lecture"
+                    ? here.startsWith("/services/lectures")
+                    : a.dataset.bottomNav === "ticket"
+                      ? here.startsWith("/services/driver-shield")
+                      : a.dataset.bottomNav === "owed"
+                        ? ["/services/small-claim", "/services/deposit-recovery", "/services/flight-compensation", "/services/consumer"].some((p) => here.startsWith(p))
+                        : a.dataset.bottomNav === "contract"
+                          ? here.startsWith("/services/before-you-sign")
+                          : a.dataset.bottomNav === "services"
+                  ? !isHomePath && !isCvPath && !isLegalPath && servicePrefixes.some((p) => here.startsWith(p))
+                  : false;
       if (active) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     });

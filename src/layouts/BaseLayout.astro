@@ -180,21 +180,40 @@ const CV_CRUMBS: Record<string, { label: string; href: string }[]> = {
 // Pages outside the menu groups that still need a way back (UX audit 23.10.2026).
 const EXTRA_CRUMBS: Record<string, { label: string; href: string }[]> = {
   "/services/statement-of-defense": [{ label: "תביעה קטנה: הגשה והגנה", href: "/services/small-claim-filing/" }, { label: "כתב הגנה בתביעה קטנה", href: "/services/statement-of-defense/" }],
-  "/services/employer-claim": [{ label: "השירותים", href: "/services/" }, { label: "בירור זכויות ופנייה למעסיק", href: "/services/employer-claim/" }],
-  "/tools/deadlines": [{ label: "השירותים", href: "/services/" }, { label: "מחשבון מועדים", href: "/tools/deadlines/" }],
+  "/services/employer-claim": [{ label: "בירור זכויות ופנייה למעסיק", href: "/services/employer-claim/" }],
+  "/tools/deadlines": [{ label: "מחשבון מועדים", href: "/tools/deadlines/" }],
+  "/tools/interview-questions": [{ label: "10 שאלות לראיון סוכן שטח", href: "/tools/interview-questions/" }],
+  "/tools/onboarding-checklist": [{ label: "צ׳קליסט חפיפה", href: "/tools/onboarding-checklist/" }],
+  "/services/field-agent-calculator": [{ label: "מחשבון שכר לסוכן שטח", href: "/services/field-agent-calculator/" }],
   "/contact": [{ label: "צור קשר", href: "/contact/" }],
   "/ask": [{ label: "יש לי שאלה", href: "/ask/" }],
 };
-if (CV_CRUMBS[crumbPath]) navCrumbs = CV_CRUMBS[crumbPath];
-else if (EXTRA_CRUMBS[crumbPath]) navCrumbs = EXTRA_CRUMBS[crumbPath];
-for (const group of navCrumbs ? [] : NAV_LINKS) {
-  const child = group.children?.find((c) => crumbHrefPath(c.href) === crumbPath);
-  if (child && crumbPath !== "/") {
-    navCrumbs = [
-      { label: group.label, href: crumbGroupHref[group.label] ?? group.href },
-      { label: child.label, href: child.href },
-    ];
-    break;
+const siteWing = siteForPath(Astro.url.pathname);
+const wingCrumb =
+  siteWing === "legal"
+    ? { label: "אספלט ליגל", href: "/legal/" }
+    : { label: "אספלט שטח", href: "/shetach/" };
+
+if (!isJunction && !ownBreadcrumbs) {
+  if (crumbPath === "/shetach" || crumbPath === "/legal") {
+    navCrumbs = [wingCrumb];
+  } else {
+    let pageTrail: { label: string; href: string }[] | null = null;
+    if (CV_CRUMBS[crumbPath]) pageTrail = CV_CRUMBS[crumbPath];
+    else if (EXTRA_CRUMBS[crumbPath]) pageTrail = EXTRA_CRUMBS[crumbPath];
+    for (const group of pageTrail ? [] : NAV_LINKS) {
+      const child = group.children?.find((c) => crumbHrefPath(c.href) === crumbPath);
+      if (child && crumbPath !== "/") {
+        pageTrail = [
+          { label: child.label, href: child.href },
+        ];
+        break;
+      }
+    }
+    if (!pageTrail) {
+      pageTrail = [{ label: rawBaseTitle || pageTitle, href: normalizedCanonical }];
+    }
+    navCrumbs = pageTrail[0]?.href === wingCrumb.href ? pageTrail : [wingCrumb, ...pageTrail];
   }
 }
 
@@ -204,7 +223,8 @@ const isDocServicePage = /^\/(ar\/)?(documents|templates|goready|services\/(smal
 const isCvServicePage = /^\/(ar\/)?services\/(cv|cv-custom|cv-polish|cv-senior|executive-resume)(\/|$)/.test(Astro.url.pathname);
 const needsFormAssets = isServicePage || /^\/(?:ar\/)?(?:contact|account|goready|ask)(\/|$)/.test(Astro.url.pathname);
 const isServicesHubRoot = /^\/(ar\/)?services\/?$/.test(Astro.url.pathname);
-const showFamilyBanner = isServicePage && !isServicesHubRoot;
+const isDriverShieldBannerRedundant = /^\/(ar\/)?(services\/driver-shield|appeal)(\/|$)/.test(Astro.url.pathname);
+const showFamilyBanner = isServicePage && !isServicesHubRoot && !isDriverShieldBannerRedundant;
 const showFeedbackCard = isServicePage || /^\/(?:ar\/)?(?:ask|database|account)?\/?$/.test(Astro.url.pathname);
 
 // Bilingual Hebrew <-> Arabic pairs for hreflang links (only indexable pairs so hreflang is strictly reciprocal)
