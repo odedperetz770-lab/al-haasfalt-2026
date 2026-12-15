@@ -73,10 +73,11 @@ export const SERVICE_INFO: Record<CanonicalServiceId, ServiceInfo> = {
 
 type RecSpec = { targetId: CanonicalServiceId; reason: string };
 
-const RECS: Record<CanonicalServiceId, [RecSpec, RecSpec]> = {
+const RECS: Record<CanonicalServiceId, RecSpec[]> = {
   cv: [
     { targetId: "ats_check", reason: "בדיקה מהירה חינם בדפדפן האם מערכות הסינון (ATS) קוראות את הקובץ שלכם." },
     { targetId: "cv_executive", reason: "למנהלי מכירות ובכירים: מסלול ייעודי עם דגש על P&L, ניהול צוותים ומדדים עסקיים." },
+    { targetId: "right_timing", reason: "מתלבטים אם לעבור תפקיד עכשיו? מיקוד החלטה ותוכנית פעולה ל־14 יום." },
   ],
   ats_check: [
     { targetId: "cv", reason: "מצאתם פערים ב-ATS? אפשר לשדרג או לכתוב קורות חיים מותאמים למשרה." },
@@ -121,10 +122,12 @@ const RECS: Record<CanonicalServiceId, [RecSpec, RecSpec]> = {
   contracts: [
     { targetId: "labor", reason: "אם התנאים כבר הורעו או לא שולמו, מסמכי העבודה מסדרים את הדרישה." },
     { targetId: "demand_letters", reason: "כשהצד השני לא עומד בהסכם, מכתב דרישה מסודר הוא הצעד הראשון." },
+    { targetId: "right_timing", reason: "עומדים לפני חתימה או שינוי תפקיד? סידור החלופות והתזמון הנכון למהלך." },
   ],
   labor: [
     { targetId: "goready", reason: "לקראת שימוע או בירור: סידור ראיות וציר זמן לפני הפגישה." },
     { targetId: "contracts", reason: "לבדוק מה בדיוק נחתם לפני שמגישים דרישה או מתפטרים." },
+    { targetId: "right_timing", reason: "שוקלים התפטרות או שינוי בתנאי ההעסקה? השוואת אפשרויות ותוכנית ל־14 יום." },
   ],
   deadlines: [
     { targetId: "small_claims", reason: "אחרי שהמועד ברור, אפשר לסדר את כתב התביעה או ההגנה." },
@@ -159,12 +162,12 @@ export const SERVICE_RECOMMENDATIONS: Record<CanonicalServiceId, ServiceRecommen
 const RULES: [CanonicalServiceId, RegExp][] = [
   ["cv", /^(cv|cv_polish|cv_executive|cv_custom|cv_custom_bilingual|cv_senior)$|\/services\/(cv|cv-polish|cv-senior|cv-custom|executive-resume)(\/|$)|\/cv-polish\/|\/cv-custom\/|\/tools\/(ats-check|resume-builder)|קורות חיים/],
   ["interview", /^interview(_prep)?$|\/services\/interview-prep|\/tools\/interview-questions|ראיון עבודה/],
-  ["labor", /^(labor|labor_claim|employer_claim|worsened_terms)$|\/services\/(labor|labor-claim|employer-claim|tviat-maavid|worsened-terms)(\/|$)|זכויות עובדים/],
+  ["labor", /^(labor|labor_claim|employer_claim|worsened_terms)$|\/services\/(labor|labor-claim|employer-claim|tviat-maavid|worsened-terms)(\/|$)|\/documents\/letters\/(hearing|termination|conditions)(\/|$)|זכויות עובדים/],
   ["driver_shield", /^(driver_shield|driver_nomination|fine_transfer|report_transfer)$|driver-shield|driver-nomination|driver-report|fine-transfer|report-transfer|traffic-report|מגן נהג/],
   ["small_claims", /^(small_claims|small_claim_filing|statement_of_defense)$|small-claim|statement-of-defense|תביעה קטנה|כתב הגנה/],
   ["goready", /^(goready|employer_claim_prep)$|goready|evidence-index|evidence-transcript/],
   ["demand_letters", /^(demand_letters|deposit_recovery|deal_cancellation|flight_compensation)$|\/documents\/letters\/demand(\/|$)|demand-letter|deposit-recovery|deal-cancellation|flight-compensation|legal-demand|\/services\/consumer\/|\/services\/rent|\/tools\/debt-calculator|מכתב דרישה|פנייה מוקדמת/],
-  ["contracts", /^(before_sign|contract_generation|contract_check|contract_review)$|before-you-sign|contract-|\/services\/legal-tech\/contract-check|בדיקת חוזה/],
+  ["contracts", /^(before_sign|contract_generation|contract_check|contract_review)$|before-you-sign|contract-|\/services\/legal-tech\/contract-check|\/documents\/agreements\/(nda|mou|lease)(\/|$)|בדיקת חוזה/],
   ["right_timing", /^right_timing$|right-timing|timing-analysis|הזמן הנכון/],
   ["field_calc", /^field_calc$|field-agent-calculator/],
   ["deadlines", /^deadlines$|\/tools\/deadlines|מחשבון מועדים/],

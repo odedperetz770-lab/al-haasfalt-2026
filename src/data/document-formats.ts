@@ -457,7 +457,7 @@ const memorandumOfUnderstanding: DocumentFormat = {
       list: [
         `מהות העסקה: הצדדים מסכימים להתקשר בעסקה שעניינה: ${val(v, "subjectMatter", "פירוט העסקה והנכס")}.`,
         `התמורה ותנאי התשלום: התמורה הכוללת המוסכמת עבור העסקה הינה בסך ${val(v, "transactionAmount", "סכום ותנאי תשלום")}.`,
-        `מקדמה ודמי רצינות: במעמד חתימת מסמך זה, משלם צד אחד למשנהו מקדמה ע״ס ${val(v, "depositAmount", "סכום מקדמה")} ₪, אשר תהווה חלק מהתמורה הכוללת.`,
+        `מקדמה ודמי רצינות: במעמד חתימת מסמך זה, ${v.depositPayer === "first" ? "משלם צד א׳ לצד ב׳" : v.depositPayer === "second" ? "משלם צד ב׳ לצד א׳" : "[להשלים: מי משלם למי (צד א׳ לצד ב׳ או להפך)]"} מקדמה ע״ס ${val(v, "depositAmount", "סכום מקדמה")} ₪, אשר תהווה חלק מהתמורה הכוללת.`,
         ...(v.conditionsPrecedent?.trim() ? [`תנאים מתלים ובדיקות: תוקף ההתקשרות הסופית כפוף לקיומם של התנאים הבאים: ${v.conditionsPrecedent.trim()}.`] : []),
         `מועד לחתימת הסכם סופי: הצדדים מתחייבים לפעול בשקידה ראויה ובתום לב לניסוח ולחתימת הסכם מפורט ומלא לא יאוחר מיום ${deadline}.`,
         "תוקף משפטי: מוסכם ומודגש כי זיכרון דברים זה מהווה הסכם מחייב ותקף לכל דבר ועניין ביחס לפרטים המהותיים שסוכמו בו, לפי סעיפים 2 ו-5 לחוק החוזים (חלק כללי), התשל״ג-1973.",
@@ -610,10 +610,59 @@ const residentialLeaseAgreement: DocumentFormat = {
   },
 };
 
+/* ───────────── 9. בקשה לגמר חשבון ושחרור כספים ───────────── */
+const finalSettlementRequest: DocumentFormat = {
+  id: "final-settlement-request",
+  version: 1,
+  title: "גמר חשבון ושחרור כספים",
+  short: "דרישה מסודרת לקבלת פירוט גמר חשבון סופי, פדיון ימי חופשה, הבראה ומכתבי שחרור פנסיה ופיצויים.",
+  who: "לסוכני שטח ועובדים מסיימים",
+  sources: [SOURCES.wageProtection, SOURCES.severancePayLaw],
+  fields: [
+    { name: "name", label: "השם שלך (ות.ז.)" },
+    { name: "employer", label: "שם המעסיק" },
+    { name: "endDate", label: "מועד סיום העבודה", type: "date" },
+    { name: "finalSlip", label: "פירוט גמר חשבון ותלוש שכר אחרון", type: "checkbox" },
+    { name: "vacationRedemption", label: "פדיון יתרת ימי חופשה ודמי הבראה", type: "checkbox" },
+    { name: "releaseLetters", label: "טופס 161 ומכתבי שחרור לקרן הפנסיה/הפיצויים", type: "checkbox" },
+    { name: "commissionsBalance", label: "התחשבנות מלאה על עמלות ובונוסים שטרם שולמו", type: "checkbox" },
+    { name: "days", label: "בתוך כמה ימים לבקש תשובה", type: "number", placeholder: "14" },
+    { name: "email", label: "לאן לשלוח (מייל)" },
+    { name: "date", label: "תאריך", type: "date" },
+  ],
+  render(v) {
+    const items = [
+      on(v, "finalSlip") ? "פירוט תחשיב גמר החשבון ותלוש השכר האחרון" : "",
+      on(v, "vacationRedemption") ? "תשלום פדיון יתרת ימי חופשה ודמי הבראה" : "",
+      on(v, "releaseLetters") ? "טופס 161 ומכתבי שחרור לקופות הפנסיה והפיצויים" : "",
+      on(v, "commissionsBalance") ? "פירוט ותשלום יתרת העמלות והבונוסים עד למועד הסיום" : "",
+    ].filter(Boolean);
+    const days = /^\d+$/.test(v.days ?? "") ? v.days : "14";
+    return {
+      title: "דרישה לגמר חשבון ושחרור כספים",
+      date: formatDateHe(v.date) || formatDateHe(today()),
+      to: val(v, "employer", "שם המעסיק"),
+      from: val(v, "name", "השם שלך"),
+      subject: "בקשה לקבלת גמר חשבון סופי ושחרור כספים",
+      paragraphs: [
+        `עם סיום העסקתי ביום ${formatDateHe(v.endDate) || "[להשלים: מועד סיום העבודה]"}, אבקש להסדיר ולמסור לי את המסמכים והרכיבים הבאים:`,
+      ],
+      list: items.length ? items : ["[להשלים: רכיבי גמר החשבון הנדרשים]"],
+      signature: [
+        `אבקש לקבל את הפירוט והמסמכים בתוך ${days} ימים לכתובת: ${val(v, "email", "כתובת מייל")}.`,
+        "בברכה,",
+        val(v, "name", "השם שלך"),
+      ],
+      footnote: "יש לשמור עותק מהמכתב ותיעוד של מועד המסירה.",
+    };
+  },
+};
+
 export const DOCUMENT_FORMATS: DocumentFormat[] = [
   workConditions,
   resignation,
   payDocsRequest,
+  finalSettlementRequest,
   b2bFieldAgentAgreement,
   b2bFreelanceSalesAgreement,
   b2bSalesNdaAgreement,

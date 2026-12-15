@@ -155,6 +155,7 @@ const mouFields: AgreementField[] = [
   {
     name: "mouBinding",
     pendingApproval: true,
+    required: true,
     label: "תוקף זיכרון הדברים",
     type: "select",
     options: [
@@ -177,9 +178,18 @@ const mouFields: AgreementField[] = [
   field(mouApartment.fields, "parcel", { niches: ["apartment"] }),
   field(mouApartment.fields, "rooms", { niches: ["apartment"] }),
   // General
-  mouBase("subjectMatter", { niches: ["general"] }),
+  mouBase("subjectMatter"),
   mouBase("transactionAmount"),
   mouBase("depositAmount"),
+  {
+    name: "depositPayer",
+    label: "מי משלם את המקדמה / דמי הרצינות?",
+    type: "select",
+    options: [
+      { value: "first", label: "צד א׳ משלם לצד ב׳" },
+      { value: "second", label: "צד ב׳ משלם לצד א׳" },
+    ],
+  },
   mouBase("conditionsPrecedent"),
   mouBase("contractDeadline"),
   mouBase("breachPenalty"),
@@ -249,9 +259,21 @@ const MOU_STC_TOP = approved("זיכרון דברים זה משקף הסכמות
 const MOU_STC_SUBJECT = approved("זיכרון דברים — בכפוף לחוזה (Subject to Contract)");
 const MOU_STC_FOOTNOTE = approved("זיכרון דברים זה אינו מחייב עד לחתימה על חוזה מפורט. במקרה של עסקה במקרקעין או עסקה מורכבת, מומלץ להיוועץ בעורך דין.");
 
-/** "Subject to Contract": drops every line that declares the memorandum binding (empty / binding = unchanged). */
+/** Requires explicit choice in MOU; stc drops binding lines; empty marks legal validity pending choice. */
 function applyMouBinding(doc: AgreementDoc, v: Values): AgreementDoc {
-  if (t(v, "mouBinding") !== "stc") return doc;
+  const bindingVal = t(v, "mouBinding");
+  if (!bindingVal) {
+    return {
+      ...doc,
+      subject: "זיכרון דברים — טרם נבחר תוקף משפטי",
+      list: (doc.list ?? []).map((l) =>
+        l.startsWith("תוקף משפטי:")
+          ? "תוקף משפטי: [להשלים: בחרו למעלה האם זיכרון הדברים מחייב או בכפוף לחוזה סופי]"
+          : l,
+      ),
+    };
+  }
+  if (bindingVal !== "stc") return doc;
   return {
     ...doc,
     subject: doc.subject && /מחייבות/.test(doc.subject) ? MOU_STC_SUBJECT : doc.subject,

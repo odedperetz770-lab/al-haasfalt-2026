@@ -58,6 +58,7 @@ export const AR_FIELD_LABELS: Record<AgreementKind, Record<string, string>> = {
     subjectMatter: "موضوع الصفقة والعقار أو الخدمة",
     transactionAmount: "إجمالي المقابل المتفق عليه وشروط الدفع",
     depositAmount: "دفعة مقدمة / عربون الجدية (بالشيكل ₪)",
+    depositPayer: "من يدفع الدفعة المقدمة؟",
     conditionsPrecedent: "الفحوصات المسبقة والشروط المعلّقة (إن وُجدت)",
     contractDeadline: "آخر موعد للتوقيع على الاتفاق التفصيلي",
     breachPenalty: "تعويض متفق عليه عن الانسحاب غير المبرر (بالشيكل ₪)",
@@ -91,7 +92,9 @@ export const AR_OPTION_LABELS: Record<string, string> = {
   "niche:car": "مركبة",
   "niche:goods": "معدات ميدانية / بضاعة",
   "niche:apartment": "عقارات / شقة",
-  "niche:general": "عام",
+  "niche:general": "صفقة تجارية عامة",
+  "depositPayer:first": "الطرف الأول يدفع للطرف الثاني",
+  "depositPayer:second": "الطرف الثاني يدفع للطرف الأول",
 };
 
 export const AR_UI = {

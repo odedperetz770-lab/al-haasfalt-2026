@@ -102,11 +102,17 @@ const clampMeta = (text: string, max: number): string => {
   return base.replace(/[\s\-–—:,|]+$/, "").trim();
 };
 
-// The brand suffix is skipped when the title already names the site, or when it would push
-// the title past 60 characters (Google prints the site name next to the result anyway).
-const withBrand = `${title} | ${SITE_NAME}`;
-const rawPageTitle = titleExact || title.includes(SITE_NAME) || withBrand.length > 60 ? title : withBrand;
-const pageTitle = titleExact ? rawPageTitle : clampMeta(rawPageTitle, 60);
+// Normalize any separator variant ("— על האספלט") and keep the brand suffix intact without cutting mid-word ("| על").
+const normalizedTitle = title.replace(/\s*[—–\-]\s*על האספלט\s*$/u, ` | ${SITE_NAME}`).trim();
+const brandSuffix = ` | ${SITE_NAME}`;
+const rawBaseTitle = normalizedTitle.endsWith(brandSuffix)
+  ? normalizedTitle.slice(0, -brandSuffix.length).trim()
+  : normalizedTitle;
+const pageTitle = titleExact
+  ? normalizedTitle
+  : normalizedTitle.includes(SITE_NAME) && !normalizedTitle.endsWith(brandSuffix)
+    ? clampMeta(normalizedTitle, 60)
+    : `${clampMeta(rawBaseTitle, 60)}${brandSuffix}`;
 const metaDescription = clampMeta(description, 155);
 const shareTitle = ogTitle ?? pageTitle;
 const shareDescription = ogDescription ?? metaDescription;

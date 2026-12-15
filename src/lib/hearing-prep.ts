@@ -48,7 +48,7 @@ export function buildOpening(s: StoryInput): { text: string; words: number; seco
 }
 
 const hasDate = (t: string) => /\d{1,2}[./-]\d{1,2}(?:[./-]\d{2,4})?|(?:19|20)\d{2}/.test(t);
-const hasAmount = (t: string) => /\d[\d,.]*\s*(?:₪|ש"ח|שקל|אלף)/.test(t);
+const hasAmount = (t: string) => /\d[\d,.]*\s*(?:₪|ש["״']?ח|שקל(?:ים)?|אלף)/.test(t);
 
 export function hardQuestions(s: StoryInput): HardQuestion[] {
   const all = [s.happened, s.ask, s.keyDoc, ...s.timeline.map((r) => `${r.date} ${r.event} ${r.doc}`)].join(" ");

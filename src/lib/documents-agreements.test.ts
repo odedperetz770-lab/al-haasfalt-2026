@@ -25,7 +25,7 @@ import { PRICES } from "../config/prices.ts";
   assert.ok(car.list!.some((l) => l.includes("84,000 ק״מ")) && !car.list!.some((l) => l.includes("TODO")));
   const apt = renderAgreement("mou", { niche: "apartment", firstParty: "א", secondParty: "ב" });
   assert.ok(apt.list!.some((l) => l.includes("הערת אזהרה")) && !apt.list!.some((l) => l.includes("TODO")));
-  assert.deepEqual(sanitizeAgreementValues("mou", { firstParty: "א", secondParty: "ב" }).missing, ["סוג העסקה"]);
+  assert.deepEqual(sanitizeAgreementValues("mou", { firstParty: "א", secondParty: "ב" }).missing, ["סוג העסקה", "תוקף זיכרון הדברים"]);
 }
 
 // Lease: bond and extension join the existing format's fields; defects become an annex.
@@ -102,13 +102,13 @@ assert.equal(defaultAmountIls("doc_agreement"), PRICES.doc_agreement);
   const labels = AGREEMENTS.lease.fields.map((f) => f.name);
   assert.equal(labels[labels.indexOf("tenant") + 1], "leaseBalance");
 
-  // MOU: empty / binding is byte-identical for every niche; stc drops the binding lines.
+  // MOU: explicit binding choice required; empty marks pending choice; stc drops the binding lines.
   const base = { firstParty: "א", secondParty: "ב", mileage: "1", goodsDescription: "x" };
   for (const niche of ["car", "goods", "apartment", "general"]) {
     const v = { ...base, niche };
-    const want = renderAgreement("mou", v);
-    assert.deepEqual(renderAgreement("mou", { ...v, mouBinding: "binding" }), want, `${niche} binding`);
-    assert.deepEqual(renderAgreement("mou", { ...v, mouBinding: "" }), want, `${niche} empty`);
+    const want = renderAgreement("mou", { ...v, mouBinding: "binding" });
+    const pendingEmpty = renderAgreement("mou", { ...v, mouBinding: "" });
+    assert.ok(pendingEmpty.list!.some((l) => l.includes("בחרו למעלה האם זיכרון הדברים מחייב")), `${niche} empty asks to pick binding`);
     const stc = renderAgreement("mou", { ...v, mouBinding: "stc" });
     assert.ok(stc.list![0].startsWith("זיכרון דברים זה משקף הסכמות עקרוניות בלבד"), niche);
     assert.ok(!stc.list!.some((l) => l.startsWith("תוקף משפטי:")), `${niche} no legal-validity line`);

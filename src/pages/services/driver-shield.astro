@@ -833,8 +833,7 @@ import LineIcon from "../../components/LineIcon.astro";
 </script>
 
 <script>
-  // X3 stage 5: client-side compression of the ticket image (live) and, behind the flag, the OCR preview that pre-fills empty fields.
-  import { compressImageFile } from '../../lib/clientCompressor.js';
+  // X3 stage 5: client-side compression of the ticket image (lazy-loaded on upload) and OCR preview.
 
   const w = window as unknown as { dsPrepareTicketFile?: (f: File) => Promise<File> };
   const form = document.getElementById('driver-shield-form') as HTMLFormElement | null;
@@ -849,6 +848,7 @@ import LineIcon from "../../components/LineIcon.astro";
     let out = file;
     try {
       if (file.type && file.type.startsWith('image/')) {
+        const { compressImageFile } = await import('../../lib/clientCompressor.js');
         const r = await compressImageFile(file, { maxWidth: 1600, maxHeight: 1600, quality: 0.8, skipIfSmallerThanKb: 300 });
         if (r && r.file && r.wasCompressed && r.file.size < file.size) out = r.file;
       }
@@ -895,6 +895,7 @@ import LineIcon from "../../components/LineIcon.astro";
       let data = await toBase64(file);
       if (data.length > PREVIEW_MAX_B64) {
         // A smaller copy only for the preview; the submitted file is not changed.
+        const { compressImageFile } = await import('../../lib/clientCompressor.js');
         const small = await compressImageFile(original, { maxWidth: 1200, maxHeight: 1200, quality: 0.6, skipIfSmallerThanKb: 0 });
         file = small && small.file ? small.file : file;
         data = await toBase64(file);

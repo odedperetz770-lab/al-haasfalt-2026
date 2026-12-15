@@ -73,6 +73,9 @@ export default defineConfig({
     // Keep in sync with src/consts.ts SITE_URL.
     site: 'https://al-haasfalt.com',
     trailingSlash: 'always',
+    build: {
+        inlineStylesheets: 'auto',
+    },
     prefetch: {
         prefetchAll: false,
         defaultStrategy: 'hover',

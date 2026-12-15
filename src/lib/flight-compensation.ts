@@ -287,7 +287,7 @@ export function buildFlightDocument(
       input.freeAccount ? `4. פירוט השתלשלות העניינים כפי שחוויתי בשטח:\n${input.freeAccount}` : "",
       "",
       "פירוט הדרישה הכספית (פיצוי סטטוטורי והחזר הוצאות):",
-      `- פיצוי סטטוטורי ללא הוכחת נזק לפי התוספת הראשונה לחוק (${calc.distanceBracketMeta.labelHe}): ${calc.statutoryPerPassenger.toLocaleString("he-IL")} ₪ × ${calc.passengersCount} נוסעים = ${calc.totalStatutoryCompensation.toLocaleString("he-IL")} ₪.`,
+      `- פיצוי סטטוטורי ללא הוכחת נזק לפי התוספת הראשונה לחוק (${calc.distanceBracketMeta.labelHe}): ${calc.statutoryPerPassenger.toLocaleString("he-IL")} ₪ × ${passengersPhrase} = ${calc.totalStatutoryCompensation.toLocaleString("he-IL")} ₪.`,
       calc.foodExpenses > 0 ? `- החזר הוצאות מזון ומשקאות (שירותי סיוע לפי סעיף 6 לחוק): ${calc.foodExpenses.toLocaleString("he-IL")} ₪ (קבלות מצורפות).` : "",
       calc.hotelExpenses > 0 ? `- החזר הוצאות לינה ומלון: ${calc.hotelExpenses.toLocaleString("he-IL")} ₪ (קבלות מצורפות).` : "",
       calc.alternativeTicketExpenses > 0 ? `- החזר עלות כרטיס טיסה חלופי: ${calc.alternativeTicketExpenses.toLocaleString("he-IL")} ₪ (קבלות מצורפות).` : "",
@@ -360,7 +360,7 @@ function wrapHtmlDocument(rawTitle: string, subject: string, bodyText: string, i
   const title = escapeHtml(rawTitle);
   const paragraphs = bodyText
     .split("\n\n")
-    .map((p) => `<p style="margin-bottom: 12px; line-height: 1.7; text-align: justify;">${escapeHtml(p).replace(/\n/g, "<br/>")}</p>`)
+    .map((p) => `<p style="margin-bottom: 12px; line-height: 1.7; text-align: right;">${escapeHtml(p).replace(/\n/g, "<br/>")}</p>`)
     .join("");
 
   const watermarkBanner = isPreview
@@ -400,7 +400,7 @@ function wrapHtmlDocument(rawTitle: string, subject: string, bodyText: string, i
   <div class="sheet">
     ${watermarkBanner}
     <div class="header">
-      <div style="font-size: 10pt; color: #64748b; margin-bottom: 4px;">על האספלט — כלי עזר טכנולוגי לשימוש עצמי (Self-Help)</div>
+      <div style="font-size: 10pt; color: #64748b; margin-bottom: 4px;">על האספלט — כלי עזר טכנולוגי לשימוש עצמי <span dir="ltr">(Self-Help)</span></div>
       <h1 style="font-size: 18pt; margin: 0 0 6px;">${title}</h1>
       <div style="font-size: 11pt; color: #334155;">חוק שירותי תעופה (פיצוי וסיוע בשל ביטול טיסה או שינוי בתנאיה), התשע״ב-2012</div>
     </div>
@@ -410,7 +410,7 @@ function wrapHtmlDocument(rawTitle: string, subject: string, bodyText: string, i
     </div>
 
     <div class="footer-disclaimer">
-      <strong>הבהרה משפטית (Self-Help):</strong> ${LEGAL_SHIELD_FOOTER_NOTICE}
+      ${LEGAL_SHIELD_FOOTER_NOTICE}
     </div>
   </div>
 </body>

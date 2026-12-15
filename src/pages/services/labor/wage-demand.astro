@@ -224,11 +224,11 @@ import LineIcon from "../../../components/LineIcon.astro";
 
             <!-- Illegal Deductions Section -->
             <div class="bg-slate-50 p-4 sm:p-6 rounded-[9px] border border-slate-200 space-y-4">
-              <div class="flex items-center justify-between">
+              <div class="flex flex-wrap items-center justify-between gap-3">
                 <h3 class="font-bold text-sm text-slate-900">
                   ניכויים אסורים מהשכר (סעיף 25 לחוק הגנת השכר):
                 </h3>
-                <label for="has-illegal-deductions" class="flex items-center gap-2 cursor-pointer text-xs font-bold text-amber-900">
+                <label for="has-illegal-deductions" class="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 cursor-pointer text-xs font-bold text-amber-900">
                   <input
                     type="checkbox"
                     id="has-illegal-deductions"
@@ -296,6 +296,15 @@ import LineIcon from "../../../components/LineIcon.astro";
                   <option value="10">10 ימים</option>
                 </select>
               </div>
+            </div>
+
+            <div
+              id="wd-total-row"
+              class="flex flex-wrap items-center justify-between gap-2 rounded-[9px] border border-slate-300 bg-slate-50 px-4 py-3 text-sm font-black text-slate-900"
+              aria-live="polite"
+            >
+              <span>סך הכל לדרישה (שכר מולן + ניכויים להשבה):</span>
+              <span id="wd-total-value" class="tabular-nums text-[var(--color-sign-blue-dark)]">0 ₪</span>
             </div>
 
             <div class="pt-4 border-t border-slate-200">
@@ -449,6 +458,16 @@ import LineIcon from "../../../components/LineIcon.astro";
         ? (document.getElementById("wd-deduct-reason") as HTMLInputElement)
             ?.value
         : undefined;
+
+      const totalValEl = document.getElementById("wd-total-value");
+      if (totalValEl) {
+        const sumTotal =
+          (Number.isFinite(totalWage) && totalWage > 0 ? totalWage : 0) +
+          (hasDeduct && Number.isFinite(deductAmount) && (deductAmount ?? 0) > 0
+            ? (deductAmount ?? 0)
+            : 0);
+        totalValEl.textContent = `${sumTotal.toLocaleString("he-IL")} ₪`;
+      }
 
       const doc = buildWageDemandLetter({
         employeeName: empName,

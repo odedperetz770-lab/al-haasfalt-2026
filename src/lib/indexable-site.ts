@@ -20,7 +20,6 @@ export const INDEX_ALIASES_TO_DROP = [
   "/services/evidence-transcript",
   "/services/demand-letter-response",
   "/tools/new-client",
-  "/tools/debt-calculator",
   "/services/consulting",
   "/services/circle",
   "/services/onboarding",
@@ -121,6 +120,12 @@ export const SERVICE_SECTION: IndexableLink[] = uniqueByHref([
     .map((s) => ({ href: s.href, title: s.title })),
   { href: "/documents/", title: "מסמכים וחוזים" },
   { href: "/services/driver-shield/", title: "מגן נהג" },
+  { href: "/appeal/", title: "ערעור על דוח עירוני (חינם)" },
+  { href: "/services/labor/", title: "מסמכי עבודה וזכויות עובדים" },
+  { href: "/services/employer-claim/", title: "תביעה נגד מעסיק וזכויות עבודה" },
+  { href: "/services/statement-of-defense/", title: "כתב הגנה לתביעה קטנה" },
+  { href: "/templates/", title: "פורמטים ותבניות (חינם)" },
+  { href: "/templates/legal/", title: "תבניות משפטיות בחינם" },
   { href: "/services/small-claims/guides/", title: "מדריכי הכנה לתביעה קטנה" },
   ...SMALL_CLAIM_GUIDES.map((g) => ({
     href: `/services/small-claims/guides/${g.slug}/`,
@@ -133,10 +138,15 @@ export const DATABASE_SECTION: IndexableLink[] = [
   ...MATCH_CATEGORIES.map(([id, label]) => ({ href: `/database/${id}/`, title: `מאגר: ${label}` })),
 ];
 
-export const TOOL_SECTION: IndexableLink[] = [
+export const TOOL_SECTION: IndexableLink[] = uniqueByHref([
+  { href: "/tools/ats-check/", title: "בדיקת קורות חיים חינם (ATS)" },
+  { href: "/tools/resume-builder/", title: "בונה קורות חיים · חינם" },
+  { href: "/tools/evidence-index/", title: "אינדקס ראיות ונספחים לדיון" },
+  { href: "/tools/debt-calculator/", title: "מחשבון חוב ומכתב דרישה" },
+  { href: "/tools/deadlines/", title: "מחשבון מועדים משפטיים" },
   { href: "/tools/interview-questions/", title: "10 שאלות לראיון סוכן שטח" },
   { href: "/tools/onboarding-checklist/", title: "צ׳קליסט חפיפה" },
-];
+]);
 
 export const BLOG_HUB_SECTION: IndexableLink[] = [
   { href: "/blog/", title: "ארכיון הידע" },
