@@ -82,7 +82,7 @@ const ROUTING: RoutingRow[] = [
   { category: "field_calculator", audience: "agent", name: "מחשבון שכר ותנאי שטח (חינם)", href: "/services/field-agent-calculator/", why: "לפני שחותמים על חבילה: רואים כמה באמת נשאר ביד אחרי בסיס, עמלות ושווי רכב.", keywords: ["כמה נשאר", "נטו", "שווי שימוש", "חבילת שכר", "בסיס ועמלות", "רכב צמוד", "מחשבון"] },
   // Paused: filtered out while the route is paused (isPausedRoute).
   { category: "interview_prep", audience: "agent", name: "הכנה לראיון עבודה", href: "/services/interview-prep/", why: "יש ראיון במכירות שטח: מתרגלים את השאלות על יעדים, טריטוריה ולקוח שאמר לא.", keywords: ["ראיון", "ראיון עבודה", "הכנה לראיון", "שאלות בראיון"] },
-  { category: "b2b_database_agent", audience: "agent", name: "מאגר לקוחות B2B", href: "/database/", why: "צריכים לקוחות חדשים בטריטוריה: עסקים ומפעלים מהתחום שלכם, לפי אזור.", keywords: ["לקוחות חדשים", "לידים", "רשימת עסקים", "מאגר", "טריטוריה", "נקודות מכירה"] },
+  { category: "b2b_database_agent", audience: "agent", name: "מאגר לקוחות B2B", href: "/database/", why: "צריכים לקוחות חדשים בטריטוריה: עסקים ומפעלים מהתחום שלכם, לפי אזור.", keywords: ["לקוחות חדשים", "לידים", "רשימת עסקים", "רשימת חנויות", "רשימת לקוחות", "מאגר לקוחות", "לקוחות באזור", "מאגר", "טריטוריה", "נקודות מכירה"] },
 
   // 💼 employers
   { category: "match_employer", audience: "employer", name: "MATCH — גיוס סוכן שטח (חינם)", href: "/services/match-employer/", standalone: true, why: "מחפשים סוכן שטח: מפרסמים משרה בחינם ומקבלים התאמות מהמאגר לפי אזור וענף.", keywords: ["מחפש סוכן", "לגייס", "גיוס", "דרוש סוכן", "משרת שטח", "סוכן חדש"] },

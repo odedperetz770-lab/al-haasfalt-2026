@@ -207,24 +207,11 @@ const isServicesHubRoot = /^\/(ar\/)?services\/?$/.test(Astro.url.pathname);
 const showFamilyBanner = isServicePage && !isServicesHubRoot;
 const showFeedbackCard = isServicePage || /^\/(?:ar\/)?(?:ask|database|account)?\/?$/.test(Astro.url.pathname);
 
-// Bilingual Hebrew <-> Arabic pairs for hreflang links
+// Bilingual Hebrew <-> Arabic pairs for hreflang links (only indexable pairs so hreflang is strictly reciprocal)
 const BILINGUAL_HE_PATHS = new Set([
   "/goready/",
-  "/services/",
-  "/services/driver-shield/",
-  "/services/small-claim-filing/",
-  "/services/before-you-sign/",
-  "/services/contract-construction/",
-  "/services/employer-claim/",
-  "/services/statement-of-defense/",
-  "/services/cv-polish/",
-  "/documents/",
-  "/privacy/",
 ]);
-const BILINGUAL_CUSTOM_MAP: Record<string, { he: string; ar: string }> = {
-  "/services/cv/": { he: "/services/cv/", ar: "/ar/cv/" },
-  "/ar/cv/": { he: "/services/cv/", ar: "/ar/cv/" },
-};
+const BILINGUAL_CUSTOM_MAP: Record<string, { he: string; ar: string }> = {};
 const customPair = BILINGUAL_CUSTOM_MAP[normalizedCanonical];
 const heCounterpart = isArabicPage ? normalizedCanonical.replace(/^\/ar/, "") || "/" : normalizedCanonical;
 const hasBilingualPair = !noIndex && (Boolean(customPair) || BILINGUAL_HE_PATHS.has(heCounterpart));
