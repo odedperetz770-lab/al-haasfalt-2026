@@ -34,6 +34,7 @@ export const PROMO_HREFS_BY_PAGE: Record<string, readonly string[]> = {
   "/services/match": ["/services/cv", "/services/before-you-sign"],
   "/services/match-employer": ["/services/contract-construction", "/database/"],
   "/services/match-candidate": ["/services/cv", "/services/before-you-sign"],
+  "/services/right-timing": ["/services/cv", "/database/", "/services/before-you-sign"],
 };
 
 export function promoServicesFor(pageHref: string, limit = 2): Service[] {

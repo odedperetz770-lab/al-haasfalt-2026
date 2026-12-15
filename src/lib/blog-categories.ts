@@ -119,3 +119,30 @@ export function postCardCategory(post: { data: { title: string; labels?: string[
     getPostPillar({ title: post.data.title, category: (post.data as { category?: string }).category, labels: post.data.labels, body: post.body }),
   ).label;
 }
+
+/** Breadcrumb/header badge for a single blog post: distinguishes small-claims & consumer defense from labor law. */
+export function getPostBreadcrumbBadge(post: {
+  title?: string;
+  category?: string;
+  labels?: string[];
+  body?: string;
+}): {
+  label: string;
+  colorClass: string;
+} {
+  const title = post.title || "";
+  const cat = (post.category || "").trim();
+  const labels = post.labels || [];
+  const all = `${title} ${cat} ${labels.join(" ")}`.toLowerCase();
+  if (
+    /תביע(?:ה|ות)\s*קטנ(?:ה|ות)|כתב הגנה|מכתב התראה|צרכנ|ספאם|טיסה|טכנאי|פיקדון שכירו|דירת מגורים|נט המשפט|גבייה/.test(
+      all,
+    )
+  ) {
+    return {
+      label: "תביעות קטנות והגנה",
+      colorClass: "bg-sky-50 text-sky-900 border-sky-200",
+    };
+  }
+  return getPillarBadge(getPostPillar(post));
+}
