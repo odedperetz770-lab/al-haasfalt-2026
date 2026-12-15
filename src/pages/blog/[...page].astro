@@ -3,8 +3,10 @@ import { displayImage } from "../../lib/webp";
 import type { GetStaticPathsOptions, Page } from "astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import BlogCard from "../../components/BlogCard.astro";
+import UpsaleBanner from "../../components/UpsaleBanner.astro";
 import { getAllPosts, getExcerpt, getPostSlug, getUniqueCoverImages, type PostEntry } from "../../lib/posts";
 import { BLOG_PILLARS, getPostPillar, getPillarBadge } from "../../lib/blog-categories";
+import { pickBlogIndexBanner } from "../../lib/blog-banners";
 import "../../styles/pilot-theme.css";
 import { SITE_URL } from "../../consts";
 
@@ -18,6 +20,7 @@ interface Props {
 }
 
 const { page } = Astro.props;
+const blogGridBanner = pickBlogIndexBanner(page.currentPage);
 const allPosts = await getAllPosts();
 
 // Calculate counts per pillar across the entire knowledge base
@@ -214,27 +217,39 @@ const collectionSchema = {
     <!-- Server-rendered Default Grid (Paginated) -->
     <div id="blog-grid" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-reveal-group>
       {
-        gridPosts.map((post) => (
-          <div
-            class="post-card"
-            data-pillar={getPostPillar({ title: post.data.title, category: (post.data as any).category, labels: post.data.labels, body: post.body })}
-            data-labels={post.data.labels.join("|")}
-            data-title={post.data.title}
-          >
-            <BlogCard
-              compact
-              hideReadMore={false}
-              imageSize="tall"
-              category={categoryOf(post)}
-              slug={getPostSlug(post)}
-              title={post.data.title}
-              date={post.data.date}
-              excerpt={getExcerpt(post.body ?? "", 110, post.data.title)}
-              image={pageCovers.get(getPostSlug(post))}
-            />
-          </div>
+        gridPosts.map((post, idx) => (
+          <>
+            <div
+              class="post-card"
+              data-pillar={getPostPillar({ title: post.data.title, category: (post.data as any).category, labels: post.data.labels, body: post.body })}
+              data-labels={post.data.labels.join("|")}
+              data-title={post.data.title}
+            >
+              <BlogCard
+                compact
+                hideReadMore={false}
+                imageSize="tall"
+                category={categoryOf(post)}
+                slug={getPostSlug(post)}
+                title={post.data.title}
+                date={post.data.date}
+                excerpt={getExcerpt(post.body ?? "", 110, post.data.title)}
+                image={pageCovers.get(getPostSlug(post))}
+              />
+            </div>
+            {gridPosts.length >= 6 && idx === 5 && (
+              <div class="col-span-full my-2" data-blog-grid-banner>
+                <UpsaleBanner service={blogGridBanner} eager={false} />
+              </div>
+            )}
+          </>
         ))
       }
+      {gridPosts.length > 0 && gridPosts.length < 6 && (
+        <div class="col-span-full my-2" data-blog-grid-banner>
+          <UpsaleBanner service={blogGridBanner} eager={false} />
+        </div>
+      )}
     </div>
 
     <!-- Client-rendered Search / Filter Grid across ALL articles -->

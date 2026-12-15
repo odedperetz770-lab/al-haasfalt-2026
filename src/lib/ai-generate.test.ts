@@ -98,3 +98,10 @@ assert(
   "JSON extracted from fenced block ignoring preceding braces",
 );
 assert(claudeAcceptsAttachments([pdf, img]) && !claudeAcceptsAttachments([{ mimeType: "video/mp4", data: "" }]), "attachment gate");
+
+// Thinking models enforce >= 8000 max_tokens floor; Haiku keeps exact maxTokens.
+calls = [];
+await generateText(env, "contract_analysis", { prompt: "נתח", json: true, maxTokens: 1500 });
+assert(calls[0].body.max_tokens >= 8000, `thinking model max_tokens floor enforced (got ${calls[0].body.max_tokens})`);
+await generateText(env, "cv_ocr", { prompt: "קרא", json: true, maxTokens: 500 });
+assert(calls[1].body.max_tokens === 500, `haiku preserves exact max_tokens (got ${calls[1].body.max_tokens})`);

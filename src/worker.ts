@@ -7474,7 +7474,7 @@ async function handleAdminArticleStudioStep(step: "outline" | "write", request: 
       const { input, missing } = sanitizeStudioInput(body);
       if (missing.length) return Response.json({ error: `חסרים שדות חובה: ${missing.join(", ")}` }, { status: 400 });
       const p = outlinePrompt(input);
-      const reply = await docGenerate(env, "article_writing", { system: p.system, prompt: p.prompt, json: true, maxTokens: 2000 }, () => outlineFixture(input));
+      const reply = await docGenerate(env, "article_writing", { system: p.system, prompt: p.prompt, json: true, maxTokens: 8000 }, () => outlineFixture(input));
       return Response.json({ ok: true, outline: parseOutline(reply) });
     }
     const outline = sanitizeOutline(body.outline);
@@ -14694,7 +14694,7 @@ const worker = {
           system: systemPrompt,
           prompt: `נתח את הסעיף הבא בחוזה עבודה: "${clauseText}"`,
           json: true,
-          maxTokens: 1500,
+          maxTokens: 8000,
         });
         const parsed = JSON.parse(unwrapJson(aiRes.text));
         if (!parsed || typeof parsed !== "object" || !["low", "medium", "high"].includes(String((parsed as any).risk_level))) {
