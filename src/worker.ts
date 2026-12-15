@@ -63,6 +63,7 @@ import { formatLegalDisclaimerHtml, LEGAL_DISCLAIMER_TITLE, LEGAL_DISCLAIMER_TIT
 import { describeModelConfig, TIER_LABELS_HE } from "./lib/ai-models";
 import { describeProviders, generateText, AiGenerationError, aiConfigured, unwrapJson } from "./lib/ai-generate";
 import { ACHIEVEMENT_INPUT_MAX, buildAchievementPrompt, parseAchievementVariants, sampleAchievementVariants } from "./lib/cv-achievement-variants";
+import { parseJobsCsv, type BoardJob } from "./lib/jobs-board";
 import type { CvData, CvLang } from "./lib/cv-model";
 import { renderCvHtml, CV_TEMPLATE_IDS, resolveCvAccentHex, normalizeCvFit, type CvTemplate } from "./lib/cv-templates";
 import { restoreCvOmissions, checkCvContent, checkCvPdf, checkCvDocx, describeIssues } from "./lib/cv-deliverable-check";
@@ -529,6 +530,8 @@ export interface Env {
   FB_PAGE_ACCESS_TOKEN?: string;
   FACEBOOK_PAGE_ACCESS_TOKEN?: string;
   FB_ACCESS_TOKEN?: string;
+  /** Published Google Sheet CSV URL for /shetach/jobs/ (set via `wrangler secret put JOBS_SHEET_CSV_URL`). */
+  JOBS_SHEET_CSV_URL?: string;
 }
 
 const TO_EMAIL = "odedperetz770@gmail.com";
@@ -12991,6 +12994,76 @@ const worker = {
       if (!env.DB || !service) return Response.json({ ok: false, sources: [] }, { status: 400 });
       const sources = await serviceSourceStatus(env.DB, service);
       return Response.json({ ok: true, service, sources }, { headers: { "Cache-Control": "public, max-age=300" } });
+    }
+
+    // Field-sales jobs board (/shetach/jobs/): reads published CSV from secret JOBS_SHEET_CSV_URL,
+    // follows 302 redirects to googleusercontent.com, filters expired / non-drushim rows, caches 3h.
+    if ((path === "/api/jobs" || path === "/api/jobs/") && method === "GET") {
+      const sheetUrl = (env.JOBS_SHEET_CSV_URL ?? "").trim();
+      if (!sheetUrl) {
+        return Response.json(
+          { ok: false, error: "unavailable", jobs: [] },
+          { status: 503, headers: { "Cache-Control": "no-store" } },
+        );
+      }
+      type DefaultCache = { match(req: Request): Promise<Response | undefined>; put(req: Request, res: Response): Promise<void> };
+      const cache = typeof caches !== "undefined" ? (caches as unknown as { default?: DefaultCache }).default ?? null : null;
+      const cacheKey = new Request("https://al-haasfalt.com/api/jobs?v=1", { method: "GET" });
+      let listPayload: { ok: true; count: number; jobs: BoardJob[]; updated_at: string } | null = null;
+
+      if (cache) {
+        try {
+          const cached = await cache.match(cacheKey);
+          if (cached && cached.ok) {
+            listPayload = (await cached.json()) as { ok: true; count: number; jobs: BoardJob[]; updated_at: string };
+          }
+        } catch {}
+      }
+
+      if (!listPayload) {
+        try {
+          const res = await fetch(sheetUrl, {
+            method: "GET",
+            redirect: "follow",
+            headers: { Accept: "text/csv,text/plain,*/*" },
+          });
+          if (!res.ok) {
+            return Response.json(
+              { ok: false, error: "upstream_error", jobs: [] },
+              { status: 503, headers: { "Cache-Control": "no-store" } },
+            );
+          }
+          const jobs = parseJobsCsv(await res.text());
+          listPayload = { ok: true, count: jobs.length, jobs, updated_at: new Date().toISOString() };
+          if (cache) {
+            const toCache = new Response(JSON.stringify(listPayload), {
+              headers: {
+                "Content-Type": "application/json; charset=utf-8",
+                "Cache-Control": "public, max-age=10800",
+              },
+            });
+            ctx?.waitUntil?.(cache.put(cacheKey, toCache));
+          }
+        } catch {
+          return Response.json(
+            { ok: false, error: "fetch_failed", jobs: [] },
+            { status: 503, headers: { "Cache-Control": "no-store" } },
+          );
+        }
+      }
+
+      const id = (url.searchParams.get("id") ?? "").trim();
+      if (id) {
+        const job = listPayload.jobs.find((j) => j.id === id) ?? null;
+        return Response.json(
+          { ok: Boolean(job), job, count: listPayload.count, jobs: listPayload.jobs, updated_at: listPayload.updated_at },
+          { headers: { "Cache-Control": "public, max-age=300" } },
+        );
+      }
+
+      return Response.json(listPayload, {
+        headers: { "Cache-Control": "public, max-age=10800" },
+      });
     }
 
     // Make.com direct weighted 14-slot Facebook queue (2 posts/day, flagship 3x weight).

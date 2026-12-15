@@ -99,7 +99,8 @@ import LineIcon from "./LineIcon.astro";
             m === "file" ||
             m === "scratch" ||
             !!q.get("draft") ||
-            !!q.get("template");
+            !!q.get("template") ||
+            !!q.get("job");
           if (
             !open &&
             /^#(tab-scratch|tab-polish|cv-unified-form|cv-template-picker|cv-template-section|template-)/.test(
@@ -335,6 +336,13 @@ import LineIcon from "./LineIcon.astro";
               storageKey="cv-unified"
               deferRestore
             />
+
+            <div
+              id="cv-board-job-banner"
+              hidden
+              class="mb-4 rounded-[10px] border-2 border-[#1F5FBF] bg-[#e8f0fb] px-4 py-3 text-sm font-extrabold text-[#1A52A6]"
+              role="status"
+            ></div>
 
             <!-- The chosen path, with a way to switch it (the radios in the form stay the one state) -->
             <div
@@ -1949,6 +1957,7 @@ import LineIcon from "./LineIcon.astro";
   import { extractResumeText } from "../lib/resume-extract-client";
   import { extractCvIntakeFields } from "../lib/cv-intake-extract";
   import { parseJobAd, matchCvToJob } from "../lib/cv-job-match";
+  import { formatBoardJobAsAd, type BoardJob } from "../lib/jobs-board";
   import type { CvData } from "../lib/cv-model";
   import { domainForTrack } from "../lib/cv-ats-score";
   import { splitBulletLines } from "../lib/cv-form-to-model";
@@ -2932,6 +2941,42 @@ import LineIcon from "./LineIcon.astro";
       chooseMode(initMode);
       if (rootMain) rootMain.dataset.cvStart = "open";
     }
+    const initJobId = (initQ.get("job") || "").trim();
+    if (initJobId) {
+      if (!initMode) chooseMode("file");
+      if (rootMain) rootMain.dataset.cvStart = "open";
+      const applyBoardJob = (job: BoardJob) => {
+        const banner = document.getElementById("cv-board-job-banner");
+        if (banner) {
+          banner.textContent = `מתאימים את קורות החיים ל: ${job.title} · ${job.region}`;
+          banner.hidden = false;
+        }
+        const jtEl = document.getElementById("cv-job-title") as HTMLInputElement | null;
+        const coEl = document.getElementById("cv-company") as HTMLInputElement | null;
+        const adEl = document.getElementById("cv-job-ad") as HTMLTextAreaElement | null;
+        const applyFields = () => {
+          if (jtEl) jtEl.value = job.title;
+          if (coEl && job.company_field) coEl.value = job.company_field;
+          if (adEl) {
+            adEl.value = formatBoardJobAsAd(job);
+            adEl.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+        };
+        applyFields();
+        setTimeout(applyFields, 80);
+      };
+      (async () => {
+        try {
+          const res = await fetch(`/api/jobs?id=${encodeURIComponent(initJobId)}`, {
+            headers: { Accept: "application/json" },
+          });
+          if (!res.ok) return;
+          const data = (await res.json()) as { job?: BoardJob | null; jobs?: BoardJob[] };
+          const found = data.job ?? (Array.isArray(data.jobs) ? data.jobs.find((j) => j.id === initJobId) : null);
+          if (found) applyBoardJob(found);
+        } catch {}
+      })();
+    }
     if (initQ.get("from") === "ats" && text) {
       const rawAts = sessionStorage.getItem("alh_ats_prefill");
       if (rawAts) {
@@ -3646,7 +3691,9 @@ import LineIcon from "./LineIcon.astro";
     const adVal = ad?.value || "";
     const loc = curUi === "he" ? "he-IL" : curUi === "ar" ? "ar" : "en-US";
 
-    if (textVal.length >= 200 && adVal.trim().length < 80) {
+    const boardBannerActive = !(document.getElementById("cv-board-job-banner")?.hidden ?? true);
+    const minAdLen = boardBannerActive ? 30 : 80;
+    if (textVal.length >= 200 && adVal.trim().length < minAdLen) {
       previewBox.innerHTML = `
         <div class="flex items-center justify-between">
           <strong class="text-sm font-black text-[#222120]">${T("mp_ok", { n: textVal.length.toLocaleString(loc) })}</strong>
@@ -3657,7 +3704,7 @@ import LineIcon from "./LineIcon.astro";
       return;
     }
 
-    if (textVal.length < 200 || adVal.length < 80) return;
+    if (textVal.length < 200 || adVal.length < minAdLen) return;
 
     try {
       const job = parseJobAd(adVal);
