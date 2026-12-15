@@ -47,11 +47,11 @@ test("spacing: the CV shell collapses only in the intro state, only on phones; t
   assert.ok(m[1].includes(".cv-strip-gap { margin-top: 24px; }"));
 });
 
-test("assistant: one pill named 'העוזר החכם', no standalone X, no hiding on the home page", () => {
+test("assistant: one pill named 'מסייע אישי', no standalone X, no hiding on the home page", () => {
   const w = read("src/components/LegalConciergeWidget.astro");
   assert.ok(!w.includes('id="legal-concierge-dismiss"'), "standalone X removed");
   const l = read("src/components/ConciergeLauncher.astro");
-  assert.ok(/<span class="concierge-label[^"]*">העוזר החכם<\/span>/.test(l), "accessible/visible name");
+  assert.ok(/<span class="concierge-label[^"]*">מסייע אישי<\/span>/.test(l), "accessible/visible name");
   assert.ok(/\.concierge-launch \{[\s\S]*?min-height: 44px;/.test(l), "44px touch target");
   assert.ok(!/const isHiddenOnMobile =\s*currentPath === "\/" \|\|/.test(w), "home not in the phone-hide list");
   assert.ok(!w.includes('const shouldHideMobile = p === "/" ||'), "home not in the client-side hide list");
@@ -80,7 +80,7 @@ test("assistant: fixed strip under the site header (Oded 13.12.2026), in the pag
   const w = read("src/components/LegalConciergeWidget.astro");
   const l = read("src/components/ConciergeLauncher.astro");
   const layout = read("src/layouts/BaseLayout.astro");
-  assert.ok(l.includes('aria-label="העוזר החכם"'), "accessible name: the smart assistant");
+  assert.ok(l.includes('aria-label="מסייע אישי"'), "accessible name: the personal assistant");
   assert.ok(!l.includes("קונוס") && !w.includes('aria-label="העוזר קונוס"'), "Konus is only the form helper (FormHelper.astro)");
   assert.ok(/<Header \/>\s*\{[^}]*<ConciergeLauncher \/>\}\s*<main/.test(layout), "rendered right under the header, before <main>");
   assert.ok(!/position:\s*(fixed|sticky|absolute)/.test(l) && !/class="[^"]*\b(fixed|sticky)\b/.test(l), "in the page flow: not floating, not following the scroll");

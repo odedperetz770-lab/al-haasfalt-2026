@@ -63,7 +63,7 @@ assert(rt.includes("SourcesTelemetryBar"), "right-timing sources stay in collaps
 assert(!/PAYPAL_MODE\s*=\s*live/.test(rt), "right-timing must not set PayPal live");
 
 const disclosure = readFileSync(join(root, "components/HiddenKnowledgeDisclosure.astro"), "utf8");
-assert(disclosure.includes("מחובר באמת"), "knowledge dump uses Hebrew reveal");
+assert(disclosure.includes("מקורות רשמיים"), "knowledge dump uses Hebrew reveal");
 assert(!disclosure.includes("open={bare}"), "bare nested dump must not force details open");
 assert(!disclosure.includes('class="contents"'), "bare dump must not use display:contents");
 assert(disclosure.includes("hidden-knowledge-bare"), "bare dump uses a hideable wrapper");

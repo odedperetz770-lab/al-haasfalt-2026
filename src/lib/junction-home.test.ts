@@ -25,16 +25,16 @@ test("site area by path: / is the junction, legal services are legal, everything
 test("junction signs and quick links are exactly Oded's list", () => {
   const [shetach, legal] = JUNCTION.signs;
   assert.equal(shetach.href, "/shetach/");
-  assert.deepEqual(shetach.links.map((l) => l.href), ["/services/cv/", "/database/", "/services/lectures/"]);
+  assert.deepEqual(shetach.links.map((l) => l.href), ["/services/cv/", "/database/", "/services/lectures/", "/services/driver-shield/"]);
   assert.equal(legal.href, "/legal/");
   assert.deepEqual(legal.links.map((l) => l.href), ["/services/driver-shield/", "/legal/#owed", "/services/small-claim-filing/", "/services/before-you-sign/"]);
 });
 
-test("junction component reads images/junction.webp when it exists, otherwise the asphalt photo; honours reduced motion", () => {
+test("junction component uses sign backgrounds on the signs and asphalt photo (no duplicate blank signs); honours reduced motion", () => {
   const c = read("src/components/junction/JunctionScene.astro");
-  assert.match(c, /existsSync\(join\(process\.cwd\(\), JUNCTION_IMAGE_PUBLIC_PATH\)\)/);
-  assert.match(read("src/content/junction-page.ts"), /public\/images\/junction\.webp/);
   assert.match(read("src/content/junction-page.ts"), /lecture\/asphalt-1280\.webp/);
+  assert.match(c, /sign-shetach\.webp/);
+  assert.match(c, /sign-legal\.webp/);
   assert.match(c, /prefers-reduced-motion: reduce[\s\S]*animation: none/);
   assert.match(c, /scale\(1\.12\)/);
   assert.ok(!c.includes("prefers-color-scheme"));

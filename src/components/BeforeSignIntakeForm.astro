@@ -74,6 +74,7 @@ import LineIcon from "./LineIcon.astro";
         <p id="bs-files-hint" class="bs-drop-hint ah-compact">או גררו לכאן קובץ מהמחשב · PDF או Word (DOCX)</p>
       </div>
       <p id="bs-files-error" role="alert" class="hidden text-sm font-bold text-red-700"></p>
+      <p id="bs-extract-status" role="status" aria-live="polite" class="hidden rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-900"></p>
       <ul id="bs-files-list" class="flex flex-col gap-3"></ul>
       <p class="bs-drop-hint ah-compact">לכל קובץ בוחרים סוג (הסכם / הצעה / עמלות / הטבות / רכב / אחר). זו תווית לקובץ בלבד — אם לא בטוחים, בחרו «אחר».</p>
     </section>
@@ -86,7 +87,7 @@ import LineIcon from "./LineIcon.astro";
     <fieldset class="border border-primary-dark/20 rounded-xl p-4">
       <legend class="font-semibold text-text-dark px-1">אני פונה כ-</legend>
       <div class="flex flex-wrap gap-4 mt-2">
-        <label for="bs-stage" class="inline-flex items-center gap-2 text-sm font-semibold">
+        <label class="inline-flex items-center gap-2 text-sm font-semibold">
           <input type="radio" name="userPersona" value="agent" required class="accent-accent-gold" />
           סוכן / עובד
         </label>
@@ -240,7 +241,7 @@ import LineIcon from "./LineIcon.astro";
     <FormField as="textarea" rows={3} id="bs-benefits" name="benefitsSummary" label="הטבות ושעות עבודה" placeholder="ביטוח, פנסיה, ימי חופש, שעות עבודה או הסדר מיוחד שהוצע" />
 
     <div class="flex gap-3">
-      <button type="button" data-step-back="2" class="inline-flex items-center justify-center border border-primary-dark/20 px-6 py-3 font-semibold text-text-dark hover:bg-primary-dark/5 transition">
+      <button type="button" data-step-back="2" class="inline-flex items-center justify-center rounded-xl bg-white border-2 border-slate-300 px-6 py-3 font-bold text-slate-900 hover:bg-slate-100 transition cursor-pointer">
         חזרה
       </button>
       <button type="button" data-step-next="2" class="btn-lift inline-flex items-center justify-center bg-primary-dark hover:bg-black px-8 py-3 font-bold text-white hover:text-white transition-colors cursor-pointer">
@@ -264,7 +265,7 @@ import LineIcon from "./LineIcon.astro";
     />
 
     <div class="flex gap-3">
-      <button type="button" data-step-back="3" class="inline-flex items-center justify-center border border-primary-dark/20 px-6 py-3 font-semibold text-text-dark hover:bg-primary-dark/5 transition">
+      <button type="button" data-step-back="3" class="inline-flex items-center justify-center rounded-xl bg-white border-2 border-slate-300 px-6 py-3 font-bold text-slate-900 hover:bg-slate-100 transition cursor-pointer">
         חזרה
       </button>
       <button type="button" data-step-next="3" class="btn-lift inline-flex items-center justify-center bg-primary-dark hover:bg-black px-8 py-3 font-bold text-white hover:text-white transition-colors cursor-pointer">
@@ -301,7 +302,7 @@ import LineIcon from "./LineIcon.astro";
     <p id="before-sign-status" role="status" aria-live="polite" class="hidden text-sm font-medium px-4 py-3"></p>
 
     <div data-step4-actions class="flex flex-col sm:flex-row flex-wrap gap-3">
-      <button type="button" data-step-back="4" class="inline-flex items-center justify-center border border-primary-dark/20 px-6 py-3 font-semibold text-text-dark hover:bg-primary-dark/5 transition">
+      <button type="button" data-step-back="4" class="inline-flex items-center justify-center rounded-xl bg-white border-2 border-slate-300 px-6 py-3 font-bold text-slate-900 hover:bg-slate-100 transition cursor-pointer">
         חזרה
       </button>
       <button
@@ -319,7 +320,7 @@ import LineIcon from "./LineIcon.astro";
         class="w-full sm:w-auto min-h-[52px] px-5 py-3 rounded-xl border-2 border-[var(--color-sign-blue)] text-[var(--color-sign-blue)] bg-blue-50/70 hover:bg-blue-100 font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
       >
         <span><LineIcon name="eye" /></span>
-        <span>תצוגה מקדימה של המסמך / معاينة المستند</span>
+        <span>תצוגה מקדימה של המסמך</span>
       </button>
     </div>
   </div>
@@ -367,6 +368,7 @@ import LineIcon from "./LineIcon.astro";
   const dropzone = document.getElementById("bs-dropzone");
   const filesListEl = document.getElementById("bs-files-list");
   const filesErrorEl = document.getElementById("bs-files-error");
+  const extractStatusEl = document.getElementById("bs-extract-status");
 
   /** @type {File[]} */
   let selectedFiles = [];
@@ -404,6 +406,32 @@ import LineIcon from "./LineIcon.astro";
     });
   }
 
+  async function inspectUploadedFiles(files) {
+    if (!extractStatusEl) return;
+    if (!files.length) {
+      extractStatusEl.classList.add("hidden");
+      extractStatusEl.textContent = "";
+      return;
+    }
+    extractStatusEl.textContent = "קורא את הקובץ...";
+    extractStatusEl.classList.remove("hidden");
+    const summaries = [];
+    for (const f of files) {
+      try {
+        const res = await extractResumeText(f);
+        const len = (res?.text || "").trim().length;
+        if (len > 0) {
+          summaries.push(`${f.name}: נקרא (${len.toLocaleString("he-IL")} תווים)`);
+        } else {
+          summaries.push(`${f.name}: הועלה (קובץ סרוק — ייקרא בהפקה)`);
+        }
+      } catch {
+        summaries.push(`${f.name}: הועלה בהצלחה`);
+      }
+    }
+    extractStatusEl.textContent = `המסמך נקרא ומוכן להשוואה: ${summaries.join(" · ")}`;
+  }
+
   function addFiles(fileList) {
     clearFilesError();
     for (const file of Array.from(fileList)) {
@@ -423,6 +451,7 @@ import LineIcon from "./LineIcon.astro";
     }
     renderFilesList();
     dropzone?.classList.toggle("bs-has-files", selectedFiles.length > 0);
+    void inspectUploadedFiles(selectedFiles);
   }
 
   if (fileInput && dropzone) {
@@ -450,17 +479,29 @@ import LineIcon from "./LineIcon.astro";
     return `<div><span class="text-text-dark/55">${label}</span><span class="font-semibold text-text-dark text-left">${value || "-"}</span></div>`;
   }
 
+  function formatSalarySummary(raw, cur) {
+    const val = String(raw || "").trim();
+    if (!val) return "";
+    const sym = cur === "USD" ? "$" : cur === "EUR" ? "€" : "₪";
+    const num = Number(val.replace(/[^\d.]/g, ""));
+    if (Number.isFinite(num) && num > 0 && /^\s*[\d,.]+\s*(?:₪|\$|€|ש["״']?ח)?\s*$/i.test(val)) {
+      return `${num.toLocaleString("he-IL")} ${sym}`;
+    }
+    return /[₪$€]/.test(val) ? val : `${val} ${sym}`;
+  }
+
   /** Read-only recap shown on the confirmation step - built from the live form state, never hardcoded, so it can never drift from what will actually be submitted. */
   function populateSummary() {
     if (!summaryEl || !form) return;
     const data = new FormData(form);
+    const cur = String(data.get("salaryCurrency") || "ILS");
     const rows = [
       summaryRow("שם מלא", data.get("contactName")),
       summaryRow("פונה כ-", data.get("userPersona") === "employer" ? "מעסיק / חברה" : data.get("userPersona") === "agent" ? "סוכן / עובד" : ""),
       summaryRow("טלפון", data.get("contactPhone")),
       summaryRow("חברה מעסיקה", data.get("employerName")),
       summaryRow("תפקיד", data.get("roleTitle")),
-      summaryRow("שכר בסיס", data.get("salaryBase")),
+      summaryRow("שכר בסיס", formatSalarySummary(data.get("salaryBase"), cur)),
       summaryRow("מסמכים שצורפו", String(selectedFiles.length)),
       summaryRow("מה מדאיג אותך", data.get("candidateQuestions") ? "פורט" : "לא מולא"),
     ];

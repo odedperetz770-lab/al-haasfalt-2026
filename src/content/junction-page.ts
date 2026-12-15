@@ -18,6 +18,7 @@ export const JUNCTION = {
         { href: "/services/cv/", label: "קורות חיים" },
         { href: "/database/", label: "מאגר עסקים" },
         { href: "/services/lectures/", label: "ההרצאה" },
+        { href: "/services/driver-shield/", label: "מגן נהג" },
       ],
       linksLabel: "אספלט שטח",
     },
@@ -39,8 +40,8 @@ export const JUNCTION = {
   ],
 } as const;
 
-/** Background: images/junction.webp when it exists, otherwise the asphalt photo from the lecture PR. */
-export const JUNCTION_IMAGE_PUBLIC_PATH = "public/images/junction.webp";
-export const JUNCTION_IMAGE_SRC = "/images/junction.webp";
+/** Background: open Israeli asphalt road without blank highway signs (avoids duplicate signs on desktop). */
+export const JUNCTION_IMAGE_PUBLIC_PATH = "public/images/lecture/asphalt-1280.webp";
+export const JUNCTION_IMAGE_SRC = "/images/lecture/asphalt-1280.webp";
 export const JUNCTION_FALLBACK_SRC = "/images/lecture/asphalt-1280.webp";
 export const JUNCTION_FALLBACK_SRCSET = "/images/lecture/asphalt-640.webp 640w, /images/lecture/asphalt-1280.webp 1280w";

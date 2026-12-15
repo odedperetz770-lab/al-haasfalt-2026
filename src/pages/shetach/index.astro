@@ -27,6 +27,8 @@ import "../../styles/home.css";
 import { serviceAccentInlineStyle } from "../../lib/service-accents";
 
 const allPosts = await getAllPosts();
+const dbCategorySum = Object.values(databaseCounts.categories || {}).reduce((sum, n) => sum + Number(n || 0), 0);
+const dbTotalCount = dbCategorySum || databaseCounts.total;
 // 13.12.2026: two blog areas on אספלט שטח (sales and ceramics). Legal posts live on אספלט ליגל.
 const salesPosts = allPosts.filter((p) => postCardCategory(p) === "sales").slice(0, 3);
 const ceramicsPosts = allPosts.filter((p) => postCardCategory(p) === "ceramics").slice(0, 3);
@@ -163,7 +165,7 @@ const estimateReadingMinutes = (body?: string) => {
                           data-db-count="full"
                           data-countup
                         >
-                          {databaseCounts.total.toLocaleString("he-IL")}
+                          {dbTotalCount.toLocaleString("he-IL")}
                         </strong>{" "}
                         נקודות מכירה ב־16 קטגוריות ו־5 טריטוריות (גישה ל־30 יום)
                       </p>
@@ -222,6 +224,33 @@ const estimateReadingMinutes = (body?: string) => {
                       <p class="text-xs sm:text-sm text-[#334155] m-0">
                         מאמר לבלוג של העסק, לפי התחום ולפי מה שהלקוחות שלכם
                         מחפשים בגוגל
+                      </p>
+                    </div>
+                  </div>
+                  <span class="svc-list-card-arrow text-sm" aria-hidden="true">
+                    ←
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/services/right-timing/"
+                  data-service-card="right-timing"
+                  style={serviceAccentInlineStyle("right-timing")}
+                  class="svc-list-card group"
+                >
+                  <div class="flex items-center gap-3 min-w-0">
+                    <ServiceListIcon
+                      name="clock"
+                      size="sm"
+                      color="var(--service-accent)"
+                    />
+                    <div class="min-w-0 flex flex-col gap-1">
+                      <p class="svc-card-heading font-bold text-[#0F172A] text-sm sm:text-base m-0">
+                        הזמן הנכון — מיקוד החלטה בצומת דרכים
+                      </p>
+                      <p class="text-xs sm:text-sm text-[#334155] m-0">
+                        השוואת אפשרויות, סיכונים ותוכנית פעולה ל־14 יום לפני שינוי קריירה, מעבר תפקיד או מו״מ
                       </p>
                     </div>
                   </div>
@@ -762,4 +791,19 @@ const estimateReadingMinutes = (body?: string) => {
       }
     }
   </style>
+  <script is:inline>
+    (function () {
+      fetch("/api/database-stats")
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          var t = Number(j && j.total);
+          if (!j || !j.ok || !Number.isFinite(t) || t <= 0) return;
+          var formatted = t.toLocaleString("he-IL");
+          document.querySelectorAll("[data-home-db-total]").forEach(function (el) {
+            el.textContent = formatted;
+          });
+        })
+        .catch(function () {});
+    })();
+  </script>
 </BaseLayout>

@@ -67,13 +67,17 @@ const { serviceName, serviceId, initialPrice = "" } = Astro.props;
     const formTarget =
       document.querySelector<HTMLElement>("[data-service-form]") ||
       document.querySelector<HTMLElement>("main form, .service-payment-card");
+    const payTarget = document.querySelector<HTMLElement>(".service-payment-card, [data-payment-gate], [data-payment-widget]");
+    const shellEl = document.querySelector<HTMLElement>("[data-svc-shell]");
 
     let heroVisible = true;
     let formVisible = false;
+    let payVisible = false;
 
     function sync() {
       const isMobile = window.innerWidth < 768;
-      const show = isMobile && !heroVisible && !formVisible;
+      const started = shellEl?.dataset.state === "started";
+      const show = isMobile && !started && !heroVisible && !formVisible && !payVisible;
       document.body.classList.toggle("has-service-cta", show);
       bar.classList.toggle("translate-y-full", !show);
       bar.classList.toggle("translate-y-0", show);
@@ -99,6 +103,18 @@ const { serviceName, serviceId, initialPrice = "" } = Astro.props;
           { threshold: 0.05 },
         ).observe(formTarget);
       }
+      if (payTarget && payTarget !== formTarget) {
+        new IntersectionObserver(
+          (entries) => {
+            payVisible = entries.some((e) => e.isIntersecting);
+            sync();
+          },
+          { threshold: 0.05 },
+        ).observe(payTarget);
+      }
+    }
+    if (shellEl && "MutationObserver" in window) {
+      new MutationObserver(sync).observe(shellEl, { attributes: true, attributeFilter: ["data-state"] });
     }
 
     window.addEventListener("resize", sync, { passive: true });

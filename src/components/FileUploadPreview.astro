@@ -338,6 +338,9 @@
     return parts.length ? parts.join(" · ") : `PDF · ${tx("תמונה", "Image", "صورة")} · Word`;
   }
 
+  const UPLOAD_SVG =
+    '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>';
+
   function setFace(wrap: HTMLElement, input: HTMLInputElement, files: File[]) {
     const title = wrap.querySelector<HTMLElement>(".fup-drop-title");
     const sub = wrap.querySelector<HTMLElement>(".fup-drop-sub");
@@ -350,19 +353,20 @@
       sub.textContent = input.multiple ? tx("לחצו כדי להוסיף עוד קבצים", "Click to add more files", "انقر لإضافة ملفات أخرى") : tx("לחצו כדי להחליף קובץ", "Click to replace the file", "انقر لاستبدال الملف");
     } else {
       wrap.classList.remove("fup-has");
-      ic.textContent = input.multiple ? "" : "";
+      ic.innerHTML = UPLOAD_SVG;
       title.textContent = input.multiple ? tx("לחצו לבחירת קבצים", "Click to choose files", "انقر لاختيار الملفات") : tx("לחצו לבחירת קובץ", "Click to choose a file", "انقر لاختيار ملف");
-      sub.textContent = tx(`או גררו לכאן · ${acceptHint(input)} · אפשר גם לצלם מהטלפון`, `or drag it here · ${acceptHint(input)} · you can also take a photo with your phone`, `أو اسحبه إلى هنا · ${acceptHint(input)} · ويمكنك أيضًا التصوير بالهاتف`);
+      sub.textContent = tx(`${acceptHint(input)} · אפשר גם לצלם מהטלפון`, `${acceptHint(input)} · you can also take a photo with your phone`, `${acceptHint(input)} · ويمكنك أيضًا التصوير بالهاتف`);
     }
   }
 
   function enhance(input: HTMLInputElement) {
-    if (input.dataset.fupUi || input.dataset.fileUi === "native") return;
+    if (input.dataset.fupUi || input.dataset.fileUi === "native" || input.dataset.filePreview === "off") return;
     if (input.closest(".fup-drop")) return;
     const cs = getComputedStyle(input);
     if (input.hidden || cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0) return;
     if (input.classList.contains("sr-only") || input.classList.contains("hidden")) return;
-    if (input.offsetWidth <= 2 && input.offsetHeight <= 2) return;
+    const inHiddenStep = Boolean(input.closest("[data-wizard-step][hidden], [data-step-panel].hidden, [data-step-panel][hidden]"));
+    if (!inHiddenStep && input.offsetWidth <= 2 && input.offsetHeight <= 2) return;
     input.dataset.fupUi = "1";
     const wrap = document.createElement("div");
     wrap.className = "fup-drop";

@@ -117,6 +117,32 @@ export function routeUserInquiryDeterministic(text: string): ConciergeRoutingRes
     };
   }
 
+  // 3b. Unpaid wages / commissions (must precede GoReady so "עמלות לא שולמו" routes to wage demand)
+  if (
+    norm.includes("לא שולמו") ||
+    norm.includes("לא שילם") ||
+    norm.includes("הלנת שכר") ||
+    norm.includes("דרישת שכר") ||
+    (norm.includes("עמלות") && (norm.includes("לא ") || norm.includes("חוב") || norm.includes("שכר")))
+  ) {
+    return {
+      ok: true,
+      category: "wages_labor",
+      target_service_name: "דרישת שכר ועמלות שלא שולמו",
+      target_url: "/services/labor/wage-demand/",
+      confidence: 0.94,
+      summary_he: "זוהה צורך בדרישת שכר או עמלות שלא שולמו במלואם.",
+      recommended_action: "מילוי מכתב דרישת שכר ועמלות מסודר למעסיק עם פירוט הסכומים והמועדים.",
+      statutory_citations: ["חוק הגנת השכר, תשי\"ח-1958"],
+      disclaimer: MANDATORY_CONCIERGE_DISCLAIMER,
+      checklist_items: [
+        "תלושי שכר ודוחות עמלות רלוונטיים",
+        "פירוט הסכומים שלא שולמו והתקופות",
+        "פניות קודמות אל המעסיק (אם היו)",
+      ],
+    };
+  }
+
   // 4. Commercial dispute / GoReady / Sales actuals vs contract
   if (
     norm.includes("goready") ||

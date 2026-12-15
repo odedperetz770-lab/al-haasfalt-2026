@@ -27,9 +27,11 @@ export interface AtsResult {
   passed: number;
   words: number;
   /** What the check read from the CV, so the visitor can see it read correctly. */
-  found: { email?: string; phone?: string };
+  found: { name?: string; email?: string; phone?: string };
   /** One plain sentence: how the CV stands. */
   verdict: { level: "good" | "fix" | "unreadable"; text: string };
+  /** Whether the text looks like an actual CV rather than unrelated prose. */
+  looksLikeCv?: boolean;
   /** The fixes, most important first (failed checks, then advice). */
   actions: string[];
 }
@@ -72,6 +74,24 @@ export function checkAts(raw: string): AtsResult {
 
   const emailMatch = text.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);
   if (emailMatch) found.email = emailMatch[0];
+  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  for (const line of lines.slice(0, 6)) {
+    const cleaned = line
+      .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "")
+      .replace(/(?:\+?972|0)[-\s.()]*5\d[-\s.\d]{6,10}/g, "")
+      .replace(/[|·•]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    const parts = cleaned.split(" ").filter((w) => /^[\p{L}'"-]{2,20}$/u.test(w));
+    if (
+      parts.length >= 2 &&
+      parts.length <= 4 &&
+      !/^(קורות\s*חיים|ניסיון|השכלה|כישורים|תקציר|curriculum\s*vitae|resume|cv)$/i.test(cleaned)
+    ) {
+      found.name = parts.join(" ");
+      break;
+    }
+  }
   checks.push({
     id: "email",
     ok: !!emailMatch,
@@ -185,17 +205,36 @@ export function checkAts(raw: string): AtsResult {
   const scored = checks.filter((c) => !c.advice);
   const passed = scored.filter((c) => c.ok).length;
   const failed = scored.filter((c) => !c.ok);
+  const adviceTips = checks.filter((c) => c.advice && c.fix);
   const rank = (c: AtsCheck) => PRIORITY.indexOf(c.id);
-  const actions = [...failed.sort((a, b) => rank(a) - rank(b)), ...checks.filter((c) => c.advice && c.fix).sort((a, b) => rank(a) - rank(b))]
+  const actions = [...failed.sort((a, b) => rank(a) - rank(b)), ...adviceTips.sort((a, b) => rank(a) - rank(b))]
     .map((c) => c.fix!)
     .filter(Boolean);
 
+  const looksLikeCv =
+    foundHeadings.length > 0 ||
+    years.size > 0 ||
+    !!emailMatch ||
+    phones.length > 0 ||
+    /קורות\s*חיים|resume|cv|משרה|עבודה/i.test(text);
+
   const contactMissing = failed.some((c) => c.id === "phone" || c.id === "email");
+  const totalToFix = actions.length;
+  const verdictPrefix = !looksLikeCv ? "זה לא נראה כמו קורות חיים (חסרים פרטים, כותרות ותאריכי תפקידים). " : "";
+  const extraAdviceNote =
+    failed.length > 0 && adviceTips.length > 0
+      ? ` (ובנוסף ${adviceTips.length === 1 ? "טיפ אחד" : `${adviceTips.length} טיפים`} לשיפור)`
+      : "";
+  const countPhrase =
+    totalToFix === 1
+      ? "יש דבר אחד שכדאי לתקן לפני ששולחים"
+      : `יש ${failed.length === 1 ? "נושא אחד" : `${failed.length} נושאים`} לתיקון${extraAdviceNote} — סך הכל ${totalToFix} סעיפים למטה`;
+
   const verdict: AtsResult["verdict"] = failed.length === 0
     ? { level: "good", text: "קורות החיים קריאים למערכות סינון: הפרטים, הכותרות והתאריכים נמצאו. כדי לבלוט יותר, כדאי לעבור על הטיפים." }
     : contactMissing
-      ? { level: "fix", text: `מערכת סינון תקרא את קורות החיים, אבל ${failed.length === 1 ? "יש דבר אחד" : `יש ${failed.length} דברים`} שכדאי לתקן לפני ששולחים. החשוב ביותר: המערכת לא מצאה דרך ליצור איתכם קשר.` }
-      : { level: "fix", text: `מערכת סינון תקרא את קורות החיים, אבל ${failed.length === 1 ? "יש דבר אחד" : `יש ${failed.length} דברים`} שכדאי לתקן לפני ששולחים. הם מופיעים למטה לפי סדר החשיבות.` };
+      ? { level: "fix", text: `${verdictPrefix}מערכת סינון תקרא את קורות החיים, אבל ${countPhrase}. החשוב ביותר: המערכת לא מצאה דרך ליצור איתכם קשר.` }
+      : { level: "fix", text: `${verdictPrefix}מערכת סינון תקרא את קורות החיים, אבל ${countPhrase}.` };
 
-  return { checks, passed, words, found, verdict, actions };
+  return { checks, passed, words, found, verdict, actions, looksLikeCv };
 }

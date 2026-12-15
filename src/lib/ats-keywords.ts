@@ -59,6 +59,37 @@ export interface KeywordMatchResult {
  * deliberate simplicity choice consistent with describing this honestly as
  * "keyword matching," not an NLP system.
  */
+const KEYWORD_ALIASES: Record<string, string[]> = {
+  "סוכן שטח": ["field sales", "field representative", "field agent", "territory rep"],
+  "נציג מכירות": ["sales representative", "sales rep", "account representative"],
+  "מכירות שטח": ["field sales", "outside sales"],
+  "יעדי מכירות": ["sales targets", "sales quota", "quota"],
+  "עמידה ביעדים": ["quota attainment", "target achievement", "exceeded targets", "hit targets"],
+  "פיתוח לקוחות": ["business development", "client acquisition", "account development"],
+  "שימור לקוחות": ["account retention", "customer retention", "client retention"],
+  "סגירת עסקאות": ["closing deals", "deal closing"],
+  "ניהול תיק לקוחות": ["account management", "client portfolio", "account manager"],
+  "טריטוריה": ["territory", "regional", "region"],
+  "משא ומתן": ["negotiation", "negotiating", "contracts"],
+  "רישיון נהיגה": ["driver license", "driving license"],
+  "רכב צמוד": ["company car", "vehicle"],
+  "פתיחת לקוחות חדשים": ["new business", "new accounts", "prospecting"],
+  "מכירות B2B": ["b2b sales", "b2b"],
+  "מכירות B2C": ["b2c sales", "b2c"],
+  "סיורי לקוחות": ["field visits", "client visits", "on-site visits"],
+  "מנהל מכירות": ["sales manager", "head of sales", "director of sales"],
+  "מנהל אזור": ["regional manager", "regional sales manager", "area manager", "territory manager"],
+  "סמנכ\"ל": ["vp sales", "vp of sales", "vice president"],
+  "הסכמי סחר": ["trade agreements", "commercial agreements", "vendor agreements"],
+  "צוות שטח": ["field team", "field reps", "sales team", "managed reps"],
+  "יעד אזורי": ["regional target", "regional quota", "territory target"],
+  "מנהל מסחרי": ["commercial manager", "commercial director", "business unit manager"],
+  "ניהול סוכנים": ["team leadership", "sales management", "managing reps", "managed"],
+  "מחזור מכירות": ["revenue", "sales volume", "turnover", "revenue growth"],
+  "הסכמי הפצה": ["distribution agreements", "channel partners"],
+  "בונוס ניהולי": ["executive bonus", "management bonus", "incentive"],
+};
+
 export function matchKeywords(resumeText: string, domain: string): KeywordMatchResult {
   const haystack = resumeText.toLowerCase();
   const keywords = ATS_KEYWORDS[domain] ?? ATS_KEYWORDS["field-sales"];
@@ -66,7 +97,9 @@ export function matchKeywords(resumeText: string, domain: string): KeywordMatchR
   const missing: string[] = [];
 
   for (const keyword of keywords) {
-    if (haystack.includes(keyword.toLowerCase())) {
+    const aliases = KEYWORD_ALIASES[keyword] ?? [];
+    const candidates = [keyword, ...aliases];
+    if (candidates.some((term) => haystack.includes(term.toLowerCase()))) {
       matched.push(keyword);
     } else {
       missing.push(keyword);

@@ -160,8 +160,12 @@ const serviceIconSvg = (() => {
             <path d="M44 15H10M20 4 8 15l12 11" fill="none" stroke="currentColor" stroke-width="5" />
           </svg>
         </button>
-        {hasPreview && (
-          <p class="svc-note font-bold text-[var(--color-ink)]">רואים תצוגה מקדימה לפני שמשלמים · תשלום בכרטיס אשראי רגיל.</p>
+        {lang !== "ar" && (
+          <p class="svc-note font-bold text-[var(--color-ink)]">
+            {hasPreview
+              ? "✓ רואים תצוגה מקדימה לפני שמשלמים · ✓ הפרטים נשמרים רק אצלכם במכשיר"
+              : "✓ הפרטים נשמרים רק אצלכם במכשיר · ✓ משלמים רק אם בוחרים להמשיך"}
+          </p>
         )}
         {note && <p class="svc-note">{note}</p>}
         <slot name="intro-extra" />
@@ -590,10 +594,16 @@ const serviceIconSvg = (() => {
       animation: none !important;
     }
   }
-  /* Jump targets land below the sticky bars (top bar + step bar), not under them. */
-  .svc-shell[data-state="started"] [id] {
+  /* Jump targets and form controls land below the sticky bars (top bar + step bar), not under them. */
+  .svc-shell[data-state="started"] [id],
+  .svc-shell[data-state="started"] [data-step-heading],
+  .svc-shell[data-state="started"] [data-wizard-step],
+  .svc-shell[data-state="started"] input,
+  .svc-shell[data-state="started"] select,
+  .svc-shell[data-state="started"] textarea,
+  .svc-shell[data-state="started"] .fw-bar {
     scroll-margin-top: calc(
-      var(--svc-bar-h, 0px) + var(--svc-steps-h, 0px) + 12px
+      var(--svc-bar-h, 72px) + var(--svc-steps-h, 52px) + 20px
     );
   }
   .svc-extras {
@@ -663,8 +673,7 @@ const serviceIconSvg = (() => {
     padding-block: 0.5rem;
   }
 
-  /* Focused service mode (all viewports): once a service starts, the entire screen belongs to the service flow. */
-  html.svc-focus #main-site-header,
+  /* Focused service mode: keep site header & language switcher accessible while hiding promos and footer. */
   html.svc-focus #mobile-bottom-bar,
   html.svc-focus footer,
   html.svc-focus .site-crumbs-strip,
@@ -773,15 +782,16 @@ const serviceIconSvg = (() => {
         total = steps.length;
       } else {
         const pay = shell.querySelector<HTMLElement>(
-          "[data-payment-gate], #payment-step, .doc-upsells",
+          "[data-payment-gate], #payment-step, .service-payment-card, .doc-upsells",
         );
-        if (
-          pay &&
-          pay.offsetHeight > 0 &&
-          pay.getBoundingClientRect().top < window.innerHeight * 0.65
-        )
+        if (!pay || pay.offsetHeight === 0) {
+          total = 1;
+        } else if (pay.getBoundingClientRect().top < window.innerHeight * 0.65) {
           cur = 2;
+        }
       }
+      if (progTrack) progTrack.hidden = total <= 1;
+      if (progLabel) progLabel.hidden = total <= 1;
       const txt = uiLang.startsWith("ar")
         ? `المرحلة ${cur} من ${total}`
         : uiLang.startsWith("en")

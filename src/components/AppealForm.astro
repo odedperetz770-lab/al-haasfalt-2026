@@ -11,6 +11,7 @@ interface Props {
 const { department = 'parking', class: className = '' } = Astro.props;
 const dept = DEPARTMENTS[department] || DEPARTMENTS.parking;
 const legal = legalInfoFor(department);
+const deadlineDays = department === 'arnona' ? 90 : 30;
 
 const CITIES = [
   'תל אביב-יפו', 'ירושלים', 'חיפה', 'ראשון לציון', 'פתח תקווה',
@@ -77,7 +78,7 @@ import LineIcon from "./LineIcon.astro";
 
       <div>
         <label for="f-appealform-6" class="block text-xs font-bold text-slate-700 mb-1.5">מספר טלפון נייד ליצירת קשר *</label>
-        <input id="f-appealform-6" type="tel" name="user_phone" required placeholder="050-0000000" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[var(--color-sign-blue)]" />
+        <input id="f-appealform-6" type="tel" name="user_phone" required placeholder="050-1234567" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[var(--color-sign-blue)]" />
       </div>
 
       <div>
@@ -94,7 +95,7 @@ import LineIcon from "./LineIcon.astro";
     <!-- Grounds helper buttons -->
     {legal.standardGrounds && legal.standardGrounds.length > 0 && (
       <div>
-        <label for="appeal-reasons" class="block text-xs font-bold text-slate-700 mb-2">עילות נפוצות (לחצו להוספה לנימוקים):</label>
+        <p class="block text-xs font-bold text-slate-700 mb-2">עילות נפוצות (לחצו להוספה לנימוקים):</p>
         <div class="flex flex-wrap gap-2">
           {legal.standardGrounds.map((g) => (
             <button
@@ -111,7 +112,7 @@ import LineIcon from "./LineIcon.astro";
 
     <!-- Reasons -->
     <div>
-      <label class="block text-xs font-bold text-slate-700 mb-1.5">פירוט נימוקי הערעור ונסיבות המקרה *</label>
+      <label for="appeal-reasons" class="block text-xs font-bold text-slate-700 mb-1.5">פירוט נימוקי הערעור ונסיבות המקרה *</label>
       <textarea
         id="appeal-reasons"
         name="reasons"
@@ -155,7 +156,7 @@ import LineIcon from "./LineIcon.astro";
       <div>
         <h4 class="text-lg font-black text-emerald-950">הערעור נוסח בהצלחה ונרשם במערכת!</h4>
         <p class="text-xs text-emerald-800 mt-0.5">
-          מספר סימוכין למעקב: <strong id="res-session-id" class="font-mono text-sm bg-white px-2 py-0.5 rounded-lg border border-emerald-300"></strong>
+          מספר סימוכין למעקב: <strong id="res-session-id" dir="ltr" class="inline-block whitespace-nowrap font-mono text-sm bg-white px-2 py-0.5 rounded-lg border border-emerald-300"></strong>
         </p>
       </div>
     </div>
@@ -222,9 +223,9 @@ import LineIcon from "./LineIcon.astro";
     </div>
 
     <!-- Letter preview -->
-    <details class="mt-4 text-xs text-slate-600">
+    <details class="mt-4 text-sm text-slate-700">
       <summary class="font-bold cursor-pointer text-slate-800 hover:underline">תצוגה מקדימה של נוסח המכתב המלא</summary>
-      <pre id="res-body-preview" class="mt-3 p-4 rounded-xl bg-white border border-slate-200 whitespace-pre-wrap font-sans leading-relaxed text-right"></pre>
+      <pre id="res-body-preview" class="mt-3 p-4 rounded-xl bg-white border border-slate-200 whitespace-pre-wrap font-sans text-sm leading-relaxed text-right"></pre>
     </details>
 
     <div class="mt-4 text-[11px] text-slate-500 text-right leading-relaxed border-t border-slate-100 pt-3">
@@ -233,7 +234,7 @@ import LineIcon from "./LineIcon.astro";
   </div>
 </div>
 
-<script is:inline>
+<script is:inline define:vars={{ deadlineDays }}>
   const dateInput = document.getElementById('doh_date_input');
   const deadlineIndicator = document.getElementById('deadline-indicator');
   const deadlineDateEl = document.getElementById('deadline-date');
@@ -246,22 +247,27 @@ import LineIcon from "./LineIcon.astro";
         deadlineIndicator.classList.add('hidden');
         return;
       }
-      const ticketDate = new Date(val);
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(val.trim());
+      const ticketDate = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(val);
       if (isNaN(ticketDate.getTime())) return;
 
       const deadline = new Date(ticketDate);
-      deadline.setDate(deadline.getDate() + 30);
+      deadline.setDate(deadline.getDate() + Number(deadlineDays || 30));
 
-      const today = new Date();
-      const diffMs = deadline.getTime() - today.getTime();
+      const now = new Date();
+      const todayLocal = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diffMs = deadline.getTime() - todayLocal.getTime();
       const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
 
-      deadlineDateEl.textContent = deadline.toLocaleDateString('he-IL');
+      const dd = String(deadline.getDate()).padStart(2, '0');
+      const mm = String(deadline.getMonth() + 1).padStart(2, '0');
+      const yyyy = deadline.getFullYear();
+      deadlineDateEl.textContent = `${dd}.${mm}.${yyyy}`;
       if (diffDays > 0) {
         daysRemainingEl.textContent = `(נותרו ${diffDays} ימים)`;
         daysRemainingEl.className = 'text-emerald-700 font-bold';
       } else {
-        daysRemainingEl.textContent = `(עברו ${Math.abs(diffDays)} ימים מהמועד המומלץ - ייתכן צורך בבקשה להארכת מועד)`;
+        daysRemainingEl.textContent = `(עברו ${Math.abs(diffDays)} ימים מהמועד הקבוע בחוק - ייתכן צורך בבקשה להארכת מועד)`;
         daysRemainingEl.className = 'text-red-600 font-bold';
       }
       deadlineIndicator.classList.remove('hidden');

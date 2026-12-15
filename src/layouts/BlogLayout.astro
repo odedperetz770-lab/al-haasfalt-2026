@@ -6,6 +6,7 @@ import RelatedArticles from "../components/RelatedArticles.astro";
 import RelatedServices from "../components/RelatedServices.astro";
 import StickyServiceBanner from "../components/StickyServiceBanner.astro";
 import ShareBar from "../components/ShareBar.astro";
+import UpsaleBanner from "../components/UpsaleBanner.astro";
 import PilotServiceStrip from "../components/PilotServiceStrip.astro";
 import LectureBanner from "../components/LectureBanner.astro";
 import ContextualCtaBox from "../components/ContextualCtaBox.astro";
@@ -399,6 +400,32 @@ const faqSchema =
           <PilotServiceStrip activeFamily="article" />
         </div>
       )}
+      {(() => {
+        const topic = `${title} ${labels.join(" ")}`;
+        const bannerService =
+          /דוח\s*(תנועה|חניה)|נהיגה|משטרה|מגן נהג|מפנ״א/.test(topic)
+            ? "driver_shield"
+            : /כתב הגנה|התגוננות|נתבע/.test(topic)
+              ? "statement_of_defense"
+              : /תביע(?:ה|ות)\s*קטנ|מכתב התראה|פיקדון|צרכנ/.test(topic)
+                ? "small_claims"
+                : /שימוע|הכנה לדיון|ראיות/.test(topic)
+                  ? "goready"
+                  : /קורות חיים|ats|ראיון עבודה/.test(topic)
+                    ? "cv"
+                    : /מכירות שטח|סוכן שטח|ניהול טריטוריה/.test(topic)
+                      ? "lectures"
+                      : pillar === "legal"
+                        ? "small_claims"
+                        : pillar === "sales"
+                          ? "database"
+                          : null;
+        return bannerService ? (
+          <div class="my-6">
+            <UpsaleBanner service={bannerService} />
+          </div>
+        ) : null;
+      })()}
       <RelatedArticles labels={labels} extraNeedles={[title]} excludeSlug={slug} count={3} />
       <RelatedServices labels={labels} title={title} />
     </div>

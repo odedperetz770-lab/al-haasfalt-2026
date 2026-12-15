@@ -41,17 +41,17 @@ const docsLinks = [
   { href: "/documents/articles/", label: "מאמרים" },
 ];
 
-const navBottomLinks = isLegalSite
-  ? []
-  : [
-      { href: "/blog/", label: isArabic ? "مقالات ومعرفة" : "ידע ומאמרים" },
-      ...(!isArabic ? [{ href: "/services/lectures/", label: "הרצאה למכירות שטח" }] : []),
-    ];
+const navBottomLinks = [
+  { href: "/blog/", label: isArabic ? "مقالات ومعرفة" : "ידע ומאמרים" },
+  ...(!isArabic ? [{ href: "/services/lectures/", label: "הרצאה למכירות שטח" }] : []),
+];
 
-const legalDocsLinks = docsLinks.filter((d) => d.href !== "/documents/proofreading/" && d.href !== "/documents/articles/");
-const siteTools = isLegalSite
-  ? { title: "כלים", items: [{ href: "/goready/", label: "מגיעים מוכנים" }, { href: "/tools/deadlines/", label: "מחשבון מועדים" }, { href: "/tools/debt-calculator/", label: "מחשבון חוב וריבית" }] }
-  : { title: "שירותי שטח", items: [{ href: "/database/", label: "מאגר עסקים" }, { href: "/documents/proofreading/", label: "הגהה" }, { href: "/documents/articles/", label: "מאמרים" }, { href: "/tools/ats-check/", label: "בדיקת קו״ח חינם" }] };
+const siteTools = {
+  title: isLegalSite ? "כלים ומשפט" : "שירותי שטח וכלים",
+  items: isLegalSite
+    ? [{ href: "/goready/", label: "מגיעים מוכנים" }, { href: "/tools/deadlines/", label: "מחשבון מועדים" }, { href: "/tools/debt-calculator/", label: "מחשבון חוב וריבית" }, { href: "/database/", label: "מאגר עסקים" }]
+    : [{ href: "/database/", label: "מאגר עסקים" }, { href: "/goready/", label: "מגיעים מוכנים" }, { href: "/documents/proofreading/", label: "הגהה" }, { href: "/documents/articles/", label: "מאמרים" }, { href: "/tools/ats-check/", label: "בדיקת קו״ח חינם" }],
+};
 ---
 
 <!-- The word "תפריט" next to the icon for non-technical users -->
@@ -101,7 +101,6 @@ const siteTools = isLegalSite
     <div class="flex-1 overflow-y-auto overscroll-contain px-4 py-3 space-y-2.5">
 
       <!-- Row 1: CV direct link -->
-      {!isLegalSite && (
       <nav class="mm-list" aria-label={isArabic ? "التنقل الرئيسي" : "ניווט ראשי"}>
         <a
           href={isArabic ? "/ar/cv/" : "/services/cv/"}
@@ -112,11 +111,9 @@ const siteTools = isLegalSite
           <span>{isArabic ? "السيرة الذاتية" : "קורות חיים"}</span><span class="mm-arrow" aria-hidden="true">←</span>
         </a>
       </nav>
-      )}
 
-      <!-- Rows 2-4: 3 single-open accordions (עזרה משפטית, מסמכים ותבניות, שירותים) -->
+      <!-- Rows 2-4: 3 single-open accordions unified across the whole site -->
       <div class="mm-accordions space-y-2">
-        {(isArabic || isLegalSite) && (
         <details class="mm-fold" name="mm-groups" data-mm-legal>
           <summary>
             <span id="mm-legal-heading">{isArabic ? "المساعدة القانونية" : "אספלט ליגל"}</span>
@@ -133,16 +130,14 @@ const siteTools = isLegalSite
             </a>
           </nav>
         </details>
-        )}
 
-        {(isArabic || isLegalSite) && (
         <details class="mm-fold" name="mm-groups">
           <summary>
             <span>{isArabic ? "مستندات وقوالب" : "מסמכים ותבניות"}</span>
             <span class="mm-sign" aria-hidden="true"><span aria-hidden="true" class="mm-sign-closed">+</span><span aria-hidden="true" class="mm-sign-open">−</span></span>
           </summary>
           <div id="mm-docs-panel" class="mm-fold-body">
-            {(isLegalSite ? legalDocsLinks : docsLinks).map((d) => (
+            {docsLinks.map((d) => (
               <a href={d.href} data-astro-prefetch="hover" class="mobile-menu-link mm-docs-item" aria-current={isCurrent(d.href) ? "page" : undefined}>
                 <span>{d.label}</span><span class="mm-arrow" aria-hidden="true">←</span>
               </a>
@@ -152,7 +147,6 @@ const siteTools = isLegalSite
             </a>
           </div>
         </details>
-        )}
 
         {!isArabic && (
         <details class="mm-fold" name="mm-groups">

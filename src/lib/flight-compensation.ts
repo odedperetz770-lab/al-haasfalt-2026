@@ -101,6 +101,8 @@ export interface FlightCompensationInput {
   freeAccount?: string;
 }
 
+import { formatDateIL, todayIL } from "./format-date-il";
+
 export interface FlightCompensationCalculation {
   statutoryPerPassenger: number;
   passengersCount: number;
@@ -244,18 +246,28 @@ export function buildFlightDocument(
   const calc = calculateFlightCompensation(input);
   const isPreview = Boolean(options?.isPreview);
   const docType = input.documentType === "small_claim" ? "small_claim" : "demand_letter";
-  const dateStr = new Date().toLocaleDateString("he-IL", { day: "numeric", month: "long", year: "numeric" });
+  const dateStr = todayIL();
 
-  const p = input.passenger || {
-    fullName: "ישראל ישראלי",
-    idNumber: "000000000",
-    address: "ישראל",
-    phone: "050-0000000",
-    email: "client@example.com",
+  const p = {
+    fullName: input.passenger?.fullName?.trim() || "[להשלים: שם מלא]",
+    idNumber: input.passenger?.idNumber?.trim() || "[להשלים: ת.ז.]",
+    address: input.passenger?.address?.trim() || "[להשלים: כתובת]",
+    phone: input.passenger?.phone?.trim() || "[להשלים: טלפון]",
+    email: input.passenger?.email?.trim() || "[להשלים: דוא״ל]",
   };
 
+  const airlineClean = input.airlineName?.trim();
+  const airlineDisplay = airlineClean
+    ? (airlineClean.startsWith("חברת") ? airlineClean : `חברת ${airlineClean}`)
+    : "[להשלים: שם חברת התעופה]";
+  const flightNum = input.flightNumber?.trim() || "[להשלים: מספר טיסה]";
+  const originDisp = input.originAirport?.trim() || "[להשלים: מוצא]";
+  const destDisp = input.destinationAirport?.trim() || "[להשלים: יעד]";
+  const flightDateDisp = formatDateIL(input.scheduledFlightDate) || "[להשלים: תאריך טיסה]";
+  const passengersPhrase = calc.passengersCount === 1 ? "נוסע אחד" : `${calc.passengersCount} נוסעים`;
+
   const bookingRefLine = input.bookingReference ? ` (מספר הזמנה / PNR: ${input.bookingReference})` : "";
-  const flightDesc = `טיסה מספר ${input.flightNumber || "לא צוין"} של חברת ${input.airlineName || "חברת התעופה"} מ${input.originAirport || "מוצא"} ל${input.destinationAirport || "יעד"}, מועד מקורי מתוכנן: ${input.scheduledFlightDate || "מועד הטיסה"}${bookingRefLine}`;
+  const flightDesc = `טיסה מספר ${flightNum} של ${airlineDisplay} מ${originDisp} ל${destDisp}, מועד מקורי מתוכנן: ${flightDateDisp}${bookingRefLine}`;
 
   if (docType === "demand_letter") {
     const title = "מכתב התראה ודרישת תשלום פיצוי לפי חוק שירותי תעופה";
@@ -263,19 +275,19 @@ export function buildFlightDocument(
 
     const textLines = [
       `תאריך: ${dateStr}`,
-      `לכבוד: ${input.airlineName || "חברת התעופה"}`,
+      `לכבוד: ${airlineDisplay}`,
       `מאת: ${p.fullName}, ת.ז: ${p.idNumber}, טלפון: ${p.phone}, דוא"ל: ${p.email}`,
       `כתובת למענה: ${p.address}`,
       "",
       `הנדון: ${subject}`,
       "",
-      "1. במועד המצוין לעיל רכשתי/החזקתי כרטיס טיסה תקף עבור " + calc.passengersCount + " נוסע/ים בטיסה שבנדון.",
+      `1. במועד המצוין לעיל רכשתי/החזקתי כרטיס טיסה תקף עבור ${passengersPhrase} בטיסה שבנדון.`,
       `2. עילת הפנייה הינה: ${calc.eventMeta.labelHe} (${calc.eventMeta.lawSectionHe}). ${calc.eventMeta.descHe}`,
       input.actualDelayHours ? `3. משך העיכוב בפועל עמד על כ-${input.actualDelayHours} שעות.` : "",
       input.freeAccount ? `4. פירוט השתלשלות העניינים כפי שחוויתי בשטח:\n${input.freeAccount}` : "",
       "",
       "פירוט הדרישה הכספית (פיצוי סטטוטורי והחזר הוצאות):",
-      `- פיצוי סטטוטורי ללא הוכחת נזק לפי התוספת הראשונה לחוק (${calc.distanceBracketMeta.labelHe}): ${calc.statutoryPerPassenger.toLocaleString("he-IL")} ₪ × ${calc.passengersCount} נוסעים = ${calc.totalStatutoryCompensation.toLocaleString("he-IL")} ₪.`,
+      `- פיצוי סטטוטורי ללא הוכחת נזק לפי התוספת הראשונה לחוק (${calc.distanceBracketMeta.labelHe}): ${calc.statutoryPerPassenger.toLocaleString("he-IL")} ₪ × ${passengersPhrase} = ${calc.totalStatutoryCompensation.toLocaleString("he-IL")} ₪.`,
       calc.foodExpenses > 0 ? `- החזר הוצאות מזון ומשקאות (שירותי סיוע לפי סעיף 6 לחוק): ${calc.foodExpenses.toLocaleString("he-IL")} ₪ (קבלות מצורפות).` : "",
       calc.hotelExpenses > 0 ? `- החזר הוצאות לינה ומלון: ${calc.hotelExpenses.toLocaleString("he-IL")} ₪ (קבלות מצורפות).` : "",
       calc.alternativeTicketExpenses > 0 ? `- החזר עלות כרטיס טיסה חלופי: ${calc.alternativeTicketExpenses.toLocaleString("he-IL")} ₪ (קבלות מצורפות).` : "",
@@ -309,14 +321,14 @@ export function buildFlightDocument(
     "נגד",
     "",
     "הנתבעת:",
-    `${input.airlineName || "חברת התעופה"}`,
+    `${airlineDisplay}`,
     `כתובת למסירה: נמל התעופה בן גוריון / משרדי החברה בישראל`,
     "",
     `מהות התביעה: כספית, נזיקית וסטטוטורית לפי חוק שירותי תעופה, התשע״ב-2012`,
     `סכום התביעה: ${calc.totalDemandAmount.toLocaleString("he-IL")} ₪`,
     "",
     "א. העובדות המהוות את עילת התביעה:",
-    `1. התובע/ת רכש/ה כרטיסי טיסה כדין עבור ${calc.passengersCount} נוסעים בטיסה ${input.flightNumber || ""}, מ${input.originAirport || ""} ל${input.destinationAirport || ""}, לתאריך ${input.scheduledFlightDate || ""}${bookingRefLine}.`,
+    `1. התובע/ת רכש/ה כרטיסי טיסה כדין עבור ${passengersPhrase} בטיסה ${flightNum}, מ${originDisp} ל${destDisp}, לתאריך ${flightDateDisp}${bookingRefLine}.`,
     `2. האירוע נשוא התביעה הינו: ${calc.eventMeta.labelHe} (${calc.eventMeta.lawSectionHe}).`,
     input.actualDelayHours ? `3. הטיסה התעכבה בלמעלה מ-${input.actualDelayHours} שעות ביחס למועד המקורי הנקוב בכרטיס.` : "",
     input.freeAccount ? `4. פירוט העובדות כפי שארעו:\n${input.freeAccount}` : "",
@@ -348,7 +360,7 @@ function wrapHtmlDocument(rawTitle: string, subject: string, bodyText: string, i
   const title = escapeHtml(rawTitle);
   const paragraphs = bodyText
     .split("\n\n")
-    .map((p) => `<p style="margin-bottom: 12px; line-height: 1.7; text-align: justify;">${escapeHtml(p).replace(/\n/g, "<br/>")}</p>`)
+    .map((p) => `<p style="margin-bottom: 12px; line-height: 1.7; text-align: right;">${escapeHtml(p).replace(/\n/g, "<br/>")}</p>`)
     .join("");
 
   const watermarkBanner = isPreview
@@ -388,7 +400,7 @@ function wrapHtmlDocument(rawTitle: string, subject: string, bodyText: string, i
   <div class="sheet">
     ${watermarkBanner}
     <div class="header">
-      <div style="font-size: 10pt; color: #64748b; margin-bottom: 4px;">על האספלט — כלי עזר טכנולוגי לשימוש עצמי (Self-Help)</div>
+      <div style="font-size: 10pt; color: #64748b; margin-bottom: 4px;">על האספלט — כלי עזר טכנולוגי לשימוש עצמי <span dir="ltr">(Self-Help)</span></div>
       <h1 style="font-size: 18pt; margin: 0 0 6px;">${title}</h1>
       <div style="font-size: 11pt; color: #334155;">חוק שירותי תעופה (פיצוי וסיוע בשל ביטול טיסה או שינוי בתנאיה), התשע״ב-2012</div>
     </div>
@@ -398,7 +410,7 @@ function wrapHtmlDocument(rawTitle: string, subject: string, bodyText: string, i
     </div>
 
     <div class="footer-disclaimer">
-      <strong>הבהרה משפטית (Self-Help):</strong> ${LEGAL_SHIELD_FOOTER_NOTICE}
+      ${LEGAL_SHIELD_FOOTER_NOTICE}
     </div>
   </div>
 </body>

@@ -27,19 +27,47 @@ function initPaymentBox(widgetEl) {
     const fallbackCta = widget.querySelector("[data-fallback-cta]");
     const successMsg = widget.querySelector("[data-payment-success]");
     const errorMsg = widget.querySelector("[data-payment-error]");
+    const sandboxBadge = container
+      .closest(".service-payment-card")
+      ?.querySelector("[data-sandbox-badge]");
     // "loading" until PayPal buttons render; "unavailable" when the config,
     // the SDK or the credentials fail. The page must never sit on "loading".
     let paymentState = "loading";
+    let pendingUnavailableReason = "";
     const SDK_TIMEOUT_MS = 15000;
+
+    function hideEl(el) {
+      if (!el) return;
+      el.hidden = true;
+      el.classList.add("hidden");
+    }
+
+    function showEl(el) {
+      if (!el) return;
+      el.hidden = false;
+      el.classList.remove("hidden");
+    }
+
+    hideEl(successMsg);
+    hideEl(errorMsg);
+    hideEl(sandboxBadge);
 
     function showUnavailable(reason) {
       if (paymentState === "ready") return;
       paymentState = "unavailable";
       if (reason) console.warn("[payment] unavailable:", reason);
+      hideEl(successMsg);
+      const ack = ackBox();
+      if (ack && !ack.checked) {
+        pendingUnavailableReason = reason || "unavailable";
+        hideEl(errorMsg);
+        return;
+      }
+      pendingUnavailableReason = "";
       if (errorMsg) {
         errorMsg.innerHTML =
           'הסליקה בכרטיס אשראי ו-PayPal אינה זמינה כרגע. נסו שוב בעוד מספר רגעים או <a href="/contact/" class="font-bold underline text-rose-900 flex min-h-[44px] items-center mt-1.5">פנו אלינו בטופס יצירת קשר ←</a>';
-        errorMsg.classList.remove("hidden");
+        showEl(errorMsg);
       }
       if (fallbackCta) {
         fallbackCta.style.display = "flex";
@@ -56,6 +84,21 @@ function initPaymentBox(widgetEl) {
       return widget
         ? widget.querySelector("input[data-self-help-ack-check]")
         : null;
+    }
+    const initAck = ackBox();
+    if (initAck) {
+      initAck.addEventListener("change", function () {
+        if (initAck.checked) {
+          hideEl(errorMsg);
+          if (pendingUnavailableReason) {
+            const r = pendingUnavailableReason;
+            pendingUnavailableReason = "";
+            showUnavailable(r);
+          }
+        } else {
+          hideEl(errorMsg);
+        }
+      });
     }
     function preflightOk() {
       const ack = ackBox();
@@ -244,8 +287,9 @@ function initPaymentBox(widgetEl) {
       if (badges) badges.style.display = "none";
       const bitBtn = widget.querySelector("[data-bit-fallback]");
       if (bitBtn) bitBtn.style.display = "none";
-      if (successMsg) successMsg.classList.remove("hidden");
-      if (errorMsg) errorMsg.classList.add("hidden");
+      hideEl(errorMsg);
+      hideEl(sandboxBadge);
+      showEl(successMsg);
       // Status tracker: received (done) -> AI processing (active) -> report -> email.
       const tracker = widget.querySelector("[data-status-tracker]");
       if (tracker) {
@@ -293,12 +337,13 @@ function initPaymentBox(widgetEl) {
     }
 
     function showError(customText) {
+      hideEl(successMsg);
       if (errorMsg) {
         var baseText = customText || "אירעה שגיאה בעיבוד התשלום המאובטח.";
         errorMsg.innerHTML =
           baseText +
           '<br><a href="/contact/" class="font-bold underline text-rose-900 inline-block mt-2">עזרה בהשלמת ההזמנה בטופס יצירת קשר ←</a>';
-        errorMsg.classList.remove("hidden");
+        showEl(errorMsg);
       }
       if (fallbackCta) {
         fallbackCta.style.display = "flex";
@@ -418,14 +463,13 @@ function initPaymentBox(widgetEl) {
           );
           return;
         }
-        if (config.mode === "sandbox") {
-          const badge = container
-            .closest(".service-payment-card")
-            ?.querySelector("[data-sandbox-badge]");
-          if (badge) {
-            badge.hidden = false;
-            badge.classList.remove("hidden");
-            badge.classList.add("inline-block");
+        if (sandboxBadge) {
+          if (config.mode === "sandbox") {
+            sandboxBadge.classList.add("inline-block");
+            showEl(sandboxBadge);
+          } else {
+            sandboxBadge.classList.remove("inline-block");
+            hideEl(sandboxBadge);
           }
         }
         loadSdk(config.clientId, config.currency || "ILS");
@@ -460,7 +504,7 @@ function initPaymentBox(widgetEl) {
             },
             createOrder: function (data) {
               if (!preflightOk()) return Promise.reject(new Error("preflight"));
-              if (errorMsg) errorMsg.classList.add("hidden");
+              hideEl(errorMsg);
               try {
                 window.dispatchEvent(
                   new CustomEvent("checkout:begin", {

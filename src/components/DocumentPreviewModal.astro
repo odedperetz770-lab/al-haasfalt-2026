@@ -222,9 +222,20 @@ import { DRAFT_GUARD_NOTE } from "../lib/doc-draft-guard";
 </div>
 
 <script>
-  // Lazy-load heavy document preview templates & renderer only on preview click.
+  // Lazy-load heavy document preview templates & renderer on demand, or eagerly
+  // when a live preview pane / modal button is rendered on the page.
   let previewLoadPromise: Promise<unknown> | null = null;
-  const loadPreview = () => (previewLoadPromise ??= import("../scripts/doc-preview-modal"));
+  const loadPreview = () => {
+    if (!previewLoadPromise) {
+      previewLoadPromise = import("../scripts/doc-preview-modal").then((mod) => {
+        try {
+          window.dispatchEvent(new CustomEvent("doc-preview:ready"));
+        } catch {}
+        return mod;
+      });
+    }
+    return previewLoadPromise;
+  };
   (window as unknown as Record<string, unknown>).openDocPreviewModal = async (serviceId?: string) => {
     try {
       window.dispatchEvent(new CustomEvent("preview:open", { detail: { tool: serviceId || "generic_document" } }));
@@ -232,11 +243,16 @@ import { DRAFT_GUARD_NOTE } from "../lib/doc-draft-guard";
     await loadPreview();
     return ((window as unknown as Record<string, (id?: string) => unknown>).openDocPreviewModal)(serviceId);
   };
+  if (document.querySelector("[data-live-doc-preview], [data-open-doc-preview], [data-preview-doc]")) {
+    queueMicrotask(() => {
+      void loadPreview();
+    });
+  }
   document.addEventListener("click", (e) => {
-    const btn = (e.target as Element | null)?.closest("[data-preview-doc]");
+    const btn = (e.target as Element | null)?.closest("[data-preview-doc], [data-open-doc-preview]");
     if (!btn) return;
     e.preventDefault();
-    const sId = btn.getAttribute("data-preview-doc") || "generic_document";
+    const sId = btn.getAttribute("data-open-doc-preview") || btn.getAttribute("data-preview-doc") || "generic_document";
     ((window as unknown as Record<string, (id?: string) => unknown>).openDocPreviewModal)(sId);
   });
 </script>

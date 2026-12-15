@@ -102,11 +102,17 @@ const clampMeta = (text: string, max: number): string => {
   return base.replace(/[\s\-–—:,|]+$/, "").trim();
 };
 
-// The brand suffix is skipped when the title already names the site, or when it would push
-// the title past 60 characters (Google prints the site name next to the result anyway).
-const withBrand = `${title} | ${SITE_NAME}`;
-const rawPageTitle = titleExact || title.includes(SITE_NAME) || withBrand.length > 60 ? title : withBrand;
-const pageTitle = titleExact ? rawPageTitle : clampMeta(rawPageTitle, 60);
+// Normalize any separator variant ("— על האספלט") and keep the brand suffix intact without cutting mid-word ("| על").
+const normalizedTitle = title.replace(/\s*[—–\-]\s*על האספלט\s*$/u, ` | ${SITE_NAME}`).trim();
+const brandSuffix = ` | ${SITE_NAME}`;
+const rawBaseTitle = normalizedTitle.endsWith(brandSuffix)
+  ? normalizedTitle.slice(0, -brandSuffix.length).trim()
+  : normalizedTitle;
+const pageTitle = titleExact
+  ? normalizedTitle
+  : normalizedTitle.includes(SITE_NAME) && !normalizedTitle.endsWith(brandSuffix)
+    ? clampMeta(normalizedTitle, 60)
+    : `${clampMeta(rawBaseTitle, 60)}${brandSuffix}`;
 const metaDescription = clampMeta(description, 155);
 const shareTitle = ogTitle ?? pageTitle;
 const shareDescription = ogDescription ?? metaDescription;
@@ -136,7 +142,7 @@ const ogSized = ogImageShare.startsWith("/og/") || ogImageShare.startsWith("/ima
 const resolvedOgWidth = ogImageWidth ?? 1200;
 const resolvedOgHeight = ogImageHeight ?? 630;
 // Bump when the /og/ cards are redrawn: Facebook caches an image by its URL.
-const OG_CARDS_VERSION = "2026-11-19";
+const OG_CARDS_VERSION = "2026-12-14";
 const ogImageURL = new URL(ogImageShare.startsWith("/og/") ? `${ogImageShare}?v=${OG_CARDS_VERSION}` : ogImageShare, SITE_URL).toString();
 
 // Breadcrumbs for every page that lives in the main menu, derived from
@@ -201,24 +207,11 @@ const isServicesHubRoot = /^\/(ar\/)?services\/?$/.test(Astro.url.pathname);
 const showFamilyBanner = isServicePage && !isServicesHubRoot;
 const showFeedbackCard = isServicePage || /^\/(?:ar\/)?(?:ask|database|account)?\/?$/.test(Astro.url.pathname);
 
-// Bilingual Hebrew <-> Arabic pairs for hreflang links
+// Bilingual Hebrew <-> Arabic pairs for hreflang links (only indexable pairs so hreflang is strictly reciprocal)
 const BILINGUAL_HE_PATHS = new Set([
   "/goready/",
-  "/services/",
-  "/services/driver-shield/",
-  "/services/small-claim-filing/",
-  "/services/before-you-sign/",
-  "/services/contract-construction/",
-  "/services/employer-claim/",
-  "/services/statement-of-defense/",
-  "/services/cv-polish/",
-  "/documents/",
-  "/privacy/",
 ]);
-const BILINGUAL_CUSTOM_MAP: Record<string, { he: string; ar: string }> = {
-  "/services/cv/": { he: "/services/cv/", ar: "/ar/cv/" },
-  "/ar/cv/": { he: "/services/cv/", ar: "/ar/cv/" },
-};
+const BILINGUAL_CUSTOM_MAP: Record<string, { he: string; ar: string }> = {};
 const customPair = BILINGUAL_CUSTOM_MAP[normalizedCanonical];
 const heCounterpart = isArabicPage ? normalizedCanonical.replace(/^\/ar/, "") || "/" : normalizedCanonical;
 const hasBilingualPair = !noIndex && (Boolean(customPair) || BILINGUAL_HE_PATHS.has(heCounterpart));

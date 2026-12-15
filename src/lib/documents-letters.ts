@@ -273,6 +273,17 @@ export function renderLetter(kind: LetterKind, values: Values): LetterDoc {
   }
 
   // termination
+  if (!v.letterType) {
+    return {
+      title: "בחרו סוג מכתב (פיטורין או התפטרות)",
+      date,
+      to: ph("שם הנמען"),
+      from: ph("שם השולח"),
+      subject: "בחרו למעלה האם מדובר במכתב פיטורין או במכתב התפטרות",
+      paragraphs: ["לאחר שתבחרו בסעיף \"סוג המכתב\" למעלה, התצוגה המקדימה תיבנה בהתאם למסלול שבחרתם (פיטורין מצד מעסיק או התפטרות מצד עובד)."],
+      signature: [],
+    };
+  }
   if (v.letterType === "resignation") {
     const doc = resignation.render(v);
     return on(v, "confirmAnnex") ? { ...doc, annex: employmentAnnex(v, or(v, "name", "השם שלך"), or(v, "employer", "שם המעסיק")) } : doc;

@@ -23,13 +23,13 @@ const baseLinks = [
 const site = siteForPath(currentPath);
 const icon = (key: string) => baseLinks.find((l) => l.key === key)!.icon;
 const shetachLinks = [
-  { key: "home", href: "/shetach/", label: "בית", active: currentPath === "/shetach", icon: icon("home") },
+  { key: "home", href: "/", label: "בית", active: isHome, icon: icon("home") },
   { key: "cv", href: "/services/cv/", label: "קורות חיים", active: isCv, icon: icon("cv") },
   { key: "db", href: "/database/", label: "מאגר עסקים", active: currentPath.startsWith("/database"), icon: icon("services") },
   { key: "lecture", href: "/services/lectures/", label: "הרצאה", active: currentPath.startsWith("/services/lectures"), icon: icon("services") },
 ];
 const legalLinks = [
-  { key: "home", href: "/legal/", label: "בית", active: currentPath === "/legal", icon: icon("home") },
+  { key: "home", href: "/", label: "בית", active: isHome, icon: icon("home") },
   { key: "ticket", href: "/services/driver-shield/", label: "קיבלתי דוח", active: currentPath.startsWith("/services/driver-shield"), icon: icon("legal") },
   { key: "owed", href: "/legal/#owed", label: "חייבים לי כסף", active: ["/services/small-claim", "/services/deposit-recovery", "/services/flight-compensation", "/services/consumer"].some((p) => currentPath.startsWith(p)), icon: icon("legal") },
   { key: "contract", href: "/services/before-you-sign/", label: "בדיקת חוזה", active: currentPath.startsWith("/services/before-you-sign"), icon: icon("legal") },
@@ -78,7 +78,7 @@ const links = isArabic ? baseLinks : site === "legal" ? legalLinks : shetachLink
     const here = location.pathname.replace(/\/+$/, "") || "/";
     const servicePrefixes = (document.getElementById("mobile-bottom-bar")?.dataset.servicePrefixes || "/services").split(",");
     document.querySelectorAll<HTMLAnchorElement>("[data-bottom-nav]").forEach((a) => {
-      const isHomePath = here === "/" || here === "/shetach" || here === "/legal";
+      const isHomePath = here === "/";
       const isCvPath = here.startsWith("/services/cv") || here.startsWith("/services/executive-resume") || here.startsWith("/tools/resume-builder") || here.startsWith("/ar/cv");
       const legalPrefixes = ["/services/driver-shield", "/services/small-claim", "/services/statement-of-defense", "/services/demand-letter", "/services/before-you-sign", "/services/flight-compensation", "/services/deposit-recovery", "/services/consumer", "/services/labor", "/appeal", "/ar/services/driver-shield", "/ar/services/small-claim"];
       const isLegalPath = legalPrefixes.some((p) => here.startsWith(p));

@@ -21,12 +21,12 @@ test("konus: rendered once by the shared layout, not per page", () => {
   }
 });
 
-test("konus: attaches on focus to any form in <main> with 2+ fields, for every field", () => {
+test("konus: attaches on focus to any form in <main> with 2+ fields, only when field has a dedicated tip (0.4)", () => {
   assert.ok(helper.includes('document.addEventListener("focusin"'), "one page-wide focus listener");
   assert.ok(helper.includes('form.closest("main")') && helper.includes(">= 2"), "forms in <main> with at least 2 fields");
   assert.ok(helper.includes("data-konus-off"), "opt-out exists");
   assert.ok(helper.includes(".svc-flow") && helper.includes("[data-service-feedback]"), "wizards without <form> are covered; the feedback box is not");
-  assert.ok(helper.includes("classifyField(field, mode) || genericSpec(field)"), "unknown fields get a general tip");
+  assert.ok(helper.includes("classifyField(field, mode) || pageOwnSpec(field)") && helper.includes("if (!base && !own) return null;"), "untipped fields show no generic fallback");
   assert.ok(/textarea, select/.test(helper), "selects are covered too");
 });
 

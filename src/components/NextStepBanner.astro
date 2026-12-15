@@ -7,6 +7,7 @@ import {
   COMPLETED_SERVICES_STORAGE_KEY,
   type ServiceRecommendation,
 } from "../data/serviceRecommendations";
+import UpsaleBanner from "./UpsaleBanner.astro";
 
 export interface Props {
   service?: string;
@@ -36,6 +37,32 @@ const canonicalKey = items ? null : normalizeServiceKey(sourceKey);
 const recommendations = items
   ? filterSelfRecommendations(items, null, Astro.url.pathname)
   : getRecommendationsForService(sourceKey, Astro.url.pathname);
+
+const BANNER_SERVICES = new Set(["cv", "database", "driver_shield", "goready", "small_claims"]);
+const matchedBanner = recommendations.find((r) => BANNER_SERVICES.has(r.targetId))?.targetId as
+  | "cv"
+  | "database"
+  | "driver_shield"
+  | "goready"
+  | "small_claims"
+  | undefined;
+const currentPathClean = Astro.url.pathname.toLowerCase();
+const upsaleBannerId:
+  | "cv"
+  | "database"
+  | "driver_shield"
+  | "goready"
+  | "small_claims"
+  | "statement_of_defense"
+  | "lectures"
+  | undefined =
+  currentPathClean.includes("demand-letter-response")
+    ? "statement_of_defense"
+    : currentPathClean.startsWith("/appeal")
+      ? "driver_shield"
+      : currentPathClean.startsWith("/database")
+        ? "lectures"
+        : matchedBanner;
 ---
 
 {
@@ -75,6 +102,11 @@ const recommendations = items
             </a>
           ))}
         </div>
+        {upsaleBannerId && !isPostSuccess && (
+          <div class="mt-3">
+            <UpsaleBanner service={upsaleBannerId} />
+          </div>
+        )}
       </div>
     </aside>
   )

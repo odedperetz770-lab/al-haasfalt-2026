@@ -1,10 +1,7 @@
 ---
 /**
- * ConciergeLauncher.astro: the smart assistant ("העוזר החכם") launcher.
- * Oded, 13.12.2026: fixed at the top of the page, right under the site header, with a speech-bubble icon
- * (not the Konus cone). It is part of the page flow: it does not float, does not follow the scroll and never
- * covers any content on any page. Konus is only the form helper inside forms (FormHelper.astro).
- * The panel and its logic live in LegalConciergeWidget.astro (they find this button by its id).
+ * ConciergeLauncher.astro: the personal assistant ("מסייע אישי") launcher.
+ * Fixed strip right under the site header, in-flow so it never covers buttons or forms.
  */
 ---
 
@@ -14,7 +11,7 @@
       type="button"
       id="legal-concierge-trigger"
       class="concierge-launch"
-      aria-label="העוזר החכם"
+      aria-label="מסייע אישי"
       aria-expanded="false"
       aria-controls="legal-concierge-panel"
     >
@@ -22,24 +19,54 @@
         <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z" />
         <path d="M8.5 11h.01M12 11h.01M15.5 11h.01" stroke-width="3" />
       </svg>
-      <span class="concierge-label">העוזר החכם</span>
+      <span class="concierge-label">מסייע אישי</span>
     </button>
+    <p id="concierge-intro-tip" class="concierge-intro-tip" role="status" hidden>
+      שאלו אותי, אכוון אתכם לשירות הנכון
+    </p>
   </div>
 </div>
+
+<script is:inline>
+  (function () {
+    var tip = document.getElementById("concierge-intro-tip");
+    var btn = document.getElementById("legal-concierge-trigger");
+    if (!tip) return;
+    var KEY = "alh_assistant_tip_seen_v1";
+    var seen = false;
+    try { seen = sessionStorage.getItem(KEY) === "1"; } catch (_) {}
+    if (seen) return;
+    tip.hidden = false;
+    try { sessionStorage.setItem(KEY, "1"); } catch (_) {}
+    var closeTip = function () {
+      if (!tip.hidden) tip.hidden = true;
+    };
+    var t = setTimeout(closeTip, 5500);
+    btn && btn.addEventListener("click", function () {
+      clearTimeout(t);
+      closeTip();
+    });
+    tip.addEventListener("click", function () {
+      clearTimeout(t);
+      closeTip();
+    });
+  })();
+</script>
 
 <style>
   .concierge-bar {
     position: static;
-    background: #ffffff;
-    border-bottom: 1px solid #e4e4e0;
+    background: #f5f7fb;
+    border-bottom: 1px solid #d9e2ef;
   }
   .concierge-bar-inner {
     max-width: 72rem;
     margin: 0 auto;
-    padding: 4px 1rem;
+    padding: 6px 1rem;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: flex-start;
+    gap: 0.65rem;
   }
   @media (min-width: 640px) {
     .concierge-bar-inner { padding-inline: 1.5rem; }
@@ -52,29 +79,41 @@
     align-items: center;
     gap: 0.5rem;
     min-height: 44px;
-    padding: 0 0.85rem;
-    border: 1px solid #d9dde3;
-    border-radius: 6px;
-    background: #ffffff;
-    color: var(--color-ink, #0f1a2b);
+    padding: 0 1.05rem;
+    border: 2px solid #164896;
+    border-radius: 8px;
+    background: var(--color-sign-blue, #1f5fbf);
+    color: #ffffff;
     font: inherit;
     font-size: 0.9375rem;
     font-weight: 800;
     line-height: 1.2;
     cursor: pointer;
-    transition: border-color 160ms ease, background-color 160ms ease;
+    box-shadow: 0 2px 6px rgba(31, 95, 191, 0.22);
+    transition: background-color 160ms ease, transform 140ms ease;
   }
   .concierge-launch:hover {
-    border-color: var(--color-sign-blue, #1f5fbf);
-    background: #f4f7fb;
+    background: var(--color-sign-blue-dark, #164896);
   }
   .concierge-launch:focus-visible {
-    outline: 3px solid var(--color-sign-blue, #1f5fbf);
+    outline: 3px solid #f5c518;
     outline-offset: 2px;
   }
   .concierge-icon {
     flex: none;
-    color: var(--color-sign-blue, #1f5fbf);
+    color: #ffffff;
+  }
+  .concierge-intro-tip {
+    margin: 0;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #0f1a2b;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.3;
+    cursor: pointer;
   }
   @media (prefers-reduced-motion: reduce) {
     .concierge-launch { transition: none; }

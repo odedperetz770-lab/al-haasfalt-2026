@@ -16,7 +16,7 @@ import CustomerAccountGate from "../../components/CustomerAccountGate.astro";
     </p>
     <section class="mb-8" aria-labelledby="my-requests-title">
       <h2 id="my-requests-title" class="text-lg font-black text-[#222120] mb-1">ההזמנות שלי</h2>
-      <div class="flex flex-wrap gap-2 text-[11px] font-bold mb-4" aria-label="מקרא">
+      <div id="acct-status-legend" hidden class="flex flex-wrap gap-2 text-[11px] font-bold mb-4" aria-label="מקרא">
         <span class="req-badge req-amber">ממתין</span>
         <span class="req-badge req-blue">בטיפול</span>
         <span class="req-badge req-green">הופק ונשלח</span>
@@ -44,9 +44,11 @@ import CustomerAccountGate from "../../components/CustomerAccountGate.astro";
     <CustomerAccountGate nextPath={Astro.url.searchParams.get("next") || "/account/"} heading="כניסה לאזור האישי (מאגר והזמנות)">
       <p class="text-sm text-primary-dark mb-4">קיצורי דרך:</p>
       <ul class="space-y-3 text-sm">
-        <li>
-          {MATCH_ENABLED && (<a href="/match/portal/" class="font-bold text-secondary-blue underline">המסמכים וההזמנות שלי</a>)}
-        </li>
+        {MATCH_ENABLED && (
+          <li>
+            <a href="/match/portal/" class="font-bold text-secondary-blue underline">המסמכים וההזמנות שלי</a>
+          </li>
+        )}
         <li>
           <a href="/database/" class="font-bold text-secondary-blue underline">מאגר הנתונים</a>
         </li>
@@ -114,6 +116,7 @@ import CustomerAccountGate from "../../components/CustomerAccountGate.astro";
         "</article>";
     }
     var form = document.getElementById("code-login");
+    var legendEl = document.getElementById("acct-status-legend");
     function load() {
     return fetch("/api/account/requests", { credentials: "include", headers: { Accept: "application/json" } })
       .then(function (res) {
@@ -122,19 +125,23 @@ import CustomerAccountGate from "../../components/CustomerAccountGate.astro";
       })
       .then(function (data) {
         if (data && data.needLogin) {
+          if (legendEl) legendEl.hidden = true;
           box.innerHTML = "";
           if (form) form.classList.remove("hidden");
           return;
         }
         if (form) form.classList.add("hidden");
         if (!data || !data.requests) {
+          if (legendEl) legendEl.hidden = true;
           box.innerHTML = '<p class="text-sm text-slate-500">לא הצלחנו לטעון את הבקשות כרגע. נסו לרענן את העמוד.</p>';
           return;
         }
         if (!data.requests.length) {
+          if (legendEl) legendEl.hidden = true;
           box.innerHTML = '<div class="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-5 text-center text-sm text-slate-600">עוד אין בקשות בחשבון הזה. <a href="/services/" class="font-bold text-[#1A52A6]">לכל השירותים</a></div>';
           return;
         }
+        if (legendEl) legendEl.hidden = false;
         box.innerHTML = data.requests.map(card).join("");
       })
       .catch(function () {

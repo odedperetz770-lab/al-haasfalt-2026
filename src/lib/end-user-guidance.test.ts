@@ -29,6 +29,6 @@ const gate = readFileSync(join(root, "components/PaymentGate.astro"), "utf8");
 assert(!gate.includes("קורות החיים ופרטי הקשר"), "payment lock is not CV-only");
 
 const disclosure = readFileSync(join(root, "components/HiddenKnowledgeDisclosure.astro"), "utf8");
-assert(disclosure.includes("מחובר באמת"), "sources button is honest reveal");
+assert(disclosure.includes("מקורות רשמיים"), "sources button is honest reveal");
 
 console.log("end-user form guidance ok");

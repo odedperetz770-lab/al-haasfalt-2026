@@ -63,16 +63,17 @@ export function generateContractHtml(row: ContractGenerationRow): string {
       ${row.notice_period_days ? `<p><strong>הודעה מוקדמת:</strong> ${row.notice_period_days} ימים, או כמינימום הקבוע בחוק הודעה מוקדמת לפיטורים ולהתפטרות - לפי הגבוה מביניהם.</p>` : ""}
     </section>` : "";
 
+  let nextSection = 7;
   const nonCompeteConfidentiality = (row.non_compete || row.confidentiality) ? `
     <section>
-      <h2>7. סודיות ואי-תחרות</h2>
+      <h2>${nextSection++}. סודיות ואי-תחרות</h2>
       ${row.confidentiality ? `<p>העובד/ת מתחייב/ת לשמור בסודיות מוחלטת על כל מידע עסקי, מסחרי ומקצועי שהגיע לידיעתו/ה במסגרת העבודה, הן במהלך תקופת ההעסקה והן לאחריה.</p>` : ""}
       ${row.non_compete ? `<p><strong>הגבלת תחרות:</strong> ${escapeHtml(row.non_compete)} - <em>יש לשים לב: תניות אי-תחרות כפופות למבחנים מחמירים (הלכת סער) ואינן אכיפות באופן גורף. לבדיקת עודד / עורך דין.</em></p>` : ""}
     </section>` : "";
 
   const additional = row.additional_terms ? `
     <section>
-      <h2>8. תנאים נוספים</h2>
+      <h2>${nextSection++}. תנאים נוספים</h2>
       <p>${escapeHtml(row.additional_terms).replace(/\n/g, "<br>")}</p>
     </section>` : "";
 
@@ -88,7 +89,7 @@ export function generateContractHtml(row: ContractGenerationRow): string {
   const fill = (v: string | null | undefined, hint: string) => (v && v.trim() ? escapeHtml(v) : `<span class="todo">[להשלים: ${hint}]</span>`);
   const noticeLaw = `
     <section class="notice-law">
-      <h2>9. פרטים שהחוק דורש בהודעה לעובד <small>(תוספת)</small></h2>
+      <h2>${nextSection}. פרטים שהחוק דורש בהודעה לעובד <small>(תוספת)</small></h2>
       <p class="muted">לפי סעיף 2(א) לחוק הודעה לעובד ולמועמד לעבודה (תנאי עבודה והליכי מיון וקבלה לעבודה), התשס״ב-2002. מה שמסומן "להשלים" — משלימים לפני החתימה.</p>
       <ol>
         <li>זהות המעסיק והעובד: ${fill(row.employer_name, "שם המעסיק")} / ${fill(row.employee_name, "שם העובד/ת")}</li>

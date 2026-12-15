@@ -60,7 +60,7 @@ export const TASK_TIERS = {
   email_routing: "cheap",
   concierge_routing: "cheap",
   health_probe: "cheap",
-  legal_qa: "light",
+  legal_qa: "standard",
   // Delivered documents in Arabic: a faithful translation of the finished Hebrew document.
   document_translation: "standard",
   // "כל מסמך ומסמך": proofreading (module C) and articles (module D).

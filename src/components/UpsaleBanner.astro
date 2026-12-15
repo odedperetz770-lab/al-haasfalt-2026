@@ -1,0 +1,81 @@
+---
+/**
+ * UpsaleBanner.astro (Item 0.27)
+ * Renders Oded's converted WebP upsale banners without cropping text at 390px or 1280px,
+ * and skips rendering if the banner points to the current page itself (no self-upsell).
+ */
+interface Props {
+  service:
+    | "cv"
+    | "database"
+    | "driver_shield"
+    | "goready"
+    | "small_claims"
+    | "statement_of_defense"
+    | "lectures";
+  class?: string;
+}
+
+const BANNERS = {
+  cv: {
+    src: "/images/upsale/cv.webp",
+    href: "/services/cv/",
+    alt: "משדרגים את קורות החיים — שירות כתיבת קורות חיים מקצועיים מותאם למערכות ATS וכתיבה מקצועית",
+  },
+  database: {
+    src: "/images/upsale/database.webp",
+    href: "/database/",
+    alt: "מאגר עסקים מוכן — עסקים מפולחים לפי טריטוריה וקטגוריה, רשימות מדויקות לעבודה מהירה בשטח",
+  },
+  driver_shield: {
+    src: "/images/upsale/driver-shield.webp",
+    href: "/services/driver-shield/",
+    alt: "מגן נהג — התמודדות עם דוחות תנועה ודוחות מוניציפליים בלי בירוקרטיה מיותרת",
+  },
+  goready: {
+    src: "/images/upsale/goready.webp",
+    href: "/goready/",
+    alt: "הולכים מוכנים — הכנה מלאה לדיון משפטי בלי בירוקרטיה מיותרת",
+  },
+  small_claims: {
+    src: "/images/upsale/small-claim-filing.webp",
+    href: "/services/small-claim-filing/",
+    alt: "תביעות קטנות — הגשת תביעה קטנה בקלות ובמהירות בלי בירוקרטיה מיותרת",
+  },
+  statement_of_defense: {
+    src: "/images/upsale/statement-of-defense.webp",
+    href: "/services/statement-of-defense/",
+    alt: "התגוננות מתביעה קטנה — הכנת כתב הגנה ברור ומדויק בלי בירוקרטיה מיותרת",
+  },
+  lectures: {
+    src: "/images/upsale/lectures.webp",
+    href: "/services/lectures/",
+    alt: "על האספלט — מכירות שטח שבונות יחסים, ההרצאה המעשית על מכירות בשטח, שריינו מקום",
+  },
+} as const;
+
+const { service, class: className = "" } = Astro.props;
+const item = BANNERS[service];
+const currentNorm = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const targetNorm = item.href.replace(/\/+$/, "") || "/";
+const show = item && currentNorm !== targetNorm;
+---
+
+{show && (
+  <a
+    href={item.href}
+    class:list={[
+      "block w-full overflow-hidden rounded-[9px] border border-slate-200 bg-white shadow-xs hover:border-[var(--color-sign-blue)] transition-colors no-underline",
+      className,
+    ]}
+    data-upsale-banner={service}
+  >
+    <img
+      src={item.src}
+      alt={item.alt}
+      loading="lazy"
+      decoding="async"
+      class="block w-full h-auto object-contain"
+    />
+  </a>
+)}

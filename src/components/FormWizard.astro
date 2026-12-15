@@ -71,19 +71,19 @@
 
 <script>
   import { LINE_ICONS, iconForEmoji, type LineIconName } from "../lib/line-icons";
-  const ICONS: Array<[RegExp, string]> = [
-    [/תאריך|מתי|date/i, "📅"],
-    [/טלפון|נייד|phone/i, "📞"],
-    [/מייל|email/i, "✉️"],
-    [/סכום|₪|amount|מחיר/i, "💰"],
-    [/עיר|שלוח|כתובת|מקום|city/i, "📍"],
-    [/שם|name/i, "👤"],
-    [/רכב|דוח|רישוי/i, "🚗"],
+  const ICON_PATTERNS: Array<[RegExp, LineIconName]> = [
+    [/תאריך|מתי|date/i, "calendar"],
+    [/טלפון|נייד|phone/i, "phone"],
+    [/מייל|email/i, "mail"],
+    [/סכום|₪|amount|מחיר|שכר|פיקדון|קנס/i, "money"],
+    [/עיר|שלוח|כתובת|מקום|רשות|ענף|city/i, "pin"],
+    [/שם|name/i, "user"],
+    [/רכב|דוח|רישוי/i, "car"],
   ];
-  const iconFor = (label: string, el: Element | null) => {
-    if (el instanceof HTMLTextAreaElement) return "📝";
-    for (const [re, icon] of ICONS) if (re.test(label)) return icon;
-    return "•";
+  const iconSvgFor = (label: string, el: Element | null): string => {
+    if (el instanceof HTMLTextAreaElement) return LINE_ICONS.pencil;
+    for (const [re, name] of ICON_PATTERNS) if (re.test(label)) return LINE_ICONS[name];
+    return LINE_ICONS.doc;
   };
 
   /** Plain-Hebrew reason why a field blocks moving on, and what to do. */
@@ -110,22 +110,59 @@
 
   function getVisibleText(el: Element): string {
     const clone = el.cloneNode(true) as HTMLElement;
-    clone.querySelectorAll('[hidden], .hidden, [aria-hidden="true"]').forEach((h) => h.remove());
+    clone.querySelectorAll('[hidden], .hidden, [aria-hidden="true"], .konus-help-btn, [data-konus-help], button').forEach((h) => h.remove());
     return clean(clone.textContent || "");
   }
 
-  function fieldValue(box: Element): string {
+  function formatMoneyIfApplicable(title: string, box: Element, raw: string): string {
+    const numOnly = raw.replace(/[,₪\s]/g, "");
+    if (!/^\d+(?:\.\d+)?$/.test(numOnly)) return raw;
+    const ctrl = box.matches("input") ? box : box.querySelector("input");
+    const key = `${title} ${(ctrl as HTMLInputElement | null)?.name || ""} ${(ctrl as HTMLInputElement | null)?.id || ""}`;
+    if (/סכום|קנס|שכר|משכורת|פיקדון|פיצוי|חוב|עמלה|מחיר|amount|fine|salary|wage|deposit|sum|price/i.test(key)) {
+      const n = Number(numOnly);
+      if (Number.isFinite(n)) return `${n.toLocaleString("he-IL")} ₪`;
+    }
+    return raw;
+  }
+
+  function fieldValue(box: Element, title = ""): string {
     const parts: string[] = [];
+    const sc = box.matches("[data-searchable-choice]") ? box : box.querySelector("[data-searchable-choice]");
+    if (sc) {
+      const searchIn = sc.querySelector<HTMLInputElement>("input[type='search']");
+      const hid = sc.querySelector<HTMLInputElement>("input[type='hidden']");
+      const picked = hid?.value?.trim();
+      const disp = searchIn?.value?.trim();
+      if (picked && disp) return disp;
+      if (picked) return picked;
+    }
+    const hd = box.matches("[data-hebrew-date]") ? box : box.querySelector("[data-hebrew-date]");
+    if (hd) {
+      const iso = hd.querySelector<HTMLInputElement>("[data-iso]")?.value?.trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(iso || "")) {
+        const [y, m, d] = iso!.split("-");
+        return `${d}.${m}.${y}`;
+      }
+    }
     const controls = box.matches("input, select, textarea") ? [box] : Array.from(box.querySelectorAll("input, select, textarea"));
     controls.forEach((el) => {
       if (el instanceof HTMLInputElement) {
         if (["hidden", "checkbox", "radio", "file", "button", "submit"].includes(el.type)) {
-          if ((el.type === "checkbox" || el.type === "radio") && el.checked && el.closest("label")) {
-            parts.push(getVisibleText(el.closest("label")!));
+          if ((el.type === "checkbox" || el.type === "radio") && el.checked) {
+            const lbl = el.closest("label") || (el.id ? document.querySelector(`label[for="${CSS.escape(el.id)}"]`) : null);
+            parts.push(lbl ? getVisibleText(lbl) : el.value);
           }
           return;
         }
-        if (el.value.trim()) parts.push(el.value.trim());
+        if (el.value.trim()) {
+          if (el.type === "date" && /^\d{4}-\d{2}-\d{2}$/.test(el.value.trim())) {
+            const [y, m, d] = el.value.trim().split("-");
+            parts.push(`${d}.${m}.${y}`);
+          } else {
+            parts.push(formatMoneyIfApplicable(title, el, el.value.trim()));
+          }
+        }
       } else if (el instanceof HTMLSelectElement) {
         const opt = el.selectedOptions[0];
         if (opt && el.value) parts.push(clean(opt.textContent || el.value));
@@ -134,17 +171,18 @@
         parts.push(v.length > 90 ? v.slice(0, 90) + "…" : v);
       }
     });
-    return [...new Set(parts)].join(" · ");
+    return [...new Set(parts.filter(Boolean))].join(" · ");
   }
 
   function summarize(steps: HTMLElement[], upto: number, go: (i: number, scroll?: boolean) => void): HTMLElement[] {
     const items: HTMLElement[] = [];
-    const add = (icon: string, title: string, value: string, stepIndex: number) => {
+    const add = (iconSvg: string, title: string, value: string, stepIndex: number) => {
       const item = document.createElement("div");
       item.className = "fw-sum-item";
       const ic = document.createElement("div");
-      ic.className = "fw-sum-icon";
-      ic.textContent = icon;
+      ic.className = "fw-sum-icon text-[var(--color-sign-blue)]";
+      ic.setAttribute("aria-hidden", "true");
+      ic.innerHTML = iconSvg;
       const body = document.createElement("div");
       body.style.minWidth = "0";
       const b = document.createElement("b");
@@ -162,29 +200,40 @@
     };
     steps.slice(0, upto).forEach((step, i) => {
       const used: Element[] = [];
+      step.querySelectorAll("fieldset").forEach((fs) => {
+        if (fs.closest("[data-wizard-summary-skip]") || fs.closest("[hidden], .hidden")) return;
+        const legend = fs.querySelector("legend");
+        const title = legend ? getVisibleText(legend) : "";
+        const value = fieldValue(fs, title);
+        if (title && value) {
+          used.push(fs);
+          add(iconSvgFor(title, fs), title, value, i);
+        }
+      });
       step.querySelectorAll("label").forEach((label) => {
-        if (label.closest("[data-wizard-summary-skip]")) return;
+        if (label.closest("[data-wizard-summary-skip]") || label.closest("[hidden], .hidden")) return;
+        if (used.some((u) => u.contains(label))) return;
         // A label with for= points at its field; otherwise the field lives in the label's parent.
         const target = label.htmlFor ? document.getElementById(label.htmlFor) : null;
-        const box = target ?? label.parentElement;
+        const box = target?.closest("[data-searchable-choice], [data-hebrew-date]") ?? target ?? label.parentElement;
         // Skip labels that wrap a control (checkboxes, sub-fields) and sub-labels of a field already listed.
         if (!box || label.querySelector("input, select, textarea")) return;
         if (!target && used.some((u) => u.contains(box))) return;
+        if (box.closest("[hidden], .hidden")) return;
         used.push(box);
         const title = getVisibleText(label);
-        let value = fieldValue(box);
+        let value = fieldValue(box, title);
         // "Other / free text" choices keep the typed text in a following input: show that instead.
         if (target instanceof HTMLSelectElement) {
           let sib = target.nextElementSibling;
           for (let n = 0; sib && n < 3 && sib.tagName !== "LABEL"; n++, sib = sib.nextElementSibling) {
-            // Earlier steps are hidden, so check the field's own hidden class rather than layout.
             if (sib instanceof HTMLInputElement && sib.type === "text" && !sib.classList.contains("hidden") && sib.value.trim()) value = sib.value.trim();
           }
         }
-        if (title && value) add(iconFor(title, box.matches("input, textarea, select") ? box : box.querySelector("input, textarea, select")), title, value, i);
+        if (title && value) add(iconSvgFor(title, box.matches("input, textarea, select") ? box : box.querySelector("input, textarea, select")), title, value, i);
       });
       const files = step.querySelectorAll(".fup-card").length;
-      if (files) add("📎", "קבצים שצורפו", `${files} קבצים`, i);
+      if (files) add(LINE_ICONS.clip, "קבצים שצורפו", `${files} קבצים`, i);
     });
     return items;
   }

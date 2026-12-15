@@ -8,7 +8,7 @@ import SelfRepresentationNote from "../components/SelfRepresentationNote.astro";
   title="יש לי שאלה | על האספלט"
   description="שאלה משפטית? בוחרים נושא, עונים על שתי שאלות קצרות וכותבים את השאלה. התשובה נכתבת רק מתוך לשון החוק, פסקי דין ומקורות רשמיים שבמאגר — עם הפניה לכל מקור."
 >
-  <main class="max-w-3xl mx-auto px-4 pt-8 pb-6 sm:pb-10" dir="rtl">
+  <div class="max-w-3xl mx-auto px-4 pt-8 pb-6 sm:pb-10" dir="rtl">
     <header class="mb-6">
       <h1 class="text-2xl sm:text-3xl font-black text-slate-900">❓ יש לי שאלה</h1>
       <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">
@@ -99,14 +99,10 @@ import SelfRepresentationNote from "../components/SelfRepresentationNote.astro";
     <section id="ask-step-2" class="hidden" aria-labelledby="ask-t2">
       <div class="flex items-center justify-between mb-4">
         <h2 id="ask-t2" class="ask-h mb-0">כמה פרטים קצרים</h2>
-        <button type="button" class="ask-back inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition shadow-xs cursor-pointer" data-back="1">
-          <span aria-hidden="true">→</span>
-          <span>חזרה לנושא</span>
-        </button>
       </div>
       <div id="ask-clarify" class="space-y-5"></div>
       <div class="mt-5 flex gap-3">
-        <button type="button" class="ask-back" data-back="1">→ חזרה</button>
+        <button type="button" class="ask-back" data-back="1">→ חזרה לנושא</button>
         <button type="button" id="ask-to-3" class="ask-primary">המשך ←</button>
       </div>
     </section>
@@ -114,10 +110,6 @@ import SelfRepresentationNote from "../components/SelfRepresentationNote.astro";
     <section id="ask-step-3" class="hidden" aria-labelledby="ask-t3">
       <div class="flex items-center justify-between mb-4">
         <h2 id="ask-t3" class="ask-h mb-0">תיאור השאלה או המקרה</h2>
-        <button type="button" class="ask-back inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition shadow-xs cursor-pointer" data-back="2">
-          <span aria-hidden="true">→</span>
-          <span>חזרה לשלב הקודם</span>
-        </button>
       </div>
       <p id="ask-sensitive" class="hidden mb-3 rounded-xl bg-amber-50 border border-amber-200 p-3 text-sm text-amber-900">
         בנושא הזה נענה רק על זכויות כלליות, ונפנה אותך לייצוג משפטי. אל תכתבו כאן פרטים מזהים או פרטים על החשד עצמו.
@@ -125,7 +117,7 @@ import SelfRepresentationNote from "../components/SelfRepresentationNote.astro";
       <div class="space-y-2">
         <div class="flex items-center justify-between">
           <label for="ask-q" class="block text-sm font-bold text-slate-800">תארו את המקרה והשאלה שלכם:</label>
-          <span id="ask-q-count" class="text-xs text-slate-600 font-mono font-medium">0 / 1200</span>
+          <span id="ask-q-count" dir="ltr" class="text-xs text-slate-600 font-mono font-medium">0 / 1200</span>
         </div>
         <textarea
           id="ask-q"
@@ -143,7 +135,7 @@ import SelfRepresentationNote from "../components/SelfRepresentationNote.astro";
       </div>
       <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
         <div class="flex gap-3">
-          <button type="button" class="ask-back" data-back="2">→ חזרה</button>
+          <button type="button" class="ask-back" data-back="2">→ חזרה לשלב הקודם</button>
           <button type="button" id="ask-send" class="ask-primary inline-flex items-center justify-center gap-2">
             <span>קבלת מידע משפטי כללי</span>
             <span aria-hidden="true">←</span>
@@ -250,7 +242,7 @@ import SelfRepresentationNote from "../components/SelfRepresentationNote.astro";
     </section>
 
     <SelfRepresentationNote class="mt-6" />
-  </main>
+  </div>
 </BaseLayout>
 
 <style is:global>
@@ -488,61 +480,107 @@ import SelfRepresentationNote from "../components/SelfRepresentationNote.astro";
     window.print();
   });
 
+  function renderInlineMd(raw: string): string {
+    let s = raw
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-[var(--color-sign-blue)] font-bold underline">$1</a>')
+      .replace(/\[(\d+)\]/g, (_m, num) => `<a href="#qa-source-${num}" class="qa-cite-badge" title="קפיצה למקור [${num}]">[${num}]</a>`)
+      .replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold text-slate-950">$1</strong>')
+      .replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g, '$1<em>$2</em>');
+    return s;
+  }
+
   function renderMarkdown(md: string): string {
     if (!md) return "";
-    let html = md
+    const escaped = md
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;");
 
-    // Headers
-    html = html.replace(/^###\s+(.+)$/gm, (_m, title) => {
-      return `<h3 class="text-base sm:text-lg font-black text-slate-900 mt-6 mb-2.5 pb-1 border-b border-slate-100 flex items-center gap-2">${title}</h3>`;
-    });
-    html = html.replace(/^##\s+(.+)$/gm, (_m, title) => {
-      return `<h2 class="text-lg sm:text-xl font-black text-slate-900 mt-7 mb-3 pb-1.5 border-b border-slate-200 flex items-center gap-2">${title}</h2>`;
-    });
-
-    // Citations [1], [2] -> link to anchor #qa-source-X
-    html = html.replace(/\[(\d+)\]/g, (_m, num) => {
-      return `<a href="#qa-source-${num}" class="qa-cite-badge" title="קפיצה למקור [${num}]">[${num}]</a>`;
-    });
-
-    // Bold text **text**
-    html = html.replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold text-slate-950">$1</strong>');
-
-    // Bullet and numbered lists
-    const lines = html.split("\n");
+    const lines = escaped.split(/\r?\n/);
     const outLines: string[] = [];
     let inUl = false;
     let inOl = false;
 
-    for (const line of lines) {
-      const trimmed = line.trim();
+    const closeLists = () => {
+      if (inUl) { outLines.push("</ul>"); inUl = false; }
+      if (inOl) { outLines.push("</ol>"); inOl = false; }
+    };
+
+    const parseTableRow = (row: string) =>
+      row.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => renderInlineMd(c.trim()));
+
+    for (let i = 0; i < lines.length; i++) {
+      const trimmed = lines[i].trim();
+      if (!trimmed) {
+        closeLists();
+        continue;
+      }
+
+      if (/^---+$/.test(trimmed) || /^\*\*\*+$/.test(trimmed)) {
+        closeLists();
+        outLines.push('<hr class="my-4 border-slate-200" />');
+        continue;
+      }
+
+      // Markdown table: header row followed by |---| separator row
+      if (trimmed.includes("|") && i + 1 < lines.length && /^\|?[\s:|-]+\|[\s:|-]*$/.test(lines[i + 1].trim())) {
+        closeLists();
+        const headers = parseTableRow(trimmed);
+        i += 1; // skip separator
+        const bodyRows: string[][] = [];
+        while (i + 1 < lines.length && lines[i + 1].trim().includes("|")) {
+          i += 1;
+          bodyRows.push(parseTableRow(lines[i]));
+        }
+        const ths = headers.map((h) => `<th class="px-3 py-2 text-right font-bold text-slate-900 bg-slate-100 border border-slate-200">${h}</th>`).join("");
+        const trs = bodyRows
+          .map((cols) => `<tr>${cols.map((c) => `<td class="px-3 py-2 text-right text-slate-800 border border-slate-200">${c}</td>`).join("")}</tr>`)
+          .join("");
+        outLines.push(`<div class="overflow-x-auto my-3 rounded-xl border border-slate-200"><table class="w-full text-xs sm:text-sm border-collapse"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`);
+        continue;
+      }
+
+      const h4 = trimmed.match(/^####\s+(.+)$/);
+      if (h4) {
+        closeLists();
+        outLines.push(`<h4 class="text-sm sm:text-base font-bold text-slate-900 mt-4 mb-1.5">${renderInlineMd(h4[1])}</h4>`);
+        continue;
+      }
+      const h3 = trimmed.match(/^###\s+(.+)$/);
+      if (h3) {
+        closeLists();
+        outLines.push(`<h3 class="text-base sm:text-lg font-black text-slate-900 mt-6 mb-2.5 pb-1 border-b border-slate-100 flex items-center gap-2">${renderInlineMd(h3[1])}</h3>`);
+        continue;
+      }
+      const h2 = trimmed.match(/^##\s+(.+)$/);
+      if (h2) {
+        closeLists();
+        outLines.push(`<h2 class="text-lg sm:text-xl font-black text-slate-900 mt-7 mb-3 pb-1.5 border-b border-slate-200 flex items-center gap-2">${renderInlineMd(h2[1])}</h2>`);
+        continue;
+      }
+      const h1 = trimmed.match(/^#\s+(.+)$/);
+      if (h1) {
+        closeLists();
+        outLines.push(`<h2 class="text-lg sm:text-xl font-black text-slate-900 mt-7 mb-3 pb-1.5 border-b border-slate-200">${renderInlineMd(h1[1])}</h2>`);
+        continue;
+      }
+
       const ulMatch = trimmed.match(/^[-*•]\s+(.+)$/);
       const olMatch = trimmed.match(/^(\d+)\.\s+(.+)$/);
-
       if (ulMatch) {
         if (inOl) { outLines.push("</ol>"); inOl = false; }
         if (!inUl) { outLines.push('<ul class="my-2.5 space-y-1.5 pr-4 list-disc text-slate-700">'); inUl = true; }
-        outLines.push(`<li>${ulMatch[1]}</li>`);
+        outLines.push(`<li>${renderInlineMd(ulMatch[1])}</li>`);
       } else if (olMatch) {
         if (inUl) { outLines.push("</ul>"); inUl = false; }
         if (!inOl) { outLines.push('<ol class="my-2.5 space-y-1.5 pr-4 list-decimal text-slate-700">'); inOl = true; }
-        outLines.push(`<li>${olMatch[2]}</li>`);
+        outLines.push(`<li>${renderInlineMd(olMatch[2])}</li>`);
       } else {
-        if (inUl) { outLines.push("</ul>"); inUl = false; }
-        if (inOl) { outLines.push("</ol>"); inOl = false; }
-        if (trimmed.startsWith("<h3") || trimmed.startsWith("<h2")) {
-          outLines.push(trimmed);
-        } else if (trimmed.length > 0) {
-          outLines.push(`<p class="my-2.5 leading-relaxed text-slate-800">${trimmed}</p>`);
-        }
+        closeLists();
+        outLines.push(`<p class="my-2.5 leading-relaxed text-slate-800">${renderInlineMd(trimmed)}</p>`);
       }
     }
-    if (inUl) outLines.push("</ul>");
-    if (inOl) outLines.push("</ol>");
-
+    closeLists();
     return outLines.join("\n");
   }
 

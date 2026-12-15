@@ -56,11 +56,11 @@ const execSegments = [
 ];
 
 const execTemplates = [
-  { id: "executive", name: "תבנית בכירים ומנהלים", sub: "בורדו / סריף יוקרתי" },
-  { id: "boardroom", name: "Boardroom", sub: "מסגרת זהב 2px כהה" },
-  { id: "summit", name: "Summit", sub: "רצועה כהה תואמת ATS" },
-  { id: "ledger", name: "Ledger", sub: "קווי זהב דקים ונקיים" },
-  { id: "atlas", name: "Atlas", sub: "מרכוז קלאסי כפול" },
+  { id: "executive", name: "תבנית בכירים ומנהלים", sub: "עיצוב קלאסי מאוזן" },
+  { id: "boardroom", name: "Boardroom", sub: "מסגרת כהה מכובדת" },
+  { id: "summit", name: "Summit", sub: "פס עליון כהה בולט" },
+  { id: "ledger", name: "Ledger", sub: "פריסה נקייה בקווים" },
+  { id: "atlas", name: "Atlas", sub: "כותרת ממורכזת והיררכיה" },
 ] as const;
 
 const workAreas = ["צפון", "ירושלים והסביבה", "דרום", "שרון", "שרון והמרכז", "העמקים", "מרכז", "ארצי"];
@@ -303,7 +303,7 @@ const STAGE3_COPY_AR = {
             </div>
             <!-- TODO: תוכן ממתין לאישור עודד: הודעות פרטיות ליד העלאת קובץ ותמונה (21.11.2026) -->
             <p id="cvp-file-privacy" class="text-xs text-slate-600">אחרי השליחה הקובץ והטקסט נשלחים לשרת שלנו ולשירות בינה מלאכותית חיצוני, רק כדי להפיק את קורות החיים. כדאי לא לכלול מידע אישי שלא נחוץ למשרה (למשל מספר זהות). מה נשמר ומתי נמחק: <a href="/privacy/" target="_blank" rel="noopener noreferrer" class="font-bold underline">מדיניות הפרטיות</a>.</p>
-            <FieldHint kind="upload" text={`חובה. PDF או Word (DOCX), עד ${maxMb}MB.`} example="למשל: cv-shetach.pdf" />
+            <FieldHint kind="upload" text={`העלו קובץ קיים (PDF או Word, עד ${maxMb}MB) או בנו מאפס למטה.`} example="למשל: cv-shetach.pdf" />
             <p class="text-xs text-slate-600">אין לכם קובץ? <a href="/tools/resume-builder/" class="font-bold text-[var(--color-sign-blue-dark)] underline underline-offset-2">בונים קורות חיים מאפס</a></p>
             <HowToUpload />
             <p id="cvp-file-error" class="hidden mt-2 text-xs font-medium text-rose-600"></p>
@@ -312,7 +312,7 @@ const STAGE3_COPY_AR = {
 
           <!-- Track Selection -->
           <fieldset class="border-0 p-0 m-0">
-            <label for="cvp-role" class="block font-bold text-slate-900 text-xs sm:text-sm mb-2">מסלול קורות חיים</label>
+            <legend class="block font-bold text-slate-900 text-xs sm:text-sm mb-2">מסלול קורות חיים</legend>
             <div class="grid sm:grid-cols-3 gap-3.5">
               <label
                 data-track-card="general"
@@ -364,7 +364,7 @@ const STAGE3_COPY_AR = {
             </h4>
             <div class="grid sm:grid-cols-2 gap-4">
               <FormField id="cvp-name" name="name" label="שם מלא" required minlength="2" maxlength="100" autocomplete="name" placeholder="שם פרטי ומשפחה" />
-              <FormField id="cvp-phone" name="phone" label="טלפון נייד" type="tel" required minlength="9" maxlength="15" pattern="0[0-9\-]{8,14}" autocomplete="tel" placeholder="050-0000000" />
+              <FormField id="cvp-phone" name="phone" label="טלפון נייד" type="tel" required minlength="9" maxlength="15" pattern="0[0-9\-]{8,14}" autocomplete="tel" placeholder="050-1234567" />
             </div>
             <div class="grid sm:grid-cols-2 gap-4">
               <FormField id="cvp-email" name="email" label="אימייל לקבלת הקובץ" type="email" required maxlength="150" autocomplete="email" placeholder="your@email.com" />
@@ -575,7 +575,7 @@ const STAGE3_COPY_AR = {
             <div class="grid sm:grid-cols-2 gap-2.5">
               {
                 execSegments.map((v) => (
-                  <label for="cvp-board" class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 bg-white cursor-pointer hover:border-[#222120] text-xs">
+                  <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 bg-white cursor-pointer hover:border-[#222120] text-xs">
                     <input type="checkbox" name="execSegments" value={v} class="h-4 w-4 text-[#222120]" />
                     <span class="font-semibold text-slate-800">{v}</span>
                   </label>
@@ -666,11 +666,11 @@ const STAGE3_COPY_AR = {
               {
                 languages.map((lang) => (
                   <div class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 bg-white">
-                    <label for="f-cvpolishform-11" class="flex items-center gap-2 flex-1 min-h-[44px] cursor-pointer font-bold text-xs text-slate-800">
+                    <label class="flex items-center gap-2 flex-1 min-h-[44px] cursor-pointer font-bold text-xs text-slate-800">
                       <input type="checkbox" name={lang.flag} class="h-4 w-4 text-[#222120] rounded" />
                       {lang.label}
                     </label>
-                    <select id="f-cvpolishform-11" name={lang.level} class="rounded-lg border border-slate-200 px-2 py-1 text-xs bg-slate-50">
+                    <select aria-label={`רמת ${lang.label}`} name={lang.level} class="rounded-lg border border-slate-200 px-2 py-1 text-xs bg-slate-50">
                       <option value="">רמה</option>
                       {langLevels.map((lv) => <option value={lv}>{lv}</option>)}
                     </select>
@@ -690,7 +690,7 @@ const STAGE3_COPY_AR = {
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {
                 militaryOptions.map((opt) => (
-                  <label for="cvp-standout" class="flex items-center gap-2 p-2 min-h-[44px] rounded-xl border border-slate-200 bg-white cursor-pointer hover:border-[#222120] text-xs">
+                  <label class="flex items-center gap-2 p-2 min-h-[44px] rounded-xl border border-slate-200 bg-white cursor-pointer hover:border-[#222120] text-xs">
                     <input type="radio" name="militaryService" value={opt} class="h-3.5 w-3.5 text-[#222120]" />
                     <span class="font-medium text-slate-800">{opt}</span>
                   </label>
@@ -719,7 +719,7 @@ const STAGE3_COPY_AR = {
               <textarea id="cvp-free-text" name="freeText" rows="2" placeholder="כל דבר נוסף שחשוב שנדע" class={`${fieldClass} resize-y`}></textarea>
             </div>
             <div>
-              <label for="cvp-cover-notes" class="flex items-center gap-2.5 min-h-[44px] text-sm font-bold text-gray-800 cursor-pointer">
+              <label for="cvp-cover-on" class="flex items-center gap-2.5 min-h-[44px] text-sm font-bold text-gray-800 cursor-pointer">
                 <input type="checkbox" id="cvp-cover-on" name="coverLetterRequested" value="1" class="rounded border-gray-300 text-[#222120] focus:ring-[#BDBAB2]" />
                 <span>מכתב מקדים (אופציונלי)</span>
               </label>
@@ -814,7 +814,7 @@ const STAGE3_COPY_AR = {
           </div>
           <div class="flex items-center gap-2">
             <span id="cv-pv-scale-badge" class="text-[10px] sm:text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">קנה מידה: 100%</span>
-            <span class="text-[10px] sm:text-[11px] font-bold text-amber-900 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">0ms סנכרון</span>
+            <span class="text-[10px] sm:text-[11px] font-bold text-amber-900 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">עדכון חי</span>
           </div>
         </div>
 
@@ -871,13 +871,19 @@ const STAGE3_COPY_AR = {
               );
             })}
           </div>
+          <div class="flex flex-wrap items-center gap-2 pt-1.5 border-t border-slate-200/80" role="radiogroup" aria-label="תמונה בקורות החיים">
+            <span class="text-[11px] font-bold text-[#45474D]">תמונה:</span>
+            <button type="button" role="radio" data-cv-photo-btn="none" aria-checked="true" class="min-h-[32px] px-2.5 py-1 rounded-xl border border-[#222120] bg-[#222120] text-white text-[11px] font-bold cursor-pointer">ללא תמונה</button>
+            <button type="button" role="radio" data-cv-photo-btn="upload" aria-checked="false" class="min-h-[32px] px-2.5 py-1 rounded-xl border border-slate-300 bg-white text-slate-800 text-[11px] font-bold cursor-pointer hover:border-[var(--color-sign-blue-dark)]">עם תמונה</button>
+            <span id="cv-design-photo-note" class="hidden text-[10px] font-bold text-amber-800">לתבנית זו אין גרסה עם תמונה</span>
+          </div>
         </div>
 
-        <!-- 5 Executive Templates Hot-Swap Switcher (shown in Executive track) -->
+        <!-- Executive Templates Switcher (shown in Executive track) -->
         <div id="cv-exec-template-bar" class:list={["mb-3 p-2.5 rounded-[9px] bg-[#FCFCFA] border border-[#DEDCD6]", defaultTrack !== "executive" && "hidden"]}>
           <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[11px] font-extrabold text-[#222120]">תבניות בכירים נתמכות (Hot-Swapping):</span>
-            <span class="text-[10px] font-semibold text-[#5E5C57]">שמירת נתונים מלאה</span>
+            <span class="text-[11px] font-extrabold text-[#222120]">עיצובי בכירים לבחירה:</span>
+            <span class="text-[10px] font-semibold text-[#5E5C57]">מעבר מיידי בלי לאבד נתונים</span>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5" role="radiogroup" aria-label="תבנית בכירים">
             {
@@ -923,30 +929,37 @@ const STAGE3_COPY_AR = {
               <div class="bg-[var(--color-ground)] cv-accent-stripe h-1.5 from-[#222120] via-[var(--color-sign-blue)] to-[#222120] rounded-full mb-2"></div>
 
               <!-- Candidate Header -->
-              <div class="border-b border-slate-200 pb-3 text-right">
+              <div class="cv-pv-header border-b border-slate-200 pb-3 text-right">
                 <div class="flex items-start justify-between gap-3">
-                  <div>
-                    <h3 id="cv-pv-name" class="text-xl sm:text-2xl font-black text-[#222120] tracking-tight">אלון כרמלי</h3>
-                    <p id="cv-pv-role" class="text-xs sm:text-sm font-bold text-[#55304A] mt-0.5">סוכן מכירות שטח B2B / מנהל תיקי לקוחות</p>
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div id="cv-pv-photo-wrap" class="hidden shrink-0 w-14 h-14 rounded-full overflow-hidden border-2 border-slate-300 bg-slate-100 flex items-center justify-center text-[9px] font-bold text-slate-500 text-center leading-tight">
+                      <img id="cv-pv-photo-img" alt="תמונת מועמד" class="hidden w-full h-full object-cover" />
+                      <span id="cv-pv-photo-ph">מקום לתמונה</span>
+                    </div>
+                    <div class="min-w-0">
+                      <h3 id="cv-pv-name" class="text-xl sm:text-2xl font-black text-slate-400 tracking-tight">שמכם יופיע כאן (דוגמה)</h3>
+                      <p id="cv-pv-role" class="text-xs sm:text-sm font-bold text-slate-400 mt-0.5">התפקיד המבוקש (דוגמה)</p>
+                    </div>
                   </div>
                   <div class="text-left shrink-0">
-                    <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 block">פורמט מותאם ATS</span>
-                    <span class="cv-ats-badge text-[10px] font-extrabold text-[#222120] bg-slate-100 px-2 py-0.5 rounded border border-slate-200 inline-block mt-0.5">על האספלט PRO</span>
+                    <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 block">תצוגה מקדימה</span>
+                    <span class="cv-ats-badge text-[10px] font-extrabold text-[#222120] bg-slate-100 px-2 py-0.5 rounded border border-slate-200 inline-block mt-0.5">תואם מערכות סינון</span>
                   </div>
                 </div>
 
                 <!-- Contact Pills -->
                 <div class="flex flex-wrap items-center gap-2 mt-2.5 text-[10px] sm:text-[11px] text-slate-600">
                   <span class="inline-flex items-center gap-1 font-medium bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
-                    <span>📞</span> <span id="cv-pv-phone" class="text-slate-400">הטלפון שלכם</span>
+                    <span id="cv-pv-phone" class="text-slate-400">הטלפון שלכם</span>
                   </span>
                   <span class="inline-flex items-center gap-1 font-medium bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
-                    <span>✉️</span> <span id="cv-pv-email" class="text-slate-400">המייל שלכם</span>
+                    <span id="cv-pv-email" class="text-slate-400">המייל שלכם</span>
                   </span>
                   <span class="inline-flex items-center gap-1 font-medium bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
-                    <span>📍</span> <span id="cv-pv-location">מרכז / ארצי</span>
+                    <span id="cv-pv-location" class="text-slate-400">אזור ועיר (מהטופס)</span>
                   </span>
                 </div>
+                <p id="cv-pv-photo-unsupported" class="hidden mt-1.5 text-[10px] font-bold text-amber-800">לתבנית זו אין מקום לתמונה — העיצוב נשמר ללא תמונה.</p>
               </div>
 
               <!-- Profile / Summary -->
@@ -955,8 +968,8 @@ const STAGE3_COPY_AR = {
                   <span class="w-2 h-2 rounded-full bg-[#BDBAB2]"></span>
                   תמצית מקצועית ופרופיל אישי
                 </h4>
-                <div id="cv-pv-summary" class="text-[10px] sm:text-[11px] text-slate-700 leading-relaxed bg-slate-50/80 p-2.5 rounded-lg border border-slate-200/70 font-medium">
-                  איש מכירות שטח B2B ממוקד תוצאות, בעל יכולת מוכחת בפיתוח שווקים, עמידה ביעדי מכירות, ניהול תיקי לקוחות ומשא ומתן מסחרי.
+                <div id="cv-pv-summary" class="text-[10px] sm:text-[11px] text-slate-400 leading-relaxed bg-slate-50/80 p-2.5 rounded-lg border border-slate-200/70 font-medium">
+                  דוגמה: תמצית אישית תיבנה מתוך הפרטים שתכתבו כאן (לא ממציאים נתונים).
                 </div>
               </div>
 
@@ -1090,18 +1103,39 @@ const STAGE3_COPY_AR = {
     line-height: 1.2;
     color: var(--metric-label-color, #62585b);
   }
-  /* 5 Executive Template Theme Variations in Live Preview */
+  /* 5 Executive Template Visual Themes in Live A4 Preview */
+  .cv-a4-preview[data-exec-theme="executive"] {
+    border-top: 6px solid #881337;
+  }
   .cv-a4-preview[data-exec-theme="executive"] #cv-pv-key-achievements {
     --card-bg: #faf6f6;
     --amber-gold: #7d2338;
     --metric-value-color: #7d2338;
     --metric-label-color: #62585b;
   }
+  .cv-a4-preview[data-exec-theme="boardroom"] {
+    border: 2px solid #92400E;
+    background: #fcfaf7;
+  }
+  .cv-a4-preview[data-exec-theme="boardroom"] .cv-pv-header {
+    border-bottom: 2px solid #92400E;
+  }
   .cv-a4-preview[data-exec-theme="boardroom"] #cv-pv-key-achievements .achievement-card {
     background-color: #222120;
     border: 2px solid var(--color-sign-blue-dark);
     --metric-value-color: var(--color-sign-blue-dark);
     --metric-label-color: #F2F1EE;
+  }
+  .cv-a4-preview[data-exec-theme="summit"] .cv-pv-header {
+    background: #1e293b;
+    color: #ffffff;
+    padding: 12px 14px;
+    border-radius: 6px;
+    border-bottom: 0;
+  }
+  .cv-a4-preview[data-exec-theme="summit"] .cv-pv-header #cv-pv-name,
+  .cv-a4-preview[data-exec-theme="summit"] .cv-pv-header #cv-pv-role {
+    color: #ffffff !important;
   }
   .cv-a4-preview[data-exec-theme="summit"] #cv-pv-key-achievements {
     background-color: #222120;
@@ -1114,6 +1148,14 @@ const STAGE3_COPY_AR = {
     --metric-value-color: var(--color-sign-blue-dark);
     --metric-label-color: #F2F1EE;
   }
+  .cv-a4-preview[data-exec-theme="ledger"] {
+    border-right: 6px solid #1A52A6;
+    background: #ffffff;
+  }
+  .cv-a4-preview[data-exec-theme="ledger"] h4 {
+    border-bottom: 1px solid #1A52A6;
+    padding-bottom: 2px;
+  }
   .cv-a4-preview[data-exec-theme="ledger"] #cv-pv-key-achievements .achievement-card {
     background-color: transparent;
     border-top: 1px solid var(--color-sign-blue-dark);
@@ -1122,6 +1164,17 @@ const STAGE3_COPY_AR = {
     border-radius: 0;
     --metric-value-color: #222120;
     --metric-label-color: #596476;
+  }
+  .cv-a4-preview[data-exec-theme="atlas"] .cv-pv-header {
+    text-align: center;
+    border-bottom: 2px double #334155;
+  }
+  .cv-a4-preview[data-exec-theme="atlas"] .cv-pv-header > div {
+    flex-direction: column;
+    align-items: center;
+  }
+  .cv-a4-preview[data-exec-theme="atlas"] .cv-pv-header > div + div {
+    justify-content: center;
   }
   .cv-a4-preview[data-exec-theme="atlas"] #cv-pv-key-achievements {
     justify-content: center;
@@ -1256,12 +1309,20 @@ const STAGE3_COPY_AR = {
     const execGrade = (form.querySelector<HTMLSelectElement>('[data-track-panel="executive"] select[name="experience"]')?.value || '').trim();
 
     const pvName = document.getElementById("cv-pv-name");
-    const defaultHebrewName = track === "executive" ? "יובל אדלר" : "אלון כרמלי";
-    if (pvName) pvName.textContent = nameVal || defaultHebrewName;
+    if (pvName) {
+      pvName.textContent = nameVal || "שמכם יופיע כאן (דוגמה)";
+      pvName.classList.toggle("text-slate-400", !nameVal);
+      pvName.classList.toggle("text-[#222120]", Boolean(nameVal));
+    }
     document.dispatchEvent(new CustomEvent("cv-name-change", { detail: { name: nameVal } })); // empty name: the picker sends the sample name back
 
     const pvRole = document.getElementById("cv-pv-role");
-    if (pvRole) pvRole.textContent = roleVal || (track === "executive" ? (execGrade || "מנהל בכיר / סמנכ״ל") : track === "general" ? "התפקיד שאליו אתם מגישים" : "סוכן מכירות שטח B2B / מנהל תיקי לקוחות");
+    if (pvRole) {
+      const hasRole = Boolean(roleVal || (track === "executive" && execGrade));
+      pvRole.textContent = roleVal || (track === "executive" && execGrade ? execGrade : "התפקיד המבוקש (דוגמה)");
+      pvRole.classList.toggle("text-slate-400", !hasRole);
+      pvRole.classList.toggle("text-[#55304A]", hasRole);
+    }
 
     const pvPhone = document.getElementById("cv-pv-phone");
     if (pvPhone) {
@@ -1276,19 +1337,23 @@ const STAGE3_COPY_AR = {
     }
 
     const pvLocation = document.getElementById("cv-pv-location");
-    if (pvLocation) pvLocation.textContent = [cityVal, areaVal].filter(Boolean).join(" · ") || "מרכז / ארצי";
+    if (pvLocation) {
+      const locText = [cityVal, areaVal].filter(Boolean).join(" · ");
+      pvLocation.textContent = locText || "עיר ואזור (מהטופס)";
+      pvLocation.classList.toggle("text-slate-400", !locText);
+    }
 
     const standoutVal = (form.querySelector<HTMLTextAreaElement>('textarea[name="standoutQualities"]')?.value || '').trim();
     const pvSummary = document.getElementById("cv-pv-summary");
     if (pvSummary) {
       if (standoutVal) {
         pvSummary.textContent = standoutVal;
+        pvSummary.classList.remove("text-slate-400");
+        pvSummary.classList.add("text-slate-700");
       } else {
-        pvSummary.textContent = track === "executive"
-          ? "מנהל בכיר בעל ניסיון עשיר בהובלת צוותים, ניהול תקציב ואחריות לתוצאות עסקיות, עם יכולת להוביל שינוי וצמיחה."
-          : track === "general"
-          ? "בעל/ת ניסיון מקצועי ורקורד של עבודה אמינה ותוצאות. הטקסט הזה יוחלף בתמצית שתיכתב עבורכם מהפרטים שמילאתם."
-          : "איש מכירות שטח B2B ממוקד תוצאות, בעל יכולת מוכחת בפיתוח שווקים, עמידה ביעדי מכירות, ניהול תיקי לקוחות ומשא ומתן מסחרי.";
+        pvSummary.textContent = "דוגמה: תמצית אישית תיבנה רק מהפרטים שתכתבו כאן (לא ממציאים נתונים).";
+        pvSummary.classList.add("text-slate-400");
+        pvSummary.classList.remove("text-slate-700");
       }
     }
 
@@ -1594,7 +1659,7 @@ const STAGE3_COPY_AR = {
       } else if (style === "executive") {
         if (accentStripe) accentStripe.className = "cv-accent-stripe h-2 bg-[#222120] rounded-full mb-2";
         if (kpiContainer) kpiContainer.className = "cv-kpi-container grid grid-cols-3 gap-2 text-center p-2 rounded-xl bg-slate-100 border border-slate-300";
-        if (atsBadge) atsBadge.textContent = "EXECUTIVE SUITE";
+        if (atsBadge) atsBadge.textContent = "מסלול בכירים · ATS";
       } else if (style === "tech") {
         if (accentStripe) accentStripe.className = "cv-accent-stripe h-1.5 bg-gradient-to-r from-sky-600 via-indigo-600 to-[#222120] rounded-full mb-2";
         if (kpiContainer) kpiContainer.className = "cv-kpi-container grid grid-cols-3 gap-2 text-center p-2 rounded-xl bg-sky-50/50 border border-sky-200";
@@ -2390,6 +2455,13 @@ const STAGE3_COPY_AR = {
         if (cvpPhotoPreview && typeof e.target?.result === "string") {
           cvpPhotoPreview.src = e.target.result;
           cvpPhotoPreview.classList.remove("hidden");
+          const pvImg = document.getElementById("cv-pv-photo-img") as HTMLImageElement | null;
+          const pvPh = document.getElementById("cv-pv-photo-ph");
+          if (pvImg) {
+            pvImg.src = e.target.result;
+            pvImg.classList.remove("hidden");
+          }
+          if (pvPh) pvPh.classList.add("hidden");
           if (cvpPhotoStatus) cvpPhotoStatus.textContent = "התמונה נקלטה בהצלחה!";
           document.dispatchEvent(new CustomEvent("cv-photo-uploaded", { detail: { src: e.target.result } }));
         }
@@ -2397,16 +2469,57 @@ const STAGE3_COPY_AR = {
       reader.readAsDataURL(file);
     });
 
+    const NO_PHOTO_TEMPLATES = new Set(["ats", "monochrome", "compact"]);
+    const photoToggleBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-cv-photo-btn]"));
     const syncPhotoVisibility = (mode: string) => {
+      const m = mode === "upload" ? "upload" : "none";
       const section = document.getElementById("cvp-photo-upload-section");
+      const pvPhotoWrap = document.getElementById("cv-pv-photo-wrap");
+      const pvPhotoUnsupported = document.getElementById("cv-pv-photo-unsupported");
+      const barNote = document.getElementById("cv-design-photo-note");
+      const curTpl = chosenTemplate();
+      const unsupported = NO_PHOTO_TEMPLATES.has(curTpl);
+      photoToggleBtns.forEach((btn) => {
+        const active = btn.dataset.cvPhotoBtn === m;
+        btn.setAttribute("aria-checked", active ? "true" : "false");
+        btn.classList.toggle("border-[#222120]", active);
+        btn.classList.toggle("bg-[#222120]", active);
+        btn.classList.toggle("text-white", active);
+        btn.classList.toggle("border-slate-300", !active);
+        btn.classList.toggle("bg-white", !active);
+        btn.classList.toggle("text-slate-800", !active);
+      });
       if (section) {
-        if (mode === "upload") section.classList.remove("hidden");
+        if (m === "upload" && !unsupported) section.classList.remove("hidden");
+        else if (m === "upload") section.classList.remove("hidden");
         else section.classList.add("hidden");
+      }
+      if (pvPhotoWrap) {
+        pvPhotoWrap.classList.toggle("hidden", m !== "upload" || unsupported);
+      }
+      if (pvPhotoUnsupported) {
+        pvPhotoUnsupported.classList.toggle("hidden", m !== "upload" || !unsupported);
+      }
+      if (barNote) {
+        barNote.classList.toggle("hidden", !unsupported);
       }
     };
 
+    photoToggleBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextMode = btn.dataset.cvPhotoBtn === "upload" ? "upload" : "none";
+        try { sessionStorage.setItem("al_haasfalt_cv_photo_choice", nextMode); } catch {}
+        document.dispatchEvent(new CustomEvent("cv-photo-toggle", { detail: { photo: nextMode } }));
+      });
+    });
+
     document.addEventListener("cv-photo-toggle", (ev: any) => {
       syncPhotoVisibility(ev.detail?.photo || "none");
+    });
+    document.addEventListener("cv-template-change", () => {
+      try {
+        syncPhotoVisibility(sessionStorage.getItem("al_haasfalt_cv_photo_choice") || "none");
+      } catch {}
     });
 
     try {

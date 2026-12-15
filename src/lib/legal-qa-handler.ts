@@ -104,11 +104,14 @@ export async function handleAsk(request: Request, env: AskEnv): Promise<Response
     const result = await generateText(env, "legal_qa", {
       system: qaSystemPrompt(topic),
       prompt: qaUserPrompt(topic, question, clarifications, sources),
-      maxTokens: 2400,
+      maxTokens: 4096,
     });
     await log(true, result.model);
     const answerText = fixFeeMinimum(result.text);
-    const finalAnswer = answerText.includes("ℹ️ תשובה זו מספקת מידע משפטי כללי בלבד")
+    const hasDisclaimer =
+      answerText.includes("ℹ️ תשובה זו מספקת מידע משפטי כללי בלבד") ||
+      answerText.includes("תשובה זו מספקת מידע משפטי כללי בלבד ואינה מהווה ייעוץ משפטי");
+    const finalAnswer = hasDisclaimer
       ? answerText
       : `${answerText.trim()}\n\n${QA_DISCLAIMER_SUFFIX}`;
     const verification = verifyAnswer(answerText, sources.map((s) => ({ n: s.n, text: s.text })));

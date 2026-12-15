@@ -19,6 +19,8 @@ const maxMb = Math.round(MAX_FILE_BYTES / (1024 * 1024));
   id={id}
   data-ats-quick-dropzone
   data-max-bytes={String(MAX_FILE_BYTES)}
+  data-max-mb={String(maxMb)}
+  data-cv-price={String(PRICES.cv_polish)}
   class="mt-5 rounded-[9px] border-2 border-dashed border-[#BFD3F2] bg-[#F8FAFD] hover:border-[var(--color-sign-blue)] p-4 sm:p-5 text-right transition-colors"
   dir="rtl"
 >
@@ -28,17 +30,17 @@ const maxMb = Math.round(MAX_FILE_BYTES / (1024 * 1024));
     class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 cursor-pointer"
   >
     <div class="space-y-1">
-      <span class="block md:hidden text-sm font-extrabold text-[#222120]">
+      <span data-ats-dz-mobile class="block md:hidden text-sm font-extrabold text-[#222120]">
         בחרו קובץ מהטלפון לבדיקה חינם
       </span>
-      <span class="hidden md:block text-base font-extrabold text-[#222120]">
+      <span data-ats-dz-desktop class="hidden md:block text-base font-extrabold text-[#222120]">
         גררו לכאן את קורות החיים לבדיקה חינם, או לחצו לבחירת קובץ
       </span>
-      <span class="block text-xs text-[#45474D]">
+      <span data-ats-dz-sub class="block text-xs text-[#45474D]">
         PDF או Word (DOCX) · עד {maxMb}MB · הבדיקה רצה בדפדפן בלבד — הקובץ לא נשמר אצלנו.
       </span>
     </div>
-    <span class="shrink-0 inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-xl border border-[var(--color-sign-blue)] bg-white text-[var(--color-sign-blue)] font-bold text-sm">
+    <span data-ats-dz-btn class="shrink-0 inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-xl border border-[var(--color-sign-blue)] bg-white text-[var(--color-sign-blue)] font-bold text-sm">
       בחירת קובץ
     </span>
   </label>
@@ -68,6 +70,7 @@ const maxMb = Math.round(MAX_FILE_BYTES / (1024 * 1024));
       </a>
       <a
         href="/tools/ats-check/"
+        data-ats-dz-full
         class="inline-flex items-center min-h-[44px] text-xs sm:text-sm font-bold text-[var(--color-sign-blue)] underline underline-offset-4"
       >
         לבדיקה מפורטת מלאה <svg class="sign-arrow-sm" width="20" height="14" viewBox="0 0 46 30" aria-hidden="true"><path d="M44 15H10M20 4 8 15l12 11" fill="none" stroke="currentColor" stroke-width="5" /></svg></a>
@@ -85,12 +88,73 @@ const maxMb = Math.round(MAX_FILE_BYTES / (1024 * 1024));
       root.dataset.wired = "1";
 
       const maxBytes = Number(root.dataset.maxBytes || 5 * 1024 * 1024);
+      const maxMbLabel = root.dataset.maxMb || "5";
+      const cvPrice = root.dataset.cvPrice || "";
       const input = root.querySelector<HTMLInputElement>("[data-ats-dz-input]");
       const statusEl = root.querySelector<HTMLElement>("[data-ats-dz-status]");
       const resultEl = root.querySelector<HTMLElement>("[data-ats-dz-result]");
       const verdictEl = root.querySelector<HTMLElement>("[data-ats-dz-verdict]");
       const scoreEl = root.querySelector<HTMLElement>("[data-ats-dz-score]");
       const tipsEl = root.querySelector<HTMLElement>("[data-ats-dz-tips]");
+
+      const applyDzLang = (lang: string) => {
+        const l = lang === "ar" || lang === "en" ? lang : "he";
+        const dir = l === "en" ? "ltr" : "rtl";
+        root.setAttribute("dir", dir);
+        root.setAttribute("lang", l);
+        root.classList.toggle("text-left", l === "en");
+        root.classList.toggle("text-right", l !== "en");
+        const dict: Record<string, Record<string, string>> = {
+          he: {
+            mobile: "בחרו קובץ מהטלפון לבדיקה חינם",
+            desktop: "גררו לכאן את קורות החיים לבדיקה חינם, או לחצו לבחירת קובץ",
+            sub: `PDF או Word (DOCX) · עד ${maxMbLabel}MB · הבדיקה רצה בדפדפן בלבד — הקובץ לא נשמר אצלנו.`,
+            btn: "בחירת קובץ",
+            upgrade: `לשדרג את קורות החיים · ${cvPrice} ₪ ←`,
+            full: "לבדיקה מפורטת מלאה",
+          },
+          ar: {
+            mobile: "اختر ملفاً من الهاتف للفحص المجاني",
+            desktop: "اسحب السيرة الذاتية هنا للفحص المجاني، أو اضغط لاختيار ملف",
+            sub: `PDF أو Word (DOCX) · حتى ${maxMbLabel}MB · يتم الفحص في المتصفح فقط — لا يُحفظ الملف لدينا.`,
+            btn: "اختيار ملف",
+            upgrade: `ترقية السيرة الذاتية · ${cvPrice} ₪ ←`,
+            full: "للفحص المفصل الكامل",
+          },
+          en: {
+            mobile: "Choose a CV file from your phone for a free check",
+            desktop: "Drag your CV here for a free check, or click to choose a file",
+            sub: `PDF or Word (DOCX) · up to ${maxMbLabel}MB · Runs in your browser only — never saved on our servers.`,
+            btn: "Choose file",
+            upgrade: `Upgrade your CV · ${cvPrice} ILS →`,
+            full: "Full detailed ATS check",
+          },
+        };
+        const c = dict[l];
+        const mEl = root.querySelector<HTMLElement>("[data-ats-dz-mobile]");
+        const dEl = root.querySelector<HTMLElement>("[data-ats-dz-desktop]");
+        const sEl = root.querySelector<HTMLElement>("[data-ats-dz-sub]");
+        const bEl = root.querySelector<HTMLElement>("[data-ats-dz-btn]");
+        const uEl = root.querySelector<HTMLAnchorElement>("[data-ats-dz-upgrade]");
+        const fEl = root.querySelector<HTMLElement>("[data-ats-dz-full]");
+        if (mEl) mEl.textContent = c.mobile;
+        if (dEl) dEl.textContent = c.desktop;
+        if (sEl) sEl.textContent = c.sub;
+        if (bEl) bEl.textContent = c.btn;
+        if (uEl) {
+          uEl.textContent = c.upgrade;
+          uEl.href = l === "he" ? "/services/cv-custom/?mode=file&from=ats" : `/services/cv-custom/?mode=file&from=ats&lang=${l}`;
+        }
+        if (fEl) fEl.textContent = c.full;
+      };
+
+      document.addEventListener("cve:lang-change", (ev: any) => {
+        applyDzLang(ev?.detail?.lang || "he");
+      });
+      try {
+        const initLang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("alh_cv_ui_lang") || "he";
+        if (initLang === "ar" || initLang === "en") applyDzLang(initLang);
+      } catch {}
 
       async function handleFile(file: File | undefined) {
         if (!file || !statusEl || !resultEl) return;
@@ -109,20 +173,23 @@ const maxMb = Math.round(MAX_FILE_BYTES / (1024 * 1024));
             return;
           }
           const report = checkAts(clean);
+          const scored = (report.checks || []).filter((c) => !c.advice);
+          const totalScored = Math.max(1, scored.length);
+          const pct = Math.round((report.passed / totalScored) * 100);
           statusEl.textContent = `✓ נבדק בדפדפן (${file.name}) — הקובץ לא נשמר אצלנו.`;
-          if (scoreEl) scoreEl.textContent = `ציון ATS: ${report.score}/100`;
-          if (verdictEl) verdictEl.textContent = report.verdict || "הבדיקה הושלמה";
+          if (scoreEl) scoreEl.textContent = `ציון ATS: ${pct}/100 (${report.passed}/${totalScored} בדיקות עברו)`;
+          if (verdictEl) verdictEl.textContent = report.verdict?.text || "הבדיקה הושלמה";
           if (tipsEl) {
             tipsEl.textContent = "";
-            const issues = (report.checks || []).filter((c: any) => !c.ok).slice(0, 3);
+            const issues = (report.actions || []).slice(0, 3);
             if (!issues.length) {
               const li = document.createElement("li");
               li.textContent = "הקובץ קריא ומסודר היטב למערכות סינון.";
               tipsEl.appendChild(li);
             } else {
-              issues.forEach((c: any) => {
+              issues.forEach((msg) => {
                 const li = document.createElement("li");
-                li.textContent = c.fix || c.label || c.message || "";
+                li.textContent = msg;
                 tipsEl.appendChild(li);
               });
             }

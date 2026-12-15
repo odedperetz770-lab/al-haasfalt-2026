@@ -55,7 +55,6 @@ import {
 import ServiceProcessVisualizer from "../../components/ServiceProcessVisualizer.astro";
 import FormAutosave from "../../components/FormAutosave.astro";
 import SmallClaimWizard from "../../components/SmallClaimWizard.astro";
-import ConversionOffers from "../../components/ConversionOffers.astro";
 
 // X4 stage 8: the venue-basis choice shows only once the venue rule is a verified legal fact.
 const venueRuleVerified = verifiedFactText('small-claims-venue-rule') !== null;
@@ -67,7 +66,6 @@ import LineIcon from "../../components/LineIcon.astro";
 <BaseLayout
   title="הגשת תביעה קטנה – כתיבת כתב תביעה קטנה (כלי עזר) | על האספלט"
   description="כלי עזר לניסוח טיוטת כתב תביעה קטנה ממוספרת בכל נושא — צרכנות, שכירות, רכב או סכסוך כספי, עם חישוב אגרה והנחיות הגשה עצמאית בנט המשפט."
-  image="/images/services/small-claims.jpg"
 >
   <SchemaOrg
     slot="head"
@@ -137,7 +135,7 @@ import LineIcon from "../../components/LineIcon.astro";
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
           <div>
-            <label for="sc-amount-final" class="block text-[11px] font-bold text-primary-dark mb-1">העיר שלכם</label>
+            <span class="block text-[11px] font-bold text-primary-dark mb-1">העיר שלכם</span>
             <SearchableChoice id="sc-my-city" name="myCity" allowCustom items={CITY_NAME_ITEMS} placeholder="חיפוש עיר…" />
           </div>
           <div>
@@ -154,7 +152,7 @@ import LineIcon from "../../components/LineIcon.astro";
             <input type="text" id="sc-opp-name" required class="min-h-11 w-full p-2.5 border border-gray-300 rounded-xl text-xs" />
           </div>
           <div>
-            <label for="sc-court-venue-basis" class="block text-[11px] font-bold text-primary-dark mb-1">עיר/אזור הצד שכנגד</label>
+            <span class="block text-[11px] font-bold text-primary-dark mb-1">עיר/אזור הצד שכנגד</span>
             <SearchableChoice id="sc-opp-city" name="opposingPartyCity" required allowCustom items={CITY_NAME_ITEMS} placeholder="חיפוש עיר של הצד שכנגד…" />
             <FieldHint kind="write" text="חשוב לצורך הכוונה לבית המשפט המתאים — זו הערכה ראשונית, לא קביעה." />
             <ChoiceHelp>
@@ -186,7 +184,7 @@ import LineIcon from "../../components/LineIcon.astro";
           </ChoiceHelp>
         </div>
         <div>
-          <label for="sc-transcript" class="block text-[11px] font-bold text-primary-dark mb-1">מה קרה? (תיאור המחלוקת)</label>
+          <label for="sc-free-text" class="block text-[11px] font-bold text-primary-dark mb-1">מה קרה? (תיאור המחלוקת)</label>
           <TopicPromptCards
             targetId="sc-free-text"
             topics={[
@@ -343,7 +341,6 @@ import LineIcon from "../../components/LineIcon.astro";
           <HowToUpload />
         </div>
 
-          <PrivacyAgree id="sc-privacy" />
           <SelfHelpAck id="sc-self-help-ack" />
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <button id="sc-submit-btn" class="w-full sm:flex-1 py-4 bg-[var(--color-sign-blue)] hover:bg-[var(--color-sign-blue-dark)] text-white hover:text-white font-black text-sm rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-60 disabled:text-gray-200">
@@ -516,11 +513,8 @@ import LineIcon from "../../components/LineIcon.astro";
         <details class="svc-acc">
           <summary>עוד שירותים ומאמרים</summary>
           <div class="svc-acc-body">
-        <div class="mt-8">
-          <ConversionOffers serviceSlug="small-claim-filing" audience="job_seeker" />
-        </div>
-      <RelatedArticles labels={["תביעות קטנות", "כתב הגנה", "מכתב התראה", "גבייה", "זכויות עובדים"]} />
-<EmptyColumnPromos pageHref="/services/small-claim-filing" labels={["סוכני שטח", "זכויות עובדים", "תביעה"]} />
+      <RelatedArticles labels={["תביעות קטנות", "כתב הגנה", "מכתב התראה", "גבייה", "זכויות צרכנים"]} />
+<EmptyColumnPromos pageHref="/services/small-claim-filing" labels={["תביעות קטנות", "כתב הגנה", "צרכנות"]} />
           </div>
         </details>
         </Fragment>
@@ -690,14 +684,9 @@ import LineIcon from "../../components/LineIcon.astro";
       showStatus('הסכום חורג מתקרת תביעות קטנות לשנת 2026. אפשר להפחית או לבחור ערכאה אחרת (לא ייעוץ משפטי).', 'error');
       return;
     }
-    const scPrivacy = document.getElementById('sc-privacy');
-    if (scPrivacy instanceof HTMLInputElement && !scPrivacy.checked) {
-      showStatus('יש לאשר את מדיניות הפרטיות.', 'error');
-      return;
-    }
     const selfHelpAckEl = document.getElementById('sc-self-help-ack');
     if (!(selfHelpAckEl instanceof HTMLInputElement) || !selfHelpAckEl.checked) {
-      showStatus('יש לאשר שזהו כלי לעזרה עצמית ושהמסמך אינו ייעוץ משפטי.', 'error');
+      showStatus('יש לסמן את תיבת האישור (כלי לעזרה עצמית, תקנון ומדיניות פרטיות).', 'error');
       return;
     }
 
@@ -805,9 +794,19 @@ import LineIcon from "../../components/LineIcon.astro";
       if (subjectBtn && subjectBtn.getAttribute('aria-pressed') !== 'true') {
         subjectBtn.click();
       }
+      const topicChip = document.querySelector<HTMLButtonElement>(
+        `#sc-topics .sc-topic-chip[data-topic="${match.subject}"], #sc-topics .sc-topic-chip[data-topic="consumer"]`
+      );
+      if (topicChip && topicChip.getAttribute('aria-checked') !== 'true') {
+        topicChip.click();
+      }
       const freeTextEl = document.getElementById('sc-free-text') as HTMLTextAreaElement | null;
       if (freeTextEl && !freeTextEl.value.trim()) {
         freeTextEl.value = match.text + '\n';
+      }
+      const scStoryEl = document.getElementById('sc-story') as HTMLTextAreaElement | null;
+      if (scStoryEl && !scStoryEl.value.trim()) {
+        scStoryEl.value = match.text + '\n';
       }
     }
   }

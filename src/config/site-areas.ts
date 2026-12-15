@@ -34,6 +34,7 @@ export const LEGAL_PATH_PREFIXES = [
   "/services/employer-claim",
   "/tools/deadlines",
   "/tools/debt-calculator",
+  "/tools/evidence-index",
 ] as const;
 
 /** Inside /documents/ these two are writing services, they belong to אספלט שטח. */

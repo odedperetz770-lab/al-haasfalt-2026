@@ -64,7 +64,7 @@ export const LEGAL_PAGE = {
       title: "מחשבונים",
       items: [
         { href: "/tools/deadlines/", label: "מחשבון מועדים", desc: "חישוב מדויק של ימים ומועדים משפטיים להגשה, תגובה או ערעור." },
-        { href: "/tools/debt-calculator/", label: "מחשבון חוב וריבית", desc: "חישוב מהיר של הפרשי הצמדה וריבית פיגורים לפי סכום ותאריך." },
+        { href: "/tools/debt-calculator/", label: "מחשבון חוב וריבית", desc: "חישוב מהיר של ריבית פיגורים לפי סכום, תאריך ובסיס החישוב שבחרתם." },
       ],
     },
   ] as LegalGroup[],
