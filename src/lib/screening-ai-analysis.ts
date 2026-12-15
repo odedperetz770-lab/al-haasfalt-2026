@@ -51,7 +51,7 @@ ${questionLine}${kbLine}
 ההחלטה הסופית היא של המנהל שצופה בסרטון.
 
 החזר JSON בלבד: { "contentSummary": string, "notableObservations": string[] }`;
-  const result = await generateText(env, "video_summary", { prompt, json: true, maxTokens: 1500 });
+  const result = await generateText(env, "video_summary", { prompt, json: true, maxTokens: 8000 });
   const parsed = JSON.parse(result.text) as ScreeningVideoAnalysis;
   return { ...parsed, transcript };
 }

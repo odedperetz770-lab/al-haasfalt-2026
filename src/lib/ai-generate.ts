@@ -249,13 +249,16 @@ async function generateWithClaude(
   // than latency. No temperature/top_p: current models reject sampling params.
   // fallbacks "default": if a safety classifier declines, Anthropic re-runs the
   // request on its recommended model instead of returning an empty refusal.
+  const usesThinking = !model.startsWith("claude-haiku");
+  const requestedMax = args.maxTokens ?? 16000;
+  // Adaptive thinking (with effort "high") counts toward max_tokens; enforce a safe floor so answers/JSON are never starved.
   const body: Record<string, unknown> = {
     model,
-    max_tokens: args.maxTokens ?? 16000,
+    max_tokens: usesThinking ? Math.max(requestedMax, 8000) : requestedMax,
     messages: [{ role: "user", content: claudeContent(args) }],
   };
   // Haiku answers short grounded questions: no adaptive thinking (not supported there, and not needed).
-  if (!model.startsWith("claude-haiku")) {
+  if (usesThinking) {
     body.thinking = { type: "adaptive" };
     body.output_config = { effort: "high" };
   }
