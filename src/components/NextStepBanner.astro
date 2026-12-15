@@ -19,6 +19,7 @@ export interface Props {
   class?: string;
   id?: string;
   isPostSuccess?: boolean;
+  hideVisualBanner?: boolean;
 }
 
 const {
@@ -30,6 +31,7 @@ const {
   class: className = "",
   id,
   isPostSuccess = false,
+  hideVisualBanner = false,
 } = Astro.props;
 
 const sourceKey = service || Astro.url.pathname;
@@ -62,7 +64,15 @@ const upsaleBannerId:
       ? "driver_shield"
       : currentPathClean.startsWith("/database")
         ? "lectures"
-        : matchedBanner;
+        : /^\/tools\/(ats-check|resume-builder)(\/|$)/.test(currentPathClean)
+          ? "cv"
+          : /^\/services\/(cv|cv-custom|executive-resume|field-agent-calculator|contract-construction|before-you-sign)(\/|$)/.test(currentPathClean)
+            ? "database"
+            : /\/documents\/letters\/demand(\/|$)|\/services\/(deposit-recovery|deal-cancellation|flight-compensation|consumer)(\/|$)/.test(currentPathClean)
+              ? "small_claims"
+              : /^\/services\/(small-claim-filing|statement-of-defense|employer-claim|driver-shield|labor)(\/|$)/.test(currentPathClean)
+                ? "goready"
+                : matchedBanner;
 ---
 
 {
@@ -102,7 +112,7 @@ const upsaleBannerId:
             </a>
           ))}
         </div>
-        {upsaleBannerId && !isPostSuccess && (
+        {upsaleBannerId && !isPostSuccess && !hideVisualBanner && (
           <div class="mt-3">
             <UpsaleBanner service={upsaleBannerId} />
           </div>
