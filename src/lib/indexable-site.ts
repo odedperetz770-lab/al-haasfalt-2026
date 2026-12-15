@@ -90,6 +90,8 @@ export function pathShouldNotBeInXmlSitemap(path: string): boolean {
 
 export const SITE_SECTION: IndexableLink[] = [
   { href: "/", title: "דף הבית" },
+  { href: "/shetach/", title: "אספלט שטח — הבית של סוכני השטח" },
+  { href: "/legal/", title: "אספלט ליגל — עזרה משפטית" },
   { href: "/about/", title: "אודות עודד פרץ" },
   { href: "/contact/", title: "צור קשר" },
   { href: "/privacy/", title: "מדיניות פרטיות" },
@@ -122,6 +124,7 @@ export const SERVICE_SECTION: IndexableLink[] = uniqueByHref([
   { href: "/services/driver-shield/", title: "מגן נהג" },
   { href: "/appeal/", title: "ערעור על דוח עירוני (חינם)" },
   { href: "/services/labor/", title: "מסמכי עבודה וזכויות עובדים" },
+  { href: "/services/field-agent-calculator/", title: "מחשבון שכר לסוכן שטח" },
   { href: "/services/labor/resignation-standard/", title: "מכתב התפטרות רגיל (חישוב הודעה מוקדמת)" },
   { href: "/services/labor/resignation-section-11a/", title: "התפטרות בדין מפוטר — הרעת תנאים (סעיף 11א)" },
   { href: "/services/labor/resignation-special/", title: "התפטרות עקב מצב בריאותי או הרחבת משפחה" },

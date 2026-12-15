@@ -140,7 +140,7 @@ export function getPostBreadcrumbBadge(post: {
     )
   ) {
     return {
-      label: "תביעות קטנות והגנה",
+      label: "תביעות קטנות וצרכנות",
       colorClass: "bg-sky-50 text-sky-900 border-sky-200",
     };
   }

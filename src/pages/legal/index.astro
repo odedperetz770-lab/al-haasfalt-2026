@@ -1,107 +1,102 @@
 ---
 /**
- * /legal/ , אספלט ליגל home (13.12.2026, junction command).
- * "מה קרה לכם?" picker from the old home page, then the groups. No CV or lecture services here.
- * The group with id="owed" is the target of the junction link "חייבים לי כסף".
+ * /legal/ , אספלט ליגל (15.12.2026, Appendix B).
+ * Road-sign junction layout organized by what happened to the user, across 6 colored exits.
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import LegalWhatHappened from "../../components/LegalWhatHappened.astro";
-import UpsaleBanner from "../../components/UpsaleBanner.astro";
+import RoadJunctionSign from "../../components/road-signs/RoadJunctionSign.astro";
+import RoadExitSection from "../../components/road-signs/RoadExitSection.astro";
+import RoadServicePlate from "../../components/road-signs/RoadServicePlate.astro";
+import DriverShieldCard from "../../components/road-signs/DriverShieldCard.astro";
+import { LEGAL_EXITS } from "../../data/road-sign-exits";
 import { LEGAL_PAGE as P } from "../../content/legal-page";
+
+const junctionExits = LEGAL_EXITS.map((ex) => ({
+  n: ex.n,
+  href: `#${ex.id}`,
+  title: ex.title,
+  subtitle: ex.subtitle,
+  color: ex.color,
+}));
 ---
 
 <BaseLayout title={P.seo.title} titleExact includeLocalBusiness={false} description={P.seo.description}>
-  <div id="legal-main" class="lgl" dir="rtl">
-    <header class="lgl-head">
-      <div class="lgl-in">
-        <p class="lgl-kick">על האספלט</p>
-        <h1 class="lgl-title">{P.title}</h1>
-        <p class="lgl-sub">{P.subtitle}</p>
-      </div>
-    </header>
-
-    <LegalWhatHappened id="what-happened" />
-
-    <section id="legal-upsale-banners" class="lgl-banners" aria-label="שירותים משפטיים מהירים">
-      <div class="lgl-in">
-        <h2 class="lgl-gh">שירותים משפטיים מהירים</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <UpsaleBanner service="small_claims" />
-          <UpsaleBanner service="statement_of_defense" />
-          <UpsaleBanner service="driver_shield" />
-          <UpsaleBanner service="goready" />
+  <div id="legal-main" class="bg-[#f3f5f8] text-[#1b1d21] min-h-screen" dir="rtl">
+    <!-- ראש הדף ושלט צומת כחול "מה קרה לכם?" -->
+    <section class="bg-white border-b border-[#c7d0dd] pt-7 pb-0" id="top">
+      <div class="max-w-[1180px] mx-auto px-[18px] grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-7 items-end">
+        <div class="pb-5 lg:pb-7">
+          <h1 class="text-[clamp(34px,5.6vw,52px)] font-extrabold leading-[1.06] text-[#1b1d21] m-0 mb-3">
+            {P.title}
+          </h1>
+          <p class="text-[18.5px] leading-[1.55] text-[#4b4f57] max-w-[38ch] m-0 mb-3">
+            {P.lead}
+          </p>
+          <p class="text-[15px] text-[#4b4f57] m-0">
+            {P.subtitle}
+          </p>
         </div>
+
+        <RoadJunctionSign
+          heading="מה קרה לכם?"
+          ariaLabel="מה קרה לכם"
+          exits={junctionExits}
+        />
       </div>
     </section>
 
-    <div class="lgl-groups">
-      <div class="lgl-in">
-        {P.groups.map((g) => (
-          <section id={g.id} class="lgl-grp" aria-labelledby={`${g.id}-title`}>
-            <h2 id={`${g.id}-title`} class="lgl-gh">{g.title}</h2>
-            <ul class="lgl-list" role="list">
-              {g.items.map((it) => (
-                <li>
-                  <a class="lgl-row" href={it.href}>
-                    <span class="lgl-rt">
-                      <b>{it.label}</b>
-                      {it.desc && <span>{it.desc}</span>}
-                    </span>
-                    <span class="lgl-ar" aria-hidden="true">←</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+    <main class="max-w-[1180px] mx-auto px-[18px]">
+      {LEGAL_EXITS.map((ex) => (
+        <RoadExitSection
+          id={ex.id}
+          n={ex.n}
+          title={ex.title}
+          description={ex.description}
+          color={ex.color}
+          backTopLabel="↑ למה קרה לכם"
+        >
+          {ex.shield ? (
+            <DriverShieldCard color={ex.color} headingId="legal-ds-title" />
+          ) : (
+            ex.tools.map((tool) => (
+              <RoadServicePlate
+                title={tool.title}
+                description={tool.description}
+                href={tool.href}
+                price={tool.price}
+                isFree={tool.isFree}
+                ctaLabel={tool.ctaLabel}
+              />
+            ))
+          )}
+        </RoadExitSection>
+      ))}
+    </main>
+
+    <div class="max-w-[1180px] mx-auto px-[18px] pb-10">
+      <section class="pt-7 pb-3" aria-labelledby="legal-more-title">
+        <h2 id="legal-more-title" class="text-[22px] font-extrabold text-[#1b1d21] m-0 mb-3">
+          עוד באספלט ליגל
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5" style="--c:#1F5FBF">
+          <RoadServicePlate
+            title="מסמכים ותבניות"
+            description="תבניות מוכנות למילוי עצמי, עם תצוגה של המסמך בזמן אמת."
+            href="/documents/"
+            ctaLabel="לתבניות"
+          />
+        </div>
+      </section>
+
+      <div class="mt-5">
+        <a
+          href="/shetach/"
+          class="inline-flex items-center justify-between w-full sm:w-auto gap-4 bg-white border-2 border-[#1f5fbf] rounded-[8px] px-4 py-3 text-[#1f5fbf] font-extrabold hover:bg-[#eef4fc] no-underline transition-colors"
+        >
+          <span>לאספלט שטח: קורות חיים, מאגר עסקים והרצאה</span>
+          <span aria-hidden="true">←</span>
+        </a>
       </div>
     </div>
   </div>
 </BaseLayout>
-
-<style>
-  .lgl { background: #f7f7f5; color: #222120; }
-  .lgl-in { max-width: 72rem; margin: 0 auto; padding: 0 16px; }
-  .lgl-head { background: #1f5fbf; color: #fff; padding: 28px 0 26px; box-shadow: inset 0 -4px 0 #fff; }
-  .lgl-kick { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: #dbe6f7; }
-  #legal-main .lgl-title { margin: 0; color: #fff; font-size: clamp(32px, 6vw, 48px); line-height: 1.1; font-weight: 800; }
-  .lgl-sub { margin: 8px 0 0; font-size: 17px; color: #dbe6f7; }
-  .lgl-groups { padding: 8px 0 40px; }
-  .lgl-banners { padding: 24px 0 8px; }
-  .lgl-grp { margin-top: 28px; scroll-margin-top: 80px; }
-  #legal-main .lgl-gh {
-    margin: 0 0 12px;
-    padding: 0 0 6px;
-    display: inline-block;
-    color: #1E242B;
-    background: transparent;
-    border-bottom: 3px solid #1f5fbf;
-    border-radius: 0;
-    box-shadow: none;
-    font-size: 20px;
-    font-weight: 800;
-    line-height: 1.2;
-  }
-  .lgl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
-  .lgl-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    min-height: 64px;
-    padding: 14px 16px;
-    color: #0f172a;
-    text-decoration: none;
-    background: #fff;
-    border: 1px solid #e4e4e0;
-    border-radius: 10px;
-    transition: transform 0.15s ease, border-color 0.15s ease;
-  }
-  .lgl-row:hover, .lgl-row:focus-visible { border-color: #1f5fbf; transform: translateY(-2px); }
-  .lgl-row:focus-visible { outline: 3px solid #f5c518; outline-offset: 2px; }
-  .lgl-rt { display: grid; gap: 2px; min-width: 0; }
-  .lgl-rt b { font-size: 17px; font-weight: 800; }
-  .lgl-rt span { font-size: 14.5px; color: #334155; line-height: 1.4; }
-  .lgl-ar { flex: none; color: #1f5fbf; font-weight: 800; font-size: 20px; }
-  @media (prefers-reduced-motion: reduce) { .lgl-row { transition: none; } }
-</style>

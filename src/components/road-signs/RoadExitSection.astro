@@ -1,0 +1,129 @@
+---
+interface Props {
+  id: string;
+  n: number;
+  title: string;
+  description: string;
+  color: string;
+  backTopLabel: string;
+  backTopHref?: string;
+}
+
+const {
+  id,
+  n,
+  title,
+  description,
+  color,
+  backTopLabel,
+  backTopHref = "#top",
+} = Astro.props;
+---
+
+<section class="rs-stage" id={id} style={`--c:${color}`} aria-labelledby={`h-${id}`} dir="rtl">
+  <div class="rs-shead">
+    <div class="rs-ssign">
+      <div class="rs-ssign-in">
+        <span class="rs-ssign-ex">יציאה {n}</span>
+        <h2 id={`h-${id}`}>{title}</h2>
+      </div>
+    </div>
+    <p class="rs-sdesc">{description}</p>
+  </div>
+
+  <div class="rs-grid">
+    <slot />
+  </div>
+
+  <div class="rs-back">
+    <a href={backTopHref}>{backTopLabel}</a>
+    <a href="/">⌂ לדף הבית</a>
+  </div>
+</section>
+
+<style>
+  .rs-stage {
+    padding: 34px 0 18px;
+    scroll-margin-top: 84px;
+  }
+  .rs-stage + .rs-stage {
+    border-top: 1px solid #d9e0ea;
+  }
+  .rs-shead {
+    display: flex;
+    gap: 14px;
+    align-items: stretch;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .rs-ssign {
+    background: var(--c, var(--color-sign-blue, #1f5fbf));
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 5px;
+    display: inline-block;
+  }
+  .rs-ssign-in {
+    border: 2.5px solid #ffffff;
+    border-radius: 7px;
+    padding: 8px 14px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .rs-ssign-ex {
+    background: #ffffff;
+    color: var(--c, var(--color-sign-blue, #1f5fbf));
+    font-weight: 800;
+    font-size: 14px;
+    border-radius: 5px;
+    padding: 2px 8px;
+    white-space: nowrap;
+  }
+  .rs-ssign h2 {
+    margin: 0;
+    color: #ffffff !important;
+    font-size: clamp(24px, 4vw, 32px);
+    line-height: 1.1;
+    font-weight: 800;
+  }
+  .rs-sdesc {
+    margin: 0;
+    align-self: center;
+    color: #4b4f57;
+    max-width: 54ch;
+    font-size: 17px;
+    line-height: 1.5;
+  }
+  .rs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    gap: 14px;
+  }
+  .rs-back {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .rs-back a {
+    color: var(--color-sign-blue, #1f5fbf);
+    text-decoration: none;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding-inline: 2px;
+  }
+  .rs-back a:hover,
+  .rs-back a:focus-visible {
+    text-decoration: underline;
+    color: var(--color-sign-blue-dark, #164894);
+  }
+  .rs-back a:focus-visible {
+    outline: 3px solid var(--color-sign-blue, #1f5fbf);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+</style>

@@ -60,6 +60,15 @@ const {
 
 const pillar = getPostPillar({ title, labels });
 const pillarBadge = getPostBreadcrumbBadge({ title, labels });
+const blogWingCrumb =
+  pillar === "legal"
+    ? { label: "אספלט ליגל", href: "/legal/" }
+    : { label: "אספלט שטח", href: "/shetach/" };
+const blogCrumbs = [
+  blogWingCrumb,
+  { label: pillarBadge.label, href: `/blog/?category=${pillar}` },
+  { label: title, href: canonicalPath ?? `/blog/${slug}/` },
+];
 
 const shownDate = modified ?? date;
 const formattedDate = new Date(shownDate).toLocaleDateString("he-IL", {
@@ -125,13 +134,18 @@ const faqSchema =
   publishedTime={date}
   canonicalPath={canonicalPath}
   includeLocalBusiness={false}
-  ownBreadcrumbs={!pilotArticle}
+  ownBreadcrumbs={true}
   noIndex={Boolean(canonicalPath && canonicalPath.replace(/\/$/, "") !== `/blog/${slug}`)}
 >
   <script type="application/ld+json" set:html={JSON.stringify(articleSchema)} slot="head" />
   {faqSchema && <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} slot="head" />}
 
   <article class="bg-white min-h-screen" data-pilot-family={pilotArticle ? "article" : undefined}>
+    <div class="site-crumbs-strip">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 sm:py-2.5">
+        <Breadcrumbs items={blogCrumbs} schema={true} />
+      </div>
+    </div>
     {pilotArticle ? (
       <header class="relative bg-white text-slate-900 pt-4 pb-4 sm:py-6 border-b border-slate-200/80">
         <div class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">

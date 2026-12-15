@@ -165,7 +165,7 @@ export function pickCoveredRelatedPost(
   needles: string[],
   opts: { preferHuman?: boolean } = {},
 ): PostEntry | undefined {
-  const ranked = pickRelatedPosts(posts, needles, { count: Math.min(24, Math.max(posts.length, 1)), fillIfShort: true });
+  const ranked = pickRelatedPosts(posts, needles, { count: Math.min(24, Math.max(posts.length, 1)), fillIfShort: false });
   const withCover = ranked.filter((p) => getCoverImage(p));
   if (opts.preferHuman) {
     const human = withCover.find(coverHasHumanCue);

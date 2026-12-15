@@ -1,0 +1,185 @@
+---
+interface ChipLink {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  href?: string;
+  price?: string;
+  isFree?: boolean;
+  ctaLabel?: string;
+  allChipsLabel?: string;
+  soon?: boolean;
+  chips?: ChipLink[];
+}
+
+const {
+  title,
+  description,
+  href,
+  price,
+  isFree = false,
+  ctaLabel = "לכלי",
+  allChipsLabel = "לכל האזורים",
+  soon = false,
+  chips = [],
+} = Astro.props;
+---
+
+{soon || !href ? (
+  <div class="rs-plate rs-soon" dir="rtl">
+    <h3>{title}</h3>
+    <p>{description}</p>
+    <div class="rs-meta">
+      {price ? <span class:list={["rs-price", isFree && "rs-free"]}>{price}</span> : <span />}
+      <span class="rs-soon-badge">בקרוב</span>
+    </div>
+  </div>
+) : chips.length > 0 ? (
+  <div class="rs-plate" dir="rtl">
+    <h3>
+      <a href={href} class="rs-head-link">{title}</a>
+    </h3>
+    <p>{description}</p>
+    <div class="rs-chips">
+      {chips.map((c) => (
+        <a href={c.href} class="rs-chip">{c.label}</a>
+      ))}
+    </div>
+    <div class="rs-meta">
+      {price ? <span class:list={["rs-price", isFree && "rs-free"]}>{price}</span> : <span />}
+      <a class="rs-go" href={href}>{allChipsLabel} ←</a>
+    </div>
+  </div>
+) : (
+  <a class="rs-plate rs-plate-link" href={href} dir="rtl">
+    <h3>{title}</h3>
+    <p>{description}</p>
+    <div class="rs-meta">
+      {price ? <span class:list={["rs-price", isFree && "rs-free"]}>{price}</span> : <span />}
+      <span class="rs-go">{ctaLabel} ←</span>
+    </div>
+  </a>
+)}
+
+<style>
+  .rs-plate {
+    background: #ffffff;
+    border: 1.5px solid #c7d0dd;
+    border-top: 5px solid var(--c, var(--color-sign-blue, #1f5fbf));
+    border-radius: 8px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: #1b1d21;
+    text-decoration: none;
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+  .rs-plate-link:hover,
+  .rs-plate-link:focus-visible {
+    border-color: var(--c, var(--color-sign-blue, #1f5fbf));
+    background: #fafcff;
+    text-decoration: none;
+  }
+  .rs-plate-link:focus-visible,
+  .rs-head-link:focus-visible,
+  .rs-go:focus-visible,
+  .rs-chip:focus-visible {
+    outline: 3px solid var(--color-sign-blue, #1f5fbf);
+    outline-offset: 2px;
+  }
+  .rs-plate h3 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: #1b1d21;
+    text-decoration: none;
+  }
+  .rs-head-link {
+    color: #1b1d21;
+    text-decoration: none;
+  }
+  .rs-head-link:hover {
+    color: var(--color-sign-blue, #1f5fbf);
+  }
+  .rs-plate p {
+    margin: 0;
+    color: #4b4f57;
+    font-size: 15.5px;
+    line-height: 1.5;
+    flex: 1;
+    text-decoration: none;
+  }
+  .rs-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    flex-wrap: wrap;
+  }
+  .rs-price {
+    font-weight: 800;
+    font-size: 15px;
+    color: #1b1d21;
+  }
+  .rs-price.rs-free {
+    color: #0f6b3a;
+  }
+  .rs-go {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--color-sign-blue, #1f5fbf);
+    text-decoration: none;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .rs-soon {
+    border-style: dashed;
+    background: #fbfcfd;
+  }
+  .rs-soon-badge {
+    font-weight: 800;
+    font-size: 14px;
+    color: #4b4f57;
+    background: #eef2f6;
+    border-radius: 5px;
+    padding: 3px 9px;
+  }
+  .rs-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 2px;
+  }
+  .rs-chip {
+    border: 1.5px solid var(--c, var(--color-sign-blue, #1f5fbf));
+    color: var(--c, var(--color-sign-blue, #1f5fbf));
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    background: #ffffff;
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+  .rs-chip:hover {
+    background: var(--c, var(--color-sign-blue, #1f5fbf));
+    color: #ffffff;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rs-plate,
+    .rs-chip {
+      transition: none;
+    }
+  }
+</style>
