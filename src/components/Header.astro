@@ -23,6 +23,7 @@ const heCounterpart = isArabic
     : (current.replace(/^\/ar/, "") || "/").replace(/\/?$/, "/")
   : `${current === "/" ? "/" : `${current}/`}`;
 const HEADER_AR_PAIRS = new Set([
+  "/account",
   "/goready",
   "/services",
   "/services/driver-shield",
@@ -38,11 +39,23 @@ const HEADER_AR_PAIRS = new Set([
 ]);
 const arCounterpart = isArabic
   ? `${current}/`
-  : current === "/services/cv"
+  : current === "/services/cv" ||
+      current === "/services/cv-custom" ||
+      current === "/services/executive-resume" ||
+      current.startsWith("/tools/ats-check") ||
+      current.startsWith("/tools/resume-builder")
     ? "/ar/cv/"
-    : HEADER_AR_PAIRS.has(current)
-      ? `/ar${current}/`
-      : "/ar/services/";
+    : current.startsWith("/appeal")
+      ? "/ar/services/driver-shield/"
+      : current.startsWith("/services/small-claims")
+        ? "/ar/services/small-claim-filing/"
+        : current.startsWith("/services/labor")
+          ? "/ar/services/employer-claim/"
+          : current.startsWith("/documents/")
+            ? "/ar/documents/"
+            : HEADER_AR_PAIRS.has(current)
+              ? `/ar${current}/`
+              : "/ar/services/";
 const isCvHeaderPage =
   current === "/services/cv" || current === "/services/cv-custom";
 const isCurrent = (href: string) => {
@@ -392,14 +405,27 @@ const FLAGSHIP_MENU_CARDS = [
           >
             العربية
           </a>
-          {isCvHeaderPage && (
+          {isCvHeaderPage ? (
             <button
               type="button"
               data-header-lang="en"
+              aria-label="English"
               class="inline-flex items-center justify-center min-h-[34px] px-2 rounded-md bg-transparent border-0 text-[#222120] hover:bg-white font-bold cursor-pointer whitespace-nowrap"
             >
               EN
             </button>
+          ) : (
+            <a
+              href="/services/cv/?lang=en"
+              hreflang="en"
+              lang="en"
+              data-header-lang="en"
+              aria-label="English"
+              title="English — CV Services"
+              class="inline-flex items-center justify-center min-h-[34px] px-2 rounded-md no-underline text-[#222120] hover:bg-white font-bold transition-colors whitespace-nowrap"
+            >
+              EN
+            </a>
           )}
         </div>
       )}

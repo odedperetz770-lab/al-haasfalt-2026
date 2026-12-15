@@ -35,8 +35,13 @@ import "../../styles/pilot-theme.css";
       <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] gap-5 items-start">
         <section class="bg-white p-5 sm:p-7 rounded-3xl border border-indigo-200 shadow-sm space-y-4">
           <div>
-            <label for="ats-file" class="block font-bold text-slate-900 mb-1">העלאת קורות חיים (PDF או Word)</label>
-            <input id="ats-file" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" data-file-preview="off" class="block w-full text-base" />
+            <p class="block font-bold text-slate-900 mb-1.5">העלאת קורות חיים (PDF או Word)</p>
+            <input id="ats-file" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" data-file-preview="off" class="sr-only" />
+            <label for="ats-file" class="flex items-center justify-center gap-2.5 w-full min-h-[52px] px-4 py-3 rounded-xl border-2 border-dashed border-indigo-300 bg-indigo-50/60 hover:bg-indigo-100/70 text-indigo-900 font-bold text-sm sm:text-base cursor-pointer transition-colors">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              <span>לחצו לבחירת קובץ (PDF או Word)</span>
+            </label>
+            <p id="ats-file-name" class="mt-1.5 text-xs font-semibold text-slate-600">לא נבחר קובץ</p>
             <p id="ats-status" class="mt-1 text-sm font-bold text-slate-600" role="status" aria-live="polite"></p>
           </div>
           <div>
@@ -116,10 +121,12 @@ import "../../styles/pilot-theme.css";
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const text = $<HTMLTextAreaElement>("ats-text");
   const status = $("ats-status");
+  const fileNameEl = document.getElementById("ats-file-name");
 
   $<HTMLInputElement>("ats-file").addEventListener("change", async (e) => {
     const file = (e.target as HTMLInputElement).files?.[0];
     if (!file) return;
+    if (fileNameEl) fileNameEl.textContent = `קובץ שנבחר: ${file.name}`;
     status.textContent = "קוראים את הקובץ בדפדפן…";
     try {
       const r = await extractResumeText(file);
