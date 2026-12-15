@@ -18,6 +18,20 @@ function lettersOnly(value: string): string {
   return value.replace(/[^\u0590-\u05FFa-zA-Z0-9]+/g, "").toLowerCase();
 }
 
+/** Trim to whole sentences (or whole words cleanly, without trailing ellipsis) within maxLength. */
+export function clampToCleanSentence(raw: string, maxLength = 155): string {
+  const text = (raw ?? "").replace(/\s+/g, " ").trim();
+  if (text.length <= maxLength) return text;
+  const slice = text.slice(0, maxLength + 1);
+  const lastStop = Math.max(slice.lastIndexOf("."), slice.lastIndexOf("?"), slice.lastIndexOf("!"), slice.lastIndexOf("。"));
+  if (lastStop >= 45) {
+    return slice.slice(0, lastStop + 1).trim();
+  }
+  const lastSpace = slice.lastIndexOf(" ");
+  const end = lastSpace >= Math.floor(maxLength * 0.45) ? lastSpace : maxLength;
+  return text.slice(0, end).replace(/[\s,;:.\-–—]+$/, "").trim();
+}
+
 /** Meta description from the article body — not the H1, not image alts, not keyword stuffing. */
 export function getSeoDescription(title: string, body: string, maxLength = 155): string {
   let text = stripMarkdown(body ?? "");
@@ -27,12 +41,21 @@ export function getSeoDescription(title: string, body: string, maxLength = 155):
     const rest = (cut > 0 ? text.slice(cut) : text.slice(title.length)).replace(/^[\s:.\-—–]+/, "");
     if (rest.length > 48) text = rest;
   }
-  if (text.length <= maxLength) return text;
-  const slice = text.slice(0, maxLength + 1);
-  const lastStop = Math.max(slice.lastIndexOf("."), slice.lastIndexOf("?"), slice.lastIndexOf("!"), slice.lastIndexOf("。"));
-  const lastSpace = slice.lastIndexOf(" ");
-  const end = lastStop >= 120 ? lastStop + 1 : lastSpace > 120 ? lastSpace : maxLength;
-  return `${text.slice(0, end).trim()}…`;
+  return clampToCleanSentence(text, maxLength);
+}
+
+/** Use explicit frontmatter description when present (clamped cleanly), else extract from body without ellipsis. */
+export function resolveBlogDescription(
+  frontmatterDesc: string | undefined,
+  title: string,
+  body: string,
+  maxLength = 155
+): string {
+  const cleanFm = (frontmatterDesc ?? "").replace(/\s+/g, " ").trim();
+  if (cleanFm.length >= 30) {
+    return clampToCleanSentence(cleanFm, maxLength);
+  }
+  return getSeoDescription(title, body, maxLength);
 }
 
 export function getCoverAlt(title: string, body: string): string {

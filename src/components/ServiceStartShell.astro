@@ -35,7 +35,7 @@ interface Props {
   lang?: string;
   dir?: "rtl" | "ltr";
   pilotTheme?: "legal" | "timing" | "tools" | "cv";
-  titleTag?: "h1" | "h2";
+  titleTag?: "h1" | "h2" | "none";
   /** "phone": the form tip banner shows only "אפשר למלא גם מהטלפון". */
   tipVariant?: "default" | "phone";
   /** One short line under the title, before the "gets" list. */
@@ -126,24 +126,26 @@ const serviceIconSvg = (() => {
             stroke-width="1.5"
           />
         </svg>
-        <div class="svc-title-row">
-          <span class="svc-emblem" aria-hidden="true">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.9"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              set:html={serviceIconSvg}
-            />
-          </span>
-          {titleTag === "h2" ? (
-            <h2 class="svc-title">{title}</h2>
-          ) : (
-            <h1 class="svc-title">{title}</h1>
-          )}
-        </div>
+        {titleTag !== "none" && (
+          <div class="svc-title-row">
+            <span class="svc-emblem" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                set:html={serviceIconSvg}
+              />
+            </span>
+            {titleTag === "h2" ? (
+              <h2 class="svc-title">{title}</h2>
+            ) : (
+              <h1 class="svc-title">{title}</h1>
+            )}
+          </div>
+        )}
         {lede && <p class="svc-lede">{lede}</p>}
         <p class="svc-gets-label">{getsLabel}</p>
         <ul class="svc-gets">

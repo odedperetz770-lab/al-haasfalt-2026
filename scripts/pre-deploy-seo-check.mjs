@@ -172,8 +172,8 @@ for (const file of htmlFiles) {
     failures.push(`${route}: unexpected noindex`);
   }
 
-  // 6. No service prices in title/description (allow statutory blog post)
-  if (!route.startsWith("/blog/spam-lawsuit-compensation-guide")) {
+  // 6. No service prices in title/description (allow statutory spam pages explicitly approved with price)
+  if (!route.startsWith("/blog/spam-lawsuit-compensation-guide") && !route.startsWith("/services/consumer/spam")) {
     if (/(₪|ש״ח|ש"ח)/.test(title) || /(₪|ש״ח|ש"ח)/.test(desc)) {
       failures.push(`${route}: price symbol found in title or description`);
     }

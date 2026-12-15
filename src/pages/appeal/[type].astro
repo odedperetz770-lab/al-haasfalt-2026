@@ -32,14 +32,68 @@ const deadlineLine = legal.departmentId === 'arnona'
 const reportLabel = dept.name.startsWith('דוח') ? dept.name : `דוח ${dept.name}`;
 /** Alias URLs (e.g. /appeal/supervision/) show the same department: point Google at the main page. */
 const isAlias = type !== dept.code;
+const isParking = dept.code === 'parking';
+
+const APPEAL_DESCRIPTIONS: Record<string, string> = {
+  parking: 'מכינים בקשה לביטול דוח חניה לעירייה: בוחרים סיבה, ממלאים פרטים ומקבלים מכתב מנומק מוכן להגשה. 30 יום לבקשת ביטול.',
+  arnona: 'מכינים השגה על חיוב ארנונה לרשות המקומית: בוחרים עילת השגה, ממלאים פרטים ומקבלים מכתב מסודר להגשה בתוך 90 יום.',
+  business_license: 'מכינים בקשה לביטול דוח רישוי עסקים ברשות המקומית: בוחרים עילה, ממלאים פרטים ומקבלים מכתב מסודר להגשה בתוך 30 יום.',
+  building_violations: 'מכינים בקשה בעניין דוח פיקוח בנייה ברשות המקומית: בוחרים סיבה, ממלאים פרטים ומקבלים פנייה מסודרת להגשה בתוך 30 יום.',
+  sanitation: 'מכינים בקשה לביטול דוח תברואה וניקיון בעירייה: בוחרים סיבה, ממלאים פרטים ומקבלים מכתב מסודר להגשה בתוך 30 יום.',
+  pikuah: 'מכינים בקשה לביטול דוח פיקוח עירוני: בוחרים סיבה, ממלאים פרטים ומקבלים מכתב מסודר להגשה תוך 30 יום מקבלת הדוח.',
+  noise: 'מכינים בקשה לביטול דוח רעש בעירייה: בוחרים סיבה, ממלאים פרטים ומקבלים מכתב מסודר להגשה תוך 30 יום מקבלת הדוח.',
+  veterinary: 'מכינים בקשה לביטול דוח וטרינריה בעירייה: בוחרים סיבה, ממלאים פרטים ומקבלים מכתב מסודר להגשה בתוך 30 יום.',
+};
+
+const pageTitle = isParking
+  ? 'ערעור על דוח חניה: מכתב בקשה לביטול דוח חניה | על האספלט'
+  : `ערעור על ${reportLabel} | מגן נהג | על האספלט`;
+const pageDescription =
+  APPEAL_DESCRIPTIONS[dept.code] ??
+  `הכנת בקשה לביטול ${reportLabel} ברשות המקומית: בוחרים סיבה, ממלאים פרטים ומקבלים מכתב מסודר להגשה.`;
+const pageH1 = isParking ? 'ערעור על דוח חניה ובקשה לביטול' : `ערעור על ${reportLabel}`;
+
+const parkingFaqs = isParking
+  ? [
+      {
+        q: 'כמה זמן יש לבקש ביטול של דוח חניה?',
+        a: '30 יום מקבלת הדוח לבקשת ביטול, ו-90 יום לבקשה להישפט בבית המשפט לעניינים מקומיים.',
+      },
+      {
+        q: 'מה ההבדל בין בקשת ביטול לבקשה להישפט?',
+        a: 'בקשת ביטול נשלחת לרשות, והיא בודקת אותה בעצמה. בקשה להישפט מעבירה את הדוח לבית המשפט לעניינים מקומיים. בדרך כלל מתחילים בבקשת ביטול.',
+      },
+      {
+        q: 'איפה מגישים את הבקשה?',
+        a: 'בפורטל של הרשות שהוציאה את הדוח, במייל שמופיע בדוח או בדואר רשום. כשקיימת במאגר כתובת מייל מאומתת לרשות שבחרתם, המערכת מציגה אותה ומאפשרת פתיחת מייל ישירה.',
+      },
+    ]
+  : [];
+
+const parkingFaqSchema = parkingFaqs.length
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: parkingFaqs.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.a,
+        },
+      })),
+    }
+  : null;
 ---
 
 <BaseLayout
-  title={`ערעור על ${reportLabel} | מגן נהג`}
-  description={`הכנת בקשה לביטול ${reportLabel} ברשות המקומית. ניסוח מכתב משפטי מנומק לפי ${legal.primaryLaw}.`}
+  title={pageTitle}
+  titleExact={true}
+  description={pageDescription}
   canonicalPath={`/appeal/${dept.code}/`}
   noIndex={isAlias}
 >
+  {parkingFaqSchema && <script slot="head" type="application/ld+json" set:html={JSON.stringify(parkingFaqSchema)} />}
   <div class="min-h-screen bg-slate-50 py-12 text-[#222120]" dir="rtl">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
       
@@ -52,7 +106,7 @@ const isAlias = type !== dept.code;
         <span>פורטל מגן נהג / {dept.name}</span>
       </div>
 
-      <h1 class="text-2xl sm:text-3xl font-black text-[#222120] mb-2">ערעור על {reportLabel}</h1>
+      <h1 class="text-2xl sm:text-3xl font-black text-[#222120] mb-2">{pageH1}</h1>
       <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-6 font-normal">
         בחרו את עילת הערעור ומלאו את פרטי המקרה, ונקבל פנייה מנומקת המבוססת אך ורק על מאגר המקורות המוסמך של על האספלט וסדרי הדין ברשויות המקומיות.
       </p>
@@ -61,14 +115,33 @@ const isAlias = type !== dept.code;
 
       <AnswerFirst />
 
+      {isParking && (
+        <section class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 mb-6 text-right shadow-2xs" aria-labelledby="parking-steps-title">
+          <h2 id="parking-steps-title" class="text-lg sm:text-xl font-black text-[#222120] mb-3">
+            איך מבטלים דוח חניה ב-3 שלבים
+          </h2>
+          <ol class="list-decimal ps-5 space-y-2 text-sm text-slate-700 leading-relaxed m-0">
+            <li>בוחרים את הרשות שהוציאה את הדוח ואת הסיבה לבקשה.</li>
+            <li>ממלאים את פרטי הדוח והמקרה, ומצרפים תמונות או מסמכים אם יש.</li>
+            <li>מקבלים בקשה מנומקת לביטול, עם מספר סימוכין, ומגישים אותה בפורטל העירייה או במייל.</li>
+          </ol>
+        </section>
+      )}
+
       <!-- Legal Context Card -->
       <div class="bg-blue-50/70 border border-blue-200 rounded-3xl p-6 mb-8 text-right shadow-2xs">
         <div class="flex items-start gap-3">
           <span class="text-2xl">📖</span>
           <div>
-            <h2 class="text-sm font-bold text-blue-950 mb-1">
-              בסיס חוקי: {legal.primaryLaw}
-            </h2>
+            {isParking ? (
+              <h3 class="text-sm font-bold text-blue-950 mb-1">
+                בסיס חוקי: {legal.primaryLaw}
+              </h3>
+            ) : (
+              <h2 class="text-sm font-bold text-blue-950 mb-1">
+                בסיס חוקי: {legal.primaryLaw}
+              </h2>
+            )}
             <p class="text-xs text-blue-900/80 leading-relaxed">
               {deadlineLine}
             </p>
@@ -78,6 +151,27 @@ const isAlias = type !== dept.code;
 
       <!-- Main Appeal Form Component -->
       <AppealForm department={type || 'parking'} />
+
+      {isParking && (
+        <section id="appeal-faq" class="mt-8 bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 text-right shadow-2xs" aria-labelledby="appeal-faq-title">
+          <h2 id="appeal-faq-title" class="text-lg sm:text-xl font-black text-[#222120] mb-3">
+            שאלות נפוצות
+          </h2>
+          <div class="space-y-2.5">
+            {parkingFaqs.map((item) => (
+              <details class="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3">
+                <summary class="cursor-pointer font-bold text-sm sm:text-base text-[#222120] flex items-center justify-between gap-3 min-h-[44px] list-none">
+                  <span>{item.q}</span>
+                  <span aria-hidden="true" class="text-[#1F5FBF] font-black">+</span>
+                </summary>
+                <p class="mt-2.5 pt-2.5 border-t border-slate-200 text-sm text-slate-700 leading-relaxed m-0">
+                  {item.a}
+                </p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
 
       <!-- Short AI legal notice (Z2) -->
       <p class="mt-6 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600 text-right leading-relaxed">

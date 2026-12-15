@@ -78,14 +78,11 @@ assert(origin.includes("/api/match/auth/google/start"), "OAuth comments name the
 const lecturesPage = readFileSync(join(root, "pages/services/lectures.astro"), "utf8");
 assert(!lecturesPage.includes("<CustomerAccountGate"), "lectures page has no login form");
 assert(lecturesPage.includes('id="lecture-inquiry-form"'), "lectures page keeps the update form");
-const gatedForms = [
-  ["field-agent-calculator.astro", "calc-form"],
-];
-for (const [file, formId] of gatedForms) {
-  const src = readFileSync(join(root, "pages/services", file), "utf8");
-  assert(src.includes("<CustomerAccountGate"), `${file} uses the shared login gate`);
-  assert(src.indexOf("<CustomerAccountGate") < src.indexOf(`id="${formId}"`), `${file} login before ${formId}`);
-}
+// 15.12.2026 (seo-2026-12-15, Part 1.1): /services/field-agent-calculator/ is a 100% free tool
+// and does not require login; CustomerAccountGate was removed so the calculator HTML stays gate-free.
+const calcPage = readFileSync(join(root, "pages/services/field-agent-calculator.astro"), "utf8");
+assert(!calcPage.includes("<CustomerAccountGate"), "field-agent-calculator page has no login form");
+assert(calcPage.includes('id="calc-form"'), "field-agent-calculator page keeps #calc-form");
 
 const before = readFileSync(join(root, "pages/services/before-you-sign.astro"), "utf8");
 assert(before.includes("<CustomerAccountGate"), "before-you-sign uses the shared login gate");

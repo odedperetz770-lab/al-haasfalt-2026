@@ -1,7 +1,7 @@
 ---
 import BlogLayout from "../../layouts/BlogLayout.astro";
 import { getAllPosts, getCoverImage, getPostSlug, getReadingTime } from "../../lib/posts";
-import { blogCanonicalPath, getCoverAlt, getSeoDescription } from "../../lib/seo-content";
+import { blogCanonicalPath, getCoverAlt, resolveBlogDescription } from "../../lib/seo-content";
 import { render } from "astro:content";
 
 export async function getStaticPaths() {
@@ -24,7 +24,7 @@ const wordCount = body.split(/\s+/).filter(Boolean).length;
 
 <BlogLayout
   title={post.data.title}
-  description={getSeoDescription(post.data.title, body)}
+  description={resolveBlogDescription(post.data.description, post.data.title, body)}
   date={post.data.datePublished ?? post.data.date}
   modified={post.data.date}
   author={post.data.author}

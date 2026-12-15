@@ -242,13 +242,14 @@ const hreflangArUrl = hasBilingualPair ? new URL(customPair ? customPair.ar : `/
 const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs ? {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
+  name: isArabicPage ? "مسار التنقل" : "פירורי לחם",
   itemListElement: [
     { "@type": "ListItem", position: 1, name: isArabicPage ? "الرئيسية" : "דף הבית", item: `${SITE_URL}/` },
     ...(navCrumbs
       ? navCrumbs.map((c, idx) => ({
           "@type": "ListItem",
           position: idx + 2,
-          name: c.label,
+          name: c.label?.trim() || pageTitle,
           item: new URL(c.href, SITE_URL).toString(),
         }))
       : [{ "@type": "ListItem", position: 2, name: pageTitle, item: canonicalURL }]),
