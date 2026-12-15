@@ -160,7 +160,8 @@ export const SERVICE_RECOMMENDATIONS: Record<CanonicalServiceId, ServiceRecommen
 
 /** Ordered: the first matching rule wins (specific paths before broad ones). */
 const RULES: [CanonicalServiceId, RegExp][] = [
-  ["cv", /^(cv|cv_polish|cv_executive|cv_custom|cv_custom_bilingual|cv_senior)$|\/services\/(cv|cv-polish|cv-senior|cv-custom|executive-resume)(\/|$)|\/cv-polish\/|\/cv-custom\/|\/tools\/(ats-check|resume-builder)|קורות חיים/],
+  ["ats_check", /^ats_check$|\/tools\/(ats-check|resume-builder)(\/|$)/],
+  ["cv", /^(cv|cv_polish|cv_executive|cv_custom|cv_custom_bilingual|cv_senior)$|\/services\/(cv|cv-polish|cv-senior|cv-custom|executive-resume)(\/|$)|\/cv-polish\/|\/cv-custom\/|קורות חיים/],
   ["interview", /^interview(_prep)?$|\/services\/interview-prep|\/tools\/interview-questions|ראיון עבודה/],
   ["labor", /^(labor|labor_claim|employer_claim|worsened_terms)$|\/services\/(labor|labor-claim|employer-claim|tviat-maavid|worsened-terms)(\/|$)|\/documents\/letters\/(hearing|termination|conditions)(\/|$)|זכויות עובדים/],
   ["driver_shield", /^(driver_shield|driver_nomination|fine_transfer|report_transfer)$|driver-shield|driver-nomination|driver-report|fine-transfer|report-transfer|traffic-report|מגן נהג/],

@@ -14,6 +14,7 @@ interface Props {
     | "statement_of_defense"
     | "lectures";
   class?: string;
+  eager?: boolean;
 }
 
 const BANNERS = {
@@ -54,7 +55,7 @@ const BANNERS = {
   },
 } as const;
 
-const { service, class: className = "" } = Astro.props;
+const { service, class: className = "", eager = false } = Astro.props;
 const item = BANNERS[service];
 const currentNorm = Astro.url.pathname.replace(/\/+$/, "") || "/";
 const targetNorm = item.href.replace(/\/+$/, "") || "/";
@@ -65,7 +66,7 @@ const show = item && currentNorm !== targetNorm;
   <a
     href={item.href}
     class:list={[
-      "block w-full overflow-hidden rounded-[9px] border border-slate-200 bg-white shadow-xs hover:border-[var(--color-sign-blue)] transition-colors no-underline",
+      "block w-full overflow-hidden rounded-[9px] border border-slate-200 bg-white shadow-xs hover:border-[var(--color-sign-blue)] focus-visible:outline-2 focus-visible:outline-[var(--color-sign-blue)] transition-colors no-underline",
       className,
     ]}
     data-upsale-banner={service}
@@ -73,7 +74,7 @@ const show = item && currentNorm !== targetNorm;
     <img
       src={item.src}
       alt={item.alt}
-      loading="lazy"
+      loading={eager ? "eager" : "lazy"}
       decoding="async"
       class="block w-full h-auto object-contain"
     />
