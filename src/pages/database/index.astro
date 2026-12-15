@@ -808,6 +808,7 @@ const datasetSchema = {
           </p>
           <p
             id="db-unlock-empty"
+            hidden
             class="db-unlock-missing mb-3 hidden"
             role="alert"
           >
@@ -820,6 +821,7 @@ const datasetSchema = {
 
           <p
             id="db-unlock-unverified"
+            hidden
             class="db-unlock-missing mb-3 hidden"
             role="alert"
           >
@@ -833,6 +835,7 @@ const datasetSchema = {
 
           <p
             id="db-unlock-missing"
+            hidden
             class="db-unlock-missing mb-3 hidden"
             role="alert"
           >
@@ -1687,8 +1690,16 @@ const datasetSchema = {
             ),
           );
       }
-      emptyMsg?.classList.toggle("hidden", unverified || n !== 0);
-      unverifiedMsg?.classList.toggle("hidden", !unverified);
+      const hideEmpty = unverified || n !== 0;
+      const hideUnverified = !unverified;
+      if (emptyMsg) {
+        emptyMsg.hidden = hideEmpty;
+        emptyMsg.classList.toggle("hidden", hideEmpty);
+      }
+      if (unverifiedMsg) {
+        unverifiedMsg.hidden = hideUnverified;
+        unverifiedMsg.classList.toggle("hidden", hideUnverified);
+      }
       regionSel.toggleAttribute("aria-invalid", n === 0 || unverified);
       regionSel.classList.toggle("db-unlock-invalid", n === 0 || unverified);
     }
@@ -1746,7 +1757,10 @@ const datasetSchema = {
       if (!missingMsg || missingMsg.classList.contains("hidden")) return;
       const missing = currentMissing();
       markFields(missing);
-      if (!missing.length) missingMsg.classList.add("hidden");
+      if (!missing.length) {
+        missingMsg.hidden = true;
+        missingMsg.classList.add("hidden");
+      }
     }
 
     regionSel?.addEventListener("change", refresh);
@@ -1769,7 +1783,10 @@ const datasetSchema = {
       }
       ev.preventDefault();
       markFields(missing);
-      missingMsg?.classList.remove("hidden");
+      if (missingMsg) {
+        missingMsg.hidden = false;
+        missingMsg.classList.remove("hidden");
+      }
       const first = missing[0] === "region" ? regionSel : categorySel;
       first?.scrollIntoView({ behavior: "smooth", block: "center" });
       first?.focus({ preventScroll: true });

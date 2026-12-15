@@ -201,7 +201,7 @@ export function generateRuleBasedGoReadyAnalysis(
         ],
         missingEvidence: [
           "תעודת פטירה / צוואה / צו ירושה או צו קיום צוואה — רק אם חסרים מההעלאה.",
-          "פורטלים ציבוריים לבדיקה עצמית: gov.il צו ירושה; inheritance.justice.gov.il; כל-זכות מימוש עיזבון.",
+          "פורטלים ציבוריים לבדיקה עצמית: gov.il צו ירושה; inheritance.justice.gov.il; מאגר החקיקה הלאומי.",
         ],
       },
       keyQuotes: freeText ? [freeText.slice(0, 120)] : ["אין ציטוט פסיקה — רק חומר שהועלה"],
