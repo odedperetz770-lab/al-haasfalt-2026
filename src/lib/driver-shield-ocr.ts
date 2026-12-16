@@ -92,11 +92,11 @@ STRICT OPERATIONAL BOUNDARIES (SELF-HELP ONLY):
   "officer_id": "מספר אישי/מספר פקח",
   "ticket_description": "תיאור הנסיבות כפי שנכתב בדו"ח",
   "procedural_flaws": [
-    "רק שדה שחסר או לא קריא בדוח עצמו, למשל: אין מספר פקח, אין שעה, שם הרחוב לא קריא. בלי השערות ובלי טענות."
+    "עד 3 נקודות קצרות בלבד על שדות שחסרים או לא קריאים בדוח עצמו, למשל: אין מספר פקח, אין שעה. בלי השערות."
   ]
 }
 
-הקפד להשתמש במונחים מדויקים בעברית. מה שלא כתוב בדוח — השאר ריק.
+הקפד להשתמש במונחים מדויקים בעברית ובתמציתיות. מה שלא כתוב בדוח — השאר ריק.
 `;
 
   let jsonText = "";
@@ -106,7 +106,7 @@ STRICT OPERATIONAL BOUNDARIES (SELF-HELP ONLY):
     const result = await generateText(ai, "ticket_ocr", {
       prompt: systemPrompt,
       json: true,
-      maxTokens: 2000,
+      maxTokens: 4000,
       attachments: [{ mimeType, data: base64Data, filename: "ticket" }],
     });
     jsonText = result.text;

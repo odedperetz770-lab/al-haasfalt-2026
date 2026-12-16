@@ -56,8 +56,9 @@ const arCounterpart = isArabic
             : HEADER_AR_PAIRS.has(current)
               ? `/ar${current}/`
               : "/ar/services/";
-const isCvHeaderPage =
-  current === "/services/cv" || current === "/services/cv-custom";
+const EN_HEADER_PAGES = new Set(["/services/cv", "/services/cv-custom"]);
+const isCvHeaderPage = EN_HEADER_PAGES.has(current);
+const enCounterpart = isCvHeaderPage ? `${current}/?lang=en` : "";
 const isCurrent = (href: string) => {
   const p = pathOf(href);
   return p !== "/" && (current === p || current.startsWith(`${p}/`));
@@ -424,24 +425,14 @@ const FLAGSHIP_MENU_CARDS = [
           >
             العربية
           </a>
-          {isCvHeaderPage ? (
-            <button
-              type="button"
-              data-header-lang="en"
-              aria-label="English"
-              class="inline-flex items-center justify-center min-h-[32px] sm:min-h-[34px] px-1.5 sm:px-2 rounded-md bg-transparent border-0 text-[#222120] hover:bg-white font-bold cursor-pointer whitespace-nowrap"
-            >
-              EN
-            </button>
-          ) : (
+          {enCounterpart && (
             <a
-              href="/services/cv/?lang=en"
+              href={enCounterpart}
               hreflang="en"
               lang="en"
               data-header-lang="en"
               aria-label="English"
-              title="English — CV Services"
-              class="inline-flex items-center justify-center min-h-[32px] sm:min-h-[34px] px-1.5 sm:px-2 rounded-md no-underline text-[#222120] hover:bg-white font-bold transition-colors whitespace-nowrap"
+              class="inline-flex items-center justify-center min-h-[32px] sm:min-h-[34px] px-1.5 sm:px-2 rounded-md no-underline text-[#222120] hover:bg-white font-bold transition-colors whitespace-nowrap cursor-pointer"
             >
               EN
             </a>
@@ -1665,41 +1656,77 @@ const FLAGSHIP_MENU_CARDS = [
         el.classList.toggle("text-white", on);
         el.classList.toggle("font-black", on);
         el.classList.toggle("text-[#222120]", !on);
+        el.classList.toggle("hover:bg-white", !on);
+        el.classList.toggle("font-bold", !on);
         if (on) el.setAttribute("aria-current", "page");
         else el.removeAttribute("aria-current");
       });
     }
     var enBtn = langBar.querySelector('[data-header-lang="en"]');
+    function switchCvPageLang(lang) {
+      var cveBtn = document.querySelector('.cv-lang-btn[data-cve-lang="' + lang + '"]');
+      if (cveBtn) {
+        cveBtn.click();
+        return true;
+      }
+      var startBtn = document.querySelector('[data-start-lang="' + lang + '"]');
+      if (startBtn) {
+        startBtn.click();
+        markHeaderLang(lang);
+        return true;
+      }
+      var radio = document.querySelector('form input[name="lang"][value="' + lang + '"]');
+      if (radio) {
+        radio.checked = true;
+        radio.dispatchEvent(new Event("change", { bubbles: true }));
+        markHeaderLang(lang);
+        return true;
+      }
+      if (typeof window.setDocumentLanguage === "function") {
+        window.setDocumentLanguage(lang);
+        markHeaderLang(lang);
+        return true;
+      }
+      return false;
+    }
     if (enBtn) {
-      enBtn.addEventListener("click", function () {
+      enBtn.addEventListener("click", function (ev) {
         try {
           localStorage.setItem("alh_cv_ui_lang", "en");
         } catch (_) {}
-        var cveEn = document.querySelector('.cv-lang-btn[data-cve-lang="en"]');
-        if (cveEn) {
-          cveEn.click();
-          return;
+        if (switchCvPageLang("en")) {
+          ev.preventDefault();
+          try {
+            var u = new URL(location.href);
+            u.searchParams.set("lang", "en");
+            history.replaceState(null, "", u.pathname + u.search + u.hash);
+          } catch (_) {}
         }
-        if (typeof window.setDocumentLanguage === "function")
-          window.setDocumentLanguage("en");
-        markHeaderLang("en");
       });
     }
     var heLink = langBar.querySelector('a[data-header-lang="he"]');
-    if (heLink && location.pathname.indexOf("/services/cv") === 0) {
+    if (heLink && (location.pathname.indexOf("/services/cv") === 0 || location.pathname.indexOf("/services/cv-custom") === 0)) {
       heLink.addEventListener("click", function (ev) {
-        var cveHe = document.querySelector('.cv-lang-btn[data-cve-lang="he"]');
-        if (cveHe) {
+        if (switchCvPageLang("he")) {
           ev.preventDefault();
           try {
             localStorage.setItem("alh_cv_ui_lang", "he");
+            var u = new URL(location.href);
+            u.searchParams.delete("lang");
+            history.replaceState(null, "", u.pathname + u.search + u.hash);
           } catch (_) {}
-          cveHe.click();
         }
       });
     }
+    try {
+      var initLang = new URLSearchParams(location.search).get("lang");
+      if (initLang === "en" && enBtn) markHeaderLang("en");
+    } catch (_) {}
     document.addEventListener("cve:lang-change", function (ev) {
       if (ev && ev.detail && ev.detail.lang) markHeaderLang(ev.detail.lang);
+    });
+    document.addEventListener("ui-lang-change", function (ev) {
+      if (ev && ev.detail && ev.detail.lang && (ev.detail.lang !== "en" || enBtn)) markHeaderLang(ev.detail.lang);
     });
   })();
 </script>

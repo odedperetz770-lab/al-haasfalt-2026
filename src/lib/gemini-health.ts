@@ -12,9 +12,11 @@
 // single request, and a hundred identical alerts is the same as none.
 
 export type GeminiFailureKind = "quota" | "auth" | "other";
+export type AiProviderLabel = "Claude" | "Gemini";
 
 export interface GeminiFailureNote {
   kind: GeminiFailureKind;
+  provider?: AiProviderLabel;
   status: number | null;
   detail: string;
   service: string;
@@ -38,7 +40,19 @@ async function ensureGeminiHealthTable(db: D1Database): Promise<void> {
   healthTableChecked = true;
 }
 
-/** Classifies an error thrown by any of the Gemini helpers. */
+function detectProvider(error: unknown, text: string): AiProviderLabel {
+  const errObj = error as { provider?: string } | null;
+  if (errObj && typeof errObj === "object") {
+    if (errObj.provider === "gemini") return "Gemini";
+    if (errObj.provider === "anthropic") return "Claude";
+  }
+  if (/gemini|generativelanguage|GOOGLE_AI|RESOURCE_EXHAUSTED|API_KEY_INVALID/i.test(text) && !/claude|anthropic/i.test(text)) {
+    return "Gemini";
+  }
+  return "Claude";
+}
+
+/** Classifies an error thrown by an AI provider helper and records which provider failed. */
 export function classifyGeminiError(error: unknown): GeminiFailureNote {
   const text = String(error);
   const statusMatch = text.match(/\b(4\d\d|5\d\d)\b/);
@@ -46,28 +60,37 @@ export function classifyGeminiError(error: unknown): GeminiFailureNote {
   let kind: GeminiFailureKind = "other";
   if (status === 429 || /quota|RESOURCE_EXHAUSTED|rate limit/i.test(text)) kind = "quota";
   else if (status === 401 || status === 403 || /API key|PERMISSION_DENIED|API_KEY_INVALID/i.test(text)) kind = "auth";
-  return { kind, status, detail: text.slice(0, 400), service: "" };
+  return { kind, provider: detectProvider(error, text), status, detail: text.slice(0, 400), service: "" };
 }
 
 function alertSubject(note: GeminiFailureNote): string {
-  if (note.kind === "quota") return "מכסת Gemini מומשה — שירותי AI באתר לא עובדים";
-  if (note.kind === "auth") return "מפתח Gemini נדחה — שירותי AI באתר לא עובדים";
-  return "שגיאת Gemini חוזרת באתר";
+  const provider = note.provider ?? "Claude";
+  if (note.kind === "quota") return `מכסת ${provider} מומשה — שירותי AI באתר לא עובדים`;
+  if (note.kind === "auth") return `מפתח ${provider} נדחה — שירותי AI באתר לא עובדים`;
+  return `שגיאת ${provider} חוזרת באתר`;
 }
 
 function alertHtml(note: GeminiFailureNote, affected: string[]): string {
-  const action =
-    note.kind === "quota"
+  const provider = note.provider ?? "Claude";
+  const isGemini = provider === "Gemini";
+  const action = isGemini
+    ? note.kind === "quota"
       ? `<p><strong>מה לעשות:</strong> להפעיל חיוב בפרויקט שאליו משויך המפתח — <a href="https://aistudio.google.com/apikey">aistudio.google.com/apikey</a>. אותו מפתח, בלי שינוי באתר. לחלופין המכסה מתאפסת מעצמה בתחילת היום הבא.</p>`
       : note.kind === "auth"
         ? `<p><strong>מה לעשות:</strong> לבדוק את הסוד <code>GEMINI_API_KEY</code> ב-Cloudflare — המפתח נדחה, לא נגמר.</p>`
-        : `<p><strong>מה לעשות:</strong> לבדוק את הפירוט למטה. אם זה חוזר, ייתכן שינוי בצד גוגל.</p>`;
+        : `<p><strong>מה לעשות:</strong> לבדוק את הפירוט למטה. אם זה חוזר, ייתכן שינוי בצד גוגל.</p>`
+    : note.kind === "quota"
+      ? `<p><strong>מה לעשות:</strong> לבדוק יתרה ומגבלות שימוש בחשבון Anthropic — <a href="https://console.anthropic.com/settings/billing">console.anthropic.com/settings/billing</a>.</p>`
+      : note.kind === "auth"
+        ? `<p><strong>מה לעשות:</strong> לבדוק את הסוד <code>ANTHROPIC_API_KEY</code> ב-Cloudflare — המפתח נדחה, לא נגמר.</p>`
+        : `<p><strong>מה לעשות:</strong> לבדוק את הפירוט למטה. אם זה חוזר, ייתכן עומס או תקלה בצד Anthropic.</p>`;
+  const providerSourceLabel = isGemini ? "פירוט מגוגל" : "פירוט מ-Anthropic (Claude)";
   return `<div dir="rtl" style="font-family:Heebo,Arial,sans-serif;color:#1a2a4a">
     <h2 style="margin:0 0 10px">${alertSubject(note)}</h2>
-    <p>התקלה זוהתה בשירות: <strong>${note.service || "לא צוין"}</strong>${note.status ? ` · HTTP ${note.status}` : ""}</p>
+    <p>התקלה זוהתה בשירות: <strong>${note.service || "לא צוין"}</strong> (${provider})${note.status ? ` · HTTP ${note.status}` : ""}</p>
     ${action}
     <p><strong>שירותים שנפגעים כשזה קורה:</strong> ${affected.join(" · ")}</p>
-    <p style="font-size:12px;color:#667">פירוט מגוגל: ${note.detail.replace(/[<>]/g, "")}</p>
+    <p style="font-size:12px;color:#667">${providerSourceLabel}: ${note.detail.replace(/[<>]/g, "")}</p>
     <p style="font-size:12px;color:#667">התראה זו נשלחת פעם ביום לכל סוג תקלה, גם אם היא חוזרת בכל בקשה.</p>
   </div>`;
 }

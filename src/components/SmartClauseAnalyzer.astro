@@ -90,8 +90,15 @@ import LineIcon from "./LineIcon.astro";
           body: JSON.stringify({ clauseText: clause })
         });
 
-        const data = await res.json();
-        if (data.error) throw new Error(data.error);
+        let data = {};
+        try {
+          data = await res.json();
+        } catch {
+          data = {};
+        }
+        if (!res.ok || data.error) {
+          throw new Error(data.error || 'לא הצלחנו לנתח את הסעיף כרגע. נסו שוב בעוד מספר דקות.');
+        }
 
         const riskConfig = {
           high: { label: 'סיכון גבוה - חשש לסעיף מקפח / בלתי חוקי', border: 'border-red-500', badge: 'bg-red-100 text-red-800 border-red-200' },
@@ -130,7 +137,10 @@ import LineIcon from "./LineIcon.astro";
         resultArea.scrollIntoView({ behavior: 'smooth' });
 
       } catch (err) {
-        resultArea.innerHTML = `<div class="p-3 bg-red-50 text-red-700 text-xs rounded-xl border border-red-200">${err.message}</div>`;
+        const box = document.createElement('div');
+        box.className = 'p-3 bg-red-50 text-red-700 text-xs rounded-xl border border-red-200';
+        box.textContent = err?.message || 'לא הצלחנו לנתח את הסעיף כרגע. נסו שוב בעוד מספר דקות.';
+        resultArea.replaceChildren(box);
         resultArea.classList.remove('hidden');
       } finally {
         analyzeBtn.disabled = false;

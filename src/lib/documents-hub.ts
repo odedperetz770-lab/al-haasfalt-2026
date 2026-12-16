@@ -24,7 +24,6 @@ export const DOCS_SECTION_NAME = "כל מסמך ומסמך";
 export const DOCS_HUB_HREF = "/documents/";
 
 export const DOCS_STRIP = [
-  { icon: "⚡", text: "סליקה ב-5 שניות" },
   { icon: "🔒", text: "ללא הרשמה" },
   { icon: "📩", text: "קובצי Word + PDF נקיים למסך ולמייל" },
 ];

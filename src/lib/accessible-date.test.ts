@@ -53,4 +53,9 @@ test("parseIsoDate, formatIsoDate, year ranges, and multilingual month names", (
   assert.equal(birth.end, 2026);
   const pastMax = yearRangeForInput(null, "2026-11-23", "dl-start", 2026);
   assert.equal(pastMax.end, 2026);
+  const startDate = yearRangeForInput(null, null, "cc-start-date startDate", 2026);
+  assert.equal(startDate.end, 2028);
+  const startDateNextYear = yearRangeForInput(null, null, "cc-start-date startDate", 2027);
+  assert.equal(startDateNextYear.end, 2029);
+  assert.deepEqual(validateDateParts("2027", "01", "15"), { valid: true, iso: "2027-01-15" });
 });

@@ -95,12 +95,12 @@ export async function processCvWithGeminiFlash(
   "experience_years": 0 (מספר שנות ניסיון כמספר בלבד),
   "sector": "מגזר תעשייתי/מסחרי מנומלל (string, למשל: Medical Devices)",
   "preferred_region": "north | center | south | jerusalem (אחד מארבעת האזורים בלבד)",
-  "achievements": "הישגים מסחריים מפתח ומספרי מכירות משופצרים (string)",
-  "skills": ["כישור 1", "כישור 2"],
-  "anonymized_cv_text": "טקסט קורות החיים המנוקה והאנונימי בלבד"
+  "achievements": "תקציר קצר של עד 3 הישגים מסחריים מרכזיים (string)",
+  "skills": ["כישור 1", "כישור 2", "כישור 3"],
+  "anonymized_cv_text": "טקסט קורות החיים המנוקה והאנונימי בלבד (עד 3 נקודות קצרות לכל תפקיד)"
 }
 
-הקפד על המונחים: השתמש במונח "מעסיקים" ולא מעבידים, הקפד על ניסוח מדויק ומקצועי בעברית.
+הקפד על המונחים: השתמש במונח "מעסיקים" ולא מעבידים, הקפד על ניסוח מדויק ומקצועי בעברית. הגבל כל רשימה לעד 3 נקודות קצרות.
 `;
 
   let jsonText = "";
@@ -108,7 +108,7 @@ export async function processCvWithGeminiFlash(
     const result = await generateText(ai, "cv_ocr", {
       prompt: systemPrompt,
       json: true,
-      maxTokens: 4000,
+      maxTokens: 12000,
       attachments: [{ mimeType, data: base64Data, filename: "cv" }],
     });
     jsonText = result.text;

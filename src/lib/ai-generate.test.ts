@@ -1,4 +1,5 @@
-import { generateText, unwrapJson, claudeAcceptsAttachments } from "./ai-generate.ts";
+import { generateText, unwrapJson, claudeAcceptsAttachments, AiGenerationError } from "./ai-generate.ts";
+import { classifyGeminiError, noteGeminiFailure } from "./gemini-health.ts";
 import { modelForTask } from "./ai-models.ts";
 
 function assert(cond: unknown, message: string) {
@@ -8,6 +9,7 @@ function assert(cond: unknown, message: string) {
 type Call = { url: string; headers: Record<string, string>; body: any };
 let calls: Call[] = [];
 let anthropicStatus = 200;
+let anthropicStopQueue: Array<{ stop_reason: string; text: string }> = [];
 
 globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = String(input);
@@ -15,6 +17,13 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   calls.push({ url, headers: (init?.headers ?? {}) as Record<string, string>, body });
   if (url.startsWith("https://api.anthropic.com/")) {
     if (anthropicStatus !== 200) return new Response(JSON.stringify({ error: { message: "overloaded" } }), { status: anthropicStatus });
+    const next = anthropicStopQueue.shift();
+    if (next) {
+      return new Response(
+        JSON.stringify({ stop_reason: next.stop_reason, content: [{ type: "thinking", thinking: "" }, { type: "text", text: next.text }] }),
+        { status: 200 },
+      );
+    }
     return new Response(
       JSON.stringify({ stop_reason: "end_turn", content: [{ type: "thinking", thinking: "" }, { type: "text", text: '```json\n{"ok":true}\n```' }] }),
       { status: 200 },
@@ -105,3 +114,47 @@ await generateText(env, "contract_analysis", { prompt: "נתח", json: true, max
 assert(calls[0].body.max_tokens >= 8000, `thinking model max_tokens floor enforced (got ${calls[0].body.max_tokens})`);
 await generateText(env, "cv_ocr", { prompt: "קרא", json: true, maxTokens: 500 });
 assert(calls[1].body.max_tokens === 500, `haiku preserves exact max_tokens (got ${calls[1].body.max_tokens})`);
+
+// Truncation recovery: if stop_reason === "max_tokens", retry once with a larger token budget.
+calls = [];
+anthropicStopQueue = [
+  { stop_reason: "max_tokens", text: '{"partial":' },
+  { stop_reason: "end_turn", text: '{"risk_level":"low","explanation":"תקין"}' },
+];
+const retried = await generateText(env, "contract_analysis", { prompt: "סעיף ארוך", json: true, maxTokens: 8000 });
+assert(calls.length === 2, `should retry once on max_tokens (got ${calls.length} calls)`);
+assert(calls[1].body.max_tokens > calls[0].body.max_tokens, `retry should increase max_tokens (${calls[0].body.max_tokens} -> ${calls[1].body.max_tokens})`);
+assert(retried.text === '{"risk_level":"low","explanation":"תקין"}', "retried call returns full JSON");
+
+// If retry ALSO truncates at max_tokens, throw AiGenerationError without looping further.
+calls = [];
+anthropicStopQueue = [
+  { stop_reason: "max_tokens", text: '{"partial":' },
+  { stop_reason: "max_tokens", text: '{"still_partial":' },
+];
+let truncErr: unknown = null;
+try {
+  await generateText(env, "contract_analysis", { prompt: "סעיף ארוך מאוד", json: true, maxTokens: 16000 });
+} catch (e) {
+  truncErr = e;
+}
+assert(calls.length === 2, "must retry only once on max_tokens");
+assert(truncErr instanceof AiGenerationError && String(truncErr.message).includes("נקטעה"), "throws AiGenerationError when retry also truncates");
+
+// Real AI provider in health alerts: Claude errors report Claude (not Gemini); explicit Gemini errors report Gemini.
+assert(classifyGeminiError(truncErr).provider === "Claude", "Claude error classified as Claude");
+assert(classifyGeminiError("Gemini quota RESOURCE_EXHAUSTED 429").provider === "Gemini", "Gemini error classified as Gemini");
+let lastAlert: { subject: string; html: string } | undefined;
+const mockDb = {
+  prepare: () => ({
+    bind: () => ({
+      first: async () => null,
+      run: async () => ({}),
+    }),
+    run: async () => ({}),
+  }),
+} as unknown as D1Database;
+await noteGeminiFailure({ DB: mockDb }, truncErr, "חוזה עבודה בבנייה — ניתוח סעיף", async (args) => { lastAlert = args; });
+const capturedAlert = lastAlert as { subject: string; html: string } | undefined;
+assert(capturedAlert !== undefined && capturedAlert.subject.includes("Claude") && !capturedAlert.subject.includes("Gemini"), `alert subject should name Claude, got: ${capturedAlert?.subject}`);
+assert(capturedAlert !== undefined && capturedAlert.html.includes("Claude") && !capturedAlert.html.includes("GEMINI_API_KEY"), "alert body should match Claude provider");

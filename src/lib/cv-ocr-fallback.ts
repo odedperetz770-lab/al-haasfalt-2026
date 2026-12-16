@@ -41,7 +41,7 @@ export async function ocrCvWithGemini(
     const prompt = `זהו קובץ קורות חיים סרוק (תמונה/סריקה ללא שכבת טקסט). תמלל בדיוק את כל הטקסט הנראה במסמך, כולל שמות, תפקידים, תאריכים, חברות ופרטי קשר. החזר את הטקסט המתומלל בלבד, ללא הערות או פרשנות משלך, ובאותה שפה שבה נכתב המקור.`;
     const result = await generateText(ai, "cv_ocr", {
       prompt,
-      maxTokens: 6000,
+      maxTokens: 12000,
       attachments: [{ mimeType, data: arrayBufferToBase64(buffer), filename: "cv" }],
     });
     return result.text.trim();

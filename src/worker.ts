@@ -4411,7 +4411,7 @@ async function handleSubmitCvCustom(request: Request, env: Env): Promise<Respons
 }
 
 async function cvJsonCall(env: Env, call: { system: string; prompt: string }, lang: CvLang): Promise<CvData> {
-  const res = await generateText(env, "cv_rewrite", { ...call, json: true, maxTokens: 6000 });
+  const res = await generateText(env, "cv_rewrite", { ...call, json: true, maxTokens: 16000 });
   let parsed: unknown;
   try { parsed = JSON.parse(unwrapJson(res.text)); } catch { throw new Error("cv_custom: model reply was not JSON"); }
   const cv = toCvData(parsed, lang);
@@ -4575,7 +4575,7 @@ async function handleCvAchievementVariants(request: Request, env: Env): Promise<
   let fallbackErr: unknown = null;
   try {
     const { system, user } = buildAchievementPrompt({ text, role });
-    const reply = await generateText(env, "cv_achievement_variants", { system, prompt: user, json: true, maxTokens: 800 });
+    const reply = await generateText(env, "cv_achievement_variants", { system, prompt: user, json: true, maxTokens: 2000 });
     const variants = parseAchievementVariants(reply.text, text);
     if (variants) return Response.json({ variants, source: "llm", aiFallbackUsed: false });
     fallbackErr = new Error("cv_achievement_variants: reply rejected by parser");
@@ -11108,8 +11108,8 @@ async function handleAdminBeforeSignAsk(requestId: string, request: Request, env
     });
     return Response.json({ ok: true, answer: result.answer, insufficientContext: result.insufficientContext });
   } catch (e: any) {
-    console.warn("[before-sign-ask] Gemini call failed", e);
-    return Response.json({ error: "השאלה לא נענתה - שגיאה בקריאה ל-AI. נסה שוב." }, { status: 502 });
+    console.warn("[before-sign-ask] Claude call failed", e);
+    return Response.json({ error: "לא הצלחנו לענות על השאלה כרגע. נסו שוב בעוד מספר דקות." }, { status: 502 });
   }
 }
 
@@ -14682,19 +14682,19 @@ const worker = {
 - חוק שעות עבודה ומנוחה, תשי"א-1951.
 - חוק פיצויי פיטורים, תשכ"ג-1963.
 - חוק החוזים (תרופות) וחוק חוזים אחידים (סעיפים מקפחים).
-החזר אך ורק תשובת JSON תקינה ללא מלל נוסף וללא תגיות markdown:
+החזר אך ורק תשובת JSON תקינה ללא מלל נוסף וללא תגיות markdown. הגבל כל שדה לתשובה קצרה ותמציתית (1–3 משפטים קצרים או עד 3 נקודות קצרות):
 {
   "risk_level": "low" | "medium" | "high",
-  "explanation": "הסבר תמציתי ומדויק בעברית פשוטה לעובד",
-  "legal_reference": "שם החוק והסעיף הרלוונטי",
-  "suggested_revision": "הצעה לניסוח חלופי הוגן או מה להגיד למעסיק",
-  "next_steps": "המלצה אופרטיבית קצרה"
+  "explanation": "הסבר תמציתי וקצר (עד 2–3 משפטים) בעברית פשוטה לעובד",
+  "legal_reference": "שם החוק והסעיף הרלוונטי בקצרה",
+  "suggested_revision": "הצעה קצרה לניסוח חלופי הוגן (עד 2 משפטים) או מה להגיד למעסיק",
+  "next_steps": "המלצה אופרטיבית קצרה (1–2 משפטים)"
 }`;
         const aiRes = await generateText(env, "contract_analysis", {
           system: systemPrompt,
           prompt: `נתח את הסעיף הבא בחוזה עבודה: "${clauseText}"`,
           json: true,
-          maxTokens: 8000,
+          maxTokens: 16000,
         });
         const parsed = JSON.parse(unwrapJson(aiRes.text));
         if (!parsed || typeof parsed !== "object" || !["low", "medium", "high"].includes(String((parsed as any).risk_level))) {

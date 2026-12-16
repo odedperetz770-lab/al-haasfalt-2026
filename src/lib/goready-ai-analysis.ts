@@ -115,6 +115,8 @@ STRICT OPERATIONAL BOUNDARIES (SELF-HELP ONLY):
 ${referenceBlock}
 הערות חופשיות מהלקוח: ${freeText || "(אין)"}
 
+הקפד על שדות קצרים ותמציתיים (עד 3 נקודות קצרות בכל רשימה: missingEvidence, keyQuotes, contradictions).
+
 החזר אך ורק JSON תקין בפורמט:
 {
   "summary": string,
@@ -133,6 +135,7 @@ ${referenceBlock}
   const result = await generateText(ai, "goready_report", {
     prompt,
     json: true,
+    maxTokens: 16000,
     attachments: includedFiles.map((file) => ({
       mimeType: file.mimeType,
       data: arrayBufferToBase64(file.buffer),

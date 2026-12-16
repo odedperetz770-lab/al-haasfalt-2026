@@ -175,6 +175,7 @@ ${args.timingWindowsBlock ?? ""}
 }
 
 goReadyUpsellRecommended = true רק אם הדילמה מציינת עימות קשה מול מנהלים, התעמרות, או חשש לפיטורים/זכויות.
+הגבל כל רשימה לעד 3 נקודות קצרות בלבד כדי שה-JSON יישאר תמציתי ומלא.
 `;
 
   let aiProvider: "claude" | "gemini" = "gemini";
@@ -184,7 +185,7 @@ goReadyUpsellRecommended = true רק אם הדילמה מציינת עימות �
     if (!aiConfigured(ai)) return {};
     let jsonText = "";
     try {
-      const result = await generateText(ai, "right_timing", { prompt, json: true });
+      const result = await generateText(ai, "right_timing", { prompt, json: true, maxTokens: 16000 });
       jsonText = result.text;
       aiProvider = result.provider === "anthropic" ? "claude" : "gemini";
     } catch (e) {

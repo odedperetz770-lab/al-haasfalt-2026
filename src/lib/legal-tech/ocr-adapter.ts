@@ -302,10 +302,11 @@ export async function processLegalDocumentOcr<T = any>(
         "document_qa",
         {
           system: `You are an expert Israeli legal document data extractor. Extract the fields for a "${artifactType}" document into valid JSON strictly matching the requested schema. Return null or default for missing optional fields.`,
-          prompt: `Document raw text:\n"""\n${rawText}\n"""\n\nExtract and return JSON strictly adhering to the schema properties: ${Object.keys(
+          prompt: `Document raw text:\n"""\n${rawText}\n"""\n\nExtract and return JSON strictly adhering to the schema properties (keep field values concise, max 3 short bullets per array): ${Object.keys(
             expectedShape
           ).join(", ")}.`,
           json: true,
+          maxTokens: 16000,
         }
       );
 
