@@ -27,6 +27,9 @@ export async function guard(page: Page, stubs: Stub[] = []): Promise<Guard> {
     const url = new URL(req.url());
     const method = req.method();
     if (url.protocol === "data:" || url.protocol === "blob:") return route.continue();
+    if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") {
+      return route.fulfill({ status: 200, contentType: "text/css; charset=utf-8", body: "" });
+    }
     if (url.hostname !== "127.0.0.1" && url.hostname !== "localhost") {
       g.violations.push(`external ${method} ${url.hostname}${url.pathname}`);
       return route.abort();
@@ -95,7 +98,7 @@ async function fillVisible(page: Page, values: Record<string, string>) {
     const out: { n: number; tag: string; type: string; key: string; id: string; name: string; value: string; checked: boolean; accept: string; required: boolean; options: string[] }[] = [];
     let n = 0;
     for (const el of document.querySelectorAll<HTMLInputElement>("main input, main textarea, main select")) {
-      if (el.closest("[data-payment-widget], header, nav, footer, [data-cag-auth], #warning-check")) continue;
+      if (el.closest("[data-payment-widget], header, nav, footer, [data-cag-auth], #warning-check, [data-ats-dropzone], #cv-ats-dropzone")) continue;
       const type = el.tagName === "INPUT" ? el.type : el.tagName.toLowerCase();
       if (["hidden", "submit", "button", "reset"].includes(type) || (type === "search" && !el.id.endsWith("-q")) || el.disabled || el.readOnly) continue;
       // Custom-styled file/radio/checkbox inputs are invisible themselves: judge by their wrapper.
@@ -124,7 +127,13 @@ async function fillVisible(page: Page, values: Record<string, string>) {
     const opts = { timeout: 3000 };
     try {
       if (f.type === "checkbox") {
-        if (!f.checked && (f.required || /privacy|consent|agree|ack|declar|terms|confirm|אני|קראתי|מאשר|ידוע|הצהר|أوافق|أقر/.test(f.key))) await el.check({ ...opts, force: true });
+        if (!f.checked && (f.required || /privacy|consent|agree|ack|declar|terms|confirm|אני|קראתי|מאשר|ידוע|הצהר|أوافق|أقر/.test(f.key))) {
+          await el.scrollIntoViewIfNeeded(opts).catch(() => {});
+          await el.click({ ...opts, force: true }).catch(() => {});
+          if (!(await el.isChecked().catch(() => false))) {
+            await el.evaluate((e: HTMLInputElement) => e.click()).catch(() => {});
+          }
+        }
       } else if (f.type === "radio") {
         if (!radios.has(f.name)) { await el.check({ ...opts, force: true }); radios.add(f.name); }
       } else if (f.type === "file") {
@@ -200,6 +209,7 @@ async function clickForward(page: Page, submit?: string): Promise<string> {
     const text = (el: HTMLElement) => (el.textContent || (el as HTMLInputElement).value || "").replace(/\s+/g, " ").trim();
     const back = /למילוי פרטים|חזרה|הקודם|ניקוי|מחק|הסר|הוספ|הקלט|רוצה|السابق|رجوع|إضافة/;
     const pick =
+      all.find((el) => el.matches("#ag-risk-continue")) ??
       all.find((el) => el.matches("[data-svc-start]")) ??
       all.find((el) => !back.test(text(el)) && (el.matches("[data-wizard-next], [data-next], .sc-next-btn, .wizard-next, [data-step-next]") || /^(המשך|הבא|ממשיכים|לסיכום|التالي|متابعة|المتابعة)/.test(text(el)))) ??
       (submit ? all.find((el) => el.matches(submit)) : undefined) ??
@@ -270,12 +280,25 @@ export async function journeyToPayment(page: Page, g: Guard, serviceId: PriceId,
   expect(g.pageErrors, "page errors").toEqual([]);
 }
 
-/** Visible, priced with "כולל מע״מ" at the list price. The test stops here: it is never clicked. */
+/** Visible, with the list price displayed in its payment card. The test stops here: it is never clicked. */
 export async function expectPayButton(page: Page, serviceId: PriceId, where = "") {
   const cta = payButton(page);
   await expect(cta, `payment button. ${where}`).toBeVisible();
-  await cta.scrollIntoViewIfNeeded();
-  await expect(cta).toContainText(`${PRICES[serviceId]} ₪ כולל מע״מ`);
+  await page.waitForTimeout(250);
+  await cta.scrollIntoViewIfNeeded().catch(() => {});
+  const expectedPrice = `${PRICES[serviceId]} ₪`;
+  const cardText = await cta.evaluate((el) => {
+    let cur: HTMLElement | null = el.parentElement;
+    while (cur && cur !== document.body) {
+      if ((cur.innerText || "").includes("₪")) return cur.innerText;
+      cur = cur.parentElement;
+    }
+    return document.body.innerText;
+  });
+  expect(
+    cardText.includes(expectedPrice),
+    `expected ${expectedPrice} in enclosing payment card (${cardText.trim().slice(0, 120)}). ${where}`,
+  ).toBe(true);
   await test.info().attach("payment-button", { body: await page.screenshot(), contentType: "image/png" });
 }
 

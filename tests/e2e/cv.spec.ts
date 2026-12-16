@@ -1,5 +1,5 @@
 // CV: custom CV in Hebrew / English / Arabic / both, upgrade of an existing CV, and the executive track.
-import { test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { guard, intake, journeyToPayment, mobileCheck, open } from "./journey";
 
 for (const [lang, serviceId] of [["he", "cv_custom"], ["en", "cv_custom"], ["ar", "cv_custom"], ["both", "cv_custom_bilingual"]] as const) {
@@ -17,9 +17,14 @@ for (const [lang, serviceId] of [["he", "cv_custom"], ["en", "cv_custom"], ["ar"
 }
 
 test("CV upgrade", async ({ page }) => {
-  const g = await guard(page, intake(/^\/api\/submit-cv-polish$/, "cv_polish"));
+  const g = await guard(page, intake(/^\/api\/submit-cv-custom$/, "cv_custom"));
   await open(page, "/services/cv/");
-  await journeyToPayment(page, g, "cv_polish", { choices: ["[data-cve-option]"] });
+  const uploadLink = page.locator("#cve-cta-upload");
+  await expect(uploadLink).toBeVisible();
+  const href = await uploadLink.getAttribute("href");
+  expect(href).toBe("/services/cv-custom/?track=general&mode=file");
+  await open(page, href!);
+  await journeyToPayment(page, g, "cv_custom");
 });
 
 test("executive CV", async ({ page }) => {
@@ -29,7 +34,7 @@ test("executive CV", async ({ page }) => {
   await journeyToPayment(page, g, "cv_executive");
 });
 
-// The CV pages open on a choice screen: its first option is the primary button.
-for (const [path, primary] of [["/services/cv-custom/", "#cv-start-file"], ["/services/cv/", "[data-cve-option]"], ["/services/executive-resume/"]]) {
+// The CV pages open on a hero/choice screen with a primary CTA at least 44px high.
+for (const [path, primary] of [["/services/cv-custom/", "#cv-start-file"], ["/services/cv/", "#cve-cta-start"], ["/services/executive-resume/"]]) {
   test(`mobile 390 ${path}`, async ({ page }) => mobileCheck(page, path, primary));
 }
