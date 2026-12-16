@@ -46,12 +46,12 @@ ${questionLine}${kbLine}
 התמלול (נוצר אוטומטית ועשוי להכיל שגיאות תמלול):
 """${transcript.slice(0, 8000)}"""
 
-המשימה: תקציר עובדתי של מה שהמועמד אמר, ועד כמה ענה על השאלה בפועל. נקודות ענייניות בלבד (בהירות, דוגמאות קונקרטיות, התאמה לשאלה, מה חסר).
+המשימה: תקציר עובדתי קצר (עד 3 משפטים) של מה שהמועמד אמר, ועד כמה ענה על השאלה בפועל. ב-notableObservations כתוב עד 3 נקודות קצרות וענייניות בלבד (בהירות, דוגמאות קונקרטיות, התאמה לשאלה, מה חסר).
 אסור: הערכה פסיכולוגית, שפת גוף, טון דיבור או מראה — אין לך גישה לסרטון, רק לתמלול. אל תמציא מה שלא נאמר.
 ההחלטה הסופית היא של המנהל שצופה בסרטון.
 
 החזר JSON בלבד: { "contentSummary": string, "notableObservations": string[] }`;
-  const result = await generateText(env, "video_summary", { prompt, json: true, maxTokens: 8000 });
+  const result = await generateText(env, "video_summary", { prompt, json: true, maxTokens: 16000 });
   const parsed = JSON.parse(result.text) as ScreeningVideoAnalysis;
   return { ...parsed, transcript };
 }

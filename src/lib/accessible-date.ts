@@ -95,6 +95,6 @@ export function yearRangeForInput(
   const maxY = maxAttr && /^\d{4}/.test(maxAttr) ? Number(maxAttr.slice(0, 4)) : null;
   const isBirth = /birth|dob|לידה/i.test(hint);
   const start = minY ?? (isBirth ? 1920 : Math.min(1980, nowYear - 40));
-  const end = maxY ?? (isBirth ? nowYear : nowYear + 5);
+  const end = maxY ?? (isBirth ? nowYear : nowYear + 2);
   return { start: Math.min(start, end), end: Math.max(start, end) };
 }

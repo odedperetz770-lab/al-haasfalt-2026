@@ -142,10 +142,9 @@
       const hint = (input.id || "") + " " + (input.name || "");
       const isBirth = /birth|dob|לידה/i.test(hint);
       const isEmployment = /start|end|hire|employ|עבודה/i.test(hint);
-      const allowFuture = input.hasAttribute("data-allow-future") || /deadline|hearing|expiry|future/i.test(hint);
       const defaultStart = isBirth ? 1920 : isEmployment ? 1980 : nowY - 7;
       const start = minY !== null ? minY : defaultStart;
-      const end = maxY !== null ? maxY : (allowFuture ? nowY + 2 : nowY);
+      const end = maxY !== null ? maxY : (isBirth ? nowY : nowY + 2);
       return { start: Math.min(start, end), end: Math.max(start, end) };
     }
 

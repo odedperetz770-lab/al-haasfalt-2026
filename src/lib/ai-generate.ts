@@ -252,83 +252,98 @@ async function generateWithClaude(
   const usesThinking = !model.startsWith("claude-haiku");
   const requestedMax = args.maxTokens ?? 16000;
   // Adaptive thinking (with effort "high") counts toward max_tokens; enforce a safe floor so answers/JSON are never starved.
-  const body: Record<string, unknown> = {
-    model,
-    max_tokens: usesThinking ? Math.max(requestedMax, 8000) : requestedMax,
-    messages: [{ role: "user", content: claudeContent(args) }],
-  };
-  // Haiku answers short grounded questions: no adaptive thinking (not supported there, and not needed).
-  if (usesThinking) {
-    body.thinking = { type: "adaptive" };
-    body.output_config = { effort: "high" };
-  }
-  if (system) body.system = system;
-  const headers: Record<string, string> = {
-    "content-type": "application/json",
-    "x-api-key": apiKey,
-    "anthropic-version": ANTHROPIC_VERSION,
-  };
-  if (claudeSupportsServerFallback(model)) {
-    body.fallbacks = "default";
-    headers["anthropic-beta"] = ANTHROPIC_FALLBACK_BETA;
-  }
+  const baseMax = usesThinking ? Math.max(requestedMax, 8000) : requestedMax;
 
-  let res: Response;
-  try {
-    res = await fetch(ANTHROPIC_API, {
-      method: "POST",
-      headers,
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(CLAUDE_TIMEOUT_MS),
-    });
-  } catch (e) {
-    throw new AiGenerationError(`Claude: שגיאת רשת — ${String(e).slice(0, 160)}`, "anthropic", null, "other");
-  }
-
-  if (!res.ok) {
-    const raw = await res.text().catch(() => "");
-    let message = raw.slice(0, 300);
-    try {
-      const parsed = JSON.parse(raw) as AnthropicErrorBody;
-      if (parsed.error?.message) message = parsed.error.message.slice(0, 300);
-    } catch {
-      // Keep the raw body - a non-JSON error is still worth surfacing.
+  const callOnce = async (maxTokens: number) => {
+    const body: Record<string, unknown> = {
+      model,
+      max_tokens: maxTokens,
+      messages: [{ role: "user", content: claudeContent(args) }],
+    };
+    // Haiku answers short grounded questions: no adaptive thinking (not supported there, and not needed).
+    if (usesThinking) {
+      body.thinking = { type: "adaptive" };
+      body.output_config = { effort: "high" };
     }
-    throw new AiGenerationError(
-      `Claude: HTTP ${res.status} — ${message}`,
-      "anthropic",
-      res.status,
-      classifyAnthropicStatus(res.status),
-    );
-  }
+    if (system) body.system = system;
+    const headers: Record<string, string> = {
+      "content-type": "application/json",
+      "x-api-key": apiKey,
+      "anthropic-version": ANTHROPIC_VERSION,
+    };
+    if (claudeSupportsServerFallback(model)) {
+      body.fallbacks = "default";
+      headers["anthropic-beta"] = ANTHROPIC_FALLBACK_BETA;
+    }
 
-  const data = (await res.json()) as {
-    stop_reason?: string;
-    stop_details?: { category?: string | null } | null;
-    content?: Array<{ type?: string; text?: string }>;
+    let res: Response;
+    try {
+      res = await fetch(ANTHROPIC_API, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(CLAUDE_TIMEOUT_MS),
+      });
+    } catch (e) {
+      throw new AiGenerationError(`Claude: שגיאת רשת — ${String(e).slice(0, 160)}`, "anthropic", null, "other");
+    }
+
+    if (!res.ok) {
+      const raw = await res.text().catch(() => "");
+      let message = raw.slice(0, 300);
+      try {
+        const parsed = JSON.parse(raw) as AnthropicErrorBody;
+        if (parsed.error?.message) message = parsed.error.message.slice(0, 300);
+      } catch {
+        // Keep the raw body - a non-JSON error is still worth surfacing.
+      }
+      throw new AiGenerationError(
+        `Claude: HTTP ${res.status} — ${message}`,
+        "anthropic",
+        res.status,
+        classifyAnthropicStatus(res.status),
+      );
+    }
+
+    const data = (await res.json()) as {
+      stop_reason?: string;
+      stop_details?: { category?: string | null } | null;
+      content?: Array<{ type?: string; text?: string }>;
+    };
+
+    // A refusal comes back as HTTP 200, so stop_reason has to be checked before
+    // the content is read or it looks like an empty answer.
+    if (data.stop_reason === "refusal") {
+      throw new AiGenerationError(
+        `Claude סירב לבקשה${data.stop_details?.category ? ` (${data.stop_details.category})` : ""}`,
+        "anthropic",
+        200,
+        "bad_request",
+      );
+    }
+
+    const text = (data.content ?? [])
+      .filter((b) => b.type === "text")
+      .map((b) => b.text ?? "")
+      .join("")
+      .trim();
+    if (!text) throw new AiGenerationError("Claude החזיר תשובה ריקה", "anthropic", null, "other");
+    return { data, text };
   };
 
-  // A refusal comes back as HTTP 200, so stop_reason has to be checked before
-  // the content is read or it looks like an empty answer.
-  if (data.stop_reason === "refusal") {
-    throw new AiGenerationError(
-      `Claude סירב לבקשה${data.stop_details?.category ? ` (${data.stop_details.category})` : ""}`,
-      "anthropic",
-      200,
-      "bad_request",
-    );
+  let attempt = await callOnce(baseMax);
+  // If output hit max_tokens, retry once with a larger token budget before failing.
+  if (attempt.data.stop_reason === "max_tokens") {
+    const retryCeiling = usesThinking ? 32000 : 16384;
+    const retryMax = Math.min(retryCeiling, Math.max(baseMax * 2, usesThinking ? 16000 : 8192));
+    if (retryMax > baseMax) {
+      attempt = await callOnce(retryMax);
+    }
   }
-
-  const text = (data.content ?? [])
-    .filter((b) => b.type === "text")
-    .map((b) => b.text ?? "")
-    .join("")
-    .trim();
-  if (!text) throw new AiGenerationError("Claude החזיר תשובה ריקה", "anthropic", null, "other");
-  if (data.stop_reason === "max_tokens" && args.json) {
+  if (attempt.data.stop_reason === "max_tokens" && args.json) {
     throw new AiGenerationError("Claude: התשובה נקטעה לפני סוף ה-JSON", "anthropic", 200, "other");
   }
-  return { text: args.json ? unwrapJson(text) : text, model, provider: "anthropic" };
+  return { text: args.json ? unwrapJson(attempt.text) : attempt.text, model, provider: "anthropic" };
 }
 
 /**

@@ -75,16 +75,16 @@ ${rulesBlock}
 הנחיית שפה מחייבת:
 ${outputLangInstruction}
 
-המשימה:
-1. פסקת תקציר בשפת הפלט המבוקשת, רק מעובדות שבטקסט או בנתוני הטופס, ובדגש על מה שהמועמד ביקש להבליט.
-2. 3-6 נקודות בשפת הפלט המבוקשת לפי תפקידים והישגים שהמועמד פירט (פועל חזק + טריטוריה/היקף + מדד), STAR רק אם המדד כתוב בטקסט או בטופס.
-3. מילות מפתח ATS בשפת הפלט המבוקשת המתאימות ליכולות שמופיעות בטקסט או בנתוני הטופס (אל תוסיף מילים שלא נמצאות).
+המשימה (קצר ותמציתי כדי שלא ייחתך):
+1. פסקת תקציר קצרה (עד 3 משפטים) בשפת הפלט המבוקשת, רק מעובדות שבטקסט או בנתוני הטופס, ובדגש על מה שהמועמד ביקש להבליט.
+2. עד 3 נקודות קצרות בשפת הפלט המבוקשת (עד 18 מילים לנקודה) לפי תפקידים והישגים שהמועמד פירט (פועל חזק + טריטוריה/היקף + מדד), STAR רק אם המדד כתוב בטקסט או בטופס.
+3. עד 8 מילות מפתח ATS קצרות בשפת הפלט המבוקשת המתאימות ליכולות שמופיעות בטקסט או בנתוני הטופס (אל תוסיף מילים שלא נמצאות).
 
 השב אך ורק ב-JSON תקין:
 {"summary": string, "actionBullets": string[], "skillsKeywords": string[]}`;
 
   try {
-    const { text: raw } = await generateText(ai, "cv_rewrite", { prompt, json: true, attachments: args.file ? [args.file] : undefined });
+    const { text: raw } = await generateText(ai, "cv_rewrite", { prompt, json: true, maxTokens: 16000, attachments: args.file ? [args.file] : undefined });
     const parsed = JSON.parse(raw);
     if (typeof parsed.summary !== "string" || !Array.isArray(parsed.actionBullets) || !Array.isArray(parsed.skillsKeywords)) {
       return null;

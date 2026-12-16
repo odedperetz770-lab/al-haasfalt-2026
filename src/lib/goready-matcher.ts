@@ -292,6 +292,7 @@ ${statutoryContext}
       const response = await generateText(env, "goready_report", {
         prompt,
         json: true,
+        maxTokens: 16000,
       });
       analysis = JSON.parse(response.text);
       modelUsed = response.model;

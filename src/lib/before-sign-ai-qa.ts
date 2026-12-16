@@ -52,8 +52,10 @@ ${getKnowledgeBrief("before-you-sign")}
 
 השאלה: ${question}
 
+השב בקצרה ובתמציתיות בעברית פשוטה (עד 4 משפטים או עד 3 נקודות קצרות).
+
 החזר אך ורק JSON תקין בפורמט: { "answer": string, "insufficientContext": boolean }`;
 
-  const { text } = await generateText(ai, "document_qa", { prompt, json: true });
+  const { text } = await generateText(ai, "document_qa", { prompt, json: true, maxTokens: 16000 });
   return JSON.parse(text) as GroundedAnswer;
 }

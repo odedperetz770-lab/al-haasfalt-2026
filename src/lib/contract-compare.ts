@@ -87,6 +87,8 @@ ${said || "(הלקוח לא כתב פרטים)"}
 ${contractText.slice(0, 60000)}
 >>>
 
+הקפד על שדות קצרים ותמציתיים: עד 3 ציטוטים קצרים לנושא (עד 25 מילים כל אחד), ובשדה gap משפט אחד קצר בלבד.
+
 החזר/י JSON בלבד: {"rows":[{"topic":"","quotes":[""],"youWrote":"","status":"","gap":""}]}`;
 }
 
@@ -121,7 +123,7 @@ export async function compareContract(ai: GenerateEnv, contractText: string, cus
   if (contractText.trim().length < 50) {
     return { kind: "contract-compare", rows: CONTRACT_TOPICS.map((topic) => ({ topic, quotes: [], youWrote: customerSaid[topic] ?? "", status: "not_checked" as CompareStatus })), source: "none" };
   }
-  const res = await generateText(ai, "contract_analysis", { prompt: comparePrompt(contractText, customerSaid), json: true });
+  const res = await generateText(ai, "contract_analysis", { prompt: comparePrompt(contractText, customerSaid), json: true, maxTokens: 16000 });
   return toComparison(JSON.parse(res.text.replace(/```json|```/g, "").trim()), contractText);
 }
 
