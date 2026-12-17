@@ -1,0 +1,71 @@
+/* ==========================================================================
+   Motion layer (17.12.2026). Loaded last, so nothing later cancels it.
+   Rest state stays flat and calm; motion only answers the user.
+   Everything here is off under prefers-reduced-motion and html.ah-stop-motion.
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.ah-stop-motion) :is(a, button, .rs-plate) {
+    transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+    transition-duration: 220ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Road-sign service plates: lift, shadow, and the arrow moves forward */
+  html:not(.ah-stop-motion) .rs-plate-link:hover,
+  html:not(.ah-stop-motion) .rs-plate-link:focus-visible {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 28px -16px rgba(27, 29, 33, 0.35);
+  }
+  html:not(.ah-stop-motion) .rs-plate .rs-go {
+    display: inline-block;
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  html:not(.ah-stop-motion) .rs-plate-link:hover .rs-go,
+  html:not(.ah-stop-motion) .rs-go:hover {
+    transform: translateX(-5px);
+  }
+  html:not(.ah-stop-motion) .rs-chip:hover {
+    transform: translateY(-2px);
+  }
+
+  /* Press feedback on every button-like control */
+  html:not(.ah-stop-motion) :is(.btn-primary, .btn-secondary, .btn-lift, .rs-plate-link):active {
+    transform: translateY(0) scale(0.985) !important;
+    transition-duration: 90ms;
+  }
+
+  /* Gentle entrance for blocks below the first screen.
+     Content is never hidden by CSS alone: the script marks only elements that are
+     still below the fold, and unmarks them when they arrive or after a safety timeout. */
+  html.mo-ready .mo-pre {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  html.mo-ready .mo-in {
+    opacity: 1;
+    transform: none;
+    transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1), transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--mo-delay, 0ms);
+  }
+
+  /* Slow drift on hero photos */
+  html:not(.ah-stop-motion) .hero-photo img {
+    animation: heroDrift 26s ease-out both;
+    transform-origin: 30% 50%;
+  }
+}
+@keyframes heroDrift {
+  from { transform: scale(1.06); }
+  to { transform: scale(1); }
+}
+
+/* Hero photo (used on /shetach/ first) */
+.hero-photo {
+  overflow: hidden;
+}
+.hero-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
