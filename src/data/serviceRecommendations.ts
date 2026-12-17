@@ -71,7 +71,8 @@ export const SERVICE_INFO: Record<CanonicalServiceId, ServiceInfo> = {
   knowledge: { title: "מרכז הידע", href: "/blog/", ctaLabel: "למרכז הידע ←", category: "business" },
 };
 
-type RecSpec = { targetId: CanonicalServiceId; reason: string };
+/** `ctaLabel` overrides the target's default button text for this one source (17.12.2026: traffic path). */
+type RecSpec = { targetId: CanonicalServiceId; reason: string; ctaLabel?: string };
 
 const RECS: Record<CanonicalServiceId, RecSpec[]> = {
   cv: [
@@ -104,7 +105,7 @@ const RECS: Record<CanonicalServiceId, RecSpec[]> = {
     { targetId: "contracts", reason: "לפני שחותמים על תנאי עמלות ורכב, כדאי לעבור על החוזה." },
   ],
   driver_shield: [
-    { targetId: "goready", reason: "למי שמבקש להישפט וצריך להתכונן לדיון בבית המשפט לתעבורה." },
+    { targetId: "goready", reason: "למי שמבקש להישפט וצריך להתכונן לדיון בבית המשפט לתעבורה.", ctaLabel: "לדיון מגיעים מוכנים ←" },
     { targetId: "deadlines", reason: "לוודא שהבקשה מוגשת בתוך המועד הקבוע בחוק." },
   ],
   small_claims: [
@@ -148,7 +149,7 @@ const RECS: Record<CanonicalServiceId, RecSpec[]> = {
 };
 
 function resolve(spec: RecSpec): ServiceRecommendation {
-  return { targetId: spec.targetId, reason: spec.reason, ...SERVICE_INFO[spec.targetId] };
+  return { targetId: spec.targetId, reason: spec.reason, ...SERVICE_INFO[spec.targetId], ...(spec.ctaLabel ? { ctaLabel: spec.ctaLabel } : {}) };
 }
 
 /** A target that is switched off (e.g. interview prep) is never recommended. */

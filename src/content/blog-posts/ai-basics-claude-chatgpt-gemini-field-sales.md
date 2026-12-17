@@ -10,7 +10,7 @@ tags: ["מכירות שטח", "בינה מלאכותית", "Claude", "ChatGPT", 
 labels: ["מכירות שטח", "בינה מלאכותית", "סוכני שטח", "על האספלט"]
 topics: ["כלים וטכנולוגיה", "טכניקות מכירה", "מדריכים טכניים"]
 related:
-  - "body-language-field-sales-lecture-guide"
+  - "body-language-field-sales-guide"
   - "field-sales-daily-route-planning"
   - "the-lazy-field-sales-agent"
 image: "/images/blog/ai-basics-claude-chatgpt-gemini-field-sales.jpg"
