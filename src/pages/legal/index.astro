@@ -24,15 +24,18 @@ const junctionExits = LEGAL_EXITS.map((ex) => ({
   <div id="legal-main" class="bg-[#f3f5f8] text-[#1b1d21] min-h-screen" dir="rtl">
     <!-- ראש הדף עם תמונה רחבה בסגנון עמוד ההרצאה ושלט צומת כחול "מה קרה לכם?" -->
     <section class="legal-hero border-b border-[#c7d0dd] pt-7 pb-0" id="top">
-      <img
-        src="/images/services/binder-960.webp"
-        alt=""
-        width="960"
-        height="640"
-        decoding="async"
-        fetchpriority="high"
-        class="legal-hero-img"
-      />
+      <picture class="hero-photo legal-hero-pic" aria-hidden="true">
+        <source media="(max-width: 767px)" srcset="/images/site/legal-hero-mobile.webp" />
+        <img
+          src="/images/site/legal-hero-1920.webp"
+          alt=""
+          width="1920"
+          height="1080"
+          decoding="async"
+          fetchpriority="high"
+          class="legal-hero-img"
+        />
+      </picture>
       <div class="legal-hero-scrim" aria-hidden="true"></div>
       <div class="relative z-10 max-w-[1180px] mx-auto px-[18px] grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-7 items-end">
         <div class="pb-6 lg:pb-8">
@@ -185,9 +188,19 @@ const junctionExits = LEGAL_EXITS.map((ex) => ({
     object-fit: cover;
     object-position: center;
   }
+  .legal-hero-pic {
+    position: absolute;
+    inset: 0;
+  }
+  /* 18.12.2026: the photo shows through; text side (right) stays light and readable */
   .legal-hero-scrim {
     position: absolute;
     inset: 0;
-    background: rgba(243, 245, 248, 0.88);
+    background: linear-gradient(to left, rgba(243, 245, 248, 0.95) 0%, rgba(243, 245, 248, 0.86) 38%, rgba(243, 245, 248, 0.45) 70%, rgba(243, 245, 248, 0.2) 100%);
+  }
+  @media (max-width: 1023px) {
+    .legal-hero-scrim {
+      background: linear-gradient(to bottom, rgba(243, 245, 248, 0.55) 0%, rgba(243, 245, 248, 0.9) 45%, rgba(243, 245, 248, 0.95) 100%);
+    }
   }
 </style>
