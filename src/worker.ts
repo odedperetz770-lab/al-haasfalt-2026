@@ -142,6 +142,7 @@ import { fetchOrderDetails, capturePayPalOrder, ensurePayPalWebhook, verifyWebho
 import { HEALTH_PAGES, healthAlertHtml, runHealthChecks } from "./lib/site-health";
 import { FB_IMAGE_PREFIX, buildMakePayload, fbImagePublicPath, isFbImageKey, makeWebhookUrl, sendToMake, svgCardPage } from "./lib/marketing/make-publisher";
 import { consumeNextFacebookPost, isAuthorizedFacebookNextKey } from "./lib/marketing/facebook-make-queue";
+import { consumeDailyLinkedInPost, consumeSocialPost, type SocialFeedKind, type SocialPool } from "./lib/marketing/social-feed";
 import { type PoolItem, isPausedTopic, labeledImagePage, pickPoolItem, validPoolItems } from "./lib/marketing/fb-pool";
 import { type ArticleArt, articleCardHtml } from "./lib/marketing/article-card";
 import { TT_IMAGE_PREFIX, buildTikTokMakePayload, buildTikTokPack, isTtImageKey, sendTikTokToMake, tiktokLiveStatus, tiktokSlideHtml, tiktokWebhookUrl, ttImagePublicPath } from "./lib/marketing/tiktok-pack";
@@ -1783,6 +1784,17 @@ async function logEmail(
 async function loadFbPool(env: Env): Promise<PoolItem[]> {
   const res = await env.ASSETS.fetch(new Request(new URL("/marketing/fb-pool.json", "https://al-haasfalt.com")));
   return res.ok ? validPoolItems(await res.json()) : [];
+}
+
+async function loadSocialPool(env: Env): Promise<SocialPool> {
+  const res = await env.ASSETS.fetch(new Request(new URL("/marketing/social-pool.json", "https://al-haasfalt.com")));
+  if (!res.ok) return { lectures: [], services: [], articles: [] };
+  const parsed = (await res.json().catch(() => null)) as Partial<SocialPool> | null;
+  return {
+    lectures: Array.isArray(parsed?.lectures) ? parsed.lectures : [],
+    services: Array.isArray(parsed?.services) ? parsed.services : [],
+    articles: Array.isArray(parsed?.articles) ? parsed.articles : [],
+  };
 }
 
 /**
@@ -13066,10 +13078,13 @@ const worker = {
       });
     }
 
-    // Make.com direct weighted 14-slot Facebook queue (2 posts/day, flagship 3x weight).
+    // Make.com social feeds:
+    // - ?kind=lecture|service|article -> D1-backed non-repeating 3x/day Facebook + Instagram feed (skips Shabbat).
+    // - default (no kind) -> legacy 14-slot Make queue.
     if ((path === "/api/social/next" || path === "/api/social/facebook-next") && method === "GET") {
+      const providedKey = url.searchParams.get("key") || request.headers.get("x-campaign-token");
       const auth = isAuthorizedFacebookNextKey(
-        url.searchParams.get("key"),
+        providedKey,
         env.SOCIAL_NEXT_SECRET,
         env.FACEBOOK_NEXT_SECRET,
         env.CAMPAIGN_TOKEN,
@@ -13090,6 +13105,22 @@ const worker = {
         );
       }
       const dryRun = url.searchParams.get("dry") === "1";
+      const kindParam = (url.searchParams.get("kind") || "").trim().toLowerCase();
+      if (kindParam === "lecture" || kindParam === "service" || kindParam === "article") {
+        const pool = await loadSocialPool(env);
+        const payload = await consumeSocialPost({
+          db: env.DB,
+          pool,
+          kind: kindParam as SocialFeedKind,
+          isShabbat: isShabbatInIsrael(),
+          dryRun,
+          ignoreShabbat: url.searchParams.get("ignore_shabbat") === "1",
+        });
+        return Response.json(payload, {
+          status: 200,
+          headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" },
+        });
+      }
       const payload = await consumeNextFacebookPost(env.DB, { dryRun });
       return Response.json(payload, {
         status: 200,
@@ -13385,34 +13416,28 @@ const worker = {
     }
 
     if ((path === "/api/daily-field-sales-post" || path === "/api/daily-field-sales-post/") && method === "GET") {
-      const pool = await loadFbPool(env);
-      const fieldPosts = pool.filter((item) => item.kind === "field" && item.url.includes("/blog/"));
-      if (!fieldPosts.length) {
-        return new Response(JSON.stringify({ error: "No field-sales posts available" }), {
-          status: 404,
-          headers: { "Content-Type": "application/json; charset=utf-8" },
-        });
+      const pool = await loadSocialPool(env);
+      const payload = await consumeDailyLinkedInPost({
+        db: env.DB,
+        pool,
+        isShabbat: isShabbatInIsrael(),
+        next: url.searchParams.get("next") === "1",
+        dryRun: url.searchParams.get("dry") === "1",
+        skipShabbat: url.searchParams.get("shabbat") === "skip",
+      });
+      if (!payload.post && payload.reason === "No field-sales posts available") {
+        return Response.json(
+          { error: "No field-sales posts available" },
+          { status: 404, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" } },
+        );
       }
-      const dayIndex = Math.floor(Date.now() / 86400000);
-      const chosen = fieldPosts[dayIndex % fieldPosts.length];
-      const postText = `${chosen.title}\n\n${chosen.text}\n\nלקריאת המדריך המלא באתר:\n${chosen.url}\n\n#מכירות_שטח #סוכני_שטח #מכירותB2B #על_האספלט`;
-      return new Response(
-        JSON.stringify({
-          title: chosen.title,
-          url: chosen.url,
-          summary: chosen.text,
-          postText,
-          dayIndex,
-          totalPosts: fieldPosts.length,
-        }),
-        {
-          status: 200,
-          headers: {
-            "Content-Type": "application/json; charset=utf-8",
-            "Cache-Control": "no-store",
-          },
+      return Response.json(payload, {
+        status: 200,
+        headers: {
+          "Cache-Control": "no-store",
+          "X-Robots-Tag": "noindex, nofollow",
         },
-      );
+      });
     }
 
     if (path === "/api/marketing-events" && method === "POST") {
