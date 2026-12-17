@@ -3471,7 +3471,7 @@ import LineIcon from "./LineIcon.astro";
       const q = new URLSearchParams(location.search);
       if (q.get("mode")) delete values["mode"];
       // An explicit ?lang= in the address wins over the language saved in the draft.
-      if (q.get("lang") === "en" || q.get("lang") === "ar")
+      if (["he", "en", "ar"].includes(q.get("lang") || ""))
         delete values["lang"];
     } catch {}
   });
@@ -3480,7 +3480,7 @@ import LineIcon from "./LineIcon.astro";
   try {
     // 17.12.2026: only an explicit ?lang= sets the UI language. A saved preference no longer does.
     const wantLang = new URLSearchParams(location.search).get("lang");
-    if (wantLang === "en" || wantLang === "ar") {
+    if (wantLang === "he" || wantLang === "en" || wantLang === "ar") {
       const r = form?.querySelector<HTMLInputElement>(
         `input[name="lang"][value="${wantLang}"]`,
       );
@@ -3505,11 +3505,14 @@ import LineIcon from "./LineIcon.astro";
     const checked = (name: string) =>
       form?.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)
         ?.value;
-    // 17.12.2026: a restored draft sets only the CV document language (the radio, already checked).
-    // The page UI changes language only when the address carries ?lang=.
-    const l = checked("lang");
+    // An explicit ?lang= in the address always wins over a restored draft's language (UI and document).
+    // Without ?lang= a restored draft changes nothing in the UI.
     const urlLang = new URLSearchParams(location.search).get("lang");
-    if (urlLang && l && l !== "he") setLanguage(l);
+    if (urlLang === "he" || urlLang === "en" || urlLang === "ar") {
+      const r = form?.querySelector<HTMLInputElement>(`input[name="lang"][value="${urlLang}"]`);
+      if (r && !r.checked) r.checked = true;
+      setLanguage(urlLang);
+    }
     const m = checked("mode");
     if (m) setMode(m);
     if (photoBox) photoBox.hidden = checked("photoChoice") !== "upload";
