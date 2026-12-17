@@ -14,6 +14,8 @@ interface Props {
   allChipsLabel?: string;
   soon?: boolean;
   chips?: ChipLink[];
+  /** 17.12.2026: a bold blue frame for the one plate that comes first in its exit. */
+  featured?: boolean;
 }
 
 const {
@@ -26,6 +28,7 @@ const {
   allChipsLabel = "לכל האזורים",
   soon = false,
   chips = [],
+  featured = false,
 } = Astro.props;
 ---
 
@@ -55,7 +58,7 @@ const {
     </div>
   </div>
 ) : (
-  <a class="rs-plate rs-plate-link" href={href} dir="rtl">
+  <a class:list={["rs-plate", "rs-plate-link", featured && "rs-featured"]} href={href} dir="rtl">
     <h3>{title}</h3>
     <p>{description}</p>
     <div class="rs-meta">
@@ -78,6 +81,11 @@ const {
     color: #1b1d21;
     text-decoration: none;
     transition: border-color 140ms ease, background-color 140ms ease;
+  }
+  .rs-featured {
+    border: 3px solid var(--color-sign-blue, #1f5fbf);
+    border-top: 8px solid var(--color-sign-blue, #1f5fbf);
+    background: #f3f8ff;
   }
   .rs-plate-link:hover,
   .rs-plate-link:focus-visible {

@@ -43,7 +43,8 @@ const BANNERS = {
     alt: "מגן נהג — התמודדות עם דוחות תנועה ודוחות מוניציפליים בלי בירוקרטיה מיותרת",
   },
   goready: {
-    src: "/images/upsale/goready.webp",
+    // 17.12.2026: the old image had "הולכים מוכנים" baked in. No text-free matching image exists, so this one is an HTML banner (src empty).
+    src: "",
     width: 1200,
     height: 150,
     href: "/goready/",
@@ -94,16 +95,23 @@ const isNarrow = Boolean(item) && item.height === 150;
     ]}
     data-upsale-banner={service}
   >
-    <img
-      src={item.src}
-      alt={item.alt}
-      width={item.width}
-      height={item.height}
-      loading={eager ? "eager" : "lazy"}
-      decoding="async"
-      class="block w-full h-auto object-contain"
-    />
-    {isNarrow && (
+    {item.src ? (
+      <img
+        src={item.src}
+        alt={item.alt}
+        width={item.width}
+        height={item.height}
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
+        class="block w-full h-auto object-contain"
+      />
+    ) : (
+      <span class="flex items-center justify-between gap-3 px-5 py-4 bg-white text-[#1a2a4a] border-r-[6px] border-r-[#1F5FBF]" dir="rtl">
+        <span class="font-extrabold text-base sm:text-lg">{item.shortLabel}</span>
+        <span class="font-extrabold text-[#1F5FBF] text-lg" aria-hidden="true">←</span>
+      </span>
+    )}
+    {isNarrow && item.src && (
       <span class="flex min-[600px]:hidden items-center justify-between gap-2 px-3 py-2 bg-[#F8FAFC] border-t border-slate-200 text-xs font-extrabold text-[#1F5FBF]" dir="rtl">
         <span>{item.shortLabel}</span>
         <span aria-hidden="true">←</span>
