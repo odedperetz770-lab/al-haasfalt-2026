@@ -32,6 +32,7 @@ import { faqForPath } from "../data/service-faq";
 import { SITE_NAME, SITE_URL, SITE_DESCRIPTION, CONTACT, ANALYTICS, SEARCH_CONSOLE, SOCIAL, NAV_LINKS } from "../consts";
 import "../styles/global.css";
 import "../styles/pilot-theme.css";
+import "../styles/motion.css";
 import ScrollRoad from "../components/ScrollRoad.astro";
 import NextStepBanner from "../components/NextStepBanner.astro";
 import ServiceFeedback from "../components/ServiceFeedback.astro";
@@ -856,6 +857,36 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
           scan();
         }
         document.addEventListener("astro:page-load", scan);
+      })();
+    </script>
+    <script is:inline>
+      // Motion layer (17.12.2026): entrance for blocks below the fold, never a blank page.
+      (function () {
+        var d = document.documentElement;
+        if (!("IntersectionObserver" in window)) return;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || d.classList.contains("ah-stop-motion")) return;
+        var sel = "#main-content .rs-plate, #main-content [data-service-card], #main-content article, #main-content .rs-shead, main .rs-plate, main .rs-shead";
+        function arm() {
+          var vh = window.innerHeight, list = document.querySelectorAll(sel), groups = new Map();
+          var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+              if (!e.isIntersecting) return;
+              e.target.classList.add("mo-in"); e.target.classList.remove("mo-pre"); io.unobserve(e.target);
+            });
+          }, { rootMargin: "0px 0px -6% 0px" });
+          list.forEach(function (el) {
+            if (el.classList.contains("mo-pre")) return;
+            var r = el.getBoundingClientRect();
+            if (r.top < vh * 0.92) return;
+            var k = el.parentElement, n = groups.get(k) || 0; groups.set(k, n + 1);
+            el.style.setProperty("--mo-delay", Math.min(n, 5) * 70 + "ms");
+            el.classList.add("mo-pre"); io.observe(el);
+          });
+          d.classList.add("mo-ready");
+          setTimeout(function () { document.querySelectorAll(".mo-pre").forEach(function (el) { if (el.getBoundingClientRect().top < window.innerHeight) { el.classList.add("mo-in"); el.classList.remove("mo-pre"); } }); }, 4000);
+          window.addEventListener("beforeprint", function () { document.querySelectorAll(".mo-pre").forEach(function (el) { el.classList.remove("mo-pre"); el.classList.add("mo-in"); }); });
+        }
+        if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", arm); else arm();
       })();
     </script>
 </body>

@@ -100,7 +100,11 @@ const shetachFaqSchema = {
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(shetachFaqSchema)} />
   <div class="rs-page bg-[#f3f5f8] text-[#1b1d21] min-h-screen" dir="rtl">
     <!-- ראש הדף ושלט צומת כחול -->
-    <section class="bg-white border-b border-[#c7d0dd] pt-7 pb-0" id="top">
+    <section class="shetach-hero bg-white border-b border-[#c7d0dd] pt-7 pb-0 relative" id="top">
+      <picture class="hero-photo shetach-hero-photo" aria-hidden="true">
+        <source media="(max-width: 767px)" srcset="/images/site/shetach-hero-mobile.webp" />
+        <img src="/images/site/shetach-hero-1920.webp" alt="" width="1920" height="1080" decoding="async" fetchpriority="high" />
+      </picture>
       <div class="max-w-[1180px] mx-auto px-[18px] grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-7 items-end">
         <div class="pb-5 lg:pb-7">
           <div class="flex items-center gap-3 mb-3">
@@ -466,6 +470,19 @@ const shetachFaqSchema = {
 </BaseLayout>
 
 <style>
+  /* 17.12.2026: real field photo. Desktop: a wide cinematic band under the hero. Mobile: on top. */
+  .shetach-hero { display: flex; flex-direction: column; overflow: hidden; }
+  .shetach-hero > div { width: 100%; order: 0; }
+  .shetach-hero-photo { order: 1; position: relative; display: block; width: 100%; height: clamp(260px, 28vw, 400px); margin-top: 8px; }
+  .shetach-hero-photo img { object-position: 50% 58%; }
+  .shetach-hero-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 22%); }
+  @media (max-width: 1023px) {
+    .shetach-hero { padding-top: 0; }
+    .shetach-hero-photo { order: -1; height: 240px; margin: 0 0 18px; }
+    .shetach-hero-photo img { object-position: 50% 62%; }
+    .shetach-hero-photo::after { background: linear-gradient(to top, rgba(255,255,255,1) 0%, rgba(255,255,255,0) 38%); }
+  }
+
   .rs-lect {
     grid-column: 1 / -1;
     color: #ffffff;
