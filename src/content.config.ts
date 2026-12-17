@@ -31,6 +31,8 @@ const blogPosts = defineCollection({
     imageAlt: z.string().optional(),
     description: z.string().optional(),
     draft: z.boolean().optional().default(false),
+    /** 17.12.2026: hides the lecture promo blocks (LectureBanner and the lectures upsell) on this article only. */
+    hideLectureBanner: z.boolean().optional().default(false),
     /** Manual "related articles": entry ids (file names without .md). Shown first, before computed matches. */
     related: z.array(z.string()).optional().default([]),
     /** Up to 3 topics from the closed list in src/lib/blog-topics.ts. */

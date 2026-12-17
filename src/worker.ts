@@ -12771,6 +12771,9 @@ const PERMANENT_ROUTER_REDIRECTS: Record<string, string> = {
   "/ar/": "/ar/goready/",
   "/database": "/database/",
   "/sitemap.xml": "/sitemap-index.xml",
+  // 17.12.2026: body-language article renamed (lecture wording removed from the title and URL). Old URL -> new, 301.
+  "/blog/body-language-field-sales-lecture-guide": "/blog/body-language-field-sales-guide/",
+  "/blog/body-language-field-sales-lecture-guide/": "/blog/body-language-field-sales-guide/",
   // Remaining static meta-refresh alias stubs: return a single-hop HTTP 301 before ASSETS.fetch
   // so Googlebot never sees a 308 -> 200 meta-refresh redirect chain (Google Search Console Redirect Error fix).
   "/b2b": "/services/",

@@ -38,6 +38,8 @@ interface Props {
   nextPost?: AdjacentPost | null;
   pilotArticle?: boolean;
   faq?: Array<{ q: string; a: string }>;
+  /** 17.12.2026: hides the lecture promo blocks (LectureBanner and the lectures upsell) on this article only. */
+  hideLectureBanner?: boolean;
 }
 
 const {
@@ -57,6 +59,7 @@ const {
   nextPost,
   pilotArticle = true,
   faq = [],
+  hideLectureBanner = false,
 } = Astro.props;
 
 const pillar = getPostPillar({ title, labels });
@@ -293,7 +296,7 @@ const faqSchema =
       </div>
 
       <div id="article-inline-banner" class="not-prose my-7">
-        <UpsaleBanner service={articleBanners.inline} eager={false} />
+        {!(hideLectureBanner && articleBanners.inline === "lectures") && <UpsaleBanner service={articleBanners.inline} eager={false} />}
       </div>
       <script is:inline>
         (() => {
@@ -376,7 +379,7 @@ const faqSchema =
       </div>
 
       <!-- Lecture Flagship Banner on Field-Sales Articles -->
-      {pillar === "sales" && articleBanners.inline !== "lectures" && <LectureBanner variant="compact" />}
+      {!hideLectureBanner && pillar === "sales" && articleBanners.inline !== "lectures" && <LectureBanner variant="compact" />}
 
       <!-- Consultation Banner (Hidden) -->
       <div class="reveal my-10 p-6 sm:p-8 rounded-2xl bg-white border border-slate-200 shadow-sm relative overflow-hidden text-right hidden" style="display: none !important;">
@@ -446,7 +449,7 @@ const faqSchema =
         </div>
       )}
       <div class="my-6">
-        <UpsaleBanner service={articleBanners.bottom} eager={false} />
+        {!(hideLectureBanner && articleBanners.bottom === "lectures") && <UpsaleBanner service={articleBanners.bottom} eager={false} />}
       </div>
       <RelatedArticles labels={labels} extraNeedles={[title]} excludeSlug={slug} count={3} />
       <RelatedServices labels={labels} title={title} />

@@ -7,6 +7,9 @@ const isAr = Astro.url.pathname === "/ar" || Astro.url.pathname.startsWith("/ar/
 // 13.12.2026 (junction): "/" gets a short footer; אספלט שטח and אספלט ליגל each link to the other one.
 const site = siteForPath(Astro.url.pathname);
 const linkCls = "inline-flex items-center min-h-[44px] text-[14.5px] text-[#262D35] hover:text-[var(--color-sign-blue)] hover:underline underline-offset-4 transition-colors";
+// 17.12.2026 (footer shortening): denser links on desktop (14px, 22px rows); 44px tap rows on phones.
+const colLinkCls = "inline-flex items-center min-h-[44px] md:min-h-[22px] text-[14px] leading-tight text-[#262D35] hover:text-[var(--color-sign-blue)] hover:underline underline-offset-4 transition-colors";
+const navLinkCls = "inline-flex items-center min-h-[44px] md:min-h-[22px] text-[13px] text-[var(--color-text)] hover:text-[var(--color-sign-blue)] hover:underline underline-offset-2 transition-colors";
 ---
 
 {site === "junction" ? (
@@ -19,118 +22,103 @@ const linkCls = "inline-flex items-center min-h-[44px] text-[14.5px] text-[#262D
   </div>
 </footer>
 ) : (
-<footer class="site-asphalt-footer bg-[#F4F5F7] text-[var(--color-ink)] border-t border-t-[#D5D9DF] pt-6 pb-28 sm:pt-8 md:pb-10 overflow-x-clip" dir="rtl">
+<footer class="site-asphalt-footer bg-[#F4F5F7] text-[var(--color-ink)] border-t border-t-[#D5D9DF] pt-3 pb-28 md:pt-4 md:pb-5 overflow-x-clip" dir="rtl" data-site-footer>
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <!-- Unified top bar: Return to homepage (/) from every page -->
-    <div class="mb-6 pb-4 border-b border-[#D5D9DF] flex flex-wrap items-center justify-between gap-3">
-      <a href={isAr ? "/ar/services/" : "/"} class="inline-flex items-center gap-2 min-h-[40px] px-4 py-1.5 rounded-md bg-[#1F5FBF] hover:bg-[#174A96] text-white font-bold text-sm no-underline transition-colors">
-        <span aria-hidden="true">⌂</span>
-        <span>{isAr ? "الصفحة الرئيسية" : "דף הבית"}</span>
-      </a>
-      <div class="flex flex-wrap items-center gap-3 text-[13.5px]">
-        <a href={isAr ? "/ar/services/" : "/"} class="font-bold text-[var(--color-ink)] hover:text-[var(--color-sign-blue)] no-underline">{isAr ? "على الأسفلت" : SITE_NAME}</a>
-        <span class="text-[#4E5763]">&copy; {year} {isAr ? "على الأسفلت" : SITE_NAME} &middot; {isAr ? "جميع الحقوق محفوظة" : "כל הזכויות שמורות"}</span>
-        <SocialLinks variant="dark" />
-      </div>
+    <!-- שורה עליונה אחת: לוגו + פייסבוק ולינקדאין (בלי כפתור "דף הבית") -->
+    <div class="pb-2 mb-2 md:mb-3 border-b border-[#D5D9DF] flex items-center justify-between gap-3">
+      <a href={isAr ? "/ar/services/" : "/"} class="font-bold text-[16px] text-[var(--color-ink)] no-underline hover:text-[var(--color-sign-blue)]">{isAr ? "على الأسفلت" : SITE_NAME}</a>
+      <SocialLinks variant="dark" />
     </div>
 
-    <div class="grid gap-x-6 gap-y-6 md:gap-10 grid-cols-1 md:grid-cols-3 text-right min-w-0">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-x-6 md:gap-8 text-right min-w-0">
 
-      <!-- עמודה 1: אספלט שטח (אחיד בכל האתר) -->
+      <!-- עמודה 1: אספלט שטח (בנייד אקורדיון, סגור כברירת מחדל) -->
       {isAr ? (
         <details class="ft-group flex flex-col min-w-0" open>
           <summary class="ft-summary"><h3 class="font-bold text-[var(--color-ink)] text-[16px]">أدوات ومعرفة مهنية</h3></summary>
-          <ul class="flex flex-col gap-0.5 text-[14.5px] mt-3">
-            <li><a href="/tools/ats-check/" class={linkCls}>فحص السيرة الذاتية مجاناً (ATS)</a></li>
-            <li><a href="/services/field-agent-calculator/" class={linkCls}>حاسبة راتب وكيل المبيعات</a></li>
-            <li><a href="/tools/interview-questions/" class={linkCls}>أسئلة مقابلة عمل لوكيل مبيعات</a></li>
-            <li><a href="/tools/onboarding-checklist/" class={linkCls}>قائمة استيعاب وكيل مبيعات</a></li>
-            <li><a href="/services/lectures/" class={linkCls}>محاضرات لفرق المبيعات الميدانية</a></li>
-            <li><a href="/ar/cv/" class={linkCls}>السيرة الذاتية</a></li>
-            <li><a href="/ar/services/small-claim-filing/" class={linkCls}>دعوى صغيرة</a></li>
-            <li><a href="/blog/" class={linkCls}>مقالات وأدلة ميدانية</a></li>
-            <li><a href="/faq/" class={linkCls}>الأسئلة الشائعة (FAQ)</a></li>
+          <ul class="flex flex-col mt-1 md:mt-2">
+            <li><a href="/tools/ats-check/" class={colLinkCls}>فحص السيرة الذاتية مجاناً (ATS)</a></li>
+            <li><a href="/services/field-agent-calculator/" class={colLinkCls}>حاسبة راتب وكيل المبيعات</a></li>
+            <li><a href="/tools/interview-questions/" class={colLinkCls}>أسئلة مقابلة عمل لوكيل مبيعات</a></li>
+            <li><a href="/tools/onboarding-checklist/" class={colLinkCls}>قائمة استيعاب وكيل مبيعات</a></li>
+            <li><a href="/services/lectures/" class={colLinkCls}>محاضرات لفرق المبيعات الميدانية</a></li>
+            <li><a href="/ar/cv/" class={colLinkCls}>السيرة الذاتية</a></li>
+            <li><a href="/ar/services/small-claim-filing/" class={colLinkCls}>دعوى صغيرة</a></li>
+            <li><a href="/blog/" class={colLinkCls}>مقالات وأدلة ميدانية</a></li>
+            <li><a href="/faq/" class={colLinkCls}>الأسئلة الشائعة (FAQ)</a></li>
           </ul>
         </details>
       ) : (
         <details class="ft-group flex flex-col min-w-0" open>
           <summary class="ft-summary"><h3 class="font-bold text-[var(--color-ink)] text-[16px]">אספלט שטח</h3></summary>
-          <ul class="flex flex-col gap-0.5 mt-3">
-            <li><a href="/shetach/" class={linkCls}>אספלט שטח – הבית של סוכני השטח</a></li>
-            <li><a href="/shetach/jobs/" class={linkCls}>לוח משרות שטח</a></li>
-            <li><a href="/services/cv/" class={linkCls}>קורות חיים</a></li>
-            <li><a href="/database/" class={linkCls}>מאגר עסקים</a></li>
-            <li><a href="/tools/interview-questions/" class={linkCls}>שאלות לראיון</a></li>
-            <li><a href="/services/field-agent-calculator/" class={linkCls}>מחשבון שכר</a></li>
-            <li><a href="/tools/onboarding-checklist/" class={linkCls}>צ׳קליסט חפיפה</a></li>
-            <li><a href="/services/lectures/" class={linkCls}>הרצאה</a></li>
+          <ul class="flex flex-col mt-1 md:mt-2">
+            <li><a href="/shetach/" class={colLinkCls}>אספלט שטח – הבית של סוכני השטח</a></li>
+            <li><a href="/shetach/jobs/" class={colLinkCls}>לוח משרות שטח</a></li>
+            <li><a href="/services/cv/" class={colLinkCls}>קורות חיים</a></li>
+            <li><a href="/database/" class={colLinkCls}>מאגר עסקים</a></li>
+            <li><a href="/tools/interview-questions/" class={colLinkCls}>שאלות לראיון</a></li>
+            <li><a href="/services/field-agent-calculator/" class={colLinkCls}>מחשבון שכר</a></li>
+            <li><a href="/tools/onboarding-checklist/" class={colLinkCls}>צ׳קליסט חפיפה</a></li>
+            <li><a href="/services/lectures/" class={colLinkCls}>הרצאה</a></li>
           </ul>
         </details>
       )}
 
-      <!-- עמודה 2: אספלט ליגל (אחיד בכל האתר) -->
+      <!-- עמודה 2: אספלט ליגל (בנייד אקורדיון, סגור כברירת מחדל) -->
       {!isAr && (
         <details class="ft-group flex flex-col min-w-0" open>
           <summary class="ft-summary"><h3 class="font-bold text-[var(--color-ink)] text-[16px]">אספלט ליגל</h3></summary>
-          <ul class="flex flex-col gap-0.5 mt-3">
-            <li><a href="/legal/" class={linkCls}>בית אספלט ליגל</a></li>
-            <li><a href="/services/driver-shield/" class={linkCls}>מגן נהג וערעורים</a></li>
-            <li><a href="/services/small-claim-filing/" class={linkCls}>תביעה קטנה</a></li>
-            <li><a href="/services/statement-of-defense/" class={linkCls}>כתב הגנה</a></li>
-            <li><a href="/services/demand-letter-response/" class={linkCls}>מענה למכתב התראה</a></li>
-            <li><a href="/services/before-you-sign/" class={linkCls}>לפני שחותמים · בדיקת חוזה</a></li>
-            <li><a href="/goready/" class={linkCls}>מגיעים מוכנים</a></li>
-            <li><a href="/documents/" class={linkCls}>מסמכים ותבניות</a></li>
+          <ul class="flex flex-col mt-1 md:mt-2">
+            <li><a href="/legal/" class={colLinkCls}>בית אספלט ליגל</a></li>
+            <li><a href="/services/driver-shield/" class={colLinkCls}>מגן נהג וערעורים</a></li>
+            <li><a href="/services/small-claim-filing/" class={colLinkCls}>תביעה קטנה</a></li>
+            <li><a href="/services/statement-of-defense/" class={colLinkCls}>כתב הגנה</a></li>
+            <li><a href="/services/demand-letter-response/" class={colLinkCls}>מענה למכתב התראה</a></li>
+            <li><a href="/services/before-you-sign/" class={colLinkCls}>לפני שחותמים · בדיקת חוזה</a></li>
+            <li><a href="/goready/" class={colLinkCls}>מגיעים מוכנים</a></li>
+            <li><a href="/documents/" class={colLinkCls}>מסמכים ותבניות</a></li>
           </ul>
         </details>
       )}
 
-      <!-- עמודה 3: תמיכה ושירות -->
-      <div class:list={["flex flex-col min-w-0", isAr ? "md:col-span-2" : ""]}>
-        <h3 class="font-bold text-[var(--color-ink)] text-[16px] mb-2">{isAr ? "الدعم والخدمة" : "תמיכה ושירות"}</h3>
-        <p class="text-[13.5px] text-[var(--color-text)] mb-3 leading-relaxed">
-          {isAr ? "واجهت مشكلة تقنية أو تحتاج إلى استرداد مالي؟" : "נתקלת בתקלה טכנית או צורך בהחזר כספי?"}
-        </p>
-        <div class="flex flex-col gap-2.5">
-          <a
-            href="/contact/?category=support"
-            class="inline-flex items-center gap-1.5 min-h-[44px] w-fit text-base font-bold text-[#262D35] hover:text-[var(--color-sign-blue)] underline underline-offset-4"
-          >
-            <svg aria-hidden="true" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-            <span>{isAr ? "التواصل مع الدعم الفني والاسترداد" : "פנייה לתמיכה טכנית והחזרים"}</span>
-          </a>
-          <a href="mailto:support@al-haasfalt.com" dir="ltr" class="inline-flex items-center min-h-[44px] text-base font-bold text-[var(--color-sign-blue)] hover:underline w-fit">support@al-haasfalt.com</a>
-
-          <div class="mt-2.5 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px] text-[var(--color-text)] pt-3 border-t border-[#D5D9DF]">
-            <a href={isAr ? "/ar/account/" : "/account/"} class="inline-flex min-h-[44px] items-center font-bold text-[#262D35] hover:text-[var(--color-sign-blue)] underline underline-offset-2 transition-colors">{isAr ? "طلباتي" : "ההזמנות שלי"}</a>
-            <a href="/ask/" class="inline-flex min-h-[44px] items-center text-[var(--color-text)] hover:text-[var(--color-sign-blue)] hover:underline underline-offset-2 transition-colors">{isAr ? "لدي سؤال" : "יש לי שאלה"}</a>
-            <a href="/contact/" class="inline-flex min-h-[44px] items-center text-[var(--color-text)] hover:text-[var(--color-sign-blue)] hover:underline underline-offset-2 transition-colors">{isAr ? "تواصل معنا" : "צור קשר"}</a>
-            <a href="/terms/" class="inline-flex min-h-[44px] items-center text-[var(--color-text)] hover:text-[var(--color-sign-blue)] hover:underline underline-offset-2 transition-colors">{isAr ? "الشروط والأحكام" : "תקנון"}</a>
-            <a href={isAr ? "/ar/privacy/" : "/privacy/"} class="inline-flex min-h-[44px] items-center text-[var(--color-text)] hover:text-[var(--color-sign-blue)] hover:underline underline-offset-2 transition-colors">{isAr ? "الخصوصية" : "פרטיות"}</a>
-            <a href="/faq/" class="inline-flex min-h-[44px] items-center text-[var(--color-text)] hover:text-[var(--color-sign-blue)] hover:underline underline-offset-2 transition-colors">{isAr ? "الأسئلة الشائعة" : "שאלות ותשובות"}</a>
-            <a href="/refund-policy/" class="inline-flex min-h-[44px] items-center text-[var(--color-text)] hover:text-[var(--color-sign-blue)] hover:underline underline-offset-2 transition-colors">{isAr ? "سياسة الاسترداد" : "מדיניות החזרים"}</a>
-            <a href="/accessibility/" class="inline-flex min-h-[44px] items-center text-[var(--color-text)] hover:text-[var(--color-sign-blue)] hover:underline underline-offset-2 transition-colors">{isAr ? "إمكانية الوصول" : "נגישות"}</a>
-            <!-- TODO: תוכן ממתין לאישור עודד: "הגדרות עוגיות" (21.11.2026) -->
-            <button type="button" data-open-cookie-settings class="inline-flex min-h-[44px] px-0 items-center text-right text-[var(--color-text)] hover:text-[var(--color-sign-blue)] transition-colors bg-transparent border-0 cursor-pointer text-[13px] underline-offset-2 hover:underline">{isAr ? "إعدادات ملفات تعريف الارتباط" : "הגדרות עוגיות"}</button>
-            <a href="/sitemap/" class="inline-flex min-h-[44px] items-center text-[var(--color-text)] hover:text-[var(--color-sign-blue)] hover:underline underline-offset-2 transition-colors">{isAr ? "خريطة الموقع" : "מפת אתר"}</a>
-          </div>
-          <p class="text-[13px] text-[#4E5763] leading-relaxed">{isAr ? "الخدمات والأدوات في الموقع مخصصة لمن هم بعمر 18 عاماً فما فوق فقط." : "השירותים והכלים באתר, כולל הכלים החינמיים, מיועדים לבני 18 ומעלה בלבד."}</p>
-        </div>
-      </div>
+      <!-- עמודה 3: תמיכה ושירות – רק פנייה לתמיכה ודוא"ל התמיכה -->
+      <details class:list={["ft-group flex flex-col min-w-0", isAr ? "md:col-span-2" : ""]} open>
+        <summary class="ft-summary"><h3 class="font-bold text-[var(--color-ink)] text-[16px]">{isAr ? "الدعم والخدمة" : "תמיכה ושירות"}</h3></summary>
+        <ul class="flex flex-col mt-1 md:mt-2">
+          <li>
+            <a href="/contact/?category=support" class={colLinkCls}>{isAr ? "التواصل مع الدعم الفني والاسترداد" : "פנייה לתמיכה"}</a>
+          </li>
+          <li>
+            <a href="mailto:support@al-haasfalt.com" dir="ltr" class={colLinkCls}>support@al-haasfalt.com</a>
+          </li>
+        </ul>
+      </details>
 
     </div>
 
-    <!-- Sub-footer: שורה אחת דקה ומינימליסטית -->
-    <div class="border-t border-[#D5D9DF] mt-8 pt-4 text-center text-[13px] text-[#4E5763]">
+    <!-- שורת קישורים קטנה אחת (13px) -->
+    <nav aria-label={isAr ? "روابط الموقع" : "קישורי האתר"} class="mt-2 md:mt-3 pt-2 border-t border-[#D5D9DF] flex flex-wrap items-center gap-x-3 gap-y-0 md:gap-x-4">
+      <a href={isAr ? "/ar/account/" : "/account/"} class={navLinkCls + " font-bold text-[#262D35]"}>{isAr ? "طلباتي" : "ההזמנות שלי"}</a>
+      <a href="/ask/" class={navLinkCls}>{isAr ? "لدي سؤال" : "יש לי שאלה"}</a>
+      <a href="/contact/" class={navLinkCls}>{isAr ? "تواصل معنا" : "צור קשר"}</a>
+      <a href="/terms/" class={navLinkCls}>{isAr ? "الشروط والأحكام" : "תקנון"}</a>
+      <a href={isAr ? "/ar/privacy/" : "/privacy/"} class={navLinkCls}>{isAr ? "الخصوصية" : "פרטיות"}</a>
+      <a href="/faq/" class={navLinkCls}>{isAr ? "الأسئلة الشائعة" : "שאלות ותשובות"}</a>
+      <a href="/refund-policy/" class={navLinkCls}>{isAr ? "سياسة الاسترداد" : "מדיניות החזרים"}</a>
+      <a href="/accessibility/" class={navLinkCls}>{isAr ? "إمكانية الوصول" : "נגישות"}</a>
+      <!-- TODO: תוכן ממתין לאישור עודד: "הגדרות עוגיות" (21.11.2026) -->
+      <button type="button" data-open-cookie-settings class="inline-flex min-h-[44px] md:min-h-[22px] items-center text-right text-[var(--color-text)] hover:text-[var(--color-sign-blue)] transition-colors bg-transparent border-0 cursor-pointer text-[13px] underline-offset-2 hover:underline">{isAr ? "إعدادات ملفات تعريف الارتباط" : "הגדרות עוגיות"}</button>
+      <a href="/sitemap/" class={navLinkCls}>{isAr ? "خريطة الموقع" : "מפת אתר"}</a>
+    </nav>
+
+    <!-- שורה קטנה אחת: זכויות, הבהרות ושירות עצמי -->
+    <p class="mt-1.5 md:mt-2 mb-0 text-[12px] leading-snug text-[#4E5763]">
       {isAr ? (
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-2">
-          <span>على الأسفلت · السيرة الذاتية والمساعدة القانونية بالخدمة الذاتية</span>
-          <span>إصدار 2026 · al-haasfalt.com</span>
-        </div>
+        <>&copy; {year} على الأسفلت · الخدمات والأدوات في الموقع مخصصة لمن هم بعمر 18 عاماً فما فوق فقط. · الخدمات الرقمية تعمل كنظام تقني آلي للاستخدام الذاتي. · إصدار 2026 · al-haasfalt.com</>
       ) : (
-        <p class="m-0">השירותים הדיגיטליים באתר פועלים כמערכת טכנולוגית אוטומטית לשימוש עצמי (שירות עצמי).</p>
+        <>&copy; {year} {SITE_NAME} · כל הזכויות שמורות · השירותים והכלים באתר, כולל הכלים החינמיים, מיועדים לבני 18 ומעלה בלבד. · השירותים הדיגיטליים באתר פועלים כמערכת טכנולוגית אוטומטית לשימוש עצמי (שירות עצמי).</>
       )}
-    </div>
+    </p>
   </div>
 </footer>
 )}
@@ -144,7 +132,7 @@ const linkCls = "inline-flex items-center min-h-[44px] text-[14.5px] text-[#262D
   .site-asphalt-footer * {
     opacity: 1;
   }
-  /* On phones the two long link lists fold into one tap each; on wider screens they stay open. */
+  /* On phones each column folds into one accordion (closed by default); wider screens keep them open. */
   .ft-summary {
     list-style: none;
     cursor: pointer;
@@ -183,11 +171,16 @@ const linkCls = "inline-flex items-center min-h-[44px] text-[14.5px] text-[#262D
 
 <script is:inline>
   (function () {
+    if (window.__ftAccordionSync) return;
+    window.__ftAccordionSync = true;
+    var mq = window.matchMedia("(min-width: 768px)");
+    // Desktop: all three columns open. Phones: every column is an accordion, closed by default.
     function sync() {
-      var wide = window.matchMedia("(min-width: 768px)").matches;
-      document.querySelectorAll(".ft-group").forEach(function (d) { if (wide) d.open = true; });
+      var wide = mq.matches;
+      document.querySelectorAll(".ft-group").forEach(function (d) { d.open = wide; });
     }
     sync();
     document.addEventListener("astro:page-load", sync);
+    if (mq.addEventListener) mq.addEventListener("change", sync);
   })();
 </script>
