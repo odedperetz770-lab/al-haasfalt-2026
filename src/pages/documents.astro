@@ -62,6 +62,14 @@ const groups = [
         cta: "להורדת תבנית",
       },
     ],
+    visualFiller: {
+      image: "/images/documents/work-commerce-visual.webp",
+      alt: "שולחן עבודה מסודר עם טיוטת חוזה עבודה ומחשב נייד",
+      title: "הכלים המלאים לסוכני שטח",
+      line: "מחשבון שכר, תנאי עבודה וכל שלבי הדרך במקום אחד.",
+      href: "/shetach/",
+      cta: "לאספלט שטח",
+    },
   },
   {
     id: "housing",
@@ -97,6 +105,14 @@ const groups = [
         cta: "להליך מהיר",
       },
     ],
+    visualFiller: {
+      image: "/images/documents/housing-rental-visual.webp",
+      alt: "מפתחות דירה ומסמכי שכירות על שולחן עץ בהיר",
+      title: "סכסוך שכירות או פיקדון תקוע?",
+      line: "אם מכתב הדרישה לא עזר, מכינים כתב תביעה קטנה מסודר.",
+      href: "/services/small-claim-filing/",
+      cta: "להכנת תביעה קטנה",
+    },
   },
   {
     id: "consumer",
@@ -359,6 +375,39 @@ const groups = [
                 </div>
               </a>
             ))}
+            {g.visualFiller && (
+              <a
+                href={g.visualFiller.href}
+                data-doc-visual
+                class="doc-visual-card group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white overflow-hidden hover:border-[#1F5FBF] hover:shadow-md hover:-translate-y-0.5 transition-all no-underline text-right shadow-xs"
+              >
+                <div class="relative h-28 sm:h-32 w-full overflow-hidden bg-slate-100">
+                  <img
+                    src={g.visualFiller.image}
+                    alt={g.visualFiller.alt}
+                    width="800"
+                    height="600"
+                    loading="lazy"
+                    decoding="async"
+                    class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                  />
+                </div>
+                <div class="p-4 flex items-center justify-between gap-3 flex-1">
+                  <div class="min-w-0">
+                    <span class="block font-black text-sm text-[#222120] group-hover:text-[#1F5FBF] transition-colors leading-tight mb-1">
+                      {g.visualFiller.title}
+                    </span>
+                    <p class="text-xs text-slate-600 leading-relaxed m-0 line-clamp-2">
+                      {g.visualFiller.line}
+                    </p>
+                  </div>
+                  <span class="svc-cta-pill shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-white font-bold text-xs shadow-xs">
+                    <span>{g.visualFiller.cta}</span>
+                    <span aria-hidden="true">←</span>
+                  </span>
+                </div>
+              </a>
+            )}
           </div>
         </div>
       );
@@ -512,15 +561,18 @@ const groups = [
 
   function applyFilters() {
     const query = searchInput?.value.trim().toLowerCase() || '';
+    const hasQuery = Boolean(query);
     let totalVisible = 0;
 
     groupSections.forEach((section) => {
       const groupCat = section.dataset.docGroup;
       const isCatMatch = activeCategory === 'all' || activeCategory === groupCat;
       const cards = section.querySelectorAll<HTMLElement>('[data-doc-item]');
-      let visibleInGroup = 0;
+      const visual = section.querySelector<HTMLElement>('[data-doc-visual]');
+      const visibleCards: HTMLElement[] = [];
 
       cards.forEach((card) => {
+        card.classList.remove('sm:col-span-2');
         const title = (card.dataset.docTitle || '').toLowerCase();
         const line = (card.dataset.docLine || '').toLowerCase();
         const isSearchMatch = !query || title.includes(query) || line.includes(query);
@@ -528,7 +580,7 @@ const groups = [
         if (isCatMatch && isSearchMatch) {
           card.classList.remove('hidden');
           card.classList.add('flex');
-          visibleInGroup++;
+          visibleCards.push(card);
           totalVisible++;
         } else {
           card.classList.add('hidden');
@@ -536,7 +588,17 @@ const groups = [
         }
       });
 
-      if (visibleInGroup > 0) {
+      const showVisual = Boolean(visual && isCatMatch && !hasQuery && visibleCards.length % 2 === 1);
+      if (visual) {
+        visual.classList.toggle('hidden', !showVisual);
+        visual.classList.toggle('flex', showVisual);
+      }
+
+      if (!showVisual && visibleCards.length % 2 === 1) {
+        visibleCards[visibleCards.length - 1]?.classList.add('sm:col-span-2');
+      }
+
+      if (visibleCards.length > 0) {
         section.classList.remove('hidden');
       } else {
         section.classList.add('hidden');
