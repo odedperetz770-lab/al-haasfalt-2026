@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {
+  cleanCompanyField,
   formatBoardJobAsAd,
   isAllowedDrushimUrl,
   matchesJobFilter,
@@ -51,5 +52,11 @@ const ad = formatBoardJobAsAd(jobs[0]);
 assert.ok(ad.includes("סוכן/ת מכירות שטח"));
 assert.ok(ad.includes("צפון"));
 assert.ok(ad.includes("גבייה"));
+
+// 5. Missing/placeholder company cleanup (א.3)
+assert.equal(cleanCompanyField("לא צוין"), "");
+assert.equal(cleanCompanyField("  לא צוינה "), "");
+assert.equal(cleanCompanyField("-"), "");
+assert.equal(cleanCompanyField("עתידן – ריהוט ומטבחי חוץ"), "עתידן – ריהוט ומטבחי חוץ");
 
 console.log("jobs-board tests ok");

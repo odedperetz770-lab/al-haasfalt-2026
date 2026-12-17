@@ -272,7 +272,7 @@ const datasetSchema = {
             </span>
             <span class="text-slate-400">|</span>
             <span>רשומות במלאי לרכישה:</span>
-            <span id="biz-total-count" class="font-black text-[#0F766E]">
+            <span id="biz-total-count" data-db-total class="font-black text-[#0F766E]">
               {totalBusinessesCount.toLocaleString("he-IL")}
             </span>
           </div>
@@ -620,10 +620,13 @@ const datasetSchema = {
               <div>
                 <div class="flex items-baseline justify-between gap-2 mb-1">
                   <h3
-                    class="font-black text-[#111827] text-sm sm:text-base leading-snug"
+                    class="font-black text-[#111827] text-sm sm:text-base leading-snug inline-flex items-center gap-2"
                     title={cat.name}
                   >
-                    {cat.name}
+                    <svg class="w-4 h-4 text-[#0F766E] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h2M13 10h2M9 14h2M13 14h2" />
+                    </svg>
+                    <span>{cat.name}</span>
                   </h3>
                   <span class="text-xs font-bold text-[#0F766E] shrink-0">
                     <span data-cat-keys={cat.id}>
@@ -1389,9 +1392,14 @@ const datasetSchema = {
         window.dispatchEvent(new CustomEvent("asphalt:db-inventory-checked"));
 
         if (totalCountEl) {
-          totalCountEl.textContent = unverified
+          const isUnfiltered = !query && activeCategory === "all" && activeTerritory === "all";
+          const liveTotal = Number(window.__dbLiveTotal || 0);
+          const shownCount = isUnfiltered && liveTotal > 0
+            ? liveTotal
+            : Number(Math.max(inventory || 0, filtered.length));
+          totalCountEl.textContent = unverified && !(isUnfiltered && liveTotal > 0)
             ? "אינה זמינה לאימות"
-            : Number(Math.max(inventory, filtered.length)).toLocaleString("he-IL");
+            : shownCount.toLocaleString("he-IL");
         }
         if (previewCountLabelEl) {
           previewCountLabelEl.textContent =
@@ -1495,6 +1503,13 @@ const datasetSchema = {
           return r.json();
         })
         .then(function (j) {
+          if (j && Number(j.total) > 0) {
+            window.__dbLiveTotal = Number(j.total);
+            const fmtTotal = Number(j.total).toLocaleString("he-IL");
+            document.querySelectorAll("[data-db-total], [data-db-count='full']").forEach(function (el) {
+              el.textContent = fmtTotal;
+            });
+          }
           const el = document.getElementById("db-region-counts");
           if (j && j.counts && el) el.textContent = JSON.stringify(j.counts);
           const saleEl = document.getElementById("db-sale-counts");

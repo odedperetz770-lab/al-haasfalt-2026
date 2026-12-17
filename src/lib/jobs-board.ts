@@ -206,7 +206,7 @@ export function parseJobsCsv(csvText: string, now = new Date()): BoardJob[] {
     out.push({
       id,
       title: title.slice(0, 160),
-      company_field: get(cols.company_field).slice(0, 140),
+      company_field: cleanCompanyField(get(cols.company_field)),
       region: get(cols.region).slice(0, 60) || "ארצי",
       role: get(cols.role).slice(0, 80) || "סוכן שטח",
       tags,
@@ -218,6 +218,14 @@ export function parseJobsCsv(csvText: string, now = new Date()): BoardJob[] {
   }
 
   return out;
+}
+
+const EMPTY_COMPANY_RE = /^(?:לא צוין|לא צוינה|לא ידוע|חסוי|ללא|[-—–]+|n\/a)$/i;
+
+export function cleanCompanyField(raw: string): string {
+  const v = String(raw || "").trim().slice(0, 140);
+  if (!v || EMPTY_COMPANY_RE.test(v)) return "";
+  return v;
 }
 
 export function matchesJobFilter(job: BoardJob, region: string, role: string): boolean {

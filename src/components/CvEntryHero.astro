@@ -31,7 +31,7 @@ const showcaseV2 = import.meta.env.PUBLIC_DESIGN_PREVIEW === "1";
       </span>
       <span id="cve-kicker-right">הצעד הבא שלך</span>
     </div>
-    <div class="cv-lang-row" role="group" aria-label="בחירת שפה">
+    <div class="cv-lang-row" role="group" aria-label="בחירת שפה" data-ui-keep>
       <button
         type="button"
         class="cv-lang-btn"
@@ -439,6 +439,21 @@ const showcaseV2 = import.meta.env.PUBLIC_DESIGN_PREVIEW === "1";
       b.addEventListener("click", () => {
         const next = b.getAttribute("data-cve-lang");
         lang = next === "ar" || next === "en" ? next : "he";
+        if (lang === "he") {
+          try {
+            localStorage.removeItem("alh_cv_ui_lang");
+            localStorage.removeItem("alhaasfalt_ui_lang");
+            const u = new URL(location.href);
+            if (u.searchParams.has("lang")) {
+              u.searchParams.delete("lang");
+              history.replaceState(null, "", u.pathname + u.search + u.hash);
+            }
+          } catch {}
+          const cvuiHe = document.querySelector<HTMLButtonElement>('.cvui-btn[data-ui-lang="he"]');
+          if (cvuiHe && cvuiHe.getAttribute("aria-pressed") !== "true") {
+            cvuiHe.click();
+          }
+        }
         render();
         const setDocLang = (window as unknown as { setDocumentLanguage?: (l: string) => void }).setDocumentLanguage;
         if (typeof setDocLang === "function") {

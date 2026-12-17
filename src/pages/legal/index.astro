@@ -7,9 +7,9 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import RoadJunctionSign from "../../components/road-signs/RoadJunctionSign.astro";
 import RoadExitSection from "../../components/road-signs/RoadExitSection.astro";
 import RoadServicePlate from "../../components/road-signs/RoadServicePlate.astro";
-import DriverShieldCard from "../../components/road-signs/DriverShieldCard.astro";
 import { LEGAL_EXITS } from "../../data/road-sign-exits";
 import { LEGAL_PAGE as P } from "../../content/legal-page";
+import { priceLabel } from "../../config/prices";
 
 const junctionExits = LEGAL_EXITS.map((ex) => ({
   n: ex.n,
@@ -22,17 +22,27 @@ const junctionExits = LEGAL_EXITS.map((ex) => ({
 
 <BaseLayout title={P.seo.title} titleExact includeLocalBusiness={false} description={P.seo.description}>
   <div id="legal-main" class="bg-[#f3f5f8] text-[#1b1d21] min-h-screen" dir="rtl">
-    <!-- ראש הדף ושלט צומת כחול "מה קרה לכם?" -->
-    <section class="bg-white border-b border-[#c7d0dd] pt-7 pb-0" id="top">
-      <div class="max-w-[1180px] mx-auto px-[18px] grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-7 items-end">
-        <div class="pb-5 lg:pb-7">
-          <h1 class="text-[clamp(34px,5.6vw,52px)] font-extrabold leading-[1.06] text-[#1b1d21] m-0 mb-3">
+    <!-- ראש הדף עם תמונה רחבה בסגנון עמוד ההרצאה ושלט צומת כחול "מה קרה לכם?" -->
+    <section class="legal-hero border-b border-[#c7d0dd] pt-7 pb-0" id="top">
+      <img
+        src="/images/services/binder-960.webp"
+        alt=""
+        width="960"
+        height="640"
+        decoding="async"
+        fetchpriority="high"
+        class="legal-hero-img"
+      />
+      <div class="legal-hero-scrim" aria-hidden="true"></div>
+      <div class="relative z-10 max-w-[1180px] mx-auto px-[18px] grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-7 items-end">
+        <div class="pb-6 lg:pb-8">
+          <h1 class="text-[clamp(34px,5.6vw,52px)] font-extrabold leading-[1.06] !text-white m-0 mb-3">
             {P.title}
           </h1>
-          <p class="text-[18.5px] leading-[1.55] text-[#4b4f57] max-w-[38ch] m-0 mb-3">
+          <p class="text-[18.5px] leading-[1.55] text-white/95 max-w-[38ch] m-0 mb-3 font-semibold">
             {P.lead}
           </p>
-          <p class="text-[15px] text-[#4b4f57] m-0">
+          <p class="text-[15px] text-white/85 m-0">
             {P.subtitle}
           </p>
         </div>
@@ -45,32 +55,76 @@ const junctionExits = LEGAL_EXITS.map((ex) => ({
       </div>
     </section>
 
+    <!-- פס "איך זה עובד" בשלושה שלטים -->
+    <section class="bg-white border-b border-[#c7d0dd] py-4" aria-label="איך זה עובד">
+      <div class="max-w-[1180px] mx-auto px-[18px] grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="flex items-center gap-3 bg-[#f3f5f8] border border-[#c7d0dd] border-r-[5px] border-r-[#1F5FBF] rounded-[8px] px-4 py-3">
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-[6px] bg-[#1F5FBF] text-white font-extrabold text-sm shrink-0">1</span>
+          <span class="font-extrabold text-[15.5px] text-[#1b1d21]">בוחרים מה קרה</span>
+        </div>
+        <div class="flex items-center gap-3 bg-[#f3f5f8] border border-[#c7d0dd] border-r-[5px] border-r-[#1F5FBF] rounded-[8px] px-4 py-3">
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-[6px] bg-[#1F5FBF] text-white font-extrabold text-sm shrink-0">2</span>
+          <span class="font-extrabold text-[15.5px] text-[#1b1d21]">ממלאים ומצרפים</span>
+        </div>
+        <div class="flex items-center gap-3 bg-[#f3f5f8] border border-[#c7d0dd] border-r-[5px] border-r-[#1F5FBF] rounded-[8px] px-4 py-3">
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-[6px] bg-[#1F5FBF] text-white font-extrabold text-sm shrink-0">3</span>
+          <span class="font-extrabold text-[15.5px] text-[#1b1d21]">מקבלים מסמך מסודר ומגישים בעצמכם</span>
+        </div>
+      </div>
+    </section>
+
     <main class="max-w-[1180px] mx-auto px-[18px]">
-      {LEGAL_EXITS.map((ex) => (
-        <RoadExitSection
-          id={ex.id}
-          n={ex.n}
-          title={ex.title}
-          description={ex.description}
-          color={ex.color}
-          backTopLabel="↑ למה קרה לכם"
-        >
-          {ex.shield ? (
-            <DriverShieldCard color={ex.color} headingId="legal-ds-title" />
-          ) : (
-            ex.tools.map((tool) => (
+      {LEGAL_EXITS.map((ex) => {
+        const visibleTools = ex.tools.slice(0, 3);
+        const extraTools = ex.tools.slice(3);
+        return (
+          <RoadExitSection
+            id={ex.id}
+            n={ex.n}
+            title={ex.title}
+            description={ex.description}
+            color={ex.color}
+            icon={ex.id}
+            hasMore={extraTools.length > 0}
+            backTopLabel="↑ למה קרה לכם"
+          >
+            {ex.shield ? (
               <RoadServicePlate
-                title={tool.title}
-                description={tool.description}
-                href={tool.href}
-                price={tool.price}
-                isFree={tool.isFree}
-                ctaLabel={tool.ctaLabel}
+                title="מגן נהג וערעורים"
+                description="דוח חניה, עירוני או משטרה? בודקים לפני שמשלמים ומכינים בקשה מסודרת לביטול או לערעור, להגשה עצמאית."
+                href="/services/driver-shield/"
+                price={priceLabel("driver_shield")}
+                ctaLabel="לשירות"
               />
-            ))
-          )}
-        </RoadExitSection>
-      ))}
+            ) : (
+              visibleTools.map((tool) => (
+                <RoadServicePlate
+                  title={tool.title}
+                  description={tool.description}
+                  href={tool.href}
+                  price={tool.price}
+                  isFree={tool.isFree}
+                  ctaLabel={tool.ctaLabel}
+                />
+              ))
+            )}
+            {extraTools.length > 0 && (
+              <Fragment slot="more">
+                {extraTools.map((tool) => (
+                  <RoadServicePlate
+                    title={tool.title}
+                    description={tool.description}
+                    href={tool.href}
+                    price={tool.price}
+                    isFree={tool.isFree}
+                    ctaLabel={tool.ctaLabel}
+                  />
+                ))}
+              </Fragment>
+            )}
+          </RoadExitSection>
+        );
+      })}
     </main>
 
     <div class="max-w-[1180px] mx-auto px-[18px] pb-10">
@@ -100,3 +154,24 @@ const junctionExits = LEGAL_EXITS.map((ex) => ({
     </div>
   </div>
 </BaseLayout>
+
+<style>
+  .legal-hero {
+    position: relative;
+    overflow: hidden;
+    background: #163b72;
+  }
+  .legal-hero-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+  .legal-hero-scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(16, 46, 92, 0.8);
+  }
+</style>

@@ -69,7 +69,7 @@ test("legal page: six situational exits with Driver Shield, sued, owed, and no s
   );
   const legalAstro = read("src/pages/legal/index.astro");
   assert.match(legalAstro, /<RoadJunctionSign/);
-  assert.match(legalAstro, /<DriverShieldCard/);
+  assert.match(legalAstro, /\/services\/driver-shield\//);
 });
 
 test("shetach page: five career exits, lecture band inside exit 5, Driver Shield card, no legal-only tools", () => {
@@ -78,7 +78,7 @@ test("shetach page: five career exits, lecture band inside exit 5, Driver Shield
   assert.ok(!s.includes("<LegalWhatHappened"));
   assert.ok(!s.includes("HomeServicesCarousel"));
   assert.ok(!s.includes("/tools/deadlines/") && !s.includes("/tools/debt-calculator/"));
-  assert.match(s, /<DriverShieldCard/);
+  assert.match(s, /\/services\/driver-shield\//);
 });
 
 test("footer: junction keeps short footer; non-junction footer is unified 3-column with home link and both wings", () => {
