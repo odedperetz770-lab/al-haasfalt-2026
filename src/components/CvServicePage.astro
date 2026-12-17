@@ -160,7 +160,8 @@ import LineIcon from "./LineIcon.astro";
           var fill = document.getElementById("cvf-fill");
           var prog = document.getElementById("cvf-progress");
           var uiCode = function () {
-            var l = (root.lang || "he").toLowerCase();
+            // 17.12.2026: follow the page language (set by setLanguage), so "Step 1 of 3" returns to Hebrew.
+            var l = (document.documentElement.lang || root.lang || "he").toLowerCase();
             return l.startsWith("ar") ? "ar" : l.startsWith("en") ? "en" : "he";
           };
           function step() {
@@ -3421,7 +3422,10 @@ import LineIcon from "./LineIcon.astro";
   form
     ?.querySelectorAll<HTMLInputElement>('input[name="lang"]')
     .forEach((r) => {
-      r.addEventListener("change", () => r.checked && setLanguage(r.value));
+      // 17.12.2026: only a real user choice changes the page language. A draft restore (a synthetic change) does not.
+      r.addEventListener("change", (e) => {
+        if (e.isTrusted && r.checked) setLanguage(r.value);
+      });
     });
   // Opening-screen language choice: a view of the same radios (single source of truth).
   const paintStartLang = () => {
@@ -3444,6 +3448,7 @@ import LineIcon from "./LineIcon.astro";
         r.checked = true;
         r.dispatchEvent(new Event("change", { bubbles: true }));
       }
+      setLanguage(b.dataset.startLang || "he");
       paintStartLang();
     });
   });
@@ -3473,15 +3478,14 @@ import LineIcon from "./LineIcon.astro";
 
   // /services/cv/ links here with ?lang=en|ar (or saved preference): check that CV language on arrival.
   try {
-    const wantLang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("alh_cv_ui_lang");
+    // 17.12.2026: only an explicit ?lang= sets the UI language. A saved preference no longer does.
+    const wantLang = new URLSearchParams(location.search).get("lang");
     if (wantLang === "en" || wantLang === "ar") {
       const r = form?.querySelector<HTMLInputElement>(
         `input[name="lang"][value="${wantLang}"]`,
       );
-      if (r && !r.checked) {
-        r.checked = true;
-        r.dispatchEvent(new Event("change", { bubbles: true }));
-      }
+      if (r && !r.checked) r.checked = true;
+      setLanguage(wantLang);
     }
   } catch {}
 
@@ -3501,8 +3505,11 @@ import LineIcon from "./LineIcon.astro";
     const checked = (name: string) =>
       form?.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)
         ?.value;
+    // 17.12.2026: a restored draft sets only the CV document language (the radio, already checked).
+    // The page UI changes language only when the address carries ?lang=.
     const l = checked("lang");
-    if (l && l !== "he") setLanguage(l);
+    const urlLang = new URLSearchParams(location.search).get("lang");
+    if (urlLang && l && l !== "he") setLanguage(l);
     const m = checked("mode");
     if (m) setMode(m);
     if (photoBox) photoBox.hidden = checked("photoChoice") !== "upload";
