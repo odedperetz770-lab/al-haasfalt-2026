@@ -395,14 +395,17 @@ const FLAGSHIP_MENU_CARDS = [
           role="navigation"
           aria-label="בחירת שפה"
           data-header-lang-bar
+          data-ui-keep
         >
           <a
             href={heCounterpart}
             hreflang="he"
+            lang="he"
             data-header-lang="he"
+            data-ui-keep
             aria-current={!isArabic ? "page" : undefined}
             class:list={[
-              "inline-flex items-center justify-center min-h-[32px] sm:min-h-[34px] px-1.5 sm:px-2 rounded-md no-underline transition-colors whitespace-nowrap",
+              "inline-flex items-center justify-center min-h-[44px] px-2 sm:px-2.5 rounded-md no-underline transition-colors whitespace-nowrap",
               !isArabic
                 ? "bg-[#1F5FBF] text-white font-black"
                 : "text-[#222120] hover:bg-white",
@@ -415,9 +418,10 @@ const FLAGSHIP_MENU_CARDS = [
             hreflang="ar"
             lang="ar"
             data-header-lang="ar"
+            data-ui-keep
             aria-current={isArabic ? "page" : undefined}
             class:list={[
-              "inline-flex items-center justify-center min-h-[32px] sm:min-h-[34px] px-1.5 sm:px-2 rounded-md no-underline transition-colors whitespace-nowrap",
+              "inline-flex items-center justify-center min-h-[44px] px-2 sm:px-2.5 rounded-md no-underline transition-colors whitespace-nowrap",
               isArabic
                 ? "bg-[#1F5FBF] text-white font-black"
                 : "text-[#222120] hover:bg-white",
@@ -431,10 +435,11 @@ const FLAGSHIP_MENU_CARDS = [
               hreflang="en"
               lang="en"
               data-header-lang="en"
+              data-ui-keep
               aria-label="English"
-              class="inline-flex items-center justify-center min-h-[32px] sm:min-h-[34px] px-1.5 sm:px-2 rounded-md no-underline text-[#222120] hover:bg-white font-bold transition-colors whitespace-nowrap cursor-pointer"
+              class="inline-flex items-center justify-center min-h-[44px] px-2 sm:px-2.5 rounded-md no-underline text-[#222120] hover:bg-white font-bold transition-colors whitespace-nowrap cursor-pointer"
             >
-              EN
+              English
             </a>
           )}
         </div>
@@ -1704,23 +1709,83 @@ const FLAGSHIP_MENU_CARDS = [
         }
       });
     }
-    var heLink = langBar.querySelector('a[data-header-lang="he"]');
-    if (heLink && (location.pathname.indexOf("/services/cv") === 0 || location.pathname.indexOf("/services/cv-custom") === 0)) {
-      heLink.addEventListener("click", function (ev) {
-        if (switchCvPageLang("he")) {
-          ev.preventDefault();
+    var arLink = langBar.querySelector('a[data-header-lang="ar"]');
+    if (arLink) {
+      arLink.addEventListener("click", function () {
+        if (location.pathname.indexOf("/ar") !== 0) {
           try {
-            localStorage.setItem("alh_cv_ui_lang", "he");
-            var u = new URL(location.href);
+            var cur = new URL(location.href);
+            cur.searchParams.delete("lang");
+            var cleanHe = cur.pathname + cur.search;
+            sessionStorage.setItem("alh_last_he_page", cleanHe);
+            var targetHref = arLink.getAttribute("href") || "";
+            var normPath = location.pathname.replace(/\/+$/, "") || "/";
+            if (targetHref === "/ar/services/" && normPath !== "/services") {
+              sessionStorage.setItem("alh_ar_fallback_from", cleanHe);
+            } else {
+              sessionStorage.removeItem("alh_ar_fallback_from");
+            }
+          } catch (_) {}
+        }
+      });
+    }
+    function clearSavedLanguage() {
+      try {
+        localStorage.removeItem("alh_cv_ui_lang");
+        localStorage.removeItem("alhaasfalt_ui_lang");
+        sessionStorage.removeItem("al_haasfalt_preferred_cv_lang");
+        sessionStorage.removeItem("alhaasfalt_doc_lang:" + location.pathname);
+      } catch (_) {}
+    }
+    var heLink = langBar.querySelector('a[data-header-lang="he"]');
+    if (heLink) {
+      heLink.addEventListener("click", function (ev) {
+        clearSavedLanguage();
+        var isArRoute = location.pathname.indexOf("/ar") === 0;
+        if (isArRoute) {
+          try {
+            var normAr = location.pathname.replace(/\/+$/, "") || "/";
+            var fallbackHe = sessionStorage.getItem("alh_ar_fallback_from") || "";
+            if ((normAr === "/ar/services" || normAr === "/ar") && fallbackHe.indexOf("/") === 0 && fallbackHe.indexOf("/ar") !== 0) {
+              sessionStorage.removeItem("alh_ar_fallback_from");
+              ev.preventDefault();
+              location.href = fallbackHe;
+              return;
+            }
+          } catch (_) {}
+          return;
+        }
+        var handled = false;
+        var cvuiHe = document.querySelector('.cvui-btn[data-ui-lang="he"]');
+        if (cvuiHe) {
+          cvuiHe.click();
+          handled = true;
+        }
+        if (switchCvPageLang("he")) {
+          handled = true;
+        }
+        document.documentElement.setAttribute("lang", "he");
+        markHeaderLang("he");
+        try {
+          var u = new URL(location.href);
+          if (u.searchParams.has("lang")) {
             u.searchParams.delete("lang");
             history.replaceState(null, "", u.pathname + u.search + u.hash);
-          } catch (_) {}
+            handled = true;
+          }
+        } catch (_) {}
+        if (handled) {
+          ev.preventDefault();
         }
       });
     }
     try {
       var initLang = new URLSearchParams(location.search).get("lang");
       if (initLang === "en" && enBtn) markHeaderLang("en");
+      else if (initLang === "ar") markHeaderLang("ar");
+      else if (location.pathname.indexOf("/ar") !== 0 && localStorage.getItem("alhaasfalt_ui_lang") === "ar" && document.querySelector(".cvui")) {
+        markHeaderLang("ar");
+      }
     } catch (_) {}
     document.addEventListener("cve:lang-change", function (ev) {
       if (ev && ev.detail && ev.detail.lang) markHeaderLang(ev.detail.lang);

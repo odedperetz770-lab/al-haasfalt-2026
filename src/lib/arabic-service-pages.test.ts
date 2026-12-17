@@ -40,8 +40,10 @@ assert(stub.includes("CustomerAccountGate"), "Arabic stub uses the same login ga
 assert(stub.includes("noIndex"), "Arabic stubs stay noindex");
 
 const goready = readFileSync(join(root, "pages/goready.astro"), "utf8");
-assert(goready.includes("/ar/goready"), "GoReady still has its own Arabic route");
-assert(goready.includes("ArabicServiceCta"), "GoReady uses the same Arabic button as other legal pages");
-assert(!goready.includes("שירות בשפה הערבית"), "GoReady Arabic is the shared button, not a GoReady-only line");
+const header = readFileSync(join(root, "components/Header.astro"), "utf8");
+assert(existsSync(join(root, "pages/ar/goready.astro")), "GoReady still has its own Arabic route");
+assert(header.includes('"/goready"'), "Header links /goready to /ar/goready/");
+assert(!goready.includes("<ArabicServiceCta"), "GoReady has no duplicate العربية link in page body (header only)");
+assert(!goready.includes("שירות בשפה הערבית"), "GoReady Arabic is in header, not a GoReady-only line");
 
 console.log("arabic-service-pages tests ok");

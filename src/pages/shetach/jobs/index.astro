@@ -23,6 +23,19 @@ import { JOB_REGIONS, JOB_ROLES } from "../../../lib/jobs-board";
           <p class="text-[17px] sm:text-[18px] leading-[1.55] text-[#4b4f57] max-w-[54ch] m-0">
             משרות שטח מכל הארץ, מתעדכנות כל יום, עם שורה אחת על מה חשוב לדעת לפני שמגישים.
           </p>
+          <div class="flex items-center gap-3 mt-4 pt-3 border-t border-[#ece9e2]">
+            <img
+              src="/images/lectures/oded-peretz-96.webp"
+              alt="עודד פרץ"
+              width="44"
+              height="44"
+              decoding="async"
+              class="w-11 h-11 rounded-full object-cover object-top border border-[#c7d0dd] shrink-0"
+            />
+            <p class="text-[14.5px] font-semibold text-[#1b1d21] leading-[1.45] m-0">
+              כל משרה כאן היא תפקיד שטח בלבד, עם שורה ממני על מה לבדוק לפני שמגישים.
+            </p>
+          </div>
         </div>
 
         <aside
@@ -30,9 +43,9 @@ import { JOB_REGIONS, JOB_ROLES } from "../../../lib/jobs-board";
           aria-live="polite"
         >
           <p class="text-sm font-bold text-[#0a6b3a] m-0 mb-1">היום בלוח</p>
-          <p class="text-3xl font-extrabold text-[#1b1d21] m-0 leading-none">
+          <p id="jobs-count-line" class="text-3xl font-extrabold text-[#1b1d21] m-0 leading-none">
             <span id="jobs-count">—</span>
-            <span class="text-base font-bold text-[#4b4f57] mr-1">משרות פעילות</span>
+            <span id="jobs-count-suffix" class="text-base font-bold text-[#4b4f57] mr-1">משרות פעילות</span>
           </p>
         </aside>
       </div>
@@ -40,7 +53,7 @@ import { JOB_REGIONS, JOB_ROLES } from "../../../lib/jobs-board";
 
     <div class="max-w-[1180px] mx-auto px-4 sm:px-[18px] py-7 sm:py-9">
       <!-- סינון אזור ותפקיד (1.3) -->
-      <section class="bg-white border border-[#d9d4cb] rounded-[10px] p-4 sm:p-5 mb-6 space-y-4" aria-label="סינון משרות">
+      <section id="jobs-filters" class="bg-white border border-[#d9d4cb] rounded-[10px] p-4 sm:p-5 mb-6 space-y-4" aria-label="סינון משרות">
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-sm font-extrabold text-[#1b1d21] ml-2 min-w-[52px]">אזור:</span>
           {JOB_REGIONS.map((region) => {
@@ -134,10 +147,12 @@ import { JOB_REGIONS, JOB_ROLES } from "../../../lib/jobs-board";
 </BaseLayout>
 
 <script>
-  import { isAllowedDrushimUrl, matchesJobFilter, type BoardJob } from "../../../lib/jobs-board";
+  import { cleanCompanyField, isAllowedDrushimUrl, matchesJobFilter, type BoardJob } from "../../../lib/jobs-board";
 
   const listEl = document.getElementById("jobs-list");
   const countEl = document.getElementById("jobs-count");
+  const countSuffixEl = document.getElementById("jobs-count-suffix");
+  const filtersEl = document.getElementById("jobs-filters");
 
   const params = new URLSearchParams(window.location.search);
   let activeRegion = params.get("region") || "הכל";
@@ -172,20 +187,68 @@ import { JOB_REGIONS, JOB_ROLES } from "../../../lib/jobs-board";
     });
   }
 
-  function renderMessage(msg: string) {
+  function renderEmptyState(opts: { filtered?: boolean } = {}) {
     if (!listEl) return;
     listEl.replaceChildren();
-    const box = document.createElement("p");
-    box.className = "bg-white border border-[#d9d4cb] rounded-[10px] p-6 text-center text-[#4b4f57] font-bold m-0";
-    box.textContent = msg;
-    listEl.appendChild(box);
+
+    const card = document.createElement("div");
+    card.className = "bg-white border border-[#d9d4cb] border-t-[6px] border-t-[#1F5FBF] rounded-[10px] p-6 space-y-3 text-right";
+    card.setAttribute("data-jobs-empty", opts.filtered ? "filtered" : "board");
+
+    const h2 = document.createElement("h2");
+    h2.className = "text-xl font-extrabold text-[#1b1d21] m-0";
+    h2.textContent = opts.filtered ? "אין כרגע משרות בסינון הזה" : "הלוח מתמלא כל ערב";
+
+    const p = document.createElement("p");
+    p.className = "text-[15.5px] leading-[1.6] text-[#4b4f57] m-0";
+    p.textContent = opts.filtered
+      ? "אפשר לבחור אזור או תפקיד אחר, או בינתיים להכין את קורות החיים כדי להגיש מהר כשתופיע משרה שמתאימה לכם."
+      : "המשרות נכנסות כל ערב. בינתיים אפשר להכין את קורות החיים, כדי להגיש מהר כשתופיע משרה שמתאימה לכם.";
+
+    const actions = document.createElement("div");
+    actions.className = "flex flex-wrap gap-2.5 pt-1";
+
+    if (opts.filtered) {
+      const resetBtn = document.createElement("button");
+      resetBtn.type = "button";
+      resetBtn.className = "inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-[8px] bg-[#1F5FBF] hover:bg-[#1A52A6] text-white font-extrabold text-sm cursor-pointer border-0 transition-colors";
+      resetBtn.textContent = "הצגת כל המשרות";
+      resetBtn.addEventListener("click", () => {
+        activeRegion = "הכל";
+        activeRole = "הכל";
+        updateFilterButtons();
+        syncUrl();
+        renderJobs();
+      });
+      actions.appendChild(resetBtn);
+    }
+
+    const atsLink = document.createElement("a");
+    atsLink.href = "/tools/ats-check/";
+    atsLink.className = opts.filtered
+      ? "inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-[8px] border-2 border-[#1F5FBF] bg-white hover:bg-[#e8f0fb] text-[#1F5FBF] font-extrabold text-sm no-underline transition-colors"
+      : "inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-[8px] bg-[#1F5FBF] hover:bg-[#1A52A6] text-white font-extrabold text-sm no-underline transition-colors";
+    atsLink.textContent = "בדיקת קורות חיים חינם";
+
+    const interviewLink = document.createElement("a");
+    interviewLink.href = "/tools/interview-questions/";
+    interviewLink.className = "inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-[8px] border-2 border-[#1F5FBF] bg-white hover:bg-[#e8f0fb] text-[#1F5FBF] font-extrabold text-sm no-underline transition-colors";
+    interviewLink.textContent = "10 שאלות לראיון";
+
+    actions.appendChild(atsLink);
+    actions.appendChild(interviewLink);
+
+    card.appendChild(h2);
+    card.appendChild(p);
+    card.appendChild(actions);
+    listEl.appendChild(card);
   }
 
   function renderJobs() {
     if (!listEl) return;
     const filtered = allJobs.filter((j) => matchesJobFilter(j, activeRegion, activeRole));
     if (!filtered.length) {
-      renderMessage("אין כרגע משרות בסינון הזה. נסו אזור או תפקיד אחר.");
+      renderEmptyState({ filtered: true });
       return;
     }
 
@@ -211,7 +274,8 @@ import { JOB_REGIONS, JOB_ROLES } from "../../../lib/jobs-board";
 
       const metaLine = document.createElement("p");
       metaLine.className = "text-sm font-semibold text-[#4b4f57] m-0";
-      const parts = [job.company_field, job.role].filter(Boolean);
+      const company = cleanCompanyField(job.company_field);
+      const parts = [company, job.role].filter(Boolean);
       metaLine.textContent = parts.join(" · ");
       card.appendChild(metaLine);
 
@@ -297,15 +361,28 @@ import { JOB_REGIONS, JOB_ROLES } from "../../../lib/jobs-board";
           isAllowedDrushimUrl(j.source_url) &&
           (!j.expires_at || j.expires_at >= today),
       );
-      if (countEl) countEl.textContent = String(allJobs.length);
       if (!allJobs.length) {
-        renderMessage("אין כרגע משרות פתוחות בלוח. נסו שוב מאוחר יותר.");
+        if (filtersEl) filtersEl.hidden = true;
+        if (countEl) {
+          countEl.textContent = "מתעדכן כל ערב";
+          countEl.className = "text-lg font-extrabold text-[#1b1d21]";
+        }
+        if (countSuffixEl) countSuffixEl.hidden = true;
+        renderEmptyState({ filtered: false });
       } else {
+        if (filtersEl) filtersEl.hidden = false;
+        if (countEl) countEl.textContent = String(allJobs.length);
+        if (countSuffixEl) countSuffixEl.hidden = false;
         renderJobs();
       }
     } catch {
-      if (countEl) countEl.textContent = "0";
-      renderMessage("המשרות מתעדכנות. נסו שוב בעוד כמה שעות.");
+      if (filtersEl) filtersEl.hidden = true;
+      if (countEl) {
+        countEl.textContent = "מתעדכן כל ערב";
+        countEl.className = "text-lg font-extrabold text-[#1b1d21]";
+      }
+      if (countSuffixEl) countSuffixEl.hidden = true;
+      renderEmptyState({ filtered: false });
     }
   })();
 </script>

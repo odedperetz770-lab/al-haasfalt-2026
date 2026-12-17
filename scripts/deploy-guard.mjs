@@ -156,8 +156,13 @@ for (const [page, arHref] of legalHePages) {
 }
 
 const goreadyHe = read("src/pages/goready.astro");
-if (!goreadyHe.includes("/ar/goready")) fail("GoReady Hebrew page keeps Arabic CTA to /ar/goready");
-if (!goreadyHe.includes("ArabicServiceCta")) fail("GoReady must use the shared Arabic button");
+const headerSrc = read("src/components/Header.astro");
+if (!existsSync(join(root, "src/pages/ar/goready.astro")) || !headerSrc.includes('"/goready"')) {
+  fail("GoReady Hebrew page keeps Arabic header link to /ar/goready/");
+}
+if (goreadyHe.includes("<ArabicServiceCta")) {
+  fail("GoReady must not duplicate العربية link in page body (header only)");
+}
 
 const slaCopy = read("src/lib/sla.ts");
 if (!slaCopy.includes("הפקה אוטומטית אחרי אימות התשלום") || !slaCopy.includes("שליחה למייל") || slaCopy.includes("2 ימי עסקים")) {

@@ -104,7 +104,22 @@
       }
     }
     async function apply(lang: string) {
-      if (lang === current) { paint(lang); return; }
+      if (lang === current) {
+        paint(lang);
+        if (lang === "he") {
+          document.documentElement.setAttribute("lang", "he");
+          try {
+            localStorage.removeItem(KEY);
+            localStorage.removeItem("alh_cv_ui_lang");
+            const u = new URL(location.href);
+            if (u.searchParams.has("lang")) {
+              u.searchParams.delete("lang");
+              history.replaceState(null, "", u.pathname + u.search + u.hash);
+            }
+          } catch {}
+        }
+        return;
+      }
       if (observer) { observer.disconnect(); observer = null; }
       if (lang === "ar") {
         await loadArDict();
@@ -119,13 +134,27 @@
           observer?.observe(root, { childList: true, characterData: true, subtree: true });
         });
         observer.observe(root, { childList: true, characterData: true, subtree: true });
+        try { localStorage.setItem(KEY, "ar"); } catch {}
       } else {
         restore();
         document.documentElement.setAttribute("lang", "he");
+        try {
+          localStorage.removeItem(KEY);
+          localStorage.removeItem("alh_cv_ui_lang");
+          const u = new URL(location.href);
+          if (u.searchParams.has("lang")) {
+            u.searchParams.delete("lang");
+            history.replaceState(null, "", u.pathname + u.search + u.hash);
+          }
+        } catch {}
+        const cveHe = document.querySelector<HTMLButtonElement>('.cv-lang-btn[data-cve-lang="he"]');
+        if (cveHe && cveHe.getAttribute("aria-pressed") !== "true") {
+          cveHe.click();
+        }
       }
       current = lang;
       paint(lang);
-      try { localStorage.setItem(KEY, lang); } catch {}
+      document.dispatchEvent(new CustomEvent("ui-lang-change", { detail: { lang } }));
     }
     document.querySelectorAll(".cvui-btn").forEach(function (b) {
       b.addEventListener("click", function () { apply(b.getAttribute("data-ui-lang") === "ar" ? "ar" : "he"); });

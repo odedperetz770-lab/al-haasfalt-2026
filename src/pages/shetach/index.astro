@@ -3,8 +3,8 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import RoadJunctionSign from "../../components/road-signs/RoadJunctionSign.astro";
 import RoadExitSection from "../../components/road-signs/RoadExitSection.astro";
 import RoadServicePlate from "../../components/road-signs/RoadServicePlate.astro";
-import DriverShieldCard from "../../components/road-signs/DriverShieldCard.astro";
 import { SHETACH_EXITS } from "../../data/road-sign-exits";
+import { LECTURE_IMG_BASE, LECTURE_PAGE } from "../../content/lecture-page";
 import { DATABASE_TERRITORIES } from "../../lib/database-access";
 import databaseCounts from "../../data/database_counts.json";
 import { priceLabel } from "../../config/prices";
@@ -37,6 +37,7 @@ const junctionExits = SHETACH_EXITS.map((ex) => ({
 }));
 
 const [ex1, ex2, ex3, ex4, ex5] = SHETACH_EXITS;
+const roadStories = LECTURE_PAGE.stories.items.filter((s) => s.img.name === "golan" || s.img.name === "carmiel180");
 
 const shetachTitle = "סוכן שטח וסוכן מכירות שטח: הבית של סוכני השטח | על האספלט";
 const shetachDescription = "כל מה שסוכן מכירות שטח צריך: קורות חיים, הכנה לראיון, סימולציית שכר, הסכמים וידע מהשטח. במקום אחד, מעודד פרץ.";
@@ -140,6 +141,8 @@ const shetachFaqSchema = {
         title={ex1.title}
         description={ex1.description}
         color={ex1.color}
+        icon="job"
+        thumb={{ src: "/cv-entry/cv-clean-specimen.webp", alt: "דוגמת קורות חיים נקייה לסוכן שטח" }}
         backTopLabel="↑ לשלט היציאות"
       >
         <RoadServicePlate
@@ -190,6 +193,7 @@ const shetachFaqSchema = {
         title={ex2.title}
         description={ex2.description}
         color={ex2.color}
+        icon="interview"
         backTopLabel="↑ לשלט היציאות"
       >
         <RoadServicePlate
@@ -208,6 +212,7 @@ const shetachFaqSchema = {
         title={ex3.title}
         description={ex3.description}
         color={ex3.color}
+        icon="sign"
         backTopLabel="↑ לשלט היציאות"
       >
         <RoadServicePlate
@@ -243,6 +248,8 @@ const shetachFaqSchema = {
         title={ex4.title}
         description={ex4.description}
         color={ex4.color}
+        icon="field"
+        thumb={{ src: "/images/services/database-640.webp", alt: "מאגר עסקים לפי אזור לסוכני שטח" }}
         backTopLabel="↑ לשלט היציאות"
       >
         <RoadServicePlate
@@ -260,8 +267,56 @@ const shetachFaqSchema = {
           price="חינם"
           isFree
         />
-        <DriverShieldCard color={ex4.color} headingId="shetach-ds-title" />
+        <RoadServicePlate
+          title="מגן נהג וערעורים"
+          description="נוסעים כל היום? מכינים בקשה מסודרת לביטול או לערעור על דוח תנועה או חניה, לפני שמשלמים."
+          href="/services/driver-shield/"
+          price={priceLabel("driver_shield")}
+          ctaLabel="לשירות"
+        />
       </RoadExitSection>
+
+      <!-- פס "מהכביש" — 2 סיפורים אמיתיים מעמוד ההרצאה (ג.3) -->
+      <section class="py-7 border-t border-[#d9e0ea]" aria-labelledby="shetach-stories-title">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <p class="text-xs font-extrabold text-[#1F5FBF] m-0 mb-1">מהכביש</p>
+            <h2 id="shetach-stories-title" class="text-[22px] sm:text-[26px] font-extrabold text-[#1b1d21] m-0">
+              סיפורים אמיתיים מהשטח
+            </h2>
+          </div>
+          <a
+            href="/services/lectures/#stories"
+            class="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-[8px] border-2 border-[#1F5FBF] bg-white hover:bg-[#eef4fc] text-[#1F5FBF] font-extrabold text-sm no-underline transition-colors"
+          >
+            <span>לכל הסיפורים בהרצאה</span>
+            <span aria-hidden="true">←</span>
+          </a>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {roadStories.map((s) => (
+            <article class="bg-white border border-[#c7d0dd] rounded-[10px] overflow-hidden flex flex-col">
+              <img
+                src={`${LECTURE_IMG_BASE}/${s.img.name}-640.webp`}
+                alt={s.img.alt}
+                width="640"
+                height="400"
+                loading="lazy"
+                decoding="async"
+                class="w-full aspect-[16/10] object-cover block"
+              />
+              <div class="bg-[#1F5FBF] text-white px-4 py-2.5 flex items-center justify-between gap-2">
+                <h3 class="text-lg font-extrabold !text-white m-0">{s.name}</h3>
+                <span class="text-xs font-bold bg-white/15 px-2.5 py-0.5 rounded">{s.place}</span>
+              </div>
+              <p class="p-4 text-[15.5px] leading-[1.6] text-[#1b1d21] m-0">
+                <strong class="block mb-1">{s.line1}</strong>
+                <span class="text-[#4b4f57]">{s.line2}</span>
+              </p>
+            </article>
+          ))}
+        </div>
+      </section>
 
       <!-- יציאה 5: להתקדם -->
       <RoadExitSection
@@ -270,6 +325,8 @@ const shetachFaqSchema = {
         title={ex5.title}
         description={ex5.description}
         color={ex5.color}
+        icon="grow"
+        thumb={{ src: "/images/lecture/golan-640.webp", alt: "הרצאה לסוכני שטח – על האספלט" }}
         backTopLabel="↑ לשלט היציאות"
       >
         <article class="rs-lect" style={`background:${ex5.color}`}>
