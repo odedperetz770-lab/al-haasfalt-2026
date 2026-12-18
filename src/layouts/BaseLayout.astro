@@ -45,6 +45,8 @@ import PwaHead from "../components/PwaHead.astro";
 import { resolveServiceAccent, serviceAccentInlineStyle } from "../lib/service-accents";
 
 interface Props {
+  /** LCP images to preload at the very top of <head>, before any stylesheet (perf, 18.12.2026). */
+  preloadImages?: { href: string; media?: string; srcset?: string; sizes?: string }[];
   title: string;
   description?: string;
   image?: string;
@@ -73,6 +75,7 @@ const {
   description = SITE_DESCRIPTION,
   image = "/og/default.jpg",
   noIndex = false,
+  preloadImages = [],
   ogType = "website",
   publishedTime,
   canonicalPath,
@@ -284,6 +287,9 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
       }
     </style>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    {preloadImages.map((p) => (
+      <link rel="preload" as="image" href={p.href} media={p.media} imagesrcset={p.srcset} imagesizes={p.sizes} fetchpriority="high" />
+    ))}
     <meta name="msvalidate.01" content="C703F1B87B05671DB7D85CA961518388" />
     <meta name="geo.region" content="IL" />
     <meta name="geo.placename" content="Israel" />
