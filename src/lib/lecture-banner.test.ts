@@ -12,10 +12,10 @@ test("lectureStatus defaults to 'soon' in src/config/navigation.ts", () => {
 test("LectureBanner hero-strip supports both soon and booking states with exact lecture title", () => {
   const banner = read("src/components/LectureBanner.astro");
   assert.ok(banner.includes("על האספלט - מכירות שטח שבונות יחסים"), "uses exact lecture title");
-  assert.ok(banner.includes('"בקרוב"'), "includes soon badge");
+  assert.ok(!banner.includes("בקרוב"), "no 'soon' badge (Oded, 18.12.2026)");
   assert.ok(banner.includes("עדכנו אותי"), "includes soon CTA");
   assert.ok(banner.includes("מה יהיה בהרצאה"), "includes secondary lecture link");
-  assert.ok(banner.includes('"לחברות ולצוותי מכירות"'), "includes booking badge");
+  assert.ok(banner.includes("לחברות ולצוותי מכירות"), "includes booking badge");
   assert.ok(banner.includes("לפרטים ולהזמנה"), "includes booking CTA");
 });
 

@@ -34,7 +34,7 @@ export const LECTURE_IMAGES = {
 } satisfies Record<string, LectureImage>;
 
 export const LECTURE_HOME_BAND = {
-  kicker: "הרצאה חדשה · בקרוב",
+  kicker: "הרצאה חדשה",
   title: "על האספלט",
   text: "מכירות שטח שבונות יחסים. לכל מי שעובד מול לקוחות.",
   primary: { label: "מה יש בהרצאה", href: "/services/lectures/" },
@@ -49,7 +49,7 @@ export const LECTURE_PAGE = {
     ogImage: "/images/lecture/og-lecture-golan.jpg",
   },
   hero: {
-    kicker: "הרצאה של עודד פרץ · בקרוב",
+    kicker: "הרצאה של עודד פרץ",
     titleA: "על האספלט - מכירות שטח שבונות יחסים",
     titleB: "ההרצאה",
     lead: "הרצאה על מכירות שטח שנבנות כמו מערכת יחסים: שירות, אמינות והתמדה. בלי טריקים של סגירה.",
