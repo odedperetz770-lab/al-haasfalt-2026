@@ -116,6 +116,16 @@ export const ANCHOR_MATRIX: AnchorRule[] = [
 
   { phrase: "MATCH", href: "/services/match/", title: "מערכת MATCH לחיבור סוכנים ומעסיקים" },
 
+  // Cluster money pages that had no anchors yet (SEO intent map, Oded 18.12.2026).
+  { phrase: "הרצאה על מכירות שטח", href: "/services/lectures/", title: "הרצאה על מכירות שטח לצוותי מכירות" },
+  { phrase: "צוות המכירות", href: "/services/lectures/", title: "הרצאה על מכירות שטח לצוותי מכירות" },
+  { phrase: "מכירות שטח", href: "/services/lectures/", title: "הרצאה על מכירות שטח לצוותי מכירות" },
+  { phrase: "קורות חיים", href: "/services/cv/", title: "שדרוג ודיוק קורות חיים לסוכני שטח" },
+  { phrase: "דיני עבודה", href: "/legal/", title: "אספלט ליגל: עזרה משפטית בלי עורך דין" },
+  { phrase: "זכויות עובדים", href: "/legal/", title: "אספלט ליגל: עזרה משפטית בלי עורך דין" },
+  { phrase: "קרמיקה", href: "/database/", title: "מאגר הנתונים המסחרי הארצי B2B" },
+  { phrase: "פורצלן", href: "/database/", title: "מאגר הנתונים המסחרי הארצי B2B" },
+
   { phrase: "המחיר הנסתר של 5% עמלה", href: "/blog/2026-08-05-5/", title: "המחיר הנסתר של 5% עמלה" },
   { phrase: "שאלות ראיון קלאסיות", href: "/blog/2026-08-05-blog-post_05/", title: "למה שאלות ראיון קלאסיות לא עובדות על אנשי מכירות שטח" },
   { phrase: "לפני שאתם שולחים קורות חיים", href: "/blog/2026-07-01-blog-post_52/", title: "לפני שאתם שולחים קורות חיים" },
@@ -136,10 +146,11 @@ function isWordChar(ch: string | undefined): boolean {
 /** "/services/match" and "/services/match/" are the same page. */
 const samePage = (href: string) => href.replace(/\/+$/, "") || "/";
 
-function firstHit(text: string, usedHrefs: Set<string>): (AnchorRule & { index: number }) | null {
+function firstHit(text: string, usedHrefs: Set<string>, allow?: (href: string) => boolean): (AnchorRule & { index: number }) | null {
   let best: (AnchorRule & { index: number }) | null = null;
   for (const rule of ANCHOR_MATRIX) {
     if (usedHrefs.has(samePage(rule.href))) continue;
+    if (allow && !allow(rule.href)) continue;
     let from = 0;
     while (from < text.length) {
       const index = text.indexOf(rule.phrase, from);
@@ -161,7 +172,7 @@ function firstHit(text: string, usedHrefs: Set<string>): (AnchorRule & { index: 
 
 export function injectInternalLinks(
   tree: MdNode,
-  opts: { skipHrefs?: Iterable<string>; maxLinks?: number } = {},
+  opts: { skipHrefs?: Iterable<string>; maxLinks?: number; allowHref?: (href: string) => boolean } = {},
 ): number {
   const used = new Set([...(opts.skipHrefs ?? [])].map(samePage));
   const maxLinks = opts.maxLinks ?? 10;
@@ -175,7 +186,7 @@ export function injectInternalLinks(
         parts.push({ type: "text", value: remaining });
         break;
       }
-      const hit = firstHit(remaining, used);
+      const hit = firstHit(remaining, used, opts.allowHref);
       if (!hit) {
         parts.push({ type: "text", value: remaining });
         break;
@@ -212,12 +223,42 @@ export function injectInternalLinks(
   return added;
 }
 
+/**
+ * Intent map (Oded, SEO list 18.12.2026): one money page per topic, and an article links to the
+ * money page of its own cluster only. Links between articles (/blog/...) stay.
+ */
+export type BlogCluster = "cv" | "database" | "legal" | "sales";
+export const CLUSTER_MONEY_PAGE: Record<BlogCluster, string> = {
+  cv: "/services/cv/",
+  database: "/database/",
+  legal: "/legal/",
+  sales: "/services/lectures/",
+};
+export function clusterOf(meta: { title?: string; category?: string; labels?: string[] }): BlogCluster {
+  const title = meta.title ?? "";
+  const tags = `${meta.category ?? ""} ${(meta.labels ?? []).join(" ")}`;
+  if (/קורות חיים|קו["״]ח|\bATS\b/.test(title)) return "cv";
+  if (/פורצלן|קרמיקה|בלדוסר|ריצוף|סניטרי/.test(`${title} ${tags}`) || /מאגר|נקודות מכירה|טריטורי/.test(title)) return "database";
+  if (/משפט|דיני עבודה|זכויות|תביע|פיטור|חוזה|הסכם/.test(tags) || /דיני עבודה|פיטורין|תביעה|תביעות|זכויות עובד|הרעת תנאים|כתב הגנה/.test(title)) return "legal";
+  return "sales";
+}
+export function allowForCluster(cluster: BlogCluster): (href: string) => boolean {
+  const money = samePage(CLUSTER_MONEY_PAGE[cluster]);
+  return (href) => href.startsWith("/blog/") || samePage(href) === money;
+}
+
 export function remarkAutoInternalLinks() {
-  return (tree: MdNode, file?: { history?: string[]; path?: string }) => {
+  return (tree: MdNode, file?: { history?: string[]; path?: string; data?: { astro?: { frontmatter?: Record<string, unknown> } } }) => {
     const src = (file?.history?.[0] ?? file?.path ?? "").replace(/\\/g, "/");
     const match = src.match(/blog-posts\/([^/]+)\.md$/);
     const skip = match ? [`/blog/${match[1]}`, `/blog/${match[1]}/`] : [];
-    injectInternalLinks(tree, { skipHrefs: skip, maxLinks: 10 });
+    const fm = file?.data?.astro?.frontmatter ?? {};
+    const cluster = clusterOf({
+      title: typeof fm.title === "string" ? fm.title : "",
+      category: typeof fm.category === "string" ? fm.category : "",
+      labels: Array.isArray(fm.labels) ? (fm.labels as string[]) : [],
+    });
+    injectInternalLinks(tree, { skipHrefs: skip, maxLinks: 10, allowHref: match ? allowForCluster(cluster) : undefined });
   };
 }
 

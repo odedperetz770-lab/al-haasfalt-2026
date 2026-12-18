@@ -90,6 +90,9 @@ export function isThinDatabaseCategory(path: string): boolean {
 export function pathShouldNotBeInXmlSitemap(path: string): boolean {
   const normalized = path.replace(/\/$/, "") || "/";
   if (isThinDatabaseCategory(normalized)) return true;
+  // Intent map (Oded, SEO 18.12.2026): /services/cv/ is the CV money page; cv-custom (the order flow)
+  // points its canonical there, so it is not listed on its own.
+  if (normalized === "/services/cv-custom") return true;
   if (normalized.endsWith(".json")) return true;
   if (normalized === "/admin" || normalized.startsWith("/admin/")) return true;
   if (!MATCH_ENABLED && isMatchHref(normalized)) return true;

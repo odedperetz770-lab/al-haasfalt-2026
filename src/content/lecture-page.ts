@@ -43,7 +43,7 @@ export const LECTURE_HOME_BAND = {
 
 export const LECTURE_PAGE = {
   seo: {
-    title: "על האספלט - מכירות שטח שבונות יחסים | ההרצאה",
+    title: "הרצאה על מכירות שטח לצוותי מכירות | על האספלט – עודד פרץ",
     description:
       "הרצאה של עודד פרץ על מכירות שטח שנבנות כמו מערכת יחסים: שירות, אמינות והתמדה. בלי טריקים של סגירה. ארבעה סיפורים, חמש מערכות.",
     ogImage: "/images/lecture/og-lecture-golan.jpg",

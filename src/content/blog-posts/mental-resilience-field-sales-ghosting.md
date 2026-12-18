@@ -15,7 +15,7 @@ topics:
   - "אמון ושירות ללקוח"
   - "טכניקות מכירה"
 related:
-  - "reading-body-language-field-sales"
+  - "body-language-field-sales-guide"
   - "field-sales-price-negotiation-guide"
   - "field-sales-handling-competitors-guide"
 image: "/images/blog/mental-resilience-field-sales-ghosting.jpg"
