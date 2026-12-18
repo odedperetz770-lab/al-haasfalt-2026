@@ -15,6 +15,7 @@ import { pageUpdatedFor } from './src/data/page-updated.ts';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
+import Beasties from 'beasties';
 import { fileURLToPath } from 'node:url';
 import { wrapEmojiInHtml } from './src/lib/mono-emoji.ts';
 
@@ -55,6 +56,36 @@ const buildId = {
             writeFileSync(join(out, 'version.json'), JSON.stringify({ build: BUILD_ID }) + '\n');
             const sw = join(out, 'sw.js');
             if (existsSync(sw)) writeFileSync(sw, readFileSync(sw, 'utf8').replaceAll('__AH_BUILD__', BUILD_ID));
+        },
+    },
+};
+
+/**
+ * Critical CSS (LCP, 18.12.2026): on the pages listed here, the CSS rules the page uses are inlined
+ * in <head> and the full stylesheets load without blocking the first paint. Other pages are untouched.
+ */
+const CRITICAL_CSS_PAGES = ['shetach/index.html'];
+const criticalCss = {
+    name: 'critical-css',
+    hooks: {
+        /** @param {{ dir: URL }} opts */
+        'astro:build:done': async ({ dir }) => {
+            const out = fileURLToPath(dir);
+            const beasties = new Beasties({
+                path: out,
+                publicPath: '/',
+                preload: 'media',
+                pruneSource: false,
+                reduceInlineStyles: false,
+                inlineFonts: false,
+                compress: true,
+                logLevel: 'warn',
+            });
+            for (const rel of CRITICAL_CSS_PAGES) {
+                const file = join(out, rel);
+                if (!existsSync(file)) continue;
+                writeFileSync(file, await beasties.process(readFileSync(file, 'utf8')));
+            }
         },
     },
 };
@@ -244,6 +275,7 @@ export default defineConfig({
         react(),
         monoEmoji,
         buildId,
+        criticalCss,
         sitemap({
             // No pagination pages (/blog/2/ …) in the sitemap (SEO, 18.12.2026).
             filter: (page) => sitemapFilterPath(page) && !REDIRECTED_PATHS.has(stripSlash(new URL(page).pathname)) && !PAGINATION.test(new URL(page).pathname),
