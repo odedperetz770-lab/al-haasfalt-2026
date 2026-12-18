@@ -1,4 +1,5 @@
 ---
+import FileUpload from "./FileUpload.astro";
 /**
  * SmallClaimWizard.astro
  * Dual Gateway Small Claims & Defense Engine (Self-Help)
@@ -686,14 +687,15 @@ import LineIcon from "./LineIcon.astro";
             <p class="text-xs text-slate-500">העלו את קובץ התביעה או המכתב שקיבלתם לצורך חילוץ עובדות.</p>
           </div>
 
-          <div id="def-dropzone" class="border-2 border-dashed border-amber-300 hover:border-amber-500 bg-amber-50/40 rounded-[9px] p-6 text-center cursor-pointer transition">
-            <input type="file" id="def-file-input" class="hidden" accept=".pdf,.png,.jpg,.jpeg" />
-            <span class="text-3xl block mb-2"><LineIcon name="doc" /></span>
-            <strong class="text-xs sm:text-sm text-slate-900 block font-bold">לחצו או גררו לכאן את קובץ התביעה / המכתב</strong>
-            <p class="text-[11px] text-slate-500 mt-1">PDF או תמונה עד 15MB</p>
-            <div id="def-file-name-badge" class="mt-2 hidden inline-block bg-amber-200 text-amber-900 font-bold text-xs px-2.5 py-1 rounded-lg"></div>
+          <div id="def-dropzone">
+            <FileUpload label="העלאת קובץ התביעה או המכתב" hint="PDF או תמונה עד 15MB" types="">
+              <input type="file" id="def-file-input" class="hidden" accept=".pdf,.png,.jpg,.jpeg" />
+            </FileUpload>
+            <!-- The shared field shows the name with a check; the old badge stays for the script but is not shown. -->
+            <div id="def-file-name-badge" class="hidden" style="display:none"></div>
           </div>
 
+          <div class="fup-or" role="separator">או</div>
           <div>
             <label for="def-threat-text" class="block text-xs font-bold text-slate-700 mb-1">תוכן המסמך המאיים (אופציונלי):</label>
             <textarea id="def-threat-text" rows="3" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs font-mono" placeholder="אם יש טקסט שהעתקתם מהמכתב, הדביקו כאן..."></textarea>
@@ -1995,7 +1997,11 @@ import LineIcon from "./LineIcon.astro";
   }
 
   // Dropzone file handling
-  dropzone?.addEventListener("click", () => fileInput?.click());
+  // The shared upload field opens the picker itself; only clicks elsewhere in the zone forward to it.
+  dropzone?.addEventListener("click", (e) => {
+    if ((e.target as HTMLElement | null)?.closest("[data-fu]")) return;
+    fileInput?.click();
+  });
   fileInput?.addEventListener("change", () => {
     if (fileInput.files && fileInput.files[0]) {
       const file = fileInput.files[0];

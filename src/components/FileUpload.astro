@@ -1,0 +1,55 @@
+---
+/**
+ * One shared upload field for the whole site (18.12.2026).
+ *
+ * Usage: wrap the page's own <input type="file"> so its id, name, accept and the
+ * page script that listens to it stay exactly as they were:
+ *
+ *   <FileUpload label="העלאת קורות חיים (PDF או Word)">
+ *     <input type="file" id="cv-file" name="cv" accept=".pdf,.docx" />
+ *   </FileUpload>
+ *
+ * What the person sees, everywhere the same:
+ *   - a large button with text that fits the page;
+ *   - after choosing: the file name with a check mark and a "החלפה" button;
+ *   - one privacy line with a link to the privacy policy.
+ * The behaviour (name, check, replace, drag and drop, multiple files) lives in
+ * FileUploadPreview.astro, which also gives any plain file input on the site the same face.
+ */
+interface Props {
+  /** Button text that fits the page, e.g. "העלאת צילום הדוח". The accepted types are added in brackets unless `types` is "". */
+  label: string;
+  /** Override the "(PDF או Word)" part. Empty string hides it. Default: derived from the input's accept attribute at runtime. */
+  types?: string;
+  /** Second line under the button text (optional). */
+  hint?: string;
+  /** Hide the privacy line where the same form already shows a longer privacy paragraph next to the field. */
+  privacy?: boolean;
+  /** Page language for the privacy line. */
+  lang?: "he" | "ar";
+  class?: string;
+}
+const { label, types, hint, privacy = true, lang = "he", class: cls = "" } = Astro.props;
+---
+
+<div
+  class:list={["fup-drop", "fup-field", cls]}
+  data-fu
+  data-fu-label={label}
+  data-fu-types={types}
+  data-fu-hint={hint}
+>
+  <span class="fup-drop-ic" aria-hidden="true">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+  </span>
+  <span class="fup-drop-text">
+    <span class="fup-drop-title">{label}</span>
+    {hint && <span class="fup-drop-sub">{hint}</span>}
+  </span>
+  <slot />
+</div>
+{privacy && (
+  <p class="fup-privacy">
+    <span aria-hidden="true">🔒</span> {lang === "ar" ? "ما الذي يُحفظ ومتى يُحذف:" : "מה נשמר ומתי נמחק:"} <a href="/privacy/" target="_blank" rel="noopener">{lang === "ar" ? "سياسة الخصوصية" : "מדיניות הפרטיות"}</a>
+  </p>
+)}
