@@ -11,6 +11,13 @@
 // pinned versions like the "gemini-1.5-flash" used in the orphaned
 // cv-polish-engine.ts are already gone as of this writing (Sept 2026).
 
+/** Money amounts written in free text, without the numbers that are part of a date. */
+export function extractAmounts(text: string): string[] {
+  const noDates = text.replace(/\d{1,2}[./]\d{1,2}[./]\d{2,4}/g, " ");
+  const found = [...noDates.matchAll(/\d{1,3}(?:,\d{3})+(?:\s*₪)?|\d+\s*₪/g)].map((m) => m[0].replace(/\s+/g, " ").trim());
+  return [...new Set(found)].slice(0, 8);
+}
+
 export interface GoReadyAnalysisFile {
   buffer: ArrayBuffer;
   mimeType: string;
@@ -213,7 +220,9 @@ export function generateRuleBasedGoReadyAnalysis(
 
   const financialClaims: GoReadyFinancialClaim[] = [];
   const datesInText = [...(freeText.matchAll(/\d{1,2}[./]\d{1,2}[./]\d{2,4}/g) ?? [])].map((m) => m[0]);
-  const amountsInText = [...(freeText.matchAll(/\d[\d,]{2,}\s*₪|\d[\d,]{3,}/g) ?? [])].map((m) => m[0]).slice(0, 8);
+  // Amounts only (QA 18.12.2026): dates are removed first, so the year in "3.9.2026" is not read as a sum.
+  // A number counts as an amount with ₪, or with a thousands separator ("2,400").
+  const amountsInText = extractAmounts(freeText);
 
   const timeline = datesInText.length
     ? datesInText.map((d) => ({ date: d, event: "תאריך שמופיע בהערות החופשיות — לא אומת מול הקובץ", source: CLIENT_WORDS }))

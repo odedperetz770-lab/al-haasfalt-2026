@@ -7004,6 +7004,11 @@ async function resetStuckCvCustomOrders(env: Env): Promise<number> {
 
 const DEFERRED_JOB_STALE_MS = 10 * 60 * 1000;
 const DEFERRED_JOB_MAX_ATTEMPTS = 3;
+/** A run slower than this still delivers, but Oded gets an alert (QA 18.12.2026). */
+const DEFERRED_JOB_SLOW_MS = 3 * 60 * 1000;
+/** Paid non-CV document whose automatic production failed for good. TODO: ניסוח ממתין לאישור עודד. */
+const PAID_JOB_FINAL_FAILURE_EMAIL_TEXT =
+  "הכנת המסמך שהזמנת נתקלה בתקלה טכנית ולא הושלמה אוטומטית. קיבלנו התראה ואנחנו מטפלים בזה ידנית. נעדכן אותך במייל, ואפשר לראות את המצב בכל רגע בעמוד ההזמנה.";
 
 /** Every minute: run pending AI jobs (paid ones, or ones without a payment gate). */
 async function runDeferredAiJobs(env: Env): Promise<void> {
@@ -7030,6 +7035,13 @@ async function runDeferredAiJobs(env: Env): Promise<void> {
     const paid = ["PAID", "IN_PROGRESS", "COMPLETED", "WAITING_FOR_CLIENT"].includes(sr.status);
     if (job.requirePaid && !paid) continue;
     if (job.startedAt && Date.now() - Date.parse(job.startedAt) < DEFERRED_JOB_STALE_MS) continue;
+    // QA 18.12.2026: a run that dies without throwing (Worker killed, timeout) never reached the catch
+    // below, so it was re-claimed every 10 minutes forever, with no alert and no word to the customer.
+    if ((job.attempts ?? 0) >= DEFERRED_JOB_MAX_ATTEMPTS) {
+      ran++;
+      await failDeferredAiJob(env, sr, p, job, job.attempts ?? DEFERRED_JOB_MAX_ATTEMPTS, `timeout: no result after ${job.attempts} runs`);
+      continue;
+    }
     const attempts = (job.attempts ?? 0) + 1;
     const prevStartedAt = job.startedAt ?? "";
     const claimed = { ...p, aiJob: { ...job, startedAt: new Date().toISOString(), attempts } };
@@ -7040,6 +7052,7 @@ async function runDeferredAiJobs(env: Env): Promise<void> {
       .run();
     if (claimRes.meta && Number(claimRes.meta.changes ?? 1) === 0) continue;
     ran++;
+    const runStarted = Date.now();
     try {
       const done =
         job.kind === "goready" ? await finishGoReadyJob(env, sr, p, job)
@@ -7054,45 +7067,59 @@ async function runDeferredAiJobs(env: Env): Promise<void> {
                           : await finishEmployerClaimJob(env, sr, p, job);
       // The finisher wrote the full payload without aiJob; nothing else to clear.
       void done;
+      // Per-order record of how long production took; a slow run alerts Oded (QA 18.12.2026).
+      const ms = Date.now() - runStarted;
+      await env.DB.prepare("UPDATE service_requests SET payload_json = json_set(payload_json, '$.aiJobLastRun', json(?)) WHERE id = ?")
+        .bind(JSON.stringify({ kind: job.kind, ms, attempts, at: new Date().toISOString() }), sr.id).run().catch(() => undefined);
+      if (ms > DEFERRED_JOB_SLOW_MS) {
+        await notifyOpsRecipients(env, {
+          subject: `הפקה איטית — ${job.kind} — ${Math.round(ms / 1000)} שניות`,
+          html: `<div dir="rtl">הבקשה ${escapeHtml(sr.id)} הופקה, אבל לקח ${Math.round(ms / 1000)} שניות (ניסיון ${attempts}).</div>`,
+        }).catch(() => undefined);
+      }
     } catch (e) {
       console.error(`[deferred-ai] ${job.kind} ${sr.id} failed (attempt ${attempts})`, e);
-      if (attempts >= DEFERRED_JOB_MAX_ATTEMPTS) {
-        // Re-read: the job may have stored a newer text before it failed; do not overwrite it with the stale snapshot.
-        let base: Record<string, any> = p;
-        try { base = JSON.parse((await getServiceRequest(env.DB, sr.id))?.payload_json || "{}"); } catch { }
-        const isCvKind = job.kind === "cv_polish" || job.kind === "cv_custom";
-        const failedAt = new Date().toISOString();
-        const { aiJob: _drop, ...rest } = base;
-        await env.DB.prepare("UPDATE service_requests SET payload_json = ?, updated_at = ? WHERE id = ?")
-          .bind(JSON.stringify({
-            ...rest,
-            aiJobFailed: String(e).slice(0, 300),
-            // The view page of a custom CV shows CV_CUSTOM_FAILURE_VIEW_TEXT while this flag is set.
-            ...(job.kind === "cv_custom" ? { generationFailed: true, generationFailedAt: failedAt } : {}),
-          }), failedAt, sr.id).run();
-        // The customer is told once that the CV could not be produced (a failed job must not stay silent).
-        if (isCvKind && sr.contact_email && !base.customerFailureNoticeAt) {
-          const mailRes = await sendEmail(env, {
-            to: sr.contact_email,
-            subject: "עדכון לגבי קורות החיים שלך | על האספלט",
-            html: `<div dir="rtl" style="font-family:Arial,sans-serif;max-width:600px"><p>שלום ${escapeHtml(sr.contact_name ?? "")},</p><p>${escapeHtml(CV_POLISH_FINAL_FAILURE_EMAIL_TEXT)}</p></div>`,
-          }).catch(() => ({ ok: false }) as { ok: boolean });
-          if (mailRes.ok) {
-            await env.DB.prepare("UPDATE service_requests SET payload_json = json_set(payload_json, '$.customerFailureNoticeAt', ?) WHERE id = ?")
-              .bind(failedAt, sr.id).run().catch(() => undefined);
-          }
-        }
-        // A failed free revision: the stored text can be sent with Oded's one-tap link (aiJob is gone now).
-        const approve = job.kind === "doc_revision" && linkSigningKey(env)
-          ? new URL(await signQuickApprovePath(linkSigningKey(env), sr.id), job.origin || PUBLIC_SITE_ORIGIN).toString()
-          : "";
-        await notifyOpsRecipients(env, {
-          subject: `עיבוד AI נכשל 3 פעמים — ${job.kind} — ${sr.contact_name ?? sr.id}`,
-          html: `<div dir="rtl">הבקשה ${escapeHtml(sr.id)} לא עובדה אוטומטית. יש לטפל ידנית באזור הניהול.<br>${escapeHtml(String(e).slice(0, 300))}${approve ? `<br><a href="${escapeHtml(approve)}">שליחה ללקוח של הטקסט השמור (קליק אחד)</a>` : ""}</div>`,
-        });
-      }
+      if (attempts >= DEFERRED_JOB_MAX_ATTEMPTS) await failDeferredAiJob(env, sr, p, job, attempts, String(e));
     }
   }
+}
+
+/** Final failure of an AI job: stop retrying, tell a paying customer once, alert Oded. */
+async function failDeferredAiJob(env: Env, sr: ServiceRequestRow, p: Record<string, any>, job: DeferredAiJob, attempts: number, errText: string): Promise<void> {
+  // Re-read: the job may have stored a newer text before it failed; do not overwrite it with the stale snapshot.
+  let base: Record<string, any> = p;
+  try { base = JSON.parse((await getServiceRequest(env.DB, sr.id))?.payload_json || "{}"); } catch { }
+  const isCvKind = job.kind === "cv_polish" || job.kind === "cv_custom";
+  const failedAt = new Date().toISOString();
+  const { aiJob: _drop, ...rest } = base;
+  await env.DB.prepare("UPDATE service_requests SET payload_json = ?, updated_at = ? WHERE id = ?")
+    .bind(JSON.stringify({
+      ...rest,
+      aiJobFailed: errText.slice(0, 300),
+      // The view page of a custom CV shows CV_CUSTOM_FAILURE_VIEW_TEXT while this flag is set.
+      ...(job.kind === "cv_custom" ? { generationFailed: true, generationFailedAt: failedAt } : {}),
+    }), failedAt, sr.id).run();
+  // The customer is told once (a failed job must not stay silent). QA 18.12.2026: paid legal
+  // documents too — before, only CV customers got this email.
+  if ((isCvKind || job.requirePaid) && sr.contact_email && !base.customerFailureNoticeAt) {
+    const mailRes = await sendEmail(env, {
+      to: sr.contact_email,
+      subject: isCvKind ? "עדכון לגבי קורות החיים שלך | על האספלט" : "עדכון לגבי ההזמנה שלך | על האספלט",
+      html: `<div dir="rtl" style="font-family:Arial,sans-serif;max-width:600px"><p>שלום ${escapeHtml(sr.contact_name ?? "")},</p><p>${escapeHtml(isCvKind ? CV_POLISH_FINAL_FAILURE_EMAIL_TEXT : PAID_JOB_FINAL_FAILURE_EMAIL_TEXT)}</p></div>`,
+    }).catch(() => ({ ok: false }) as { ok: boolean });
+    if (mailRes.ok) {
+      await env.DB.prepare("UPDATE service_requests SET payload_json = json_set(payload_json, '$.customerFailureNoticeAt', ?) WHERE id = ?")
+        .bind(failedAt, sr.id).run().catch(() => undefined);
+    }
+  }
+  // A failed free revision: the stored text can be sent with Oded's one-tap link (aiJob is gone now).
+  const approve = job.kind === "doc_revision" && linkSigningKey(env)
+    ? new URL(await signQuickApprovePath(linkSigningKey(env), sr.id), job.origin || PUBLIC_SITE_ORIGIN).toString()
+    : "";
+  await notifyOpsRecipients(env, {
+    subject: `עיבוד AI נכשל ${attempts} פעמים — ${job.kind} — ${sr.contact_name ?? sr.id}`,
+    html: `<div dir="rtl">הבקשה ${escapeHtml(sr.id)} לא עובדה אוטומטית. יש לטפל ידנית באזור הניהול.<br>${escapeHtml(errText.slice(0, 300))}${approve ? `<br><a href="${escapeHtml(approve)}">שליחה ללקוח של הטקסט השמור (קליק אחד)</a>` : ""}</div>`,
+  });
 }
 
 /** Driver shield after payment: read the ticket, draft the appeal, send it to Oded for approval. */
