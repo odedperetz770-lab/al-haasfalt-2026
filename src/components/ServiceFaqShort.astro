@@ -13,7 +13,12 @@ interface Props {
   count?: number;
 }
 const { path = Astro.url.pathname, count = 3 } = Astro.props;
-const items = (faqForPath(path) ?? []).slice(0, count);
+/**
+ * Off (Oded, SEO list 18.12.2026: one FAQ per page). These are the same questions as the full
+ * "שאלות ותשובות" bar at the bottom of the page, so the page showed them twice. true brings it back.
+ */
+const SHOW_SHORT_FAQ = false;
+const items = SHOW_SHORT_FAQ ? (faqForPath(path) ?? []).slice(0, count) : [];
 ---
 
 {items.length > 0 && (

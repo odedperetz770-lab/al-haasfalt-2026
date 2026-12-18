@@ -75,8 +75,21 @@ export const INDEX_ALIASES_TO_DROP = [
   ...Object.keys(BLOG_DUPLICATE_CANONICAL).map((id) => `/blog/${id}`),
 ] as const;
 
+/**
+ * Database category pages (/database/<category>/) are a shared template whose listing loads in the
+ * browser: to a search engine each one is the same ~370 words. They stay noindex and out of the
+ * sitemap until each has its own content (Oded, SEO list 18.12.2026). Set to true to index them again.
+ */
+export const DATABASE_CATEGORIES_INDEXABLE = false;
+const DATABASE_CATEGORY_PATH = /^\/database\/[^/]+$/;
+export function isThinDatabaseCategory(path: string): boolean {
+  const normalized = path.replace(/\/$/, "") || "/";
+  return !DATABASE_CATEGORIES_INDEXABLE && DATABASE_CATEGORY_PATH.test(normalized) && MATCH_CATEGORIES.some(([id]) => `/database/${id}` === normalized);
+}
+
 export function pathShouldNotBeInXmlSitemap(path: string): boolean {
   const normalized = path.replace(/\/$/, "") || "/";
+  if (isThinDatabaseCategory(normalized)) return true;
   if (normalized.endsWith(".json")) return true;
   if (normalized === "/admin" || normalized.startsWith("/admin/")) return true;
   if (!MATCH_ENABLED && isMatchHref(normalized)) return true;

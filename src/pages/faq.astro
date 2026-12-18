@@ -105,7 +105,7 @@ const smallClaims = [
       <p class="text-sm text-[#52545A] mb-4 leading-relaxed font-normal">
         המידע המרכזי והמחייב לגבי מסגרת השירות העצמי (סעיף 20), אופן ההגשה וחלון התיקונים:
       </p>
-      <FaqAccordion items={coreFaqData.map((f) => ({ question: f.question, answer: f.answer }))} />
+      <FaqAccordion withSchema={false} items={coreFaqData.map((f) => ({ question: f.question, answer: f.answer }))} />
     </section>
 
     <p class="text-slate-600 mb-3">התשובות הקצרות לשאלות שהכי הרבה אנשים שואלים לפני שהם מזמינים.</p>
@@ -114,10 +114,20 @@ const smallClaims = [
     </p>
 
     <h2 class="text-xl font-black text-[#1F5FBF] mb-3">מידע כללי</h2>
-    <FaqAccordion items={general} />
+    <FaqAccordion withSchema={false} items={general} />
 
     <h2 class="text-xl font-black text-[#1F5FBF] mt-10 mb-3">תביעות קטנות</h2>
-    <FaqAccordion items={smallClaims} />
+    <FaqAccordion withSchema={false} items={smallClaims} />
+    {/* One FAQPage schema for the whole page (SEO, 18.12.2026). */}
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: [...coreFaqData.map((f) => ({ question: f.question, answer: f.answer })), ...general, ...smallClaims].map((f) => ({
+        "@type": "Question",
+        name: f.question,
+        acceptedAnswer: { "@type": "Answer", text: f.answer },
+      })),
+    })} />
     <div class="mt-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
       <p class="text-xs font-black text-[#222120] mb-2.5">מדריכים קצרים לתביעות קטנות לפי נושא:</p>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">

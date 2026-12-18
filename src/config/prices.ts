@@ -68,3 +68,9 @@ export type PriceId = keyof typeof PRICES;
 export function priceLabel(id: PriceId): string {
   return `${PRICES[id]} ₪ כולל מע״מ`;
 }
+
+/** Catalog ids that are not sold on the site (see the comments above): left out of the schema price range. */
+const NOT_LIVE_PRICE_IDS: readonly PriceId[] = ["interview_prep", "candidate_screening", "match_candidate", "match_employer", "evidence_transcript", "whatsapp_assistant"];
+const LIVE_PRICES = (Object.keys(PRICES) as PriceId[]).filter((id) => !NOT_LIVE_PRICE_IDS.includes(id)).map((id) => PRICES[id]);
+/** schema.org priceRange for the business, from the live catalog: "₪25–₪78" (SEO, 18.12.2026). */
+export const PRICE_RANGE = `₪${Math.min(...LIVE_PRICES)}–₪${Math.max(...LIVE_PRICES)}`;

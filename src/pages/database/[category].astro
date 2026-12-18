@@ -6,6 +6,7 @@ import { MATCH_CATEGORIES } from '../../lib/field-dictionary';
 import { DATABASE_TERRITORIES } from '../../lib/database-access';
 import databaseCounts from '../../data/database_counts.json';
 import '../../styles/pilot-theme.css';
+import { isThinDatabaseCategory } from '../../lib/indexable-site';
 
 export function getStaticPaths() {
   return MATCH_CATEGORIES.map(([id, label]) => ({ params: { category: id }, props: { label } }));
@@ -21,6 +22,7 @@ const snapshotUpdatedAt = databaseCounts.last_updated;
 ---
 
 <BaseLayout
+  noIndex={isThinDatabaseCategory(`/database/${category}/`)}
   titleExact
   title={`מאגר ${label} לפי טריטוריה | על האספלט`}
   description={`נקודות מכירה בקטגוריית ${label} במאגר ה-B2B הארצי: שם ועיר בחינם. הרשימה המלאה, טלפון וניווט Waze לאחר רכישת הקטגוריה בטריטוריה.`}

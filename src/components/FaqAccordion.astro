@@ -6,9 +6,11 @@ interface FaqItem {
 
 interface Props {
   items: FaqItem[];
+  /** false when the page emits one combined FAQPage for all its accordions (one FAQ schema per page). */
+  withSchema?: boolean;
 }
 
-const { items } = Astro.props;
+const { items, withSchema = true } = Astro.props;
 
 const faqSchema = {
   "@context": "https://schema.org",
@@ -21,7 +23,7 @@ const faqSchema = {
 };
 ---
 
-<script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+{withSchema && <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />}
 
 <div class="faq-accordion space-y-3" dir="rtl">
   {
