@@ -45,6 +45,8 @@ import PwaHead from "../components/PwaHead.astro";
 import { resolveServiceAccent, serviceAccentInlineStyle } from "../lib/service-accents";
 
 interface Props {
+  /** With noIndex: keep the page out of the index but let crawlers follow its links ("noindex, follow"). */
+  noIndexFollow?: boolean;
   /** LCP images to preload at the very top of <head>, before any stylesheet (perf, 18.12.2026). */
   preloadImages?: { href: string; media?: string; srcset?: string; sizes?: string }[];
   title: string;
@@ -75,6 +77,7 @@ const {
   description = SITE_DESCRIPTION,
   image = "/og/default.jpg",
   noIndex = false,
+  noIndexFollow = false,
   preloadImages = [],
   ogType = "website",
   publishedTime,
@@ -327,7 +330,7 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
         } catch (_) {}
       })();
     </script>
-    {noIndex && <meta name="robots" content="noindex, nofollow" />}
+    {noIndex && <meta name="robots" content={noIndexFollow ? "noindex, follow" : "noindex, nofollow"} />}
 
     <title>{pageTitle}</title>
     <meta name="description" content={metaDescription} />
