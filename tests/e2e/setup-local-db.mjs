@@ -24,6 +24,8 @@ if (process.argv.includes("--fresh")) rmSync(".wrangler/state/v3/d1", { recursiv
 
 // 0028 renames service_name/price: production created service_prices before 0025 with that shape.
 d1("CREATE TABLE IF NOT EXISTS service_prices (service_id TEXT PRIMARY KEY, price REAL NOT NULL, service_name TEXT NOT NULL, updated_at TEXT NOT NULL);");
+// 0060 adds keep_requested to driver_shield_requests, a legacy table production created outside the migrations.
+d1("CREATE TABLE IF NOT EXISTS driver_shield_requests (id TEXT PRIMARY KEY, created_at TEXT);");
 
 const KNOWN_COLUMN_FIXES = {
   // 0052 copies company_id/phone_norm, which production added to local_businesses by hand.
