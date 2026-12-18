@@ -13,6 +13,8 @@ interface Props {
   imageSize?: "strip" | "tall";
   category?: string;
   readingMinutes?: number;
+  /** The post's own description of its cover photo (frontmatter imageAlt). */
+  imageAlt?: string;
 }
 
 const {
@@ -27,7 +29,11 @@ const {
   imageSize = "strip",
   category = "מכירות שטח",
   readingMinutes,
+  imageAlt,
 } = Astro.props;
+// Short descriptive alt (SEO, 18.12.2026): the cover's own description when the post has one,
+// otherwise the title alone, without the "עודד פרץ | על האספלט" brand suffix.
+const coverAlt = (imageAlt || title).trim();
 const tall = imageSize === "tall";
 
 const formattedDate = new Date(date).toLocaleDateString("he-IL", {
@@ -50,7 +56,7 @@ const formattedDate = new Date(date).toLocaleDateString("he-IL", {
       image ? (
         <img
           src={displayImage(image)}
-          alt={`${title} - עודד פרץ | על האספלט`}
+          alt={coverAlt}
           width={tall ? 800 : 640}
           height={tall ? 500 : 360}
           loading="lazy"

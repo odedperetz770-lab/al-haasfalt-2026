@@ -15022,6 +15022,17 @@ const worker = {
     }
 
     const assetRes = await env.ASSETS.fetch(request);
+    // SEO (18.12.2026): "/page" -> "/page/" is permanent. The asset layer answers 307; search engines need 301.
+    if ((assetRes.status === 307 || assetRes.status === 308) && (method === "GET" || method === "HEAD")) {
+      const loc = assetRes.headers.get("Location");
+      if (loc) {
+        const to = new URL(loc, request.url);
+        if (to.origin === url.origin && to.pathname === `${path}/`) {
+          if (!to.search && url.search) to.search = url.search;
+          return Response.redirect(to.toString(), 301);
+        }
+      }
+    }
     const newHeaders = new Headers(assetRes.headers);
     const contentType = newHeaders.get("Content-Type") || "";
     if (contentType === "text/html") {

@@ -9,10 +9,12 @@ import { remarkOmitBrandedBlogPortraits } from './src/lib/blog-covers.ts';
 import { remarkAutoInternalLinks } from './src/lib/auto-internal-links.ts';
 import { remarkHideMatchLinks } from './src/lib/remark-hide-match.ts';
 import { remarkLegalFacts } from './src/lib/remark-legal-facts.ts';
+import { remarkHeadingDepth } from './src/lib/remark-heading-depth.ts';
 import { sitemapFilterPath } from './src/lib/indexable-site.ts';
 import { pageUpdatedFor } from './src/data/page-updated.ts';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { wrapEmojiInHtml } from './src/lib/mono-emoji.ts';
 
@@ -68,6 +70,68 @@ const REDIRECTED_PATHS = new Set(
         .map(stripSlash),
 );
 
+/** Blog pagination (/blog/2/) and any other ".../<number>/" listing page. */
+const PAGINATION = /^\/blog\/(?:[^/]+\/)*\d+\/?$/;
+
+/**
+ * Real lastmod for a sitemap URL that has no date in src/data/page-updated.ts (SEO, 18.12.2026):
+ * a blog post: its own `updated` / `date`; the blog hub: its newest post;
+ * any other page: the last commit of the file that renders it (git log -1). No date found = no lastmod.
+ */
+const BLOG_DIR = fileURLToPath(new URL('./src/content/blog-posts/', import.meta.url));
+const PAGES_DIR = fileURLToPath(new URL('./src/pages/', import.meta.url));
+/** @param {string} file */
+const fmDate = (file) => {
+    const head = readFileSync(file, 'utf8').slice(0, 1500);
+    const m = head.match(/^updated(?:Date)?:\s*["']?(\d{4}-\d{2}-\d{2})/m) || head.match(/^(?:date|pubDate):\s*["']?(\d{4}-\d{2}-\d{2})/m);
+    return m ? m[1] : null;
+};
+/** @type {Map<string, string | null>} */
+const gitDates = new Map();
+/** @param {string} file */
+const gitDate = (file) => {
+    if (!gitDates.has(file)) {
+        let d = null;
+        try {
+            d = execFileSync('git', ['log', '-1', '--format=%cs', '--', file], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() || null;
+        } catch { d = null; }
+        gitDates.set(file, d);
+    }
+    return gitDates.get(file) ?? null;
+};
+/** @param {string} path */
+const sourceFileFor = (path) => {
+    const p = stripSlash(path);
+    const rel = p === '/' ? '' : p.slice(1);
+    for (const c of [`${rel}/index.astro`, `${rel}.astro`, `${rel}.md`, `${rel}.mdx`, `${rel}/index.md`]) {
+        const f = join(PAGES_DIR, c.replace(/^\//, ''));
+        if (existsSync(f)) return f;
+    }
+    // Dynamic route: the nearest [param].astro / [...rest].astro going up the folders.
+    const parts = rel.split('/');
+    for (let i = parts.length - 1; i >= 0; i--) {
+        const dir = join(PAGES_DIR, ...parts.slice(0, i));
+        if (!existsSync(dir)) continue;
+        const dyn = readdirSync(dir).find((n) => n.startsWith('[') && n.endsWith('.astro'));
+        if (dyn) return join(dir, dyn);
+    }
+    return null;
+};
+/** @param {string} path */
+const lastmodFromSource = (path) => {
+    const post = path.match(/^\/blog\/([^/]+)\/?$/);
+    if (post && !/^\d+$/.test(post[1])) {
+        const f = join(BLOG_DIR, `${decodeURIComponent(post[1])}.md`);
+        if (existsSync(f)) return fmDate(f) || gitDate(f);
+    }
+    if (stripSlash(path) === '/blog') {
+        const dates = readdirSync(BLOG_DIR).filter((n) => n.endsWith('.md')).map((n) => fmDate(join(BLOG_DIR, n))).filter(Boolean);
+        return dates.sort().at(-1) ?? null;
+    }
+    const src = sourceFileFor(path);
+    return src ? gitDate(src) : null;
+};
+
 // https://astro.build/config
 export default defineConfig({
     // Keep in sync with src/consts.ts SITE_URL.
@@ -84,7 +148,7 @@ export default defineConfig({
         service: passthroughImageService()
     },
     markdown: {
-        remarkPlugins: /** @type {any[]} */ ([remarkOmitBrandedBlogPortraits, remarkAutoInternalLinks, remarkHideMatchLinks, remarkLegalFacts]),
+        remarkPlugins: /** @type {any[]} */ ([remarkOmitBrandedBlogPortraits, remarkAutoInternalLinks, remarkHideMatchLinks, remarkLegalFacts, remarkHeadingDepth]),
     },
     vite: {
         define: { __AH_BUILD__: JSON.stringify(BUILD_ID) },
@@ -181,7 +245,8 @@ export default defineConfig({
         monoEmoji,
         buildId,
         sitemap({
-            filter: (page) => sitemapFilterPath(page) && !REDIRECTED_PATHS.has(stripSlash(new URL(page).pathname)),
+            // No pagination pages (/blog/2/ …) in the sitemap (SEO, 18.12.2026).
+            filter: (page) => sitemapFilterPath(page) && !REDIRECTED_PATHS.has(stripSlash(new URL(page).pathname)) && !PAGINATION.test(new URL(page).pathname),
             serialize(item) {
                 const u = new URL(item.url);
                 if (
@@ -198,7 +263,7 @@ export default defineConfig({
                 const dated = path.match(/\/blog\/(\d{4}-\d{2}-\d{2})-/);
                 if (dated) item.lastmod = dated[1];
                 else {
-                    const updated = pageUpdatedFor(path);
+                    const updated = pageUpdatedFor(path) || lastmodFromSource(path);
                     if (updated) item.lastmod = updated;
                 }
                 if (path === '/blog' || path === '/blog/') item.changefreq = /** @type {any} */ ('weekly');

@@ -150,7 +150,9 @@ const ogImageURL = new URL(ogImageShare.startsWith("/og/") ? `${ogImageShare}?v=
 // NAV_LINKS so the trail and the menu can never disagree. Pages outside the
 // menu keep rendering their own <Breadcrumbs> where they need one.
 const crumbPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
-const serviceFaq = faqForPath(Astro.url.pathname);
+// Pages that show their own FAQ block (and its FAQPage schema) skip the shared bar: one FAQ per page (SEO, 18.12.2026).
+const OWN_FAQ_PATHS = new Set(["/services/lectures"]);
+const serviceFaq = OWN_FAQ_PATHS.has(Astro.url.pathname.replace(/\/+$/, "")) ? null : faqForPath(Astro.url.pathname);
 const crumbHrefPath = (href: string) => href.split("#")[0].replace(/\/+$/, "") || "/";
 const crumbGroupHref: Record<string, string> = {
   "סוכני שטח": "/services/#field-people",
@@ -189,6 +191,8 @@ const EXTRA_CRUMBS: Record<string, { label: string; href: string }[]> = {
   "/shetach/jobs": [{ label: "משרות לסוכני שטח", href: "/shetach/jobs/" }],
   "/contact": [{ label: "צור קשר", href: "/contact/" }],
   "/ask": [{ label: "יש לי שאלה", href: "/ask/" }],
+  // Short crumb, same word as the menu, instead of the full page title (SEO, 18.12.2026).
+  "/services/lectures": [{ label: "הרצאה", href: "/services/lectures/" }],
 };
 const siteWing = siteForPath(Astro.url.pathname);
 const wingCrumb =
@@ -295,11 +299,7 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
         <link rel="alternate" hreflang="x-default" href={hreflangHeUrl} />
       </>
     )}
-    <script is:inline>
-      if (typeof location !== 'undefined' && (location.hostname === 'www.al-haasfalt.com' || (location.protocol === 'http:' && location.hostname === 'al-haasfalt.com'))) {
-        location.replace('https://al-haasfalt.com' + location.pathname + location.search + location.hash);
-      }
-    </script>
+    <!-- www/http -> https://al-haasfalt.com is a server 301 (worker.ts wwwToApexRedirect); no client-side redirect (SEO, 18.12.2026). -->
     <script is:inline>
       if (typeof window !== 'undefined' && !window.location.hash) {
         if ('scrollRestoration' in history) {
@@ -349,10 +349,14 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
     <!-- Assistant (400, 600, 800 only) from Google Fonts (Item 32a). -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Not render-blocking (LCP, 18.12.2026): the page paints in the fallback font and swaps (display=swap). -->
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;800&display=swap"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;800&display=swap" /></noscript>
 
     {normalizedCanonical !== "/" && (
       <>
