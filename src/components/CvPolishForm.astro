@@ -1,4 +1,5 @@
 ---
+import FileUpload from "./FileUpload.astro";
 import FormField from "./ui/FormField.astro";
 import FieldHint from "./FieldHint.astro";
 import HowToUpload from "./HowToUpload.astro";
@@ -293,12 +294,13 @@ const STAGE3_COPY_AR = {
               <span class="w-2 h-2 rounded-full bg-[#222120]"></span>
               מתחילים מהקובץ הקיים: מעלים קורות חיים (PDF או Word), והשם, הטלפון והמייל יתמלאו לבד
             </h4>
-            <div id="cvp-dropzone" class="file-dropzone relative border-2 border-dashed border-slate-300 hover:border-[#222120] bg-white rounded-[9px] p-6 text-center cursor-pointer transition">
-              <input type="file" id="cvp-file" name="cvFile" required accept=".pdf,.docx" class="absolute inset-0 h-full w-full cursor-pointer opacity-0" aria-describedby="cvp-file-hint" />
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-9 h-9 text-[#222120]/60 mx-auto mb-2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
-              <p id="cvp-file-label" class="font-bold text-xs sm:text-sm text-[#222120]">גרור לכאן קובץ או לחץ לבחירה מהמכשיר</p>
-              <p id="cvp-file-hint" class="text-[11px] text-slate-500 mt-1">PDF או Word (DOCX) · עד {maxMb}MB</p>
-              <p id="cvp-file-name" class="hidden text-xs font-bold text-emerald-700 mt-2"></p>
+            <div id="cvp-dropzone">
+              <FileUpload label="העלאת קורות חיים" types="PDF או Word" hint={`עד ${maxMb}MB`} privacy={false}>
+                <input type="file" id="cvp-file" name="cvFile" required accept=".pdf,.docx" class="absolute inset-0 h-full w-full cursor-pointer opacity-0" aria-describedby="cvp-file-hint" />
+              </FileUpload>
+              <p id="cvp-file-hint" class="sr-only">PDF או Word (DOCX) · עד {maxMb}MB</p>
+              <!-- The shared field shows the name with a check; this one stays for the script only. -->
+              <p id="cvp-file-name" class="hidden" style="display:none"></p>
               <div id="cvp-success-feedback" class="hidden"></div>
             </div>
             <!-- TODO: תוכן ממתין לאישור עודד: הודעות פרטיות ליד העלאת קובץ ותמונה (21.11.2026) -->
@@ -395,7 +397,9 @@ const STAGE3_COPY_AR = {
                 <!-- TODO: תוכן ממתין לאישור עודד: הודעות פרטיות ליד העלאת קובץ ותמונה (21.11.2026) -->
                 <span id="cvp-photo-privacy" class="block text-xs text-slate-600 mt-1">התמונה נשמרת אצל ספק האחסון (Cloudflare) ומשמשת רק להפקת קובץ קורות החיים אצל אותו ספק. מה נשמר ומתי נמחק: <a href="/privacy/" target="_blank" rel="noopener noreferrer" class="font-bold underline">מדיניות הפרטיות</a>.</span>
               </div>
-              <input id="cvp-photo-input" type="file" accept="image/jpeg,image/png" data-autosave-skip class="text-sm block" />
+              <FileUpload label="העלאת תמונת פרופיל" types="JPG או PNG" privacy={false}>
+                <input id="cvp-photo-input" type="file" accept="image/jpeg,image/png" data-autosave-skip class="text-sm block" />
+              </FileUpload>
             </div>
             <div class="flex items-center gap-3">
               <img id="cvp-photo-preview-img" alt="תצוגת תמונה" class="w-16 h-16 rounded-full object-cover border-2 border-[var(--color-sign-blue)] shadow-sm hidden" />

@@ -1,4 +1,5 @@
 ---
+import FileUpload from "./FileUpload.astro";
 // רכיב העלאה עצמאי ומאובטח עם כיווץ לקוח אוטומטי
 interface Props {
   class?: string;
@@ -8,18 +9,10 @@ interface Props {
 const { class: className = '', idPrefix = '' } = Astro.props;
 ---
 <div class:list={["w-full", className]}>
-  <div 
-    id={`${idPrefix}dropzoneArea`} 
-    class="border-2 border-dashed border-slate-300 rounded-[9px] p-6 md:p-8 text-center transition-all duration-200 hover:border-amber-400 hover:bg-amber-50/20 cursor-pointer bg-white"
-  >
-    <input type="file" data-file-preview="off" id={`${idPrefix}dropzoneInput`} class="hidden" multiple accept=".pdf,.jpg,.jpeg,.png,.heic" />
-    <div class="text-4xl mb-2">📸</div>
-    <p class="font-bold text-slate-900 text-sm md:text-base mb-1">
-      גרור לכאן צילומים / מסמכים או לחץ לבחירה
-    </p>
-    <p class="text-xs text-slate-500">
-      תמיכה ב-PDF ובתמונות (מערכת כיווץ אוטומטית מקצרת את זמן ההעלאה)
-    </p>
+  <div id={`${idPrefix}dropzoneArea`}>
+    <FileUpload label="העלאת צילומים ומסמכים" hint="מערכת כיווץ אוטומטית מקצרת את זמן ההעלאה">
+      <input type="file" data-file-preview="off" id={`${idPrefix}dropzoneInput`} class="hidden" multiple accept=".pdf,.jpg,.jpeg,.png,.heic" />
+    </FileUpload>
   </div>
 
   <!-- מחוון מצב דחיסה / טעינה -->
@@ -45,7 +38,11 @@ const { class: className = '', idPrefix = '' } = Astro.props;
   const compressingStatus = document.getElementById('compressingStatus') || document.querySelector('[id$="compressingStatus"]');
 
   if (dropzoneArea && dropzoneInput) {
-    dropzoneArea.addEventListener('click', () => dropzoneInput.click());
+    // The shared upload field opens the picker itself; only clicks elsewhere in the zone forward to it.
+    dropzoneArea.addEventListener('click', (e) => {
+      if (e.target && e.target.closest && e.target.closest('[data-fu]')) return;
+      dropzoneInput.click();
+    });
 
     dropzoneArea.addEventListener('dragover', (e) => {
       e.preventDefault();

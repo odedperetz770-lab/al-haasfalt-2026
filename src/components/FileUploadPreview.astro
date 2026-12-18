@@ -81,13 +81,46 @@
   .fup-remove:hover { background: #FEF2F2; border-color: #FCA5A5; color: #B91C1C; }
   .fup-drop:focus-within { outline: 3px solid var(--color-sign-blue); outline-offset: 2px; }
   .fup-drop > input[type="file"] {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
+    position: absolute !important;
+    inset: 0 !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    clip: auto !important;
+    clip-path: none !important;
+    opacity: 0 !important;
     cursor: pointer;
   }
+  /* Shared upload field (FileUpload.astro, 18.12.2026): big, clear, same everywhere. */
+  .fup-drop { min-height: 4.5rem; }
+  .fup-drop-text { flex: 1 1 auto; min-width: 0; }
+  .fup-drop-title { font-size: 1.02rem; line-height: 1.35; overflow-wrap: anywhere; }
+  .fup-drop.fup-has .fup-drop-title { color: #14532d; display: flex; gap: 0.3rem; align-items: baseline; min-width: 0; }
+  /* The file name on one line: long names end with "…" instead of breaking at the hyphen. */
+  .fup-drop-title bdi { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fup-replace {
+    position: relative;
+    z-index: 2;
+    flex: none;
+    min-height: 44px;
+    padding: 0.4rem 0.9rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--color-sign-blue);
+    background: #fff;
+    color: var(--color-sign-blue);
+    font-size: 0.9rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .fup-replace:hover { background: #EEF4FC; }
+  .fup-replace[hidden] { display: none; }
+  .fup-privacy { margin: 0.4rem 0 0; font-size: 0.78rem; line-height: 1.4; color: #5E5C57; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fup-privacy a { color: var(--color-sign-blue); font-weight: 700; text-decoration: underline; }
+  /* "או" between an upload field and a paste box. */
+  .fup-or { display: flex; align-items: center; gap: 0.75rem; margin: 0.9rem 0; color: #5E5C57; font-size: 0.9rem; font-weight: 800; }
+  .fup-or::before, .fup-or::after { content: ""; flex: 1 1 0; height: 1px; background: #D6D3CC; }
   .fup-drop-ic {
     flex: none;
     width: 3rem;
@@ -191,7 +224,8 @@
 
   /** Language hook: a page that translates its UI (the CV page) sets <html data-ui-lang="en|ar">; other pages stay Hebrew. */
   const tx = (he: string, en: string, ar: string): string => {
-    const l = document.documentElement.dataset.uiLang;
+    // Arabic pages (<html lang="ar">) get Arabic too, not only pages that set data-ui-lang.
+    const l = document.documentElement.dataset.uiLang || (document.documentElement.lang.startsWith("ar") ? "ar" : "he");
     return l === "en" ? en : l === "ar" ? ar : he;
   };
 
@@ -315,13 +349,15 @@
     input.closest(".file-dropzone")?.classList.toggle("fup-has", bounded.length > 0);
     const grid = gridFor(input);
     grid.replaceChildren(...bounded.map((f, idx) => card(f, idx, input)));
-    grid.hidden = bounded.length === 0;
+    // One file: the name with a check and "החלפה" on the field itself is enough (no second card).
+    const single = !input.multiple && Boolean(wrap);
+    grid.hidden = bounded.length === 0 || single;
     const bar = toolbarFor(input, grid);
     const count = bar.querySelector<HTMLElement>(".fup-count");
     const addBtn = bar.querySelector<HTMLButtonElement>(".fup-add-btn");
     if (count) count.textContent = tx(`${bounded.length} מתוך ${maxFiles}`, `${bounded.length} of ${maxFiles}`, `${bounded.length} من ${maxFiles}`);
     if (addBtn) addBtn.hidden = bounded.length >= maxFiles;
-    bar.hidden = bounded.length === 0;
+    bar.hidden = bounded.length === 0 || single;
   }
 
   // Every visible native file input becomes a large tap/drop card. The input
@@ -338,29 +374,113 @@
     return parts.length ? parts.join(" · ") : `PDF · ${tx("תמונה", "Image", "صورة")} · Word`;
   }
 
+  /** "PDF או Word", "PDF, תמונה או Word" */
+  function typesText(input: HTMLInputElement): string {
+    const parts = acceptHint(input).split(" · ");
+    const or = tx(" או ", " or ", " أو ");
+    return parts.length < 2 ? parts[0] : `${parts.slice(0, -1).join(", ")}${or}${parts[parts.length - 1]}`;
+  }
+
+  function emptyTitle(wrap: HTMLElement, input: HTMLInputElement): string {
+    const own = wrap.dataset.fuLabel || input.dataset.uploadLabel || "";
+    const types = wrap.dataset.fuTypes ?? typesText(input);
+    const base = own || (input.multiple ? tx("העלאת קבצים", "Upload files", "رفع ملفات") : tx("העלאת קובץ", "Upload a file", "رفع ملف"));
+    return types && !base.includes("(") ? `${base} (${types})` : base;
+  }
+
+  function replaceButton(wrap: HTMLElement, input: HTMLInputElement): HTMLButtonElement {
+    let btn = wrap.querySelector<HTMLButtonElement>(":scope > .fup-replace");
+    if (btn) return btn;
+    btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "fup-replace";
+    btn.hidden = true;
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      input.click();
+    });
+    wrap.appendChild(btn);
+    return btn;
+  }
+
+  /** One privacy line under every upload field (unless the field opts out or one is already there). */
+  function privacyLine(wrap: HTMLElement, input: HTMLInputElement) {
+    if (input.dataset.uploadPrivacy === "off" || wrap.dataset.fu !== undefined) return;
+    const next = wrap.nextElementSibling;
+    if (next?.classList.contains("fup-privacy")) return;
+    const p = document.createElement("p");
+    p.className = "fup-privacy";
+    p.innerHTML = `<span aria-hidden="true">🔒</span> ${tx("מה נשמר ומתי נמחק:", "What is kept and when it is deleted:", "ما الذي يُحفظ ومتى يُحذف:")} <a href="/privacy/" target="_blank" rel="noopener">${tx("מדיניות הפרטיות", "Privacy policy", "سياسة الخصوصية")}</a>`;
+    wrap.insertAdjacentElement("afterend", p);
+  }
+
   const UPLOAD_SVG =
     '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>';
 
   function setFace(wrap: HTMLElement, input: HTMLInputElement, files: File[]) {
     const title = wrap.querySelector<HTMLElement>(".fup-drop-title");
-    const sub = wrap.querySelector<HTMLElement>(".fup-drop-sub");
     const ic = wrap.querySelector<HTMLElement>(".fup-drop-ic");
-    if (!title || !sub || !ic) return;
+    if (!title || !ic) return;
+    let sub = wrap.querySelector<HTMLElement>(".fup-drop-sub");
+    const hint = wrap.dataset.fuHint || "";
+    const btn = replaceButton(wrap, input);
     if (files.length) {
       wrap.classList.add("fup-has");
       ic.textContent = "✓";
-      title.textContent = files.length === 1 ? tx(`נבחר: ${files[0].name}`, `Selected: ${files[0].name}`, `تم اختيار: ${files[0].name}`) : tx(`נבחרו ${files.length} קבצים`, `${files.length} files selected`, `تم اختيار ${files.length} ملفات`);
-      sub.textContent = input.multiple ? tx("לחצו כדי להוסיף עוד קבצים", "Click to add more files", "انقر لإضافة ملفات أخرى") : tx("לחצו כדי להחליף קובץ", "Click to replace the file", "انقر لاستبدال الملف");
+      if (files.length === 1) {
+        // The file name keeps its own direction (Latin names inside Hebrew text).
+        const name = document.createElement("bdi");
+        name.dir = "auto";
+        name.textContent = files[0].name;
+        title.replaceChildren("✓ ", name);
+      } else {
+        title.textContent = tx(`✓ נבחרו ${files.length} קבצים`, `✓ ${files.length} files selected`, `✓ تم اختيار ${files.length} ملفات`);
+      }
+      btn.textContent = input.multiple ? tx("הוספה", "Add", "إضافة") : tx("החלפה", "Replace", "استبدال");
+      btn.setAttribute("aria-label", input.multiple ? tx("הוספת קבצים", "Add files", "إضافة ملفات") : tx(`החלפת הקובץ ${files[0].name}`, `Replace ${files[0].name}`, `استبدال ${files[0].name}`));
+      btn.hidden = false;
+      if (sub) sub.hidden = true;
     } else {
       wrap.classList.remove("fup-has");
       ic.innerHTML = UPLOAD_SVG;
-      title.textContent = input.multiple ? tx("לחצו לבחירת קבצים", "Click to choose files", "انقر لاختيار الملفات") : tx("לחצו לבחירת קובץ", "Click to choose a file", "انقر لاختيار ملف");
-      sub.textContent = tx(`${acceptHint(input)} · אפשר גם לצלם מהטלפון`, `${acceptHint(input)} · you can also take a photo with your phone`, `${acceptHint(input)} · ويمكنك أيضًا التصوير بالهاتف`);
+      title.textContent = emptyTitle(wrap, input);
+      btn.hidden = true;
+      if (hint) {
+        if (!sub) {
+          sub = document.createElement("span");
+          sub.className = "fup-drop-sub";
+          title.insertAdjacentElement("afterend", sub);
+        }
+        sub.textContent = hint;
+        sub.hidden = false;
+      } else if (sub) sub.hidden = true;
     }
   }
 
+  function wire(wrap: HTMLElement, input: HTMLInputElement) {
+    input.addEventListener("dragenter", () => wrap.classList.add("fup-over"));
+    input.addEventListener("dragleave", () => wrap.classList.remove("fup-over"));
+    input.addEventListener("drop", () => wrap.classList.remove("fup-over"));
+    // Inputs that list their own files (no preview grid) still get the chosen name on the card.
+    // (A page script may clear the input right after reading it: keep the name that was shown.)
+    input.addEventListener("change", () => {
+      if (input.dataset.filePreview === "off" && input.files?.length) setFace(wrap, input, Array.from(input.files));
+    });
+  }
+
   function enhance(input: HTMLInputElement) {
-    if (input.dataset.fupUi || input.dataset.fileUi === "native" || input.dataset.filePreview === "off") return;
+    if (input.dataset.fupUi || input.dataset.fileUi === "native") return;
+    // Server-rendered shared field (FileUpload.astro): wire it, whatever classes the page gave the input.
+    const own = input.closest<HTMLElement>("[data-fu]");
+    if (own) {
+      input.dataset.fupUi = "1";
+      if (!own.querySelector(".fup-drop-text")) return;
+      setFace(own, input, Array.from(input.files ?? []));
+      wire(own, input);
+      return;
+    }
+    if (input.dataset.filePreview === "off") return;
     if (input.closest(".fup-drop")) return;
     const cs = getComputedStyle(input);
     if (input.hidden || cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0) return;
@@ -379,16 +499,12 @@
     const sub = document.createElement("span");
     sub.className = "fup-drop-sub";
     text.append(title, sub);
+    text.className = "fup-drop-text";
     input.insertAdjacentElement("beforebegin", wrap);
     wrap.append(ic, text, input);
     setFace(wrap, input, []);
-    input.addEventListener("dragenter", () => wrap.classList.add("fup-over"));
-    input.addEventListener("dragleave", () => wrap.classList.remove("fup-over"));
-    input.addEventListener("drop", () => wrap.classList.remove("fup-over"));
-    // Inputs that list their own files (no preview grid) still get the chosen name on the card.
-    input.addEventListener("change", () => {
-      if (input.dataset.filePreview === "off") setFace(wrap, input, Array.from(input.files ?? []));
-    });
+    privacyLine(wrap, input);
+    wire(wrap, input);
   }
 
   // Custom drop zones (.file-dropzone) keep their own markup; only the drag highlight is added here.
@@ -459,8 +575,13 @@
       if (!(input instanceof HTMLInputElement) || input.type !== "file") return;
       if (input.dataset.fupSync === "1") return;
       if (input.files?.length) input.closest(".file-dropzone")?.classList.add("fup-has");
-      if (input.dataset.filePreview === "off") return;
       const picked = Array.from(input.files ?? []);
+      if (input.dataset.filePreview === "off") {
+        // Capture phase runs before the page's own handler, which may clear the input.
+        const fu = input.closest<HTMLElement>(".fup-drop");
+        if (fu && picked.length) setFace(fu, input, picked);
+        return;
+      }
       if (!picked.length) return;
       const before = shown.get(input) ?? [];
       // Macrotask: runs after the form's own change handlers (microtasks would run before them).
