@@ -70,8 +70,12 @@ function toRoute(filePath) {
   return "/" + rel.replace(/\/index\.html$/, "/");
 }
 
+// Database category pages are noindex until each has its own content (Oded, SEO 18.12.2026;
+// flag DATABASE_CATEGORIES_INDEXABLE in src/lib/indexable-site.ts). The /database/ hub stays indexed.
+const DATABASE_CATEGORY_ROUTE = /^\/database\/[a-z0-9_]+\/$/;
+
 function isIntentionalNoindex(route) {
-  return INTENTIONAL_NOINDEX_PREFIXES.some((p) => route === p || route.startsWith(p));
+  return DATABASE_CATEGORY_ROUTE.test(route) || INTENTIONAL_NOINDEX_PREFIXES.some((p) => route === p || route.startsWith(p));
 }
 
 function stripNonVisibleContainers(html) {
