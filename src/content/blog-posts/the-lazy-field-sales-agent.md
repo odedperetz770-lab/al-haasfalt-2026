@@ -12,7 +12,7 @@ topics: ["סיפורים מהשטח", "ניהול סוכנים", "מעגלי ס�
 related:
   - "art-of-the-pivot-field-sales"
   - "mental-resilience-field-sales-ghosting"
-  - "reading-body-language-field-sales"
+  - "body-language-field-sales-guide"
 image: "/images/blog/the-lazy-field-sales-agent.jpg"
 images: ["/images/blog/the-lazy-field-sales-agent.jpg"]
 imageAlt: "סוכן שטח נשען על מעקה מרפסת בשעות הצהריים עם טלפון וכוס קפה, בזמן שרכב החברה חונה למטה ברחוב"

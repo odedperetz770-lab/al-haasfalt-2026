@@ -12741,6 +12741,9 @@ async function handleAdminFacebookPublish(request: Request, env: Env): Promise<R
 }
 
 const PERMANENT_ROUTER_REDIRECTS: Record<string, string> = {
+  // Intent map (Oded, SEO 18.12.2026): the duplicate body-language article points to the main guide.
+  "/blog/reading-body-language-field-sales": "/blog/body-language-field-sales-guide/",
+  "/blog/reading-body-language-field-sales/": "/blog/body-language-field-sales-guide/",
   // Old small-claims alias: exact keys, with and without the slash (no wildcard). A real 301 instead of the
   // visible meta-refresh page that the static Astro.redirect in pages/services/small-claims.astro produces.
   "/services/small-claims": "/services/small-claim-filing/",
