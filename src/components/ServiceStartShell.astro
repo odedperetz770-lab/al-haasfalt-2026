@@ -436,7 +436,7 @@ const serviceIconSvg = (() => {
     text-decoration: none !important;
   }
 
-  /* Sticky top bar once started. --svc-top is the site header height on wide screens, 0 on phones. */
+  /* Sticky top bar once started. --svc-top is the sticky site header height (phones too), measured in measure(). */
   .svc-bar {
     position: sticky;
     top: var(--svc-top, 0px);
@@ -691,7 +691,7 @@ const serviceIconSvg = (() => {
     display: none !important;
   }
   html.svc-focus .svc-bar {
-    top: 0;
+    top: var(--svc-top, var(--site-header-h, 0px));
   }
   @media (max-width: 767px) {
     section.svc-shell[data-svc-shell][data-state] {
@@ -731,10 +731,13 @@ const serviceIconSvg = (() => {
     };
 
     // On wide screens the site header stays sticky, so the bar sits right under it.
+    // 19.12.2026: the site header is sticky on phones too (57px), so the bar always sits under it; before, phones
+    // used 0 and the header covered "חזרה" and "שלב 1 מתוך". --site-header-h is shared with other sticky parts.
     function measure() {
       const header = document.getElementById("main-site-header");
-      const phone = window.matchMedia("(max-width: 767px)").matches;
-      const top = phone || !header ? 0 : header.getBoundingClientRect().height;
+      const pos = header ? getComputedStyle(header).position : "";
+      const top = header && (pos === "sticky" || pos === "fixed") ? Math.ceil(header.getBoundingClientRect().height) : 0;
+      root.style.setProperty("--site-header-h", top + "px");
       root.style.setProperty("--svc-top", top + "px");
       root.style.setProperty(
         "--svc-bar-h",

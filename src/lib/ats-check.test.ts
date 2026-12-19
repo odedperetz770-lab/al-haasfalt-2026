@@ -52,3 +52,20 @@ const withProfile = checkAts("x ".repeat(150) + " שירות צבאי: חיל ה
 assert.equal(withProfile.checks.find((c) => c.id === "sensitive")?.ok, false, "military profile is flagged");
 assert.ok(!good.checks.find((c) => c.id === "service")?.fix?.includes("מצפים"), "not serving is never presented as a defect");
 console.log("ats-check ok");
+
+// 19.12.2026 (Oded): short pasted text without a file is "too short", never "an image or a scan".
+{
+  const { atsPasteProblem, ATS_SHORT_PASTE_MSG } = await import("./ats-check.ts");
+  assert.equal(ATS_SHORT_PASTE_MSG, "הטקסט קצר מדי לבדיקה. הדביקו את כל קורות החיים (לפחות 200 תווים)");
+  const shortText = "ישראל ישראלי, סוכן שטח עם ניסיון של חמש שנים בתחום המזון.";
+  assert.equal(atsPasteProblem(shortText, false), ATS_SHORT_PASTE_MSG, "short paste, no file: too-short message");
+  assert.equal(atsPasteProblem(shortText, true), null, "a file was uploaded: the file path decides");
+  assert.equal(atsPasteProblem("   ", false), null, "empty input: the page's own 'upload or paste first' line");
+  assert.equal(atsPasteProblem("א".repeat(200), false), null, "200 characters is enough");
+  const pasted = checkAts(shortText, { source: "paste" });
+  assert.equal(pasted.verdict.text, ATS_SHORT_PASTE_MSG);
+  assert.ok(!JSON.stringify(pasted).includes("סריקה"), "short paste never mentions a scan");
+  const fromFile = checkAts(shortText, { source: "file" });
+  assert.ok(JSON.stringify(fromFile).includes("תמונה או סריקה"), "file with almost no text: image/scan message");
+  assert.ok(JSON.stringify(checkAts(shortText)).includes("תמונה או סריקה"), "default stays the file path");
+}

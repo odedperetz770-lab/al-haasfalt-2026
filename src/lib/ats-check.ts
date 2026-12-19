@@ -45,13 +45,38 @@ const HEADINGS: Array<{ name: string; re: RegExp }> = [
 /** Order of importance when listing what to fix: an unread contact detail costs the interview. */
 const PRIORITY = ["readable", "phone", "email", "headings", "dates", "symbols", "length", "achievements", "summary", "sensitive", "service"];
 
-export function checkAts(raw: string): AtsResult {
+/** Oded, 19.12.2026: pasted text that is too short is not "an image or a scan"; that message is only for an
+ *  uploaded file with no readable text. */
+export const ATS_MIN_CHARS = 200;
+export const ATS_SHORT_PASTE_MSG = "הטקסט קצר מדי לבדיקה. הדביקו את כל קורות החיים (לפחות 200 תווים)";
+
+/** What to tell the visitor before running the check, or null when the text can be checked.
+ *  Empty input gets null too (the page has its own "upload or paste first" line). */
+export function atsPasteProblem(raw: string, fromFile: boolean): string | null {
+  const len = raw.replace(/\u00A0/g, " ").trim().length;
+  if (fromFile || len === 0 || len >= ATS_MIN_CHARS) return null;
+  return ATS_SHORT_PASTE_MSG;
+}
+
+export function checkAts(raw: string, opts: { source?: "file" | "paste" } = {}): AtsResult {
+  const source = opts.source ?? "file";
   const text = raw.replace(/\u00A0/g, " ").trim();
   const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
   const checks: AtsCheck[] = [];
   const found: AtsResult["found"] = {};
 
-  const readable = text.length >= 200;
+  const readable = text.length >= ATS_MIN_CHARS;
+  if (!readable && source === "paste") {
+    checks.push({ id: "readable", ok: false, title: "המערכת מצליחה לקרוא את הטקסט", detail: ATS_SHORT_PASTE_MSG });
+    return {
+      checks,
+      passed: 0,
+      words,
+      found,
+      verdict: { level: "unreadable", text: ATS_SHORT_PASTE_MSG },
+      actions: [],
+    };
+  }
   checks.push({
     id: "readable",
     ok: readable,
