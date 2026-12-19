@@ -6,13 +6,15 @@ const year = new Date().getFullYear();
 const isAr = Astro.url.pathname === "/ar" || Astro.url.pathname.startsWith("/ar/");
 // 13.12.2026 (junction): "/" gets a short footer; אספלט שטח and אספלט ליגל each link to the other one.
 const site = siteForPath(Astro.url.pathname);
+/** Home v2 (19.12.2026): "/" gets the full footer with separate field/legal navigation. */
+const { full = false } = Astro.props as { full?: boolean };
 const linkCls = "inline-flex items-center min-h-[44px] text-[14.5px] text-[#262D35] hover:text-[var(--color-sign-blue)] hover:underline underline-offset-4 transition-colors";
 // 17.12.2026 (footer shortening): denser links on desktop (14px, 22px rows); 44px tap rows on phones.
 const colLinkCls = "inline-flex items-center min-h-[44px] md:min-h-[22px] text-[14px] leading-tight text-[#262D35] hover:text-[var(--color-sign-blue)] hover:underline underline-offset-4 transition-colors";
 const navLinkCls = "inline-flex items-center min-h-[44px] md:min-h-[22px] text-[13px] text-[var(--color-text)] hover:text-[var(--color-sign-blue)] hover:underline underline-offset-2 transition-colors";
 ---
 
-{site === "junction" ? (
+{site === "junction" && !full ? (
 <footer class="site-asphalt-footer bg-[#F4F5F7] text-[var(--color-ink)] border-t border-t-[#D5D9DF] py-5 overflow-x-clip" dir="rtl" data-junction-footer>
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-0.5 text-[13.5px]">
     <span class="text-[#4E5763]">&copy; {year} {SITE_NAME}</span>

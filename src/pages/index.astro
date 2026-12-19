@@ -1,11 +1,60 @@
 ---
 import { PRICE_RANGE } from "../config/prices";
 /**
- * "/" , the junction (13.12.2026, junction command). Two big blue road signs: אספלט שטח (/shetach/) and אספלט ליגל (/legal/).
- * The old home page moved to /shetach/. Legal sections moved to /legal/. No menu on this page, only the logo and a short footer.
+ * "/" home v2 (19.12.2026, design command v2): a news-style home with one field (שטח) / legal (ליגל) switch
+ * in the header. The switch swaps the slider, the top stories, the top services and the accent together.
+ * Replaces the junction (JunctionScene is kept in the repo). /shetach/ and /legal/ stay as they are.
+ * Copy rule: every title and line comes from text already on the site (see src/data/home-v2.ts).
  */
 import BaseLayout from "../layouts/BaseLayout.astro";
-import JunctionScene from "../components/junction/JunctionScene.astro";
+import HomeHeader from "../components/home-v2/HomeHeader.astro";
+import HomeSlider from "../components/home-v2/HomeSlider.astro";
+import "../styles/home-v2.css";
+import databaseCounts from "../data/database_counts.json";
+import { SLIDES, ALL_SERVICES, topServices, WORLD_COPY, LEGAL_STORY_IDS, LEGAL_TOPICS, OFF_TOPICS, FIELD_TOPICS, type World } from "../data/home-v2";
+import { getAllPosts, getPostSlug, getUniqueCoverImages, getExcerpt, getReadingTime, type PostEntry } from "../lib/posts";
+import { BLOG_DUPLICATE_CANONICAL } from "../lib/blog-duplicates";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+
+const allPosts = (await getAllPosts()).filter((p) => !BLOG_DUPLICATE_CANONICAL[getPostSlug(p)]);
+const byId = new Map(allPosts.map((p) => [getPostSlug(p), p]));
+const legalStories = LEGAL_STORY_IDS.map((id) => byId.get(id)).filter((p): p is PostEntry => !!p);
+const hasAny = (p: PostEntry, list: string[]) => (p.data.topics ?? []).some((t) => list.includes(t));
+const fieldStories = allPosts
+  .filter((p) => !LEGAL_STORY_IDS.includes(getPostSlug(p)) && hasAny(p, FIELD_TOPICS) && !hasAny(p, LEGAL_TOPICS) && !hasAny(p, OFF_TOPICS))
+  .slice(0, 5);
+const stories: Record<World, PostEntry[]> = { field: fieldStories, legal: legalStories };
+const covers = getUniqueCoverImages([...fieldStories, ...legalStories]);
+const fmtDate = (d: string) => new Date(d).toLocaleDateString("he-IL", { day: "numeric", month: "long", year: "numeric" });
+// Light copies of the story covers (resized from the same photos, public/images/home/v2/covers/); the original is the fallback.
+const coverAt = (src: string, w: 960 | 320) => {
+  const name = src.split("/").pop()?.replace(/\.[a-z]+$/i, "") ?? "";
+  const small = `/images/home/v2/covers/${name}-${w}.webp`;
+  return existsSync(join(process.cwd(), "public", small)) ? small : src;
+};
+const storyOf = (p: PostEntry) => ({
+  href: `/blog/${getPostSlug(p)}/`,
+  title: p.data.title,
+  cover: covers.get(getPostSlug(p)) ?? "",
+  alt: p.data.imageAlt ?? p.data.title,
+  excerpt: p.data.description ?? getExcerpt(p.body ?? "", 140, p.data.title),
+  date: fmtDate(p.data.datePublished ?? p.data.date),
+  iso: p.data.datePublished ?? p.data.date,
+  minutes: getReadingTime(p.body ?? ""),
+});
+const worlds: World[] = ["field", "legal"];
+const fieldServices = ALL_SERVICES.filter((s) => s.world === "field");
+const legalServices = ALL_SERVICES.filter((s) => s.world === "legal");
+// Trust bar: only numbers that are already on the site (25 years: /about/, /shetach/; database total: header; counts of real content).
+const trust = [
+  { n: "25+", label: "שנה בשטח ובניהול" },
+  { n: databaseCounts.total.toLocaleString("he-IL"), label: "עסקים במאגר B2B" },
+  { n: String(allPosts.length), label: "מאמרים בבלוג" },
+  { n: String(ALL_SERVICES.length), label: "שירותים וכלים באתר" },
+];
+const firstField = SLIDES.field[0];
+const chevron = `<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>`;
 
 const homeGraphSchema = {
   "@context": "https://schema.org",
@@ -81,6 +130,8 @@ const homeGraphSchema = {
   includeLocalBusiness={false}
   nextStep={false}
   quietChrome
+  homeV2
+  preloadImages={[{ href: firstField.img800, srcset: `${firstField.img800} 800w, ${firstField.img1280} 1280w`, sizes: "(min-width: 1024px) 700px, 100vw" }]}
   description="על האספלט: כלים מהשטח לכל מי שעובד. קורות חיים שעוברים סינון, עזרה בדוחות ובתביעות קטנות, ומאגר לקוחות לעסקים, בשירות עצמי."
 >
   <script
@@ -88,9 +139,129 @@ const homeGraphSchema = {
     slot="head"
     set:html={JSON.stringify(homeGraphSchema)}
   />
-  <JunctionScene />
-  <script is:inline>
-    // Old links "/#legal" now lead to the legal home page.
-    if (location.hash === "#legal") location.replace("/legal/");
+  <script is:inline slot="head">
+    // Old links "/#legal" open the home page in the legal world.
+    try { if (location.hash === "#legal") { localStorage.setItem("ah-world", "legal"); document.documentElement.setAttribute("data-world", "legal"); } } catch (_) {}
+    // Scroll reveal is armed only when JS runs and motion is allowed (no hidden content without JS).
+    try { if (!matchMedia("(prefers-reduced-motion: reduce)").matches) { document.documentElement.classList.add("hv-js"); setTimeout(function () { if (!window.__hvReady) document.documentElement.classList.remove("hv-js"); }, 3000); } } catch (_) {}
+  </script>
+  <HomeHeader slot="header" />
+
+  <div class="hv" dir="rtl">
+   <div class="hv-body">
+    <section class="compact-block hv-intro hv-wrap" aria-labelledby="hv-h1">
+      <h1 id="hv-h1" class="hv-h1">על האספלט: כלים מהשטח לכל מי שעובד</h1>
+      {worlds.map((w) => (
+        <div class="hv-intro__line" data-world-only={w}>
+          <span>{WORLD_COPY[w].line}</span>
+          <a href={WORLD_COPY[w].home} class="hv-textlink">{WORLD_COPY[w].homeLabel}</a>
+        </div>
+      ))}
+    </section>
+
+    <div class="hv-wrap hv-slider-wrap">
+      <HomeSlider world="field" slides={SLIDES.field} label="שירותים מובילים: שטח" priority />
+      <HomeSlider world="legal" slides={SLIDES.legal} label="שירותים מובילים: ליגל" />
+    </div>
+
+    {worlds.map((w) => {
+      const [lead, ...rest] = stories[w].map(storyOf);
+      return (
+        <section class="compact-block hv-section hv-wrap" data-world-only={w} aria-labelledby={`hv-stories-${w}`}>
+          <div class="hv-section__head">
+            <h2 id={`hv-stories-${w}`} class="hv-h2">{w === "field" ? "ידע ומאמרים מהשטח" : "ידע ומאמרים"}</h2>
+            <a href="/blog/" class="hv-textlink">לכל המאמרים</a>
+          </div>
+          <div class="hv-stories">
+            {lead && (
+              <a href={lead.href} class="hv-story-lead hv-card hv-reveal">
+                <span class="hv-story-lead__img hv-img"><img src={coverAt(lead.cover, 960)} alt={lead.alt} width="960" height="540" loading="lazy" decoding="async" /></span>
+                <span class="hv-story-lead__body">
+                  <span class="hv-story-lead__title">{lead.title}</span>
+                  <span class="hv-story-lead__excerpt">{lead.excerpt}</span>
+                  <span class="hv-meta"><time datetime={lead.iso}>{lead.date}</time>, {lead.minutes} דק׳ קריאה</span>
+                </span>
+              </a>
+            )}
+            <ul class="hv-story-list">
+              {rest.map((s, i) => (
+                <li class="hv-reveal" style={`--d:${i}`}>
+                  <a href={s.href} class="hv-story hv-card">
+                    <span class="hv-story__img hv-img"><img src={coverAt(s.cover, 320)} alt={s.alt} width="320" height="240" loading="lazy" decoding="async" /></span>
+                    <span class="hv-story__body">
+                      <span class="hv-story__title">{s.title}</span>
+                      <span class="hv-meta"><time datetime={s.iso}>{s.date}</time></span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      );
+    })}
+
+    {worlds.map((w) => (
+      <section class="compact-block hv-section hv-wrap" data-world-only={w} aria-labelledby={`hv-top-${w}`}>
+        <div class="hv-section__head">
+          <h2 id={`hv-top-${w}`} class="hv-h2">שירותים מובילים</h2>
+          <a href={WORLD_COPY[w].home} class="hv-textlink">{WORLD_COPY[w].homeLabel}</a>
+        </div>
+        <ul class="hv-top">
+          {topServices(w).map((s, i) => (
+            <li class="hv-reveal" style={`--d:${i}`}>
+              <a href={s.href} class="hv-top-card hv-card">
+                <span class="hv-top-card__img hv-img"><img src={s.image.src} alt={s.image.alt} width="640" height="400" loading="lazy" decoding="async" /></span>
+                <span class="hv-top-card__body">
+                  <span class="hv-top-card__title">{s.title}</span>
+                  <span class="hv-top-card__line">{s.line}</span>
+                  <span class="hv-action">כניסה<Fragment set:html={chevron} /></span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+
+
+    <section class="compact-block hv-section hv-wrap hv-all" aria-labelledby="hv-all-title">
+      <div class="hv-section__head">
+        <h2 id="hv-all-title" class="hv-h2">כל השירותים במקום אחד</h2>
+        <a href="/services/" class="hv-textlink">לעמוד השירותים</a>
+      </div>
+      {[{ w: "field" as World, list: fieldServices }, { w: "legal" as World, list: legalServices }].map(({ w, list }) => (
+        <div class="hv-all__group" data-group={w}>
+          <div class="hv-h3-row"><h3 class="hv-h3"><span class="hv-h3__sign">{WORLD_COPY[w].homeLabel}</span></h3></div>
+          <ul class="hv-grid">
+            {list.map((s, i) => (
+              <li class="hv-reveal" style={`--d:${i % 4}`}>
+                <a href={s.href} class="hv-svc hv-card">
+                  <span class="hv-svc__img hv-img"><img src={s.image.src} alt={s.image.alt} width="640" height="400" loading="lazy" decoding="async" /></span>
+                  <span class="hv-svc__body">
+                    <span class="hv-svc__title">{s.title}</span>
+                    <span class="hv-svc__line">{s.line}</span>
+                    <span class="hv-action">כניסה<Fragment set:html={chevron} /></span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
+
+    <section class="compact-block hv-trust" aria-label="על האספלט במספרים">
+      <ul class="hv-wrap hv-trust__list">
+        {trust.map((t) => (
+          <li class="hv-trust__item"><span class="hv-trust__n">{t.n}</span><span class="hv-trust__label">{t.label}</span></li>
+        ))}
+      </ul>
+    </section>
+   </div>
+  </div>
+
+  <script>
+    import "../scripts/home-v2.ts";
   </script>
 </BaseLayout>

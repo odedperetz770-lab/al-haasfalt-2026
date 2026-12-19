@@ -288,7 +288,7 @@ export function submissionGuideHtml(g: SubmissionGuide): string {
   const h = (t: string) => `<p style="margin:14px 0 6px;font-weight:800;color:#2E2118;">${esc(t)}</p>`;
   const list = (items: string[], ordered = false) =>
     `<${ordered ? "ol" : "ul"} style="margin:0;padding-right:22px;font-size:14px;line-height:1.75;list-style:${ordered ? "decimal" : "disc"};">${items.map((s) => `<li style="margin-bottom:6px;">${esc(s)}</li>`).join("")}</${ordered ? "ol" : "ul"}>`;
-  const links = (ls: GuideLink[]) => ls.map((l) => `<a href="${esc(abs(l.href))}" style="color:#1F5FBF;font-weight:700;">${esc(l.label)}</a>`).join(' <span aria-hidden="true">·</span> ');
+  const links = (ls: GuideLink[]) => ls.map((l) => `<a href="${esc(abs(l.href))}" style="color:#3F4A28;font-weight:700;">${esc(l.label)}</a>`).join(' <span aria-hidden="true">·</span> ');
   return `<div style="margin:18px 0;padding:16px 18px;border:2px solid #2E2118;border-radius:14px;background:#ffffff;" dir="rtl">
   <p style="margin:0 0 4px;font-size:17px;font-weight:900;color:#2E2118;">📮 ${esc(g.title)}</p>
   <p style="margin:0 0 8px;font-size:14px;line-height:1.7;"><strong>לאן:</strong> ${esc(g.where)}</p>
@@ -299,6 +299,6 @@ export function submissionGuideHtml(g: SubmissionGuide): string {
   ${h("איך שומרים הוכחה")}<p style="margin:0;font-size:14px;line-height:1.7;">${esc(g.proof)}</p>
   ${g.after?.length ? h("מה קורה אחר כך") + list(g.after) : ""}
   ${g.sources.length ? `<p style="margin:12px 0 0;font-size:12px;color:#6B5A4C;">מקורות: ${links(g.sources)}</p>` : ""}
-  <p style="margin:10px 0 0;font-size:12px;color:#6B5A4C;">מידע כללי על דרך ההגשה, לא ייעוץ משפטי. אתם מגישים ושולחים בעצמכם. המדריכים המלאים: <a href="https://al-haasfalt.com/submission-guides/" style="color:#1F5FBF;">al-haasfalt.com/submission-guides</a> <span aria-hidden="true">·</span> <a href="https://al-haasfalt.com/tools/deadlines/" style="color:#1F5FBF;">מחשבון מועדים</a></p>
+  <p style="margin:10px 0 0;font-size:12px;color:#6B5A4C;">מידע כללי על דרך ההגשה, לא ייעוץ משפטי. אתם מגישים ושולחים בעצמכם. המדריכים המלאים: <a href="https://al-haasfalt.com/submission-guides/" style="color:#3F4A28;">al-haasfalt.com/submission-guides</a> <span aria-hidden="true">·</span> <a href="https://al-haasfalt.com/tools/deadlines/" style="color:#3F4A28;">מחשבון מועדים</a></p>
 </div>`;
 }
