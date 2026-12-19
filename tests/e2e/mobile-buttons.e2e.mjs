@@ -159,12 +159,20 @@ try {
             };
           });
 
+          // A horizontally scrolling chip rail (nowrap, overflow-x: auto/scroll) sizes each chip to its own
+          // label by design, so unequal widths are expected there; height, radius and font are still compared.
+          const cc = getComputedStyle(container);
+          const isChipRail =
+            cc.display.includes("flex") &&
+            !cc.flexDirection.startsWith("column") &&
+            cc.flexWrap === "nowrap" &&
+            /auto|scroll/.test(cc.overflowX);
           const base = metrics[0];
           const diffs = [];
           for (let i = 1; i < metrics.length; i++) {
             const m = metrics[i];
             if (Math.abs(m.h - base.h) > 2) diffs.push(`height ${base.h} vs ${m.h} ("${base.text}" vs "${m.text}")`);
-            if (Math.abs(m.w - base.w) > 4) diffs.push(`width ${base.w} vs ${m.w} ("${base.text}" vs "${m.text}")`);
+            if (!isChipRail && Math.abs(m.w - base.w) > 4) diffs.push(`width ${base.w} vs ${m.w} ("${base.text}" vs "${m.text}")`);
             if (m.r !== base.r) diffs.push(`radius ${base.r} vs ${m.r} ("${base.text}" vs "${m.text}")`);
             if (m.fs !== base.fs) diffs.push(`fontSize ${base.fs} vs ${m.fs} ("${base.text}" vs "${m.text}")`);
             if (m.fw !== base.fw) diffs.push(`fontWeight ${base.fw} vs ${m.fw} ("${base.text}" vs "${m.text}")`);
