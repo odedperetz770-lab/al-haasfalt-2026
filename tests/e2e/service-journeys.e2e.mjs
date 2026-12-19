@@ -130,6 +130,8 @@ try {
 
     // Eligibility check (inside SmallClaimPreCheck)
     const preCheck = page.locator(".sc-precheck");
+    // The pre-check sits in a collapsed accordion ("לפני שמתחילים"); the customer opens it first.
+    await preCheck.evaluate((el) => { const d = el.closest("details"); if (d) d.open = true; });
     await preCheck.locator("#elig-private").check();
     await preCheck.locator("#elig-amount").check();
     await preCheck.locator("#elig-limit").check();
@@ -138,14 +140,15 @@ try {
     assert.ok(eligText.includes("עומד בתנאי הסף"), `Expected eligibility verdict, got: ${eligText}`);
 
     // Free-text triage -> structured draft -> apply to wizard
-    await preCheck.locator("#sc-free-text").fill("רכשתי ספה ב-6,400 ש\"ח מהחברה ב-10.01.2026, הגיעה קרועה והם סירבו לתקן או להחזיר כסף.");
+    await preCheck.locator("#sc-precheck-free-text").fill("רכשתי ספה ב-6,400 ש\"ח מהחברה ב-10.01.2026, הגיעה קרועה והם סירבו לתקן או להחזיר כסף.");
     await preCheck.locator("#sc-free-analyze-btn").click();
     const questionsVisible = await preCheck.locator("#sc-free-questions").isVisible();
     assert.equal(questionsVisible, true, "Focused questions should appear after free-text analysis");
     await preCheck.locator("#sc-apply-draft-btn").click();
 
     // Load dummy data into wizard
-    await preCheck.locator("#sc-load-dummy-btn").click();
+    // The example-loader card is hidden from customers (display:none); the test uses its handler to fill the wizard.
+    await page.evaluate(() => document.getElementById("sc-load-dummy-btn")?.click());
     const pName = await page.inputValue("#sc-p-name");
     const amount = await page.inputValue("#sc-amount");
     assert.ok(pName.length >= 2, "Dummy plaintiff name must be populated");
@@ -238,20 +241,23 @@ try {
     const ctx = await setupSafeContext(browser);
     const page = await ctx.newPage();
     await page.goto(`${baseUrl}/services/cv/`, { waitUntil: "load" });
-    const optBtn = page.locator("[data-cve-option]").first();
-    if (await optBtn.isVisible()) await optBtn.click();
-    if (await page.locator("#cve-trk-field").isVisible()) await page.click("#cve-trk-field");
-    if (await page.locator("#cve-cta-start").isVisible()) await page.click("#cve-cta-start");
-    await enterServiceFlow(page);
-    await page.fill("#cvp-name", "נועם ברק");
-    await page.fill("#cvp-phone", "0534445566");
-    await page.fill("#cvp-email", "noam@example.com");
-    await page.fill("#cvp-role", "מנהל מכירות שטח B2B");
-    if (await page.locator("#cv-tab-btn-preview").isVisible()) {
-      await page.click("#cv-tab-btn-preview");
-    }
-    const bodyText = await page.locator("body").innerText();
-    assert.ok(bodyText.includes("נועם ברק"), "CV preview must reflect dummy candidate name");
+    // Entry page: the hero CTA is a link to the wizard (/services/cv-custom/), the real customer path.
+    await page.locator("#cve-cta-start").click();
+    await page.waitForURL(/\/services\/cv-custom\//);
+    await page.fill("#cv-name", "נועם ברק");
+    await page.fill("#cv-phone", "0534445566");
+    await page.fill("#cv-email", "noam@example.com");
+    await page.fill("#cv-job-title", "מנהל מכירות שטח B2B");
+    // The live A4 preview is an iframe (srcdoc); the customer opens it with "תצוגה חיה".
+    await page.click("#cv-live-open");
+    const liveFrame = page.frameLocator("#cv-live-frame");
+    await liveFrame.locator("body").waitFor({ state: "attached" });
+    await page.waitForFunction(() => {
+      const f = document.getElementById("cv-live-frame");
+      return !!f?.contentDocument?.body?.innerText.includes("נועם ברק");
+    });
+    const bodyText = await liveFrame.locator("body").innerText();
+    assert.ok(bodyText.includes("נועם ברק"), "CV live preview must reflect dummy candidate name");
     record("cv", true, "track selection + dummy inputs -> live CV preview updated");
     await ctx.close();
   }
@@ -261,11 +267,14 @@ try {
     const ctx = await setupSafeContext(browser);
     const page = await ctx.newPage();
     await page.goto(`${baseUrl}/tools/ats-check/`, { waitUntil: "load" });
-    await page.fill("#ats-text", "נועם ברק\nטלפון: 053-4445566\nאימייל: noam@example.com\nניסיון תעסוקתי:\n2021-2026: מנהל מכירות שטח B2B — הגדלת מכירות ב-32% וגיוס 45 לקוחות חדשים.\nהשכלה: תואר ראשון במנהל עסקים.");
+    await page.fill("#ats-text", "נועם ברק\nטלפון: 053-4445566\nאימייל: noam@example.com\nניסיון תעסוקתי:\n2021-2026: מנהל מכירות שטח B2B — הגדלת מכירות ב-32% וגיוס 45 לקוחות חדשים בטריטוריית המרכז, עמידה ביעד שנתי של 118% ופתיחת 12 נקודות מכירה.\nהשכלה: תואר ראשון במנהל עסקים.\nכישורים: ניהול טריטוריה, משא ומתן, CRM.");
     await page.click("#ats-run");
     await page.locator("#ats-result").waitFor({ state: "visible", timeout: 5000 });
     const scoreText = await page.locator("#ats-score").innerText();
     assert.ok(/\d/.test(scoreText), `ATS check should display numeric score, got: ${scoreText}`);
+    // The pasted CV is >200 chars (the tool's readability floor), so the "readable" check must not fail.
+    const atsResultText = await page.locator("#ats-result").innerText();
+    assert.ok(!atsResultText.includes("כמעט לא נקרא טקסט"), "A pasted CV of normal length must be read as text");
     record("tools/ats-check", true, `dummy CV text -> ATS score rendered (${scoreText.trim()})`);
     await ctx.close();
   }
