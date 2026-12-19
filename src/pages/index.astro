@@ -2,7 +2,8 @@
 import { PRICE_RANGE } from "../config/prices";
 /**
  * "/" home v2 (19.12.2026, design command v2): a news-style home with one field (שטח) / legal (ליגל) switch
- * in the header. The switch swaps the slider, the top stories, the top services and the accent together.
+ * in the header. The switch swaps the slider, the top stories, the top services, the all-services group and the accent
+ * together: the other world's blocks are display:none (filter, not reorder; 19.12.2026, Oded).
  * Replaces the junction (JunctionScene is kept in the repo). /shetach/ and /legal/ stay as they are.
  * Copy rule: every title and line comes from text already on the site (see src/data/home-v2.ts).
  */
@@ -231,7 +232,7 @@ const homeGraphSchema = {
         <a href="/services/" class="hv-textlink">לעמוד השירותים</a>
       </div>
       {[{ w: "field" as World, list: fieldServices }, { w: "legal" as World, list: legalServices }].map(({ w, list }) => (
-        <div class="hv-all__group" data-group={w}>
+        <div class="hv-all__group" data-group={w} data-world-only={w}>
           <div class="hv-h3-row"><h3 class="hv-h3"><span class="hv-h3__sign">{WORLD_COPY[w].homeLabel}</span></h3></div>
           <ul class="hv-grid">
             {list.map((s, i) => (
