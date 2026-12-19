@@ -1014,14 +1014,12 @@ const datasetSchema = {
           document.getElementById("db-sharon-cities")?.textContent || "[]",
         ).map((c) => String(c).trim()),
       );
+      // Same rule as salesTerritory() in database-access.ts: a Sharon city is always "sharon".
+      // The rows already carry that territory (database-page-data.ts); this keeps the filter and every card label on it.
       function canonicalTerritory(biz) {
+        if (sharonCitySet.has(String(biz?.city || "").trim())) return "sharon";
         const raw = String(biz?.territory || biz?.region || "center").trim();
         if (raw === "shfela") return "center";
-        if (
-          raw === "center" &&
-          sharonCitySet.has(String(biz?.city || "").trim())
-        )
-          return "sharon";
         return raw;
       }
 
@@ -1230,7 +1228,8 @@ const datasetSchema = {
       }
 
       function renderBlurredCard(biz) {
-        const territoryName = territoryLabels[biz.territory] || biz.territory;
+        const canonT = canonicalTerritory(biz);
+        const territoryName = territoryLabels[canonT] || canonT;
         const catLabel = categoryLabels[biz.category] || biz.category;
         return `
           <article class="biz-card-blurred rounded-xl border border-slate-200 bg-white p-3 sm:p-3.5 shadow-2xs text-right overflow-hidden">

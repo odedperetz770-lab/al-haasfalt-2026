@@ -1,5 +1,6 @@
 ---
 import { existsSync } from "node:fs";
+import LectureAnnounceBar from "../components/lecture/LectureAnnounceBar.astro";
 import Breadcrumbs from "../components/Breadcrumbs.astro";
 import Header from "../components/Header.astro";
 import { siteForPath } from "../config/site-areas";
@@ -36,7 +37,6 @@ import "../styles/motion.css";
 import ScrollRoad from "../components/ScrollRoad.astro";
 import NextStepBanner from "../components/NextStepBanner.astro";
 import ServiceFeedback from "../components/ServiceFeedback.astro";
-import ServiceFamilyBanner from "../components/ServiceFamilyBanner.astro";
 import RecommendedBadges from "../components/RecommendedBadges.astro";
 import { autoBannerServiceForPath, getRecommendationsForService, normalizeServiceKey } from "../data/serviceRecommendations";
 import PageByline from "../components/PageByline.astro";
@@ -238,9 +238,13 @@ const isServicePage = /^\/(ar\/)?(services|goready|appeal|trainings|tools|databa
 const isDocServicePage = /^\/(ar\/)?(documents|templates|goready|services\/(small-claim-filing|statement-of-defense|before-you-sign|contract-construction|driver-shield|employer-claim|deposit-recovery|flight-compensation|worsened-terms|labor|cv|cv-custom|executive-resume)|tools\/resume-builder)(\/|$)/.test(Astro.url.pathname);
 const isCvServicePage = /^\/(ar\/)?services\/(cv|cv-custom|cv-polish|cv-senior|executive-resume)(\/|$)/.test(Astro.url.pathname);
 const needsFormAssets = isServicePage || /^\/(?:ar\/)?(?:contact|account|goready|ask)(\/|$)/.test(Astro.url.pathname);
-const isServicesHubRoot = /^\/(ar\/)?services\/?$/.test(Astro.url.pathname);
-const isDriverShieldBannerRedundant = /^\/(ar\/)?(services\/driver-shield|appeal)(\/|$)/.test(Astro.url.pathname);
-const showFamilyBanner = isServicePage && !isServicesHubRoot && !isDriverShieldBannerRedundant;
+// Lecture announcement bar (19.12.2026): not on the lecture page itself (a service page) and not on any form page.
+// Every service/tool/form route is caught by needsFormAssets; the rest are standalone flows with their own forms.
+const showLectureBar =
+  !isJunction &&
+  !isArabicPage &&
+  !needsFormAssets &&
+  !/^\/(?:register|refund-request|refund|cv-entry|cv-preview|doc-preview|email|offline|404)(\/|$)/.test(Astro.url.pathname);
 const showFeedbackCard = isServicePage || /^\/(?:ar\/)?(?:ask|database|account)?\/?$/.test(Astro.url.pathname);
 
 // Bilingual Hebrew <-> Arabic pairs for hreflang links (only indexable pairs so hreflang is strictly reciprocal)
@@ -440,6 +444,7 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
       דלג לתוכן הראשי
     </a>
     {!isJunction && <ScrollRoad />}
+    {showLectureBar && <LectureAnnounceBar />}
     {homeV2 ? <slot name="header" /> : <Header />}
     {!isJunction && !/^\/404\/?$/.test(Astro.url.pathname) && <ConciergeLauncher />}
     <main
@@ -455,9 +460,7 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
           </div>
         </div>
       )}
-      {showFamilyBanner && (
-        <ServiceFamilyBanner pathname={Astro.url.pathname} isArabic={isArabicPage} />
-      )}
+      {/* 19.12.2026: the family band under the crumbs repeated the crumbs + H1; one breadcrumb and the H1 are enough. */}
       <slot />
       {pageUpdated && <PageByline updated={pageUpdated} title={pageTitle} description={description} url={canonicalURL} />}
       {serviceFaq && <ServiceFaqBar items={serviceFaq} />}

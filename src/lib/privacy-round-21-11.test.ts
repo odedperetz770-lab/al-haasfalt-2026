@@ -126,9 +126,11 @@ test("Arabic privacy summary shows the same update date as the Hebrew policy", (
   assert.deepEqual([ar![1], ar![3]], [he![1], he![3]]);
 });
 
-test("CV-custom: the opening screen has no Hebrew-only text in en / ar (kicker, lead, language labels)", () => {
+test("CV-custom: the opening screen has no Hebrew-only text in en / ar (lead, language labels)", () => {
   const cv = read("src/components/CvServicePage.astro");
-  for (const k of ["kicker", "lang_doc_label", "lang_sync_note"]) {
+  // 19.12.2026: the "קריירה / התאמה למשרה" kicker was a second trail under the breadcrumb and is gone.
+  assert.ok(!cv.includes('data-i18n="kicker"'));
+  for (const k of ["lang_doc_label", "lang_sync_note"]) {
     assert.ok(cv.includes(`data-i18n="${k}"`), `element carries data-i18n="${k}"`);
     assert.ok(new RegExp(`\\s+${k}:\\s*\\[\\s*"[^"]+",\\s*"[^"]+",\\s*"[^"]+",?\\s*\\]`).test(cv), `${k}: he / en / ar`);
   }
