@@ -1,0 +1,93 @@
+---
+/**
+ * Home v2 slim header (19.12.2026): logo, the field/legal switch, one menu.
+ * The switch and the menu are wired in src/scripts/home-v2.ts.
+ * Menu labels are the footer's own link labels (src/components/Footer.astro), nothing new.
+ */
+import BrandMark from "../BrandMark.astro";
+
+const fieldLinks = [
+  { href: "/shetach/", label: "אספלט שטח – הבית של סוכני השטח" },
+  { href: "/shetach/jobs/", label: "לוח משרות שטח" },
+  { href: "/services/cv/", label: "קורות חיים" },
+  { href: "/database/", label: "מאגר עסקים" },
+  { href: "/tools/interview-questions/", label: "שאלות לראיון" },
+  { href: "/services/field-agent-calculator/", label: "מחשבון שכר" },
+  { href: "/tools/onboarding-checklist/", label: "צ׳קליסט חפיפה" },
+  { href: "/services/lectures/", label: "הרצאה" },
+];
+const legalLinks = [
+  { href: "/legal/", label: "בית אספלט ליגל" },
+  { href: "/services/driver-shield/", label: "מגן נהג וערעורים" },
+  { href: "/services/small-claim-filing/", label: "תביעה קטנה" },
+  { href: "/services/statement-of-defense/", label: "כתב הגנה" },
+  { href: "/services/demand-letter-response/", label: "מענה למכתב התראה" },
+  { href: "/services/before-you-sign/", label: "לפני שחותמים · בדיקת חוזה" },
+  { href: "/goready/", label: "מגיעים מוכנים" },
+  { href: "/documents/", label: "מסמכים ותבניות" },
+];
+const moreLinks = [
+  { href: "/services/", label: "כל השירותים" },
+  { href: "/blog/", label: "ידע ומאמרים" },
+  { href: "/about/", label: "אודות" },
+  { href: "/faq/", label: "שאלות ותשובות" },
+  { href: "/ask/", label: "יש לי שאלה" },
+  { href: "/contact/", label: "צור קשר" },
+  { href: "/account/", label: "ההזמנות שלי" },
+];
+// Stagger index restarts in every column, so the whole menu is in place within ~350ms.
+const groups = [
+  { id: "field", title: "אספלט שטח", links: fieldLinks },
+  { id: "legal", title: "אספלט ליגל", links: legalLinks },
+  { id: "more", title: "עוד באתר", links: moreLinks },
+].map((g) => ({ ...g, links: g.links.map((l, i) => ({ ...l, i })) }));
+---
+
+<header class="hv-header" id="main-site-header" dir="rtl" data-hv-header>
+  <div class="hv-header__bar">
+    <a href="/" class="hv-brand" aria-label="על האספלט, דף הבית" aria-current="page">
+      <BrandMark class="hv-brand__mark" />
+      <span class="hv-brand__name">על האספלט</span>
+    </a>
+
+    <div class="hv-switch" role="group" aria-label="בחירת עולם: שטח או ליגל" data-hv-switch>
+      <button type="button" class="hv-switch__btn" data-world-btn="field" aria-pressed="true">
+        <span class="hv-switch__arrow" aria-hidden="true">→</span><span>שטח</span>
+      </button>
+      <button type="button" class="hv-switch__btn" data-world-btn="legal" aria-pressed="false">
+        <span>ליגל</span><span class="hv-switch__arrow" aria-hidden="true">←</span>
+      </button>
+    </div>
+
+    <button
+      type="button"
+      class="hv-menu-btn"
+      aria-expanded="false"
+      aria-controls="hv-menu"
+      data-hv-menu-btn
+    >
+      <span class="hv-menu-btn__icon" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span class="hv-menu-btn__label">תפריט</span>
+    </button>
+  </div>
+
+  <nav id="hv-menu" class="hv-menu" aria-label="תפריט ראשי" data-hv-menu inert>
+    <div class="hv-menu__inner">
+      <div class="hv-menu__grid">
+        {groups.map((g) => (
+          <div class="hv-menu__group" data-menu-group={g.id}>
+            <div class="hv-menu__title">{g.title}</div>
+            <ul>
+              {g.links.map((l) => (
+                <li class="hv-menu__item" style={`--i:${l.i}`}>
+                  <a href={l.href}>{l.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </nav>
+  <div class="sr-only" aria-live="polite" data-hv-announce></div>
+</header>

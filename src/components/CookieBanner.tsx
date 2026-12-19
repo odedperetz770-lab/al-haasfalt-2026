@@ -22,7 +22,7 @@ export function CookieBanner({ onAccept, onDismiss }: CookieBannerProps) {
           <button
             type="button"
             onClick={onAccept}
-            className="min-h-[44px] rounded-xl bg-[#1F5FBF] px-4 text-sm font-black text-white cursor-pointer"
+            className="min-h-[44px] rounded-xl bg-[#3F4A28] px-4 text-sm font-black text-white cursor-pointer"
           >
             אני מסכים/ה
           </button>

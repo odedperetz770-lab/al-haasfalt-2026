@@ -20,7 +20,7 @@ export function renderClarify(container: HTMLElement, question: string, options:
   container.replaceChildren();
 
   const heading = document.createElement("p");
-  heading.className = "concierge-clarify-question font-black text-sm text-[#1A52A6] m-0 mb-2";
+  heading.className = "concierge-clarify-question font-black text-sm text-[#333C20] m-0 mb-2";
   heading.textContent = question;
   container.appendChild(heading);
 

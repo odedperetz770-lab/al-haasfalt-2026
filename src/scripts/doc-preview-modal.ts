@@ -162,7 +162,7 @@
         if (!b) return;
         if (k === lang) {
           b.className =
-            "min-h-[36px] px-3 py-1 rounded-full text-xs font-black transition-all text-white bg-[#1F5FBF] shadow-xs cursor-pointer" +
+            "min-h-[36px] px-3 py-1 rounded-full text-xs font-black transition-all text-white bg-[#3F4A28] shadow-xs cursor-pointer" +
             "";
         } else {
           b.className =
@@ -909,7 +909,7 @@
               '<div class="border-b-2 border-[#222120] pb-4 text-center"><div role="heading" aria-level="2" class="text-2xl font-black text-slate-900">' +
               nameVal +
               "</div>" +
-              '<p class="text-xs font-bold text-[#1A52A6] mt-1">' +
+              '<p class="text-xs font-bold text-[#333C20] mt-1">' +
               c.role +
               '</p><p class="text-[11px] text-slate-500 mt-1">' +
               cityVal +

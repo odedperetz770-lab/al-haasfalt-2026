@@ -44,10 +44,10 @@ export const SERVICE_ACCENTS: Record<ServiceAccentId, ServiceAccent> = {
   "statement-of-defense": {
     id: "statement-of-defense",
     labelHe: "כתב הגנה",
-    accent: "#1D4ED8",
-    accentStrong: "#1E40AF",
-    accentTint: "#EEF2FF",
-    accentBorder: "#BFDBFE",
+    accent: "#333C20",
+    accentStrong: "#2B331B",
+    accentTint: "#F3F4EC",
+    accentBorder: "#D5D9C2",
   },
   "demand-letter": {
     id: "demand-letter",
@@ -60,10 +60,10 @@ export const SERVICE_ACCENTS: Record<ServiceAccentId, ServiceAccent> = {
   "flight-compensation": {
     id: "flight-compensation",
     labelHe: "פיצויי טיסה",
-    accent: "#0369A1",
-    accentStrong: "#075985",
-    accentTint: "#F0F9FF",
-    accentBorder: "#BAE6FD",
+    accent: "#4A5830",
+    accentStrong: "#3F4A28",
+    accentTint: "#F3F4EC",
+    accentBorder: "#D5D9C2",
   },
   "before-you-sign": {
     id: "before-you-sign",
@@ -124,10 +124,10 @@ export const SERVICE_ACCENTS: Record<ServiceAccentId, ServiceAccent> = {
   consumer: {
     id: "consumer",
     labelHe: "צרכנות (ספאם ואיחור טכנאי)",
-    accent: "#1E40AF",
-    accentStrong: "#1E3A8A",
+    accent: "#2B331B",
+    accentStrong: "#2B331B",
     accentTint: "#EFF6FF",
-    accentBorder: "#BFDBFE",
+    accentBorder: "#D5D9C2",
   },
   documents: {
     id: "documents",

@@ -82,7 +82,8 @@ test("assistant: fixed strip under the site header (Oded 13.12.2026), in the pag
   const layout = read("src/layouts/BaseLayout.astro");
   assert.ok(l.includes('aria-label="מסייע אישי"'), "accessible name: the personal assistant");
   assert.ok(!l.includes("קונוס") && !w.includes('aria-label="העוזר קונוס"'), "Konus is only the form helper (FormHelper.astro)");
-  assert.ok(/<Header \/>\s*\{[^}]*<ConciergeLauncher \/>\}\s*<main/.test(layout), "rendered right under the header, before <main>");
+  // home v2 (19.12.2026): the home page swaps <Header /> for its own slim header; the launcher still follows it.
+  assert.ok(/<Header \/>\}?\s*\{[^}]*<ConciergeLauncher \/>\}\s*<main/.test(layout), "rendered right under the header, before <main>");
   assert.ok(!/position:\s*(fixed|sticky|absolute)/.test(l) && !/class="[^"]*\b(fixed|sticky)\b/.test(l), "in the page flow: not floating, not following the scroll");
   assert.ok(!w.includes('id="legal-concierge-trigger"'), "no second (floating) launcher in the widget");
   assert.ok(!w.includes("initMobileOverlapGuard") && !w.includes("ah-concierge-pos-v1"), "no dodging or dragging code left");

@@ -70,6 +70,8 @@ interface Props {
   ownBreadcrumbs?: boolean;
   /** Landing page without the other services' modals (services portal, document preview, disclaimer). Used by /services/lectures/ only. */
   quietChrome?: boolean;
+  /** Home page v2 (19.12.2026): the page brings its own slim header (slot "header") and gets the full footer. */
+  homeV2?: boolean;
 }
 
 const {
@@ -92,6 +94,7 @@ const {
   nextStep,
   ownBreadcrumbs = false,
   quietChrome = false,
+  homeV2 = false,
 } = Astro.props;
 // 13.12.2026: "/" is the junction (no menu, no floating helpers). Other pages belong to אספלט שטח or אספלט ליגל.
 const isJunction = siteForPath(Astro.url.pathname) === "junction";
@@ -290,6 +293,20 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
       }
     </style>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script is:inline>
+      // Field/legal world (home v2, 19.12.2026): set before first paint so nothing flickers.
+      // /shetach/ and /legal/ remember the world they belong to; every other page reads the saved choice.
+      (function () {
+        var w = "field";
+        try {
+          var p = location.pathname;
+          if (/^\/legal(\/|$)/.test(p)) localStorage.setItem("ah-world", "legal");
+          else if (/^\/shetach(\/|$)/.test(p)) localStorage.setItem("ah-world", "field");
+          if (localStorage.getItem("ah-world") === "legal") w = "legal";
+        } catch (_) {}
+        document.documentElement.setAttribute("data-world", w);
+      })();
+    </script>
     {preloadImages.map((p) => (
       <link rel="preload" as="image" href={p.href} media={p.media} imagesrcset={p.srcset} imagesizes={p.sizes} fetchpriority="high" />
     ))}
@@ -423,7 +440,7 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
       דלג לתוכן הראשי
     </a>
     {!isJunction && <ScrollRoad />}
-    <Header />
+    {homeV2 ? <slot name="header" /> : <Header />}
     {!isJunction && !/^\/404\/?$/.test(Astro.url.pathname) && <ConciergeLauncher />}
     <main
       id="main-content"
@@ -458,7 +475,7 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
         <ServiceFeedback serviceName={pageTitle} servicePath={normalizedCanonical} isArabic={isArabicPage} />
       )}
     </main>
-    <Footer />
+    <Footer full={homeV2} />
     <RecommendedBadges />
     {!isJunction && <MobileBottomBar />}
     <CookieBanner />

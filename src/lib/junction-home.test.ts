@@ -40,10 +40,15 @@ test("junction component uses sign backgrounds on the signs and asphalt photo (n
   assert.ok(!c.includes("prefers-color-scheme"));
 });
 
-test("home page: no menu on the junction, old #legal link redirects to /legal/, no direct contact details", () => {
+test("home page v2: own slim header with the field/legal switch, old #legal link opens the legal world, no direct contact details", () => {
   const home = read("src/pages/index.astro");
-  assert.match(home, /location\.hash === "#legal"\) location\.replace\("\/legal\/"\)/);
-  assert.ok(!/wa\.me|tel:|mailto:/.test(home + read("src/components/junction/JunctionScene.astro") + read("src/content/junction-page.ts")));
+  assert.match(home, /location\.hash === "#legal"/);
+  assert.match(home, /<HomeHeader slot="header"/);
+  assert.match(home, /homeV2/);
+  const homeHeader = read("src/components/home-v2/HomeHeader.astro");
+  assert.match(homeHeader, /data-world-btn="field"/);
+  assert.match(homeHeader, /data-world-btn="legal"/);
+  assert.ok(!/wa\.me|tel:|mailto:/.test(home + homeHeader + read("src/data/home-v2.ts") + read("src/components/junction/JunctionScene.astro") + read("src/content/junction-page.ts")));
   const header = read("src/components/Header.astro");
   assert.match(header, /site !== "junction" && <MobileMenu \/>/);
   assert.ok(!header.includes('href="/#legal"'));

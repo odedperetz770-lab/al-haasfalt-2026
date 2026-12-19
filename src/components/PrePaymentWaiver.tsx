@@ -47,7 +47,7 @@ export function PrePaymentWaiver({
           checked={checked}
           onChange={(e: any) => handleToggle(Boolean(e?.target?.checked))}
           data-self-help-ack-check
-          className="mt-1 h-4 w-4 shrink-0 rounded border-gray-300 accent-[#1A52A6] focus-visible:ring-2 focus-visible:ring-[#1A52A6] focus-visible:ring-offset-2"
+          className="mt-1 h-4 w-4 shrink-0 rounded border-gray-300 accent-[#333C20] focus-visible:ring-2 focus-visible:ring-[#333C20] focus-visible:ring-offset-2"
         />
         <span className="leading-relaxed font-medium">
           {PRE_PAYMENT_WAIVER_TEXT}
@@ -66,7 +66,7 @@ export function PrePaymentWaiver({
           onClick={() => {
             if (checked && onCheckout) onCheckout();
           }}
-          className={`w-full rounded-xl px-6 py-3.5 text-base font-black transition-all focus-visible:ring-2 focus-visible:ring-[#1A52A6] focus-visible:ring-offset-2 ${
+          className={`w-full rounded-xl px-6 py-3.5 text-base font-black transition-all focus-visible:ring-2 focus-visible:ring-[#333C20] focus-visible:ring-offset-2 ${
             checked
               ? "bg-amber-400 hover:bg-amber-500 text-slate-950 cursor-pointer shadow-sm"
               : "bg-slate-200 text-slate-500 opacity-50 cursor-not-allowed pointer-events-none"
