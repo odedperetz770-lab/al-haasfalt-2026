@@ -47,8 +47,11 @@ export const goready = {
     rec.envLimited.push("/goready/ post-payment AI analysis + report email (finishGoReadyJob needs ANTHROPIC_API_KEY + cron)");
 
     // ---------- (b) analyzer + paid compile-report ----------
-    await s.goto("/services/legal-tech/goready/?oded=1");
-    rec.steps.push("opened /services/legal-tech/goready/ (analyzer)");
+    // /services/legal-tech/goready/ now 301s to /goready/; the analyzer lives in the portal's GoReady tab.
+    await s.goto("/services/legal-tech/?oded=1");
+    await p.locator("#tab-btn-goready").click();
+    await p.locator("#gr-dispute-type").waitFor({ state: "visible", timeout: 10000 });
+    rec.steps.push("opened /services/legal-tech/ → GoReady tab (analyzer)");
     await p.locator("#gr-dispute-type").selectOption("agent_distribution");
     await fillSel(p, "#gr-claimant-name", P.name);
     await fillSel(p, "#gr-respondent-name", "אלפא הפצה בע\"מ");
@@ -58,10 +61,20 @@ export const goready = {
     await p.setInputFiles("#gr-actuals-file", fx.pdfPath);
     await center(p.locator("#gr-analyze-btn"));
     await p.locator("#gr-analyze-btn").click();
-    await p.locator("#gr-results-section").waitFor({ state: "visible", timeout: 150000 });
+    await p.waitForFunction(() => !document.getElementById("gr-results-section")?.classList.contains("hidden") || /לא זמין כרגע/.test(document.getElementById("gr-form-feedback")?.textContent || ""), null, { timeout: 150000 });
+    if (/לא זמין כרגע/.test(await p.locator("#gr-form-feedback").innerText().catch(() => ""))) {
+      rec.envLimited.push("GoReady analyzer needs ANTHROPIC_API_KEY; without it the page stays on the form with a clear message (checked)");
+      finish(rec, await s.finalChecks("#gr-analyze-form"), await s.shot("goready"));
+      return;
+    }
     const cards = await p.locator("#gr-arguments-container input[type=checkbox]").count();
     rec.steps.push("analysis done: " + cards + " argument card(s), total gap " + (await p.locator("#gr-total-potential-gap").innerText()));
-    if (!cards) rec.problems.push("analyzer returned no argument cards");
+    if (!cards) {
+      // Without an Anthropic key the analyzer answers "needs manual review" (modelUsed: none). The customer must see that message.
+      const res = await p.locator("#gr-results-section").innerText();
+      if (/בדיקה ידנית/.test(res)) { rec.envLimited.push("GoReady analyzer needs ANTHROPIC_API_KEY; without it the page shows the manual-review message (checked)"); finish(rec, await s.finalChecks("#gr-results-section"), await s.shot("goready")); return; }
+      rec.problems.push("analyzer returned no argument cards and no manual-review message");
+    }
     for (let i = 0; i < cards; i++) { const c = p.locator("#gr-arguments-container input[type=checkbox]").nth(i); if (!(await c.isChecked())) await c.check({ force: true }).catch(() => {}); }
     const resText = await p.locator("#gr-results-section").innerText();
     for (const [src, flags] of BAD_TEXT.map((r) => [r.source, r.flags])) { const m = resText.match(new RegExp(src, flags)); if (m) rec.problems.push("analyzer results contain bad text: " + m[0]); }

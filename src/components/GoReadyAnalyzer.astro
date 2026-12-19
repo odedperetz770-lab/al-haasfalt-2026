@@ -78,7 +78,7 @@ import LineIcon from "./LineIcon.astro";
     </div>
 
     <!-- SPLIT INTAKE SECTION (EXPANDED DROPZONES) -->
-    <div class="grid md:grid-cols-2 gap-5">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 [&>*]:min-w-0">
       <!-- ZONE 1: PRIMARY EVIDENCE & DOCUMENTS -->
       <div class="p-4 sm:p-5 rounded-[9px] border-2 border-dashed border-indigo-200 bg-indigo-50/40 flex flex-col justify-between">
         <div>
@@ -444,7 +444,13 @@ import LineIcon from "./LineIcon.astro";
         }
 
         if (data.status === "needs_manual_review") {
-          showInlineFeedback(formFeedback, data.statusMessage || "הניתוח האוטומטי לא הושלם. הבקשה תעבור לבדיקה ידנית.", "warning");
+          // QA 18.12.2026: this free analyzer stores nothing and sends nothing, so nothing goes to a manual
+          // review; and an empty results box with "₪0" read as "no gap found". Stay on the form instead.
+          // TODO: ניסוח ממתין לאישור עודד.
+          showInlineFeedback(formFeedback, "הניתוח האוטומטי לא זמין כרגע. מה שכתבתם נשאר בטופס — נסו שוב בעוד כמה דקות.", "warning");
+          resultsSection?.classList.add("hidden");
+          formFeedback?.scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
         }
         allDiscrepancies = data.discrepancies || [];
         currentTimeline = data.timeline || [];

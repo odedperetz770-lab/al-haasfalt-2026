@@ -54,12 +54,16 @@ export const smallClaim = {
     rec.draftTextLength = docText.length;
     const issues = hebrewChecks(docText, [P.name, D.name, "תביעה", "8,500"]);
     for (const i of issues) rec.problems.push("draft text: " + i);
-    if (docText.length < 400) rec.problems.push("draft text is suspiciously short (" + docText.length + " chars)");
+    // Before payment the wizard shows a partial preview by design (the full draft comes after payment).
+    if (docText.length < 150) rec.problems.push("draft preview is suspiciously short (" + docText.length + " chars)");
     const chkWizard = await s.finalChecks("#sc-result-pane");
     finish(rec, chkWizard, await s.shot("small-claim"));
 
     // The PDF button: real PDF when the BROWSER binding exists, otherwise a clear Hebrew message (never a silent failure).
     const pdfBtn = p.locator("#sc-download-pdf-btn");
+    if (!(await pdfBtn.isVisible().catch(() => false))) {
+      rec.steps.push("no free draft PDF before payment (by design: the full document is delivered after payment)");
+    } else {
     await center(pdfBtn);
     const dlPromise = p.waitForEvent("download", { timeout: 15000 }).catch(() => null);
     await pdfBtn.click();
@@ -76,8 +80,13 @@ export const smallClaim = {
       if (!st) rec.problems.push("PDF button: no download and no status message");
       else rec.envLimited.push("Draft PDF (/api/documents/draft-pdf -> cvHtmlToPdf) needs the Cloudflare BROWSER binding, which wrangler --local lacks; the UI answered: '" + st.slice(0, 90) + "'");
     }
+    }
 
     // ---- filing form (step 2 of the page): evidence + contact -> payment ----
+    // The customer moves on with "לקבלת המסמך המלא" (#sc-get-full-btn), which opens step 2.
+    const getFull = p.locator("#sc-get-full-btn");
+    if (await getFull.isVisible().catch(() => false)) { await center(getFull); await getFull.click(); await p.waitForTimeout(600); }
+    await p.locator("#sc-transcript").waitFor({ state: "visible", timeout: 10000 }).catch(() => rec.problems.push("'לקבלת המסמך המלא' did not open the filing step"));
     const carried = await p.locator("#sc-carried").isVisible().catch(() => false);
     rec.steps.push("filing form: wizard data carried over = " + carried);
     const vis = async (id) => p.locator(id).first().isVisible().catch(() => false);
@@ -95,7 +104,7 @@ export const smallClaim = {
     await fillSel(p, "#sc-links", "https://example.com/receipt/12345");
     const venue = p.locator("#sc-court-venue-basis");
     if (await venue.count() && await venue.isVisible()) await venue.selectOption({ index: 1 }).catch(() => {});
-    await tick(p, "#sc-privacy");
+    if (await p.locator("#sc-privacy").count()) await tick(p, "#sc-privacy"); // merged into SelfHelpAck on the Hebrew page
     await tick(p, "#sc-self-help-ack");
     await center(p.locator("#sc-submit-btn"));
     await p.locator("#sc-submit-btn").click();

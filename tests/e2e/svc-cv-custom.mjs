@@ -7,7 +7,8 @@ export const cvCustom = {
   async run(s, rec, fx) {
     const p = s.page;
     await s.goto("/services/cv-custom/?oded=1&mode=scratch");
-    await p.locator("#lbl-mode-scratch").click();
+    await p.locator("#lbl-mode-scratch").evaluate((l) => l.scrollIntoView({ block: "center" }));
+    await p.locator("#lbl-mode-scratch input").check({ force: true });
     rec.steps.push("opened /services/cv-custom/, chose 'from scratch'");
     // photo
     await p.locator("label.cv-mini-opt", { hasText: "עם תמונה שלי" }).click();
@@ -17,6 +18,9 @@ export const cvCustom = {
     rec.steps.push("uploaded photo + consent");
     // scratch answers
     await fillSel(p, "#sc-about", "איש מכירות שטח עם 7 שנות ניסיון בענף חומרי הבניין והכלים, מנוסה בפתיחת קווי לקוחות חדשים באזור המרכז והשרון ובעבודה מול קבלנים וחנויות.");
+    // The scratch form is split into 3 panels (data-sc-panel); move on with the panel's own button.
+    const scGo = async (n) => { const b = p.locator(`[data-sc-panel]:not([hidden]) [data-sc-go="${n}"]`).first(); await b.scrollIntoViewIfNeeded(); await b.click(); await p.locator(`[data-sc-panel="${n}"]:not([hidden])`).waitFor({ timeout: 5000 }); };
+    await scGo(2);
     await fillSel(p, "#sc-co-1", "אלפא כלי עבודה בע\"מ");
     await fillSel(p, "#sc-role-1", "סוכנת מכירות שטח");
     await fillSel(p, "#sc-from-1", "2019");
@@ -33,6 +37,7 @@ export const cvCustom = {
     await fillSel(p, "#sc-from-3", "2014");
     await fillSel(p, "#sc-to-3", "2016");
     await fillSel(p, "#sc-done-3", "מכירות טלפוניות ללקוחות קיימים");
+    await scGo(3);
     await fillSel(p, "#sc-edu-inst", "המכללה למינהל, ראשון לציון");
     await fillSel(p, "#sc-edu-deg", "תעודת הסמכה במכירות ושיווק");
     await fillSel(p, "#sc-edu-year", "2016");

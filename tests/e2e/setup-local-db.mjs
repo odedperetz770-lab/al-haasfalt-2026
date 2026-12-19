@@ -8,6 +8,7 @@
 // change already exists ("duplicate column" / "already exists").
 //
 // Usage: node tests/e2e/setup-local-db.mjs [--fresh]
+import { readFileSync } from "node:fs";
 import { execSync } from "node:child_process";
 import { rmSync } from "node:fs";
 
@@ -38,7 +39,13 @@ const KNOWN_COLUMN_FIXES = {
 for (let i = 0; i < 40; i++) {
   const r = sh("npx wrangler d1 migrations apply DB --local");
   if (r.ok && !/ERROR/.test(r.out)) {
-    console.log("local D1: all migrations applied");
+    // Production-only columns (prod-schema-parity.sql): without them order numbers, email retries and
+    // secure-link expiry fail locally while they work live. A column that already exists is skipped.
+    const parity = readFileSync(new URL("./prod-schema-parity.sql", import.meta.url), "utf8")
+      .split("\n").filter((l) => /^(ALTER|CREATE)/.test(l));
+    let added = 0;
+    for (const stmt of parity) { const r2 = sh(`npx wrangler d1 execute DB --local --command "${stmt}"`); if (r2.ok) added++; }
+    console.log(`local D1: all migrations applied; production parity: ${added}/${parity.length} statements`);
     process.exit(0);
   }
   const pending = (sh("npx wrangler d1 migrations list DB --local").out.match(/\d{4}_[a-z0-9_]+\.sql/) || [])[0];
