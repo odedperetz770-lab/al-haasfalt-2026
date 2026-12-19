@@ -246,7 +246,8 @@ export function lookupFieldTip(
   for (const entry of FIELD_TIPS) {
     if (entry.modes && !entry.modes.includes(mode)) continue;
     if (entry.nonNumericOnly && isNumeric) continue;
-    if (entry.match.test(key)) {
+    // id and name are also tested alone: anchored patterns like ^name$ never matched the combined "name name" key (QA 20.12.2026).
+    if (entry.match.test(key) || (id && entry.match.test(id)) || (name && entry.match.test(name))) {
       return { kind: entry.kind, hint: entry.hint, example: entry.example };
     }
   }
