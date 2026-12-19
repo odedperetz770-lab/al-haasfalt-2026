@@ -76,7 +76,12 @@ async function main() {
       rec.consoleNoise = [...new Set(s.noise)].slice(0, 10);
       rec.timings = s.timings;
       for (const t of s.timings) if (t.ms > (REAL ? 60000 : 10000)) rec.problems.push(`slow request ${t.method} ${t.url} ${t.ms}ms`);
-      for (const t of s.timings) if (t.status >= 500 && !(t.status === 503 && /draft-pdf/.test(t.url))) rec.problems.push(`HTTP ${t.status} from ${t.method} ${t.url}`);
+      for (const t of s.timings) {
+        if (t.status < 500 || (t.status === 503 && /draft-pdf/.test(t.url))) continue;
+        // Company lookup proxies the public company registry, which the sandbox cannot reach.
+        if (t.status === 502 && /\/api\/company\/search/.test(t.url)) { if (!rec.envLimited.some((x) => x.includes("company/search"))) rec.envLimited.push("/api/company/search needs the external company registry (no network here)"); continue; }
+        rec.problems.push(`HTTP ${t.status} from ${t.method} ${t.url}`);
+      }
       if (s.consoleErrors.length) rec.problems.push(`${s.consoleErrors.length} console error(s): ${s.consoleErrors.slice(0, 3).join(" || ")}`);
       rec.api = api;
       if (rec.problems.length) rec.status = "FAIL";

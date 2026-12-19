@@ -49,13 +49,15 @@ export const driverShield = {
     await next();
     // step 4: summary + consent + submit
     await p.locator("#driver-self-help-ack").waitFor({ state: "visible" });
-    if (track === "police") await fillSel(p, F("driverLicenseYears"), "12 שנים, ללא פסילות ב-5 השנים האחרונות");
+    // The licence-years field shows only for a warning request (police fieldset #driver-warning-fieldset).
+    if (track === "police" && await p.locator(F("driverLicenseYears")).isVisible()) await fillSel(p, F("driverLicenseYears"), "12 שנים, ללא פסילות ב-5 השנים האחרונות");
     await fillSel(p, '#driver-shield-form [name="notes"]', "קיבלתי את הדוח בזמן פריקת סחורה אצל לקוח. השלט במקום לא היה ברור ולא היה מסומן איסור חניה בצבע אדום-לבן. צירפתי תמונות מהמקום.");
     await p.locator("#driver-self-help-ack").waitFor({ state: "visible" });
     const summary = await p.locator("[data-wizard-summary]").first().innerText();
-    if (!summary.includes(P.name)) rec.problems.push("wizard summary does not show the customer's name");
+    if (!summary.includes(P.name)) rec.problems.push("wizard summary does not show the customer's name: " + summary.replace(/\s+/g, " ").slice(0, 300));
     await tick(p, "#driver-self-help-ack");
-    await tick(p, "#driver-privacy");
+    // The separate privacy box was merged into SelfHelpAck; tick it only if a page version still has it.
+    if (await p.locator("#driver-privacy").count()) await tick(p, "#driver-privacy");
     await center(p.locator("#driver-submit-btn"));
     await p.locator("#driver-submit-btn").click();
     await p.waitForFunction(() => !!document.querySelector('[data-payment-gate="driver-shield"].is-unlocked') || document.getElementById("driver-status")?.classList.contains("bg-red-50"), null, { timeout: 45000 });

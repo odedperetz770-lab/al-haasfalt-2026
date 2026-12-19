@@ -182,7 +182,8 @@
       const ic = document.createElement("div");
       ic.className = "fw-sum-icon text-[var(--color-sign-blue)]";
       ic.setAttribute("aria-hidden", "true");
-      ic.innerHTML = iconSvg;
+      // LINE_ICONS holds path data only: wrap it, or the icon is blank (QA 18.12.2026).
+      ic.innerHTML = `<svg class="line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">${iconSvg || LINE_ICONS.doc}</svg>`;
       const body = document.createElement("div");
       body.style.minWidth = "0";
       const b = document.createElement("b");
@@ -199,9 +200,15 @@
       items.push(item);
     };
     steps.slice(0, upto).forEach((step, i) => {
+      // Past steps are themselves [hidden] while the summary step shows; only hiding INSIDE the step counts
+      // (QA 18.12.2026: the summary listed nothing but the files count).
+      const hiddenIn = (el: Element) => {
+        for (let a: Element | null = el; a && a !== step; a = a.parentElement) if (a.hasAttribute("hidden") || a.classList.contains("hidden")) return true;
+        return false;
+      };
       const used: Element[] = [];
       step.querySelectorAll("fieldset").forEach((fs) => {
-        if (fs.closest("[data-wizard-summary-skip]") || fs.closest("[hidden], .hidden")) return;
+        if (fs.closest("[data-wizard-summary-skip]") || hiddenIn(fs)) return;
         const legend = fs.querySelector("legend");
         const title = legend ? getVisibleText(legend) : "";
         const value = fieldValue(fs, title);
@@ -211,7 +218,7 @@
         }
       });
       step.querySelectorAll("label").forEach((label) => {
-        if (label.closest("[data-wizard-summary-skip]") || label.closest("[hidden], .hidden")) return;
+        if (label.closest("[data-wizard-summary-skip]") || hiddenIn(label)) return;
         if (used.some((u) => u.contains(label))) return;
         // A label with for= points at its field; otherwise the field lives in the label's parent.
         const target = label.htmlFor ? document.getElementById(label.htmlFor) : null;
@@ -219,7 +226,7 @@
         // Skip labels that wrap a control (checkboxes, sub-fields) and sub-labels of a field already listed.
         if (!box || label.querySelector("input, select, textarea")) return;
         if (!target && used.some((u) => u.contains(box))) return;
-        if (box.closest("[hidden], .hidden")) return;
+        if (hiddenIn(box)) return;
         used.push(box);
         const title = getVisibleText(label);
         let value = fieldValue(box, title);
@@ -233,7 +240,7 @@
         if (title && value) add(iconSvgFor(title, box.matches("input, textarea, select") ? box : box.querySelector("input, textarea, select")), title, value, i);
       });
       const files = step.querySelectorAll(".fup-card").length;
-      if (files) add(LINE_ICONS.clip, "קבצים שצורפו", `${files} קבצים`, i);
+      if (files) add(LINE_ICONS.paperclip, "קבצים שצורפו", `${files} קבצים`, i);
     });
     return items;
   }

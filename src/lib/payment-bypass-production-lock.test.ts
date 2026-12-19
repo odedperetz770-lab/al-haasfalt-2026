@@ -52,3 +52,11 @@ test("CV and shared payment client code contain zero test-bypass or 100%-coupon 
     assert.ok(!src.includes("showFreePath"), `${rel} must not expose showFreePath client bypass`);
   }
 });
+
+// QA 18.12.2026: the local e2e sandbox switch must never ship in a deployed config.
+{
+  const { readFileSync, readdirSync } = await import("node:fs");
+  for (const f of readdirSync(".").filter((n) => /^wrangler.*\.(jsonc?|toml)$/.test(n))) {
+    assert.ok(!readFileSync(f, "utf8").includes("E2E_LOCAL_PAYPAL_SANDBOX"), `${f} must not set E2E_LOCAL_PAYPAL_SANDBOX`);
+  }
+}

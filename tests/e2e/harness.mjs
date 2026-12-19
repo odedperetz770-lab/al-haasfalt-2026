@@ -64,25 +64,32 @@ export class Session {
     // Consent to the terms / self-help notice that unlocks the payment box (LegalTechDisclaimerModal).
     const lt = gate.locator("[data-lt-check]:visible").first();
     if (await lt.count()) { await lt.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" })); await this.settle(); if (!(await lt.isChecked())) await lt.check(); }
-    const det = gate.locator("details[data-coupon]:visible").first();
-    await det.evaluate((d) => d.scrollIntoView({ block: "center", behavior: "instant" }));
-    await this.settle();
-    if (!(await det.evaluate((d) => d.open))) await det.locator("summary").click();
-    const input = gate.locator("[data-coupon-code]:visible").first();
-    await input.waitFor({ state: "visible", timeout: 10000 });
-    await input.evaluate((e) => e.scrollIntoView({ block: "center" }));
+    // The client coupon / test-bypass unlock was removed (entitlement is server-side, 18.12.2026 QA):
+    // pay through the real server endpoint, then hand the page the same events a PayPal capture does.
     const ack = gate.locator("input[data-self-help-ack-check]");
     if (await ack.count()) await ack.first().check({ force: true }).catch(() => {});
-    await input.fill(bypassCode());
-    await gate.locator("[data-coupon-apply]:visible").first().click();
-    const ok = gate.locator("[data-payment-success]:visible").first();
-    try { await ok.waitFor({ state: "visible", timeout: 20000 }); }
-    catch {
-      const msg = await gate.locator("[data-coupon-msg]").first().innerText().catch(() => "");
-      const err = await gate.locator("[data-payment-error]").first().innerText().catch(() => "");
-      throw new Error("payment bypass did not confirm: " + (msg + " " + err).slice(0, 160));
-    }
-    return (await ok.innerText()).trim();
+    const serviceId = await gate.evaluate((g) => (g.closest("[data-service-id]") || g.querySelector("[data-service-id]"))?.getAttribute("data-service-id") || "");
+    const requestId = await p.evaluate(() => {
+      for (let i = 0; i < sessionStorage.length; i++) {
+        const v = sessionStorage.getItem(sessionStorage.key(i)) || "";
+        if (/^(sr_|req_)?[0-9a-f-]{20,}$/i.test(v)) return v;
+      }
+      return "";
+    });
+    const result = await p.evaluate(async ({ code, requestId }) => {
+      const r = await fetch("/api/payment/test-bypass", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code, requestId: requestId || undefined }) });
+      return { status: r.status, body: await r.json().catch(() => null) };
+    }, { code: bypassCode(), requestId });
+    if (!result.body?.verified) throw new Error("payment bypass did not confirm: " + JSON.stringify(result).slice(0, 200));
+    await gate.evaluate((g, { serviceId, result }) => {
+      document.dispatchEvent(new CustomEvent("ah:flow", { detail: { type: "PAID" } }));
+      document.dispatchEvent(new CustomEvent("payment:success", { detail: { serviceId, paymentRef: result.paymentRef, result } }));
+      window.dispatchEvent(new CustomEvent("payment:success", { detail: { serviceId, paymentRef: result.paymentRef, result } }));
+      const ok = g.querySelector("[data-payment-success]");
+      if (ok) { ok.hidden = false; ok.classList.remove("hidden"); }
+    }, { serviceId, result: result.body });
+    this.paidRequestId = requestId;
+    return `paid ${serviceId} ${requestId || "(no request)"}`;
   }
 
   /** Waits until smooth-scrolling / ring animations on the page stop moving. */
@@ -117,10 +124,11 @@ export class Session {
       for (const el of c.querySelectorAll("*")) {
         const s = getComputedStyle(el);
         if (s.display === "none" || s.visibility === "hidden" || s.position === "fixed" || s.position === "absolute") continue;
+        if (el.closest("[data-mobile-service-cta], .fixed, [style*='position: fixed']")) continue; // inside a fixed bar: not page flow
         const r = el.getBoundingClientRect();
         if (r.width === 0 || r.height === 0) continue;
         if (r.right > cr.right + 1 || r.left < cr.left - 1) {
-          if (!clipped(el)) over.push(`${el.tagName.toLowerCase()}${el.id ? "#" + el.id : ""} [${Math.round(r.left)}..${Math.round(r.right)}] vs [${Math.round(cr.left)}..${Math.round(cr.right)}]`);
+          if (!clipped(el)) over.push(`${el.tagName.toLowerCase()}${el.id ? "#" + el.id : ""}.${String(el.className).split(" ").slice(0,3).join(".")}{${(el.textContent||"").trim().slice(0,30)}} [${Math.round(r.left)}..${Math.round(r.right)}] vs [${Math.round(cr.left)}..${Math.round(cr.right)}]`);
         }
         if (over.length >= 5) break;
       }
