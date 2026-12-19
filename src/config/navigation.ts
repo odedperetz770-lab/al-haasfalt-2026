@@ -10,7 +10,7 @@ export type LectureStatus = "soon" | "booking";
  * Single-line switch for the homepage lecture banner (Item 30).
  * "soon" = waitlist ("בקרוב" + "עדכנו אותי"), "booking" = live booking ("לפרטים ולהזמנה").
  */
-export const lectureStatus: LectureStatus = "soon";
+export const lectureStatus: LectureStatus = "booking"; // Oded 20.12.2026: the lecture is open for booking
 
 export interface NavItem {
   href: string;

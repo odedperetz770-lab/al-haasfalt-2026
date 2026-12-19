@@ -171,7 +171,6 @@ const office = LECTURE_IMAGES.officeField;
         </div>
         <div class="lp-box">
           <form id="lecture-inquiry-form" class="lp-form" novalidate>
-            <p class="lp-req-note">השדות המסומנים ב-<span aria-hidden="true">*</span> הם חובה.</p>
             <div class="lp-field">
               <label for="lec-name">שם <span class="lp-req" aria-hidden="true">*</span></label>
               <input id="lec-name" name="name" type="text" required minlength="2" maxlength="100" autocomplete="name" />
@@ -211,7 +210,7 @@ const office = LECTURE_IMAGES.officeField;
     </section>
   </div>
 
-  <script is:inline define:vars={{ thanks: P.join.thanks }}>
+  <script is:inline define:vars={{ thanks: P.join.thanks, reqLabel: P.join.requestLabel, reqMessage: P.join.requestMessage }}>
     (function () {
       var form = document.getElementById("lecture-inquiry-form");
       var statusEl = document.getElementById("lecture-inquiry-status");
@@ -230,7 +229,7 @@ const office = LECTURE_IMAGES.officeField;
         var email = String(d.get("email") || "").trim();
         var company = String(d.get("company_or_role") || "").trim();
         // Same request as the previous lecture-updates form (category, labels, fields).
-        var catLabel = "הרצאה – עדכון כשתהיה מוכנה";
+        var catLabel = reqLabel;
         var label = submit.innerHTML;
         submit.disabled = true;
         submit.textContent = "שולח...";
@@ -246,7 +245,7 @@ const office = LECTURE_IMAGES.officeField;
               email: email,
               phone: "",
               company_or_role: company,
-              message: company ? "חברה או תפקיד: " + company : "הרשמה לעדכון כשההרצאה תהיה מוכנה",
+              message: company ? "חברה או תפקיד: " + company : reqMessage,
             }),
           });
           var body = await res.json().catch(function () { return null; });

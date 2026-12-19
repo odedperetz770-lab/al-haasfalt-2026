@@ -5,8 +5,8 @@ import { lectureStatus } from "../config/navigation.ts";
 
 const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
 
-test("lectureStatus defaults to 'soon' in src/config/navigation.ts", () => {
-  assert.equal(lectureStatus, "soon");
+test("lectureStatus is 'booking' (Oded, 20.12.2026: the lecture is open for booking)", () => {
+  assert.equal(lectureStatus, "booking");
 });
 
 test("LectureBanner hero-strip supports both soon and booking states with exact lecture title", () => {

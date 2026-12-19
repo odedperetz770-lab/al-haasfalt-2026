@@ -1,3 +1,4 @@
+import { lectureStatus } from "../config/navigation";
 /**
  * Lecture page + home band copy (13.12.2026).
  * Source: lecture-draft/draft-lecture-page.html (lecture-command-v4), approved by Oded. Texts are copied as-is:
@@ -38,7 +39,9 @@ export const LECTURE_HOME_BAND = {
   title: "על האספלט",
   text: "מכירות שטח שבונות יחסים. לכל מי שעובד מול לקוחות.",
   primary: { label: "מה יש בהרצאה", href: "/services/lectures/" },
-  secondary: { label: "עדכנו אותי", href: "/services/lectures/#join" },
+  secondary: lectureStatus === "booking"
+    ? { label: "להזמנת הרצאה", href: "/services/lectures/#join" }
+    : { label: "עדכנו אותי", href: "/services/lectures/#join" },
 };
 
 export const LECTURE_PAGE = {
@@ -124,17 +127,33 @@ export const LECTURE_PAGE = {
     tags: ["יפן · הודו · ישראל", "מתאגיד ענק ועד עסק קטן בגולן", "סוכן בשטח ומנהל צוותים"],
     note: "העקרונות לא תלויים במוצר. הם עובדים בכל ענף שיש בו סוכן, רכב ולקוח.",
   },
-  join: {
-    title: "רוצים את ההרצאה לצוות שלכם?",
-    lead: "השאירו פרטים, ותקבלו הודעה אחת כשאפשר להזמין. בלי רשימת תפוצה.",
-    small: "הפרטים משמשים רק לעדכון על ההרצאה.",
-    submit: "עדכנו אותי",
-    thanks: "תודה. נעדכן אתכם כשההרצאה תהיה מוכנה.",
-  },
+  // Booking copy (20.12.2026) reuses the site's existing booking wording (service-faq / lecture-copy booking).
+  join: lectureStatus === "booking"
+    ? {
+        title: "רוצים את ההרצאה לצוות שלכם?",
+        lead: "השאירו פרטים ונחזור אליכם לקביעת מועד. ההרצאה מתקיימת אצלכם בחברה.",
+        small: "הפרטים משמשים רק לתיאום ההרצאה.",
+        submit: "להזמנת הרצאה",
+        thanks: "תודה. נחזור אליכם לקביעת מועד.",
+        requestLabel: "הרצאה – בקשה להזמנה לצוות",
+        requestMessage: "בקשה להזמנת הרצאה",
+      }
+    : {
+        title: "רוצים את ההרצאה לצוות שלכם?",
+        lead: "השאירו פרטים, ותקבלו הודעה אחת כשאפשר להזמין. בלי רשימת תפוצה.",
+        small: "הפרטים משמשים רק לעדכון על ההרצאה.",
+        submit: "עדכנו אותי",
+        thanks: "תודה. נעדכן אתכם כשההרצאה תהיה מוכנה.",
+        requestLabel: "הרצאה – עדכון כשתהיה מוכנה",
+        requestMessage: "הרשמה לעדכון כשההרצאה תהיה מוכנה",
+      },
+
   faq: {
     title: "שאלות",
     items: [
-      ["מתי אפשר להזמין?", "ההרצאה בשלבי סיום. השאירו פרטים ותקבלו הודעה אחת כשאפשר להזמין."],
+      lectureStatus === "booking"
+        ? ["איך מזמינים הרצאה לחברה?", "משאירים פרטים בטופס שבעמוד וחוזרים אליכם לקביעת מועד. ההרצאה מתקיימת אצלכם בחברה."]
+        : ["מתי אפשר להזמין?", "ההרצאה בשלבי סיום. השאירו פרטים ותקבלו הודעה אחת כשאפשר להזמין."],
       ["למי ההרצאה מתאימה?", "לכל מי שעובד מול לקוחות, חדשים וותיקים."],
       ["האם מתאימים אותה לענף שלנו?", "כן. לפני ההרצאה עוברים יחד על הענף ועל האתגרים שלכם."],
     ] as [string, string][],
