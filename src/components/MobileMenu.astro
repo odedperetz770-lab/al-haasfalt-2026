@@ -1,6 +1,6 @@
 ---
 import { DOCS_HUB_HREF } from "../lib/documents-hub";
-import { siteForPath } from "../config/site-areas";
+import { siteForPath, worldForHref } from "../config/site-areas";
 // Compact mobile menu (22א + 22ב): 6 main rows, single-open accordion, every target appears once.
 const current = Astro.url.pathname.replace(/\/+$/, "") || "/";
 const isArabic = current.startsWith("/ar");
@@ -46,22 +46,34 @@ const navBottomLinks = [
   ...(!isArabic ? [{ href: "/services/lectures/", label: "הרצאה למכירות שטח" }] : []),
 ];
 
-const siteTools = {
-  title: isLegalSite ? "כלים ומשפט" : "שירותי שטח וכלים",
-  items: isLegalSite
-    ? [{ href: "/goready/", label: "מגיעים מוכנים" }, { href: "/tools/deadlines/", label: "מחשבון מועדים" }, { href: "/tools/debt-calculator/", label: "מחשבון חוב וריבית" }, { href: "/database/", label: "מאגר עסקים" }]
-    : [
-        { href: "/shetach/jobs/", label: "לוח משרות שטח" },
-        { href: "/tools/ats-check/", label: "בדיקת קו״ח חינם" },
-        { href: "/database/", label: "מאגר עסקים" },
-        { href: "/tools/interview-questions/", label: "שאלות לראיון שטח" },
-        { href: "/services/field-agent-calculator/", label: "מחשבון שכר לסוכן שטח" },
-        { href: "/tools/onboarding-checklist/", label: "צ׳קליסט חפיפה" },
-        { href: "/goready/", label: "מגיעים מוכנים" },
-        { href: "/documents/proofreading/", label: "הגהה" },
-        { href: "/documents/articles/", label: "מאמרים" },
-      ],
-};
+// 19.12.2026 (Oded): the menu lists only the chosen world's services (html[data-world], rule in global.css),
+// plus one small link to the other world. Blog, home, questions, account and contact stay in both worlds.
+// Arabic pages keep their previous menu (no world filter).
+const worldOnly = (href: string) => (isArabic ? undefined : worldForHref(href));
+const siteToolsByWorld = [
+  {
+    world: "field" as const,
+    id: "mm-tools-heading",
+    title: "שירותי שטח וכלים",
+    items: [
+      { href: "/shetach/jobs/", label: "לוח משרות שטח" },
+      { href: "/tools/ats-check/", label: "בדיקת קו״ח חינם" },
+      { href: "/database/", label: "מאגר עסקים" },
+      { href: "/tools/interview-questions/", label: "שאלות לראיון שטח" },
+      { href: "/services/field-agent-calculator/", label: "מחשבון שכר לסוכן שטח" },
+      { href: "/tools/onboarding-checklist/", label: "צ׳קליסט חפיפה" },
+      { href: "/goready/", label: "מגיעים מוכנים" },
+      { href: "/documents/proofreading/", label: "הגהה" },
+      { href: "/documents/articles/", label: "מאמרים" },
+    ],
+  },
+  {
+    world: "legal" as const,
+    id: "mm-tools-legal-heading",
+    title: "כלים ומשפט",
+    items: [{ href: "/goready/", label: "מגיעים מוכנים" }, { href: "/tools/deadlines/", label: "מחשבון מועדים" }, { href: "/tools/debt-calculator/", label: "מחשבון חוב וריבית" }, { href: "/database/", label: "מאגר עסקים" }],
+  },
+];
 ---
 
 <!-- The word "תפריט" next to the icon for non-technical users -->
@@ -123,6 +135,7 @@ const siteTools = {
           href={isArabic ? "/ar/cv/" : "/services/cv/"}
           data-astro-prefetch="hover"
           class="mobile-menu-link mm-row"
+          data-world-only={worldOnly("/services/cv/")}
           aria-current={isCurrent(isArabic ? "/ar/cv/" : "/services/cv/") ? "page" : undefined}
         >
           <span>{isArabic ? "السيرة الذاتية" : "קורות חיים"}</span><span class="mm-arrow" aria-hidden="true">←</span>
@@ -131,14 +144,14 @@ const siteTools = {
 
       <!-- Rows 2-4: 3 single-open accordions unified across the whole site -->
       <div class="mm-accordions space-y-2">
-        <details class="mm-fold" name="mm-groups" data-mm-legal>
+        <details class="mm-fold" name="mm-groups" data-mm-legal data-world-only={isArabic ? undefined : "legal"}>
           <summary>
             <span id="mm-legal-heading">{isArabic ? "المساعدة القانونية" : "אספלט ליגל"}</span>
             <span class="mm-sign" aria-hidden="true"><span aria-hidden="true" class="mm-sign-closed">+</span><span aria-hidden="true" class="mm-sign-open">−</span></span>
           </summary>
           <nav class="mm-fold-body" aria-labelledby="mm-legal-heading">
             {legalHelpLinks.map((q) => (
-              <a href={q.href} data-astro-prefetch="hover" class="mobile-menu-link mm-docs-item" aria-current={isCurrent(q.href) ? "page" : undefined}>
+              <a href={q.href} data-astro-prefetch="hover" class="mobile-menu-link mm-docs-item" data-world-only={worldOnly(q.href)} aria-current={isCurrent(q.href) ? "page" : undefined}>
                 <span>{q.label}</span><span class="mm-arrow" aria-hidden="true">←</span>
               </a>
             ))}
@@ -148,14 +161,14 @@ const siteTools = {
           </nav>
         </details>
 
-        <details class="mm-fold" name="mm-groups">
+        <details class="mm-fold" name="mm-groups" data-world-only={isArabic ? undefined : "legal"}>
           <summary>
             <span>{isArabic ? "مستندات وقوالب" : "מסמכים ותבניות"}</span>
             <span class="mm-sign" aria-hidden="true"><span aria-hidden="true" class="mm-sign-closed">+</span><span aria-hidden="true" class="mm-sign-open">−</span></span>
           </summary>
           <div id="mm-docs-panel" class="mm-fold-body">
             {docsLinks.map((d) => (
-              <a href={d.href} data-astro-prefetch="hover" class="mobile-menu-link mm-docs-item" aria-current={isCurrent(d.href) ? "page" : undefined}>
+              <a href={d.href} data-astro-prefetch="hover" class="mobile-menu-link mm-docs-item" data-world-only={worldOnly(d.href)} aria-current={isCurrent(d.href) ? "page" : undefined}>
                 <span>{d.label}</span><span class="mm-arrow" aria-hidden="true">←</span>
               </a>
             ))}
@@ -165,21 +178,21 @@ const siteTools = {
           </div>
         </details>
 
-        {!isArabic && (
-        <details class="mm-fold" name="mm-groups">
+        {!isArabic && siteToolsByWorld.map((g) => (
+        <details class="mm-fold" name="mm-groups" data-world-only={g.world}>
           <summary>
-            <span id="mm-tools-heading">{siteTools.title}</span>
+            <span id={g.id}>{g.title}</span>
             <span class="mm-sign" aria-hidden="true"><span aria-hidden="true" class="mm-sign-closed">+</span><span aria-hidden="true" class="mm-sign-open">−</span></span>
           </summary>
-          <nav class="mm-fold-body" aria-labelledby="mm-tools-heading">
-            {siteTools.items.map((item) => (
-              <a href={item.href} data-astro-prefetch="hover" class="mobile-menu-link mm-docs-item" aria-current={isCurrent(item.href) ? "page" : undefined}>
+          <nav class="mm-fold-body" aria-labelledby={g.id}>
+            {g.items.map((item) => (
+              <a href={item.href} data-astro-prefetch="hover" class="mobile-menu-link mm-docs-item" data-world-only={worldOnly(item.href)} aria-current={isCurrent(item.href) ? "page" : undefined}>
                 <span>{item.label}</span><span class="mm-arrow" aria-hidden="true">←</span>
               </a>
             ))}
           </nav>
         </details>
-        )}
+        ))}
 
         {isArabic && (
         <details class="mm-fold" name="mm-groups">
@@ -216,6 +229,13 @@ const siteTools = {
         )}
       </div>
 
+      {!isArabic && (
+        <nav class="mm-world-switch" aria-label="מעבר בין שטח לליגל">
+          <a href="/legal/" class="mobile-menu-link mm-switch" data-world-switch="legal" data-world-only="field">לשירותי ליגל <span aria-hidden="true">←</span></a>
+          <a href="/shetach/" class="mobile-menu-link mm-switch" data-world-switch="field" data-world-only="legal">לשירותי שטח <span aria-hidden="true">←</span></a>
+        </nav>
+      )}
+
       <!-- Rows 5-6: Knowledge & Lectures -->
       {navBottomLinks.length > 0 && (
       <nav class="mm-list" aria-label={isArabic ? "مقالات ومحاضرات" : "ידע והרצאות"}>
@@ -226,6 +246,7 @@ const siteTools = {
               href={item.href}
               data-astro-prefetch="hover"
               class="mobile-menu-link mm-row"
+              data-world-only={item.href === "/blog/" ? undefined : worldOnly(item.href)}
               aria-current={active ? "page" : undefined}
             >
               <span>{item.label}</span><span class="mm-arrow" aria-hidden="true">←</span>
@@ -425,6 +446,19 @@ const siteTools = {
   }
   .mm-arrow { color: var(--color-sign-blue); font-size: 0.9375rem; font-weight: 700; }
 
+  /* 19.12.2026: the one small link to the other world's services. */
+  .mm-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 4px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #3f4a28;
+    text-decoration: none;
+  }
+  .mm-switch:hover { color: #222120; }
   .mm-all {
     margin-top: 0.5rem;
     display: flex;

@@ -22,54 +22,42 @@
     gap: 0.65rem;
     padding: 0.75rem 0.85rem;
     border-radius: 9px;
-    border: 1.5px solid #e2e5e9;
-    background: #f8fafc;
-    color: #0f1a2b;
+    border: 1.5px solid #d9dcc8;
+    background: #fffbf4;
+    color: #222120;
     font-size: 0.9375rem;
     line-height: 1.45;
     max-width: 100%;
     box-sizing: border-box;
   }
+  /* 19.12.2026 (Oded): bubble in the site palette, never yellow. Idle/think = cream with olive edge,
+     good = soft olive-green tint, fix = soft terracotta tint; text always ink. */
+  .konus-bubble[data-state="think"] {
+    background: #fffbf4;
+    border-color: #5b6b3a;
+    color: #222120;
+  }
   .konus-bubble[data-state="good"] {
-    background: #ecfdf5;
-    border-color: #0f7a4f;
-    color: #064e3b;
+    background: #eef2e4;
+    border-color: #5b6b3a;
+    color: #222120;
   }
   .konus-bubble[data-state="fix"] {
-    background: #fefce8;
-    border-color: #ca8a04;
-    color: #713f12;
+    background: #fbefe9;
+    border-color: #b5533c;
+    color: #222120;
   }
   .konus-avatar {
     position: relative;
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 51px;
     flex: none;
   }
-  .konus-badge {
-    position: absolute;
-    top: -4px;
-    inset-inline-end: -4px;
-    width: 18px;
-    height: 18px;
-    border-radius: 999px;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    font-size: 11px;
-    font-weight: 900;
-    line-height: 1;
-  }
-  .konus-bubble[data-state="good"] .konus-badge--good {
-    display: inline-flex;
-    background: #0f7a4f;
-    color: #ffffff;
-  }
-  .konus-bubble[data-state="fix"] .konus-badge--fix {
-    display: inline-flex;
-    background: #f2c200;
-    color: #111111;
-    border-radius: 4px;
+  .konus-avatar svg {
+    display: block;
+    width: 44px;
+    height: 51px;
+    overflow: visible;
   }
   .konus-bubble[data-state="good"] .konus-avatar {
     animation: konus-hop 320ms ease-out;
@@ -198,15 +186,46 @@
       "walla.co.li": "walla.co.il",
     };
 
-    const CONE_SVG =
-      '<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">' +
-      '<rect x="6" y="33" width="28" height="4.5" rx="2" fill="#3A3D42" />' +
-      '<path d="M18 6h4l8 27H10L18 6z" fill="#E8590C" />' +
-      '<path d="M15.8 14h8.4l1.3 4.4H14.5L15.8 14z" fill="#FFFFFF" />' +
-      '<path d="M13.2 22.8h13.6l1.3 4.2H11.9l1.3-4.2z" fill="#FFFFFF" />' +
-      '<circle cx="17.5" cy="11.2" r="1.2" fill="#111111" />' +
-      '<circle cx="22.5" cy="11.2" r="1.2" fill="#111111" />' +
-      "</svg>";
+    // Oded's approved mockup "העוזר בטופס: קונוס" (12.12.2026), drawn as is: full face (eyes + mouth) and four states.
+    // idle = מסביר, think = חושב (three dots as the mouth), good = כל הכבוד (green check badge),
+    // fix = לא לא בעדינות (triangle badge with !).
+    type ConeState = "idle" | "think" | "good" | "fix";
+    function coneSvg(s: ConeState): string {
+      const o = "#E8590C";
+      let eyes: string;
+      let mouth = "";
+      let badge = "";
+      if (s === "good") {
+        eyes = '<path d="M24 29q3.5-4 7 0M34 29q3.5-4 7 0" fill="none" stroke="#0F1A2B" stroke-width="2.4" stroke-linecap="round"/>';
+        mouth = '<path d="M27 49q5.5 4.5 11 0" fill="none" stroke="#0F1A2B" stroke-width="2.4" stroke-linecap="round"/>';
+        badge =
+          '<circle cx="51" cy="12" r="9" fill="#0F7A4F"/><path d="M46.5 12l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+      } else if (s === "fix") {
+        eyes =
+          '<circle cx="27.5" cy="29" r="3.4" fill="#fff" stroke="#0F1A2B" stroke-width="1.4"/><circle cx="37.5" cy="29" r="3.4" fill="#fff" stroke="#0F1A2B" stroke-width="1.4"/><circle cx="27.5" cy="30.2" r="1.7" fill="#0F1A2B"/><circle cx="37.5" cy="30.2" r="1.7" fill="#0F1A2B"/><path d="M23 23.5l7 1.5M42 23.5l-7 1.5" stroke="#0F1A2B" stroke-width="2" stroke-linecap="round"/>';
+        mouth = '<path d="M28.5 50h8" stroke="#0F1A2B" stroke-width="2.4" stroke-linecap="round"/>';
+        badge =
+          '<path d="M51 3l9 16H42z" fill="#F2C200" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><path d="M51 8.5v5" stroke="#111" stroke-width="2.2" stroke-linecap="round"/><circle cx="51" cy="16.3" r="1.2" fill="#111"/>';
+      } else if (s === "think") {
+        eyes =
+          '<circle cx="27.5" cy="29" r="3.4" fill="#fff" stroke="#0F1A2B" stroke-width="1.4"/><circle cx="37.5" cy="29" r="3.4" fill="#fff" stroke="#0F1A2B" stroke-width="1.4"/><circle cx="28.7" cy="27.6" r="1.7" fill="#0F1A2B"/><circle cx="38.7" cy="27.6" r="1.7" fill="#0F1A2B"/>';
+        mouth =
+          '<circle cx="27.5" cy="50" r="1.5" fill="#0F1A2B"/><circle cx="32.5" cy="50" r="1.5" fill="#0F1A2B"/><circle cx="37.5" cy="50" r="1.5" fill="#0F1A2B"/>';
+      } else {
+        eyes =
+          '<circle cx="27.5" cy="29" r="3.4" fill="#fff" stroke="#0F1A2B" stroke-width="1.4"/><circle cx="37.5" cy="29" r="3.4" fill="#fff" stroke="#0F1A2B" stroke-width="1.4"/><circle cx="27" cy="29.5" r="1.7" fill="#0F1A2B"/><circle cx="37" cy="29.5" r="1.7" fill="#0F1A2B"/>';
+        mouth = '<path d="M28 48.5q4.5 3 9 0" fill="none" stroke="#0F1A2B" stroke-width="2.3" stroke-linecap="round"/>';
+      }
+      return (
+        '<svg viewBox="0 0 64 74" aria-hidden="true" data-cone-state="' + s + '"><rect x="7" y="64" width="50" height="8" rx="2" fill="#3A3D42"/>' +
+        '<path d="M27 6h11l15 58H12z" fill="' + o + '"/><path d="M22.5 22h20l3.2 12.5H19.3zM16.8 43.5h31.4l2.6 10H14.2z" fill="#fff"/>' +
+        eyes + mouth + badge + "</svg>"
+      );
+    }
+    // Expose for the QA page that shows all four states side by side.
+    (window as any).__alhConeSvg = coneSvg;
+    const reduceMotion = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const THINK_MS = reduceMotion ? 0 : 280;
 
     interface FieldSpec {
       kind: "name" | "phone" | "email" | "role" | "summary" | "achievements" | "year" | "plate" | "idnum" | "amount" | "date" | "tip" | "choice" | "generic";
@@ -372,6 +391,8 @@
       hasValidated: boolean;
       stuckTimer: number | null;
       typingTimer: number | null;
+      thinkTimer: number | null;
+      avatarEl: HTMLElement;
     }
     const states = new WeakMap<Field, State>();
     let seq = 0;
@@ -442,9 +463,7 @@
       bubble.hidden = true;
       bubble.dataset.state = "idle";
       bubble.innerHTML =
-        `<div class="konus-avatar" aria-hidden="true">${CONE_SVG}` +
-        `<span aria-hidden="true" class="konus-badge konus-badge--good">✓</span>` +
-        `<span class="konus-badge konus-badge--fix">!</span></div>` +
+        `<div class="konus-avatar" aria-hidden="true" data-k-avatar>${coneSvg("idle")}</div>` +
         `<div class="min-w-0 flex-1"><p class="m-0 font-bold" data-k-msg></p><div data-k-actions></div></div>` +
         `<button type="button" class="konus-hide-btn" data-k-hide aria-label="הסתרת העוזר קונוס">הסתרה</button>`;
       anchorFor(field).insertAdjacentElement("afterend", bubble);
@@ -458,6 +477,8 @@
         hasValidated: false,
         stuckTimer: null,
         typingTimer: null,
+        thinkTimer: null,
+        avatarEl: bubble.querySelector<HTMLElement>("[data-k-avatar]")!,
       };
       states.set(field, st);
       bubble.querySelector<HTMLButtonElement>("[data-k-hide]")!.addEventListener("click", () => {
@@ -469,12 +490,14 @@
         if (s2.stuckTimer) window.clearTimeout(s2.stuckTimer);
         // Never shift layout by opening a bubble on blur when the user is clicking Next/Submit.
         if ((window as any).__alhNavPointerDown) return;
-        if (!hidden && fieldValue(field) && s2.spec.kind !== "generic" && s2.spec.kind !== "choice" && s2.spec.kind !== "tip") runCheck(field, s2);
+        if (!hidden && fieldValue(field) && s2.spec.kind !== "generic" && s2.spec.kind !== "choice" && s2.spec.kind !== "tip") checkWithThink(field, s2);
       });
       field.addEventListener("input", () => {
         const s2 = states.get(field)!;
         if (hidden || !s2.hasValidated) return;
         if (s2.typingTimer) window.clearTimeout(s2.typingTimer);
+        // "חושב" while the user is still typing and the check is pending.
+        if (!s2.bubble.hidden) setConeState(s2, "think");
         s2.typingTimer = window.setTimeout(() => runCheck(field, s2), 700);
       });
       return st;
@@ -484,9 +507,32 @@
       return (field.value || "").trim();
     }
 
+    function setConeState(st: State, state: ConeState) {
+      if (st.bubble.dataset.state === state && st.avatarEl.firstElementChild?.getAttribute("data-cone-state") === state) return;
+      st.bubble.dataset.state = state;
+      st.avatarEl.innerHTML = coneSvg(state);
+    }
+
+    /** Field check on blur: Konus shows "חושב" for a moment, then the result. One error, no layout jump. */
+    function checkWithThink(field: Field, st: State) {
+      if (st.thinkTimer) window.clearTimeout(st.thinkTimer);
+      if (!THINK_MS || st.bubble.hidden) {
+        runCheck(field, st);
+        return;
+      }
+      setConeState(st, "think");
+      st.thinkTimer = window.setTimeout(() => {
+        st.thinkTimer = null;
+        // Focus moved to another field meanwhile (its bubble hid this one): same as before, only an error stays open.
+        const movedOn = st.bubble.hidden;
+        runCheck(field, st);
+        if (movedOn && st.bubble.dataset.state !== "fix") st.bubble.hidden = true;
+      }, THINK_MS);
+    }
+
     function showBubble(field: Field, st: State, state: "idle" | "good" | "fix", text: string, action?: { label: string; onClick: () => void }) {
       if (hidden) return;
-      st.bubble.dataset.state = state;
+      setConeState(st, state);
       st.bubble.setAttribute("role", state === "fix" ? "alert" : "status");
       st.msgEl.textContent = text;
       st.actEl.replaceChildren();
@@ -502,8 +548,18 @@
     }
 
     function runCheck(field: Field, st: State) {
+      if (st.thinkTimer) {
+        window.clearTimeout(st.thinkTimer);
+        st.thinkTimer = null;
+      }
       st.hasValidated = true;
       const res = validateField(field, st.spec);
+      // Single error per field: if FieldValidation or FormExperience already rendered an error (including its own
+      // "האם התכוונתם ל-" typo hint), do not duplicate it.
+      if (res.state === "fix" && (field.classList.contains("fv-invalid") || field.classList.contains("fx-bad"))) {
+        st.bubble.hidden = true;
+        return;
+      }
       if (res.fixValue) {
         showBubble(field, st, "fix", res.msg, {
           label: `תקן ל-${res.fixValue}`,
@@ -513,11 +569,6 @@
             runCheck(field, st);
           },
         });
-        return;
-      }
-      // Single error per field: if FieldValidation or FormExperience already rendered an error, do not duplicate it.
-      if (res.state === "fix" && (field.classList.contains("fv-invalid") || field.classList.contains("fx-bad"))) {
-        st.bubble.hidden = true;
         return;
       }
       showBubble(field, st, res.state === "idle" ? "idle" : res.state, res.msg);
