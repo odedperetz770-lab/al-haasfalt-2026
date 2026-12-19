@@ -483,6 +483,8 @@ export interface Env {
   PAYMENT_TEST_BYPASS_CODE?: string;
   /** Local QA only (wrangler dev --var E2E_LOCAL_PAYPAL_SANDBOX:1): treat PayPal as sandbox without reaching PayPal. Production hosts stay refused by paymentBypassAllowed. Never set in production. */
   E2E_LOCAL_PAYPAL_SANDBOX?: string;
+  /** Golden-case runner (/api/qa/golden-run) token; unset = the route answers 404. Secret, never in wrangler.jsonc. */
+  GOLDEN_RUN_TOKEN?: string;
   /** Local QA only (wrangler dev --var DOC_AI_FIXTURE:1): "כל מסמך ומסמך" AI calls return a fixed sample when no Anthropic key is set. Never set in production. */
   DOC_AI_FIXTURE?: string;
   /** Optional. A flat ILS amount (e.g. "5") charged at checkout for every catalog service during a live-payment smoke test. Pages keep showing list prices. Unset = list prices charged. */
@@ -13435,6 +13437,12 @@ const worker = {
 
     if (path === "/api/paypal/confirm-capture" && method === "POST") {
       return handleConfirmPayPalCapture(request, env, ctx);
+    }
+
+    // Golden cases (QA): 404 unless the GOLDEN_RUN_TOKEN secret is set and sent. Stores nothing.
+    if (path === "/api/qa/golden-run" && method === "POST") {
+      const { handleGoldenRun } = await import("./lib/golden-run");
+      return handleGoldenRun(request, env);
     }
 
     if (path === "/api/payment/coupon" && method === "POST") {
