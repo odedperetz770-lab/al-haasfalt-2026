@@ -104,23 +104,21 @@ if (wrangler.includes("test -f dist/index.html")) {
 }
 
 const globalCss = read("src/styles/global.css");
-// Palette (Oded, 14.11.2026; neutral base and family hues approved 21.11.2026): neutral base #F2F1EE / #FCFCFA with
-// ink #222120 (replaces the 14.11 cream #F3EBDD), blue #1F5FBF / #1A52A6 kept. Never navy #12294B or the light-blue
-// background #F3F7FC; no terracotta.
+// Palette (Oded, 19.12.2026, replaces 14.11/21.11): the exit-sign blue #1F5FBF leaves the site; primary dark olive
+// #3F4A28, field accent terracotta #B5533C, legal accent olive #5B6B3A, cream #FFFBF4, neutral base #F2F1EE / #FCFCFA,
+// ink #222120. Never navy #12294B, the light-blue background #F3F7FC, or gold (CLAUDE.md rule 3).
 if (
-  !globalCss.includes("#F2F1EE") ||
-  !globalCss.includes("#FCFCFA") ||
+  !globalCss.includes("#3F4A28") ||
+  !globalCss.includes("#5B6B3A") ||
   !globalCss.includes("#222120") ||
-  !globalCss.includes("#1F5FBF") ||
-  !globalCss.includes("#1A52A6") ||
-  /#B5533C|#12294B|#F3F7FC/i.test(globalCss)
+  /#1F5FBF|#12294B|#F3F7FC/i.test(globalCss)
 ) {
-  fail("global.css must reflect the approved palette: #F2F1EE, #FCFCFA, #222120, #1F5FBF and #1A52A6; no terracotta #B5533C, navy #12294B or light blue #F3F7FC");
+  fail("global.css must reflect the approved palette (19.12.2026): #3F4A28, #5B6B3A, #222120; no sign blue #1F5FBF, navy #12294B or light blue #F3F7FC");
 }
 // One hue per service family (approved 21.11.2026), loaded on every page through BaseLayout.
-// Unified logo-blue palette (approved in DESIGN.md, 08.12.2026): #1F5FBF across all service families.
+// Unified primary across all service families: dark olive #3F4A28 (19.12.2026, replaces the 08.12 logo blue).
 const pilotTheme = read("src/styles/pilot-theme.css");
-const FAMILY_HUES = { legal: "#1F5FBF", documents: "#1F5FBF", cv: "#1F5FBF", timing: "#1F5FBF", database: "#1F5FBF", article: "#1F5FBF" };
+const FAMILY_HUES = { legal: "#3F4A28", documents: "#3F4A28", cv: "#3F4A28", timing: "#3F4A28", database: "#3F4A28", article: "#3F4A28" };
 for (const [fam, hue] of Object.entries(FAMILY_HUES)) {
   if (!new RegExp(`\\[data-pilot-family="${fam}"\\][^}]*--fam:\\s*${hue}`, "i").test(pilotTheme)) {
     fail(`pilot-theme.css must keep the approved ${fam} family hue ${hue}`);
