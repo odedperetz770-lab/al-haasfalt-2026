@@ -1,0 +1,113 @@
+---
+/**
+ * Thin lecture announcement bar at the very top of the site (19.12.2026, Oded's wording).
+ * BaseLayout leaves it out on /services/lectures/ and on form pages. It sits in the normal flow above
+ * the sticky header, so it scrolls away and never covers the header or the page.
+ * Closing it is remembered in localStorage; the inline script right after the markup runs before the
+ * first paint, so a closed bar does not flash.
+ */
+---
+
+<div id="lecture-announce-bar" class="lecture-announce-bar no-print" dir="rtl" data-lecture-announce>
+  <div class="lab-in">
+    <a href="/services/lectures/" class="lab-link">
+      ההרצאה 'על האספלט: מכירות שטח שבונות יחסים' · להזמנה לצוות <span aria-hidden="true">←</span>
+    </a>
+    <button type="button" class="lab-close" aria-label="סגירת ההודעה על ההרצאה">
+      <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+    </button>
+  </div>
+</div>
+<script is:inline>
+  (function () {
+    var KEY = "alh-lecture-bar-closed";
+    var bar = document.getElementById("lecture-announce-bar");
+    if (!bar) return;
+    try {
+      if (localStorage.getItem(KEY) === "1") {
+        bar.remove();
+        return;
+      }
+    } catch (e) {
+      /* storage blocked: the bar just stays */
+    }
+    var btn = bar.querySelector(".lab-close");
+    if (btn)
+      btn.addEventListener("click", function () {
+        try {
+          localStorage.setItem(KEY, "1");
+        } catch (e) {
+          /* storage blocked: closes for this page only */
+        }
+        bar.remove();
+      });
+  })();
+</script>
+
+<style>
+  .lecture-announce-bar {
+    background: #f1f2ea;
+    border-bottom: 1px solid #dcdfcd;
+    color: #3f4a28;
+  }
+  .lab-in {
+    max-width: 80rem;
+    margin: 0 auto;
+    min-height: 32px;
+    padding: 0 0.5rem 0 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    position: relative;
+  }
+  .lab-link {
+    display: block;
+    padding: 6px 2rem;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    font-weight: 700;
+    color: #3f4a28;
+    text-decoration: none;
+    text-align: center;
+  }
+  .lab-link:hover {
+    color: #2b331b;
+  }
+  .lab-link:focus-visible,
+  .lab-close:focus-visible {
+    outline: 2px solid #3f4a28;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  .lab-close {
+    position: absolute;
+    inset-inline-end: 0.25rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #5b6b3a;
+    cursor: pointer;
+  }
+  .lab-close:hover {
+    background: #e4e7d6;
+  }
+  @media (max-width: 479px) {
+    .lab-link {
+      font-size: 0.75rem;
+      padding: 5px 1.9rem 5px 1.25rem;
+    }
+  }
+  @media print {
+    .lecture-announce-bar {
+      display: none;
+    }
+  }
+</style>

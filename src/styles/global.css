@@ -5062,10 +5062,7 @@ section[id],
   }
 
   /* Mobile (< 768px): lock layout rhythm, 32-48px vertical padding, 16-20px side padding, 16px+ inputs, 100% primary CTAs */
-  .site-crumbs-strip,
-  .svc-family-banner-wrap {
-    display: none !important;
-  }
+  /* 19.12.2026: the breadcrumb is the one navigation trail on mobile too (compact single line, see Breadcrumbs.astro). */
   #flagship-portal-dropdown,
   #docs-mega-panel {
     display: none !important;
@@ -5155,4 +5152,12 @@ body.mobile-menu-open {
 html:not([data-world="legal"]) [data-world-only="legal"],
 html[data-world="legal"] [data-world-only="field"] {
   display: none !important;
+}
+
+/* QA 19.12.2026: on phones, a header with the three-language bar (CV pages) pushed the menu button
+   past the screen edge. There the button shows its icon only (it keeps its aria-label "פתח תפריט ניווט"),
+   and the duplicate "דף הבית" pill gives way to the brand link. */
+@media (max-width: 479px) {
+  .site-header-bar:has([data-header-lang="en"]) .site-menu-toggle-label { display: none; }
+  .site-header-bar:has([data-header-lang="en"]) a[aria-label="דף הבית"] { display: none; }
 }

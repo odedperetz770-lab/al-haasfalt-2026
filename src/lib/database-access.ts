@@ -21,14 +21,53 @@ export const DATABASE_TERRITORIES: ReadonlyArray<{ id: DatabaseGrantRegion; labe
 export const SHARON_CITIES: readonly string[] = [
   "נתניה", "רעננה", "הרצליה", "כפר סבא", "הוד השרון", "רמת השרון", "אבן יהודה", "קדימה", "קדימה צורן",
   "קדימה-צורן", "צורן", "תל מונד", "פרדסיה", "כפר יונה", "טירה", "טייבה", "קלנסווה", "ג'לג'וליה",
-  "אליכין", "עמק חפר", "בת חפר", "כוכב יאיר", "צור יגאל", "בני ציון", "שפיים", "געש", "רשפון", "יקום",
+  "אליכין", "עמק חפר", "בת חפר", "כוכב יאיר", "צור יגאל", "בני ציון", "שפיים", "געש", "רשפון", "יקום", "כ\"ס",
 ];
+
+const SHARON_CITY_SET: ReadonlySet<string> = new Set(SHARON_CITIES);
+
+/** True when the city is sold as part of "השרון" (exact name after trimming). */
+export function isSharonCity(city: string | null | undefined): boolean {
+  return SHARON_CITY_SET.has(String(city ?? "").trim());
+}
+
+/** Stored territory labels seen in the data (ids, Hebrew labels, crawler "shfela") -> sales territory id. */
+const TERRITORY_ALIASES: Readonly<Record<string, DatabaseGrantRegion>> = {
+  north: "north", "צפון": "north", "צפון וחיפה": "north", "חיפה והקריות": "north",
+  center: "center", shfela: "center", "מרכז": "center", "גוש דן והמרכז": "center",
+  sharon: "sharon", "שרון": "sharon", "השרון": "sharon",
+  south: "south", "דרום": "south", "דרום והנגב": "south",
+  jerusalem: "jerusalem", "ירושלים": "jerusalem", "ירושלים והסביבה": "jerusalem",
+};
+
+/** A stored territory label as a sales territory id, or null when it is not a known label. */
+export function normalizeTerritory(raw: string | null | undefined): DatabaseGrantRegion | null {
+  return TERRITORY_ALIASES[String(raw ?? "").trim()] ?? null;
+}
+
+/**
+ * A row's sales territory: one source for every place that filters or labels a business.
+ * The city decides first (a Sharon city is always "sharon", whatever the row stored), then
+ * `cityRegion` (the crawler's city -> region lookup, when the caller has it), then the stored label.
+ * 19.12.2026: the /database/ "השרון" filter showed Kfar Saba / Hod HaSharon / Herzliya rows that the
+ * locked cards still labelled "גוש דן והמרכז" from the stored value.
+ */
+export function salesTerritory(
+  city: string | null | undefined,
+  stored: string | null | undefined,
+  cityRegion?: (city: string) => string | null | undefined,
+): DatabaseGrantRegion | null {
+  if (isSharonCity(city)) return "sharon";
+  const byCity = cityRegion && String(city ?? "").trim() ? normalizeTerritory(cityRegion(String(city).trim())) : null;
+  return byCity ?? normalizeTerritory(stored);
+}
 
 /**
  * SQL expression for a row's sales territory (uses bound-free literals from SHARON_CITIES).
+ * Same rule as salesTerritory(): a Sharon city is "sharon" whatever region the row stored.
  * The crawler region "shfela" is sold as part of "center" (Oded's decision, 31.10.2026).
  */
-export const EFFECTIVE_REGION_SQL = `CASE WHEN region = 'center' AND TRIM(city) IN (${SHARON_CITIES.map(
+export const EFFECTIVE_REGION_SQL = `CASE WHEN TRIM(city) IN (${SHARON_CITIES.map(
   (c) => `'${c.replace(/'/g, "''")}'`,
 ).join(", ")}) THEN 'sharon' WHEN region = 'shfela' THEN 'center' ELSE region END`;
 
