@@ -11,11 +11,14 @@ const read = (p: string) => readFileSync(join(root, p), "utf8");
 
 test("desktop dropdown quick row: both families, approved names, right targets, existing links kept", () => {
   const h = read("src/components/Header.astro");
+  // 19.12.2026: the quick row is rendered from QUICK_LINKS, grouped by world (only the chosen world is shown).
+  const list = h.slice(h.indexOf("const QUICK_LINKS = ["), h.indexOf("const RIGHTS_LINKS"));
   const row = h.slice(h.indexOf("גישה מהירה:"), h.indexOf("זכויות ופיצויים:"));
-  assert.ok(row.includes('<a href="/services/before-you-sign/" class="fc-quick-link">לפני שחותמים · בדיקת חוזה</a>'));
-  assert.ok(row.includes('<a href="/documents/" class="fc-quick-link">כל מסמך ומסמך: מכתבים והסכמים</a>'));
+  assert.ok(row.includes("QUICK_GROUPS.map") && row.includes('class="fc-quick-link">{l.label}</a>'), "row renders the quick links");
+  assert.ok(list.includes('{ href: "/services/before-you-sign/", label: "לפני שחותמים · בדיקת חוזה" }'));
+  assert.ok(list.includes('{ href: "/documents/", label: "כל מסמך ומסמך: מכתבים והסכמים" }'));
   for (const kept of ["/services/small-claim-filing/", "/services/driver-shield/", "/tools/ats-check/", "/tools/deadlines/", "/documents/proofreading/", "/documents/articles/", "/services/lectures/"])
-    assert.ok(row.includes(`href="${kept}"`), `quick link ${kept} must stay`);
+    assert.ok(list.includes(`href: "${kept}"`), `quick link ${kept} must stay`);
 });
 
 test("keyboard path into the open services dropdown: Tab from the button, Shift+Tab back, Tab out of the last link", () => {

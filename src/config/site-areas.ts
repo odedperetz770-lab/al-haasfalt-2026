@@ -56,3 +56,10 @@ export const AREA_HOME: Record<Exclude<SiteArea, "junction">, string> = {
   shetach: "/shetach/",
   legal: "/legal/",
 };
+
+/** Field/legal world of a menu link (19.12.2026, Oded: the menus show only the chosen world's services). */
+export type World = "field" | "legal";
+export function worldForHref(href: string): World {
+  const path = href.split(/[?#]/)[0] || "/";
+  return siteForPath(path) === "legal" ? "legal" : "field";
+}

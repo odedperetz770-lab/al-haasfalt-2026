@@ -198,7 +198,9 @@ document.addEventListener("keydown", (e) => {
   }
 });
 menu?.addEventListener("click", (e) => {
-  if ((e.target as HTMLElement).closest("a")) setMenu(false);
+  // The "לשירותי ליגל / לשירותי שטח" link swaps the world in place, so the menu stays open (BaseLayout handles it).
+  const a = (e.target as HTMLElement).closest("a");
+  if (a && !a.hasAttribute("data-world-switch")) setMenu(false);
 });
 
 /* ── Scroll reveal, once per element ──────────────────── */

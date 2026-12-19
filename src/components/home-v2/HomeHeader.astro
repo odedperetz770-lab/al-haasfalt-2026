@@ -3,6 +3,8 @@
  * Home v2 slim header (19.12.2026): logo, the field/legal switch, one menu.
  * The switch and the menu are wired in src/scripts/home-v2.ts.
  * Menu labels are the footer's own link labels (src/components/Footer.astro), nothing new.
+ * 19.12.2026 (Oded): the menu shows only the chosen world's group, plus one small link to the other world
+ * ("לשירותי ליגל" / "לשירותי שטח", data-world-switch, handled in BaseLayout). "עוד באתר" stays in both worlds.
  */
 import BrandMark from "../BrandMark.astro";
 
@@ -37,9 +39,9 @@ const moreLinks = [
 ];
 // Stagger index restarts in every column, so the whole menu is in place within ~350ms.
 const groups = [
-  { id: "field", title: "אספלט שטח", links: fieldLinks },
-  { id: "legal", title: "אספלט ליגל", links: legalLinks },
-  { id: "more", title: "עוד באתר", links: moreLinks },
+  { id: "field", title: "אספלט שטח", links: fieldLinks, world: "field", switchTo: { w: "legal", href: "/legal/", label: "לשירותי ליגל" } },
+  { id: "legal", title: "אספלט ליגל", links: legalLinks, world: "legal", switchTo: { w: "field", href: "/shetach/", label: "לשירותי שטח" } },
+  { id: "more", title: "עוד באתר", links: moreLinks, world: undefined, switchTo: undefined },
 ].map((g) => ({ ...g, links: g.links.map((l, i) => ({ ...l, i })) }));
 ---
 
@@ -75,7 +77,7 @@ const groups = [
     <div class="hv-menu__inner">
       <div class="hv-menu__grid">
         {groups.map((g) => (
-          <div class="hv-menu__group" data-menu-group={g.id}>
+          <div class="hv-menu__group" data-menu-group={g.id} data-world-only={g.world}>
             <div class="hv-menu__title">{g.title}</div>
             <ul>
               {g.links.map((l) => (
@@ -84,6 +86,11 @@ const groups = [
                 </li>
               ))}
             </ul>
+            {g.switchTo && (
+              <a href={g.switchTo.href} class="hv-menu__switch" data-world-switch={g.switchTo.w}>
+                {g.switchTo.label} <span aria-hidden="true">←</span>
+              </a>
+            )}
           </div>
         ))}
       </div>

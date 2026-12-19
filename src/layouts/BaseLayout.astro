@@ -920,5 +920,26 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
         if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", arm); else arm();
       })();
     </script>
+    <script is:inline>
+      // "לשירותי ליגל" / "לשירותי שטח" in the header menus (19.12.2026, Oded). On the home page it presses the
+      // field/legal switch itself (same key, same attribute) and the open menu now lists the other world. Elsewhere
+      // it saves the world the switch uses and goes to that world's hub, which keeps the same choice.
+      document.addEventListener("click", function (e) {
+        var a = e.target && e.target.closest ? e.target.closest("a[data-world-switch]") : null;
+        if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        var w = a.getAttribute("data-world-switch") === "legal" ? "legal" : "field";
+        var btn = document.querySelector('[data-world-btn="' + w + '"]');
+        if (btn) {
+          e.preventDefault();
+          var box = a.closest("nav") || document;
+          btn.click();
+          var next = Array.prototype.filter.call(box.querySelectorAll("a[data-world-switch]"), function (x) { return x.offsetParent !== null; })[0];
+          if (next) next.focus({ preventScroll: true });
+          return;
+        }
+        try { localStorage.setItem("ah-world", w); } catch (_) {}
+        document.documentElement.setAttribute("data-world", w);
+      });
+    </script>
 </body>
 </html>

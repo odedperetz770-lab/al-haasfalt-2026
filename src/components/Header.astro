@@ -1,7 +1,7 @@
 ---
 import BrandMark from "./BrandMark.astro";
 import MobileMenu from "./MobileMenu.astro";
-import { siteForPath } from "../config/site-areas";
+import { siteForPath, worldForHref } from "../config/site-areas";
 import databaseCounts from "../data/database_counts.json";
 import {
   DOC_MODULES,
@@ -69,6 +69,36 @@ const isCurrentFlagship =
   isCurrent("/goready") ||
   isCurrent("/services/match") ||
   isCurrent("/services/right-timing");
+
+/** 19.12.2026 (Oded): the services menu shows only the chosen world (html[data-world]); Arabic keeps its menu. */
+const worldOnly = (href: string) => (isArabic ? undefined : worldForHref(href));
+const QUICK_LINKS = [
+  { href: "/services/before-you-sign/", label: "לפני שחותמים · בדיקת חוזה" },
+  { href: "/documents/", label: "כל מסמך ומסמך: מכתבים והסכמים" },
+  { href: "/services/small-claim-filing/", label: "תביעה קטנה: הגשה והגנה" },
+  { href: "/services/driver-shield/", label: "מגן נהג ודוחות" },
+  { href: "/shetach/jobs/", label: "לוח משרות שטח" },
+  { href: "/tools/ats-check/", label: "בדיקת קו״ח חינם" },
+  { href: "/tools/interview-questions/", label: "שאלות לראיון שטח" },
+  { href: "/services/field-agent-calculator/", label: "מחשבון שכר לסוכן שטח" },
+  { href: "/tools/onboarding-checklist/", label: "צ׳קליסט חפיפה" },
+  { href: "/tools/deadlines/", label: "מחשבון מועדים" },
+  { href: "/documents/proofreading/", label: "הגהה וליטוש ניסוחים" },
+  { href: "/documents/articles/", label: "מחולל מאמרים לבלוג" },
+  ...(!isArabic ? [{ href: "/services/lectures/", label: "הרצאות וסדנאות" }] : []),
+];
+/** Arabic: one group as before. Hebrew: the field links and the legal links, each shown only in its world. */
+const QUICK_GROUPS = isArabic
+  ? [{ world: undefined, links: QUICK_LINKS }]
+  : (["field", "legal"] as const).map((w) => ({ world: w, links: QUICK_LINKS.filter((l) => worldForHref(l.href) === w) }));
+const RIGHTS_LINKS = [
+  { href: "/services/flight-compensation/", label: "פיצוי על טיסה" },
+  { href: "/services/consumer/spam/", label: "פיצוי על ספאם" },
+  { href: "/services/consumer/technician/", label: "איחור טכנאי" },
+  { href: "/services/labor/", label: "מכתבים לעובדים" },
+  { href: "/services/demand-letter-response/", label: "מענה למכתב התראה" },
+  { href: "/services/deposit-recovery/", label: "השבת פיקדון" },
+];
 
 /** The six flagship cards of the "השירותים" panel. Semantic themes: cv / b2b / defense / goready / career. */
 const FLAGSHIP_MENU_CARDS = [
@@ -516,10 +546,11 @@ const FLAGSHIP_MENU_CARDS = [
       </div>
 
       <!-- 6 Horizontal Flagship Cards Grid -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+      <div class:list={["grid grid-cols-1 sm:grid-cols-2 gap-3", isArabic ? "lg:grid-cols-6" : "lg:grid-cols-3"]}>
         {FLAGSHIP_MENU_CARDS.map((card) => (
           <a
             href={card.href}
+            data-world-only={worldOnly(card.href)}
             class="flagship-card group/card flex flex-col justify-between p-3.5 rounded-2xl transition-all duration-200 no-underline"
             title={card.title}
             data-service-key={card.key}
@@ -589,84 +620,31 @@ const FLAGSHIP_MENU_CARDS = [
             גישה מהירה:
           </span>
           <!-- 21.11.2026: the two home families that were missing from the desktop menu (approved names). -->
-          <a href="/services/before-you-sign/" class="fc-quick-link">לפני שחותמים · בדיקת חוזה</a>
-          <span style="color:#D3D1CB">·</span>
-          <a href="/documents/" class="fc-quick-link">כל מסמך ומסמך: מכתבים והסכמים</a>
-          <span style="color:#D3D1CB">·</span>
-          <a href="/services/small-claim-filing/" class="fc-quick-link">
-            תביעה קטנה: הגשה והגנה
-          </a>
-          <span style="color:#D3D1CB">·</span>
-          <a href="/services/driver-shield/" class="fc-quick-link">
-            מגן נהג ודוחות
-          </a>
-          <span style="color:#D3D1CB">·</span>
-          <a href="/shetach/jobs/" class="fc-quick-link">
-            לוח משרות שטח
-          </a>
-          <span style="color:#D3D1CB">·</span>
-          <a href="/tools/ats-check/" class="fc-quick-link">
-            בדיקת קו״ח חינם
-          </a>
-          <span style="color:#D3D1CB">·</span>
-          <a href="/tools/interview-questions/" class="fc-quick-link">
-            שאלות לראיון שטח
-          </a>
-          <span style="color:#D3D1CB">·</span>
-          <a href="/services/field-agent-calculator/" class="fc-quick-link">
-            מחשבון שכר לסוכן שטח
-          </a>
-          <span style="color:#D3D1CB">·</span>
-          <a href="/tools/onboarding-checklist/" class="fc-quick-link">
-            צ׳קליסט חפיפה
-          </a>
-          <span style="color:#D3D1CB">·</span>
-          <a href="/tools/deadlines/" class="fc-quick-link">
-            מחשבון מועדים
-          </a>
-          <span style="color:#D3D1CB">·</span>
-          <a href="/documents/proofreading/" class="fc-quick-link">
-            הגהה וליטוש ניסוחים
-          </a>
-          <span style="color:#D3D1CB">·</span>
-          <a href="/documents/articles/" class="fc-quick-link">
-            מחולל מאמרים לבלוג
-          </a>
-          <span style="color:#D3D1CB">·</span>
-          {!isArabic && (
-            <a href="/services/lectures/" class="fc-quick-link">
-              הרצאות וסדנאות
-            </a>
-          )}
+          <!-- 19.12.2026 (Oded): only the chosen world's links are shown (data-world-only, global.css). -->
+          {QUICK_GROUPS.map((g) => (
+            <span class="fc-quick-group" data-world-only={g.world}>
+              {g.links.map((l) => (
+                <span class="fc-quick-item"><a href={l.href} class="fc-quick-link">{l.label}</a></span>
+              ))}
+            </span>
+          ))}
         </div>
-        <div class="flex items-center gap-2 sm:gap-3 flex-wrap basis-full order-last">
+        <div class="fc-quick-row flex items-center gap-2 sm:gap-3 flex-wrap basis-full order-last" data-world-only={isArabic ? undefined : "legal"}>
           <span class="font-bold" style="color:#222120">
             זכויות ופיצויים:
           </span>
-          <a href="/services/flight-compensation/" class="fc-quick-link">
-            פיצוי על טיסה
-          </a>
-          <span style="color:#D3D1CB">·</span>
-          <a href="/services/consumer/spam/" class="fc-quick-link">
-            פיצוי על ספאם
-          </a>
-          <span style="color:#D3D1CB">·</span>
-          <a href="/services/consumer/technician/" class="fc-quick-link">
-            איחור טכנאי
-          </a>
-          <span style="color:#D3D1CB">·</span>
-          <a href="/services/labor/" class="fc-quick-link">
-            מכתבים לעובדים
-          </a>
-          <span style="color:#D3D1CB">·</span>
-          <a href="/services/demand-letter-response/" class="fc-quick-link">
-            מענה למכתב התראה
-          </a>
-          <span style="color:#D3D1CB">·</span>
-          <a href="/services/deposit-recovery/" class="fc-quick-link">
-            השבת פיקדון
-          </a>
+          <span class="fc-quick-group">
+            {RIGHTS_LINKS.map((l) => (
+              <span class="fc-quick-item"><a href={l.href} class="fc-quick-link">{l.label}</a></span>
+            ))}
+          </span>
         </div>
+        {!isArabic && (
+          <>
+            <a href="/legal/" class="fc-world-switch" data-world-switch="legal" data-world-only="field">לשירותי ליגל <span aria-hidden="true">←</span></a>
+            <a href="/shetach/" class="fc-world-switch" data-world-switch="field" data-world-only="legal">לשירותי שטח <span aria-hidden="true">←</span></a>
+          </>
+        )}
         <a
           href="/services/"
           data-astro-prefetch="hover"
@@ -979,6 +957,29 @@ const FLAGSHIP_MENU_CARDS = [
   }
   #flagship-portal-dropdown .fc-rec-badge[hidden] {
     display: none !important;
+  }
+  /* 19.12.2026: quick links grouped by world; the dot separator lives between items of one group. */
+  #flagship-portal-dropdown .fc-quick-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+  }
+  #flagship-portal-dropdown .fc-quick-item + .fc-quick-item::before {
+    content: "·";
+    color: #d3d1cb;
+    margin-inline-end: 0.75rem;
+  }
+  /* The one small link to the other world's services. */
+  #flagship-portal-dropdown .fc-world-switch {
+    font-size: 12px;
+    font-weight: 700;
+    color: #3f4a28;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  #flagship-portal-dropdown .fc-world-switch:hover {
+    color: #222120;
   }
 
   /* "כל מסמך ומסמך" mega menu. Anchored to the header (sticky = positioned), full bar width. */
