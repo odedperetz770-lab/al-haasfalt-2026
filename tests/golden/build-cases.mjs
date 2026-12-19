@@ -25,7 +25,7 @@ const cases = [
     freeText: "לא חייב לו כלום. הוא משקר.",
     facts: { myCity: "", opposingPartyName: "", opposingPartyCity: "", claimAmount: undefined },
     mustKeep: [], expectMissing: true },
-  { id: "gr-commission", service: "goready", kind: "normal", legalDomain: "agent_distribution",
+  { id: "gr-commission", service: "goready", kind: "normal", legalDomain: "הסכם הפצה ועמלות",
     freeText: "הסכם הפצה: עמלה 8% מכל מכירה. ינואר 2026: מכירות 100,000 ₪, שולמה עמלה 5,000 ₪. פברואר 2026: מכירות 80,000 ₪, שולמה עמלה 4,000 ₪. אף אחד לא הסכים בכתב להוריד את העמלה.",
     mustKeep: ["8%", "100,000", "5,000", "80,000", "4,000"] },
 ];

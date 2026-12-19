@@ -56,7 +56,9 @@ export const TASK_TIERS = {
   right_timing: "standard",
   live_web_search: "standard",
   cv_ocr: "cheap",
-  ticket_ocr: "cheap",
+  // QA 18.12.2026: on "cheap" the ticket number lost/gained digits and the owner's name landed in
+  // measuring_device. The number goes into the appeal letter, so reading accuracy wins over cost.
+  ticket_ocr: "standard",
   email_routing: "cheap",
   concierge_routing: "cheap",
   health_probe: "cheap",
