@@ -13095,14 +13095,14 @@ const worker = {
       }
       type DefaultCache = { match(req: Request): Promise<Response | undefined>; put(req: Request, res: Response): Promise<void> };
       const cache = typeof caches !== "undefined" ? (caches as unknown as { default?: DefaultCache }).default ?? null : null;
-      const cacheKey = new Request("https://al-haasfalt.com/api/jobs?v=1", { method: "GET" });
-      let listPayload: { ok: true; count: number; jobs: BoardJob[]; updated_at: string } | null = null;
+      const cacheKey = new Request("https://al-haasfalt.com/api/jobs?v=2", { method: "GET" });
+      let listPayload: { ok: true; count: number; jobs: BoardJob[]; updated_at: string; latest_published_at: string } | null = null;
 
       if (cache) {
         try {
           const cached = await cache.match(cacheKey);
           if (cached && cached.ok) {
-            listPayload = (await cached.json()) as { ok: true; count: number; jobs: BoardJob[]; updated_at: string };
+            listPayload = (await cached.json()) as { ok: true; count: number; jobs: BoardJob[]; updated_at: string; latest_published_at: string };
           }
         } catch {}
       }
@@ -13121,12 +13121,13 @@ const worker = {
             );
           }
           const jobs = parseJobsCsv(await res.text());
-          listPayload = { ok: true, count: jobs.length, jobs, updated_at: new Date().toISOString() };
+          const latest_published_at = jobs.reduce((max, j) => (j.published_at > max ? j.published_at : max), "");
+          listPayload = { ok: true, count: jobs.length, jobs, updated_at: new Date().toISOString(), latest_published_at };
           if (cache) {
             const toCache = new Response(JSON.stringify(listPayload), {
               headers: {
                 "Content-Type": "application/json; charset=utf-8",
-                "Cache-Control": "public, max-age=10800",
+                "Cache-Control": "public, max-age=3600",
               },
             });
             ctx?.waitUntil?.(cache.put(cacheKey, toCache));
@@ -13149,7 +13150,7 @@ const worker = {
       }
 
       return Response.json(listPayload, {
-        headers: { "Cache-Control": "public, max-age=10800" },
+        headers: { "Cache-Control": "public, max-age=3600" },
       });
     }
 

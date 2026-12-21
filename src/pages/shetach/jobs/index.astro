@@ -47,6 +47,7 @@ import { JOB_REGIONS, JOB_ROLES } from "../../../lib/jobs-board";
             <span id="jobs-count">—</span>
             <span id="jobs-count-suffix" class="text-base font-bold text-[#4b4f57] mr-1">משרות פעילות</span>
           </p>
+          <p id="jobs-last-updated" class="text-xs font-bold text-[#3F4A28] mt-2 mb-0" hidden></p>
         </aside>
       </div>
     </header>
@@ -147,11 +148,12 @@ import { JOB_REGIONS, JOB_ROLES } from "../../../lib/jobs-board";
 </BaseLayout>
 
 <script>
-  import { cleanCompanyField, isAllowedDrushimUrl, matchesJobFilter, type BoardJob } from "../../../lib/jobs-board";
+  import { cleanCompanyField, formatJobDateHe, isAllowedDrushimUrl, isFreshJob, matchesJobFilter, type BoardJob } from "../../../lib/jobs-board";
 
   const listEl = document.getElementById("jobs-list");
   const countEl = document.getElementById("jobs-count");
   const countSuffixEl = document.getElementById("jobs-count-suffix");
+  const lastUpdatedEl = document.getElementById("jobs-last-updated");
   const filtersEl = document.getElementById("jobs-filters");
 
   const params = new URLSearchParams(window.location.search);
@@ -264,18 +266,30 @@ import { JOB_REGIONS, JOB_ROLES } from "../../../lib/jobs-board";
       h2.className = "text-xl font-extrabold text-[#1b1d21] m-0";
       h2.textContent = job.title;
 
+      const badgesWrap = document.createElement("div");
+      badgesWrap.className = "flex flex-wrap items-center gap-1.5 shrink-0";
+
+      if (isFreshJob(job.published_at)) {
+        const freshBadge = document.createElement("span");
+        freshBadge.className = "inline-flex items-center px-2.5 py-1 rounded-full bg-[#3F4A28] text-white font-extrabold text-xs shrink-0";
+        freshBadge.textContent = "חדש";
+        badgesWrap.appendChild(freshBadge);
+      }
+
       const regionBadge = document.createElement("span");
-      regionBadge.className = "inline-flex items-center px-3 py-1 rounded-full bg-[#e8f0fb] text-[#3F4A28] font-extrabold text-xs shrink-0";
+      regionBadge.className = "inline-flex items-center px-3 py-1 rounded-full bg-[#EEF0E6] text-[#3F4A28] font-extrabold text-xs shrink-0";
       regionBadge.textContent = job.region;
+      badgesWrap.appendChild(regionBadge);
 
       head.appendChild(h2);
-      head.appendChild(regionBadge);
+      head.appendChild(badgesWrap);
       card.appendChild(head);
 
       const metaLine = document.createElement("p");
       metaLine.className = "text-sm font-semibold text-[#4b4f57] m-0";
       const company = cleanCompanyField(job.company_field);
-      const parts = [company, job.role].filter(Boolean);
+      const publishedHe = formatJobDateHe(job.published_at);
+      const parts = [company, job.role, publishedHe ? `פורסם ב-${publishedHe}` : ""].filter(Boolean);
       metaLine.textContent = parts.join(" · ");
       card.appendChild(metaLine);
 
@@ -353,14 +367,16 @@ import { JOB_REGIONS, JOB_ROLES } from "../../../lib/jobs-board";
       const data = (await res.json()) as { ok?: boolean; jobs?: BoardJob[] };
       if (!data || !Array.isArray(data.jobs)) throw new Error("shape");
       const today = new Date().toISOString().slice(0, 10);
-      allJobs = data.jobs.filter(
-        (j) =>
-          j &&
-          typeof j.title === "string" &&
-          j.title.trim().length > 0 &&
-          isAllowedDrushimUrl(j.source_url) &&
-          (!j.expires_at || j.expires_at >= today),
-      );
+      allJobs = data.jobs
+        .filter(
+          (j) =>
+            j &&
+            typeof j.title === "string" &&
+            j.title.trim().length > 0 &&
+            isAllowedDrushimUrl(j.source_url) &&
+            (!j.expires_at || j.expires_at >= today),
+        )
+        .sort((a, b) => (b.published_at || "").localeCompare(a.published_at || ""));
       if (!allJobs.length) {
         if (filtersEl) filtersEl.hidden = true;
         if (countEl) {
@@ -368,11 +384,18 @@ import { JOB_REGIONS, JOB_ROLES } from "../../../lib/jobs-board";
           countEl.className = "text-lg font-extrabold text-[#1b1d21]";
         }
         if (countSuffixEl) countSuffixEl.hidden = true;
+        if (lastUpdatedEl) lastUpdatedEl.hidden = true;
         renderEmptyState({ filtered: false });
       } else {
         if (filtersEl) filtersEl.hidden = false;
         if (countEl) countEl.textContent = String(allJobs.length);
         if (countSuffixEl) countSuffixEl.hidden = false;
+        const latestIso = allJobs.reduce((max, j) => (j.published_at > max ? j.published_at : max), "");
+        const latestHe = formatJobDateHe(latestIso);
+        if (lastUpdatedEl && latestHe) {
+          lastUpdatedEl.textContent = `עודכן לאחרונה: ${latestHe}`;
+          lastUpdatedEl.hidden = false;
+        }
         renderJobs();
       }
     } catch {
