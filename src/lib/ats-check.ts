@@ -243,7 +243,15 @@ export function checkAts(raw: string, opts: { source?: "file" | "paste" } = {}):
     phones.length > 0 ||
     /קורות\s*חיים|resume|cv|משרה|עבודה/i.test(text);
 
-  const contactMissing = failed.some((c) => c.id === "phone" || c.id === "email");
+  const missingPhone = failed.some((c) => c.id === "phone");
+  const missingEmail = failed.some((c) => c.id === "email");
+  const contactMissing = missingPhone || missingEmail;
+  const contactMissingMsg =
+    missingPhone && missingEmail
+      ? "המערכת לא מצאה דרך ליצור איתכם קשר."
+      : missingPhone
+        ? "המערכת לא מצאה מספר טלפון."
+        : "המערכת לא מצאה כתובת אימייל.";
   const totalToFix = actions.length;
   const verdictPrefix = !looksLikeCv ? "זה לא נראה כמו קורות חיים (חסרים פרטים, כותרות ותאריכי תפקידים). " : "";
   const extraAdviceNote =
@@ -258,7 +266,7 @@ export function checkAts(raw: string, opts: { source?: "file" | "paste" } = {}):
   const verdict: AtsResult["verdict"] = failed.length === 0
     ? { level: "good", text: "קורות החיים קריאים למערכות סינון: הפרטים, הכותרות והתאריכים נמצאו. כדי לבלוט יותר, כדאי לעבור על הטיפים." }
     : contactMissing
-      ? { level: "fix", text: `${verdictPrefix}מערכת סינון תקרא את קורות החיים, אבל ${countPhrase}. החשוב ביותר: המערכת לא מצאה דרך ליצור איתכם קשר.` }
+      ? { level: "fix", text: `${verdictPrefix}מערכת סינון תקרא את קורות החיים, אבל ${countPhrase}. החשוב ביותר: ${contactMissingMsg}` }
       : { level: "fix", text: `${verdictPrefix}מערכת סינון תקרא את קורות החיים, אבל ${countPhrase}.` };
 
   return { checks, passed, words, found, verdict, actions, looksLikeCv };

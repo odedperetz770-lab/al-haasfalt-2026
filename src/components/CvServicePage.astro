@@ -111,7 +111,8 @@ import LineIcon from "./LineIcon.astro";
           )
             open = true;
           if (!open) {
-            var raw = localStorage.getItem("asphalt:autosave:cv-unified");
+            var draftKey = el.dataset.senior === "true" ? "asphalt:autosave:cv-executive" : "asphalt:autosave:cv-custom";
+            var raw = localStorage.getItem(draftKey);
             var s = raw ? JSON.parse(raw) : null;
             if (
               s &&
@@ -330,7 +331,7 @@ import LineIcon from "./LineIcon.astro";
           <div class="min-w-0">
             <FormAutosave
               target="#cv-unified-form"
-              storageKey="cv-unified"
+              storageKey={isSenior ? "cv-executive" : "cv-custom"}
               deferRestore
             />
 
@@ -1717,10 +1718,9 @@ import LineIcon from "./LineIcon.astro";
   #cv-main:not([data-cv-start="start"]) #cv-start-actions {
     display: none;
   }
-  /* Focus mode (a path was chosen): no H1 / masthead, no breadcrumb, no top banner, no side path nav.
-     Every option stays reachable: "החלפת מסלול" in the mode bar, the language radios in the form, and Back. */
+  /* Focus mode (a path was chosen): no H1 / masthead, no top banner, no side path nav.
+     Stage 1.8: keep .site-crumbs-strip visible so /services/cv-custom/ keeps its single breadcrumb. */
   #cv-main:not([data-cv-start="start"]) .cvc-path-wrap,
-  html.cvf-on .site-crumbs-strip,
   html.cvf-on .svc-family-banner-wrap {
     display: none !important;
   }
@@ -3146,6 +3146,18 @@ import LineIcon from "./LineIcon.astro";
     // Language hook for the shared components (path menu, ATS panel, form and draft messages, payment gate).
     if (ui === "he") delete document.documentElement.dataset.uiLang;
     else document.documentElement.dataset.uiLang = ui;
+    // Stage 1.9: sync focus-mode progress label ("שלב 1 מתוך 3" / "Step 1 of 3") immediately on UI language change.
+    const cvfLabel = document.getElementById("cvf-label");
+    const cvfProg = document.getElementById("cvf-progress");
+    if (cvfLabel) {
+      const stepNum = cvfProg?.getAttribute("aria-valuenow") || "1";
+      cvfLabel.textContent =
+        ui === "ar"
+          ? `الخطوة ${stepNum} من 3`
+          : ui === "en"
+            ? `Step ${stepNum} of 3`
+            : `שלב ${stepNum} מתוך 3`;
+    }
     // The page body and the form carry their own dir="rtl", so flip them too (the header stays as is).
     // Only elements that started as RTL; fields that are LTR on purpose (phone, email) keep their dir.
     document
@@ -3473,16 +3485,19 @@ import LineIcon from "./LineIcon.astro";
     } catch {}
   });
 
-  // /services/cv/ links here with ?lang=en|ar (or saved preference): check that CV language on arrival.
+  // /services/cv/ links here with ?lang=en|ar: check that CV language on arrival.
+  // Stage 1.9: arriving with ?job= without an explicit ?lang= keeps the UI in Hebrew (draft lang only sets CV lang).
   try {
-    // 17.12.2026: only an explicit ?lang= sets the UI language. A saved preference no longer does.
-    const wantLang = new URLSearchParams(location.search).get("lang");
+    const qInit = new URLSearchParams(location.search);
+    const wantLang = qInit.get("lang");
     if (wantLang === "he" || wantLang === "en" || wantLang === "ar") {
       const r = form?.querySelector<HTMLInputElement>(
         `input[name="lang"][value="${wantLang}"]`,
       );
       if (r && !r.checked) r.checked = true;
       setLanguage(wantLang);
+    } else if (qInit.get("job")) {
+      setLanguage("he");
     }
   } catch {}
 
@@ -3504,11 +3519,14 @@ import LineIcon from "./LineIcon.astro";
         ?.value;
     // An explicit ?lang= in the address always wins over a restored draft's language (UI and document).
     // Without ?lang= a restored draft changes nothing in the UI.
-    const urlLang = new URLSearchParams(location.search).get("lang");
+    const qSync = new URLSearchParams(location.search);
+    const urlLang = qSync.get("lang");
     if (urlLang === "he" || urlLang === "en" || urlLang === "ar") {
       const r = form?.querySelector<HTMLInputElement>(`input[name="lang"][value="${urlLang}"]`);
       if (r && !r.checked) r.checked = true;
       setLanguage(urlLang);
+    } else if (qSync.get("job")) {
+      setLanguage("he");
     }
     const m = checked("mode");
     if (m) setMode(m);

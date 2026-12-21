@@ -19,12 +19,10 @@ test("LectureBanner hero-strip supports both soon and booking states with exact 
   assert.ok(banner.includes("לפרטים ולהזמנה"), "includes booking CTA");
 });
 
-test("ContactForm supports lecture-updates short waitlist mode", () => {
+test("ContactForm removes legacy lecture-updates waitlist category and keeps lectures", () => {
   const cf = read("src/components/ContactForm.astro");
-  assert.ok(cf.includes("הרצאה – עדכון כשתהיה מוכנה"), "includes lecture-updates category label");
-  assert.ok(cf.includes("company_or_role"), "includes optional company/role field");
-  assert.ok(cf.includes("נשתמש בפרטים רק כדי לעדכן אותך על ההרצאה."), "includes privacy line under submit");
-  assert.ok(cf.includes("תודה, נעדכן אותך כשההרצאה תהיה מוכנה."), "includes thank-you message");
+  assert.ok(!cf.includes("הרצאה – עדכון כשתהיה מוכנה"), "legacy waitlist category removed");
+  assert.ok(cf.includes('data-cat="lectures"'), "keeps lectures category");
 });
 
 test("lectures page copy (Item 31) is centralized in lecture-copy.ts and obeys soon-mode guards", () => {

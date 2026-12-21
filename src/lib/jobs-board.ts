@@ -17,8 +17,8 @@ export interface BoardJob {
   expires_at: string;
 }
 
-export const JOB_REGIONS = ["הכל", "צפון", "מרכז", "דרום", "ארצי"] as const;
-export const JOB_ROLES = ["הכל", "סוכן שטח", "מנהל אזור", "מנהל תיקי לקוחות"] as const;
+export const JOB_REGIONS = ["הכל", "צפון", "שרון", "מרכז", "ירושלים", "דרום", "ארצי"] as const;
+export const JOB_ROLES = ["הכל", "סוכן שטח", "מנהל אזור", "מנהל תיקי לקוחות", "מנהל פיתוח עסקי"] as const;
 
 export const ALLOWED_DRUSHIM_PREFIXES = [
   "https://www.drushim.co.il/",
@@ -159,6 +159,48 @@ function buildColumnMap(headerRow: string[]): Record<keyof typeof HEADER_ALIASES
   };
 }
 
+function sanitizeSheetText(raw: string): string {
+  return String(raw || "")
+    .replace(/\\/g, "/")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const JERUSALEM_RE = /ירושלים|מבשרת\s*ציון|מעלה\s*אדומים|בית\s*שמש|גבעת\s*זאב|מודיעין\s*עילית|פסגת\s*זאב/i;
+const SHARON_RE = /השרון|אזור\s*שרון|שרון|נתניה|כפר\s*סבא|רעננה|הרצליה|הוד\s*השרון|חדרה|קיסריה|עמק\s*חפר|רמת\s*השרון|כפר\s*יונה|פרדס\s*חנה/i;
+
+function normalizeJobRegion(rawRegion: string, contextText: string): string {
+  const base = sanitizeSheetText(rawRegion).slice(0, 60);
+  const full = `${base} ${contextText}`;
+  const hasJerusalem = JERUSALEM_RE.test(full);
+  const hasSharon = SHARON_RE.test(full);
+  if (hasJerusalem) {
+    if (!base || base === "מרכז") return "ירושלים";
+    if (!base.includes("ירושלים")) return `ירושלים ו${base.startsWith("ה") ? base : `ה${base}`}`;
+    return base;
+  }
+  if (hasSharon) {
+    if (!base || base === "מרכז") return "שרון";
+    if (!base.includes("שרון")) return `שרון ו${base.startsWith("ה") ? base : `ה${base}`}`;
+    return base;
+  }
+  return base || "ארצי";
+}
+
+function normalizeJobRole(rawRole: string, title: string): string {
+  const base = sanitizeSheetText(rawRole).slice(0, 80);
+  if (/פיתוח\s*עסקי/i.test(title) && (!base || base === "סוכן שטח")) {
+    return "מנהל פיתוח עסקי";
+  }
+  if (/מנהל(?:\/ת)?\s*תיקי\s*לקוחות/i.test(title) && (!base || base === "סוכן שטח")) {
+    return "מנהל תיקי לקוחות";
+  }
+  if (/מנהל(?:\/ת)?\s*(?:אזור|מכירות|סניף)/i.test(title) && (!base || base === "סוכן שטח")) {
+    return "מנהל אזור";
+  }
+  return base || "סוכן שטח";
+}
+
 /**
  * Parse published CSV into active, valid drushim.co.il jobs.
  * Row 0 is headers; invalid URLs and expired listings are dropped.
@@ -176,7 +218,7 @@ export function parseJobsCsv(csvText: string, now = new Date()): BoardJob[] {
     const r = rows[i];
     const get = (idx: number) => (r[idx] ?? "").trim();
 
-    const title = get(cols.title);
+    const title = sanitizeSheetText(get(cols.title));
     const source_url = get(cols.source_url);
     if (!title || !isAllowedDrushimUrl(source_url)) continue;
 
@@ -199,18 +241,23 @@ export function parseJobsCsv(csvText: string, now = new Date()): BoardJob[] {
 
     const tags = get(cols.tags)
       .split(/[,;|·]+/)
-      .map((t) => t.trim())
+      .map((t) => sanitizeSheetText(t))
       .filter(Boolean)
       .slice(0, 12);
+
+    const company_field = cleanCompanyField(sanitizeSheetText(get(cols.company_field)));
+    const note = sanitizeSheetText(get(cols.note)).slice(0, 400);
+    const region = normalizeJobRegion(get(cols.region), `${title} ${company_field} ${note} ${tags.join(" ")}`);
+    const role = normalizeJobRole(get(cols.role), title);
 
     out.push({
       id,
       title: title.slice(0, 160),
-      company_field: cleanCompanyField(get(cols.company_field)),
-      region: get(cols.region).slice(0, 60) || "ארצי",
-      role: get(cols.role).slice(0, 80) || "סוכן שטח",
+      company_field,
+      region,
+      role,
       tags,
-      note: get(cols.note).slice(0, 400),
+      note,
       source_url,
       published_at,
       expires_at,
