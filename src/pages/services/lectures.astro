@@ -63,13 +63,13 @@ const office = LECTURE_IMAGES.officeField;
       </picture>
       <div class="lp-wrap lp-hero-in">
         <span class="lp-kick">{P.hero.kicker}</span>
-        <h1 id="lp-title">{P.hero.titleA}{" "}<span class="lp-hero-sub">{P.hero.titleB}</span></h1>
+        <h1 id="lp-title">{P.hero.titleA}{P.hero.titleB && <>{" "}<span class="lp-hero-sub">{P.hero.titleB}</span></>}</h1>
         <p class="lp-hero-lead">{P.hero.lead}</p>
         <div class="lp-btns">
           <a class="lp-btn lp-btn--y" href={P.hero.primary.href}>{P.hero.primary.label} <span aria-hidden="true">←</span></a>
           <a class="lp-btn lp-btn--w" href={P.hero.secondary.href}>{P.hero.secondary.label}</a>
         </div>
-        <p class="mt-2.5 text-xs text-slate-100 font-bold m-0">✓ פנייה ישירה בלי התחייבות · ✓ התאמה מלאה לצוות המכירות שלכם</p>
+        <p class="mt-2.5 text-sm text-white font-bold m-0">{P.hero.priceLine}</p>
         <ul class="lp-km" role="list">
           {P.hero.tags.map((t) => <li>{t}</li>)}
         </ul>
@@ -168,22 +168,70 @@ const office = LECTURE_IMAGES.officeField;
         <div>
           <h2 id="lp-join-title" class="lp-t">{P.join.title}</h2>
           <p class="lp-cta-lead">{P.join.lead}</p>
+          <p class="lp-cta-price">{P.hero.priceLine}</p>
         </div>
         <div class="lp-box">
           <form id="lecture-inquiry-form" class="lp-form" novalidate>
-            <div class="lp-field">
-              <label for="lec-name">שם <span class="lp-req" aria-hidden="true">*</span></label>
-              <input id="lec-name" name="name" type="text" required minlength="2" maxlength="100" autocomplete="name" />
+            <div class="lp-grid-2">
+              <div class="lp-field">
+                <label for="lec-name">שם <span class="lp-req" aria-hidden="true">*</span></label>
+                <input id="lec-name" name="name" type="text" required minlength="2" maxlength="100" autocomplete="name" />
+              </div>
+              <div class="lp-field">
+                <label for="lec-company">שם החברה <span class="lp-req" aria-hidden="true">*</span></label>
+                <input id="lec-company" name="company" type="text" required minlength="2" maxlength="150" autocomplete="organization" />
+              </div>
+            </div>
+            <div class="lp-grid-2">
+              <div class="lp-field">
+                <label for="lec-phone">טלפון <span class="lp-hint-inline">(או מייל)</span></label>
+                <input id="lec-phone" name="phone" type="tel" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="050-1234567" />
+              </div>
+              <div class="lp-field">
+                <label for="lec-email">מייל <span class="lp-hint-inline">(או טלפון)</span></label>
+                <input id="lec-email" name="email" type="email" maxlength="150" autocomplete="email" placeholder="name@company.co.il" />
+              </div>
             </div>
             <div class="lp-field">
-              <label for="lec-email">מייל <span class="lp-req" aria-hidden="true">*</span></label>
-              <input id="lec-email" name="email" type="email" required maxlength="150" autocomplete="email" />
+              <label for="lec-team-size">מספר סוכני שטח <span class="lp-req" aria-hidden="true">*</span></label>
+              <select id="lec-team-size" name="team_size" required>
+                <option value="">בחרו גודל צוות</option>
+                <option value="עד 5">עד 5</option>
+                <option value="6-15">6-15</option>
+                <option value="16-40">16-40</option>
+                <option value="מעל 40">מעל 40</option>
+              </select>
             </div>
-            <div class="lp-field">
-              <label for="lec-company">חברה</label>
-              <input id="lec-company" name="company_or_role" type="text" maxlength="150" autocomplete="organization" />
-            </div>
-            <button id="lecture-inquiry-submit" class="lp-btn lp-btn--y lp-submit" type="submit">{P.join.submit} <span aria-hidden="true">←</span></button>
+            <details class="lp-opt-details">
+              <summary>פרטים נוספים להתאמה לענף (רשות)</summary>
+              <div class="lp-opt-body">
+                <div class="lp-grid-2">
+                  <div class="lp-field">
+                    <label for="lec-website">אתר החברה</label>
+                    <input id="lec-website" name="company_website" type="url" maxlength="200" dir="ltr" placeholder="https://..." />
+                  </div>
+                  <div class="lp-field">
+                    <label for="lec-industry">ענף</label>
+                    <input id="lec-industry" name="industry" type="text" maxlength="120" placeholder="למשל: חומרי בניין, מזון, ציוד טכני" />
+                  </div>
+                </div>
+                <div class="lp-grid-2">
+                  <div class="lp-field">
+                    <label for="lec-regions">אזורים שבהם הצוות עובד</label>
+                    <input id="lec-regions" name="regions" type="text" maxlength="150" placeholder="צפון / מרכז / דרום / ארצי" />
+                  </div>
+                  <div class="lp-field">
+                    <label for="lec-role">תפקיד איש הקשר</label>
+                    <input id="lec-role" name="contact_role" type="text" maxlength="100" placeholder="מנכ״ל, סמנכ״ל מכירות, משאבי אנוש" />
+                  </div>
+                </div>
+                <div class="lp-field">
+                  <label for="lec-goals">מה הייתם רוצים שהצוות ייקח מההרצאה?</label>
+                  <textarea id="lec-goals" name="goals" rows="2" maxlength="600" placeholder="אתגר מרכזי בשטח או מטרה לכנס"></textarea>
+                </div>
+              </div>
+            </details>
+            <button id="lecture-inquiry-submit" class="lp-btn lp-btn--y lp-submit" type="submit">בקשו שיחת היכרות <span aria-hidden="true">←</span></button>
             <p id="lecture-inquiry-status" class="lp-status" role="status" aria-live="polite" hidden></p>
             <p class="lp-privacy">{P.join.small} <a href="/privacy/">מדיניות הפרטיות</a></p>
           </form>
@@ -223,12 +271,35 @@ const office = LECTURE_IMAGES.officeField;
       }
       form.addEventListener("submit", async function (e) {
         e.preventDefault();
-        if (!form.reportValidity()) return;
         var d = new FormData(form);
         var name = String(d.get("name") || "").trim();
+        var company = String(d.get("company") || "").trim();
+        var phone = String(d.get("phone") || "").trim();
         var email = String(d.get("email") || "").trim();
-        var company = String(d.get("company_or_role") || "").trim();
-        // Same request as the previous lecture-updates form (category, labels, fields).
+        var teamSize = String(d.get("team_size") || "").trim();
+        if (!phone && !email) {
+          show("נא להזין טלפון או כתובת מייל (אחד לפחות).", "error");
+          var pEl = document.getElementById("lec-phone");
+          if (pEl) pEl.focus();
+          return;
+        }
+        if (!form.reportValidity()) return;
+        var website = String(d.get("company_website") || "").trim();
+        var industry = String(d.get("industry") || "").trim();
+        var regions = String(d.get("regions") || "").trim();
+        var contactRole = String(d.get("contact_role") || "").trim();
+        var goals = String(d.get("goals") || "").trim();
+        var lines = [
+          "חברה: " + company,
+          "מספר סוכני שטח: " + teamSize,
+          phone ? "טלפון: " + phone : "",
+          email ? "מייל: " + email : "",
+          website ? "אתר החברה: " + website : "",
+          industry ? "ענף: " + industry : "",
+          regions ? "אזורים: " + regions : "",
+          contactRole ? "תפקיד איש הקשר: " + contactRole : "",
+          goals ? "מטרות להרצאה: " + goals : "",
+        ].filter(Boolean);
         var catLabel = reqLabel;
         var label = submit.innerHTML;
         submit.disabled = true;
@@ -238,14 +309,14 @@ const office = LECTURE_IMAGES.officeField;
             method: "POST",
             headers: { "Content-Type": "application/json", Accept: "application/json" },
             body: JSON.stringify({
-              category: "lecture-updates",
+              category: "lecture-inquiry",
               service: catLabel,
-              subject: catLabel,
+              subject: catLabel + " — " + company,
               name: name,
               email: email,
-              phone: "",
+              phone: phone,
               company_or_role: company,
-              message: company ? "חברה או תפקיד: " + company : reqMessage,
+              message: lines.join("\n"),
             }),
           });
           var body = await res.json().catch(function () { return null; });
@@ -301,12 +372,12 @@ const office = LECTURE_IMAGES.officeField;
   }
 
   /* א. hero */
-  .lp-hero { position: relative; min-height: 440px; max-height: 540px; display: flex; align-items: flex-end; color: #fff; background: #204478; overflow: hidden; }
+  .lp-hero { position: relative; min-height: 440px; max-height: 540px; display: flex; align-items: flex-end; color: #fff; background: #2B331B; overflow: hidden; }
   .lp-hero-pic { position: absolute; inset: 0; }
   .lp-hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
   .lp-hero::after {
     content: ""; position: absolute; inset: 0;
-    background: linear-gradient(0deg, rgba(22, 52, 92, 0.78) 0%, rgba(22, 52, 92, 0.44) 55%, rgba(22, 52, 92, 0.14) 100%);
+    background: linear-gradient(0deg, rgba(35, 43, 22, 0.88) 0%, rgba(43, 51, 27, 0.58) 55%, rgba(43, 51, 27, 0.24) 100%);
   }
   .lp-hero-in { position: relative; z-index: 1; padding-top: 28px; padding-bottom: 28px; width: 100%; }
   .lp-hero h1 { font-size: clamp(26px, 5.2vw, 48px); line-height: 1.08; margin: 10px 0 8px; max-width: 24ch; font-weight: 900; color: #fff; }
@@ -373,18 +444,26 @@ const office = LECTURE_IMAGES.officeField;
   .lp-cta-in { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 28px; align-items: center; }
   .lp-cta .lp-t { color: #fff; }
   .lp-cta-lead { font-size: 19px; margin: 0 0 8px; }
+  .lp-cta-price { font-size: 15px; font-weight: 700; color: #EEF0E6; margin: 0; }
   .lp-cta small { color: #e4ecf8; font-size: 15px; }
   .lp-box { background: #fff; color: var(--lp-ink); border-radius: 6px; padding: 22px; }
   .lp-form { display: grid; gap: 12px; }
+  .lp-grid-2 { display: grid; gap: 12px; }
+  @media (min-width: 560px) { .lp-grid-2 { grid-template-columns: 1fr 1fr; } }
   .lp-field { display: grid; gap: 4px; }
   .lp-form label { font-weight: 700; font-size: 15px; }
+  .lp-hint-inline { font-weight: 500; font-size: 13px; color: #57534e; }
   .lp-req-note { margin: 0 0 2px; font-size: 13px; color: #4b473f; }
   .lp-req { color: #b91c1c; font-weight: 800; }
-  .lp-form input {
+  .lp-form input, .lp-form select, .lp-form textarea {
     font: inherit; font-size: 16px; min-height: 48px; border: 1px solid #bbb5aa; border-radius: 10px;
     padding: 0 12px; background: #fff; color: var(--lp-ink); width: 100%;
   }
-  .lp-form input:focus-visible { outline: 3px solid var(--lp-sign); outline-offset: 1px; }
+  .lp-form textarea { padding: 10px 12px; min-height: 76px; resize: vertical; }
+  .lp-form input:focus-visible, .lp-form select:focus-visible, .lp-form textarea:focus-visible { outline: 3px solid var(--lp-sign); outline-offset: 1px; }
+  .lp-opt-details { border: 1px solid #d9d4cb; border-radius: 10px; padding: 10px 12px; background: #f8f9f5; }
+  .lp-opt-details summary { font-weight: 700; font-size: 14px; color: #3f4a28; cursor: pointer; min-height: 36px; display: flex; align-items: center; }
+  .lp-opt-body { display: grid; gap: 10px; margin-top: 10px; }
   .lp-submit { width: 100%; }
   .lp-submit:focus-visible { outline-color: var(--lp-sign); }
   .lp-status { margin: 0; font-weight: 800; padding: 10px 12px; border-radius: 6px; }

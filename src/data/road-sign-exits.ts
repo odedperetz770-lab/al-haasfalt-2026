@@ -252,6 +252,7 @@ export const LEGAL_EXITS: LegalExitGroup[] = [
         title: "בניית חוזה עבודה",
         description: "הסכם עבודה מותאם לשטח, עם נספח רכב.",
         href: "/services/contract-construction/",
+        price: priceLabel("contract_check"),
       },
       {
         title: "ביטול עסקה",
@@ -286,6 +287,7 @@ export const LEGAL_EXITS: LegalExitGroup[] = [
         title: "מכתבים לעובדים",
         description: "התפטרות, דרישת שכר ושימוע.",
         href: "/services/labor/",
+        price: `${priceLabel("doc_document")} / ${priceLabel("labor_resignation_standard")}`,
       },
     ],
   },
