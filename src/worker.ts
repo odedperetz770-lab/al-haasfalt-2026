@@ -13048,6 +13048,33 @@ const worker = {
       }
     }
 
+    // Stage 4.5 (22.12.2026): Public health check — reports ok/missing/error per service without exposing any secret values.
+    if ((path === "/api/health" || path === "/api/health/") && method === "GET") {
+      let dbStatus: "ok" | "missing" | "error" = env.DB ? "ok" : "missing";
+      if (env.DB) {
+        try {
+          await env.DB.prepare("SELECT 1 AS ok").first();
+        } catch {
+          dbStatus = "error";
+        }
+      }
+      const services = {
+        db: dbStatus,
+        anthropic: Boolean(env.ANTHROPIC_API_KEY?.trim()) ? "ok" : "missing",
+        paypal: Boolean(env.PAYPAL_CLIENT_ID?.trim() && env.PAYPAL_CLIENT_SECRET?.trim()) ? "ok" : "missing",
+        resend: Boolean(env.RESEND_API_KEY?.trim()) ? "ok" : "missing",
+        r2_cv: env.CV_FILES ? "ok" : "missing",
+        r2_evidence: env.EVIDENCE_FILES ? "ok" : "missing",
+        jobs_sheet: Boolean(env.JOBS_SHEET_CSV_URL?.trim()) ? "ok" : "missing",
+        campaign_token: Boolean(env.CAMPAIGN_TOKEN?.trim()) ? "ok" : "missing",
+      } as const;
+      const ok = Object.values(services).every((v) => v === "ok");
+      return Response.json(
+        { ok, checkedAt: new Date().toISOString(), services },
+        { status: ok ? 200 : 503, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } },
+      );
+    }
+
     // What each service's sources box may truthfully show.
     if (path === "/api/knowledge/sources" && method === "GET") {
       const service = parseServiceQuery(url.searchParams.get("service"));
@@ -15092,7 +15119,7 @@ const worker = {
     if (path.startsWith("/_astro/")) {
       newHeaders.set("Cache-Control", "public, max-age=31536000, immutable");
     } else if (contentType.includes("text/html")) {
-      newHeaders.set("Cache-Control", "public, max-age=0, must-revalidate");
+      newHeaders.set("Cache-Control", "no-cache");
     }
     newHeaders.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
     newHeaders.set("X-Frame-Options", "SAMEORIGIN");
