@@ -2,6 +2,7 @@
 import FileUpload from "../../../components/FileUpload.astro";
 import { PRICES, priceLabel } from "../../../config/prices";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
+import SchemaOrg from "../../../components/SchemaOrg.astro";
 import DocumentLanguageSelector from "../../../components/DocumentLanguageSelector.astro";
 import LegalDisclaimer from "../../../components/LegalDisclaimer.astro";
 import PrivacyAgree from "../../../components/PrivacyAgree.astro";
@@ -25,12 +26,58 @@ const { kind } = Astro.props as { kind: AgreementKind };
 const spec = AGREEMENTS[kind];
 const format = formatById(spec.formatId)!;
 const sessionKey = `doc-${kind}-service-request-id`;
+const isNda = kind === "nda";
+const ndaTitle = "הסכם סודיות NDA לעובד, לסוכן שטח ולשותף — טיוטה מוכנה ב־35 ₪ | על האספלט";
+const ndaDescription =
+  "הסכם סודיות ואי־שידול מידתי לפי הדין הישראלי: הגנה על רשימות לקוחות, מחירונים וספקים. ממלאים, רואים תצוגה מקדימה חיה, ומקבלים Word + PDF למייל. 35 ₪ כולל מע״מ, משלמים רק אם ממשיכים.";
+const ndaFaqs = [
+  {
+    q: "כמה זמן מקובל לקבוע חובת סודיות?",
+    a: "תלוי בסוג המידע; תקופה בשנים לפי הרגישות, ומידתיות היא המפתח לאכיפה.",
+  },
+  {
+    q: "האם אפשר לאסור על סוכן לעבוד אצל מתחרה?",
+    a: "תניות אי־תחרות גורפות מצומצמות בבתי הדין; אי־שידול מידתי והגנה על סוד מסחרי הם הכלים המקובלים.",
+  },
+  {
+    q: "מה מקבלים בסוף?",
+    a: "Word + PDF למייל אחרי תשלום, עם תצוגה מקדימה חיה לפני שמשלמים.",
+  },
+  {
+    q: "האם זה ייעוץ משפטי?",
+    a: "לא. טיוטה אוטומטית לשימוש עצמי על בסיס הפרטים שהוזנו; במקרה מורכב מומלץ להתייעץ עם עורך דין.",
+  },
+];
+const ndaFaqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: ndaFaqs.map((item) => ({
+    "@type": "Question",
+    name: item.q,
+    acceptedAnswer: { "@type": "Answer", text: item.a },
+  })),
+};
 ---
 
 <BaseLayout
-  title={`${spec.label} | על האספלט`}
-  description={`${format.short} קובצי Word + PDF למייל.`}
+  title={isNda ? ndaTitle : `${spec.label} | על האספלט`}
+  titleExact={isNda}
+  descriptionExact={isNda}
+  includeLocalBusiness={!isNda}
+  description={isNda ? ndaDescription : `${format.short} קובצי Word + PDF למייל.`}
 >
+  {isNda && (
+    <SchemaOrg
+      slot="head"
+      type="Service"
+      title="הסכם סודיות NDA לעובד, לסוכן שטח ולשותף"
+      description={ndaDescription}
+      url="https://al-haasfalt.com/documents/agreements/nda/"
+      price={PRICES.doc_agreement}
+      priceCurrency="ILS"
+    />
+  )}
+  {isNda && <script type="application/ld+json" slot="head" set:html={JSON.stringify(ndaFaqSchema)} />}
   <Fragment set:html={`<style>${AGREEMENT_DOC_CSS}</style>`} />
   <div data-pilot-family="documents" class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 text-[#222120]" dir="rtl" data-agreement-kind={kind}>
     <ServiceStartShell
@@ -184,6 +231,76 @@ const sessionKey = `doc-${kind}-service-request-id`;
       <DocUpsells kind={kind} />
     </div>
     </ServiceStartShell>
+
+    {isNda && (
+      <section class="mt-10 space-y-8 rounded-2xl border border-[#D7DDC8] bg-white p-6 sm:p-8 text-right shadow-xs" aria-label="מידע על הסכם סודיות NDA">
+        <div class="space-y-2">
+          <h2 class="text-xl sm:text-2xl font-black text-[#222120]">מהו הסכם סודיות (NDA) ולמה סוכן שטח צריך אותו</h2>
+          <p class="text-sm sm:text-base leading-relaxed text-slate-700">
+            סוכן שטח מחזיק בידיים את הנכס הרגיש של החברה: רשימות קניינים ולקוחות, מחירונים, תנאי ספקים ומבצעי שטח. הסכם סודיות מגדיר מהו המידע המוגן, לכמה זמן חלה החובה, ומה קורה בהפרה — בלי לנסות לאסור על אדם לעבוד במקצועו. ההסכם כאן כולל גם אי־שידול מידתי של לקוחות ועובדים, שהוא הכלי המעשי להגנה על רשימת הלקוחות.
+          </p>
+        </div>
+
+        <div class="space-y-2">
+          <h2 class="text-xl sm:text-2xl font-black text-[#222120]">למי ההסכם מתאים</h2>
+          <ul class="list-disc ps-5 space-y-1.5 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <li>חברה שמגייסת סוכן שטח או מנהל מכירות ומוסרת לו מחירונים ורשימות לקוחות.</li>
+            <li>סוכן עצמאי או מפיץ B2B שמקבל מידע מסחרי לפני חתימה על הסכם הפצה.</li>
+            <li>שותף או יועץ שנחשף לנתוני מכירות, ספקים או תוכניות שיווק.</li>
+          </ul>
+        </div>
+
+        <div class="space-y-2">
+          <h2 class="text-xl sm:text-2xl font-black text-[#222120]">מה כולל ההסכם</h2>
+          <p class="text-sm sm:text-base leading-relaxed text-slate-700">
+            הטיוטה נבנית אך ורק לפי השדות שמילאתם בטופס: הגדרת המידע הסודי, מטרת ההתקשרות, תקופת חובת הסודיות, תקופת אי־שידול לקוחות ועובדים, פיצוי מוסכם בגין הפרה, ובלוק חתימה ואימות זהות אופציונלי.
+          </p>
+        </div>
+
+        <div class="space-y-3">
+          <h2 class="text-xl sm:text-2xl font-black text-[#222120]">סודיות, אי־שידול ואי־תחרות — מה ההבדל</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-right border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b-2 border-[#D7DDC8] bg-[#EEF0E6] text-[#3F4A28]">
+                  <th class="p-3 font-extrabold">התחייבות</th>
+                  <th class="p-3 font-extrabold">מה המשמעות</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr>
+                  <td class="p-3 font-bold text-[#222120]">סודיות</td>
+                  <td class="p-3 text-slate-700">לא לגלות מידע מוגן (מחירונים, לקוחות, ספקים, תוכניות מסחריות).</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold text-[#222120]">אי־שידול</td>
+                  <td class="p-3 text-slate-700">לא לפנות ללקוחות או לעובדים של החברה בתקופה מוגדרת.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold text-[#222120]">אי־תחרות</td>
+                  <td class="p-3 text-slate-700">איסור לעבוד אצל מתחרה, שבתי הדין לעבודה נוטים לצמצם כשהוא גורף.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-sm font-bold text-[#3F4A28] bg-[#EEF0E6] border border-[#C8D0B4] rounded-xl p-3.5">
+            מסקנה: הגנה מידתית על מידע ולקוחות חזקה יותר מאיסור גורף. כבר קיבלתם חוזה לחתימה? בדקו אותו ב-<a href="/services/before-you-sign/" class="underline font-extrabold text-[#3F4A28]">בדיקת חוזה לפני שחותמים</a>.
+          </p>
+        </div>
+
+        <div class="space-y-3">
+          <h2 class="text-xl sm:text-2xl font-black text-[#222120]">שאלות נפוצות</h2>
+          <div class="space-y-2">
+            {ndaFaqs.map((item) => (
+              <details class="rounded-xl border border-slate-200 bg-[#FAFBF7] p-4">
+                <summary class="font-extrabold text-sm sm:text-base text-[#222120] cursor-pointer">{item.q}</summary>
+                <p class="mt-2 text-sm text-slate-700 leading-relaxed">{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
   </div>
 </BaseLayout>
 

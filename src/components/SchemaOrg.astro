@@ -12,6 +12,7 @@ export interface Props {
   image?: string;
   keywords?: string[] | string;
   serviceType?: string;
+  includePriceRange?: boolean;
 }
 
 const {
@@ -24,6 +25,7 @@ const {
   image,
   keywords,
   serviceType,
+  includePriceRange = true,
 } = Astro.props;
 
 let schemaData: Record<string, any> = {};
@@ -129,7 +131,7 @@ if (type === "Service") {
     },
     inLanguage: "he-IL",
     availableLanguage: "he",
-    priceRange: PRICE_RANGE,
+    ...(includePriceRange ? { priceRange: PRICE_RANGE } : {}),
   };
 } else if (type === "Organization") {
   schemaData = {

@@ -58,6 +58,8 @@ interface Props {
   includeLocalBusiness?: boolean;
   /** When true, <title> is used as given (no “| על האספלט” suffix). */
   titleExact?: boolean;
+  /** When true, meta description is kept verbatim without 155-char clamping. */
+  descriptionExact?: boolean;
   keywords?: string;
   ogTitle?: string;
   ogDescription?: string;
@@ -85,6 +87,7 @@ const {
   canonicalPath,
   includeLocalBusiness = true,
   titleExact = false,
+  descriptionExact = false,
   keywords,
   ogTitle,
   ogDescription,
@@ -122,7 +125,7 @@ const pageTitle = titleExact
   : normalizedTitle.includes(SITE_NAME) && !normalizedTitle.endsWith(brandSuffix)
     ? clampMeta(normalizedTitle, 60)
     : `${clampMeta(rawBaseTitle, 60)}${brandSuffix}`;
-const metaDescription = clampMeta(description, 155);
+const metaDescription = descriptionExact ? description.replace(/\s+/g, " ").trim() : clampMeta(description, 155);
 const shareTitle = ogTitle ?? pageTitle;
 const shareDescription = ogDescription ?? metaDescription;
 const rawCanonical = canonicalPath ?? Astro.url.pathname;
@@ -395,7 +398,13 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
       </>
     )}
     {includeLocalBusiness && (
-      <SchemaOrg type="LocalBusiness" title={SITE_NAME} description={SITE_DESCRIPTION} url={SITE_URL} />
+      <SchemaOrg
+        type="LocalBusiness"
+        title={SITE_NAME}
+        description={SITE_DESCRIPTION}
+        url={SITE_URL}
+        includePriceRange={!/^\/(tools|blog|faq|about|contact|services\/lectures|documents\/agreements\/nda|shetach\/jobs)(\/|$)/.test(Astro.url.pathname)}
+      />
     )}
     {breadcrumbLd && (
       <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />

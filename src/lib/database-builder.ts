@@ -1,12 +1,13 @@
 // src/lib/database-builder.ts
 import type { D1Database } from "@cloudflare/workers-types";
 
-export type Territory = 'north' | 'center' | 'south' | 'shfela' | 'jerusalem';
+export type Territory = 'north' | 'center' | 'sharon' | 'south' | 'shfela' | 'jerusalem';
 
 // מיפוי שמות אזורים לעברית לתצוגה באתר
 export const TERRITORY_LABELS: Record<Territory, string> = {
   north: 'צפון הארץ',
   center: 'מרכז ושרון',
+  sharon: 'השרון',
   shfela: 'שפלה ומישור החוף',
   jerusalem: 'ירושלים והסביבה',
   south: 'דרום הארץ'
