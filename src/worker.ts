@@ -1076,11 +1076,15 @@ async function handleSubmitContact(request: Request, env: Env): Promise<Response
   const service = sanitizeHeaderField(body.service, 80);
   const subject = sanitizeHeaderField(body.subject, 150);
   const message = typeof body.message === "string" ? body.message.replace(/[\r\n]+/g, "\n").slice(0, 2000) : "";
-  const isLectureUpdate =
-    body.category === "lecture-updates" || service === "הרצאה – עדכון כשתהיה מוכנה";
-  if (isLectureUpdate) {
-    if (!name || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return Response.json({ error: "נא למלא שם וכתובת מייל תקינה." }, { status: 400 });
+  const isLectureInquiry =
+    body.category === "lecture-inquiry" ||
+    body.category === "lecture-updates" ||
+    service === "הרצאה – בקשה להזמנה לצוות";
+  if (isLectureInquiry) {
+    const hasEmail = Boolean(email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+    const hasPhone = Boolean(phone && isIsraeliPhone(phone));
+    if (!name || (!hasEmail && !hasPhone)) {
+      return Response.json({ error: "נא למלא שם וטלפון או כתובת מייל תקינה." }, { status: 400 });
     }
     if (phone && !isIsraeliPhone(phone)) {
       return Response.json({ error: "מספר טלפון ישראלי לא תקין." }, { status: 400 });

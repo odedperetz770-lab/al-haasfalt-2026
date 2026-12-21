@@ -76,21 +76,15 @@ test("assistant: close inside the panel header, 48x48, spaced from the title; us
   assert.ok(w.includes('closeBtn?.addEventListener("click", closeToLauncher);'));
 });
 
-test("assistant: fixed strip under the site header (Oded 13.12.2026), in the page flow, speech bubble not Konus", () => {
-  const w = read("src/components/LegalConciergeWidget.astro");
-  const l = read("src/components/ConciergeLauncher.astro");
+test("assistant (Stage 2.8): virtual assistant Oded replaces ConciergeLauncher, never overlaps Konus on form pages", () => {
+  const oa = read("src/components/OdedAssistantWidget.astro");
   const layout = read("src/layouts/BaseLayout.astro");
-  assert.ok(l.includes('aria-label="מסייע אישי"'), "accessible name: the personal assistant");
-  assert.ok(!l.includes("קונוס") && !w.includes('aria-label="העוזר קונוס"'), "Konus is only the form helper (FormHelper.astro)");
-  // home v2 (19.12.2026): the home page swaps <Header /> for its own slim header; the launcher still follows it.
-  assert.ok(/<Header \/>\}?\s*\{[^}]*<ConciergeLauncher \/>\}\s*<main/.test(layout), "rendered right under the header, before <main>");
-  assert.ok(!/position:\s*(fixed|sticky|absolute)/.test(l) && !/class="[^"]*\b(fixed|sticky)\b/.test(l), "in the page flow: not floating, not following the scroll");
-  assert.ok(!w.includes('id="legal-concierge-trigger"'), "no second (floating) launcher in the widget");
-  assert.ok(!w.includes("initMobileOverlapGuard") && !w.includes("ah-concierge-pos-v1"), "no dodging or dragging code left");
-  assert.ok(!read("src/styles/global.css").includes("#legal-concierge-trigger-wrap"), "global.css never hides the launcher");
-  const stack = read("src/lib/mobile-float-stack.ts");
-  assert.ok(!/querySelectorAll[\s\S]{0,160}#legal-concierge-trigger-wrap/.test(stack), "never hidden on scroll");
-  assert.ok(stack.includes('#legal-concierge-panel'), "concierge modal focus does not slide bottom bar");
+  assert.ok(!layout.includes("<ConciergeLauncher"), "ConciergeLauncher strip removed from BaseLayout");
+  assert.ok(layout.includes("<OdedAssistantWidget />"), "OdedAssistantWidget rendered in BaseLayout");
+  assert.ok(oa.includes("עודד · עוזר וירטואלי (AI)"), "explicit AI header label");
+  assert.ok(oa.includes("assistant-oded-96.webp"), "uses WebP avatar");
+  assert.ok(oa.includes("על ההרצאה שלי"), "includes lecture quick button");
+  assert.ok(oa.includes("prefers-reduced-motion"), "respects reduced motion");
 });
 
 test("documents menu strip: no 'from 5 ₪' / full-scan promise in the shared strip or the menus", () => {

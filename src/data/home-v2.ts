@@ -104,7 +104,7 @@ export const ALL_SERVICES: HomeService[] = [
   { world: "legal", href: "/services/demand-letter-response/", title: "מענה למכתב התראה", line: "קיבלתם דרישת תשלום? מענה מסודר", image: H("legal-desk", "שולחן ליד חלון עם מסמכים ומעטפה") },
   { world: "legal", href: "/services/contract-construction/", title: "בניית חוזה עבודה", line: "הסכם עבודה מותאם לשטח עם נספח רכב", image: S("contract", "ידיים עם עט מעל חוזה מודפס על שולחן עץ") },
   { world: "legal", href: "/services/worsened-terms/", title: "הרעת תנאים", line: "מכתב דרישה מנומק לדיני עבודה", image: H("car-letter", "מעטפה על מושב רכב של עובד שטח") },
-  { world: "legal", href: "/services/labor/", title: "מכתבים לעובדים", line: "התפטרות, דרישת שכר ושימוע", image: H("binders", "קלסרים ומחשבון על שולחן עבודה") },
+  { world: "legal", href: "/services/labor/", title: "עובד מול מעסיק", line: "התפטרות, דרישת שכר, שימוע והודעה לעובד", image: H("binders", "קלסרים ומחשבון על שולחן עבודה") },
   { world: "legal", href: "/services/deposit-recovery/", title: "השבת פיקדון שכירות", line: "מכתב דרישה מסודר להחזר ערבות ופיקדון בתום שכירות.", image: S("deposit", "מפתחות דירה על שיש ריק בדירה שפונתה") },
   { world: "legal", href: "/services/flight-compensation/", title: "פיצוי על טיסה", line: "בדיקה וניסוח פנייה לפיצוי על עיכוב או ביטול טיסה.", image: S("flight", "מזוודה ותיק ליד חלון בשדה התעופה") },
   { world: "legal", href: "/services/consumer/spam/", title: "פיצוי על הודעות ספאם", line: "עד 1,000 ₪ לכל הודעה", image: S("spam", "טלפון על משטח מטבח עם התראות על המסך") },

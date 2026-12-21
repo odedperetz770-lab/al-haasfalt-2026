@@ -1,0 +1,759 @@
+---
+/**
+ * OdedAssistantWidget.astro (Stage 2.8, 21.12.2026)
+ * Virtual AI assistant "עודד · עוזר וירטואלי (AI)" replacing "מסייע אישי" (ConciergeLauncher).
+ * - Does not appear on form pages where Konus (FormHelper) is active (controlled by BaseLayout).
+ * - Uses build-time site knowledge base (catalog + services + prices + lecture) + live /api/concierge/route AI.
+ * - Daniela-style subtle motion: gentle pulsing online dot, once-per-visit greeting bubble, smooth slide drawer, 3 typing dots.
+ * - Strictly respects prefers-reduced-motion.
+ */
+import { SITE_CATALOG, FIXED_CONFIG } from "../lib/ai-agents/site-catalog";
+import { ALL_SERVICES } from "../data/home-v2";
+import { PRICES, priceLabel } from "../config/prices";
+
+const buildKnowledgeBase = {
+  lecture: {
+    title: "הרצאה: על האספלט — מכירות שטח שבונות יחסים",
+    href: "/services/lectures/",
+    summary:
+      "הרצאה פרונטלית לצוותי שטח ולמנהלים שלהם, שמתקיימת אצלכם בחברה ומותאמת מראש לענף. ארבעה סיפורים אמיתיים, חמש מערכות וכלים מעשיים למחר בבוקר. הצעת מחיר בשיחת היכרות לפי גודל הצוות והמיקום.",
+  },
+  services: ALL_SERVICES.map((s) => ({
+    title: s.title,
+    href: s.href,
+    line: s.line,
+    world: s.world,
+  })),
+  catalog: SITE_CATALOG.map((c) => ({
+    id: c.id,
+    title: c.title,
+    href: c.url,
+    summary: c.summary,
+    keywords: c.keywords,
+    price: c.priceKey && c.priceKey in PRICES ? priceLabel(c.priceKey as keyof typeof PRICES) : undefined,
+  })),
+  fixed: FIXED_CONFIG,
+};
+
+const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
+---
+
+<script type="application/json" id="oded-assistant-kb" set:html={kbJson}></script>
+
+<div id="oded-assistant-root" class="oa-root print:hidden" dir="rtl" data-oded-assistant>
+  <!-- Once-per-visit greeting bubble (appears ~3.5s after load, dismissible) -->
+  <div id="oded-greeting-bubble" class="oa-bubble" role="status" aria-live="polite" hidden>
+    <button type="button" id="oded-bubble-open" class="oa-bubble-text">
+      היי, אני עודד. אפשר לעזור?
+    </button>
+    <button type="button" id="oded-bubble-close" class="oa-bubble-close" aria-label="סגירת בועית הברכה">
+      ✕
+    </button>
+  </div>
+
+  <!-- Floating circular launcher -->
+  <button
+    type="button"
+    id="oded-assistant-trigger"
+    class="oa-launcher"
+    aria-label="פתיחת הצ׳אט עם עודד — עוזר וירטואלי (AI)"
+    aria-haspopup="dialog"
+    aria-expanded="false"
+    aria-controls="oded-assistant-drawer"
+  >
+    <img
+      src="/images/assistant-oded-96.webp"
+      srcset="/images/assistant-oded-96.webp 1x, /images/assistant-oded-192.webp 2x"
+      alt="עודד — עוזר וירטואלי"
+      width="56"
+      height="56"
+      class="oa-avatar"
+      loading="lazy"
+      decoding="async"
+    />
+    <span class="oa-online-dot" aria-hidden="true"></span>
+    <span class="oa-ai-pill" aria-hidden="true">AI</span>
+  </button>
+
+  <!-- Chat drawer -->
+  <div
+    id="oded-assistant-drawer"
+    class="oa-drawer"
+    role="dialog"
+    aria-modal="false"
+    aria-labelledby="oded-drawer-title"
+    aria-hidden="true"
+    inert
+  >
+    <header class="oa-header">
+      <div class="oa-header-id">
+        <div class="oa-header-pic">
+          <img
+            src="/images/assistant-oded-96.webp"
+            alt=""
+            width="40"
+            height="40"
+            class="oa-header-avatar"
+            loading="lazy"
+          />
+          <span class="oa-online-dot oa-online-dot--sm" aria-hidden="true"></span>
+        </div>
+        <div>
+          <div class="oa-title-row">
+            <h2 id="oded-drawer-title" class="oa-title">עודד · עוזר וירטואלי (AI)</h2>
+            <span class="oa-badge-ai">AI</span>
+          </div>
+          <p class="oa-sub">זמין 24/7</p>
+        </div>
+      </div>
+      <div class="oa-header-actions">
+        <button type="button" id="oded-mute-btn" class="oa-icon-btn" aria-label="השתקת צלילים" aria-pressed="false" title="השתקה">
+          <span data-mute-ico aria-hidden="true">🔊</span>
+        </button>
+        <button type="button" id="oded-close-btn" class="oa-icon-btn" aria-label="סגירת הצ׳אט">
+          <span aria-hidden="true">✕</span>
+        </button>
+      </div>
+    </header>
+
+    <p class="oa-availability">
+      אני זמין 24/7. לשאלה שאני לא יודע לענות עליה: השאירו פרטים ואחזור אליכם תוך יום עסקים.
+    </p>
+
+    <div id="oded-messages" class="oa-messages" aria-live="polite">
+      <div class="oa-msg oa-msg--bot">
+        <p>היי, איך אפשר לעזור לך היום?</p>
+      </div>
+      <div class="oa-quick" role="group" aria-label="נושאים מהירים">
+        <button type="button" class="oa-chip" data-oa-q="ספר לי על ההרצאה שלך לצוותי שטח">על ההרצאה שלי</button>
+        <button type="button" class="oa-chip" data-oa-q="איך משדרגים קורות חיים או בודקים ATS?">קורות חיים ו-ATS</button>
+        <button type="button" class="oa-chip" data-oa-q="איך מגישים תביעה קטנה או ערעור על דוח?">תביעה קטנה / דוח</button>
+        <button type="button" class="oa-chip" data-oa-q="מה כולל מאגר העסקים B2B?">מאגר עסקים B2B</button>
+        <button type="button" class="oa-chip" data-oa-q="בדיקת חוזה עבודה ודיני עבודה">חוזה ודיני עבודה</button>
+        <a href="/contact/" class="oa-chip oa-chip--link">השארת פרטים ←</a>
+      </div>
+    </div>
+
+    <form id="oded-chat-form" class="oa-form" autocomplete="off">
+      <label for="oded-chat-input" class="sr-only">כתבו שאלה לעוזר הווירטואלי עודד</label>
+      <input
+        id="oded-chat-input"
+        type="text"
+        maxlength="400"
+        placeholder="כתבו שאלה כאן..."
+        class="oa-input"
+      />
+      <button type="submit" id="oded-chat-send" class="oa-send" aria-label="שליחת שאלה">
+        שליחה
+      </button>
+    </form>
+  </div>
+</div>
+
+<style>
+  .oa-root {
+    position: fixed;
+    inset-inline-start: 16px;
+    bottom: 78px;
+    z-index: 64;
+    font-family: var(--font-sans, "Assistant", "Heebo", sans-serif);
+  }
+  @media (min-width: 768px) {
+    .oa-root {
+      bottom: 24px;
+      inset-inline-start: 24px;
+    }
+  }
+  .oa-launcher {
+    position: relative;
+    width: 58px;
+    height: 58px;
+    padding: 0;
+    border-radius: 999px;
+    border: 2.5px solid #5B6B3A;
+    background: #FFFFFF;
+    box-shadow: 0 8px 22px -6px rgba(46, 33, 24, 0.35);
+    cursor: pointer;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 180ms ease-out, box-shadow 180ms ease-out;
+  }
+  .oa-launcher:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px -6px rgba(46, 33, 24, 0.42);
+  }
+  .oa-launcher:focus-visible {
+    outline: 3px solid #3F4A28;
+    outline-offset: 3px;
+  }
+  .oa-avatar {
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    object-fit: cover;
+    display: block;
+  }
+  .oa-online-dot {
+    position: absolute;
+    top: 3px;
+    inset-inline-end: 3px;
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    background: #22C55E;
+    border: 2px solid #FFFFFF;
+    animation: oa-pulse 2.4s ease-in-out infinite;
+  }
+  .oa-online-dot--sm {
+    width: 10px;
+    height: 10px;
+    top: 0;
+    inset-inline-end: 0;
+  }
+  .oa-ai-pill {
+    position: absolute;
+    bottom: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #3F4A28;
+    color: #FFFFFF;
+    font-size: 9px;
+    font-weight: 800;
+    line-height: 1;
+    padding: 1px 5px;
+    border-radius: 999px;
+    border: 1px solid #FFFFFF;
+    letter-spacing: 0.02em;
+  }
+  @keyframes oa-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
+    50% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+  }
+
+  .oa-bubble {
+    position: absolute;
+    bottom: 68px;
+    inset-inline-start: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #FFFFFF;
+    color: #222120;
+    border: 1px solid #D7DDC8;
+    border-radius: 14px;
+    padding: 8px 12px 8px 8px;
+    box-shadow: 0 10px 24px -10px rgba(34, 33, 32, 0.3);
+    white-space: nowrap;
+    animation: oa-fade-up 240ms ease-out;
+  }
+  .oa-bubble[hidden] { display: none; }
+  .oa-bubble-text {
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #222120;
+    cursor: pointer;
+  }
+  .oa-bubble-close {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    border: 0;
+    background: #EEF0E6;
+    color: #3F4A28;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  @keyframes oa-fade-up {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .oa-drawer {
+    position: fixed;
+    inset-inline-start: 16px;
+    bottom: 78px;
+    width: min(370px, calc(100vw - 24px));
+    max-height: min(560px, calc(100dvh - 110px));
+    background: #FFFFFF;
+    border: 1px solid #D7DDC8;
+    border-radius: 16px;
+    box-shadow: 0 20px 44px -14px rgba(34, 33, 32, 0.36);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+    pointer-events: none;
+    visibility: hidden;
+    transition: opacity 220ms ease-out, transform 240ms cubic-bezier(0.22, 0.7, 0.2, 1), visibility 0s linear 240ms;
+  }
+  @media (min-width: 768px) {
+    .oa-drawer {
+      bottom: 24px;
+      inset-inline-start: 24px;
+    }
+  }
+  .oa-drawer.is-open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+    visibility: visible;
+    transition: opacity 220ms ease-out, transform 240ms cubic-bezier(0.22, 0.7, 0.2, 1), visibility 0s;
+  }
+
+  .oa-header {
+    background: #3F4A28;
+    color: #FFFFFF;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .oa-header-id {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .oa-header-pic {
+    position: relative;
+    flex: none;
+  }
+  .oa-header-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    object-fit: cover;
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    display: block;
+  }
+  .oa-title-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .oa-title {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #FFFFFF !important;
+    line-height: 1.25;
+  }
+  .oa-badge-ai {
+    font-size: 10px;
+    font-weight: 800;
+    background: rgba(255, 255, 255, 0.2);
+    color: #FFFFFF;
+    padding: 1px 6px;
+    border-radius: 999px;
+  }
+  .oa-sub {
+    margin: 2px 0 0;
+    font-size: 11.5px;
+    color: #E2E7D5;
+  }
+  .oa-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .oa-icon-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    border: 0;
+    background: rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .oa-icon-btn:hover { background: rgba(255, 255, 255, 0.24); }
+  .oa-icon-btn:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }
+
+  .oa-availability {
+    margin: 0;
+    padding: 8px 12px;
+    background: #EEF0E6;
+    border-bottom: 1px solid #D7DDC8;
+    color: #3F4A28;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  .oa-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #FAFBF7;
+  }
+  .oa-msg {
+    max-width: 88%;
+    padding: 9px 12px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  .oa-msg p { margin: 0; }
+  .oa-msg--bot {
+    align-self: flex-start;
+    background: #FFFFFF;
+    border: 1px solid #DCE2CE;
+    color: #222120;
+    border-start-start-radius: 4px;
+  }
+  .oa-msg--user {
+    align-self: flex-end;
+    background: #5B6B3A;
+    color: #FFFFFF;
+    border-end-end-radius: 4px;
+  }
+  .oa-msg-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 6px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: #EEF0E6;
+    color: #3F4A28;
+    font-weight: 800;
+    font-size: 12.5px;
+    text-decoration: none;
+  }
+  .oa-msg-link:hover { background: #DCE2CE; }
+
+  .oa-quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .oa-chip {
+    min-height: 36px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid #B8C2A2;
+    background: #FFFFFF;
+    color: #3F4A28;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+  }
+  .oa-chip:hover { background: #EEF0E6; }
+  .oa-chip--link { background: #EEF0E6; }
+
+  .oa-typing {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 2px;
+  }
+  .oa-typing span {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: #5B6B3A;
+    animation: oa-dots 1.1s infinite ease-in-out;
+  }
+  .oa-typing span:nth-child(2) { animation-delay: 0.16s; }
+  .oa-typing span:nth-child(3) { animation-delay: 0.32s; }
+  @keyframes oa-dots {
+    0%, 80%, 100% { opacity: 0.3; transform: scale(0.85); }
+    40% { opacity: 1; transform: scale(1.1); }
+  }
+
+  .oa-form {
+    display: flex;
+    gap: 6px;
+    padding: 10px;
+    background: #FFFFFF;
+    border-top: 1px solid #D7DDC8;
+  }
+  .oa-input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid #C8D0B4;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 14px;
+    color: #222120;
+    background: #FFFFFF;
+  }
+  .oa-input:focus-visible { outline: 2px solid #5B6B3A; outline-offset: 1px; }
+  .oa-send {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 10px;
+    background: #5B6B3A;
+    color: #FFFFFF;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .oa-send:hover { background: #3F4A28; }
+  .oa-send:disabled { opacity: 0.6; cursor: wait; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .oa-online-dot,
+    .oa-bubble,
+    .oa-typing span {
+      animation: none !important;
+    }
+    .oa-drawer,
+    .oa-launcher {
+      transition: none !important;
+    }
+  }
+</style>
+
+<script>
+  (function initOdedAssistant() {
+    const root = document.getElementById("oded-assistant-root");
+    if (!root || root.dataset.wired === "1") return;
+    root.dataset.wired = "1";
+
+    // Never show over Konus on form pages
+    if (document.querySelector("[data-form-helper]")) {
+      root.hidden = true;
+      return;
+    }
+
+    const trigger = document.getElementById("oded-assistant-trigger") as HTMLButtonElement | null;
+    const drawer = document.getElementById("oded-assistant-drawer") as HTMLElement | null;
+    const closeBtn = document.getElementById("oded-close-btn") as HTMLButtonElement | null;
+    const muteBtn = document.getElementById("oded-mute-btn") as HTMLButtonElement | null;
+    const bubble = document.getElementById("oded-greeting-bubble") as HTMLElement | null;
+    const bubbleOpen = document.getElementById("oded-bubble-open") as HTMLButtonElement | null;
+    const bubbleClose = document.getElementById("oded-bubble-close") as HTMLButtonElement | null;
+    const messagesEl = document.getElementById("oded-messages") as HTMLElement | null;
+    const form = document.getElementById("oded-chat-form") as HTMLFormElement | null;
+    const input = document.getElementById("oded-chat-input") as HTMLInputElement | null;
+    const sendBtn = document.getElementById("oded-chat-send") as HTMLButtonElement | null;
+
+    let muted = false;
+    try { muted = localStorage.getItem("oded_assistant_muted") === "1"; } catch {}
+    const syncMute = () => {
+      if (!muteBtn) return;
+      muteBtn.setAttribute("aria-pressed", String(muted));
+      muteBtn.setAttribute("aria-label", muted ? "ביטול השתקה" : "השתקת צלילים");
+      const ico = muteBtn.querySelector("[data-mute-ico]");
+      if (ico) ico.textContent = muted ? "🔇" : "🔊";
+    };
+    syncMute();
+    muteBtn?.addEventListener("click", () => {
+      muted = !muted;
+      try { localStorage.setItem("oded_assistant_muted", muted ? "1" : "0"); } catch {}
+      syncMute();
+    });
+
+    type KbCatalog = { id: string; title: string; href: string; summary: string; keywords?: string[]; price?: string };
+    type KbData = {
+      lecture: { title: string; href: string; summary: string };
+      services: Array<{ title: string; href: string; line: string; world: string }>;
+      catalog: KbCatalog[];
+    };
+    let kb: KbData | null = null;
+    try {
+      const raw = document.getElementById("oded-assistant-kb")?.textContent;
+      if (raw) kb = JSON.parse(raw);
+    } catch {}
+
+    const dismissBubble = () => {
+      if (bubble) bubble.hidden = true;
+      try { sessionStorage.setItem("oded_greeting_seen", "1"); } catch {}
+    };
+
+    const setOpen = (open: boolean) => {
+      if (!drawer || !trigger) return;
+      drawer.classList.toggle("is-open", open);
+      drawer.setAttribute("aria-hidden", open ? "false" : "true");
+      drawer.inert = !open;
+      trigger.setAttribute("aria-expanded", String(open));
+      if (open) {
+        dismissBubble();
+        window.setTimeout(() => input?.focus(), 120);
+      } else {
+        trigger.focus();
+      }
+    };
+
+    trigger?.addEventListener("click", () => setOpen(trigger.getAttribute("aria-expanded") !== "true"));
+    closeBtn?.addEventListener("click", () => setOpen(false));
+    bubbleOpen?.addEventListener("click", () => setOpen(true));
+    bubbleClose?.addEventListener("click", dismissBubble);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && drawer?.classList.contains("is-open")) setOpen(false);
+    });
+
+    // Show greeting bubble once per visit after 3.5s
+    let seenGreeting = false;
+    try { seenGreeting = sessionStorage.getItem("oded_greeting_seen") === "1"; } catch {}
+    if (!seenGreeting && bubble) {
+      window.setTimeout(() => {
+        if (!drawer?.classList.contains("is-open")) {
+          bubble.hidden = false;
+          try { sessionStorage.setItem("oded_greeting_seen", "1"); } catch {}
+        }
+      }, 3500);
+    }
+
+    const appendMsg = (role: "bot" | "user", text: string, link?: { href: string; label: string }) => {
+      if (!messagesEl) return null;
+      const div = document.createElement("div");
+      div.className = `oa-msg oa-msg--${role}`;
+      const p = document.createElement("p");
+      p.textContent = text;
+      div.appendChild(p);
+      if (link && link.href) {
+        const a = document.createElement("a");
+        a.href = link.href;
+        a.className = "oa-msg-link";
+        a.textContent = `${link.label} ←`;
+        div.appendChild(a);
+      }
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      return div;
+    };
+
+    const showTyping = () => {
+      if (!messagesEl) return null;
+      const div = document.createElement("div");
+      div.className = "oa-msg oa-msg--bot";
+      div.setAttribute("aria-label", "עודד מקליד");
+      div.innerHTML = '<span class="oa-typing"><span></span><span></span><span></span></span>';
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      return div;
+    };
+
+    const localMatch = (q: string): { text: string; link?: { href: string; label: string } } | null => {
+      const s = q.toLowerCase();
+      if (/הרצא|כנס|צוות מכירות|הזמנת הרצאה/.test(s) && kb?.lecture) {
+        return { text: kb.lecture.summary, link: { href: kb.lecture.href, label: "לעמוד ההרצאה ולשיחת היכרות" } };
+      }
+      if (kb?.catalog) {
+        let best: KbCatalog | null = null;
+        let bestScore = 0;
+        for (const item of kb.catalog) {
+          let score = 0;
+          if (s.includes(item.title.toLowerCase())) score += 5;
+          for (const kw of item.keywords ?? []) {
+            if (kw.length >= 2 && s.includes(kw.toLowerCase())) score += 2;
+          }
+          if (score > bestScore) {
+            bestScore = score;
+            best = item;
+          }
+        }
+        if (best && bestScore >= 2) {
+          const isLegal = /תביע|דוח|חוזה|התרא|פיצוי|שכירות|הגנה|שימוע|פיטור|הרעת|טיסה|ספאם|טכנאי/.test(s);
+          const legalNote = isLegal ? " (מידע כללי בלבד, לא ייעוץ משפטי)." : "";
+          const priceNote = best.price ? ` מחיר: ${best.price}.` : "";
+          return {
+            text: `${best.summary}${priceNote}${legalNote}`,
+            link: { href: best.href, label: `כניסה ל-${best.title}` },
+          };
+        }
+      }
+      if (kb?.services) {
+        const hit = kb.services.find((sv) => s.includes(sv.title.toLowerCase()) || sv.title.toLowerCase().includes(s));
+        if (hit) {
+          return { text: hit.line, link: { href: hit.href, label: `לעמוד ${hit.title}` } };
+        }
+      }
+      return null;
+    };
+
+    const askQuestion = async (rawQ: string) => {
+      const q = rawQ.trim();
+      if (!q) return;
+      appendMsg("user", q);
+      if (input) input.value = "";
+      if (sendBtn) sendBtn.disabled = true;
+      const typing = showTyping();
+
+      try {
+        const res = await fetch("/api/concierge/route", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ query: q, path: location.pathname }),
+        });
+        const data = await res.json().catch(() => null);
+        typing?.remove();
+
+        if (res.ok && data && (data.reply || data.answer || data.recommendation?.reason)) {
+          const replyText = String(data.reply || data.answer || data.recommendation?.reason);
+          const href = data.href || data.url || data.recommendation?.url || "";
+          const label = data.label || data.recommendation?.title || "לעמוד המתאים";
+          appendMsg("bot", replyText, href ? { href, label } : undefined);
+        } else {
+          const hit = localMatch(q);
+          if (hit) {
+            appendMsg("bot", hit.text, hit.link);
+          } else {
+            appendMsg(
+              "bot",
+              "לא מצאתי תשובה מדויקת לזה באתר, ואני מעדיף לא להמציא. אפשר להשאיר פרטים ואחזור אליכם תוך יום עסקים.",
+              { href: "/contact/", label: "להשארת פרטים" },
+            );
+          }
+        }
+      } catch {
+        typing?.remove();
+        const hit = localMatch(q);
+        if (hit) {
+          appendMsg("bot", hit.text, hit.link);
+        } else {
+          appendMsg(
+            "bot",
+            "לא הצלחתי להתחבר כרגע. אפשר להשאיר פרטים בטופס ונחזור אליכם תוך יום עסקים.",
+            { href: "/contact/", label: "לטופס יצירת קשר" },
+          );
+        }
+      } finally {
+        if (sendBtn) sendBtn.disabled = false;
+        input?.focus();
+      }
+    };
+
+    form?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (input?.value) askQuestion(input.value);
+    });
+
+    root.querySelectorAll<HTMLButtonElement>("[data-oa-q]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const q = btn.dataset.oaQ || btn.textContent || "";
+        askQuestion(q);
+      });
+    });
+  })();
+</script>

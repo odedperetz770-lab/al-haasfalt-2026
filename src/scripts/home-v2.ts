@@ -150,6 +150,17 @@ const announce = document.querySelector<HTMLElement>("[data-hv-announce]");
 
 function syncSwitch(w: World) {
   switchBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.worldBtn === w)));
+  // Stage 2.2: hidden world blocks carry aria-hidden + inert so assistive tech & keyboard skip them.
+  document.querySelectorAll<HTMLElement>("[data-world-only]").forEach((el) => {
+    const hidden = el.dataset.worldOnly !== w;
+    if (hidden) {
+      el.setAttribute("aria-hidden", "true");
+      el.inert = true;
+    } else {
+      el.removeAttribute("aria-hidden");
+      el.inert = false;
+    }
+  });
 }
 
 function setWorld(w: World) {
@@ -219,3 +230,59 @@ if (!root.classList.contains("hv-js") || !("IntersectionObserver" in window)) {
   }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
   revealEls.forEach((el) => io.observe(el));
 }
+
+/* ── Random stories per visit (static HTML stays fixed for SEO/no-JS) ── */
+(function randomizeHomeStories() {
+  const poolEl = document.getElementById("hv-story-pool");
+  if (!poolEl?.textContent) return;
+  type PoolStory = {
+    href: string; title: string; cover960: string; cover320: string;
+    alt: string; excerpt: string; date: string; iso: string; minutes: number;
+  };
+  let pool: Record<World, PoolStory[]>;
+  try { pool = JSON.parse(poolEl.textContent); } catch { return; }
+
+  const shuffle = <T,>(arr: T[]): T[] => {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+
+  for (const w of ["field", "legal"] as World[]) {
+    const items = pool[w];
+    if (!Array.isArray(items) || items.length <= 5) continue;
+    const section = document.querySelector<HTMLElement>(`section[aria-labelledby="hv-stories-${w}"]`);
+    if (!section) continue;
+    const picked = shuffle(items).slice(0, 5);
+    const [lead, ...rest] = picked;
+
+    const leadCard = section.querySelector<HTMLAnchorElement>(".hv-story-lead");
+    if (leadCard && lead) {
+      leadCard.href = lead.href;
+      const img = leadCard.querySelector<HTMLImageElement>("img");
+      if (img) { img.src = lead.cover960; img.alt = lead.alt; img.loading = "lazy"; }
+      const titleEl = leadCard.querySelector<HTMLElement>(".hv-story-lead__title");
+      if (titleEl) titleEl.textContent = lead.title;
+      const exEl = leadCard.querySelector<HTMLElement>(".hv-story-lead__excerpt");
+      if (exEl) exEl.textContent = lead.excerpt;
+      const metaEl = leadCard.querySelector<HTMLElement>(".hv-meta");
+      if (metaEl) metaEl.innerHTML = `<time datetime="${lead.iso}">${lead.date}</time>, ${lead.minutes} דק׳ קריאה`;
+    }
+
+    const listCards = [...section.querySelectorAll<HTMLAnchorElement>(".hv-story-list .hv-story")];
+    listCards.forEach((card, i) => {
+      const s = rest[i];
+      if (!s) return;
+      card.href = s.href;
+      const img = card.querySelector<HTMLImageElement>("img");
+      if (img) { img.src = s.cover320; img.alt = s.alt; img.loading = "lazy"; }
+      const titleEl = card.querySelector<HTMLElement>(".hv-story__title");
+      if (titleEl) titleEl.textContent = s.title;
+      const timeEl = card.querySelector<HTMLElement>("time");
+      if (timeEl) { timeEl.setAttribute("datetime", s.iso); timeEl.textContent = s.date; }
+    });
+  }
+})();

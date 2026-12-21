@@ -219,7 +219,16 @@ export function wikiQueryRevisionsApiUrl(origin: string, title: string): string 
   return api.toString();
 }
 
-/** Wikisource page URL -> wikitext through the MediaWiki API (follows redirects, retries short title + revisions API). */
+/** MediaWiki action=parse rendered HTML URL (used when wikitext is mostly transcluded templates). */
+export function wikiParseHtmlApiUrl(origin: string, title: string): string {
+  const api = new URL(`${origin}/w/api.php`);
+  for (const [k, v] of Object.entries({ action: "parse", page: title, prop: "text", redirects: "1", format: "json", formatversion: "2" })) {
+    api.searchParams.set(k, v);
+  }
+  return api.toString();
+}
+
+/** Wikisource page URL -> wikitext through the MediaWiki API (follows redirects, retries short title, revisions API & rendered HTML). */
 async function fetchWiki(url: string): Promise<{ status: number; text: string }> {
   const u = new URL(url);
   const title = wikiTitleFromUrl(url);
@@ -232,8 +241,8 @@ async function fetchWiki(url: string): Promise<{ status: number; text: string }>
     data?.query?.pages?.[0]?.revisions?.[0]?.slots?.main?.content ??
     data?.query?.pages?.[0]?.revisions?.[0]?.content ??
     "";
+  const short = title ? wikiShortTitle(title) : "";
   if (!wikitext && title) {
-    const short = wikiShortTitle(title);
     if (short && short !== title) {
       const again = await get(wikiParseApiUrl(u.origin, short), "application/json");
       if (again.ok) {
@@ -252,7 +261,25 @@ async function fetchWiki(url: string): Promise<{ status: number; text: string }>
       }
     }
   }
-  return { status: res.status, text: wikitext ? openLawBookToText(wikitext) : "" };
+  let text = wikitext ? openLawBookToText(wikitext) : "";
+  // Stage 2.3: Wikisource pages built from transcluded templates (e.g. ספר החוקים הפתוח, חוק הודעה לעובד, חוק הירושה)
+  // collapse when stripping wikitext; fall back to rendered HTML (prop=text) via the same MediaWiki API.
+  if (text.length < MIN_REAL_CHARS && title) {
+    for (const candidate of [title, short].filter((t, i, arr) => Boolean(t) && arr.indexOf(t) === i)) {
+      const htmlRes = await get(wikiParseHtmlApiUrl(u.origin, candidate), "application/json");
+      if (!htmlRes.ok) continue;
+      const htmlData: any = await htmlRes.json().catch(() => null);
+      const renderedHtml: string = htmlData?.parse?.text ?? "";
+      if (renderedHtml) {
+        const extracted = extractKolzchutText(renderedHtml);
+        if (extracted.length >= MIN_REAL_CHARS) {
+          text = extracted;
+          break;
+        }
+      }
+    }
+  }
+  return { status: res.status, text };
 }
 
 /** Wikipedia article URL -> plain-text extract through the MediaWiki API (CC BY-SA 4.0, attributed in the sources box). */

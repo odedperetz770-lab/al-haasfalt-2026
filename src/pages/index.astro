@@ -22,11 +22,15 @@ const allPosts = (await getAllPosts()).filter((p) => !BLOG_DUPLICATE_CANONICAL[g
 const byId = new Map(allPosts.map((p) => [getPostSlug(p), p]));
 const legalStories = LEGAL_STORY_IDS.map((id) => byId.get(id)).filter((p): p is PostEntry => !!p);
 const hasAny = (p: PostEntry, list: string[]) => (p.data.topics ?? []).some((t) => list.includes(t));
-const fieldStories = allPosts
-  .filter((p) => !LEGAL_STORY_IDS.includes(getPostSlug(p)) && hasAny(p, FIELD_TOPICS) && !hasAny(p, LEGAL_TOPICS) && !hasAny(p, OFF_TOPICS))
-  .slice(0, 5);
+const allFieldStories = allPosts
+  .filter((p) => !LEGAL_STORY_IDS.includes(getPostSlug(p)) && hasAny(p, FIELD_TOPICS) && !hasAny(p, LEGAL_TOPICS) && !hasAny(p, OFF_TOPICS));
+const allLegalStories = [
+  ...legalStories,
+  ...allPosts.filter((p) => !LEGAL_STORY_IDS.includes(getPostSlug(p)) && hasAny(p, LEGAL_TOPICS) && !hasAny(p, OFF_TOPICS)),
+];
+const fieldStories = allFieldStories.slice(0, 5);
 const stories: Record<World, PostEntry[]> = { field: fieldStories, legal: legalStories };
-const covers = getUniqueCoverImages([...fieldStories, ...legalStories]);
+const covers = getUniqueCoverImages([...allFieldStories, ...allLegalStories]);
 const fmtDate = (d: string) => new Date(d).toLocaleDateString("he-IL", { day: "numeric", month: "long", year: "numeric" });
 // Light copies of the story covers (resized from the same photos, public/images/home/v2/covers/); the original is the fallback.
 const coverAt = (src: string, w: 960 | 320) => {
@@ -44,6 +48,17 @@ const storyOf = (p: PostEntry) => ({
   iso: p.data.datePublished ?? p.data.date,
   minutes: getReadingTime(p.body ?? ""),
 });
+const storyPool = {
+  field: allFieldStories.map((p) => {
+    const s = storyOf(p);
+    return { ...s, cover960: coverAt(s.cover, 960), cover320: coverAt(s.cover, 320) };
+  }),
+  legal: allLegalStories.map((p) => {
+    const s = storyOf(p);
+    return { ...s, cover960: coverAt(s.cover, 960), cover320: coverAt(s.cover, 320) };
+  }),
+};
+const storyPoolJson = JSON.stringify(storyPool).replace(/</g, "\\u003c");
 const worlds: World[] = ["field", "legal"];
 const fieldServices = ALL_SERVICES.filter((s) => s.world === "field");
 const legalServices = ALL_SERVICES.filter((s) => s.world === "legal");
@@ -151,7 +166,10 @@ const homeGraphSchema = {
   <div class="hv" dir="rtl">
    <div class="hv-body">
     <section class="compact-block hv-intro hv-wrap" aria-labelledby="hv-h1">
-      <h1 id="hv-h1" class="hv-h1">על האספלט: כלים מהשטח לכל מי שעובד</h1>
+      <h1 id="hv-h1" class="hv-h1">
+        <span data-world-only="field">על האספלט: כלים מהשטח לכל מי שעובד</span>
+        <span data-world-only="legal">אספלט ליגל: דוחות, תביעות וחוזים בשירות עצמי</span>
+      </h1>
       {worlds.map((w) => (
         <div class="hv-intro__line" data-world-only={w}>
           <span>{WORLD_COPY[w].line}</span>
@@ -262,6 +280,7 @@ const homeGraphSchema = {
    </div>
   </div>
 
+  <script type="application/json" id="hv-story-pool" set:html={storyPoolJson}></script>
   <script>
     import "../scripts/home-v2.ts";
   </script>

@@ -12,8 +12,7 @@ import CookieBanner from "../components/CookieBanner.astro";
 import SiteChromeAr from "../components/SiteChromeAr.astro";
 import { consentBootstrap } from "../lib/analytics";
 import LegalTechDisclaimerModal from "../components/LegalTechDisclaimerModal.astro";
-import LegalConciergeWidget from "../components/LegalConciergeWidget.astro";
-import ConciergeLauncher from "../components/ConciergeLauncher.astro";
+import OdedAssistantWidget from "../components/OdedAssistantWidget.astro";
 import FormHelper from "../components/FormHelper.astro";
 import ServicesPortalModal from "../components/ServicesPortalModal.astro";
 import DocumentPreviewModal from "../components/DocumentPreviewModal.astro";
@@ -446,7 +445,6 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
     {!isJunction && <ScrollRoad />}
     {showLectureBar && <LectureAnnounceBar />}
     {homeV2 ? <slot name="header" /> : <Header />}
-    {!isJunction && !/^\/404\/?$/.test(Astro.url.pathname) && <ConciergeLauncher />}
     <main
       id="main-content"
       class="flex-1 w-full max-w-[100vw] overflow-x-clip pb-6 md:pb-0"
@@ -484,8 +482,8 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
     <CookieBanner />
     {isArabicPage && <SiteChromeAr />}
     {isServicePage && !isCvServicePage && !quietChrome && <LegalTechDisclaimerModal />}
-    {/* The assistant button is on every page, Arabic included (its label is translated by SiteChromeAr). */}
-    {!isJunction && !/^\/404\/?$/.test(Astro.url.pathname) && <LegalConciergeWidget />}
+    {/* Virtual assistant "עודד" (Stage 2.8): shown on content/home pages, never over Konus on form pages. */}
+    {!needsFormAssets && !/^\/404\/?$/.test(Astro.url.pathname) && <OdedAssistantWidget />}
     {/* Konus (form helper): acts only on forms in <main>, next to the active field. */}
     <FormHelper />
     {!quietChrome && <ServicesPortalModal />}

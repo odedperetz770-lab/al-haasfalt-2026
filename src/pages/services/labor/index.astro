@@ -6,6 +6,7 @@ import FormTipBanner from "../../../components/FormTipBanner.astro";
 import LegalDisclaimer from "../../../components/LegalDisclaimer.astro";
 import "../../../styles/pilot-theme.css";
 import { verifiedFactText, verifiedFactValue } from "../../../lib/legal-facts";
+import { priceLabel, type PriceId } from "../../../config/prices";
 
 const title = "דיני עבודה וסיום העסקה – מחשבונים, מכתבים וטפסים רשמיים | על האספלט";
 const description = "מרכז הכלים הטכנולוגיים לדיני עבודה: מחשבון הודעה מוקדמת, התפטרות בדין מפוטר (סעיף 11(א) לחוק פיצויי פיטורים), התפטרות מוצדקת בחוק, דרישת שכר מולן, זימון לשימוע והודעה לעובד.";
@@ -25,13 +26,21 @@ const specialCauses = [
   `והעתקת מקום מגורים${showS8 ? " (סעיף 8)" : ""}`,
 ].join(", ");
 
-const laborServices = [
+const laborServices: Array<{
+  title: string;
+  badge: string;
+  slug: string;
+  description: string;
+  icon: string;
+  priceId: PriceId;
+}> = [
   {
     title: "הודעת התפטרות והודעה מוקדמת",
     badge: "סעיפים 3-5 לחוק הודעה מוקדמת",
     slug: "/services/labor/resignation-standard/",
     description: "חישוב מדויק של ימי ההודעה המוקדמת (שכר חודשי או שעתי עד 30 יום), ניסוח מכתב רשמי, דרישת גמר חשבון, פדיון חופשה, טופס 161 ומכתב שחרור קופות.",
     icon: "calendar",
+    priceId: "labor_resignation_standard",
   },
   {
     title: "התפטרות בדין מפוטר (הרעת תנאים)",
@@ -39,6 +48,7 @@ const laborServices = [
     slug: "/services/labor/resignation-section-11a/",
     description: `תהליך דו-שלבי בהתאם לפסיקת בתי הדין לעבודה: שלב 1 – מכתב התראה ותיקון הפרה${warn ? ` (${warn.min}-${warn.max} ימים)` : ""}. שלב 2 – הודעת סיום עבודה בדין מפוטר לזכאות מלאה לפיצויים.`,
     icon: "warning",
+    priceId: "labor_resignation_section_11a",
   },
   {
     title: "התפטרות מוצדקת בחוק (בריאות, לידה, מגורים)",
@@ -46,6 +56,7 @@ const laborServices = [
     slug: "/services/labor/resignation-special/",
     description: `עילות סטטוטוריות מוגדרות המזכות במלוא פיצויי הפיטורים כחוק: ${specialCauses}.`,
     icon: "heart",
+    priceId: "labor_resignation_special",
   },
   {
     title: "דרישת שכר מולן וניכויים אסורים",
@@ -53,6 +64,7 @@ const laborServices = [
     slug: "/services/labor/wage-demand/",
     description: "בדיקת איחור בתשלום (לאחר ה-9 לחודש), זיהוי ניכויים בלתי חוקיים, והפקת התראה רשמית בטרם תביעת פיצויי הלנת שכר בבית הדין לעבודה.",
     icon: "coins",
+    priceId: "labor_wage_demand",
   },
   {
     title: "זימון לשימוע לפני פיטורים",
@@ -60,6 +72,7 @@ const laborServices = [
     slug: "/documents/letters/hearing/",
     description: "הפקת זימון מסודר לשימוע למעסיקים: פירוט מלא של הטענות והעילות, מתן שהות סבירה להיערכות, ויידוע בדבר הזכות לייצוג משפטי או ועד.",
     icon: "clipboard",
+    priceId: "labor_hearing_notice",
   },
   {
     title: "הודעה לעובד על תנאי עבודה",
@@ -67,6 +80,7 @@ const laborServices = [
     slug: "/documents/letters/conditions/",
     description: "מסמך סטטוטורי מחייב להגדרת תנאי ההעסקה: תיאור תפקיד, שכר, מועדי תשלום, שעות שבועיות, יום מנוחה והסכמים קיבוציים.",
     icon: "doc",
+    priceId: "labor_terms_of_employment",
   },
 ];
 import LineIcon from "../../../components/LineIcon.astro";
@@ -103,7 +117,11 @@ import LineIcon from "../../../components/LineIcon.astro";
           כלים טכנולוגיים עצמאיים לחישוב מועדים, ניסוח מכתבים סטטוטוריים ובדיקת זכויות עבודה. כל מסמך נבנה עובדתית על פי החוקים הרלוונטיים ומלווה בתצוגה מקדימה מלאה.
         </p>
 
-        <div class="mt-6">
+        <p class="mt-3 text-xs font-extrabold text-[#3F4A28] bg-[#EEF0E6] border border-[#C8D0B4] rounded-lg px-3.5 py-2 inline-block">
+          כלי עזר, לא ייעוץ משפטי
+        </p>
+
+        <div class="mt-4">
           <FormTipBanner />
           <LegalHeaderNotice customText="כלי עזר טכנולוגי לשימוש עצמי (Self-Help): השירות אינו מהווה ייעוץ משפטי, אינו מעריך סיכויי תביעה ואינו יוצר יחסי עורך דין–לקוח. הנתונים מוזנים על ידי המשתמש בלבד." />
         </div>
@@ -130,9 +148,11 @@ import LineIcon from "../../../components/LineIcon.astro";
                 {service.description}
               </p>
             </div>
-            <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-[var(--color-sign-blue-dark)]">
-              <span>הפעלת אשף המסמך</span>
-              <span aria-hidden="true" class="group-hover:translate-x-[-4px] transition-transform">←</span>
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-2 text-xs font-bold text-[#3F4A28]">
+              <span class="rounded-md bg-[#EEF0E6] px-2.5 py-1 text-[#3F4A28] font-extrabold" data-live-price={service.priceId}>
+                {priceLabel(service.priceId)}
+              </span>
+              <span>הפעלת אשף המסמך <span aria-hidden="true">←</span></span>
             </div>
           </a>
         ))}
