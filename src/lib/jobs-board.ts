@@ -264,7 +264,33 @@ export function parseJobsCsv(csvText: string, now = new Date()): BoardJob[] {
     });
   }
 
-  return out;
+  // Stage 1.9 (22.12.2026): Sort newest-to-oldest by published_at (later sheet rows first on same date).
+  const indexed = out.map((job, idx) => ({ job, idx }));
+  indexed.sort((a, b) => {
+    const cmp = (b.job.published_at || "").localeCompare(a.job.published_at || "");
+    if (cmp !== 0) return cmp;
+    return a.idx - b.idx;
+  });
+
+  return indexed.map((x) => x.job);
+}
+
+/** Format YYYY-MM-DD as DD.MM.YYYY for Hebrew UI display. */
+export function formatJobDateHe(iso: string | undefined | null): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec((iso ?? "").trim());
+  if (!m) return "";
+  return `${m[3]}.${m[2]}.${m[1]}`;
+}
+
+/** True when a job's published_at date is within the last 2 days (inclusive). */
+export function isFreshJob(publishedAt: string | undefined | null, now = new Date()): boolean {
+  const iso = (publishedAt ?? "").trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
+  const pubMs = Date.parse(`${iso}T00:00:00Z`);
+  if (Number.isNaN(pubMs)) return false;
+  const todayUtcMs = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const diffDays = (todayUtcMs - pubMs) / DAY_MS;
+  return diffDays >= -1 && diffDays <= 2;
 }
 
 const EMPTY_COMPANY_RE = /^(?:לא צוין|לא צוינה|לא ידוע|חסוי|ללא|[-—–]+|n\/a)$/i;

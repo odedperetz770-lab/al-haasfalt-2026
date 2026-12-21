@@ -1,0 +1,26 @@
+name: Post-Deploy & Daily Smoke E2E
+
+on:
+  push:
+    branches: [master]
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Run live smoke check (390px & 1280px + /api/health)
+        env:
+          SMOKE_BASE_URL: https://al-haasfalt.com
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        run: node scripts/post-deploy-smoke.mjs
