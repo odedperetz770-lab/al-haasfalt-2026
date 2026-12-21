@@ -29,9 +29,6 @@ import ChoiceHelp from "./ChoiceHelp.astro";
       <button type="button" class="cf-cat-card min-h-[48px] rounded-xl border border-slate-200 bg-white hover:border-[#B5533C] hover:bg-[#F6E3DC] px-3 py-2 text-xs sm:text-sm font-bold text-[#1E293B] flex items-center gap-2 cursor-pointer transition-colors" data-cat="lectures">
         <svg class="w-4 h-4 shrink-0 text-[#B5533C]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg><span>הרצאות</span>
       </button>
-      <button type="button" class="cf-cat-card min-h-[48px] rounded-xl border border-slate-200 bg-white hover:border-[#B5533C] hover:bg-[#F6E3DC] px-3 py-2 text-xs sm:text-sm font-bold text-[#1E293B] flex items-center gap-2 cursor-pointer transition-colors" data-cat="lecture-updates">
-        <svg class="w-4 h-4 shrink-0 text-[#B5533C]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>הרצאה – עדכון כשתהיה מוכנה</span>
-      </button>
       <button type="button" class="cf-cat-card min-h-[48px] rounded-xl border border-slate-200 bg-white hover:border-[#B5533C] hover:bg-[#F6E3DC] px-3 py-2 text-xs sm:text-sm font-bold text-[#1E293B] flex items-center gap-2 cursor-pointer transition-colors" data-cat="general">
         <svg class="w-4 h-4 shrink-0 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>שאלה כללית</span>
       </button>
@@ -230,7 +227,6 @@ import ChoiceHelp from "./ChoiceHelp.astro";
   const defaultPrivacyNote = document.getElementById("cf-default-privacy-note");
   const lecturePrivacyNote = document.getElementById("cf-lecture-privacy-note");
 
-  const LECTURE_UPDATE_LABEL = "הרצאה – עדכון כשתהיה מוכנה";
   let refreshValidity: (() => void) | null = null;
 
   const CATEGORY_SUBJECTS: Record<string, Array<{ value: string; label: string }>> = {
@@ -256,9 +252,6 @@ import ChoiceHelp from "./ChoiceHelp.astro";
     lectures: [
       { value: "[מעסיקים] - ייעוץ והרצאות", label: "הרצאת על האספלט לצוות מכירות" },
       { value: "[הרצאות] - אחר", label: "אחר" },
-    ],
-    "lecture-updates": [
-      { value: LECTURE_UPDATE_LABEL, label: LECTURE_UPDATE_LABEL },
     ],
     support: [
       { value: "[שירות לקוחות] - תמיכה טכנית", label: "תמיכה טכנית ודיווח על תקלה" },
@@ -303,7 +296,6 @@ import ChoiceHelp from "./ChoiceHelp.astro";
     jobs: "פנייה בנושא מציאת עבודה ומאגר עסקים",
     legal: "עזרה משפטית והכנה לדיון",
     lectures: "הזמנת הרצאה והדרכה",
-    "lecture-updates": "עדכון כשההרצאה תהיה מוכנה",
     general: "שאלה כללית",
     accessibility: "פנייה בנושא נגישות",
     privacy: "פנייה בנושא פרטיות",
@@ -352,7 +344,6 @@ import ChoiceHelp from "./ChoiceHelp.astro";
 
   function syncSubforms() {
     const isRefund = Boolean(serviceSelect?.value.includes("החזר כספי") || serviceSelect?.value.includes("ביטול עסקה"));
-    const isLectureUpdate = categorySelect?.value === "lecture-updates";
 
     if (refundSubform) {
       if (isRefund) {
@@ -366,25 +357,19 @@ import ChoiceHelp from "./ChoiceHelp.astro";
       }
     }
 
-    phoneWrap?.classList.toggle("hidden", isLectureUpdate);
-    subjectWrap?.classList.toggle("hidden", isLectureUpdate);
-    messageWrap?.classList.toggle("hidden", isLectureUpdate);
-    companyWrap?.classList.toggle("hidden", !isLectureUpdate);
-    defaultPrivacyNote?.classList.toggle("hidden", isLectureUpdate);
-    lecturePrivacyNote?.classList.toggle("hidden", !isLectureUpdate);
-    if (isLectureUpdate) {
-      step2Wrap?.classList.add("hidden");
-    }
+    phoneWrap?.classList.remove("hidden");
+    subjectWrap?.classList.remove("hidden");
+    messageWrap?.classList.remove("hidden");
+    companyWrap?.classList.add("hidden");
+    defaultPrivacyNote?.classList.remove("hidden");
+    lecturePrivacyNote?.classList.add("hidden");
 
-    if (phoneInput) phoneInput.required = !isLectureUpdate;
-    if (subjectInput) {
-      subjectInput.required = !isLectureUpdate;
-      if (isLectureUpdate) subjectInput.value = LECTURE_UPDATE_LABEL;
-    }
-    if (messageInput) messageInput.required = !isLectureUpdate;
+    if (phoneInput) phoneInput.required = true;
+    if (subjectInput) subjectInput.required = true;
+    if (messageInput) messageInput.required = true;
 
     if (submitBtn) {
-      const nextIdle = isLectureUpdate ? "עדכנו אותי" : "שליחת פנייה";
+      const nextIdle = "שליחת פנייה";
       submitBtn.dataset.idleLabel = nextIdle;
       submitBtn.textContent = nextIdle;
     }
@@ -408,9 +393,7 @@ import ChoiceHelp from "./ChoiceHelp.astro";
       if (subjectInput && !subjectInput.value) subjectInput.value = subjParam;
     }
 
-    if (serviceParam === "lecture-updates" || categoryParam === "lecture-updates") {
-      updateServiceOptions("lecture-updates", LECTURE_UPDATE_LABEL);
-    } else if (serviceParam === "lectures" || categoryParam === "lectures") {
+    if (serviceParam === "lecture-updates" || categoryParam === "lecture-updates" || serviceParam === "lectures" || categoryParam === "lectures") {
       updateServiceOptions("lectures", "[מעסיקים] - ייעוץ והרצאות");
     } else if (serviceParam === "refund" || categoryParam === "refund") {
       updateServiceOptions("support", "[בקשת החזר כספי] - ביטול עסקה");
@@ -463,7 +446,6 @@ import ChoiceHelp from "./ChoiceHelp.astro";
       event.preventDefault();
       if (!form.reportValidity()) return;
 
-      const isLectureUpdate = categorySelect?.value === "lecture-updates";
       submitBtn.disabled = true;
       submitBtn.textContent = loadingLabel;
       statusEl.classList.add("hidden");
@@ -474,16 +456,6 @@ import ChoiceHelp from "./ChoiceHelp.astro";
         fd.forEach((value, key) => {
           payloadObj[key] = value;
         });
-        if (isLectureUpdate) {
-          const companyVal = (companyInput?.value ?? "").trim();
-          payloadObj.category = "lecture-updates";
-          payloadObj.service = LECTURE_UPDATE_LABEL;
-          payloadObj.subject = LECTURE_UPDATE_LABEL;
-          payloadObj.phone = "";
-          payloadObj.message = companyVal
-            ? `חברה או תפקיד: ${companyVal}`
-            : "הרשמה לעדכון כשההרצאה תהיה מוכנה";
-        }
 
         const response = await fetch("/api/submit-contact", {
           method: "POST",
@@ -495,17 +467,11 @@ import ChoiceHelp from "./ChoiceHelp.astro";
         if (response.ok && result?.ok === true) {
           showStatus(
             statusEl,
-            isLectureUpdate
-              ? "תודה, נעדכן אותך כשההרצאה תהיה מוכנה."
-              : "קיבלנו את פנייתכם. נחזור אליכם במייל.",
+            "קיבלנו את פנייתכם. נחזור אליכם במייל.",
             "success",
           );
           form.reset();
-          if (isLectureUpdate) {
-            updateServiceOptions("lecture-updates", LECTURE_UPDATE_LABEL);
-          } else {
-            syncSubforms();
-          }
+          syncSubforms();
         } else {
           showStatus(
             statusEl,

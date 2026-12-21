@@ -872,7 +872,7 @@ const datasetSchema = {
             trackingId="database_agent_unlock"
             serviceId="database_access"
             disclaimer={[
-              "תשלום מאובטח בכרטיס אשראי באתר בלבד (סוכנים ומעסיקים כאחד — ללא תשלום דחוי בחשבונית).",
+              "תשלום מאובטח באתר בלבד (סוכנים ומעסיקים כאחד — ללא תשלום דחוי בחשבונית).",
               "בלי תשלום: 3 עסקים לדוגמה — שם ועיר.",
               `תשלום של ${priceLabel("database_access")} פותח גישה לקטגוריה שבחרתם בטריטוריה שנבחרה למשך 30 יום (שם, כתובת, טלפון וניווט). אין ייצוא, אין הורדה ואין העתקה.`,
             ]}
@@ -950,14 +950,9 @@ const datasetSchema = {
       try {
         const res = await fetch("/api/database-stats", { cache: "no-store" });
         const data = await res.json();
-        const total = Number(data && data.total);
-        if (res.ok && data && data.ok && Number.isFinite(total) && total > 0) {
-          const totalFormatted = total.toLocaleString("he-IL");
-          totalEls.forEach((el) => {
-            el.textContent = totalFormatted;
-          });
-          if (recentEl) recentEl.textContent = totalFormatted + " רשומות";
-
+        // Stage 1.6 (21.12.2026): total count stays locked to the build-time single source (database_counts.json)
+        // so it never jumps after script load. Only recent-7-days badge and sync timestamp are updated if available.
+        if (res.ok && data && data.ok) {
           const recent = Number(data.recent ?? data.addedLast7Days ?? 0);
           if (Number.isFinite(recent) && recent > 0) {
             const recentFormatted = recent.toLocaleString("he-IL");
@@ -1497,21 +1492,13 @@ const datasetSchema = {
         });
       }
 
-      // "out of N" uses the same live source as the database total shown elsewhere on the site.
+      // Stage 1.6 (21.12.2026): keep build-time total & category counts stable (no post-load mutation).
+      // Only refresh sale_counts if present so territory/category pricing stays synced.
       fetch("/api/database-stats")
         .then(function (r) {
           return r.json();
         })
         .then(function (j) {
-          if (j && Number(j.total) > 0) {
-            window.__dbLiveTotal = Number(j.total);
-            const fmtTotal = Number(j.total).toLocaleString("he-IL");
-            document.querySelectorAll("[data-db-total], [data-db-count='full']").forEach(function (el) {
-              el.textContent = fmtTotal;
-            });
-          }
-          const el = document.getElementById("db-region-counts");
-          if (j && j.counts && el) el.textContent = JSON.stringify(j.counts);
           const saleEl = document.getElementById("db-sale-counts");
           if (
             j &&
@@ -1524,21 +1511,6 @@ const datasetSchema = {
             window.dispatchEvent(
               new CustomEvent("asphalt:db-sale-counts-updated"),
             );
-          }
-          if (j && j.counts) {
-            document
-              .querySelectorAll("[data-cat-keys]")
-              .forEach(function (badge) {
-                const keys = (badge.getAttribute("data-cat-keys") || "").split(
-                  ",",
-                );
-                const n = Object.entries(j.counts).reduce(function (sum, kv) {
-                  return keys.includes(kv[0].split("|")[0])
-                    ? sum + Number(kv[1] || 0)
-                    : sum;
-                }, 0);
-                if (n > 0) badge.textContent = n.toLocaleString("he-IL");
-              });
           }
           updateGrid();
         })

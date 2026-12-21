@@ -59,4 +59,19 @@ assert.equal(cleanCompanyField("  לא צוינה "), "");
 assert.equal(cleanCompanyField("-"), "");
 assert.equal(cleanCompanyField("עתידן – ריהוט ומטבחי חוץ"), "עתידן – ריהוט ומטבחי חוץ");
 
+// 6. Stage 1.9: Jerusalem & Sharon regions, TRUX business dev role, backslash cleanup
+const stage19Csv = `תאריך,תפקיד,חברה/תחום,אזור,סוג תפקיד,תגיות,מה חשוב לדעת,קישור לדרושים,מזהה מייל,תוקף עד
+20.12.2026,דרוש\\ה סוכן\\ת מוצרי הבניה- ירושלים,חומרי בניין,מרכז,סוכן שטח,B2B,אזור ירושלים,https://www.drushim.co.il/job/2001/,msg-201,2027-01-20
+20.12.2026,תועמלן/ית רפואי/ת (ירושלים והדרום),פארמה,דרום,סוכן שטח,רפואי,עבודה בירושלים והדרום,https://www.drushim.co.il/job/2002/,msg-202,2027-01-20
+20.12.2026,מנהל/ת תיקי לקוחות אזור השרון והמרכז,תעשייה,מרכז,סוכן שטח,B2B,שרון,https://www.drushim.co.il/job/2003/,msg-203,2027-01-20
+20.12.2026,מנהל/ת פיתוח עסקי,TRUX,מרכז,סוכן שטח,B2B,פיתוח עסקי,https://www.drushim.co.il/job/2004/,msg-204,2027-01-20
+`;
+const s19Jobs = parseJobsCsv(stage19Csv, new Date("2026-12-21T12:00:00Z"));
+assert.equal(s19Jobs.length, 4);
+assert.equal(s19Jobs[0].title, "דרוש/ה סוכן/ת מוצרי הבניה- ירושלים");
+assert.equal(matchesJobFilter(s19Jobs[0], "ירושלים", "הכל"), true);
+assert.equal(matchesJobFilter(s19Jobs[1], "ירושלים", "הכל"), true);
+assert.equal(matchesJobFilter(s19Jobs[2], "שרון", "הכל"), true);
+assert.equal(s19Jobs[3].role, "מנהל פיתוח עסקי");
+
 console.log("jobs-board tests ok");

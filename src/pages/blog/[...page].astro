@@ -5,13 +5,14 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import BlogCard from "../../components/BlogCard.astro";
 import UpsaleBanner from "../../components/UpsaleBanner.astro";
 import { getAllPosts, getExcerpt, getPostSlug, getUniqueCoverImages, type PostEntry } from "../../lib/posts";
+import { BLOG_DUPLICATE_CANONICAL } from "../../lib/blog-duplicates";
 import { BLOG_PILLARS, getPostPillar, getPillarBadge } from "../../lib/blog-categories";
 import { pickBlogIndexBanner } from "../../lib/blog-banners";
 import "../../styles/pilot-theme.css";
 import { SITE_URL } from "../../consts";
 
 export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
-  const posts = await getAllPosts();
+  const posts = (await getAllPosts()).filter((p) => !BLOG_DUPLICATE_CANONICAL[getPostSlug(p)]);
   return paginate(posts, { pageSize: 18 });
 }
 
@@ -21,7 +22,7 @@ interface Props {
 
 const { page } = Astro.props;
 const blogGridBanner = pickBlogIndexBanner(page.currentPage);
-const allPosts = await getAllPosts();
+const allPosts = (await getAllPosts()).filter((p) => !BLOG_DUPLICATE_CANONICAL[getPostSlug(p)]);
 
 // Calculate counts per pillar across the entire knowledge base
 const pillarCounts = {

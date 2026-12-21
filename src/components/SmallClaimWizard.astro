@@ -903,7 +903,7 @@ import LineIcon from "./LineIcon.astro";
                 <div>
                   <strong class="text-[#222120]">הנתבע/ת:</strong>
                   <span id="sc-pv-d-name" class="font-bold text-[#222120]">[שם מלא הנתבע/ת / חברה]</span>,
-                  ח.פ/ת.ז: <bdi dir="ltr"><span id="sc-pv-d-id" class="font-mono text-slate-700" dir="ltr">[ח.פ / ת.ז]</span></bdi>,
+                  <span id="sc-pv-d-id-wrap">ח.פ/ת.ז: <bdi dir="ltr"><span id="sc-pv-d-id" class="font-mono text-slate-700" dir="ltr"></span></bdi>, </span>
                   כתובת להמצאה: <span id="sc-pv-d-address" class="text-slate-700">[כתובת נתבע]</span>
                 </div>
               </div>
@@ -973,7 +973,7 @@ import LineIcon from "./LineIcon.astro";
                   תאריך: <bdi dir="ltr"><span id="sc-pv-today-date" class="font-bold" dir="ltr">--/--/----</span></bdi>
                 </div>
                 <div class="text-left">
-                  חתימת התובע/ת: <span id="sc-pv-sign-name" class="font-bold text-[#222120]">[שם מלא]</span>
+                  חתימת התובע/ת: <span id="sc-pv-sign-name" class="font-bold text-[#222120]">_______________</span>
                 </div>
               </div>
               </div>
@@ -1331,14 +1331,17 @@ import LineIcon from "./LineIcon.astro";
       if (pvPId) pvPId.textContent = pId || "[ת.ז תובע]";
       if (pvPAddress) pvPAddress.textContent = pAddress || "[כתובת מלאה]";
       if (pvPPhone) pvPPhone.textContent = pPhone || "[טלפון]";
-      if (pvSignName) pvSignName.textContent = pName || "[שם התובע/ת]";
+      // Stage 1.8: keep signature line blank for hand-signing (never pre-fill with plaintiff name).
+      if (pvSignName) pvSignName.textContent = "_______________";
 
       const pvDName = document.getElementById("sc-pv-d-name");
       const pvDId = document.getElementById("sc-pv-d-id");
+      const pvDIdWrap = document.getElementById("sc-pv-d-id-wrap");
       const pvDAddress = document.getElementById("sc-pv-d-address");
 
       if (pvDName) pvDName.textContent = dName || "[שם הנתבע/ת]";
-      if (pvDId) pvDId.textContent = dId || "[ח.פ / ת.ז נתבע]";
+      if (pvDId) pvDId.textContent = dId;
+      if (pvDIdWrap) pvDIdWrap.hidden = !dId;
       if (pvDAddress) pvDAddress.textContent = dAddress || "[כתובת נתבע]";
 
       const pvDate = document.getElementById("sc-pv-date");
@@ -1369,7 +1372,7 @@ import LineIcon from "./LineIcon.astro";
 
       const pvCourtCity = document.getElementById("sc-pv-court-city");
       if (pvCourtCity) {
-        pvCourtCity.textContent = courtCity || "__________";
+        pvCourtCity.textContent = courtCity || "תל אביב - יפו";
       }
     } else {
       // Defense mode

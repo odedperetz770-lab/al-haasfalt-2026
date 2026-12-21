@@ -238,10 +238,10 @@ const isServicePage = /^\/(ar\/)?(services|goready|appeal|trainings|tools|databa
 const isDocServicePage = /^\/(ar\/)?(documents|templates|goready|services\/(small-claim-filing|statement-of-defense|before-you-sign|contract-construction|driver-shield|employer-claim|deposit-recovery|flight-compensation|worsened-terms|labor|cv|cv-custom|executive-resume)|tools\/resume-builder)(\/|$)/.test(Astro.url.pathname);
 const isCvServicePage = /^\/(ar\/)?services\/(cv|cv-custom|cv-polish|cv-senior|executive-resume)(\/|$)/.test(Astro.url.pathname);
 const needsFormAssets = isServicePage || /^\/(?:ar\/)?(?:contact|account|goready|ask)(\/|$)/.test(Astro.url.pathname);
-// Lecture announcement bar (19.12.2026): not on the lecture page itself (a service page) and not on any form page.
-// Every service/tool/form route is caught by needsFormAssets; the rest are standalone flows with their own forms.
+// Lecture announcement bar (19.12.2026, updated 21.12.2026): shown on "/" (homeV2) as well as content hubs;
+// not on the lecture page itself (a service page) and not on any form page.
 const showLectureBar =
-  !isJunction &&
+  (!isJunction || homeV2) &&
   !isArabicPage &&
   !needsFormAssets &&
   !/^\/(?:register|refund-request|refund|cv-entry|cv-preview|doc-preview|email|offline|404)(\/|$)/.test(Astro.url.pathname);
@@ -779,28 +779,8 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
       window.addEventListener("pagehide", () => flushMarketingEvents());
     </script>
       <script is:inline>
-      // Business counts written as text (menus, cards, badges) follow the live database: data-db-count="full" | "short".
-      (function () {
-        var els = document.querySelectorAll("[data-db-count], [data-home-db-total]");
-        if (!els.length) return;
-        fetch("/api/database-stats", { cache: "no-store" })
-          .then(function (r) { return r.json(); })
-          .then(function (d) {
-            var n = Number(d && d.total);
-            if (!d || !d.ok || !isFinite(n) || n <= 0) return;
-            var full = Math.round(n).toLocaleString("he-IL");
-            var short = (Math.floor(n / 100) / 10).toFixed(1).replace(/\.0$/, "") + "k";
-            els.forEach(function (el) {
-              var val = el.getAttribute("data-db-count") === "short" ? short : full;
-              el.setAttribute("data-live-target", val);
-              if (el.hasAttribute("data-countup")) el.setAttribute("data-countup", val);
-              if (el.getAttribute("data-counting") !== "1") {
-                el.textContent = val;
-              }
-            });
-          })
-          .catch(function () {});
-      })();
+      // Stage 1.6 (21.12.2026): business counts come from the single build-time source (src/data/database_counts.json)
+      // so static HTML and hydrated DOM show the exact same number across /, /shetach/, /services/, /database/ and /blog/.
     </script>
     <script is:inline>
       // Enhance every horizontal selection rail across all pages & languages with large side scroll buttons + edge fade cues.

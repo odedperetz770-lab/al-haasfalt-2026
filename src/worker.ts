@@ -12777,6 +12777,11 @@ const PERMANENT_ROUTER_REDIRECTS: Record<string, string> = {
   // Intent map (Oded, SEO 18.12.2026): the duplicate body-language article points to the main guide.
   "/blog/reading-body-language-field-sales": "/blog/body-language-field-sales-guide/",
   "/blog/reading-body-language-field-sales/": "/blog/body-language-field-sales-guide/",
+  // Stage 1.4 (21.12.2026): legacy 404 URLs -> 301
+  "/tools/commission": "/services/field-agent-calculator/",
+  "/tools/commission/": "/services/field-agent-calculator/",
+  "/blog/body-language-sales": "/blog/body-language-field-sales-guide/",
+  "/blog/body-language-sales/": "/blog/body-language-field-sales-guide/",
   // Old small-claims alias: exact keys, with and without the slash (no wildcard). A real 301 instead of the
   // visible meta-refresh page that the static Astro.redirect in pages/services/small-claims.astro produces.
   "/services/small-claims": "/services/small-claim-filing/",
