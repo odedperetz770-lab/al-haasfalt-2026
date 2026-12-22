@@ -19,3 +19,5 @@
 | `commission-structure-blog.webp` | `/blog/field-sales-commission-structure-guide/` | Nano Banana 3 — Warm morning field-sales desk with open blank notebook, pen, calculator, car key fob, no text |
 | `new-territory-blog.webp` | `/blog/new-sales-territory-first-30-days/` | Nano Banana 3 — Sunlit Israeli commercial district street with parked white sales car beside warehouse storefronts, no text |
 | `competitors-field-blog.webp` | `/blog/field-sales-handling-competitors-guide/` | Nano Banana 3 — Two B2B professionals from rear-side angle inspecting stone sample in sunlit showroom, no text |
+| `arraba-listening-blog.webp` | `/blog/listening-under-pressure-field-sales-arraba/` | Nano Banana 3 — Two men conversing calmly across a rustic wooden desk in a sunlit northern Israeli building-materials showroom with sample boards and coffee glasses, candid documentary style, no text |
+| `believing-product-blog.webp` | `/blog/believing-in-the-product-field-sales/` | Nano Banana 3 — Candid close-up of a field sales rep's hands inspecting a stone-and-metal construction sample on a wooden table in warm morning light beside a sample case, no text |

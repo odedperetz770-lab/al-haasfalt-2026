@@ -12877,6 +12877,9 @@ const PERMANENT_ROUTER_REDIRECTS: Record<string, string> = {
   // Intent map (Oded, SEO 18.12.2026): the duplicate body-language article points to the main guide.
   "/blog/reading-body-language-field-sales": "/blog/body-language-field-sales-guide/",
   "/blog/reading-body-language-field-sales/": "/blog/body-language-field-sales-guide/",
+  // Consolidated product-belief post (22.12.2026): old blog-post_67 -> expanded guide.
+  "/blog/2024-11-29-blog-post_67": "/blog/believing-in-the-product-field-sales/",
+  "/blog/2024-11-29-blog-post_67/": "/blog/believing-in-the-product-field-sales/",
   // Stage 1.4 (21.12.2026): legacy 404 URLs -> 301
   "/tools/commission": "/services/field-agent-calculator/",
   "/tools/commission/": "/services/field-agent-calculator/",
