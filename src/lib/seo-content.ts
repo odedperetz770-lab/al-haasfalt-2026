@@ -58,8 +58,16 @@ export function resolveBlogDescription(
   return getSeoDescription(title, body, maxLength);
 }
 
+const GENERIC_COVER_ALT_RE = /^(בלוג מכירות(\s+ה?שטח)?(\s+של עודד(\s+פרץ)?)?|עודד פרץ(\s+בלוג)?(\s+מכירות שטח)?|מכירות שטח(\s+מעשי)?|אומנות ה.+בלוג מכירות שטח)$/i;
+
 export function getCoverAlt(title: string, body: string): string {
-  const first = extractBodyImages(body ?? "").find((img) => (img.alt ?? "").trim().length > 2);
+  const first = extractBodyImages(body ?? "").find((img) => {
+    const a = (img.alt ?? "").replace(/\s+/g, " ").trim();
+    if (a.length <= 2) return false;
+    if (GENERIC_COVER_ALT_RE.test(a)) return false;
+    if (a.includes("בלוג מכירות שטח") && a.length < 48) return false;
+    return true;
+  });
   if (first?.alt?.trim()) return first.alt.trim();
   return title;
 }

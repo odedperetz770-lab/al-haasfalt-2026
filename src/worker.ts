@@ -65,7 +65,7 @@ import { describeProviders, generateText, AiGenerationError, aiConfigured, unwra
 import { ACHIEVEMENT_INPUT_MAX, buildAchievementPrompt, parseAchievementVariants, sampleAchievementVariants } from "./lib/cv-achievement-variants";
 import { parseJobsCsv, formatJobDateHe, isFreshJob, cleanCompanyField, type BoardJob } from "./lib/jobs-board";
 import { answerOdedAssistant } from "./lib/oded-assistant-ai";
-import { listStudioArticles, listPublishedStudioSlugs, getPublishedStudioArticle, upsertStudioArticle, setStudioArticleStatus, deleteStudioArticle, renderPublishedStudioArticleHtml } from "./lib/studio-articles-db";
+import { listStudioArticles, listPublishedStudioSlugs, listPublishedStudioArticles, getPublishedStudioArticle, upsertStudioArticle, setStudioArticleStatus, deleteStudioArticle, renderPublishedStudioArticleHtml, renderPublishedStudioCardsHtml } from "./lib/studio-articles-db";
 import type { CvData, CvLang } from "./lib/cv-model";
 import { renderCvHtml, CV_TEMPLATE_IDS, resolveCvAccentHex, normalizeCvFit, type CvTemplate } from "./lib/cv-templates";
 import { restoreCvOmissions, checkCvContent, checkCvPdf, checkCvDocx, describeIssues } from "./lib/cv-deliverable-check";
@@ -461,6 +461,8 @@ export interface Env {
   EVIDENCE_FILES?: R2Bucket;
   /** READY FOR PROVISIONING - Cloudflare secret, the password for /admin/login. Never invent a value for this. */
   ADMIN_SECRET?: string;
+  /** Separate editor secret for Article Studio (/editor/login), scoped only to /admin/article-studio*. */
+  EDITOR_SECRET?: string;
   /** Optional comma-separated IPs (e.g. Oded's IP) excluded from visitor email alerts; checked in memory only, never stored or emailed. */
   OWNER_EXCLUDED_IPS?: string;
   /** Worker secret (32+ random bytes) that signs links and codes. Falls back to ADMIN_SECRET while unset. */
@@ -7539,7 +7541,7 @@ async function handleAdminArticleStudioStep(step: "outline" | "write", request: 
 }
 
 async function handleAdminArticleStudioPage(request: Request, env: Env): Promise<Response> {
-  const denied = await requireAdmin(request, env);
+  const denied = await requireEditorOrAdmin(request, env);
   if (denied) return denied;
   const body = `<div class="card"><h2 style="margin-top:0">סטודיו מאמרים — שמירה, תצוגה מקדימה ופרסום</h2>
 <p class="muted">ניתן לייצר מאמר בסיוע AI או לכתוב ישירות, לשמור טיוטה ב-D1, לצפות בתצוגה מקדימה (נייד/מחשב), לפרסם בלחיצה ל-/blog/ ול-sitemap, או להחזיר לטיוטה.</p>
@@ -7622,6 +7624,47 @@ async function handleAdminArticleStudioPage(request: Request, env: Env): Promise
 })();
 </script>`;
   return new Response(renderQuickApproveShellBase("סטודיו מאמרים", body, "אספלט"), { headers: HTML_HEADERS });
+}
+
+
+const EDITOR_COOKIE = "asfalt_editor_session";
+async function editorCookieToken(secret: string): Promise<string> {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("asfalt-editor-v1:" + secret));
+  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+async function isEditorAuthorized(request: Request, env: Env): Promise<boolean> {
+  const secret = (env.EDITOR_SECRET ?? "").trim();
+  if (!secret) return false;
+  const cookie = request.headers.get("Cookie") ?? "";
+  const m = cookie.match(/(?:^|;\s*)asfalt_editor_session=([^;]+)/);
+  if (!m) return false;
+  const expected = await editorCookieToken(secret);
+  return m[1].trim() === expected;
+}
+async function requireEditorOrAdmin(request: Request, env: Env): Promise<Response | null> {
+  if (await isEditorAuthorized(request, env)) return null;
+  if (env.ADMIN_SECRET && (preAuthorizedAdminRequests.has(request) || await isAdminAuthorized(env.DB, request))) return null;
+  return Response.redirect(new URL("/editor/login", request.url).toString(), 302);
+}
+async function handleEditorLogin(request: Request, env: Env): Promise<Response> {
+  if (request.method === "POST") {
+    const form = await request.formData();
+    const pass = String(form.get("password") ?? "").trim();
+    const secret = (env.EDITOR_SECRET ?? "").trim();
+    if (secret && pass && pass === secret) {
+      const tok = await editorCookieToken(secret);
+      return new Response(null, {
+        status: 302,
+        headers: {
+          Location: "/admin/article-studio",
+          "Set-Cookie": `${EDITOR_COOKIE}=${tok}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=86400`,
+        },
+      });
+    }
+    return new Response(renderQuickApproveShellBase("כניסת עורך", '<div class="card"><p style="color:#991b1b;font-weight:700">סיסמת העורך שגויה או ש-EDITOR_SECRET לא הוגדר.</p><p><a href="/editor/login">נסו שוב</a> · <a href="/admin/login">כניסת מנהל</a></p></div>', "עורך"), { status: 401, headers: HTML_HEADERS });
+  }
+  const html = `<div class="card"><h2 style="margin-top:0">כניסת עורך — סטודיו מאמרים</h2><p class="muted">חשבון עורך נפרד (גישה לסטודיו המאמרים בלבד, ללא גישה לתשלומים או הגדרות מערכת).</p><form method="POST" action="/editor/login"><label>קוד עורך<br><input type="password" name="password" required style="width:100%;max-width:320px"></label><p><button type="submit">כניסה לסטודיו</button></p></form><p class="muted"><a href="/admin/login">כניסת מנהל ראשי</a></p></div>`;
+  return new Response(renderQuickApproveShellBase("כניסת עורך", html, "עורך"), { headers: HTML_HEADERS });
 }
 
 async function handleSubmitDriverShield(request: Request, env: Env): Promise<Response> {
@@ -13629,17 +13672,18 @@ const worker = {
     if (path === "/admin/google/connect" && method === "GET") return handleGoogleConnectStart(request, env);
     if (path === "/admin/google/callback" && method === "GET") return handleGoogleConnectCallback(request, env);
     if (path === "/admin/google/setup-labels" && method === "POST") return handleGoogleSetupServiceLabels(request, env);
+    if (path === "/editor/login" || path === "/editor/login/") return handleEditorLogin(request, env);
     if ((path === "/admin/article-studio" || path === "/admin/article-studio/") && method === "GET") return handleAdminArticleStudioPage(request, env);
     if (path === "/admin/article-studio/outline" && method === "POST") return handleAdminArticleStudioStep("outline", request, env);
     if (path === "/admin/article-studio/write" && method === "POST") return handleAdminArticleStudioStep("write", request, env);
     if (path === "/admin/article-studio/articles" && method === "GET") {
-      const denied = await requireAdmin(request, env);
+      const denied = await requireEditorOrAdmin(request, env);
       if (denied) return denied;
       if (!env.DB) return Response.json({ error: "DB unavailable" }, { status: 503 });
       return Response.json({ ok: true, articles: await listStudioArticles(env.DB) }, { headers: { "Cache-Control": "no-store" } });
     }
     if (path === "/admin/article-studio/articles" && method === "POST") {
-      const denied = await requireAdmin(request, env);
+      const denied = await requireEditorOrAdmin(request, env);
       if (denied) return denied;
       if (!env.DB) return Response.json({ error: "DB unavailable" }, { status: 503 });
       try {
@@ -13651,7 +13695,7 @@ const worker = {
       }
     }
     if ((path === "/admin/article-studio/articles/publish" || path === "/admin/article-studio/articles/unpublish") && method === "POST") {
-      const denied = await requireAdmin(request, env);
+      const denied = await requireEditorOrAdmin(request, env);
       if (denied) return denied;
       if (!env.DB) return Response.json({ error: "DB unavailable" }, { status: 503 });
       const b = (await request.json().catch(() => ({}))) as { id?: string };
@@ -13660,7 +13704,7 @@ const worker = {
       return Response.json({ ok: Boolean(article), article }, { headers: { "Cache-Control": "no-store" } });
     }
     if (path === "/admin/article-studio/articles/delete" && method === "POST") {
-      const denied = await requireAdmin(request, env);
+      const denied = await requireEditorOrAdmin(request, env);
       if (denied) return denied;
       if (!env.DB) return Response.json({ error: "DB unavailable" }, { status: 503 });
       const b = (await request.json().catch(() => ({}))) as { id?: string };
@@ -15215,6 +15259,17 @@ const worker = {
         if (extra && xml.includes("</urlset>")) xml = xml.replace("</urlset>", `${extra}</urlset>`);
         return new Response(xml, { status: 200, headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "no-cache" } });
       }
+    }
+    if (assetRes.status === 200 && method === "GET" && (path === "/blog/" || path === "/blog")) {
+      try {
+        const pubArticles = await listPublishedStudioArticles(env.DB);
+        if (pubArticles.length > 0) {
+          let blogHtml = await assetRes.text();
+          const cards = renderPublishedStudioCardsHtml(pubArticles);
+          blogHtml = blogHtml.replace(/(<div[^>]*id="blog-grid"[^>]*>)/, `$1<!-- data-studio-blog-inject -->${cards}`);
+          return new Response(blogHtml, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" } });
+        }
+      } catch {}
     }
     if (assetRes.status === 200 && method === "GET" && (path === "/shetach/jobs/" || path === "/shetach/jobs")) {
       const sheetUrl = (env.JOBS_SHEET_CSV_URL ?? "").trim();

@@ -7,6 +7,9 @@ category: "משפט וזכויות"
 tags: ["חוק הספאם", "תביעות קטנות", "הגנת הצרכן", "פיצוי כספי", "סעיף 30א"]
 heroImage: "/images/blog/spam-lawsuit-cover-light.jpg"
 topics: ["משפטי וזכויות", "כלים וטכנולוגיה"]
+images: ["/images/blog/nano/spam-lawsuit-blog.webp"]
+image: "/images/blog/nano/spam-lawsuit-blog.webp"
+imageAlt: "טלפון נייד על שולחן עץ ליד כוס קפה — תביעת ספאם ופיצוי על הודעות פרסומת"
 ---
 
 זה קורה לכל בעל טלפון נייד בישראל לפחות 3 פעמים בשבוע:

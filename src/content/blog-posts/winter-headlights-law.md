@@ -6,6 +6,9 @@ author: "עודד פרץ"
 seasonal: { from: "11-01", to: "03-31" }
 tags: ["דוחות תנועה", "אורות בחורף", "נהגים"]
 topics: ["משפטי וזכויות"]
+images: ["/images/blog/nano/winter-headlights-blog.webp"]
+image: "/images/blog/nano/winter-headlights-blog.webp"
+imageAlt: "מכוניות נוסעות עם אורות דולקים בכביש רטוב בבוקר חורפי בישראל"
 ---
 
 <!-- TODO: תוכן ממתין לאישור עודד. העובדות המשפטיות בפוסט מגיעות מ-src/content/legal-facts.json. -->

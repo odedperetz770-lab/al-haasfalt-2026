@@ -92,7 +92,7 @@ export function installMobileFloatStack(doc: Document = document): void {
   let blurTimer: ReturnType<typeof setTimeout> | null = null;
 
   const isInsideConciergeModal = (el: EventTarget | null): boolean =>
-    el instanceof Element && !!el.closest("#legal-concierge-panel");
+    el instanceof Element && !!el.closest("#legal-concierge-panel, #oded-assistant-root");
 
   const onFocusIn = (e: Event) => {
     if (blurTimer) {
