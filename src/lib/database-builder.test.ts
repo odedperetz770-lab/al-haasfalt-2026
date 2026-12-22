@@ -2,11 +2,12 @@ import assert from "node:assert/strict";
 import { DatabaseBuilder, TERRITORY_LABELS, type BusinessData } from "./database-builder.ts";
 
 // 1. Check territory labels mapping
-assert(TERRITORY_LABELS.north === "צפון הארץ");
-assert(TERRITORY_LABELS.center === "מרכז ושרון");
+assert(TERRITORY_LABELS.north === "צפון וחיפה");
+assert(TERRITORY_LABELS.center === "גוש דן והמרכז");
+assert(TERRITORY_LABELS.sharon === "השרון");
 assert(TERRITORY_LABELS.shfela === "שפלה ומישור החוף");
 assert(TERRITORY_LABELS.jerusalem === "ירושלים והסביבה");
-assert(TERRITORY_LABELS.south === "דרום הארץ");
+assert(TERRITORY_LABELS.south === "דרום והנגב");
 
 // 2. Mock D1Database for unit testing
 class MockD1Database {

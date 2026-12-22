@@ -61,6 +61,7 @@ const INTENTIONAL_NOINDEX_PREFIXES = [
   "/blog/2026-08-05-blog-post_532",
   "/blog/2026-08-05-blog-post_7",
   "/blog/2026-08-06-blog-post_80",
+  "/blog/reading-body-language-field-sales",
 ];
 
 function toRoute(filePath) {
