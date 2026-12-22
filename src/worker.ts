@@ -13061,7 +13061,7 @@ const worker = {
       const services = {
         db: dbStatus,
         anthropic: Boolean(env.ANTHROPIC_API_KEY?.trim()) ? "ok" : "missing",
-        paypal: Boolean(env.PAYPAL_CLIENT_ID?.trim() && env.PAYPAL_CLIENT_SECRET?.trim()) ? "ok" : "missing",
+        paypal: Boolean(env.PAYPAL_CLIENT_ID?.trim() && (env.PAYPAL_CLIENT_SECRET?.trim() || env.PAYPAL_SECRET?.trim())) ? "ok" : "missing",
         resend: Boolean(env.RESEND_API_KEY?.trim()) ? "ok" : "missing",
         r2_cv: env.CV_FILES ? "ok" : "missing",
         r2_evidence: env.EVIDENCE_FILES ? "ok" : "missing",
