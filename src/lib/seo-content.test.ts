@@ -30,7 +30,7 @@ assert(alt === "לחיצת יד בין שני אנשים", `alt from markdown, g
 
 assert(blogCanonicalPath("2026-08-06-blog-post_80") === "/blog/2026-07-08-blog-post_80/", "duplicate post points at canonical");
 assert(blogCanonicalPath("unique-post") === "/blog/unique-post/", "unique post is its own canonical");
-assert(Object.keys(BLOG_DUPLICATE_CANONICAL).length === 5, "five known duplicate posts");
+assert(Object.keys(BLOG_DUPLICATE_CANONICAL).length === 9, "nine known duplicate/consolidated posts");
 
 const postsDir = join(dirname(fileURLToPath(import.meta.url)), "../content/blog-posts");
 const { readdirSync } = await import("node:fs");

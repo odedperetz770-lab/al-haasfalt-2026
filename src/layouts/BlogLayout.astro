@@ -40,6 +40,7 @@ interface Props {
   faq?: Array<{ q: string; a: string }>;
   /** 17.12.2026: hides the lecture promo blocks (LectureBanner and the lectures upsell) on this article only. */
   hideLectureBanner?: boolean;
+  noIndex?: boolean;
 }
 
 const {
@@ -60,6 +61,7 @@ const {
   pilotArticle = true,
   faq = [],
   hideLectureBanner = false,
+  noIndex = false,
 } = Astro.props;
 
 const pillar = getPostPillar({ title, labels });
@@ -69,9 +71,10 @@ const blogWingCrumb =
   pillar === "legal"
     ? { label: "אספלט ליגל", href: "/legal/" }
     : { label: "אספלט שטח", href: "/shetach/" };
+const pillarHref = pillar === "sales" ? "/shetach/" : pillar === "legal" ? "/legal/" : "/blog/porcelain/";
 const blogCrumbs = [
   blogWingCrumb,
-  { label: pillarBadge.label, href: `/blog/?category=${pillar}` },
+  { label: pillarBadge.label, href: pillarHref },
   { label: title, href: canonicalPath ?? `/blog/${slug}/` },
 ];
 
@@ -140,7 +143,7 @@ const faqSchema =
   canonicalPath={canonicalPath}
   includeLocalBusiness={false}
   ownBreadcrumbs={true}
-  noIndex={Boolean(canonicalPath && canonicalPath.replace(/\/$/, "") !== `/blog/${slug}`)}
+  noIndex={noIndex || Boolean(canonicalPath && canonicalPath.replace(/\/$/, "") !== `/blog/${slug}`)}
 >
   <script type="application/ld+json" set:html={JSON.stringify(articleSchema)} slot="head" />
   {faqSchema && <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} slot="head" />}
@@ -164,7 +167,7 @@ const faqSchema =
                 הבלוג
               </a>
               <span class="text-slate-300">/</span>
-              <a href={`/blog/?category=${pillar}`} class={`inline-flex items-center text-xs font-bold px-2.5 py-0.5 rounded-md border no-underline ${pillarBadge.colorClass}`}>
+              <a href={pillarHref} class={`inline-flex items-center text-xs font-bold px-2.5 py-0.5 rounded-md border no-underline ${pillarBadge.colorClass}`}>
                 {pillarBadge.label}
               </a>
               {pillar === "ceramics" && (
@@ -205,7 +208,7 @@ const faqSchema =
 
         <div class="flex flex-wrap items-center gap-2 mb-4">
           <a
-            href={`/blog/?category=${pillar}`}
+            href={pillarHref}
             class={`inline-flex items-center min-h-11 text-xs font-bold px-3 py-1 rounded-md border no-underline hover:opacity-80 transition-opacity ${pillarBadge.colorClass}`}
           >
             {pillarBadge.label}

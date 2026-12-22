@@ -37,7 +37,7 @@ test("hub is linked from the blog list and from ceramics posts", () => {
   assert.match(layout, /pillar === "ceramics"[\s\S]{0,200}\/blog\/porcelain\/[^<]*>לעמוד עולם הפורצלן ←/);
 });
 
-test("hub is not filtered out of the sitemap", async () => {
+test("hub is filtered out of the sitemap (noindex, follow per SEO upgrade)", async () => {
   const { sitemapFilterPath } = await import("./indexable-site.ts");
-  assert.equal(sitemapFilterPath("https://al-haasfalt.com/blog/porcelain/"), true);
+  assert.equal(sitemapFilterPath("https://al-haasfalt.com/blog/porcelain/"), false);
 });

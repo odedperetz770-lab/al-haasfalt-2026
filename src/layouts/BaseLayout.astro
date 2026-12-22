@@ -391,24 +391,52 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
     />
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;800&display=swap" /></noscript>
 
-    {normalizedCanonical !== "/" && (
-      <>
-        <SchemaOrg type="Organization" title={SITE_NAME} description={SITE_DESCRIPTION} url={SITE_URL} />
-        <SchemaOrg type="WebSite" title={SITE_NAME} description={SITE_DESCRIPTION} url={SITE_URL} />
-      </>
-    )}
-    {includeLocalBusiness && (
-      <SchemaOrg
-        type="LocalBusiness"
-        title={SITE_NAME}
-        description={SITE_DESCRIPTION}
-        url={SITE_URL}
-        includePriceRange={!/^\/(tools|blog|faq|about|contact|services\/lectures|documents\/agreements\/nda|shetach\/jobs)(\/|$)/.test(Astro.url.pathname)}
-      />
-    )}
-    {breadcrumbLd && (
-      <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />
-    )}
+    {(() => {
+      const orgNode = {
+        "@type": ["Organization", "ProfessionalService"],
+        "@id": "https://al-haasfalt.com/#organization",
+        name: SITE_NAME,
+        url: SITE_URL,
+        description: SITE_DESCRIPTION,
+        logo: `${SITE_URL}/images/logo.png`,
+        email: "support@al-haasfalt.com",
+        areaServed: { "@type": "Country", name: "Israel" },
+        sameAs: [
+          "https://www.facebook.com/profile.php?id=61568478185680",
+          "https://www.linkedin.com/in/oded-peretz-field-sales/",
+        ],
+      };
+      const websiteNode = {
+        "@type": "WebSite",
+        "@id": "https://al-haasfalt.com/#website",
+        url: SITE_URL,
+        name: SITE_NAME,
+        description: SITE_DESCRIPTION,
+        inLanguage: Astro.url.pathname.startsWith("/ar/") ? "ar" : "he-IL",
+        publisher: { "@id": "https://al-haasfalt.com/#organization" },
+      };
+      const webPageNode = {
+        "@type": "WebPage",
+        "@id": `${canonicalURL}#webpage`,
+        url: canonicalURL,
+        name: pageTitle,
+        description: metaDescription,
+        inLanguage: Astro.url.pathname.startsWith("/ar/") ? "ar" : "he-IL",
+        isPartOf: { "@id": "https://al-haasfalt.com/#website" },
+        about: { "@id": "https://al-haasfalt.com/#organization" },
+      };
+      const graph: Record<string, unknown>[] = [orgNode, websiteNode, webPageNode];
+      if (breadcrumbLd) {
+        const { "@context": _ctx, ...bc } = breadcrumbLd as Record<string, unknown>;
+        graph.push({ "@id": `${canonicalURL}#breadcrumb`, ...bc });
+      }
+      return (
+        <script
+          type="application/ld+json"
+          set:html={JSON.stringify({ "@context": "https://schema.org", "@graph": graph })}
+        />
+      );
+    })()}
 
     {/* Analytics stay off until an ID is set in src/consts.ts. Consent Mode defaults to denied (lib/analytics.ts). */}
     {(ANALYTICS.gtmContainerId || ANALYTICS.gaMeasurementId) && (
