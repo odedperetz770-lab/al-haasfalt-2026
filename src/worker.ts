@@ -15233,9 +15233,9 @@ const worker = {
                 const meta = [cleanCompanyField(j.company_field), j.role, pubHe ? `פורסם ב-${pubHe}` : ""].filter(Boolean).join(" · ");
                 return `<article class="job-card bg-white border border-[#d9d4cb] border-t-[6px] border-t-[#3F4A28] rounded-[10px] p-5 space-y-3"><div class="flex flex-wrap items-start justify-between gap-2"><h2 class="text-xl font-extrabold text-[#1b1d21] m-0">${escHtml(j.title)}</h2><div class="flex flex-wrap items-center gap-1.5 shrink-0">${fresh}<span class="inline-flex items-center px-3 py-1 rounded-full bg-[#EEF0E6] text-[#3F4A28] font-extrabold text-xs shrink-0">${escHtml(j.region)}</span></div></div><p class="text-sm font-semibold text-[#4b4f57] m-0">${escHtml(meta)}</p><div class="flex flex-wrap gap-2.5 pt-1"><a href="/services/cv-custom/?job=${encodeURIComponent(j.id)}&amp;lang=he" class="job-btn inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-[8px] bg-[#3F4A28] text-white font-extrabold text-sm no-underline">התאם קורות חיים למשרה הזו</a><a href="${escHtml(j.source_url)}" target="_blank" rel="noopener nofollow" class="job-btn inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-[8px] border-2 border-[#3F4A28] bg-white text-[#3F4A28] font-extrabold text-sm no-underline">למשרה בדרושים</a></div></article>`;
               }).join("");
-              html = html.replace('<span id="jobs-count">—</span>', `<span id="jobs-count">${jobs.length}</span>`);
-              if (latestHe) html = html.replace('<p id="jobs-last-updated" class="text-xs font-bold text-[#3F4A28] mt-2 mb-0" hidden></p>', `<p id="jobs-last-updated" class="text-xs font-bold text-[#3F4A28] mt-2 mb-0">עודכן לאחרונה: ${escHtml(latestHe)}</p>`);
-              html = html.replace(/<p class="bg-white border border-\[#d9d4cb\] rounded-\[10px\] p-6 text-center text-\[#4b4f57\] font-bold m-0">\s*טוענים משרות שטח עדכניות…\s*<\/p>/, cardsHtml);
+              html = html.replace(/<span id="jobs-count"[^>]*>—<\/span>/, `<span id="jobs-count">${jobs.length}</span>`);
+              if (latestHe) html = html.replace(/<p id="jobs-last-updated"[^>]*><\/p>/, `<p id="jobs-last-updated" class="text-xs font-bold text-[#3F4A28] mt-2 mb-0">עודכן לאחרונה: ${escHtml(latestHe)}</p>`);
+              html = html.replace(/<p[^>]*>\s*טוענים משרות שטח עדכניות…\s*<\/p>/, cardsHtml);
               return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" } });
             }
           }
