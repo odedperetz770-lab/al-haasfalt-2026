@@ -64,6 +64,7 @@ import { describeModelConfig, TIER_LABELS_HE } from "./lib/ai-models";
 import { describeProviders, generateText, AiGenerationError, aiConfigured, unwrapJson } from "./lib/ai-generate";
 import { ACHIEVEMENT_INPUT_MAX, buildAchievementPrompt, parseAchievementVariants, sampleAchievementVariants } from "./lib/cv-achievement-variants";
 import { parseJobsCsv, formatJobDateHe, isFreshJob, cleanCompanyField, type BoardJob } from "./lib/jobs-board";
+import { answerOdedAssistant } from "./lib/oded-assistant-ai";
 import { listStudioArticles, listPublishedStudioSlugs, getPublishedStudioArticle, upsertStudioArticle, setStudioArticleStatus, deleteStudioArticle, renderPublishedStudioArticleHtml } from "./lib/studio-articles-db";
 import type { CvData, CvLang } from "./lib/cv-model";
 import { renderCvHtml, CV_TEMPLATE_IDS, resolveCvAccentHex, normalizeCvFit, type CvTemplate } from "./lib/cv-templates";
@@ -13473,6 +13474,17 @@ const worker = {
 
     if (path === "/api/concierge/route" && method === "POST") {
       return handleConciergeRouteEndpoint(request, env);
+    }
+    if (path === "/api/assistant/chat" && method === "POST") {
+      try {
+        const b = (await request.json()) as { message?: string; history?: Array<{ role: "user" | "assistant"; text: string }>; path?: string };
+        const msg = String(b.message || "").trim();
+        if (!msg) return Response.json({ ok: false, error: "empty" }, { status: 400 });
+        const out = await answerOdedAssistant(env, msg, Array.isArray(b.history) ? b.history : [], String(b.path || "/"));
+        return Response.json({ ok: true, ...out }, { headers: { "Cache-Control": "no-store" } });
+      } catch {
+        return Response.json({ ok: false, error: "assistant_unavailable" }, { status: 503, headers: { "Cache-Control": "no-store" } });
+      }
     }
 
     if (path === "/api/documents/draft-pdf" && method === "POST") {

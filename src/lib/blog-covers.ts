@@ -58,22 +58,22 @@ function categoryVariants(id: TopicCoverId): string[] {
 const B = "/images/blog";
 export const TOPIC_PHOTOS: Record<TopicCoverId, string[]> = {
   vehicle: [
+    `${B}/nano/field-car-morning-blog.webp`,
     `${B}/nano/field-route-blog.webp`,
     `${B}/nano/field-visit-blog.webp`,
     `${B}/covers/field-road.png`,
-    "/images/hero/road-departure.png",
   ],
   recruitment: [
     `${B}/nano/interview-prep-blog.webp`,
     `${B}/nano/cv-career-blog.webp`,
+    `${B}/nano/managers-coaching-blog.webp`,
     `${B}/covers/recruitment.png`,
-    `${B}/covers/office.png`,
   ],
   management: [
+    `${B}/nano/managers-coaching-blog.webp`,
     `${B}/nano/sales-management-blog.webp`,
     `${B}/nano/field-visit-blog.webp`,
-    `${B}/covers/management.png`,
-    "/images/hero/daily-plan.png",
+    `${B}/nano/negotiation-table-blog.webp`,
   ],
   law: [
     `${B}/nano/contract-review-blog.webp`,
@@ -82,10 +82,10 @@ export const TOPIC_PHOTOS: Record<TopicCoverId, string[]> = {
     `${B}/2026-07-25-blog-post_16-1.jpg`,
   ],
   tactics: [
+    `${B}/nano/negotiation-table-blog.webp`,
     `${B}/nano/field-visit-blog.webp`,
     `${B}/nano/sales-management-blog.webp`,
-    `${B}/nano/field-route-blog.webp`,
-    "/images/hero/phone-availability.png",
+    `${B}/nano/field-car-morning-blog.webp`,
   ],
   ceramics: [
     "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh5RLZ5R_ocxC8pzjjSGpkwGc43CTui0wrXS_RnIBSpcYa0De3QFwaoDXjj3OUWVrrI-OhZSKMDD6rP1CnULlLYwtr34MfrXyaPCVoBM_erLPJ3XxqUvZKCo4v_Vsjg229JZPLfz8E-ugjc90iultIGB26YT-Z93UstIWSgLk7ToL641Vly7phetbXOBaJv/w1200-h630-p-k-no-nu/oded_baldicer_Split_image_comparison_of_two_porcelain_tile_fl_dac2f14d-c0be-4229-a137-e8672554cc82_0.png",
@@ -399,7 +399,12 @@ export function pickCoverImage(post: CoverPostInput): string {
 export function assignUniqueCovers(posts: CoverPostInput[]): string[] {
   const used = new Set<string>();
   return posts.map((post) => {
-    const candidates = pickCoverCandidates(post);
+    const topic = pickTopicCoverId(post.title, post.labels, post.id);
+    const curated = (post.images || []).filter((src) => src.includes("/images/blog/nano/") || src.includes("/images/services/"));
+    const candidates =
+      topic === "ceramics"
+        ? pickCoverCandidates(post)
+        : uniquePaths([...curated, ...rotatePool(TOPIC_PHOTOS[topic], post.id || post.title), ...pickCoverCandidates(post)]);
     const chosen =
       candidates.find((src) => !used.has(src)) ??
       ALL_TOPIC_PHOTOS.find((src) => !used.has(src)) ??

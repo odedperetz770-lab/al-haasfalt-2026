@@ -26,11 +26,21 @@ const PAGES = [
 const failures = [];
 
 async function checkHealth() {
-  const res = await fetch(`${BASE}/api/health`, { headers: { Accept: "application/json" } });
-  const body = await res.json().catch(() => null);
-  if (!res.ok || !body?.ok) {
-    failures.push(`/api/health returned HTTP ${res.status}: ${JSON.stringify(body)}`);
+  const maxAttempts = Number(process.env.HEALTH_RETRIES || 12);
+  const delayMs = Number(process.env.HEALTH_DELAY_MS || 15000);
+  let lastStatus = 0;
+  let lastBody = null;
+  for (let i = 1; i <= maxAttempts; i++) {
+    const res = await fetch(`${BASE}/api/health`, { headers: { Accept: "application/json", "Cache-Control": "no-cache" } });
+    lastStatus = res.status;
+    lastBody = await res.json().catch(() => null);
+    if (res.ok && lastBody?.ok) return;
+    if (i < maxAttempts) {
+      console.log(`Waiting for deploy rollout (attempt ${i}/${maxAttempts}, HTTP ${lastStatus})...`);
+      await new Promise((r) => setTimeout(r, delayMs));
+    }
   }
+  failures.push(`/api/health returned HTTP ${lastStatus}: ${JSON.stringify(lastBody)}`);
 }
 
 async function runPlaywright() {

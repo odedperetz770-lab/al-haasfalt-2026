@@ -283,11 +283,11 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
 
   .oa-drawer {
     position: fixed;
-    left: 16px;
+    left: 12px;
     right: auto;
-    bottom: 78px;
-    width: min(370px, calc(100vw - 24px));
-    max-height: min(560px, calc(100dvh - 110px));
+    bottom: 82px;
+    width: min(350px, calc(100vw - 24px));
+    max-height: min(500px, 62dvh);
     background: #FFFFFF;
     border: 1px solid #D7DDC8;
     border-radius: 16px;
@@ -306,6 +306,8 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
       bottom: 76px;
       left: 20px;
       right: auto;
+      width: min(370px, calc(100vw - 32px));
+      max-height: min(560px, calc(100dvh - 120px));
     }
   }
   .oa-drawer.is-open {
@@ -595,19 +597,41 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
       try { sessionStorage.setItem("oded_greeting_seen", "1"); } catch {}
     };
 
-    const setOpen = (open: boolean) => {
+    let pushedHistory = false;
+    const setOpen = (open: boolean, fromPopstate = false) => {
       if (!drawer || !trigger) return;
+      const wasOpen = drawer.classList.contains("is-open");
       drawer.classList.toggle("is-open", open);
       drawer.setAttribute("aria-hidden", open ? "false" : "true");
       drawer.inert = !open;
       trigger.setAttribute("aria-expanded", String(open));
-      if (open) {
+      if (open && !wasOpen) {
         dismissBubble();
+        try {
+          history.pushState({ oaDrawerOpen: true }, "");
+          pushedHistory = true;
+        } catch {}
         window.setTimeout(() => input?.focus(), 120);
-      } else {
+      } else if (!open && wasOpen) {
+        if (!fromPopstate && pushedHistory) {
+          pushedHistory = false;
+          try {
+            if (history.state && (history.state as { oaDrawerOpen?: boolean }).oaDrawerOpen) {
+              history.back();
+            }
+          } catch {}
+        } else {
+          pushedHistory = false;
+        }
         trigger.focus();
       }
     };
+
+    window.addEventListener("popstate", () => {
+      if (drawer?.classList.contains("is-open")) {
+        setOpen(false, true);
+      }
+    });
 
     trigger?.addEventListener("click", () => setOpen(trigger.getAttribute("aria-expanded") !== "true"));
     closeBtn?.addEventListener("click", () => setOpen(false));
@@ -697,6 +721,8 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
       return null;
     };
 
+    const chatHistory: Array<{ role: "user" | "assistant"; text: string }> = [];
+
     const askQuestion = async (rawQ: string) => {
       const q = rawQ.trim();
       if (!q) return;
@@ -706,22 +732,24 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
       const typing = showTyping();
 
       try {
-        const res = await fetch("/api/concierge/route", {
+        const res = await fetch("/api/assistant/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({ query: q, path: location.pathname }),
+          body: JSON.stringify({ message: q, history: chatHistory.slice(-6), path: location.pathname }),
         });
         const data = await res.json().catch(() => null);
         typing?.remove();
 
-        if (res.ok && data && (data.reply || data.answer || data.recommendation?.reason)) {
-          const replyText = String(data.reply || data.answer || data.recommendation?.reason);
-          const href = data.href || data.url || data.recommendation?.url || "";
-          const label = data.label || data.recommendation?.title || "לעמוד המתאים";
+        if (res.ok && data && data.reply) {
+          const replyText = String(data.reply);
+          const href = typeof data.href === "string" ? data.href : "";
+          const label = typeof data.label === "string" ? data.label : "לעמוד המתאים";
+          chatHistory.push({ role: "user", text: q }, { role: "assistant", text: replyText });
           appendMsg("bot", replyText, href ? { href, label } : undefined);
         } else {
           const hit = localMatch(q);
           if (hit) {
+            chatHistory.push({ role: "user", text: q }, { role: "assistant", text: hit.text });
             appendMsg("bot", hit.text, hit.link);
           } else {
             appendMsg(
@@ -735,6 +763,7 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
         typing?.remove();
         const hit = localMatch(q);
         if (hit) {
+          chatHistory.push({ role: "user", text: q }, { role: "assistant", text: hit.text });
           appendMsg("bot", hit.text, hit.link);
         } else {
           appendMsg(
@@ -745,6 +774,7 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
         }
       } finally {
         if (sendBtn) sendBtn.disabled = false;
+        if (messagesEl) messagesEl.scrollTop = messagesEl.scrollHeight;
         input?.focus();
       }
     };
