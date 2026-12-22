@@ -5,6 +5,9 @@ date: "2026-11-13"
 author: "עודד פרץ"
 tags: ["דוחות תנועה", "חוק הפרות תעבורה מינהליות", "נהגים"]
 topics: ["משפטי וזכויות"]
+images: ["/images/blog/nano/traffic-violations-law-blog.webp"]
+image: "/images/blog/nano/traffic-violations-law-blog.webp"
+imageAlt: "מבט מתוך רכב על כביש מהיר בישראל ביום שמשי — חוק הפרות תעבורה מינהליות"
 ---
 
 <!-- TODO: תוכן ממתין לאישור עודד. העובדות המשפטיות בפוסט מגיעות מ-src/content/legal-facts.json. -->

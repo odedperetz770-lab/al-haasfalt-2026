@@ -80,6 +80,23 @@ export async function listPublishedStudioSlugs(db: D1Database): Promise<Array<{ 
   return results ?? [];
 }
 
+export async function listPublishedStudioArticles(db: D1Database): Promise<StudioArticleRow[]> {
+  await ensureStudioArticlesTable(db);
+  const { results } = await db
+    .prepare(`SELECT * FROM studio_articles WHERE status = 'published' ORDER BY published_at DESC LIMIT 50`)
+    .all<StudioArticleRow>();
+  return results ?? [];
+}
+
+export function renderPublishedStudioCardsHtml(rows: StudioArticleRow[]): string {
+  return rows
+    .map((r) => {
+      const img = r.image || "/images/blog/nano/field-visit-blog.webp";
+      return `<article data-studio-article="${esc(r.slug)}" class="bg-white rounded-2xl border border-[#D7DDC8] overflow-hidden shadow-xs flex flex-col"><a href="/blog/${encodeURIComponent(r.slug)}/" class="block no-underline"><img src="${esc(img)}" alt="${esc(r.title)}" width="640" height="360" loading="lazy" class="w-full aspect-video object-cover block"><div class="p-4"><span class="inline-block text-xs font-extrabold text-[#3F4A28] bg-[#EEF0E6] px-2.5 py-1 rounded-full mb-2">${esc(r.category)}</span><h2 class="text-lg font-extrabold text-[#222120] m-0 leading-snug">${esc(r.title)}</h2>${r.excerpt ? `<p class="text-sm text-[#4B4F57] mt-2 mb-0">${esc(r.excerpt)}</p>` : ""}</div></a></article>`;
+    })
+    .join("");
+}
+
 export async function getPublishedStudioArticle(db: D1Database, slug: string): Promise<StudioArticleRow | null> {
   await ensureStudioArticlesTable(db);
   const clean = sanitizeSlug(slug);

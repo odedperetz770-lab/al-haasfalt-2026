@@ -7,6 +7,9 @@ category: "הגנה משפטית"
 tags: ["תביעות קטנות", "כתב הגנה", "מכתב התראה", "גבייה", "צרכנות"]
 heroImage: "/images/blog/the-3000-shekel-trap.jpg"
 topics: ["משפטי וזכויות","גבייה ואשראי"]
+images: ["/images/services/binder-960.webp"]
+image: "/images/services/binder-960.webp"
+imageAlt: "קלסר ראיות ומסמכים להתגוננות מול תביעות קטנות"
 ---
 זה תרחיש שקורה לאלפי ישראלים בכל חודש:
 

@@ -316,6 +316,11 @@ export function isBrandedPortrait(image: CoverImageRef): boolean {
     return true;
   }
 
+  // Known bad Blogger images with English text baked in ("FIELD SALES REPRESENTATIVE", "Odéd Peretz").
+  if ((image.src ?? "").includes("2026-06-30-blog-post_20-1") || (image.src ?? "").includes("2024-11-13-blog-post_99-1")) {
+    return true;
+  }
+
   // Phone-camera dumps used as the repeated branded headshot templates.
   const origBase = origLower.replace(/\.(jpe?g|png|webp)$/i, "").trim();
   if (/^\d{8,}(\s*\(\d+\)?)?$/.test(origBase)) return true;
@@ -399,12 +404,7 @@ export function pickCoverImage(post: CoverPostInput): string {
 export function assignUniqueCovers(posts: CoverPostInput[]): string[] {
   const used = new Set<string>();
   return posts.map((post) => {
-    const topic = pickTopicCoverId(post.title, post.labels, post.id);
-    const curated = (post.images || []).filter((src) => src.includes("/images/blog/nano/") || src.includes("/images/services/"));
-    const candidates =
-      topic === "ceramics"
-        ? pickCoverCandidates(post)
-        : uniquePaths([...curated, ...rotatePool(TOPIC_PHOTOS[topic], post.id || post.title), ...pickCoverCandidates(post)]);
+    const candidates = pickCoverCandidates(post);
     const chosen =
       candidates.find((src) => !used.has(src)) ??
       ALL_TOPIC_PHOTOS.find((src) => !used.has(src)) ??
