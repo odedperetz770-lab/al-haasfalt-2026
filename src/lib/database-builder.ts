@@ -5,12 +5,12 @@ export type Territory = 'north' | 'center' | 'sharon' | 'south' | 'shfela' | 'je
 
 // מיפוי שמות אזורים לעברית לתצוגה באתר
 export const TERRITORY_LABELS: Record<Territory, string> = {
-  north: 'צפון הארץ',
-  center: 'מרכז ושרון',
+  north: 'צפון וחיפה',
+  center: 'גוש דן והמרכז',
   sharon: 'השרון',
   shfela: 'שפלה ומישור החוף',
   jerusalem: 'ירושלים והסביבה',
-  south: 'דרום הארץ'
+  south: 'דרום והנגב'
 };
 
 export interface BusinessData {

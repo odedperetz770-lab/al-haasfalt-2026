@@ -63,7 +63,9 @@ import { formatLegalDisclaimerHtml, LEGAL_DISCLAIMER_TITLE, LEGAL_DISCLAIMER_TIT
 import { describeModelConfig, TIER_LABELS_HE } from "./lib/ai-models";
 import { describeProviders, generateText, AiGenerationError, aiConfigured, unwrapJson } from "./lib/ai-generate";
 import { ACHIEVEMENT_INPUT_MAX, buildAchievementPrompt, parseAchievementVariants, sampleAchievementVariants } from "./lib/cv-achievement-variants";
-import { parseJobsCsv, type BoardJob } from "./lib/jobs-board";
+import { parseJobsCsv, formatJobDateHe, isFreshJob, cleanCompanyField, type BoardJob } from "./lib/jobs-board";
+import { answerOdedAssistant } from "./lib/oded-assistant-ai";
+import { listStudioArticles, listPublishedStudioSlugs, getPublishedStudioArticle, upsertStudioArticle, setStudioArticleStatus, deleteStudioArticle, renderPublishedStudioArticleHtml } from "./lib/studio-articles-db";
 import type { CvData, CvLang } from "./lib/cv-model";
 import { renderCvHtml, CV_TEMPLATE_IDS, resolveCvAccentHex, normalizeCvFit, type CvTemplate } from "./lib/cv-templates";
 import { restoreCvOmissions, checkCvContent, checkCvPdf, checkCvDocx, describeIssues } from "./lib/cv-deliverable-check";
@@ -7539,33 +7541,84 @@ async function handleAdminArticleStudioStep(step: "outline" | "write", request: 
 async function handleAdminArticleStudioPage(request: Request, env: Env): Promise<Response> {
   const denied = await requireAdmin(request, env);
   if (denied) return denied;
-  const body = `<div class="card"><h2 style="margin-top:0">סטודיו מאמרים</h2>
-<p class="muted">שלושה שלבים: תוכנית, מאמר, הנחיה לתמונה. שום דבר לא נשמר ולא מתפרסם מכאן.</p>
+  const body = `<div class="card"><h2 style="margin-top:0">סטודיו מאמרים — שמירה, תצוגה מקדימה ופרסום</h2>
+<p class="muted">ניתן לייצר מאמר בסיוע AI או לכתוב ישירות, לשמור טיוטה ב-D1, לצפות בתצוגה מקדימה (נייד/מחשב), לפרסם בלחיצה ל-/blog/ ול-sitemap, או להחזיר לטיוטה.</p>
+<div style="display:grid;gap:10px">
+  <input type="hidden" id="as-id">
+  <label>כותרת המאמר *<br><input id="as-title" style="width:100%"></label>
+  <label>Slug (כתובת קבועה ב-/blog/) *<br><input id="as-slug" dir="ltr" placeholder="field-sales-tip-2026" style="width:100%"></label>
+  <label>תקציר<br><textarea id="as-excerpt" rows="2" style="width:100%"></textarea></label>
+  <label>גוף המאמר (## לכותרת משנה)<br><textarea id="as-body" rows="10" style="width:100%"></textarea></label>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <label>תמונה (נתיב)<br><input id="as-image" dir="ltr" value="/images/blog/nano/field-visit-blog.webp" style="width:100%"></label>
+    <label>קטגוריה<br><select id="as-category" style="width:100%"><option value="מכירות שטח">מכירות שטח</option><option value="דיני עבודה וחוזים">דיני עבודה וחוזים</option><option value="אריחי פורצלן">אריחי פורצלן</option></select></label>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <label>כותרת SEO<br><input id="as-seo-title" style="width:100%"></label>
+    <label>קישור פנימי לשירות<br><input id="as-service-link" dir="ltr" value="/services/" style="width:100%"></label>
+  </div>
+  <label>תיאור SEO (עד 155 תווים)<br><input id="as-seo-desc" maxlength="160" style="width:100%"></label>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">
+    <button type="button" id="as-save">שמירת טיוטה</button>
+    <button type="button" id="as-preview-desk">תצוגה מקדימה (מחשב)</button>
+    <button type="button" id="as-preview-mob">תצוגה מקדימה (נייד 390px)</button>
+    <button type="button" id="as-new">מאמר חדש</button>
+  </div>
+</div>
+<p id="as-status" role="status" class="muted" style="margin-top:8px"></p>
+</div>
+<div class="card" id="as-preview-box" hidden><h3 style="margin-top:0">תצוגה מקדימה</h3><div id="as-preview-frame" style="border:1px solid #d7ddc8;border-radius:12px;padding:18px;background:#fff;margin:0 auto"></div></div>
+<div class="card"><h3 style="margin-top:0">טיוטות ומאמרים שמורים</h3><div id="as-list">טוען...</div></div>
+<details class="card"><summary style="cursor:pointer;font-weight:700">עוזר כתיבה AI (תוכנית + מאמר)</summary>
+<div style="margin-top:10px">
 <label>נושא<br><input id="as-topic" style="width:100%"></label>
 <p><label>תחום<br><input id="as-niche" style="width:100%"></label></p>
 <p><label>קהל יעד<br><input id="as-audience" style="width:100%"></label></p>
-<button type="button" id="as-go1">שלב 1: תוכנית</button></div>
-<div class="card" id="as-step2" hidden><h3 style="margin-top:0">התוכנית (ניתן לערוך)</h3>
-<textarea id="as-outline" rows="14" style="width:100%;direction:ltr;font-family:monospace"></textarea>
-<p><button type="button" id="as-go2">שלב 2: כתיבת המאמר</button></p></div>
-<div class="card" id="as-step3" hidden><h3 style="margin-top:0">המאמר</h3><div id="as-article"></div>
-<h4>תיאור מטא</h4><p id="as-meta"></p><button type="button" id="as-copy-meta">העתקה</button>
-<h4>הנחיה לתמונה</h4><p id="as-image" dir="ltr"></p><button type="button" id="as-copy-image">העתקה</button></div>
-<p id="as-status" role="status" class="muted"></p>
+<button type="button" id="as-go1">שלב 1: תוכנית</button>
+<div id="as-step2" hidden style="margin-top:10px"><textarea id="as-outline" rows="10" style="width:100%;direction:ltr;font-family:monospace"></textarea><p><button type="button" id="as-go2">שלב 2: כתיבה והעברה לעורך למעלה</button></p></div>
+</div></details>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)};
   function st(t){$("as-status").textContent=t||""}
-  function post(url,data){return fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}).then(function(r){return r.json().then(function(j){if(!r.ok||j.error)throw new Error(j.error||"שגיאה");return j})})}
-  $("as-go1").onclick=function(){st("כותב תוכנית...");post("/admin/article-studio/outline",{topic:$("as-topic").value,niche:$("as-niche").value,audience:$("as-audience").value}).then(function(j){$("as-outline").value=JSON.stringify(j.outline,null,2);$("as-step2").hidden=false;st("")}).catch(function(e){st(e.message)})};
-  $("as-go2").onclick=function(){var o;try{o=JSON.parse($("as-outline").value)}catch(e){st("התוכנית אינה JSON תקין");return}
-    st("כותב מאמר...");post("/admin/article-studio/write",{outline:o}).then(function(j){var a=j.article,box=$("as-article");box.textContent="";
-      var h=document.createElement("h2");h.textContent=a.title;box.appendChild(h);
-      var p=document.createElement("p");p.textContent=a.intro;box.appendChild(p);
-      a.sections.forEach(function(s){var h3=document.createElement("h3");h3.textContent=s.heading;var b=document.createElement("p");b.textContent=s.body;box.appendChild(h3);box.appendChild(b)});
-      $("as-meta").textContent=a.metaDescription;$("as-image").textContent=j.imagePrompt;$("as-step3").hidden=false;st("")}).catch(function(e){st(e.message)})};
-  function copy(id){return function(){var t=$(id).textContent;if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){st("הועתק")},function(){st("ההעתקה נכשלה")})}}
-  $("as-copy-meta").onclick=copy("as-meta");$("as-copy-image").onclick=copy("as-image");
+  function api(url,method,data){return fetch(url,{method:method||"GET",headers:data?{"Content-Type":"application/json"}:{},body:data?JSON.stringify(data):undefined}).then(function(r){return r.json().then(function(j){if(!r.ok||j.error)throw new Error(j.error||"שגיאה");return j})})}
+  function loadList(){
+    api("/admin/article-studio/articles").then(function(j){
+      var list=$("as-list"); list.textContent="";
+      if(!j.articles||!j.articles.length){list.textContent="אין עדיין טיוטות שמורות.";return}
+      j.articles.forEach(function(a){
+        var row=document.createElement("div"); row.style.cssText="border-bottom:1px solid #e5e7eb;padding:10px 0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center";
+        var info=document.createElement("div"); var badge=a.status==="published"?"מפורסם":"טיוטה";
+        info.innerHTML="<strong>"+a.title+"</strong> <span class='muted'>("+badge+" · /blog/"+a.slug+"/)</span>";
+        var btns=document.createElement("div");btns.style.cssText="display:flex;gap:6px;flex-wrap:wrap";
+        var bEdit=document.createElement("button");bEdit.type="button";bEdit.textContent="עריכה";
+        bEdit.onclick=function(){$("as-id").value=a.id;$("as-title").value=a.title;$("as-slug").value=a.slug;$("as-excerpt").value=a.excerpt;$("as-body").value=a.body;$("as-image").value=a.image;$("as-category").value=a.category;$("as-seo-title").value=a.seo_title;$("as-seo-desc").value=a.seo_description;$("as-service-link").value=a.service_link;st("נטען לעריכה")};
+        btns.appendChild(bEdit);
+        if(a.status!=="published"){
+          var bPub=document.createElement("button");bPub.type="button";bPub.textContent="פרסום";
+          bPub.onclick=function(){st("מפרסם...");api("/admin/article-studio/articles/publish","POST",{id:a.id}).then(function(){st("פורסם! /blog/"+a.slug+"/");loadList()}).catch(function(e){st(e.message)})};
+          btns.appendChild(bPub);
+        } else {
+          var aLink=document.createElement("a");aLink.href="/blog/"+a.slug+"/";aLink.target="_blank";aLink.textContent="צפייה חי";aLink.style.cssText="padding:6px 10px;font-weight:700"; btns.appendChild(aLink);
+          var bUnpub=document.createElement("button");bUnpub.type="button";bUnpub.textContent="החזרה לטיוטה";
+          bUnpub.onclick=function(){st("מחזיר לטיוטה...");api("/admin/article-studio/articles/unpublish","POST",{id:a.id}).then(function(){st("הוחזר לטיוטה");loadList()}).catch(function(e){st(e.message)})};
+          btns.appendChild(bUnpub);
+        }
+        var bDel=document.createElement("button");bDel.type="button";bDel.textContent="מחיקה";
+        bDel.onclick=function(){if(!confirm("למחוק?"))return;api("/admin/article-studio/articles/delete","POST",{id:a.id}).then(function(){st("נמחק");loadList()}).catch(function(e){st(e.message)})};
+        btns.appendChild(bDel);
+        row.appendChild(info);row.appendChild(btns);list.appendChild(row);
+      });
+    }).catch(function(e){$("as-list").textContent=e.message});
+  }
+  $("as-save").onclick=function(){st("שומר טיוטה...");api("/admin/article-studio/articles","POST",{id:$("as-id").value||undefined,title:$("as-title").value,slug:$("as-slug").value,excerpt:$("as-excerpt").value,body:$("as-body").value,image:$("as-image").value,category:$("as-category").value,seoTitle:$("as-seo-title").value,seoDescription:$("as-seo-desc").value,serviceLink:$("as-service-link").value}).then(function(j){$("as-id").value=j.article.id;$("as-slug").value=j.article.slug;st("הטיוטה נשמרה");loadList()}).catch(function(e){st(e.message)})};
+  $("as-new").onclick=function(){["as-id","as-title","as-slug","as-excerpt","as-body","as-seo-title","as-seo-desc"].forEach(function(id){$(id).value=""});st("טופס חדש")};
+  function showPreview(w){var box=$("as-preview-box"),fr=$("as-preview-frame");box.hidden=false;fr.style.maxWidth=w;fr.innerHTML="<p style='color:#3F4A28;font-weight:800;margin:0'>"+$("as-category").value+"</p><h1 style='margin:6px 0'>"+$("as-title").value+"</h1><p style='color:#4b5563'>"+$("as-excerpt").value+"</p>"+($("as-image").value?"<img src='"+$("as-image").value+"' style='width:100%;border-radius:10px;margin:10px 0'>":"")+"<div style='white-space:pre-wrap'>"+$("as-body").value+"</div>"}
+  $("as-preview-desk").onclick=function(){showPreview("780px")};
+  $("as-preview-mob").onclick=function(){showPreview("390px")};
+  $("as-go1").onclick=function(){st("כותב תוכנית...");api("/admin/article-studio/outline","POST",{topic:$("as-topic").value,niche:$("as-niche").value,audience:$("as-audience").value}).then(function(j){$("as-outline").value=JSON.stringify(j.outline,null,2);$("as-step2").hidden=false;st("")}).catch(function(e){st(e.message)})};
+  $("as-go2").onclick=function(){var o;try{o=JSON.parse($("as-outline").value)}catch(e){st("התוכנית אינה JSON תקין");return}st("כותב מאמר...");api("/admin/article-studio/write","POST",{outline:o}).then(function(j){var a=j.article;$("as-title").value=a.title;$("as-excerpt").value=a.intro;$("as-body").value=a.sections.map(function(s){return "## "+s.heading+"\n\n"+s.body}).join("\n\n");$("as-seo-title").value=a.title;$("as-seo-desc").value=a.metaDescription;st("המאמר הועבר לעורך למעלה — לחצו שמירת טיוטה")}).catch(function(e){st(e.message)})};
+  loadList();
 })();
 </script>`;
   return new Response(renderQuickApproveShellBase("סטודיו מאמרים", body, "אספלט"), { headers: HTML_HEADERS });
@@ -13422,6 +13475,17 @@ const worker = {
     if (path === "/api/concierge/route" && method === "POST") {
       return handleConciergeRouteEndpoint(request, env);
     }
+    if (path === "/api/assistant/chat" && method === "POST") {
+      try {
+        const b = (await request.json()) as { message?: string; history?: Array<{ role: "user" | "assistant"; text: string }>; path?: string };
+        const msg = String(b.message || "").trim();
+        if (!msg) return Response.json({ ok: false, error: "empty" }, { status: 400 });
+        const out = await answerOdedAssistant(env, msg, Array.isArray(b.history) ? b.history : [], String(b.path || "/"));
+        return Response.json({ ok: true, ...out }, { headers: { "Cache-Control": "no-store" } });
+      } catch {
+        return Response.json({ ok: false, error: "assistant_unavailable" }, { status: 503, headers: { "Cache-Control": "no-store" } });
+      }
+    }
 
     if (path === "/api/documents/draft-pdf" && method === "POST") {
       return handleDraftPdf(request, env);
@@ -13568,6 +13632,41 @@ const worker = {
     if ((path === "/admin/article-studio" || path === "/admin/article-studio/") && method === "GET") return handleAdminArticleStudioPage(request, env);
     if (path === "/admin/article-studio/outline" && method === "POST") return handleAdminArticleStudioStep("outline", request, env);
     if (path === "/admin/article-studio/write" && method === "POST") return handleAdminArticleStudioStep("write", request, env);
+    if (path === "/admin/article-studio/articles" && method === "GET") {
+      const denied = await requireAdmin(request, env);
+      if (denied) return denied;
+      if (!env.DB) return Response.json({ error: "DB unavailable" }, { status: 503 });
+      return Response.json({ ok: true, articles: await listStudioArticles(env.DB) }, { headers: { "Cache-Control": "no-store" } });
+    }
+    if (path === "/admin/article-studio/articles" && method === "POST") {
+      const denied = await requireAdmin(request, env);
+      if (denied) return denied;
+      if (!env.DB) return Response.json({ error: "DB unavailable" }, { status: 503 });
+      try {
+        const b = (await request.json()) as Record<string, unknown>;
+        const article = await upsertStudioArticle(env.DB, { id: typeof b.id === "string" ? b.id : undefined, slug: String(b.slug || ""), title: String(b.title || ""), excerpt: String(b.excerpt || ""), body: String(b.body || ""), image: String(b.image || ""), category: String(b.category || "מכירות שטח"), seoTitle: String(b.seoTitle || ""), seoDescription: String(b.seoDescription || ""), serviceLink: String(b.serviceLink || "/services/") });
+        return Response.json({ ok: true, article }, { headers: { "Cache-Control": "no-store" } });
+      } catch (e) {
+        return Response.json({ error: e instanceof Error ? e.message : "שמירה נכשלה" }, { status: 400 });
+      }
+    }
+    if ((path === "/admin/article-studio/articles/publish" || path === "/admin/article-studio/articles/unpublish") && method === "POST") {
+      const denied = await requireAdmin(request, env);
+      if (denied) return denied;
+      if (!env.DB) return Response.json({ error: "DB unavailable" }, { status: 503 });
+      const b = (await request.json().catch(() => ({}))) as { id?: string };
+      if (!b.id) return Response.json({ error: "חסר מזהה מאמר" }, { status: 400 });
+      const article = await setStudioArticleStatus(env.DB, b.id, path.endsWith("/publish") ? "published" : "draft");
+      return Response.json({ ok: Boolean(article), article }, { headers: { "Cache-Control": "no-store" } });
+    }
+    if (path === "/admin/article-studio/articles/delete" && method === "POST") {
+      const denied = await requireAdmin(request, env);
+      if (denied) return denied;
+      if (!env.DB) return Response.json({ error: "DB unavailable" }, { status: 503 });
+      const b = (await request.json().catch(() => ({}))) as { id?: string };
+      if (!b.id) return Response.json({ error: "חסר מזהה מאמר" }, { status: 400 });
+      return Response.json({ ok: await deleteStudioArticle(env.DB, b.id) }, { headers: { "Cache-Control": "no-store" } });
+    }
     if (path === "/admin/prices" && method === "GET") return handleAdminPricesPage(request, env);
     if (path === "/admin/prices" && method === "POST") return handleAdminPricesSave(request, env);
     if (path === "/admin/payments" && method === "GET") return handleAdminPaymentsPage(request, env);
@@ -15101,6 +15200,48 @@ const worker = {
     }
 
     const assetRes = await env.ASSETS.fetch(request);
+    if (assetRes.status === 404 && method === "GET" && env.DB && /^\/blog\/[^/]+\/?$/.test(path)) {
+      const slug = path.replace(/^\/blog\/|\/$/g, "");
+      const published = await getPublishedStudioArticle(env.DB, slug).catch(() => null);
+      if (published) {
+        return new Response(renderPublishedStudioArticleHtml(published), { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" } });
+      }
+    }
+    if (assetRes.status === 200 && method === "GET" && env.DB && path === "/sitemap-0.xml") {
+      const publishedSlugs = await listPublishedStudioSlugs(env.DB).catch(() => []);
+      if (publishedSlugs.length > 0) {
+        let xml = await assetRes.text();
+        const extra = publishedSlugs.filter((x) => !xml.includes(`/blog/${x.slug}/`)).map((x) => `<url><loc>https://al-haasfalt.com/blog/${encodeURIComponent(x.slug)}/</loc></url>`).join("");
+        if (extra && xml.includes("</urlset>")) xml = xml.replace("</urlset>", `${extra}</urlset>`);
+        return new Response(xml, { status: 200, headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "no-cache" } });
+      }
+    }
+    if (assetRes.status === 200 && method === "GET" && (path === "/shetach/jobs/" || path === "/shetach/jobs")) {
+      const sheetUrl = (env.JOBS_SHEET_CSV_URL ?? "").trim();
+      if (sheetUrl) {
+        try {
+          const jobsRes = await fetch(sheetUrl, { method: "GET", redirect: "follow", headers: { Accept: "text/csv,text/plain,*/*" }, cf: { cacheTtl: 3600, cacheEverything: true } } as RequestInit);
+          if (jobsRes.ok) {
+            const jobs = parseJobsCsv(await jobsRes.text());
+            if (jobs.length > 0) {
+              let html = await assetRes.text();
+              const latestHe = formatJobDateHe(jobs[0]?.published_at);
+              const escHtml = (v: string) => String(v || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+              const cardsHtml = jobs.slice(0, 20).map((j) => {
+                const fresh = isFreshJob(j.published_at) ? `<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-[#3F4A28] text-white font-extrabold text-xs shrink-0">חדש</span>` : "";
+                const pubHe = formatJobDateHe(j.published_at);
+                const meta = [cleanCompanyField(j.company_field), j.role, pubHe ? `פורסם ב-${pubHe}` : ""].filter(Boolean).join(" · ");
+                return `<article class="job-card bg-white border border-[#d9d4cb] border-t-[6px] border-t-[#3F4A28] rounded-[10px] p-5 space-y-3"><div class="flex flex-wrap items-start justify-between gap-2"><h2 class="text-xl font-extrabold text-[#1b1d21] m-0">${escHtml(j.title)}</h2><div class="flex flex-wrap items-center gap-1.5 shrink-0">${fresh}<span class="inline-flex items-center px-3 py-1 rounded-full bg-[#EEF0E6] text-[#3F4A28] font-extrabold text-xs shrink-0">${escHtml(j.region)}</span></div></div><p class="text-sm font-semibold text-[#4b4f57] m-0">${escHtml(meta)}</p><div class="flex flex-wrap gap-2.5 pt-1"><a href="/services/cv-custom/?job=${encodeURIComponent(j.id)}&amp;lang=he" class="job-btn inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-[8px] bg-[#3F4A28] text-white font-extrabold text-sm no-underline">התאם קורות חיים למשרה הזו</a><a href="${escHtml(j.source_url)}" target="_blank" rel="noopener nofollow" class="job-btn inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-[8px] border-2 border-[#3F4A28] bg-white text-[#3F4A28] font-extrabold text-sm no-underline">למשרה בדרושים</a></div></article>`;
+              }).join("");
+              html = html.replace('<span id="jobs-count">—</span>', `<span id="jobs-count">${jobs.length}</span>`);
+              if (latestHe) html = html.replace('<p id="jobs-last-updated" class="text-xs font-bold text-[#3F4A28] mt-2 mb-0" hidden></p>', `<p id="jobs-last-updated" class="text-xs font-bold text-[#3F4A28] mt-2 mb-0">עודכן לאחרונה: ${escHtml(latestHe)}</p>`);
+              html = html.replace(/<p class="bg-white border border-\[#d9d4cb\] rounded-\[10px\] p-6 text-center text-\[#4b4f57\] font-bold m-0">\s*טוענים משרות שטח עדכניות…\s*<\/p>/, cardsHtml);
+              return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" } });
+            }
+          }
+        } catch {}
+      }
+    }
     // SEO (18.12.2026): "/page" -> "/page/" is permanent. The asset layer answers 307; search engines need 301.
     if ((assetRes.status === 307 || assetRes.status === 308) && (method === "GET" || method === "HEAD")) {
       const loc = assetRes.headers.get("Location");
