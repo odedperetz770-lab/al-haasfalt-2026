@@ -13,9 +13,9 @@ related:
   - "ceramics-shade-variation-v-rating-installation-guide"
   - "2026-06-25-ceramics-anti-slip-outdoor-porcelain-tiles"
   - "2025-11-16-ceramics-natural-shade-variation"
-image: "/images/site/ceramics-blog-1920.webp"
-images: ["/images/site/ceramics-blog-1920.webp"]
-imageAlt: "ריצוף אריחי גרניט פורצלן בחלל מודרני — בחירה לפי תקן 2279, דרגת חספוס וסוג גימור"
+image: "/images/blog/nano/porcelain-antislip-hero-blog.webp"
+images: ["/images/blog/nano/porcelain-antislip-hero-blog.webp"]
+imageAlt: "מרפסת שמש מודרנית מרוצפת באריחי גרניט פורצלן מאט אנטי-סליפ R10/R11 בחיבור ישיר לריצוף הפנים"
 draft: false
 permalink: "https://al-haasfalt.com/blog/ceramics-porcelain-anti-slip-standard-2279-guide"
 faq:
@@ -186,6 +186,8 @@ faq:
 ## 3. סוגי גימור של גרניט פורצלן והמתח בין עיצוב לבטיחות
 
 הבחירה בגימור של אריח גרניט פורצלן מכתיבה לא רק את השפה העיצובית של החלל, אלא גם את רמת ההחלקה שלו ואת מאמץ הניקיון היומיומי. שלושת הגימורים המרכזיים — **מבריק (מלוטש)**, **מאט** ו**לפאטו (מלוטש למחצה)** — נבדלים באופן מהותי באופן שבו הם מחזירים אור ומגיבים לרטיבות:
+
+![השוואת שלושת גימורי גרניט הפורצלן באור טבעי: מאט אנטי-סליפ, לפאטו מלוטש למחצה ומבריק מלוטש](/images/blog/nano/porcelain-finishes-comparison-blog.webp)
 
 <figure style="margin:2rem 0;padding:1.25rem;background:#FAFBF7;border:1px solid #D5DCC4;border-radius:14px;">
 <svg viewBox="0 0 820 265" width="100%" role="img" aria-label="הדמיית השוואה בין גימור מבריק, לפאטו ומאט מבחינת החזרת אור, טקסטורה ובטיחות" style="display:block;font-family:Assistant,Heebo,Arial,sans-serif;" dir="rtl">
