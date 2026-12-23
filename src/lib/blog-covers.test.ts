@@ -39,11 +39,11 @@ const brandedOdedText = isBrandedPortrait({
 assert(brandedOdedText, "Odéd Peretz overlay should be skipped");
 
 const realStock = isBrandedPortrait({
-  src: "/images/blog/2026-08-06-blog-post_80-1.jpg",
+  src: "/images/blog/nano/field-visit-blog.webp",
   alt: "הרצאות על מכירות ועבודה בפועל של מכירות שטח",
-  originalName: "lecture-1847848_1280.jpg",
+  originalName: "field-visit-blog.webp",
 });
-assert(!realStock, "pixabay lecture photo should be kept");
+assert(!realStock, "Nano Banana field photo should be kept");
 
 const body = `
 text
@@ -73,10 +73,10 @@ const lectureCover = pickCoverImage({
   id: "2026-08-06-blog-post_80",
   title: "הרצאות על מכירות",
   labels: ["מכירות שטח"],
-  body: `[![הרצאות](/images/blog/2026-08-06-blog-post_80-1.jpg)](https://blogger.googleusercontent.com/img/b/x/s1280/lecture-1847848_1280.jpg)`,
-  images: ["/images/blog/2026-08-06-blog-post_80-1.jpg"],
+  body: `![הרצאות](/images/blog/nano/field-visit-blog.webp)`,
+  images: ["/images/blog/nano/field-visit-blog.webp"],
 });
-assert(lectureCover === "/images/blog/2026-08-06-blog-post_80-1.jpg", "keep real lecture photo");
+assert(lectureCover === "/images/blog/nano/field-visit-blog.webp", "keep Nano Banana photo");
 
 const fieldFallback = getTopicCoverPath("סיפור מהשטח", ["מכירות שטח"], "abc");
 assert(topicCoverPaths.has(fieldFallback), `generic field post, got ${fieldFallback}`);
@@ -123,7 +123,7 @@ const keepHuman = pickCoverImage({
   body: `[![בלוג מכירות מעשי התמודדות עם לקוחות מעיקים.](/images/blog/2026-07-24-blog-post_0-1.jpg)](https://blogger.googleusercontent.com/img/b/x/s1280/desperate-5011953_1280.jpg)`,
   images: ["/images/blog/2026-07-24-blog-post_0-1.jpg"],
 });
-assert(keepHuman === "/images/blog/2026-07-24-blog-post_0-1.jpg", "expressive human photo should be kept");
+assert(topicCoverPaths.has(keepHuman), `legacy Blogger import should be replaced by Nano Banana pool, got ${keepHuman}`);
 
 const recruitFromTitle = pickTopicCoverId(
   "האתגר בגיוס אנשי מכירות שטח: למה כל כך קשה למצוא את האדם הנכון?",

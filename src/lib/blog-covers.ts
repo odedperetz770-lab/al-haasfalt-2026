@@ -59,33 +59,56 @@ const B = "/images/blog";
 export const TOPIC_PHOTOS: Record<TopicCoverId, string[]> = {
   vehicle: [
     `${B}/nano/field-car-morning-blog.webp`,
+    `${B}/nano/highway-morning-drive-blog.webp`,
     `${B}/nano/field-route-blog.webp`,
-    `${B}/nano/field-visit-blog.webp`,
-    `${B}/covers/field-road.png`,
+    `${B}/nano/field-rep-traits-blog.webp`,
+    `${B}/nano/new-territory-blog.webp`,
+    `${B}/nano/b2b-delivery-loading-blog.webp`,
+    `${B}/nano/coffee-break-field-day-blog.webp`,
+    `${B}/nano/end-of-day-crm-notes-blog.webp`,
+    `${B}/nano/traffic-violations-law-blog.webp`,
+    `${B}/nano/winter-headlights-blog.webp`,
   ],
   recruitment: [
+    `${B}/nano/cv-read-between-lines-blog.webp`,
+    `${B}/nano/hr-sales-team-guide-blog.webp`,
     `${B}/nano/interview-prep-blog.webp`,
     `${B}/nano/cv-career-blog.webp`,
+    `${B}/nano/job-ad-red-flags-blog.webp`,
     `${B}/nano/managers-coaching-blog.webp`,
-    `${B}/covers/recruitment.png`,
+    `${B}/nano/sales-motivation-team-blog.webp`,
   ],
   management: [
+    `${B}/nano/hr-sales-team-guide-blog.webp`,
     `${B}/nano/managers-coaching-blog.webp`,
     `${B}/nano/sales-management-blog.webp`,
-    `${B}/nano/field-visit-blog.webp`,
-    `${B}/nano/negotiation-table-blog.webp`,
+    `${B}/nano/sales-process-workflow-blog.webp`,
+    `${B}/nano/sales-motivation-team-blog.webp`,
+    `${B}/nano/commission-structure-blog.webp`,
+    `${B}/nano/warehouse-stock-visit-blog.webp`,
+    `${B}/nano/bavaria-film-tech-blog.webp`,
   ],
   law: [
     `${B}/nano/contract-review-blog.webp`,
-    `${B}/2026-08-04-blog-post-1.png`,
-    `${B}/2026-07-02-blog-post_01-1.jpg`,
-    `${B}/2026-07-25-blog-post_16-1.jpg`,
+    `${B}/nano/spam-lawsuit-blog.webp`,
+    `${B}/nano/traffic-violations-law-blog.webp`,
+    `${B}/nano/winter-headlights-blog.webp`,
+    `/images/services/small-claim-960.webp`,
+    `/images/services/defense-960.webp`,
+    `/images/services/letter-960.webp`,
+    `/images/services/deposit-960.webp`,
   ],
   tactics: [
+    `${B}/nano/client-trust-handshake-blog.webp`,
+    `${B}/nano/showroom-counter-talk-blog.webp`,
     `${B}/nano/negotiation-table-blog.webp`,
+    `${B}/nano/competitors-field-blog.webp`,
     `${B}/nano/field-visit-blog.webp`,
-    `${B}/nano/sales-management-blog.webp`,
-    `${B}/nano/field-car-morning-blog.webp`,
+    `${B}/nano/arraba-listening-blog.webp`,
+    `${B}/nano/believing-product-blog.webp`,
+    `${B}/nano/warehouse-stock-visit-blog.webp`,
+    `${B}/nano/field-rep-traits-blog.webp`,
+    `${B}/nano/coffee-break-field-day-blog.webp`,
   ],
   ceramics: [
     "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh5RLZ5R_ocxC8pzjjSGpkwGc43CTui0wrXS_RnIBSpcYa0De3QFwaoDXjj3OUWVrrI-OhZSKMDD6rP1CnULlLYwtr34MfrXyaPCVoBM_erLPJ3XxqUvZKCo4v_Vsjg229JZPLfz8E-ugjc90iultIGB26YT-Z93UstIWSgLk7ToL641Vly7phetbXOBaJv/w1200-h630-p-k-no-nu/oded_baldicer_Split_image_comparison_of_two_porcelain_tile_fl_dac2f14d-c0be-4229-a137-e8672554cc82_0.png",
@@ -316,8 +339,9 @@ export function isBrandedPortrait(image: CoverImageRef): boolean {
     return true;
   }
 
-  // Known bad Blogger images with English text baked in ("FIELD SALES REPRESENTATIVE", "Odéd Peretz").
-  if ((image.src ?? "").includes("2026-06-30-blog-post_20-1") || (image.src ?? "").includes("2024-11-13-blog-post_99-1")) {
+  // Legacy Blogger imports (non-ceramics blog-post_* files) contain fake glossy AI portraits,
+  // "By Oded Pérétz" watermarks, unrelated vans/Jenga/gears clipart: replace all with Nano Banana 3 pool.
+  if (/\/images\/blog\/202[456]-\d\d-\d\d-(?:blog-post|5-1|crm)/i.test(image.src ?? "") && !(image.src ?? "").includes("ceramics")) {
     return true;
   }
 
