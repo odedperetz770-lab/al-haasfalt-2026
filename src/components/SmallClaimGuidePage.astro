@@ -4,6 +4,7 @@ import SmallClaimsPathNav from "./SmallClaimsPathNav.astro";
 import LegalDisclaimer from "./LegalDisclaimer.astro";
 import type { SmallClaimGuideData } from "../data/small-claim-guides";
 import { SMALL_CLAIM_GUIDES, SMALL_CLAIMS_CEILING_SOURCE_URL } from "../data/small-claim-guides";
+import { SMALL_CLAIM_GUIDE_PROSE } from "../data/small-claim-guides-prose";
 import { smallClaimsCeilingShekels, smallClaimsFeePhrase } from "../lib/small-claims-ceiling";
 
 interface Props {
@@ -11,14 +12,27 @@ interface Props {
 }
 
 const { guide } = Astro.props;
+const prose = SMALL_CLAIM_GUIDE_PROSE[guide.slug];
 const toolHref = `/services/small-claim-filing/?type=${guide.slug}`;
 const otherGuides = SMALL_CLAIM_GUIDES.filter((g) => g.slug !== guide.slug);
+const faqSchema = prose?.faq?.length
+  ? {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: prose.faq.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
+    }
+  : null;
 ---
 
 <BaseLayout
   title={`${guide.title} | על האספלט`}
   description={`מדריך הכנה לארגון מסמכים, ראיות ושלבים לפני הגשה עצמאית של תביעה קטנה בנושא ${guide.shortTitle} בנט המשפט.`}
 >
+  {faqSchema && <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} slot="head" />}
   <div class="min-h-screen bg-[#F9FAFB] py-8 sm:py-12 px-4 sm:px-6" dir="rtl">
     <div class="max-w-4xl mx-auto space-y-6">
       <SmallClaimsPathNav current="claim" />
@@ -85,6 +99,82 @@ const otherGuides = SMALL_CLAIM_GUIDES.filter((g) => g.slug !== guide.slug);
           )}
         </div>
       </section>
+
+      {prose && (
+        <div class="rounded-[9px] bg-white border border-slate-200 p-6 sm:p-8 shadow-xs space-y-8 text-[#222120]">
+          <p class="text-xs font-bold text-[#3F4A28] m-0">
+            עודכן לאחרונה: <time datetime={prose.updatedDate}>{new Date(prose.updatedDate).toLocaleDateString("he-IL")}</time>
+          </p>
+
+          {prose.sections.map((sec) => (
+            <section class="space-y-3">
+              <h2 class="text-xl sm:text-2xl font-black text-[#2B331B] m-0">{sec.heading}</h2>
+              {sec.paragraphs.map((p) => (
+                <p class="text-sm sm:text-base text-[#3D4238] leading-relaxed m-0">{p}</p>
+              ))}
+              {sec.bullets && sec.bullets.length > 0 && (
+                <ul class="space-y-1.5 text-sm text-[#3D4238] list-disc pr-5 m-0">
+                  {sec.bullets.map((b) => (
+                    <li>{b}</li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          ))}
+
+          {prose.table && (
+            <section class="space-y-3">
+              <h2 class="text-xl font-black text-[#2B331B] m-0">{prose.table.heading}</h2>
+              <div class="overflow-x-auto rounded-xl border border-[#D7DDC8]">
+                <table class="w-full text-sm text-right border-collapse">
+                  <thead class="bg-[#EEF0E6] text-[#2B331B]">
+                    <tr>
+                      {prose.table.headers.map((h) => (
+                        <th class="p-3 font-extrabold border-b border-[#D7DDC8]">{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-[#E5E8DC]">
+                    {prose.table.rows.map((row) => (
+                      <tr>
+                        {row.map((cell, idx) => (
+                          <td class={idx === 0 ? "p-3 font-bold text-[#222120]" : "p-3 text-[#3D4238]"}>{cell}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
+          {prose.checklist && prose.checklist.length > 0 && (
+            <section class="rounded-xl border border-[#D7DDC8] bg-[#F8F9F5] p-5 space-y-2.5">
+              <h2 class="text-lg font-black text-[#2B331B] m-0">צ׳קליסט מעשי לפני הגשה בנט המשפט</h2>
+              <ul class="space-y-1.5 text-sm text-[#3D4238] list-disc pr-5 m-0">
+                {prose.checklist.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {prose.faq && prose.faq.length > 0 && (
+            <section class="space-y-2.5">
+              <h2 class="text-xl font-black text-[#2B331B] m-0">שאלות נפוצות</h2>
+              {prose.faq.map((item) => (
+                <details class="rounded-xl border border-[#D7DDC8] bg-[#F8F9F5] p-4">
+                  <summary class="font-extrabold text-sm text-[#222120] cursor-pointer list-none flex items-center justify-between gap-2">
+                    <span>{item.q}</span>
+                    <span aria-hidden="true" class="text-[#3F4A28] font-black">+</span>
+                  </summary>
+                  <p class="mt-2 mb-0 text-sm text-[#4B4F57] leading-relaxed">{item.a}</p>
+                </details>
+              ))}
+            </section>
+          )}
+        </div>
+      )}
 
       <nav aria-label="מדריכים נוספים לתביעות קטנות" class="rounded-[9px] bg-white border border-slate-200 p-5">
         <h2 class="text-sm font-black text-[#222120] mb-3">מדריכים נוספים לפי סוג תביעה</h2>

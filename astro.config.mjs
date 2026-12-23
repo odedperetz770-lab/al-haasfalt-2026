@@ -18,6 +18,7 @@ import { execFileSync } from 'node:child_process';
 import Beasties from 'beasties';
 import { fileURLToPath } from 'node:url';
 import { wrapEmojiInHtml } from './src/lib/mono-emoji.ts';
+import { unifyJsonLdInHtml } from './src/lib/jsonld-graph.ts';
 
 /** After the build: every emoji in page text becomes a one-colour glyph (see src/lib/mono-emoji.ts). */
 const monoEmoji = {
@@ -32,7 +33,7 @@ const monoEmoji = {
                     if (e.isDirectory()) walk(p);
                     else if (e.name.endsWith('.html')) {
                         const html = readFileSync(p, 'utf8');
-                        const next = wrapEmojiInHtml(html);
+                        const next = unifyJsonLdInHtml(wrapEmojiInHtml(html));
                         if (next !== html) writeFileSync(p, next);
                     }
                 }

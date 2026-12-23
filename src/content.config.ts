@@ -62,6 +62,26 @@ const blogPosts = defineCollection({
   }),
 });
 
+const guides = defineCollection({
+  loader: glob({
+    pattern: "**/*.md",
+    base: "./src/content/guides",
+    generateId: ({ entry }) => entry.replace(/\.md$/, ""),
+  }),
+  schema: z.object({
+    title: z.string(),
+    h1: z.string().optional(),
+    description: z.string(),
+    updatedDate: z.string().default("2026-12-22"),
+    category: z.string().default("מדריכים מעשיים"),
+    ctaHref: z.string(),
+    ctaLabel: z.string(),
+    ctaNote: z.string().optional().default("כלי עזר בשירות עצמי — ללא ייעוץ משפטי."),
+    faq: z.array(z.object({ q: z.string().min(1), a: z.string().min(1) })).optional().default([]),
+  }),
+});
+
 export const collections = {
   "blog-posts": blogPosts,
+  guides,
 };

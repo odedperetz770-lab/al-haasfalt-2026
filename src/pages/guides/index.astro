@@ -1,0 +1,36 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const guides = (await getCollection("guides")).sort((a, b) => a.data.category.localeCompare(b.data.category, "he"));
+---
+
+<BaseLayout
+  title="מדריכים מעשיים לדוחות, תביעות קטנות, מכירות שטח וקו״ח | על האספלט"
+  titleExact={true}
+  description="ספריית מדריכי עומק מעשיים בישראל: ערעור על דוחות חניה ותנועה, תביעות קטנות מול קבלנים והובלות, סדנאות ומכירות שטח B2B ודוגמאות קורות חיים."
+  canonicalPath="/guides/"
+>
+  <section class="min-h-screen bg-[#F8F9F5] py-10 px-4 sm:px-6" dir="rtl">
+    <div class="max-w-5xl mx-auto space-y-6">
+      <header class="rounded-2xl border border-[#D7DDC8] bg-white p-6 sm:p-8 space-y-2">
+        <p class="text-xs font-extrabold text-[#3F4A28] m-0">מרכז המדריכים · על האספלט</p>
+        <h1 class="text-2xl sm:text-4xl font-black text-[#2B331B] m-0">מדריכים מעשיים לשטח, לתביעות קטנות ולדוחות</h1>
+        <p class="text-sm sm:text-base text-[#4B4F57] m-0">מדריכי עומק מפורטים עם טבלאות, צ׳קליסטים ושאלות נפוצות — וגישה ישירה לכל כלי באתר.</p>
+      </header>
+
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {guides.map((g) => (
+          <a href={`/guides/${g.id}/`} class="rounded-2xl border border-[#D7DDC8] bg-white p-5 flex flex-col justify-between gap-3 no-underline hover:border-[#3F4A28] transition-colors">
+            <div class="space-y-2">
+              <span class="inline-block text-xs font-extrabold text-[#3F4A28] bg-[#EEF0E6] px-2.5 py-1 rounded-full">{g.data.category}</span>
+              <h2 class="text-lg font-black text-[#222120] m-0 leading-snug">{g.data.h1 || g.data.title}</h2>
+              <p class="text-xs sm:text-sm text-[#4B4F57] m-0 line-clamp-3">{g.data.description}</p>
+            </div>
+            <span class="text-xs font-extrabold text-[#3F4A28]">לקריאת המדריך המלא ←</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

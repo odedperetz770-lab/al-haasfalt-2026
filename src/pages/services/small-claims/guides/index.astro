@@ -3,26 +3,61 @@ import BaseLayout from "../../../../layouts/BaseLayout.astro";
 import SmallClaimsPathNav from "../../../../components/SmallClaimsPathNav.astro";
 import LegalDisclaimer from "../../../../components/LegalDisclaimer.astro";
 import { SMALL_CLAIM_GUIDES, SMALL_CLAIMS_CEILING_SOURCE_URL } from "../../../../data/small-claim-guides";
-import { smallClaimsCeilingShekels, smallClaimsFeePhrase } from "../../../../lib/small-claims-ceiling";
+import { smallClaimsCeilingShekels, smallClaimsFeePhrase, SMALL_CLAIMS_CEILING_ILS } from "../../../../lib/small-claims-ceiling";
+
+const ceilingText = SMALL_CLAIMS_CEILING_ILS.toLocaleString("he-IL");
+const hubFaqs = [
+  {
+    q: `מה תקרת הסכום לתביעה קטנה בישראל ב-2026/2027?`,
+    a: `תקרת הסכום המעודכנת היא ${ceilingText} ₪. אם הנזק גבוה יותר, ניתן להעמיד את סכום התביעה על התקרה כדי להתנהל בהליך המהיר של תביעות קטנות, או להגיש תביעה בבית משפט השלום.`,
+  },
+  {
+    q: "כמה עולה לפתוח תיק תביעה קטנה?",
+    a: "אגרת פתיחת התיק בבית המשפט היא 1% מסכום התביעה ולא פחות מ-50 ₪. האגרה משולמת ישירות להנהלת בתי המשפט במעמד ההגשה בנט המשפט או במזכירות.",
+  },
+  {
+    q: "האם חובה לשלוח מכתב התראה לפני שמגישים תביעה קטנה?",
+    a: "במרבית הסכסוכים הצרכניים אין חובה חוקית גורפת, אך מכתב התראה קצר ומנומק בכתב לפני הגשה נחשב צעד חשוב מאוד: לעיתים הוא פותר את המחלוקת בלי בית משפט, ואם מגיעים לדיון הוא מראה לשופט שפעלתם בתום לב ונתתם הזדמנות הוגנת לתיקון.",
+  },
+  {
+    q: "כמה תביעות קטנות מותר לאדם אחד להגיש בשנה?",
+    a: "לפי חוק בתי המשפט, אדם פרטי רשאי להגיש עד חמש תביעות קטנות באותו בית משפט בשנה קלנדרית אחת. חברות ותאגידים אינם רשאים להגיש תביעה קטנה כתובעים (אלא רק להיתבע).",
+  },
+  {
+    q: "האם ניתן לייצג את עצמך בבית המשפט לתביעות קטנות?",
+    a: "כן — בית המשפט לתביעות קטנות מיועד במיוחד לייצוג עצמי (סעיף 63 לחוק בתי המשפט), וכללי סדרי הדין בו גמישים יותר כדי לאפשר לאזרחים להציג את עובדות המקרה ואת הראיות שלהם בצורה ישירה וברורה.",
+  },
+];
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: hubFaqs.map((f) => ({
+    "@type": "Question",
+    name: f.q,
+    acceptedAnswer: { "@type": "Answer", text: f.a },
+  })),
+};
 ---
 
 <BaseLayout
   title="מדריכי הכנה לתביעה קטנה לפי סוג מקרה | על האספלט"
-  description="חמשת המדריכים המרכזיים לארגון מסמכים ועובדות לפני הגשת תביעה קטנה עצמאית."
+  titleExact={true}
+  description="מדריכי עומק להכנת תביעה קטנה עצמאית בנט המשפט: עיכוב טיסה, מוסך ורכב, פיקדון שכירות, איחור אספקה ואיחור טכנאי — מסמכים, אגרות וצ׳קליסט."
 >
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} slot="head" />
   <div class="min-h-screen bg-[#F9FAFB] py-8 sm:py-12 px-4 sm:px-6" dir="rtl">
     <div class="max-w-4xl mx-auto space-y-6">
       <SmallClaimsPathNav current="claim" />
 
       <header class="rounded-[9px] bg-[#222120] text-white p-6 sm:p-8 shadow-lg border border-[#BDBAB2]/30">
-        <p class="text-xs font-extrabold text-[#BDBAB2] tracking-wide mb-2">מדריכי תביעה קטנה · כלי עזר לשימוש עצמי</p>
+        <p class="text-xs font-extrabold text-[#BDBAB2] tracking-wide mb-2">מדריכי תביעה קטנה · עודכן לאחרונה: 22.12.2026</p>
         <h1 class="text-2xl sm:text-3xl font-black text-white leading-tight mb-3">מדריכי הכנה לתביעה קטנה לפי סוג מקרה</h1>
         <p class="text-sm sm:text-base text-slate-200 leading-relaxed">
           בחרו את הנושא המתאים למקרה שלכם כדי לראות למי המדריך מתאים, אילו מסמכים כדאי לאסוף מראש ומה שלבי ההכנה (עד {smallClaimsCeilingShekels()}, אגרה: {smallClaimsFeePhrase()}).
         </p>
         <p class="mt-3 text-xs text-[#BDBAB2]">
-          * מידע כללי לארגון וניסוח בלבד — ללא ייעוץ משפטי וללא הערכת סיכויים. לפני הגשה מאמתים ב
-          <a href={SMALL_CLAIMS_CEILING_SOURCE_URL} target="_blank" rel="noopener noreferrer" class="underline text-white">אתר הרשות השופטת</a>.
+          * מידע כללי לארגון וניסוח בלבד — ללא ייעוץ משפטי וללא הערכת סיכויים. לפני הגשה מאמתים ב<a href={SMALL_CLAIMS_CEILING_SOURCE_URL} target="_blank" rel="noopener noreferrer" class="underline text-white">אתר הרשות השופטת</a>.
         </p>
       </header>
 
@@ -36,9 +71,10 @@ import { smallClaimsCeilingShekels, smallClaimsFeePhrase } from "../../../../lib
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
               <a
                 href={`/services/small-claims/guides/${guide.slug}/`}
-                class="w-full min-h-[44px] inline-flex items-center justify-center rounded-xl bg-[#222120] hover:bg-slate-800 text-white text-xs font-bold px-3 py-2 text-center transition-colors no-underline"
+                class="w-full min-h-[44px] inline-flex items-center justify-center rounded-xl bg-[#3F4A28] hover:bg-[#2B331B] text-white text-xs font-bold px-3 py-2 text-center transition-colors no-underline"
               >
-                למדריך המלא <svg class="sign-arrow-sm" width="20" height="14" viewBox="0 0 46 30" aria-hidden="true"><path d="M44 15H10M20 4 8 15l12 11" fill="none" stroke="currentColor" stroke-width="5" /></svg></a>
+                למדריך המלא ←
+              </a>
               <a
                 href={`/services/small-claim-filing/?type=${guide.slug}`}
                 class="w-full min-h-[44px] inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 text-xs font-bold px-3 py-2 text-center transition-colors no-underline"
@@ -50,6 +86,119 @@ import { smallClaimsCeilingShekels, smallClaimsFeePhrase } from "../../../../lib
         ))}
       </section>
 
+      <!-- מדריך עומק למרכז התביעות הקטנות -->
+      <div class="rounded-[9px] bg-white border border-slate-200 p-6 sm:p-8 shadow-xs space-y-8 text-[#222120]">
+        <section class="space-y-3">
+          <h2 class="text-xl sm:text-2xl font-black text-[#2B331B] m-0">איך בוחרים את מסלול ההכנה הנכון לפני הגשת תביעה קטנה</h2>
+          <p class="text-sm sm:text-base text-[#3D4238] leading-relaxed m-0">
+            בית המשפט לתביעות קטנות בישראל הוקם כדי לתת לאזרחים מענה מהיר, נגיש וזול במחלוקות כספיות עד תקרה של <strong>{ceilingText} ₪</strong>. עם זאת, גם בהליך פשוט יחסית של ייצוג עצמי, התוצאה בדיון תלויה במידה רבה באיכות ההכנה מראש: זיהוי נכון של הנתבע המשפטי, ארגון ראיות ממוספרות לפי סדר כרונולוגי, וכימות מדויק של סכום הנזק על בסיס קבלות, הסכמים או פיצוי סטטוטורי הקבוע בחוק.
+          </p>
+          <p class="text-sm sm:text-base text-[#3D4238] leading-relaxed m-0">
+            רבים ניגשים לכתוב כתב תביעה מתוך תסכול רגעי ומגישים טקסט ארוך ומעורבב בלי לצרף חשבונית, צילום מסך של התכתבות או אישור פנייה קודמת לנתבע. שופט בתביעות קטנות קורא עשרות תיקים ביום ומקדיש לכל דיון זמן קצר בלבד. כתב תביעה מסודר — עם כותרות ברורות, תאריכים מדויקים, חישוב סכום שקוף וספר נספחים ממוספר — מאפשר לבית המשפט להבין את התמונה בתוך דקות ולבחון את טענותיכם בצורה עניינית.
+          </p>
+        </section>
+
+        <section class="space-y-3">
+          <h2 class="text-xl font-black text-[#2B331B] m-0">השוואה בין חמשת סוגי התביעות הנפוצים בישראל</h2>
+          <p class="text-sm sm:text-base text-[#3D4238] leading-relaxed m-0">
+            לכל סוג סכסוך יש מסגרת חוקית שונה וסוג ראיות אחר שמכריע את הדיון. הטבלה הבאה מרכזת את עיקרי הדגשים בחמשת התחומים המרכזיים שבמרכז המדריכים:
+          </p>
+          <div class="overflow-x-auto rounded-xl border border-[#D7DDC8]">
+            <table class="w-full text-sm text-right border-collapse">
+              <thead class="bg-[#EEF0E6] text-[#2B331B]">
+                <tr>
+                  <th class="p-3 font-extrabold border-b border-[#D7DDC8]">סוג המקרה</th>
+                  <th class="p-3 font-extrabold border-b border-[#D7DDC8]">מסגרת חוקית מרכזית</th>
+                  <th class="p-3 font-extrabold border-b border-[#D7DDC8]">ראיות מפתח חיוניות</th>
+                  <th class="p-3 font-extrabold border-b border-[#D7DDC8]">רכיבי תביעה נפוצים</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#E5E8DC]">
+                <tr>
+                  <td class="p-3 font-bold"><a href="/services/small-claims/guides/flight-delay/" class="text-[#3F4A28] underline">עיכוב או ביטול טיסה</a></td>
+                  <td class="p-3">חוק שירותי תעופה (חוק טיבי)</td>
+                  <td class="p-3">כרטיס עלייה למטוס, הודעת עיכוב/ביטול, קבלות לינה ומזון</td>
+                  <td class="p-3">פיצוי סטטוטורי לפי מרחק + החזר הוצאות מתועדות</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold"><a href="/services/small-claims/guides/garage-vehicle/" class="text-[#3F4A28] underline">מוסך או נזק לרכב</a></td>
+                  <td class="p-3">חוק החוזים, פקודת הנזיקין, חוק הגנת הצרכן</td>
+                  <td class="p-3">כרטיס עבודה, חשבונית, צילומים, הצעת מחיר ממוסך נוסף או שמאי</td>
+                  <td class="p-3">עלות תיקון חוזר, השבת תשלום, נזק ישיר מוכח</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold"><a href="/services/small-claims/guides/rent-deposit/" class="text-[#3F4A28] underline">שכירות ופיקדון</a></td>
+                  <td class="p-3">חוק השכירות והשאילה (שכירות הוגנת)</td>
+                  <td class="p-3">חוזה שכירות, אסמכתת הפקדה, פרוטוקול ותמונות יציאה</td>
+                  <td class="p-3">השבת פיקדון/ערבות + החזר תשלומים ששולמו ביתר</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold"><a href="/services/small-claims/guides/late-delivery/" class="text-[#3F4A28] underline">איחור אספקה או מוצר פגום</a></td>
+                  <td class="p-3">חוק הגנת הצרכן וחוק המכר</td>
+                  <td class="p-3">הזמנה עם תאריך אספקה, אישור תשלום, תיעוד פגם והתכתבויות</td>
+                  <td class="p-3">ביטול עסקה והשבה, פיצוי על נזק מתועד או אי־אספקה</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold"><a href="/services/small-claims/guides/technician-no-show/" class="text-[#3F4A28] underline">איחור או אי־הגעת טכנאי</a></td>
+                  <td class="p-3">חוק הטכנאים (סעיף 18א לחוק הגנת הצרכן)</td>
+                  <td class="p-3">אישור תיאום חלון ביקור, שיחות/הודעות ביום הביקור, שעת הגעה בפועל</td>
+                  <td class="p-3">פיצוי ללא הוכחת נזק (300 ₪ או 600 ₪ לפי משך האיחור)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="space-y-3">
+          <h2 class="text-xl font-black text-[#2B331B] m-0">חמישה עקרונות שמחזקים כל כתב תביעה קטנה</h2>
+          <h3 class="text-base font-extrabold text-[#3F4A28] m-0">1. אימות שם הנתבע המשפטי ומספר הח.פ</h3>
+          <p class="text-sm text-[#3D4238] leading-relaxed m-0">
+            אחת הטעויות השכיחות ביותר היא תביעה נגד שם מותג או שלט חנות במקום נגד החברה בע״מ או העוסק המורשה שמופיעים על החשבונית. לפני ההגשה בודקים את מספר הח.פ ברשם החברות ואת הכתובת הרשמית להמצאת כתבי בית דין.
+          </p>
+          <h3 class="text-base font-extrabold text-[#3F4A28] m-0">2. סמכות מקומית נכונה</h3>
+          <p class="text-sm text-[#3D4238] leading-relaxed m-0">
+            לפי תקנות שיפוט בתביעות קטנות, ניתן להגיש את התביעה בבית המשפט שבאזור שיפוטו נמצא מקום מגוריו או מקום עסקו של הנתבע, מקום יצירת ההתחייבות, מקום קיום ההתחייבות או מקום המעשה/המחדל. בחירה נכונה מונעת בקשה להעברת דיון ועיכוב מיותר.
+          </p>
+          <h3 class="text-base font-extrabold text-[#3F4A28] m-0">3. פנייה מוקדמת בכתב (מכתב התראה)</h3>
+          <p class="text-sm text-[#3D4238] leading-relaxed m-0">
+            שליחת <a href="/documents/letters/demand/" class="font-bold text-[#3F4A28] underline">מכתב התראה מסודר</a> עם קצבת זמן סבירה (למשל 7 עד 14 יום) משדרת רצינות, מתעדת ניסיון לפתרון מחוץ לכותלי בית המשפט ולעיתים מובילה לתשלום מהיר עוד לפני תשלום אגרה.
+          </p>
+          <h3 class="text-base font-extrabold text-[#3F4A28] m-0">4. חישוב נזק ריאלי ומגובה במסמכים</h3>
+          <p class="text-sm text-[#3D4238] leading-relaxed m-0">
+            מפרידים בצורה ברורה בין נזק ישיר מוכח (חשבוניות, קבלות, הצעות מחיר), פיצוי סטטוטורי (אם חל חוק ספציפי כמו חוק טיבי או חוק הטכנאים), והוצאות משפט/אגרה. סכומים מנופחים ללא ביסוס עלולים לפגוע באמינות התביעה כולה.
+          </p>
+          <h3 class="text-base font-extrabold text-[#3F4A28] m-0">5. ספר נספחים ממוספר ונקי</h3>
+          <p class="text-sm text-[#3D4238] leading-relaxed m-0">
+            מסמנים כל מסמך באות או מספר (נספח א׳ — הסכם, נספח ב׳ — קבלה, נספח ג׳ — תכתובת וואטסאפ עם תאריך ושם שולח) ומפנים אליו ישירות מתוך סעיפי כתב התביעה. ניתן להיעזר גם ב<a href="/tools/evidence-index/" class="font-bold text-[#3F4A28] underline">כלי רשימת הנספחים החינמי</a>.
+          </p>
+        </section>
+
+        <section class="rounded-xl border border-[#D7DDC8] bg-[#F8F9F5] p-5 space-y-2.5">
+          <h2 class="text-lg font-black text-[#2B331B] m-0">צ׳קליסט קצר לפני פתיחת תיק בנט המשפט</h2>
+          <ul class="space-y-1.5 text-sm text-[#3D4238] list-disc pr-5 m-0">
+            <li>אימות שסכום התביעה הכולל אינו עולה על {ceilingText} ₪.</li>
+            <li>בדיקת מספר ח.פ או ת.ז וכתובת עדכנית של הנתבע למסירת כתב התביעה.</li>
+            <li>ריכוז כל המסמכים לקובץ PDF קריא וממוספר לפי סדר האירועים.</li>
+            <li>בדיקת התיישנות ומועדים באמצעות <a href="/tools/deadlines/" class="font-bold text-[#3F4A28] underline">מחשבון המועדים</a>.</li>
+            <li>שמירת העתק מלא של כתב התביעה והנספחים להבאה פיזית לדיון.</li>
+            <li>אם צפוי דיון בקרוב — היערכות מראש לשאלות השופט בכלי <a href="/goready/" class="font-bold text-[#3F4A28] underline">מגיעים מוכנים</a>.</li>
+          </ul>
+        </section>
+
+        <section class="space-y-2.5">
+          <h2 class="text-xl font-black text-[#2B331B] m-0">שאלות נפוצות על הכנת תביעה קטנה</h2>
+          {hubFaqs.map((f) => (
+            <details class="rounded-xl border border-[#D7DDC8] bg-[#F8F9F5] p-4">
+              <summary class="font-extrabold text-sm text-[#222120] cursor-pointer list-none flex items-center justify-between gap-2">
+                <span>{f.q}</span>
+                <span aria-hidden="true" class="text-[#3F4A28] font-black">+</span>
+              </summary>
+              <p class="mt-2 mb-0 text-sm text-[#4B4F57] leading-relaxed">{f.a}</p>
+            </details>
+          ))}
+        </section>
+      </div>
+
       <section class="rounded-[9px] bg-white border border-slate-200 p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h2 class="text-base sm:text-lg font-black text-[#222120]">רוצים להתחיל לנסח את כתב התביעה?</h2>
@@ -57,9 +206,10 @@ import { smallClaimsCeilingShekels, smallClaimsFeePhrase } from "../../../../lib
         </div>
         <a
           href="/services/small-claim-filing/"
-          class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center rounded-xl bg-[var(--color-sign-blue)] hover:bg-[var(--color-sign-blue-dark)] text-white text-xs sm:text-sm font-bold px-5 py-2.5 transition-colors no-underline shrink-0"
+          class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center rounded-xl bg-[#3F4A28] hover:bg-[#2B331B] text-white text-xs sm:text-sm font-bold px-5 py-2.5 transition-colors no-underline shrink-0"
         >
-          לכלי הכנת תביעה קטנה <svg class="sign-arrow-sm" width="20" height="14" viewBox="0 0 46 30" aria-hidden="true"><path d="M44 15H10M20 4 8 15l12 11" fill="none" stroke="currentColor" stroke-width="5" /></svg></a>
+          לכלי הכנת תביעה קטנה ←
+        </a>
       </section>
 
       <LegalDisclaimer />

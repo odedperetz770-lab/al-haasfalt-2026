@@ -63,6 +63,11 @@ const INTENTIONAL_NOINDEX_PREFIXES = [
   "/blog/2026-08-06-blog-post_80",
   "/blog/reading-body-language-field-sales",
   "/blog/2024-11-29-blog-post_67",
+  "/blog/2024-11-18-blog-post_32",
+  "/blog/2024-11-18-blog-post_55",
+  "/blog/2024-11-15-blog-post_27",
+  "/blog/2024-11-21-blog-post_37",
+  "/blog/porcelain",
 ];
 
 function toRoute(filePath) {
@@ -77,7 +82,7 @@ function toRoute(filePath) {
 const DATABASE_CATEGORY_ROUTE = /^\/database\/[a-z0-9_]+\/$/;
 
 function isIntentionalNoindex(route) {
-  return DATABASE_CATEGORY_ROUTE.test(route) || INTENTIONAL_NOINDEX_PREFIXES.some((p) => route === p || route.startsWith(p));
+  return DATABASE_CATEGORY_ROUTE.test(route) || route.includes("ceramics-blog-post") || INTENTIONAL_NOINDEX_PREFIXES.some((p) => route === p || route.startsWith(p));
 }
 
 function stripNonVisibleContainers(html) {

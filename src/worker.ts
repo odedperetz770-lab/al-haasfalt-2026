@@ -12880,6 +12880,15 @@ const PERMANENT_ROUTER_REDIRECTS: Record<string, string> = {
   // Consolidated product-belief post (22.12.2026): old blog-post_67 -> expanded guide.
   "/blog/2024-11-29-blog-post_67": "/blog/believing-in-the-product-field-sales/",
   "/blog/2024-11-29-blog-post_67/": "/blog/believing-in-the-product-field-sales/",
+  // Recruitment Pillar consolidation (22.12.2026): near-duplicate 2024 recruitment posts -> main pillar.
+  "/blog/2024-11-18-blog-post_32": "/blog/2024-11-13-blog-post_1/",
+  "/blog/2024-11-18-blog-post_32/": "/blog/2024-11-13-blog-post_1/",
+  "/blog/2024-11-18-blog-post_55": "/blog/2024-11-13-blog-post_1/",
+  "/blog/2024-11-18-blog-post_55/": "/blog/2024-11-13-blog-post_1/",
+  "/blog/2024-11-15-blog-post_27": "/blog/2024-11-13-blog-post_1/",
+  "/blog/2024-11-15-blog-post_27/": "/blog/2024-11-13-blog-post_1/",
+  "/blog/2024-11-21-blog-post_37": "/blog/2024-11-13-blog-post_1/",
+  "/blog/2024-11-21-blog-post_37/": "/blog/2024-11-13-blog-post_1/",
   // Stage 1.4 (21.12.2026): legacy 404 URLs -> 301
   "/tools/commission": "/services/field-agent-calculator/",
   "/tools/commission/": "/services/field-agent-calculator/",

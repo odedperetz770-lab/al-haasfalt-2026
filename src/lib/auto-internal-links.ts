@@ -61,6 +61,8 @@ export const ANCHOR_MATRIX: AnchorRule[] = [
   { phrase: "הוצאות רכב שטח", href: "/services/field-agent-calculator/", title: "מחשבון סוכני שטח ושווי רכב" },
   { phrase: "שווי שימוש רכב", href: "/services/field-agent-calculator/", title: "מחשבון סוכני שטח ושווי רכב" },
   { phrase: "חישוב עמלות", href: "/services/field-agent-calculator/", title: "מחשבון סוכני שטח ושווי רכב" },
+  { phrase: "שכר ועמלות", href: "/services/field-agent-calculator/", title: "מחשבון סוכני שטח ושווי רכב" },
+  { phrase: "בסיס ועמלות", href: "/services/field-agent-calculator/", title: "מחשבון סוכני שטח ושווי רכב" },
   { phrase: "מחשבון שכר", href: "/services/field-agent-calculator/", title: "מחשבון סוכני שטח ושווי רכב" },
 
   { phrase: "נקודות תעבורה", href: "/services/driver-shield/", title: "מגן נהג וערעורים - פענוח והקלה בדוחות תעבורה" },
@@ -116,10 +118,17 @@ export const ANCHOR_MATRIX: AnchorRule[] = [
 
   { phrase: "MATCH", href: "/services/match/", title: "מערכת MATCH לחיבור סוכנים ומעסיקים" },
 
-  // Cluster money pages that had no anchors yet (SEO intent map, Oded 18.12.2026).
-  { phrase: "הרצאה על מכירות שטח", href: "/services/lectures/", title: "הרצאה על מכירות שטח לצוותי מכירות" },
-  { phrase: "צוות המכירות", href: "/services/lectures/", title: "הרצאה על מכירות שטח לצוותי מכירות" },
-  { phrase: "מכירות שטח", href: "/services/lectures/", title: "הרצאה על מכירות שטח לצוותי מכירות" },
+  // Cluster money pages that had no anchors yet (SEO intent map, Oded 18.12.2026 + organic upgrade 22.12.2026).
+  { phrase: "הרצאה על מכירות שטח", href: "/services/lectures/", title: "הרצאה לסוכני שטח וצוותי מכירות" },
+  { phrase: "הרצאה לסוכני שטח", href: "/services/lectures/", title: "הרצאה לסוכני שטח וצוותי מכירות" },
+  { phrase: "סדנת מכירות שטח", href: "/services/lectures/", title: "סדנת מכירות שטח לצוותי מכירות" },
+  { phrase: "הרצאה לצוותי מכירות", href: "/services/lectures/", title: "הרצאה לצוותי מכירות שטח" },
+  { phrase: "צוותי מכירות", href: "/services/lectures/", title: "הרצאה לצוותי מכירות שטח" },
+  { phrase: "צוות המכירות", href: "/services/lectures/", title: "הרצאה לסוכני שטח וצוותי מכירות" },
+  { phrase: "סוכני מכירות שטח", href: "/services/lectures/", title: "סדנת מכירות שטח לצוותי מכירות" },
+  { phrase: "מכירות שטח", href: "/services/lectures/", title: "הרצאה לסוכני שטח וצוותי מכירות" },
+  { phrase: "ניהול טריטוריה", href: "/database/", title: "מאגר הנתונים המסחרי הארצי B2B" },
+  { phrase: "לקוחות חדשים", href: "/database/", title: "מאגר הנתונים המסחרי הארצי B2B" },
   { phrase: "קורות חיים", href: "/services/cv/", title: "שדרוג ודיוק קורות חיים לסוכני שטח" },
   { phrase: "דיני עבודה", href: "/legal/", title: "אספלט ליגל: עזרה משפטית בלי עורך דין" },
   { phrase: "זכויות עובדים", href: "/legal/", title: "אספלט ליגל: עזרה משפטית בלי עורך דין" },

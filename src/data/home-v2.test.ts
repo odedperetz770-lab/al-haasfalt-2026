@@ -51,7 +51,7 @@ for (const [name, re] of mustBeKeyed) {
 const slider = readFileSync(join(root, "src/components/home-v2/HomeSlider.astro"), "utf8");
 assert(/data-world-only=\{world\}/.test(slider), "home-v2: HomeSlider is not filtered by world");
 // Stories and top services sections.
-const sections = page.match(/<section class="compact-block hv-section hv-wrap"[^>]*>/g) ?? [];
+const sections = page.match(/<section\s+class="compact-block hv-section hv-wrap"[\s\S]*?>/g) ?? [];
 assert(sections.length >= 2, "home-v2: per-world sections not found");
 for (const s of sections) assert(/data-world-only=\{w\}/.test(s), `home-v2: section not filtered by world: ${s}`);
 
