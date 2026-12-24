@@ -8,41 +8,129 @@ import ServiceListIcon from "../../components/ServiceListIcon.astro";
 import RoadJunctionSign from "../../components/road-signs/RoadJunctionSign.astro";
 import { LEGAL_EXITS } from "../../data/road-sign-exits";
 import RoadDivider from "../../components/RoadDivider.astro";
-import { resolveServiceAccent, serviceAccentInlineStyle } from "../../lib/service-accents";
+import {
+  resolveServiceAccent,
+  serviceAccentInlineStyle,
+} from "../../lib/service-accents";
 
 const MOBILE_SERVICE_GROUPS = [
   {
     heading: "אנשים וקריירה",
     items: [
-      { href: "/services/cv/", title: "קורות חיים", desc: "שדרוג או בנייה מאפס לסוכני שטח, מנהלים וכל מקצוע.", icon: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M8 13h8 M8 17h5" },
-      { href: "/services/executive-resume/", title: "קורות חיים לבכירים", desc: "מיצוב מנהלים בכירים ומנהלי מכירות עם מדדים עסקיים.", icon: "M12 2l3 6 6 1-4.5 4.2L18 19l-6-3-6 3 1.5-5.8L3 9l6-1z" },
-      { href: "/tools/ats-check/", title: "בדיקת ATS חינם", desc: "בדיקה מהירה של קובץ קורות החיים מול מערכות סינון.", icon: "M9 11l3 3L22 4 M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" },
-      { href: "/tools/resume-builder/", title: "מחולל קורות חיים", desc: "בנייה עצמית חופשית עם תצוגה מקדימה ושמירה ל-PDF.", icon: "M12 20h9 M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" },
-      { href: "/services/right-timing/", title: "הזמן הנכון", desc: "ניתוח מיקוד החלטה ותוכנית פעולה ל-14 יום.", icon: "M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 5v5l3.5 2.5" },
-      { href: "/services/field-agent-calculator/", title: "מחשבון סוכן שטח", desc: "בדיקת שכר, עמלות, רכב ותנאי שטח מול הצעת עבודה.", icon: "M4 3h16v18H4z M8 7h8 M8 11h2 M12 11h2 M16 11h0 M8 15h2 M12 15h2" },
+      {
+        href: "/services/cv/",
+        title: "קורות חיים",
+        desc: "שדרוג או בנייה מאפס לסוכני שטח, מנהלים וכל מקצוע.",
+        icon: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M8 13h8 M8 17h5",
+      },
+      {
+        href: "/services/executive-resume/",
+        title: "קורות חיים לבכירים",
+        desc: "מיצוב מנהלים בכירים ומנהלי מכירות עם מדדים עסקיים.",
+        icon: "M12 2l3 6 6 1-4.5 4.2L18 19l-6-3-6 3 1.5-5.8L3 9l6-1z",
+      },
+      {
+        href: "/tools/ats-check/",
+        title: "בדיקת ATS חינם",
+        desc: "בדיקה מהירה של קובץ קורות החיים מול מערכות סינון.",
+        icon: "M9 11l3 3L22 4 M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11",
+      },
+      {
+        href: "/tools/resume-builder/",
+        title: "מחולל קורות חיים",
+        desc: "בנייה עצמית חופשית עם תצוגה מקדימה ושמירה ל-PDF.",
+        icon: "M12 20h9 M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z",
+      },
+      {
+        href: "/services/right-timing/",
+        title: "הזמן הנכון",
+        desc: "ניתוח מיקוד החלטה ותוכנית פעולה ל-14 יום.",
+        icon: "M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 5v5l3.5 2.5",
+      },
+      {
+        href: "/services/field-agent-calculator/",
+        title: "מחשבון סוכן שטח",
+        desc: "בדיקת שכר, עמלות, רכב ותנאי שטח מול הצעת עבודה.",
+        icon: "M4 3h16v18H4z M8 7h8 M8 11h2 M12 11h2 M16 11h0 M8 15h2 M12 15h2",
+      },
     ],
   },
   {
     heading: "מסמכים והגנה",
     items: [
-      { href: "/services/before-you-sign/", title: "לפני שחותמים", desc: "בדיקת חוזה עבודה מול מה שסוכם — עמלות, רכב ואי-תחרות.", icon: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M9 15l2 2 4-4" },
-      { href: "/services/small-claim-filing/", title: "הגשת תביעה קטנה", desc: "ניסוח טיוטת כתב תביעה מסודרת לפי סעיפים ונספחים.", icon: "M12 3v18 M4 7h16 M6 7l-3 7h6z M18 7l-3 7h6z" },
-      { href: "/services/statement-of-defense/", title: "כתב הגנה בתביעה קטנה", desc: "מענה מסודר ומנומק כנתבע בתוך חלון 30 הימים.", icon: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z M9 12l2 2 4-4" },
-      { href: "/goready/", title: "מגיעים מוכנים", desc: "סידור ראיות, ציר זמן ושאלות תרגול לקראת דיון או שימוע.", icon: "M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2 M9 12l2 2 4-4" },
-      { href: "/services/driver-shield/", title: "מגן נהג", desc: "ערעור, המרה לאזהרה או בקשה להישפט בדוח תנועה וחניה.", icon: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" },
-      { href: "/documents/", title: "כל מסמך ומסמך", desc: "מכתבי דרישה, התראות, הסכמים ומסמכים לשימוש עצמי.", icon: "M4 4h16v16H4z M8 9h8 M8 13h8 M8 17h5" },
-      { href: "/documents/proofreading/", title: "הגהה וליטוש ניסוחים", desc: "שיפור בהירות, דיוק ומבנה לטקסט קיים לפני שליחה.", icon: "M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7 M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z" },
-      { href: "/services/flight-compensation/", title: "פיצוי על טיסה", desc: "בדיקה וניסוח פנייה לפיצוי על עיכוב או ביטול טיסה.", icon: "M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" },
-      { href: "/services/employer-claim/", title: "תביעת עובד מול מעסיק", desc: "סידור זכויות עבודה, שכר ופיצויים לפני פנייה או תביעה.", icon: "M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" },
-      { href: "/services/deposit-recovery/", title: "השבת פיקדון שכירות", desc: "מכתב דרישה מסודר להחזר ערבות ופיקדון בתום שכירות.", icon: "M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" },
-      { href: "/tools/deadlines/", title: "מחשבון מועדים", desc: "חישוב מועדי הגשה, תגובה וערעור לפי ימי עבודה ופגרות.", icon: "M8 2v4 M16 2v4 M3 10h18 M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" },
+      {
+        href: "/services/before-you-sign/",
+        title: "לפני שחותמים",
+        desc: "בדיקת חוזה עבודה מול מה שסוכם — עמלות, רכב ואי-תחרות.",
+        icon: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M9 15l2 2 4-4",
+      },
+      {
+        href: "/services/small-claim-filing/",
+        title: "הגשת תביעה קטנה",
+        desc: "ניסוח טיוטת כתב תביעה מסודרת לפי סעיפים ונספחים.",
+        icon: "M12 3v18 M4 7h16 M6 7l-3 7h6z M18 7l-3 7h6z",
+      },
+      {
+        href: "/services/statement-of-defense/",
+        title: "כתב הגנה בתביעה קטנה",
+        desc: "מענה מסודר ומנומק כנתבע בתוך חלון 30 הימים.",
+        icon: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z M9 12l2 2 4-4",
+      },
+      {
+        href: "/goready/",
+        title: "מגיעים מוכנים",
+        desc: "סידור ראיות, ציר זמן ושאלות תרגול לקראת דיון או שימוע.",
+        icon: "M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2 M9 12l2 2 4-4",
+      },
+      {
+        href: "/services/driver-shield/",
+        title: "מגן נהג",
+        desc: "ערעור, המרה לאזהרה או בקשה להישפט בדוח תנועה וחניה.",
+        icon: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z",
+      },
+      {
+        href: "/documents/",
+        title: "כל מסמך ומסמך",
+        desc: "מכתבי דרישה, התראות, הסכמים ומסמכים לשימוש עצמי.",
+        icon: "M4 4h16v16H4z M8 9h8 M8 13h8 M8 17h5",
+      },
+      {
+        href: "/documents/proofreading/",
+        title: "הגהה וליטוש ניסוחים",
+        desc: "שיפור בהירות, דיוק ומבנה לטקסט קיים לפני שליחה.",
+        icon: "M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7 M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z",
+      },
+      {
+        href: "/services/flight-compensation/",
+        title: "פיצוי על טיסה",
+        desc: "בדיקה וניסוח פנייה לפיצוי על עיכוב או ביטול טיסה.",
+        icon: "M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z",
+      },
+      {
+        href: "/services/employer-claim/",
+        title: "תביעת עובד מול מעסיק",
+        desc: "סידור זכויות עבודה, שכר ופיצויים לפני פנייה או תביעה.",
+        icon: "M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2",
+      },
+      {
+        href: "/services/deposit-recovery/",
+        title: "השבת פיקדון שכירות",
+        desc: "מכתב דרישה מסודר להחזר ערבות ופיקדון בתום שכירות.",
+        icon: "M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
+      },
+      {
+        href: "/tools/deadlines/",
+        title: "מחשבון מועדים",
+        desc: "חישוב מועדי הגשה, תגובה וערעור לפי ימי עבודה ופגרות.",
+        icon: "M8 2v4 M16 2v4 M3 10h18 M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z",
+      },
     ],
   },
   {
     heading: "עסקים",
     items: [
       { href: "/database/", title: "מאגר עסקים B2B", dbCount: true, desc: "נקודות מכירה וקניינים לפי טריטוריה וענף.", icon: "M4 6c0 1.7 3.6 3 8 3s8-1.3 8-3-3.6-3-8-3-8 1.3-8 3z M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6 M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6" },
-      { href: "/services/lectures/", title: "הרצאה למכירות שטח", desc: "לסוכנים ולמנהלים יחד: איך אמון ושירות הופכים להזמנות.", icon: "M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z M19 10v2a7 7 0 0 1-14 0v-2 M12 19v4 M8 23h8" },
+      { href: "/services/lectures/", title: "הרצאה למכירות שטח", desc: "מכירות שטח שבונות יחסים: איך אמון ושירות הופכים להזמנות.", icon: "M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z M19 10v2a7 7 0 0 1-14 0v-2 M12 19v4 M8 23h8" },
       { href: "/tools/onboarding-checklist/", title: "צ׳קליסט קליטת סוכן שטח", desc: "סדר פעולות לקליטה מקצועית של סוכן חדש בארגון.", icon: "M9 11l3 3L22 4 M3 6h10 M3 12h6 M3 18h10" },
       { href: "/ask/", title: "יש לי שאלה", desc: "שאלה קצרה וממוקדת לניתוב אל הכלי המתאים באתר.", icon: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" },
       { href: "/blog/", title: "ידע ומאמרים מהשטח", desc: "מדריכים מעשיים במכירות שטח, חוזים וניהול טריטוריה.", icon: "M4 19.5A2.5 2.5 0 0 1 6.5 17H20 M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" },
@@ -68,22 +156,39 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
     slot="head"
     type="Service"
     title="כל השירותים"
-    description={MATCH_ENABLED ? "MATCH מחבר סוכני שטח B2B למעסיקים. איתור סוכנים, בדיקת חוזים ומאגר B2B." : "קורות חיים שמביאים ראיונות, ומסמכים משפטיים שמכינים לבד, בשירות עצמי."}
+    description={
+      MATCH_ENABLED
+        ? "MATCH מחבר סוכני שטח B2B למעסיקים. איתור סוכנים, בדיקת חוזים ומאגר B2B."
+        : "קורות חיים שמביאים ראיונות, ומסמכים משפטיים שמכינים לבד, בשירות עצמי."
+    }
     url="https://al-haasfalt.com/services/"
   />
 
   <!-- Anchors for external hash links positioned at top so page never scrolls down past hero -->
-  <div id="field-people" class="pointer-events-none absolute top-0 left-0" aria-hidden="true"></div>
-  <div id="field-agents" class="pointer-events-none absolute top-0 left-0" aria-hidden="true"></div>
-  <div id="employers" class="pointer-events-none absolute top-0 left-0" aria-hidden="true"></div>
+  <div
+    id="field-people"
+    class="pointer-events-none absolute top-0 left-0"
+    aria-hidden="true"
+  ></div>
+  <div
+    id="field-agents"
+    class="pointer-events-none absolute top-0 left-0"
+    aria-hidden="true"
+  ></div>
+  <div
+    id="employers"
+    class="pointer-events-none absolute top-0 left-0"
+    aria-hidden="true"
+  ></div>
 
   <!-- Top Hero Header (Visible on both desktop & mobile) -->
   <header class="compact-block relative bg-white text-[#0F172A] overflow-hidden py-8 sm:py-12 border-b border-[#E2E8F0]">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-      
       <!-- Unified Services Hero -->
       <div id="services-hero-field" data-services-hero="field">
-        <p class="text-xs font-bold uppercase tracking-wider text-[#334155] mb-2">מרכז השירותים והפתרונות — על האספלט</p>
+        <p class="text-xs font-bold uppercase tracking-wider text-[#334155] mb-2">
+          מרכז השירותים והפתרונות — על האספלט
+        </p>
         <h1 class="text-2xl sm:text-3xl lg:text-4xl font-black max-w-4xl text-[#0F172A] leading-tight mb-2">
           שירותי על האספלט: קורות חיים, מסמכים ועזרה משפטית
         </h1>
@@ -94,9 +199,11 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
         </p>
 
         <!-- רשימה מסודרת עם קישורים ישירים (דסקטופ בלבד) -->
-        <nav aria-label="ניווט מהיר בין שירותי האתר" class="hidden md:block mt-3">
+        <nav
+          aria-label="ניווט מהיר בין שירותי האתר"
+          class="hidden md:block mt-3"
+        >
           <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-4xl p-0 m-0 list-none">
-
             <li>
               <a
                 href="#goready-claims"
@@ -104,8 +211,13 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
                 style={serviceAccentInlineStyle("small-claim")}
                 class="hub-jump flex items-center gap-3.5 p-5 rounded-xl bg-white border border-[#E2E8F0] hover:border-[#CBD5E1] transition-colors text-right no-underline group h-full"
               >
-                <div class="w-10 h-10 rounded-lg bg-white border flex items-center justify-center text-lg shrink-0" style="border-color: var(--service-accent-border); color: var(--service-accent);">
-                  <span><LineIcon name="scale" /></span>
+                <div
+                  class="w-10 h-10 rounded-lg bg-white border flex items-center justify-center text-lg shrink-0"
+                  style="border-color: var(--service-accent-border); color: var(--service-accent);"
+                >
+                  <span>
+                    <LineIcon name="scale" />
+                  </span>
                 </div>
                 <div class="min-w-0 flex-1 flex flex-col gap-1">
                   <span class="block font-extrabold text-sm text-[#1E242B] leading-snug">
@@ -118,7 +230,13 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
                     כלים עצמאיים ונפרדים לפי שלב ההליך
                   </span>
                 </div>
-                <span class="text-xs font-bold shrink-0" style="color: var(--service-accent)" aria-hidden="true">↓</span>
+                <span
+                  class="text-xs font-bold shrink-0"
+                  style="color: var(--service-accent)"
+                  aria-hidden="true"
+                >
+                  ↓
+                </span>
               </a>
             </li>
             <li>
@@ -128,8 +246,13 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
                 style={serviceAccentInlineStyle("documents")}
                 class="hub-jump flex items-center gap-3.5 p-5 rounded-xl bg-white border border-[#E2E8F0] hover:border-[#CBD5E1] transition-colors text-right no-underline group h-full"
               >
-                <div class="w-10 h-10 rounded-lg bg-white border flex items-center justify-center text-lg shrink-0" style="border-color: var(--service-accent-border); color: var(--service-accent);">
-                  <span><LineIcon name="folder" /></span>
+                <div
+                  class="w-10 h-10 rounded-lg bg-white border flex items-center justify-center text-lg shrink-0"
+                  style="border-color: var(--service-accent-border); color: var(--service-accent);"
+                >
+                  <span>
+                    <LineIcon name="folder" />
+                  </span>
                 </div>
                 <div class="min-w-0 flex-1 flex flex-col gap-1">
                   <span class="block font-extrabold text-sm text-[#1E242B] leading-snug">
@@ -139,7 +262,13 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
                     הסכמים, מכתבים, הגהה ומאמרים
                   </span>
                 </div>
-                <span class="text-xs font-bold shrink-0" style="color: var(--service-accent)" aria-hidden="true">↓</span>
+                <span
+                  class="text-xs font-bold shrink-0"
+                  style="color: var(--service-accent)"
+                  aria-hidden="true"
+                >
+                  ↓
+                </span>
               </a>
             </li>
             <li>
@@ -149,8 +278,13 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
                 style={serviceAccentInlineStyle("cv")}
                 class="hub-jump flex items-center gap-3.5 p-5 rounded-xl bg-white border border-[#E2E8F0] hover:border-[#CBD5E1] transition-colors text-right no-underline group h-full"
               >
-                <div class="w-10 h-10 rounded-lg bg-white border flex items-center justify-center text-lg shrink-0" style="border-color: var(--service-accent-border); color: var(--service-accent);">
-                  <span><LineIcon name="doc" /></span>
+                <div
+                  class="w-10 h-10 rounded-lg bg-white border flex items-center justify-center text-lg shrink-0"
+                  style="border-color: var(--service-accent-border); color: var(--service-accent);"
+                >
+                  <span>
+                    <LineIcon name="doc" />
+                  </span>
                 </div>
                 <div class="min-w-0 flex-1 flex flex-col gap-1">
                   <span class="block font-extrabold text-sm text-[#1E242B] leading-snug">
@@ -160,7 +294,13 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
                     שדרוג, בנייה מאפס ובכירים
                   </span>
                 </div>
-                <span class="text-xs font-bold shrink-0" style="color: var(--service-accent)" aria-hidden="true">↓</span>
+                <span
+                  class="text-xs font-bold shrink-0"
+                  style="color: var(--service-accent)"
+                  aria-hidden="true"
+                >
+                  ↓
+                </span>
               </a>
             </li>
 
@@ -171,18 +311,32 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
                 style={serviceAccentInlineStyle("database")}
                 class="hub-jump flex items-center gap-3.5 p-5 rounded-xl bg-white border border-[#E2E8F0] hover:border-[#CBD5E1] transition-colors text-right no-underline group h-full"
               >
-                <div class="w-10 h-10 rounded-lg bg-white border flex items-center justify-center text-lg shrink-0" style="border-color: var(--service-accent-border); color: var(--service-accent);">
-                  <span><LineIcon name="chart" /></span>
+                <div
+                  class="w-10 h-10 rounded-lg bg-white border flex items-center justify-center text-lg shrink-0"
+                  style="border-color: var(--service-accent-border); color: var(--service-accent);"
+                >
+                  <span>
+                    <LineIcon name="chart" />
+                  </span>
                 </div>
                 <div class="min-w-0 flex-1 flex flex-col gap-1">
                   <span class="block font-extrabold text-sm text-[#1E242B] leading-snug">
                     מאגר עסקים B2B לפי אזור
                   </span>
                   <span class="block text-xs text-[#1E242B]/85 font-medium leading-snug">
-                    <span data-db-count="full" data-countup>{databaseCounts.total.toLocaleString("he-IL")}</span> נקודות מכירה לשטח
+                    <span data-db-count="full" data-countup>
+                      {databaseCounts.total.toLocaleString("he-IL")}
+                    </span>{" "}
+                    נקודות מכירה לשטח
                   </span>
                 </div>
-                <span class="text-xs font-bold shrink-0" style="color: var(--service-accent)" aria-hidden="true">↓</span>
+                <span
+                  class="text-xs font-bold shrink-0"
+                  style="color: var(--service-accent)"
+                  aria-hidden="true"
+                >
+                  ↓
+                </span>
               </a>
             </li>
           </ul>
@@ -190,24 +344,47 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
       </div>
 
       <!-- Employer Hero (הוסתר לפי הנחיות UX/UI לאיחוד ממשק ללא פיצול סוכנים/מעסיקים) -->
-      <div id="services-hero-employer" data-services-hero="employer" class="hidden" style="display: none !important;">
-        <p class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#5E5C57] mb-2">מרכז השירותים והפתרונות המסחריים למעסיקים</p>
-        <h2 data-reveal class="text-2xl sm:text-3xl lg:text-4xl font-black max-w-4xl text-slate-900 leading-tight">לגייס אנשי ביצוע אמיתיים, לגדר סיכונים ולהאיץ תוצאות</h2>
+      <div
+        id="services-hero-employer"
+        data-services-hero="employer"
+        class="hidden"
+        style="display: none !important;"
+      >
+        <p class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#5E5C57] mb-2">
+          מרכז השירותים והפתרונות המסחריים למעסיקים
+        </p>
+        <h2
+          data-reveal
+          class="text-2xl sm:text-3xl lg:text-4xl font-black max-w-4xl text-slate-900 leading-tight"
+        >
+          לגייס אנשי ביצוע אמיתיים, לגדר סיכונים ולהאיץ תוצאות
+        </h2>
         <p class="mt-2.5 text-sm sm:text-base text-slate-600 max-w-3xl leading-relaxed font-medium">
-          ביטחון מסחרי מלא בניהול סוכני שטח: מאגרים מסחריים, ניסוח ובדיקת חוזי העסקה וכלים מעשיים לניהול צוות ומכירות.
+          ביטחון מסחרי מלא בניהול סוכני שטח: מאגרים מסחריים, ניסוח ובדיקת חוזי
+          העסקה וכלים מעשיים לניהול צוות ומכירות.
         </p>
       </div>
-
     </div>
   </header>
 
   <RoadDivider />
 
   <!-- Item 4.3: Shared "מה קרה לכם?" road junction sign linking to /legal/ exits -->
-  <section id="services-legal" class="compact-block bg-[#F7F7F5] border-b border-[#E4E4E0] py-6 sm:py-8 scroll-mt-20" dir="rtl" aria-labelledby="services-legal-heading">
+  <section
+    id="services-legal"
+    class="compact-block bg-[#F7F7F5] border-b border-[#E4E4E0] py-6 sm:py-8 scroll-mt-20"
+    dir="rtl"
+    aria-labelledby="services-legal-heading"
+  >
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-      <h2 id="services-legal-heading" class="sr-only">מה קרה לכם?</h2>
-      <RoadJunctionSign heading="מה קרה לכם?" ariaLabel="מה קרה לכם" exits={servicesLegalExits} />
+      <h2 id="services-legal-heading" class="sr-only">
+        מה קרה לכם?
+      </h2>
+      <RoadJunctionSign
+        heading="מה קרה לכם?"
+        ariaLabel="מה קרה לכם"
+        exits={servicesLegalExits}
+      />
     </div>
   </section>
 
@@ -218,34 +395,100 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
     aria-label="שירותים מובילים"
   >
     <div class="mobile-snap-row">
-      <a href="/services/cv/" class="block rounded-xl overflow-hidden border border-[#E4E4E0] bg-white no-underline text-[#222120]">
+      <a
+        href="/services/cv/"
+        class="block rounded-xl overflow-hidden border border-[#E4E4E0] bg-white no-underline text-[#222120]"
+      >
         <picture>
-          <source srcset="/images/services/cv-field-agent-480.webp 480w, /images/services/cv-field-agent-960.webp 960w" sizes="82vw" type="image/webp" />
-          <img src="/images/services/cv-field-agent.jpg" alt="קורות חיים לסוכני שטח" width="480" height="480" loading="eager" decoding="async" class="w-full aspect-square object-cover block" />
+          <source
+            srcset="/images/services/cv-field-agent-480.webp 480w, /images/services/cv-field-agent-960.webp 960w"
+            sizes="82vw"
+            type="image/webp"
+          />
+          <img
+            src="/images/services/cv-field-agent.jpg"
+            alt="קורות חיים לסוכני שטח"
+            width="480"
+            height="480"
+            loading="eager"
+            decoding="async"
+            class="w-full aspect-square object-cover block"
+          />
         </picture>
         <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
-          <span class="font-extrabold text-sm text-[#222120]">קורות חיים לסוכני שטח</span>
-          <span class="text-[var(--color-sign-blue)] font-bold" aria-hidden="true">←</span>
+          <span class="font-extrabold text-sm text-[#222120]">
+            קורות חיים לסוכני שטח
+          </span>
+          <span
+            class="text-[var(--color-sign-blue)] font-bold"
+            aria-hidden="true"
+          >
+            ←
+          </span>
         </div>
       </a>
-      <a href="/services/before-you-sign/" class="block rounded-xl overflow-hidden border border-[#E4E4E0] bg-white no-underline text-[#222120]">
+      <a
+        href="/services/before-you-sign/"
+        class="block rounded-xl overflow-hidden border border-[#E4E4E0] bg-white no-underline text-[#222120]"
+      >
         <picture>
-          <source srcset="/images/services/before-you-sign-field-480.webp 480w, /images/services/before-you-sign-field-960.webp 960w" sizes="82vw" type="image/webp" />
-          <img src="/images/services/before-you-sign-field.jpg" alt="לפני שחותמים — בדיקת חוזה עבודה" width="480" height="480" loading="lazy" decoding="async" class="w-full aspect-square object-cover block" />
+          <source
+            srcset="/images/services/before-you-sign-field-480.webp 480w, /images/services/before-you-sign-field-960.webp 960w"
+            sizes="82vw"
+            type="image/webp"
+          />
+          <img
+            src="/images/services/before-you-sign-field.jpg"
+            alt="לפני שחותמים — בדיקת חוזה עבודה"
+            width="480"
+            height="480"
+            loading="lazy"
+            decoding="async"
+            class="w-full aspect-square object-cover block"
+          />
         </picture>
         <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
-          <span class="font-extrabold text-sm text-[#222120]">לפני שחותמים</span>
-          <span class="text-[var(--color-sign-blue)] font-bold" aria-hidden="true">←</span>
+          <span class="font-extrabold text-sm text-[#222120]">
+            לפני שחותמים
+          </span>
+          <span
+            class="text-[var(--color-sign-blue)] font-bold"
+            aria-hidden="true"
+          >
+            ←
+          </span>
         </div>
       </a>
-      <a href="/services/lectures/" class="block rounded-xl overflow-hidden border border-[#E4E4E0] bg-white no-underline text-[#222120]">
+      <a
+        href="/services/lectures/"
+        class="block rounded-xl overflow-hidden border border-[#E4E4E0] bg-white no-underline text-[#222120]"
+      >
         <picture>
-          <source srcset="/images/services/lecture-field-sales-480.webp 480w, /images/services/lecture-field-sales-960.webp 960w" sizes="82vw" type="image/webp" />
-          <img src="/images/services/lecture-field-sales.jpg" alt="הרצאה למכירות שטח" width="480" height="480" loading="lazy" decoding="async" class="w-full aspect-square object-cover block" />
+          <source
+            srcset="/images/services/lecture-field-sales-480.webp 480w, /images/services/lecture-field-sales-960.webp 960w"
+            sizes="82vw"
+            type="image/webp"
+          />
+          <img
+            src="/images/services/lecture-field-sales.jpg"
+            alt="הרצאה למכירות שטח"
+            width="480"
+            height="480"
+            loading="lazy"
+            decoding="async"
+            class="w-full aspect-square object-cover block"
+          />
         </picture>
         <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
-          <span class="font-extrabold text-sm text-[#222120]">הרצאה למכירות שטח</span>
-          <span class="text-[var(--color-sign-blue)] font-bold" aria-hidden="true">←</span>
+          <span class="font-extrabold text-sm text-[#222120]">
+            הרצאה למכירות שטח
+          </span>
+          <span
+            class="text-[var(--color-sign-blue)] font-bold"
+            aria-hidden="true"
+          >
+            ←
+          </span>
         </div>
       </a>
     </div>
@@ -304,7 +547,9 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
               <ul class="list-none m-0 p-0 px-3">
                 {group.items.map((item) => {
                   const acc = resolveServiceAccent(item.href);
-                  const rowStyle = acc ? serviceAccentInlineStyle(acc.id) : undefined;
+                  const rowStyle = acc
+                    ? serviceAccentInlineStyle(acc.id)
+                    : undefined;
                   return (
                     <li class="border-b border-[#E4E4E0] last:border-b-0">
                       <a
@@ -314,7 +559,11 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
                       >
                         <span
                           class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border"
-                          style={acc ? "background:var(--service-accent-tint);border-color:var(--service-accent-border);color:var(--service-accent);" : "background:#F7F7F5;border-color:#E4E4E0;color:#3F4A28;"}
+                          style={
+                            acc
+                              ? "background:var(--service-accent-tint);border-color:var(--service-accent-border);color:var(--service-accent);"
+                              : "background:#F7F7F5;border-color:#E4E4E0;color:#3F4A28;"
+                          }
                         >
                           <svg
                             class="w-5 h-5"
@@ -335,15 +584,27 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
                           </span>
                           <span class="block text-sm text-[#4B5563] leading-snug mt-0.5">
                             {/* 13.12.2026 (leftovers, item 4): the count is the live one, like every other database count on the page. */}
-                            {"dbCount" in item && item.dbCount && <><span data-db-count="full">{databaseCounts.total.toLocaleString("he-IL")}</span>{" "}</>}
+                            {"dbCount" in item && item.dbCount && (
+                              <>
+                                <span data-db-count="full">
+                                  {databaseCounts.total.toLocaleString("he-IL")}
+                                </span>{" "}
+                              </>
+                            )}
                             {item.desc}
                           </span>
                         </span>
                         <span
                           class="text-base font-bold shrink-0"
-                          style={acc ? "color:var(--service-accent);" : "color:#3F4A28;"}
+                          style={
+                            acc
+                              ? "color:var(--service-accent);"
+                              : "color:#3F4A28;"
+                          }
                           aria-hidden="true"
-                        >←</span>
+                        >
+                          ←
+                        </span>
                       </a>
                     </li>
                   );
@@ -389,52 +650,127 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
 
   <div class="hidden md:block max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 sm:py-10">
     <!-- Live menu order: flagship cards -->
-    <section aria-label="שירותי הדגל לפי סדר התפריט" class="compact-block mb-8 sm:mb-12">
-      <div class="svc-compact-grid grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" data-reveal-group>
-        <a href="/services/cv/" class="svc-flag-card" data-service-card="cv" style={serviceAccentInlineStyle("cv")}>
-          <span class="svc-flag-ic" aria-hidden="true"><LineIcon name="doc" /></span>
+    <section
+      aria-label="שירותי הדגל לפי סדר התפריט"
+      class="compact-block mb-8 sm:mb-12"
+    >
+      <div
+        class="svc-compact-grid grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
+        data-reveal-group
+      >
+        <a
+          href="/services/cv/"
+          class="svc-flag-card"
+          data-service-card="cv"
+          style={serviceAccentInlineStyle("cv")}
+        >
+          <span class="svc-flag-ic" aria-hidden="true">
+            <LineIcon name="doc" />
+          </span>
           <h2 class="svc-flag-title">קורות חיים</h2>
-          <p class="svc-flag-desc">שדרוג, בנייה מאפס ובכירים, מותאם לסינון ATS.</p>
+          <p class="svc-flag-desc">
+            שדרוג, בנייה מאפס ובכירים, מותאם לסינון ATS.
+          </p>
           <span class="svc-flag-cta">לשירות קו״ח ←</span>
         </a>
-        <a href="/database/" class="svc-flag-card" data-service-card="database" style={serviceAccentInlineStyle("database")}>
-          <span class="svc-flag-ic" aria-hidden="true"><LineIcon name="chart" /></span>
+        <a
+          href="/database/"
+          class="svc-flag-card"
+          data-service-card="database"
+          style={serviceAccentInlineStyle("database")}
+        >
+          <span class="svc-flag-ic" aria-hidden="true">
+            <LineIcon name="chart" />
+          </span>
           <h2 class="svc-flag-title">מאגר עסקים B2B</h2>
-          <p class="svc-flag-desc"><span data-db-count="full" data-countup>{databaseCounts.total.toLocaleString("he-IL")}</span> נקודות מכירה וקניינים לפי אזור.</p>
+          <p class="svc-flag-desc">
+            <span data-db-count="full" data-countup>
+              {databaseCounts.total.toLocaleString("he-IL")}
+            </span>{" "}
+            נקודות מכירה וקניינים לפי אזור.
+          </p>
           <span class="svc-flag-cta">כניסה למאגר ←</span>
         </a>
-        <a href="/services/right-timing/" class="svc-flag-card" data-service-card="right-timing" style={serviceAccentInlineStyle("right-timing")}>
-          <span class="svc-flag-ic" aria-hidden="true"><LineIcon name="map" /></span>
+        <a
+          href="/services/right-timing/"
+          class="svc-flag-card"
+          data-service-card="right-timing"
+          style={serviceAccentInlineStyle("right-timing")}
+        >
+          <span class="svc-flag-ic" aria-hidden="true">
+            <LineIcon name="map" />
+          </span>
           <h2 class="svc-flag-title">הזמן הנכון</h2>
-          <p class="svc-flag-desc">ניתוח החלטה אישי ועסקי לתזמון מהלכי קריירה ומו״מ.</p>
+          <p class="svc-flag-desc">
+            ניתוח החלטה אישי ועסקי לתזמון מהלכי קריירה ומו״מ.
+          </p>
           <span class="svc-flag-cta">לניתוח החלטה ←</span>
         </a>
-        <a href="/services/driver-shield/" class="svc-flag-card" data-service-card="driver-shield" style={serviceAccentInlineStyle("driver-shield")}>
-          <span class="svc-flag-ic" aria-hidden="true"><LineIcon name="shield" /></span>
+        <a
+          href="/services/driver-shield/"
+          class="svc-flag-card"
+          data-service-card="driver-shield"
+          style={serviceAccentInlineStyle("driver-shield")}
+        >
+          <span class="svc-flag-ic" aria-hidden="true">
+            <LineIcon name="shield" />
+          </span>
           <h2 class="svc-flag-title">מגן נהג</h2>
           <p class="svc-flag-desc">ערעור והמרה לאזהרה בדוחות תנועה וחניה.</p>
           <span class="svc-flag-cta">למגן נהג ←</span>
         </a>
-        <a href="/services/small-claim-filing/" class="svc-flag-card" data-service-card="small-claim" style={serviceAccentInlineStyle("small-claim")}>
-          <span class="svc-flag-ic" aria-hidden="true"><LineIcon name="scale" /></span>
+        <a
+          href="/services/small-claim-filing/"
+          class="svc-flag-card"
+          data-service-card="small-claim"
+          style={serviceAccentInlineStyle("small-claim")}
+        >
+          <span class="svc-flag-ic" aria-hidden="true">
+            <LineIcon name="scale" />
+          </span>
           <h2 class="svc-flag-title">תביעה קטנה</h2>
-          <p class="svc-flag-desc">טיוטת כתב תביעה מסודרת לפי סעיפים ונספחים.</p>
+          <p class="svc-flag-desc">
+            טיוטת כתב תביעה מסודרת לפי סעיפים ונספחים.
+          </p>
           <span class="svc-flag-cta">להגשת תביעה ←</span>
         </a>
-        <a href="/services/statement-of-defense/" class="svc-flag-card" data-service-card="statement-of-defense" style={serviceAccentInlineStyle("statement-of-defense")}>
-          <span class="svc-flag-ic" aria-hidden="true"><LineIcon name="clipboard" /></span>
+        <a
+          href="/services/statement-of-defense/"
+          class="svc-flag-card"
+          data-service-card="statement-of-defense"
+          style={serviceAccentInlineStyle("statement-of-defense")}
+        >
+          <span class="svc-flag-ic" aria-hidden="true">
+            <LineIcon name="clipboard" />
+          </span>
           <h2 class="svc-flag-title">כתב הגנה</h2>
-          <p class="svc-flag-desc">מענה מסודר כנתבע לתביעה קטנה או סדר דין מהיר.</p>
+          <p class="svc-flag-desc">
+            מענה מסודר כנתבע לתביעה קטנה או סדר דין מהיר.
+          </p>
           <span class="svc-flag-cta">לכתב הגנה ←</span>
         </a>
-        <a href="/services/lectures/" class="svc-flag-card" data-service-card="lectures" style={serviceAccentInlineStyle("lectures")}>
-          <span class="svc-flag-ic" aria-hidden="true"><LineIcon name="mic" /></span>
+        <a
+          href="/services/lectures/"
+          class="svc-flag-card"
+          data-service-card="lectures"
+          style={serviceAccentInlineStyle("lectures")}
+        >
+          <span class="svc-flag-ic" aria-hidden="true">
+            <LineIcon name="mic" />
+          </span>
           <h2 class="svc-flag-title">הרצאה: על האספלט</h2>
-          <p class="svc-flag-desc">מכירות שטח שבונות יחסים, לסוכני שטח ולמנהלים שלהם.</p>
+          <p class="svc-flag-desc">מכירות שטח שבונות יחסים: איך אמון ושירות הופכים להזמנות.</p>
           <span class="svc-flag-cta">לפרטי ההרצאה ←</span>
         </a>
-        <a href="/goready/" class="svc-flag-card" data-service-card="goready" style={serviceAccentInlineStyle("goready")}>
-          <span class="svc-flag-ic" aria-hidden="true"><LineIcon name="target" /></span>
+        <a
+          href="/goready/"
+          class="svc-flag-card"
+          data-service-card="goready"
+          style={serviceAccentInlineStyle("goready")}
+        >
+          <span class="svc-flag-ic" aria-hidden="true">
+            <LineIcon name="target" />
+          </span>
           <h2 class="svc-flag-title">מגיעים מוכנים (GoReady)</h2>
           <p class="svc-flag-desc">סידור ראיות כרונולוגי ותרגול לקראת דיון.</p>
           <span class="svc-flag-cta">להכנה לדיון ←</span>
@@ -445,253 +781,593 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
     <!-- ======================================================== -->
     <!-- PORTAL VIEW 1: סוכני שטח (FILTERED & CURATED AGENT PORTAL) -->
     <!-- ======================================================== -->
-    <div id="view-agent-portal" class="space-y-8 sm:space-y-12 scroll-mt-24 sm:scroll-mt-28" style="scroll-margin-top: 80px;">
-      
+    <div
+      id="view-agent-portal"
+      class="space-y-8 sm:space-y-12 scroll-mt-24 sm:scroll-mt-28"
+      style="scroll-margin-top: 80px;"
+    >
       <!-- 2. תביעות, הגנה, הכנה לדיון וזכויות -->
-      <section id="goready-claims" class="compact-block hub-fam scroll-mt-24 sm:scroll-mt-28">
+      <section
+        id="goready-claims"
+        class="compact-block hub-fam scroll-mt-24 sm:scroll-mt-28"
+      >
         <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-5 border-b border-[#E2E8F0] pb-3 gap-2">
           <div>
-            <span class="marker-tag text-[#334155] text-xs font-bold uppercase block mb-1">צרכנות, תחבורה, תביעות ודיונים</span>
-            <h2 data-reveal class="text-xl sm:text-2xl font-black text-[#0F172A] flex items-center gap-2">
-              <span><LineIcon name="scale" /></span> תביעה קטנה, כתב הגנה והכנה לדיון
+            <span class="marker-tag text-[#334155] text-xs font-bold uppercase block mb-1">
+              צרכנות, תחבורה, תביעות ודיונים
+            </span>
+            <h2
+              data-reveal
+              class="text-xl sm:text-2xl font-black text-[#0F172A] flex items-center gap-2"
+            >
+              <span>
+                <LineIcon name="scale" />
+              </span>{" "}
+              תביעה קטנה, כתב הגנה והכנה לדיון
             </h2>
             <p class="text-xs sm:text-sm font-bold text-[#334155] mt-1 mb-0">
-              כלים עצמאיים ונפרדים: הגשת תביעה כתובע, מענה כנתבע, או הכנה ליום הדיון כשיש תאריך
+              כלים עצמאיים ונפרדים: הגשת תביעה כתובע, מענה כנתבע, או הכנה ליום
+              הדיון כשיש תאריך
             </p>
             <p class="text-xs text-[#334155] font-medium mt-0.5">
               כלי הכנה, סדר ועימוד עובדתי (Self-Help), לא ייעוץ משפטי
             </p>
           </div>
-          <span class="text-xs text-[#334155] font-bold hidden sm:inline">כלים עצמאיים לפי שלב</span>
+          <span class="text-xs text-[#334155] font-bold hidden sm:inline">
+            כלים עצמאיים לפי שלב
+          </span>
         </div>
 
-        <div class="svc-compact-grid grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 max-w-6xl mx-auto" data-reveal-group>
+        <div
+          class="svc-compact-grid grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 max-w-6xl mx-auto"
+          data-reveal-group
+        >
           <!-- 1. אני תובע: תביעה קטנה -->
-          <a href="/services/small-claim-filing/" class="portal-grid-card group text-right no-underline" data-service-card="small-claim" style={serviceAccentInlineStyle("small-claim")}>
+          <a
+            href="/services/small-claim-filing/"
+            class="portal-grid-card group text-right no-underline"
+            data-service-card="small-claim"
+            style={serviceAccentInlineStyle("small-claim")}
+          >
             <div class="flex items-center justify-between mb-1">
-              <span class="portal-card-icon"><ServiceListIcon name="gavel" size="md" color="var(--service-accent)" /></span>
+              <span class="portal-card-icon">
+                <ServiceListIcon
+                  name="gavel"
+                  size="md"
+                  color="var(--service-accent)"
+                />
+              </span>
             </div>
-            <span class="svc-card-eyebrow block text-xs font-bold text-[var(--color-sign-blue)]">אני תובע</span>
-            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">הגשת תביעה קטנה (טיוטת כתב תביעה)</h3>
-            <p class="text-xs text-[#334155] font-medium">כלי הכנה והסבר, לא ייעוץ משפטי</p>
-            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">סידור כל העובדות והסעיפים לטיוטת כתב תביעה תקנית, בליווי הנחיות הגשה בנט המשפט.</p>
+            <span class="svc-card-eyebrow block text-xs font-bold text-[var(--color-sign-blue)]">
+              אני תובע
+            </span>
+            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
+              הגשת תביעה קטנה (טיוטת כתב תביעה)
+            </h3>
+            <p class="text-xs text-[#334155] font-medium">
+              כלי הכנה והסבר, לא ייעוץ משפטי
+            </p>
+            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
+              סידור כל העובדות והסעיפים לטיוטת כתב תביעה תקנית, בליווי הנחיות
+              הגשה בנט המשפט.
+            </p>
             <span class="btn-primary w-full sm:w-auto mt-auto">
               <span>להתחיל תביעה קטנה</span>
-              <span class="svc-cta-arrow" aria-hidden="true">←</span>
+              <span class="svc-cta-arrow" aria-hidden="true">
+                ←
+              </span>
             </span>
           </a>
 
           <!-- 2. אני נתבע: כתב הגנה -->
-          <a href="/services/statement-of-defense/" class="portal-grid-card group text-right no-underline" data-service-card="statement-of-defense" style={serviceAccentInlineStyle("statement-of-defense")}>
+          <a
+            href="/services/statement-of-defense/"
+            class="portal-grid-card group text-right no-underline"
+            data-service-card="statement-of-defense"
+            style={serviceAccentInlineStyle("statement-of-defense")}
+          >
             <div class="flex items-center justify-between mb-1">
-              <span class="portal-card-icon"><ServiceListIcon name="shield" size="md" color="var(--service-accent)" /></span>
+              <span class="portal-card-icon">
+                <ServiceListIcon
+                  name="shield"
+                  size="md"
+                  color="var(--service-accent)"
+                />
+              </span>
             </div>
-            <span class="svc-card-eyebrow block text-xs font-bold text-[var(--color-sign-blue)]">תבעו אותי (אני נתבע)</span>
-            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">הגנה מתביעה קטנה (כתב הגנה)</h3>
-            <p class="text-xs text-[#334155] font-medium">כלי הכנה והסבר, לא ייעוץ משפטי</p>
-            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">תבעו אתכם בתביעות קטנות? מענה מסודר ומנומק לפי סעיפי התביעה בתוך חלון 30 הימים.</p>
+            <span class="svc-card-eyebrow block text-xs font-bold text-[var(--color-sign-blue)]">
+              תבעו אותי (אני נתבע)
+            </span>
+            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
+              הגנה מתביעה קטנה (כתב הגנה)
+            </h3>
+            <p class="text-xs text-[#334155] font-medium">
+              כלי הכנה והסבר, לא ייעוץ משפטי
+            </p>
+            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
+              תבעו אתכם בתביעות קטנות? מענה מסודר ומנומק לפי סעיפי התביעה בתוך
+              חלון 30 הימים.
+            </p>
             <span class="btn-primary w-full sm:w-auto mt-auto">
               <span>לעריכת כתב הגנה</span>
-              <span class="svc-cta-arrow" aria-hidden="true">←</span>
+              <span class="svc-cta-arrow" aria-hidden="true">
+                ←
+              </span>
             </span>
           </a>
 
           <!-- 3. מגיעים מוכנים: הכנה לדיון -->
-          <a href="/goready/" class="portal-grid-card group text-right no-underline" data-service-card="goready" style={serviceAccentInlineStyle("goready")}>
+          <a
+            href="/goready/"
+            class="portal-grid-card group text-right no-underline"
+            data-service-card="goready"
+            style={serviceAccentInlineStyle("goready")}
+          >
             <div class="flex items-center justify-between mb-1">
-              <span class="portal-card-icon"><ServiceListIcon name="scale" size="md" color="var(--service-accent)" /></span>
+              <span class="portal-card-icon">
+                <ServiceListIcon
+                  name="scale"
+                  size="md"
+                  color="var(--service-accent)"
+                />
+              </span>
             </div>
-            <span class="svc-card-eyebrow block text-xs font-bold text-[var(--color-sign-blue)]">הכנה לדיון</span>
-            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">מגיעים מוכנים (הכנה לדיון)</h3>
-            <p class="text-xs text-[#334155] font-medium">כלי הכנה והסבר, לא ייעוץ משפטי</p>
-            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">הכנה דיגיטלית לדיון משפטי, שימוע או מחלוקת: סידור חומרים, ציר זמן, זיהוי סתירות ותרגול שאלות קשות.</p>
+            <span class="svc-card-eyebrow block text-xs font-bold text-[var(--color-sign-blue)]">
+              הכנה לדיון
+            </span>
+            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
+              מגיעים מוכנים (הכנה לדיון)
+            </h3>
+            <p class="text-xs text-[#334155] font-medium">
+              כלי הכנה והסבר, לא ייעוץ משפטי
+            </p>
+            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
+              הכנה דיגיטלית לדיון משפטי, שימוע או מחלוקת: סידור חומרים, ציר זמן,
+              זיהוי סתירות ותרגול שאלות קשות.
+            </p>
             <span class="btn-primary w-full sm:w-auto mt-auto">
               <span>לשירות מגיעים מוכנים</span>
-              <span class="svc-cta-arrow" aria-hidden="true">←</span>
+              <span class="svc-cta-arrow" aria-hidden="true">
+                ←
+              </span>
             </span>
           </a>
 
           <!-- 4. מגן נהג -->
-          <a href="/services/driver-shield/" class="portal-grid-card group text-right no-underline" data-service-card="driver-shield" style={serviceAccentInlineStyle("driver-shield")}>
+          <a
+            href="/services/driver-shield/"
+            class="portal-grid-card group text-right no-underline"
+            data-service-card="driver-shield"
+            style={serviceAccentInlineStyle("driver-shield")}
+          >
             <div class="flex items-center justify-between mb-1">
-              <span class="portal-card-icon"><ServiceListIcon name="car" size="md" color="var(--service-accent)" /></span>
+              <span class="portal-card-icon">
+                <ServiceListIcon
+                  name="car"
+                  size="md"
+                  color="var(--service-accent)"
+                />
+              </span>
             </div>
-            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">מגן נהג וערעורים</h3>
-            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">קיבלתם דוח תנועה או קנס חניה? אבחון עובדתי מובנה והגשת בקשה מסודרת למשטרה או לעירייה.</p>
+            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
+              מגן נהג וערעורים
+            </h3>
+            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
+              קיבלתם דוח תנועה או קנס חניה? אבחון עובדתי מובנה והגשת בקשה מסודרת
+              למשטרה או לעירייה.
+            </p>
             <span class="btn-primary w-full sm:w-auto mt-auto">
               <span>לבדיקת דוח תנועה</span>
-              <span class="svc-cta-arrow" aria-hidden="true">←</span>
+              <span class="svc-cta-arrow" aria-hidden="true">
+                ←
+              </span>
             </span>
           </a>
 
           <!-- 5. פיצוי טיסה (חוק טיבי) -->
-          <a href="/services/flight-compensation/" class="portal-grid-card group text-right no-underline" data-service-card="flight-compensation" style={serviceAccentInlineStyle("flight-compensation")}>
+          <a
+            href="/services/flight-compensation/"
+            class="portal-grid-card group text-right no-underline"
+            data-service-card="flight-compensation"
+            style={serviceAccentInlineStyle("flight-compensation")}
+          >
             <div class="flex items-center justify-between mb-1">
-              <span class="portal-card-icon"><ServiceListIcon name="plane" size="md" color="var(--service-accent)" /></span>
+              <span class="portal-card-icon">
+                <ServiceListIcon
+                  name="plane"
+                  size="md"
+                  color="var(--service-accent)"
+                />
+              </span>
             </div>
-            <span class="svc-card-eyebrow block text-xs font-bold text-[var(--color-sign-blue)]">חוק שירותי תעופה</span>
-            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">פיצוי טיסה — ביטול, הקדמה או עיכוב</h3>
-            <p class="text-xs text-[#334155] font-medium">חישוב סטטוטורי ללא הוכחת נזק (עד 3,670 ₪ לנוסע)</p>
-            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">הטיסה בוטלה או התעכבה מעל 8 שעות? הפקת מכתב דרישה רשמי עם אולטימטום 14 ימים או טיוטת תביעה קטנה.</p>
+            <span class="svc-card-eyebrow block text-xs font-bold text-[var(--color-sign-blue)]">
+              חוק שירותי תעופה
+            </span>
+            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
+              פיצוי טיסה — ביטול, הקדמה או עיכוב
+            </h3>
+            <p class="text-xs text-[#334155] font-medium">
+              חישוב סטטוטורי ללא הוכחת נזק (עד 3,670 ₪ לנוסע)
+            </p>
+            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
+              הטיסה בוטלה או התעכבה מעל 8 שעות? הפקת מכתב דרישה רשמי עם
+              אולטימטום 14 ימים או טיוטת תביעה קטנה.
+            </p>
             <span class="btn-primary w-full sm:w-auto mt-auto">
               <span>לחישוב פיצוי טיסה</span>
-              <span class="svc-cta-arrow" aria-hidden="true">←</span>
+              <span class="svc-cta-arrow" aria-hidden="true">
+                ←
+              </span>
             </span>
           </a>
           <!-- 6. דיני עבודה וסיום העסקה -->
-          <a href="/services/labor/" class="portal-grid-card group text-right no-underline" data-service-card="labor" style={serviceAccentInlineStyle("labor")}>
+          <a
+            href="/services/labor/"
+            class="portal-grid-card group text-right no-underline"
+            data-service-card="labor"
+            style={serviceAccentInlineStyle("labor")}
+          >
             <div class="flex items-center justify-between mb-1">
-              <span class="portal-card-icon"><ServiceListIcon name="briefcase" size="md" color="var(--service-accent)" /></span>
+              <span class="portal-card-icon">
+                <ServiceListIcon
+                  name="briefcase"
+                  size="md"
+                  color="var(--service-accent)"
+                />
+              </span>
             </div>
-            <span class="svc-card-eyebrow block text-xs font-bold text-[var(--color-sign-blue)]">דיני עבודה וסיום העסקה</span>
-            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">התפטרות, הודעה מוקדמת והגנת שכר</h3>
-            <p class="text-xs text-[#334155] font-medium">חישובים ומכתבים סטטוטוריים לפי חוקי העבודה</p>
-            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">הודעה מוקדמת, התפטרות בדין מפוטר (סעיף 11(א)), עילות מיוחדות (בריאות/לידה/מגורים), שכר מולן וזימון לשימוע.</p>
+            <span class="svc-card-eyebrow block text-xs font-bold text-[var(--color-sign-blue)]">
+              דיני עבודה וסיום העסקה
+            </span>
+            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
+              התפטרות, הודעה מוקדמת והגנת שכר
+            </h3>
+            <p class="text-xs text-[#334155] font-medium">
+              חישובים ומכתבים סטטוטוריים לפי חוקי העבודה
+            </p>
+            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
+              הודעה מוקדמת, התפטרות בדין מפוטר (סעיף 11(א)), עילות מיוחדות
+              (בריאות/לידה/מגורים), שכר מולן וזימון לשימוע.
+            </p>
             <span class="btn-primary w-full sm:w-auto mt-auto">
               <span>לפורטל דיני עבודה</span>
-              <span class="svc-cta-arrow" aria-hidden="true">←</span>
+              <span class="svc-cta-arrow" aria-hidden="true">
+                ←
+              </span>
             </span>
           </a>
           <!-- 7-9. Consumer compensation and demand-letter response (added 2026-11-05) -->
-          <a href="/services/consumer/spam/" class="portal-grid-card group text-right no-underline" data-service-card="consumer" style={serviceAccentInlineStyle("consumer")}>
+          <a
+            href="/services/consumer/spam/"
+            class="portal-grid-card group text-right no-underline"
+            data-service-card="consumer"
+            style={serviceAccentInlineStyle("consumer")}
+          >
             <div class="flex items-center justify-between mb-1">
-              <span class="portal-card-icon"><ServiceListIcon name="spam" size="md" color="var(--service-accent)" /></span>
+              <span class="portal-card-icon">
+                <ServiceListIcon
+                  name="spam"
+                  size="md"
+                  color="var(--service-accent)"
+                />
+              </span>
             </div>
-            <span class="svc-card-eyebrow block text-xs font-bold text-[var(--color-sign-blue)]">חוק התקשורת, סעיף 30א</span>
-            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">פיצוי על הודעות ספאם</h3>
-            <p class="text-xs text-[#334155] font-medium">עד 1,000 ₪ לכל הודעה, ללא הוכחת נזק</p>
-            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">קיבלתם הודעת SMS פרסומית, אימייל שיווקי או צינתוק מבלי שנתתם הסכמה בכתב? החוק מאפשר לדרוש פיצוי סטטוטורי ללא הוכחת נזק.</p>
+            <span class="svc-card-eyebrow block text-xs font-bold text-[var(--color-sign-blue)]">
+              חוק התקשורת, סעיף 30א
+            </span>
+            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
+              פיצוי על הודעות ספאם
+            </h3>
+            <p class="text-xs text-[#334155] font-medium">
+              עד 1,000 ₪ לכל הודעה, ללא הוכחת נזק
+            </p>
+            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
+              קיבלתם הודעת SMS פרסומית, אימייל שיווקי או צינתוק מבלי שנתתם הסכמה
+              בכתב? החוק מאפשר לדרוש פיצוי סטטוטורי ללא הוכחת נזק.
+            </p>
             <span class="btn-primary w-full sm:w-auto mt-auto">
               <span>למכתב דרישה על ספאם</span>
-              <span class="svc-cta-arrow" aria-hidden="true">←</span>
+              <span class="svc-cta-arrow" aria-hidden="true">
+                ←
+              </span>
             </span>
           </a>
-          <a href="/services/consumer/technician/" class="portal-grid-card group text-right no-underline" data-service-card="consumer" style={serviceAccentInlineStyle("consumer")}>
+          <a
+            href="/services/consumer/technician/"
+            class="portal-grid-card group text-right no-underline"
+            data-service-card="consumer"
+            style={serviceAccentInlineStyle("consumer")}
+          >
             <div class="flex items-center justify-between mb-1">
-              <span class="portal-card-icon"><ServiceListIcon name="wrench" size="md" color="var(--service-accent)" /></span>
+              <span class="portal-card-icon">
+                <ServiceListIcon
+                  name="wrench"
+                  size="md"
+                  color="var(--service-accent)"
+                />
+              </span>
             </div>
-            <span class="svc-card-eyebrow block text-xs font-bold text-[var(--color-sign-blue)]">סעיף 18א לחוק הגנת הצרכן</span>
-            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">פיצוי על איחור טכנאי</h3>
-            <p class="text-xs text-[#334155] font-medium">300 ₪ מעל שעתיים, 600 ₪ מעל 3 שעות</p>
-            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">המתנתם לטכנאי של חברת תקשורת, גז, חשמל או מוצרי חשמל והוא איחר מעבר לשעתיים? החוק קובע פיצוי כספי לדוגמה ללא הוכחת נזק.</p>
+            <span class="svc-card-eyebrow block text-xs font-bold text-[var(--color-sign-blue)]">
+              סעיף 18א לחוק הגנת הצרכן
+            </span>
+            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
+              פיצוי על איחור טכנאי
+            </h3>
+            <p class="text-xs text-[#334155] font-medium">
+              300 ₪ מעל שעתיים, 600 ₪ מעל 3 שעות
+            </p>
+            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
+              המתנתם לטכנאי של חברת תקשורת, גז, חשמל או מוצרי חשמל והוא איחר
+              מעבר לשעתיים? החוק קובע פיצוי כספי לדוגמה ללא הוכחת נזק.
+            </p>
             <span class="btn-primary w-full sm:w-auto mt-auto">
               <span>לחישוב הפיצוי</span>
-              <span class="svc-cta-arrow" aria-hidden="true">←</span>
+              <span class="svc-cta-arrow" aria-hidden="true">
+                ←
+              </span>
             </span>
           </a>
-          <a href="/services/demand-letter-response/" class="portal-grid-card group text-right no-underline" data-service-card="demand-letter" style={serviceAccentInlineStyle("demand-letter")}>
+          <a
+            href="/services/demand-letter-response/"
+            class="portal-grid-card group text-right no-underline"
+            data-service-card="demand-letter"
+            style={serviceAccentInlineStyle("demand-letter")}
+          >
             <div class="flex items-center justify-between mb-1">
-              <span class="portal-card-icon"><ServiceListIcon name="mail" size="md" color="var(--service-accent)" /></span>
+              <span class="portal-card-icon">
+                <ServiceListIcon
+                  name="mail"
+                  size="md"
+                  color="var(--service-accent)"
+                />
+              </span>
             </div>
-            <span class="svc-card-eyebrow block text-xs font-bold text-[var(--color-sign-blue)]">קיבלתם מכתב התראה</span>
-            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">מענה למכתב התראה לפני תביעה</h3>
-            <p class="text-xs text-[#334155] font-medium">מכתב תשובה עובדתי ומנומק</p>
-            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">קיבלתם מכתב התראה, דרישת תשלום מחברת גבייה או התראה מתאגיד? מכתב תשובה שקול יכול לעצור את ההליך לפני בית המשפט.</p>
+            <span class="svc-card-eyebrow block text-xs font-bold text-[var(--color-sign-blue)]">
+              קיבלתם מכתב התראה
+            </span>
+            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
+              מענה למכתב התראה לפני תביעה
+            </h3>
+            <p class="text-xs text-[#334155] font-medium">
+              מכתב תשובה עובדתי ומנומק
+            </p>
+            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
+              קיבלתם מכתב התראה, דרישת תשלום מחברת גבייה או התראה מתאגיד? מכתב
+              תשובה שקול יכול לעצור את ההליך לפני בית המשפט.
+            </p>
             <span class="btn-primary w-full sm:w-auto mt-auto">
               <span>למענה על מכתב התראה</span>
-              <span class="svc-cta-arrow" aria-hidden="true">←</span>
+              <span class="svc-cta-arrow" aria-hidden="true">
+                ←
+              </span>
             </span>
           </a>
         </div>
 
         <p class="mt-4 max-w-6xl mx-auto text-xs sm:text-sm text-[#334155] leading-relaxed text-right">
           מדריכי הכנה לתביעה קטנה לפי סוג מקרה:{" "}
-          <a href="/services/small-claims/guides/flight-delay/" class="font-semibold text-[var(--color-sign-blue)] hover:underline">טיסה שבוטלה או התעכבה</a>
+          <a
+            href="/services/small-claims/guides/flight-delay/"
+            class="font-semibold text-[var(--color-sign-blue)] hover:underline"
+          >
+            טיסה שבוטלה או התעכבה
+          </a>
           {" · "}
-          <a href="/services/small-claims/guides/garage-vehicle/" class="font-semibold text-[var(--color-sign-blue)] hover:underline">מוסך ורכב</a>
+          <a
+            href="/services/small-claims/guides/garage-vehicle/"
+            class="font-semibold text-[var(--color-sign-blue)] hover:underline"
+          >
+            מוסך ורכב
+          </a>
           {" · "}
-          <a href="/services/small-claims/guides/rent-deposit/" class="font-semibold text-[var(--color-sign-blue)] hover:underline">שכירות ופיקדון</a>
+          <a
+            href="/services/small-claims/guides/rent-deposit/"
+            class="font-semibold text-[var(--color-sign-blue)] hover:underline"
+          >
+            שכירות ופיקדון
+          </a>
           {" · "}
-          <a href="/services/small-claims/guides/late-delivery/" class="font-semibold text-[var(--color-sign-blue)] hover:underline">איחור באספקה</a>
+          <a
+            href="/services/small-claims/guides/late-delivery/"
+            class="font-semibold text-[var(--color-sign-blue)] hover:underline"
+          >
+            איחור באספקה
+          </a>
           {" · "}
-          <a href="/services/small-claims/guides/technician-no-show/" class="font-semibold text-[var(--color-sign-blue)] hover:underline">טכנאי שלא הגיע</a>
+          <a
+            href="/services/small-claims/guides/technician-no-show/"
+            class="font-semibold text-[var(--color-sign-blue)] hover:underline"
+          >
+            טכנאי שלא הגיע
+          </a>
         </p>
       </section>
 
       <!-- 4. הגהה, עריכה ומאמרים לבלוג -->
-      <section id="content-writing" class="compact-block hub-fam scroll-mt-24 sm:scroll-mt-28">
+      <section
+        id="content-writing"
+        class="compact-block hub-fam scroll-mt-24 sm:scroll-mt-28"
+      >
         <div class="mb-5 border-b border-[#E6DDD6] pb-4 text-right">
-          <span class="marker-tag text-[#6B5344] text-sm font-bold block mb-1.5">חוזים, הסכמים וכתיבה עסקית</span>
-          <h2 data-reveal class="text-2xl sm:text-3xl font-black text-[#1E242B] flex items-center gap-2.5 m-0">
-            <span aria-hidden="true"><LineIcon name="folder" /></span>
+          <span class="marker-tag text-[#6B5344] text-sm font-bold block mb-1.5">
+            חוזים, הסכמים וכתיבה עסקית
+          </span>
+          <h2
+            data-reveal
+            class="text-2xl sm:text-3xl font-black text-[#1E242B] flex items-center gap-2.5 m-0"
+          >
+            <span aria-hidden="true">
+              <LineIcon name="folder" />
+            </span>
             <span>כל מסמך ומסמך – בדיקת חוזים, מכתבים ותוכן</span>
           </h2>
           <p class="text-sm sm:text-base text-[#1E242B]/80 leading-relaxed mt-2 m-0 max-w-3xl text-right">
-            בדיקת חוזה לפני חתימה וכלים מקצועיים לניסוח הסכמים, מכתבים רשמיים, הגהה ומאמרים.
+            בדיקת חוזה לפני חתימה וכלים מקצועיים לניסוח הסכמים, מכתבים רשמיים,
+            הגהה ומאמרים.
           </p>
         </div>
 
-        <div class="svc-compact-grid grid grid-cols-2 gap-3 sm:gap-4 max-w-4xl mx-auto" data-reveal-group>
+        <div
+          class="svc-compact-grid grid grid-cols-2 gap-3 sm:gap-4 max-w-4xl mx-auto"
+          data-reveal-group
+        >
           <!-- לפני שחותמים · בדיקת חוזה -->
-          <a href="/services/before-you-sign/" class="portal-grid-card group text-right no-underline" data-service-card="documents" style={serviceAccentInlineStyle("documents")}>
+          <a
+            href="/services/before-you-sign/"
+            class="portal-grid-card group text-right no-underline"
+            data-service-card="documents"
+            style={serviceAccentInlineStyle("documents")}
+          >
             <div class="flex items-center justify-between mb-1">
-              <span class="portal-card-icon"><ServiceListIcon name="contract" size="md" color="var(--service-accent)" /></span>
+              <span class="portal-card-icon">
+                <ServiceListIcon
+                  name="contract"
+                  size="md"
+                  color="var(--service-accent)"
+                />
+              </span>
             </div>
-            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">לפני שחותמים · בדיקת חוזה</h3>
-            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">לראות לפני החתימה אם מה שכתוב בחוזה תואם למה שסוכם איתכם.</p>
+            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
+              לפני שחותמים · בדיקת חוזה
+            </h3>
+            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
+              לראות לפני החתימה אם מה שכתוב בחוזה תואם למה שסוכם איתכם.
+            </p>
             <span class="btn-primary w-full sm:w-auto mt-auto">
               <span>לבדיקת חוזה</span>
-              <span class="svc-cta-arrow" aria-hidden="true">←</span>
+              <span class="svc-cta-arrow" aria-hidden="true">
+                ←
+              </span>
             </span>
           </a>
 
           <!-- כל מסמך ומסמך: מכתבים והסכמים -->
-          <a href="/documents/" class="portal-grid-card group text-right no-underline" data-service-card="documents" style={serviceAccentInlineStyle("documents")}>
+          <a
+            href="/documents/"
+            class="portal-grid-card group text-right no-underline"
+            data-service-card="documents"
+            style={serviceAccentInlineStyle("documents")}
+          >
             <div class="flex items-center justify-between mb-1">
-              <span class="portal-card-icon"><ServiceListIcon name="folder" size="md" color="var(--service-accent)" /></span>
+              <span class="portal-card-icon">
+                <ServiceListIcon
+                  name="folder"
+                  size="md"
+                  color="var(--service-accent)"
+                />
+              </span>
             </div>
-            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">כל מסמך ומסמך: מכתבים והסכמים</h3>
-            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">הסכמים, מכתבים, הגהה ומאמרים</p>
+            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
+              כל מסמך ומסמך: מכתבים והסכמים
+            </h3>
+            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
+              הסכמים, מכתבים, הגהה ומאמרים
+            </p>
             <span class="btn-primary w-full sm:w-auto mt-auto">
               <span>למרכז המסמכים</span>
-              <span class="svc-cta-arrow" aria-hidden="true">←</span>
+              <span class="svc-cta-arrow" aria-hidden="true">
+                ←
+              </span>
             </span>
           </a>
 
           <!-- הגהה וליטוש ניסוחים -->
-          <a href="/documents/proofreading/" class="portal-grid-card group text-right no-underline" data-service-card="documents" style={serviceAccentInlineStyle("documents")}>
+          <a
+            href="/documents/proofreading/"
+            class="portal-grid-card group text-right no-underline"
+            data-service-card="documents"
+            style={serviceAccentInlineStyle("documents")}
+          >
             <div class="flex items-center justify-between mb-1">
-              <span class="portal-card-icon"><ServiceListIcon name="pen" size="md" color="var(--service-accent)" /></span>
+              <span class="portal-card-icon">
+                <ServiceListIcon
+                  name="pen"
+                  size="md"
+                  color="var(--service-accent)"
+                />
+              </span>
             </div>
-            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">הגהה וליטוש ניסוחים</h3>
-            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">הגהה וליטוש של כל טקסט, בטון שבוחרים, עם פירוט של כל תיקון דקדוק, פיסוק וסגנון.</p>
+            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
+              הגהה וליטוש ניסוחים
+            </h3>
+            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
+              הגהה וליטוש של כל טקסט, בטון שבוחרים, עם פירוט של כל תיקון דקדוק,
+              פיסוק וסגנון.
+            </p>
             <span class="btn-primary text-white w-full sm:w-auto mt-auto">
               <span class="text-white">להגהה וליטוש</span>
-              <span class="text-white" aria-hidden="true">←</span>
+              <span class="text-white" aria-hidden="true">
+                ←
+              </span>
             </span>
           </a>
 
           <!-- מחולל מאמרים לבלוג -->
-          <a href="/documents/articles/" class="portal-grid-card group text-right no-underline" data-service-card="documents" style={serviceAccentInlineStyle("documents")}>
+          <a
+            href="/documents/articles/"
+            class="portal-grid-card group text-right no-underline"
+            data-service-card="documents"
+            style={serviceAccentInlineStyle("documents")}
+          >
             <div class="flex items-center justify-between mb-1">
-              <span class="portal-card-icon"><ServiceListIcon name="article" size="md" color="var(--service-accent)" /></span>
+              <span class="portal-card-icon">
+                <ServiceListIcon
+                  name="article"
+                  size="md"
+                  color="var(--service-accent)"
+                />
+              </span>
             </div>
-            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">מחולל מאמרים לבלוג</h3>
-            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">מחולל מאמרים מקצועי לבלוג לפי מה שהלקוחות מחפשים בגוגל, כולל תיאורי מטא ופוסט לרשתות.</p>
+            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
+              מחולל מאמרים לבלוג
+            </h3>
+            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
+              מחולל מאמרים מקצועי לבלוג לפי מה שהלקוחות מחפשים בגוגל, כולל
+              תיאורי מטא ופוסט לרשתות.
+            </p>
             <span class="btn-primary text-white w-full sm:w-auto mt-auto">
               <span class="text-white">למחולל מאמרים</span>
-              <span class="text-white" aria-hidden="true">←</span>
+              <span class="text-white" aria-hidden="true">
+                ←
+              </span>
             </span>
           </a>
         </div>
       </section>
 
       <!-- 1. מסלולי קורות חיים -->
-      <section id="career-cv" class="compact-block hub-fam scroll-mt-24 sm:scroll-mt-28">
+      <section
+        id="career-cv"
+        class="compact-block hub-fam scroll-mt-24 sm:scroll-mt-28"
+      >
         <div class="flex items-center justify-between mb-5 border-b border-[#E2E8F0] pb-3">
           <div>
-            <span class="marker-tag text-[#334155] text-xs font-bold uppercase block mb-1">קריירה והתאמה אישית</span>
-            <h2 data-reveal class="text-xl sm:text-2xl font-black text-[#0F172A] flex items-center gap-2">
-              <span><LineIcon name="doc" /></span> מסלולי קורות חיים לשטח
+            <span class="marker-tag text-[#334155] text-xs font-bold uppercase block mb-1">
+              קריירה והתאמה אישית
+            </span>
+            <h2
+              data-reveal
+              class="text-xl sm:text-2xl font-black text-[#0F172A] flex items-center gap-2"
+            >
+              <span>
+                <LineIcon name="doc" />
+              </span>{" "}
+              מסלולי קורות חיים לשטח
             </h2>
           </div>
-          <span class="text-xs text-[#334155] font-bold hidden sm:inline">3 מסלולים מותאמים</span>
+          <span class="text-xs text-[#334155] font-bold hidden sm:inline">
+            3 מסלולים מותאמים
+          </span>
         </div>
 
         <!-- Interactive Tabs Selector for CV Paths -->
         <div class="cv-tabs-container max-w-3xl mx-auto">
           <div class="flex flex-col md:flex-row items-center justify-center mb-5 w-full">
-            <div class="flex flex-col md:inline-flex md:flex-row w-full md:w-auto p-1.5 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0] gap-1.5 md:gap-1" role="tablist" aria-label="בחירת מסלול קורות חיים">
+            <div
+              class="flex flex-col md:inline-flex md:flex-row w-full md:w-auto p-1.5 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0] gap-1.5 md:gap-1"
+              role="tablist"
+              aria-label="בחירת מסלול קורות חיים"
+            >
               <button
                 type="button"
                 id="cv-tab-btn-1"
@@ -700,7 +1376,9 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
                 aria-selected="true"
                 onclick="window.selectCvTab(1)"
               >
-                <span><LineIcon name="doc" /></span>
+                <span>
+                  <LineIcon name="doc" />
+                </span>
                 <span>שדרוג קורות חיים</span>
               </button>
               <button
@@ -711,7 +1389,9 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
                 aria-selected="false"
                 onclick="window.selectCvTab(2)"
               >
-                <span><LineIcon name="pencil" /></span>
+                <span>
+                  <LineIcon name="pencil" />
+                </span>
                 <span>בניית קורות חיים מאפס</span>
               </button>
               <button
@@ -722,7 +1402,9 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
                 aria-selected="false"
                 onclick="window.selectCvTab(3)"
               >
-                <span><LineIcon name="star" /></span>
+                <span>
+                  <LineIcon name="star" />
+                </span>
                 <span>קורות חיים לבכירים</span>
               </button>
             </div>
@@ -732,37 +1414,100 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
           <div class="cv-tab-panels">
             <!-- Tab 1: שדרוג וליטוש (Default active) -->
             <div id="cv-panel-1" class="cv-tab-panel">
-              <a href="/services/cv/" class="portal-grid-card group text-right no-underline" data-service-card="cv" style={serviceAccentInlineStyle("cv")}>
+              <a
+                href="/services/cv/"
+                class="portal-grid-card group text-right no-underline"
+                data-service-card="cv"
+                style={serviceAccentInlineStyle("cv")}
+              >
                 <div class="flex items-center justify-between mb-1">
-                  <span class="portal-card-icon"><ServiceListIcon name="sparkles" size="md" color="var(--service-accent)" /></span>
+                  <span class="portal-card-icon">
+                    <ServiceListIcon
+                      name="sparkles"
+                      size="md"
+                      color="var(--service-accent)"
+                    />
+                  </span>
                 </div>
-                <h3 class="portal-card-title text-base sm:text-xl font-extrabold text-[#0F172A]">שדרוג קורות חיים + ATS</h3>
-                <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">שיפור ניסוחים מסחריים, הבלטת יעדים והישגים, והתאמה מדויקת לסינון מערכות ATS.</p>
-                <span class="btn-primary w-full sm:w-auto mt-auto"><span>לשדרוג קורות חיים</span> <span class="svc-cta-arrow" aria-hidden="true">←</span></span>
+                <h3 class="portal-card-title text-base sm:text-xl font-extrabold text-[#0F172A]">
+                  שדרוג קורות חיים + ATS
+                </h3>
+                <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
+                  שיפור ניסוחים מסחריים, הבלטת יעדים והישגים, והתאמה מדויקת
+                  לסינון מערכות ATS.
+                </p>
+                <span class="btn-primary w-full sm:w-auto mt-auto">
+                  <span>לשדרוג קורות חיים</span>{" "}
+                  <span class="svc-cta-arrow" aria-hidden="true">
+                    ←
+                  </span>
+                </span>
               </a>
             </div>
 
             <!-- Tab 2: בנייה מאפס -->
             <div id="cv-panel-2" class="cv-tab-panel hidden">
-              <a href="/services/cv-custom/?mode=scratch" class="portal-grid-card group text-right no-underline" data-service-card="cv" style={serviceAccentInlineStyle("cv")}>
+              <a
+                href="/services/cv-custom/?mode=scratch"
+                class="portal-grid-card group text-right no-underline"
+                data-service-card="cv"
+                style={serviceAccentInlineStyle("cv")}
+              >
                 <div class="flex items-center justify-between mb-1">
-                  <span class="portal-card-icon"><ServiceListIcon name="plus-doc" size="md" color="var(--service-accent)" /></span>
+                  <span class="portal-card-icon">
+                    <ServiceListIcon
+                      name="plus-doc"
+                      size="md"
+                      color="var(--service-accent)"
+                    />
+                  </span>
                 </div>
-                <h3 class="portal-card-title text-base sm:text-xl font-extrabold text-[#0F172A]">בניית קורות חיים מאפס</h3>
-                <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">יצירת מסמך מקצועי מלא מותאם לשטח, כולל בחירת תבנית ושפה (עברית / אנגלית).</p>
-                <span class="btn-primary w-full sm:w-auto mt-auto"><span>לבניית קורות חיים</span> <span class="svc-cta-arrow" aria-hidden="true">←</span></span>
+                <h3 class="portal-card-title text-base sm:text-xl font-extrabold text-[#0F172A]">
+                  בניית קורות חיים מאפס
+                </h3>
+                <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
+                  יצירת מסמך מקצועי מלא מותאם לשטח, כולל בחירת תבנית ושפה (עברית
+                  / אנגלית).
+                </p>
+                <span class="btn-primary w-full sm:w-auto mt-auto">
+                  <span>לבניית קורות חיים</span>{" "}
+                  <span class="svc-cta-arrow" aria-hidden="true">
+                    ←
+                  </span>
+                </span>
               </a>
             </div>
 
             <!-- Tab 3: מנהלים ובכירים -->
             <div id="cv-panel-3" class="cv-tab-panel hidden">
-              <a href="/services/executive-resume/" class="portal-grid-card group text-right no-underline" data-service-card="cv" style={serviceAccentInlineStyle("cv")}>
+              <a
+                href="/services/executive-resume/"
+                class="portal-grid-card group text-right no-underline"
+                data-service-card="cv"
+                style={serviceAccentInlineStyle("cv")}
+              >
                 <div class="flex items-center justify-between mb-1">
-                  <span class="portal-card-icon"><ServiceListIcon name="award" size="md" color="var(--service-accent)" /></span>
+                  <span class="portal-card-icon">
+                    <ServiceListIcon
+                      name="award"
+                      size="md"
+                      color="var(--service-accent)"
+                    />
+                  </span>
                 </div>
-                <h3 class="portal-card-title text-base sm:text-xl font-extrabold text-[#0F172A]">קורות חיים לבכירים</h3>
-                <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">התאמה למנהלי מכירות ואזור: דגש על ניהול P&L, הובלת צוותים והסכמי שכר בכירים.</p>
-                <span class="btn-primary w-full sm:w-auto mt-auto"><span>למסלול בכירים</span> <span class="svc-cta-arrow" aria-hidden="true">←</span></span>
+                <h3 class="portal-card-title text-base sm:text-xl font-extrabold text-[#0F172A]">
+                  קורות חיים לבכירים
+                </h3>
+                <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
+                  התאמה למנהלי מכירות ואזור: דגש על ניהול P&L, הובלת צוותים
+                  והסכמי שכר בכירים.
+                </p>
+                <span class="btn-primary w-full sm:w-auto mt-auto">
+                  <span>למסלול בכירים</span>{" "}
+                  <span class="svc-cta-arrow" aria-hidden="true">
+                    ←
+                  </span>
+                </span>
               </a>
             </div>
           </div>
@@ -770,105 +1515,239 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
       </section>
 
       <!-- 3. מאגר B2B וכלים מסחריים -->
-      <section id="b2b-database" class="compact-block hub-fam scroll-mt-24 sm:scroll-mt-28">
+      <section
+        id="b2b-database"
+        class="compact-block hub-fam scroll-mt-24 sm:scroll-mt-28"
+      >
         <div class="flex items-center justify-between mb-5 border-b border-[#E2E8F0] pb-3">
           <div>
-            <span class="marker-tag text-[#334155] text-xs font-bold uppercase block mb-1">דאטה והחלטות בשטח</span>
-            <h2 data-reveal class="text-xl sm:text-2xl font-black text-[#0F172A] flex items-center gap-2">
-              <span><LineIcon name="chart" /></span> מאגר B2B וכלים מסחריים
+            <span class="marker-tag text-[#334155] text-xs font-bold uppercase block mb-1">
+              דאטה והחלטות בשטח
+            </span>
+            <h2
+              data-reveal
+              class="text-xl sm:text-2xl font-black text-[#0F172A] flex items-center gap-2"
+            >
+              <span>
+                <LineIcon name="chart" />
+              </span>{" "}
+              מאגר B2B וכלים מסחריים
             </h2>
           </div>
-          <span class="text-xs text-[#334155] font-bold hidden sm:inline">מידע מסחרי ותכנון</span>
+          <span class="text-xs text-[#334155] font-bold hidden sm:inline">
+            מידע מסחרי ותכנון
+          </span>
         </div>
 
-        <div class="svc-compact-grid grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 max-w-6xl mx-auto" data-reveal-group>
+        <div
+          class="svc-compact-grid grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 max-w-6xl mx-auto"
+          data-reveal-group
+        >
           <!-- מאגר B2B -->
-          <a href="/database/" class="portal-grid-card group text-right no-underline" data-service-card="database" style={serviceAccentInlineStyle("database")}>
+          <a
+            href="/database/"
+            class="portal-grid-card group text-right no-underline"
+            data-service-card="database"
+            style={serviceAccentInlineStyle("database")}
+          >
             <div class="flex items-center justify-between mb-1">
-              <span class="portal-card-icon"><ServiceListIcon name="database" size="md" color="var(--service-accent)" /></span>
+              <span class="portal-card-icon">
+                <ServiceListIcon
+                  name="database"
+                  size="md"
+                  color="var(--service-accent)"
+                />
+              </span>
             </div>
-            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">מאגר עסקים B2B לפי אזור</h3>
-            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal"><span data-db-count="full" data-countup>{databaseCounts.total.toLocaleString("he-IL")}</span> נקודות מכירה מסווגות עם טלפונים מאומתים, שמות קניינים וניווט Waze ישיר לסגירת עסקאות מהיום הראשון.</p>
+            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
+              מאגר עסקים B2B לפי אזור
+            </h3>
+            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
+              <span data-db-count="full" data-countup>
+                {databaseCounts.total.toLocaleString("he-IL")}
+              </span>{" "}
+              נקודות מכירה מסווגות עם טלפונים מאומתים, שמות קניינים וניווט Waze
+              ישיר לסגירת עסקאות מהיום הראשון.
+            </p>
             <span class="btn-primary w-full sm:w-auto mt-auto">
               <span>לפתיחת המאגר</span>
-              <span class="svc-cta-arrow" aria-hidden="true">←</span>
+              <span class="svc-cta-arrow" aria-hidden="true">
+                ←
+              </span>
             </span>
           </a>
 
           <!-- הזמן הנכון -->
-          <a href="/services/right-timing/" class="portal-grid-card group text-right no-underline" data-service-card="right-timing" style={serviceAccentInlineStyle("right-timing")}>
+          <a
+            href="/services/right-timing/"
+            class="portal-grid-card group text-right no-underline"
+            data-service-card="right-timing"
+            style={serviceAccentInlineStyle("right-timing")}
+          >
             <div class="flex items-center justify-between mb-1">
-              <span class="portal-card-icon"><ServiceListIcon name="clock" size="md" color="var(--service-accent)" /></span>
+              <span class="portal-card-icon">
+                <ServiceListIcon
+                  name="clock"
+                  size="md"
+                  color="var(--service-accent)"
+                />
+              </span>
             </div>
-            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">הזמן הנכון · ניתוח החלטה</h3>
-            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">עושים סדר בהחלטה מקצועית או עסקית. מיפוי אפשרויות, המלצה מנומקת ותוכנית פעולה מעשית לשבועיים.</p>
+            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
+              הזמן הנכון · ניתוח החלטה
+            </h3>
+            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
+              עושים סדר בהחלטה מקצועית או עסקית. מיפוי אפשרויות, המלצה מנומקת
+              ותוכנית פעולה מעשית לשבועיים.
+            </p>
             <span class="btn-primary w-full sm:w-auto mt-auto">
               <span>למיקוד ההחלטה</span>
-              <span class="svc-cta-arrow" aria-hidden="true">←</span>
+              <span class="svc-cta-arrow" aria-hidden="true">
+                ←
+              </span>
             </span>
           </a>
 
           <!-- תבנית חוזה העסקה -->
-          <a href="/services/contract-construction/?requestedBy=employer" class="portal-grid-card group text-right no-underline" data-service-card="before-you-sign" style={serviceAccentInlineStyle("before-you-sign")}>
+          <a
+            href="/services/contract-construction/?requestedBy=employer"
+            class="portal-grid-card group text-right no-underline"
+            data-service-card="before-you-sign"
+            style={serviceAccentInlineStyle("before-you-sign")}
+          >
             <div class="flex items-center justify-between mb-1">
-              <span class="portal-card-icon"><ServiceListIcon name="scroll" size="md" color="var(--service-accent)" /></span>
+              <span class="portal-card-icon">
+                <ServiceListIcon
+                  name="scroll"
+                  size="md"
+                  color="var(--service-accent)"
+                />
+              </span>
             </div>
-            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">תבנית הסכם העסקה לשטח</h3>
-            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">חוזה עבודה מגן ומותאם למכירות שטח, כולל סעיפי סודיות, הגדרת יעדים ונספחי רכב ודלק.</p>
+            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
+              תבנית הסכם העסקה לשטח
+            </h3>
+            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
+              חוזה עבודה מגן ומותאם למכירות שטח, כולל סעיפי סודיות, הגדרת יעדים
+              ונספחי רכב ודלק.
+            </p>
             <span class="btn-primary w-full sm:w-auto mt-auto">
               <span>להפקת הסכם</span>
-              <span class="svc-cta-arrow" aria-hidden="true">←</span>
+              <span class="svc-cta-arrow" aria-hidden="true">
+                ←
+              </span>
             </span>
           </a>
 
           <!-- הרצאה למכירות שטח -->
-          <a href="/services/lectures/" class="portal-grid-card group text-right no-underline" data-service-card="lectures" style={serviceAccentInlineStyle("lectures")}>
+          <a
+            href="/services/lectures/"
+            class="portal-grid-card group text-right no-underline"
+            data-service-card="lectures"
+            style={serviceAccentInlineStyle("lectures")}
+          >
             <div class="flex items-center justify-between mb-1">
-              <span class="portal-card-icon"><ServiceListIcon name="mic" size="md" color="var(--service-accent)" /></span>
+              <span class="portal-card-icon">
+                <ServiceListIcon
+                  name="mic"
+                  size="md"
+                  color="var(--service-accent)"
+                />
+              </span>
             </div>
             <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">הרצאה למכירות שטח</h3>
-            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">הרצאה לסוכני שטח ולמנהלים שלהם: איך שירות ואמון הופכים להזמנות.</p>
+            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">מכירות שטח שבונות יחסים: איך אמון ושירות הופכים להזמנות.</p>
             <span class="btn-primary w-full sm:w-auto mt-auto">
               <span>לפרטים</span>
-              <span class="svc-cta-arrow" aria-hidden="true">←</span>
+              <span class="svc-cta-arrow" aria-hidden="true">
+                ←
+              </span>
             </span>
           </a>
         </div>
       </section>
 
       <!-- 5. כלים ודאטה לסוכני שטח -->
-      <section id="tools" class="compact-block scroll-mt-24 sm:scroll-mt-28 pt-4">
+      <section
+        id="tools"
+        class="compact-block scroll-mt-24 sm:scroll-mt-28 pt-4"
+      >
         <div class="mb-5 border-b border-[#E2E8F0] pb-3">
-          <span class="marker-tag text-[#334155] text-xs font-bold uppercase block mb-1">כלים פתוחים</span>
-          <h2 data-reveal class="text-xl sm:text-2xl font-black text-[#0F172A] mb-1">עבודה מעשית וכלים פתוחים בשטח</h2>
-          <p class="text-[#334155] text-sm m-0">כלים מקצועיים לשימוש עצמאי, ללא עלות נוספת:</p>
+          <span class="marker-tag text-[#334155] text-xs font-bold uppercase block mb-1">
+            כלים פתוחים
+          </span>
+          <h2
+            data-reveal
+            class="text-xl sm:text-2xl font-black text-[#0F172A] mb-1"
+          >
+            עבודה מעשית וכלים פתוחים בשטח
+          </h2>
+          <p class="text-[#334155] text-sm m-0">
+            כלים מקצועיים לשימוש עצמאי, ללא עלות נוספת:
+          </p>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <a href="/tools/interview-questions/" class="p-5 rounded-xl border border-[#E2E8F0] hover:border-[#CBD5E1] bg-white transition-colors text-right no-underline group flex flex-col gap-2" data-service-card="interview-prep" style={serviceAccentInlineStyle("interview-prep")}>
-            <h3 class="font-extrabold text-[#0F172A] text-sm group-hover:text-[var(--color-sign-blue)] m-0">שאלות לתרגול ראיון שטח ←</h3>
-            <p class="text-xs text-[#334155] m-0">10 שאלות שטח ממוקדות שישאלו אתכם בראיונות עבודה.</p>
+          <a
+            href="/tools/interview-questions/"
+            class="p-5 rounded-xl border border-[#E2E8F0] hover:border-[#CBD5E1] bg-white transition-colors text-right no-underline group flex flex-col gap-2"
+            data-service-card="interview-prep"
+            style={serviceAccentInlineStyle("interview-prep")}
+          >
+            <h3 class="font-extrabold text-[#0F172A] text-sm group-hover:text-[var(--color-sign-blue)] m-0">
+              שאלות לתרגול ראיון שטח ←
+            </h3>
+            <p class="text-xs text-[#334155] m-0">
+              10 שאלות שטח ממוקדות שישאלו אתכם בראיונות עבודה.
+            </p>
           </a>
-          <a href="/tools/ats-check/" class="p-5 rounded-xl border border-[#E2E8F0] hover:border-[#CBD5E1] bg-white transition-colors text-right no-underline group flex flex-col gap-2" data-service-card="cv" style={serviceAccentInlineStyle("cv")}>
-            <h3 class="font-extrabold text-[#0F172A] text-sm group-hover:text-[var(--color-sign-blue)] m-0">בדיקת ATS לקורות חיים ←</h3>
-            <p class="text-xs text-[#334155] m-0">בדיקה מהירה של קובץ קורות החיים מול מערכות סינון אוטומטיות.</p>
+          <a
+            href="/tools/ats-check/"
+            class="p-5 rounded-xl border border-[#E2E8F0] hover:border-[#CBD5E1] bg-white transition-colors text-right no-underline group flex flex-col gap-2"
+            data-service-card="cv"
+            style={serviceAccentInlineStyle("cv")}
+          >
+            <h3 class="font-extrabold text-[#0F172A] text-sm group-hover:text-[var(--color-sign-blue)] m-0">
+              בדיקת ATS לקורות חיים ←
+            </h3>
+            <p class="text-xs text-[#334155] m-0">
+              בדיקה מהירה של קובץ קורות החיים מול מערכות סינון אוטומטיות.
+            </p>
           </a>
-          <a href="/ask/" class="p-5 rounded-xl border border-[#E2E8F0] hover:border-[#CBD5E1] bg-white transition-colors text-right no-underline group flex flex-col gap-2" data-service-card="tools" style={serviceAccentInlineStyle("tools")}>
-            <h3 class="font-extrabold text-[#0F172A] text-sm group-hover:text-[var(--color-sign-blue)] m-0">יש לי שאלה ←</h3>
-            <p class="text-xs text-[#334155] m-0">מענה שאלות מקצועיות בנושאי שטח, חוזים וזכויות.</p>
+          <a
+            href="/ask/"
+            class="p-5 rounded-xl border border-[#E2E8F0] hover:border-[#CBD5E1] bg-white transition-colors text-right no-underline group flex flex-col gap-2"
+            data-service-card="tools"
+            style={serviceAccentInlineStyle("tools")}
+          >
+            <h3 class="font-extrabold text-[#0F172A] text-sm group-hover:text-[var(--color-sign-blue)] m-0">
+              יש לי שאלה ←
+            </h3>
+            <p class="text-xs text-[#334155] m-0">
+              מענה שאלות מקצועיות בנושאי שטח, חוזים וזכויות.
+            </p>
           </a>
         </div>
       </section>
-
     </div>
 
     <!-- Related Articles -->
     <div class="mt-4 sm:mt-6">
-      <RelatedArticles labels={["מכירות שטח", "גיוס סוכני שטח", "ניהול מכירות שטח"]} title="מדריכים ומאמרים מקצועיים לקידום הפעילות בשטח" count={3} />
+      <RelatedArticles
+        labels={["מכירות שטח", "גיוס סוכני שטח", "ניהול מכירות שטח"]}
+        title="מדריכים ומאמרים מקצועיים לקידום הפעילות בשטח"
+        count={3}
+      />
       <p class="reveal mt-8 text-sm text-[#334155]">
-        כל תהליך, מכל שירות שלמעלה, מתנהל בדיסקרטיות מלאה — ראו <a href="/discretion/" class="text-[var(--color-sign-blue)] hover:underline">מדיניות הדיסקרטיות</a>.
+        כל תהליך, מכל שירות שלמעלה, מתנהל בדיסקרטיות מלאה — ראו{" "}
+        <a
+          href="/discretion/"
+          class="text-[var(--color-sign-blue)] hover:underline"
+        >
+          מדיניות הדיסקרטיות
+        </a>
+        .
       </p>
     </div>
-
   </div>
 </BaseLayout>
 
@@ -883,7 +1762,10 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
     background: #ffffff;
     border: 1px solid #e2e8f0;
     text-decoration: none;
-    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+    transition:
+      transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 0.2s ease,
+      border-color 0.2s ease;
   }
   @media (min-width: 768px) {
     .portal-grid-card {
@@ -917,11 +1799,10 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
     flex-grow: 1;
     margin: 0;
   }
-
 </style>
 
 <script is:inline>
-  window.selectCvTab = function(idx) {
+  window.selectCvTab = function (idx) {
     for (var i = 1; i <= 3; i++) {
       var p = document.getElementById("cv-panel-" + i);
       var b = document.getElementById("cv-tab-btn-" + i);
@@ -934,10 +1815,12 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
       }
       if (b) {
         if (i === idx) {
-          b.className = "cv-tab-btn min-h-[44px] w-full md:w-auto justify-center px-4 sm:px-5 py-2.5 rounded-lg font-bold text-xs sm:text-sm transition-colors flex items-center gap-2 cursor-pointer text-white bg-[#3F4A28] whitespace-nowrap";
+          b.className =
+            "cv-tab-btn min-h-[44px] w-full md:w-auto justify-center px-4 sm:px-5 py-2.5 rounded-lg font-bold text-xs sm:text-sm transition-colors flex items-center gap-2 cursor-pointer text-white bg-[#3F4A28] whitespace-nowrap";
           b.setAttribute("aria-selected", "true");
         } else {
-          b.className = "cv-tab-btn min-h-[44px] w-full md:w-auto justify-center px-4 sm:px-5 py-2.5 rounded-lg font-bold text-xs sm:text-sm transition-colors flex items-center gap-2 cursor-pointer text-[#0F172A] hover:bg-white whitespace-nowrap";
+          b.className =
+            "cv-tab-btn min-h-[44px] w-full md:w-auto justify-center px-4 sm:px-5 py-2.5 rounded-lg font-bold text-xs sm:text-sm transition-colors flex items-center gap-2 cursor-pointer text-[#0F172A] hover:bg-white whitespace-nowrap";
           b.setAttribute("aria-selected", "false");
         }
       }
@@ -947,12 +1830,15 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
 
 <style>
   .hub-jump {
-    border: 1px solid #E2E8F0;
-    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+    border: 1px solid #e2e8f0;
+    transition:
+      transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
   }
   .hub-jump:hover,
   .hub-jump:focus-visible {
-    border-color: var(--service-accent, #CBD5E1);
+    border-color: var(--service-accent, #cbd5e1);
     transform: translateY(-2px);
     box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
   }
@@ -968,10 +1854,13 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
     padding: 20px;
     border-radius: 12px;
     background: #ffffff;
-    border: 1px solid #E2E8F0;
+    border: 1px solid #e2e8f0;
     text-decoration: none;
-    color: #0F172A;
-    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+    color: #0f172a;
+    transition:
+      transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
   }
   @media (min-width: 768px) {
     .svc-flag-card {
@@ -981,7 +1870,7 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
   .svc-flag-card:hover,
   .svc-flag-card:focus-visible {
     background: #ffffff;
-    border-color: var(--service-accent, #CBD5E1);
+    border-color: var(--service-accent, #cbd5e1);
     transform: translateY(-2px);
     box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
   }
@@ -994,11 +1883,23 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
     align-items: center;
     justify-content: center;
     border-radius: 8px;
-    background: #F8FAFC;
-    border: 1px solid #E2E8F0;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
   }
-  .svc-flag-title { font-size: 1rem; font-weight: 800; margin: 0; color: #0F172A; line-height: 1.35; }
-  .svc-flag-desc { font-size: 0.875rem; line-height: 1.55; color: #334155; margin: 0; flex-grow: 1; }
+  .svc-flag-title {
+    font-size: 1rem;
+    font-weight: 800;
+    margin: 0;
+    color: #0f172a;
+    line-height: 1.35;
+  }
+  .svc-flag-desc {
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: #334155;
+    margin: 0;
+    flex-grow: 1;
+  }
   .svc-flag-cta {
     width: 100%;
     min-height: 44px;
@@ -1013,7 +1914,11 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
     color: #ffffff;
     font-size: 0.9375rem;
     font-weight: 700;
-    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    transition:
+      transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
   }
   .svc-flag-card:hover .svc-flag-cta {
     background: var(--service-accent-strong, var(--color-sign-blue-dark));
@@ -1061,6 +1966,10 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
       line-height: 1.25;
       margin-top: auto;
     }
-    .svc-compact-grid .svc-flag-ic { width: 32px; height: 32px; font-size: 1.1rem; }
+    .svc-compact-grid .svc-flag-ic {
+      width: 32px;
+      height: 32px;
+      font-size: 1.1rem;
+    }
   }
 </style>

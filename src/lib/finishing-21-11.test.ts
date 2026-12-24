@@ -36,9 +36,9 @@ test("hub buttons 'להגהה וליטוש' and 'למחולל מאמרים': exp
   for (const label of ["להגהה וליטוש", "למחולל מאמרים"]) {
     const i = s.indexOf(`<span class="text-white">${label}</span>`);
     assert.ok(i > 0, `${label}: white label`);
-    const pill = s.slice(s.lastIndexOf("<span class=", i - 1), s.indexOf("</span>\n            </span>", i));
+    const pill = s.slice(s.lastIndexOf("<span class=", i - 1), s.indexOf("</span>", i) + 200);
     assert.ok(pill.includes("text-white") && !/text-amber-\d+/.test(pill), `${label}: no amber text class in the pill`);
-    assert.ok(s.slice(i, i + 200).includes('<span class="text-white" aria-hidden="true">←</span>'), `${label}: white arrow`);
+    assert.match(s.slice(i, i + 250), /<span class="text-white" aria-hidden="true">\s*←\s*<\/span>/, `${label}: white arrow`);
   }
 });
 

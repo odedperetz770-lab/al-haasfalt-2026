@@ -96,6 +96,10 @@ async function notifyFailure() {
 await checkHealth();
 await runPlaywright();
 
+if (process.env.SMOKE_FORCE_FAIL === "1") {
+  failures.push("[CONTROLLED TEST] Forced failure via workflow_dispatch (force_fail=true) to verify alert email to support@al-haasfalt.com");
+}
+
 if (failures.length > 0) {
   console.error("POST-DEPLOY SMOKE FAILED:\n" + failures.join("\n"));
   await notifyFailure();

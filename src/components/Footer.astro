@@ -53,16 +53,21 @@ const navLinkCls = "inline-flex items-center min-h-[44px] md:min-h-[22px] text-[
       ) : (
         <details class="ft-group flex flex-col min-w-0" open>
           <summary class="ft-summary"><span class="font-bold text-[var(--color-ink)] text-[16px]">אספלט שטח</span></summary>
-          <ul class="flex flex-col mt-1 md:mt-2">
+          <ul class="flex flex-col mt-1 md:mt-1.5">
             <li><a href="/shetach/" class={colLinkCls}>אספלט שטח – הבית של סוכני השטח</a></li>
             <li><a href="/shetach/jobs/" class={colLinkCls}>לוח משרות שטח</a></li>
             <li><a href="/services/cv/" class={colLinkCls}>קורות חיים</a></li>
             <li><a href="/database/" class={colLinkCls}>מאגר עסקים</a></li>
-            <li><a href="/tools/interview-questions/" class={colLinkCls}>שאלות לראיון</a></li>
-            <li><a href="/services/field-agent-calculator/" class={colLinkCls}>מחשבון שכר</a></li>
-            <li><a href="/tools/onboarding-checklist/" class={colLinkCls}>צ׳קליסט חפיפה</a></li>
             <li><a href="/services/lectures/" class={colLinkCls}>הרצאה</a></li>
           </ul>
+          <details class="ft-more mt-0.5">
+            <summary class="ft-more-summary text-[13px] font-bold text-[#3F4A28] cursor-pointer list-none hover:underline">עוד…</summary>
+            <ul class="flex flex-col mt-0.5">
+              <li><a href="/tools/interview-questions/" class={colLinkCls}>שאלות לראיון</a></li>
+              <li><a href="/services/field-agent-calculator/" class={colLinkCls}>מחשבון שכר</a></li>
+              <li><a href="/tools/onboarding-checklist/" class={colLinkCls}>צ׳קליסט חפיפה</a></li>
+            </ul>
+          </details>
         </details>
       )}
 
@@ -70,16 +75,21 @@ const navLinkCls = "inline-flex items-center min-h-[44px] md:min-h-[22px] text-[
       {!isAr && (
         <details class="ft-group flex flex-col min-w-0" open>
           <summary class="ft-summary"><span class="font-bold text-[var(--color-ink)] text-[16px]">אספלט ליגל</span></summary>
-          <ul class="flex flex-col mt-1 md:mt-2">
+          <ul class="flex flex-col mt-1 md:mt-1.5">
             <li><a href="/legal/" class={colLinkCls}>בית אספלט ליגל</a></li>
             <li><a href="/services/driver-shield/" class={colLinkCls}>מגן נהג וערעורים</a></li>
             <li><a href="/services/small-claim-filing/" class={colLinkCls}>תביעה קטנה</a></li>
             <li><a href="/services/statement-of-defense/" class={colLinkCls}>כתב הגנה</a></li>
-            <li><a href="/services/demand-letter-response/" class={colLinkCls}>מענה למכתב התראה</a></li>
-            <li><a href="/services/before-you-sign/" class={colLinkCls}>לפני שחותמים · בדיקת חוזה</a></li>
-            <li><a href="/goready/" class={colLinkCls}>מגיעים מוכנים</a></li>
             <li><a href="/documents/" class={colLinkCls}>מסמכים ותבניות</a></li>
           </ul>
+          <details class="ft-more mt-0.5">
+            <summary class="ft-more-summary text-[13px] font-bold text-[#3F4A28] cursor-pointer list-none hover:underline">עוד…</summary>
+            <ul class="flex flex-col mt-0.5">
+              <li><a href="/services/demand-letter-response/" class={colLinkCls}>מענה למכתב התראה</a></li>
+              <li><a href="/services/before-you-sign/" class={colLinkCls}>לפני שחותמים · בדיקת חוזה</a></li>
+              <li><a href="/goready/" class={colLinkCls}>מגיעים מוכנים</a></li>
+            </ul>
+          </details>
         </details>
       )}
 
@@ -180,6 +190,8 @@ const navLinkCls = "inline-flex items-center min-h-[44px] md:min-h-[22px] text-[
     function sync() {
       var wide = mq.matches;
       document.querySelectorAll(".ft-group").forEach(function (d) { d.open = wide; });
+      // Desktop: collapse secondary links under "עוד…" (~300px height); Mobile: keep them open inside the accordion.
+      document.querySelectorAll(".ft-more").forEach(function (d) { d.open = !wide; });
     }
     sync();
     document.addEventListener("astro:page-load", sync);

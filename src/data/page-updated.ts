@@ -11,8 +11,9 @@
  * A path that is not listed shows nothing, so adding the feature changes no other page.
  */
 export const PAGE_UPDATED: Record<string, string> = {
-  // Resumes
-  "/services/lectures": "2026-11-26",
+  // Home & Lecture (updated 24.12.2026)
+  "/": "2026-12-24",
+  "/services/lectures": "2026-12-24",
   "/services/cv": "2026-11-06",
   "/services/cv-custom": "2026-11-06",
   "/services/executive-resume": "2026-11-06",
