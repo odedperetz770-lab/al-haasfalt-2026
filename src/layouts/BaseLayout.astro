@@ -51,6 +51,7 @@ interface Props {
   title: string;
   description?: string;
   image?: string;
+  ogImage?: string;
   noIndex?: boolean;
   ogType?: "website" | "article";
   publishedTime?: string;
@@ -78,7 +79,8 @@ interface Props {
 const {
   title,
   description = SITE_DESCRIPTION,
-  image = "/og/default.jpg",
+  image: rawImage,
+  ogImage,
   noIndex = false,
   noIndexFollow = false,
   preloadImages = [],
@@ -98,6 +100,7 @@ const {
   quietChrome = false,
   homeV2 = false,
 } = Astro.props;
+const image = rawImage ?? ogImage ?? "/og/default.jpg";
 // 13.12.2026: "/" is the junction (no menu, no floating helpers). Other pages belong to אספלט שטח or אספלט ליגל.
 const isJunction = siteForPath(Astro.url.pathname) === "junction";
 const nextStepService = nextStep === false ? null : nextStep ? normalizeServiceKey(nextStep) : autoBannerServiceForPath(Astro.url.pathname);
