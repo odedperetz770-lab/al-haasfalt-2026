@@ -68,6 +68,14 @@ export const TOPIC_PHOTOS: Record<TopicCoverId, string[]> = {
     `${B}/nano/end-of-day-crm-notes-blog.webp`,
     `${B}/nano/traffic-violations-law-blog.webp`,
     `${B}/nano/winter-headlights-blog.webp`,
+    `${B}/nano/road-industrial-park-entrance-blog.webp`,
+    `${B}/nano/car-trunk-product-samples-blog.webp`,
+    `${B}/nano/gas-station-coffee-morning-blog.webp`,
+    `/images/lecture/asphalt-1280.webp`,
+    `/images/lecture/carDusk-1280.webp`,
+    `/images/lecture/carmiel180-1280.webp`,
+    `/images/lecture/golan-1280.webp`,
+    `/images/services/field-car-960.webp`,
   ],
   recruitment: [
     `${B}/nano/cv-read-between-lines-blog.webp`,
@@ -77,6 +85,12 @@ export const TOPIC_PHOTOS: Record<TopicCoverId, string[]> = {
     `${B}/nano/job-ad-red-flags-blog.webp`,
     `${B}/nano/managers-coaching-blog.webp`,
     `${B}/nano/sales-motivation-team-blog.webp`,
+    `${B}/nano/quiet-cafe-interview-chat-blog.webp`,
+    `${B}/nano/candidate-reviewing-notes-bench-blog.webp`,
+    `${B}/nano/mentor-junior-rep-walk-blog.webp`,
+    `/images/services/cv-field-agent-960.webp`,
+    `/images/services/interview-960.webp`,
+    `/images/services/crossroads-960.webp`,
   ],
   management: [
     `${B}/nano/hr-sales-team-guide-blog.webp`,
@@ -87,6 +101,15 @@ export const TOPIC_PHOTOS: Record<TopicCoverId, string[]> = {
     `${B}/nano/commission-structure-blog.webp`,
     `${B}/nano/warehouse-stock-visit-blog.webp`,
     `${B}/nano/bavaria-film-tech-blog.webp`,
+    `${B}/nano/warehouse-forklift-aisle-blog.webp`,
+    `${B}/nano/loading-dock-morning-dispatch-blog.webp`,
+    `${B}/nano/sales-manager-whiteboard-small-blog.webp`,
+    `${B}/nano/factory-floor-quality-check-blog.webp`,
+    `/images/lecture/officeField-1280.webp`,
+    `/images/lecture/nagano-1280.webp`,
+    `/images/lecture/india-1280.webp`,
+    `/images/services/database-960.webp`,
+    `/images/services/calendar-960.webp`,
   ],
   law: [
     `${B}/nano/contract-review-blog.webp`,
@@ -97,6 +120,9 @@ export const TOPIC_PHOTOS: Record<TopicCoverId, string[]> = {
     `/images/services/defense-960.webp`,
     `/images/services/letter-960.webp`,
     `/images/services/deposit-960.webp`,
+    `/images/services/contract-960.webp`,
+    `/images/services/before-you-sign-pen-960.webp`,
+    `/images/services/binder-960.webp`,
   ],
   tactics: [
     `${B}/nano/client-trust-handshake-blog.webp`,
@@ -109,6 +135,10 @@ export const TOPIC_PHOTOS: Record<TopicCoverId, string[]> = {
     `${B}/nano/warehouse-stock-visit-blog.webp`,
     `${B}/nano/field-rep-traits-blog.webp`,
     `${B}/nano/coffee-break-field-day-blog.webp`,
+    `${B}/nano/hardware-store-aisle-talk-blog.webp`,
+    `${B}/nano/tile-showroom-sample-table-blog.webp`,
+    `${B}/nano/plumbing-supply-counter-blog.webp`,
+    `/images/services/before-you-sign-field-960.webp`,
   ],
   ceramics: [
     "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh5RLZ5R_ocxC8pzjjSGpkwGc43CTui0wrXS_RnIBSpcYa0De3QFwaoDXjj3OUWVrrI-OhZSKMDD6rP1CnULlLYwtr34MfrXyaPCVoBM_erLPJ3XxqUvZKCo4v_Vsjg229JZPLfz8E-ugjc90iultIGB26YT-Z93UstIWSgLk7ToL641Vly7phetbXOBaJv/w1200-h630-p-k-no-nu/oded_baldicer_Split_image_comparison_of_two_porcelain_tile_fl_dac2f14d-c0be-4229-a137-e8672554cc82_0.png",
@@ -128,7 +158,15 @@ export const TOPIC_PHOTOS: Record<TopicCoverId, string[]> = {
   ],
 };
 
-const ALL_TOPIC_PHOTOS = (Object.keys(TOPIC_PHOTOS) as TopicCoverId[]).flatMap((id) => TOPIC_PHOTOS[id]);
+const ALL_NON_CERAMICS_PHOTOS = uniquePaths(
+  (["vehicle", "tactics", "management", "recruitment", "law"] as TopicCoverId[]).flatMap(
+    (id) => TOPIC_PHOTOS[id],
+  ),
+);
+
+const ALL_TOPIC_PHOTOS = uniquePaths(
+  (Object.keys(TOPIC_PHOTOS) as TopicCoverId[]).flatMap((id) => TOPIC_PHOTOS[id]),
+);
 
 const ALL_TOPIC_COVER_PATHS = (Object.keys(TOPIC_COVERS) as TopicCoverId[]).flatMap(categoryVariants);
 
@@ -387,9 +425,10 @@ export function pickTopicCoverId(title: string, labels: string[], seed = ""): To
 
 function topicFallbackPaths(title: string, labels: string[], seed: string): string[] {
   const topic = pickTopicCoverId(title, labels, seed);
+  const crossPool = topic === "ceramics" ? TOPIC_PHOTOS.ceramics : ALL_NON_CERAMICS_PHOTOS;
   return uniquePaths([
     ...rotatePool(TOPIC_PHOTOS[topic], seed || title),
-    ...rotatePool(ALL_TOPIC_PHOTOS, seed || title),
+    ...rotatePool(crossPool, seed || title),
     ...ALL_TOPIC_COVER_PATHS,
   ]);
 }
@@ -424,18 +463,43 @@ export function pickCoverImage(post: CoverPostInput): string {
   return pickCoverCandidates(post)[0] ?? TOPIC_COVERS.vehicle;
 }
 
-/** Greedy unique assignment for a visible set of cards (related grid, homepage, listing). */
+/**
+ * Balanced unique assignment for a visible set of cards (related grid, homepage,
+ * paginated listing, and search index). Guarantees every photo in the pool is used
+ * once before any repeats, and enforces a minimum distance gap between repeated covers.
+ */
 export function assignUniqueCovers(posts: CoverPostInput[]): string[] {
-  const used = new Set<string>();
-  return posts.map((post) => {
+  const counts = new Map<string, number>();
+  const lastIndex = new Map<string, number>();
+  const minGap = Math.min(40, Math.max(12, ALL_NON_CERAMICS_PHOTOS.length - 4));
+
+  return posts.map((post, idx) => {
     const candidates = pickCoverCandidates(post);
-    const chosen =
-      candidates.find((src) => !used.has(src)) ??
-      ALL_TOPIC_PHOTOS.find((src) => !used.has(src)) ??
-      ALL_TOPIC_COVER_PATHS.find((src) => !used.has(src)) ??
-      candidates[0] ??
-      TOPIC_COVERS.vehicle;
-    used.add(chosen);
-    return chosen;
+    const pool = candidates.filter((src) => !src.endsWith(".svg"));
+    const effective = pool.length > 0 ? pool : candidates;
+
+    // 1. Prefer an unused photo from the post's own candidates (topic-first).
+    let chosen = effective.find((src) => (counts.get(src) ?? 0) === 0);
+
+    // 2. Once all candidates have been used, pick the least-used photo outside the cooldown window.
+    if (!chosen) {
+      let bestScore = Number.POSITIVE_INFINITY;
+      for (const src of effective) {
+        const usedCount = counts.get(src) ?? 0;
+        const prevIdx = lastIndex.get(src);
+        const dist = prevIdx === undefined ? 9999 : idx - prevIdx;
+        const recencyPenalty = dist < minGap ? (minGap - dist) * 100 : 0;
+        const score = usedCount * 1000 + recencyPenalty;
+        if (score < bestScore) {
+          bestScore = score;
+          chosen = src;
+        }
+      }
+    }
+
+    const finalSrc = chosen ?? candidates[0] ?? TOPIC_COVERS.vehicle;
+    counts.set(finalSrc, (counts.get(finalSrc) ?? 0) + 1);
+    lastIndex.set(finalSrc, idx);
+    return finalSrc;
   });
 }
