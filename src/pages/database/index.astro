@@ -682,7 +682,7 @@ const datasetSchema = {
 
         <div class="border-r-2 border-[#0F766E] bg-white px-4 py-3 text-xs text-slate-700 leading-relaxed">
           <strong class="text-[#111827] block mb-0.5">
-            הבהרה משפטית ומדיניות שימוש במאגר (B2B):
+            תנאי השימוש במאגר:
           </strong>
           הנתונים במאגר מיועדים ליצירת קשר עסקי פרטני (B2B) ולסבבי שטח ישירים
           בלבד. המשתמש מתחייב ומאשר כי לא יעשה בנתונים שימוש לדיוור המוני
@@ -950,9 +950,26 @@ const datasetSchema = {
       try {
         const res = await fetch("/api/database-stats", { cache: "no-store" });
         const data = await res.json();
-        // Stage 1.6 (21.12.2026): total count stays locked to the build-time single source (database_counts.json)
-        // so it never jumps after script load. Only recent-7-days badge and sync timestamp are updated if available.
+        // 24.12.2026: the database grows every day, so every count on this page comes from the live stats.
+        // The build-time numbers (database_counts.json) stay only as a fallback when the fetch fails.
         if (res.ok && data && data.ok) {
+          const liveTotal = Number(data.total || 0);
+          if (Number.isFinite(liveTotal) && liveTotal > 0) {
+            window.__dbLiveTotal = liveTotal;
+            totalEls.forEach((el) => {
+              // #biz-total-count follows the visitor's filter: updateGrid() owns it.
+              if (el.id !== "biz-total-count")
+                el.textContent = liveTotal.toLocaleString("he-IL");
+            });
+          }
+          const sale = data.sale_counts || {};
+          document.querySelectorAll("[data-cat-keys]").forEach((el) => {
+            const byRegion = sale[el.getAttribute("data-cat-keys")];
+            if (!byRegion) return;
+            const n = Object.values(byRegion).reduce((a, b) => a + Number(b || 0), 0);
+            if (n > 0) el.textContent = n.toLocaleString("he-IL");
+          });
+
           const recent = Number(data.recent ?? data.addedLast7Days ?? 0);
           if (Number.isFinite(recent) && recent > 0) {
             const recentFormatted = recent.toLocaleString("he-IL");
@@ -1492,8 +1509,7 @@ const datasetSchema = {
         });
       }
 
-      // Stage 1.6 (21.12.2026): keep build-time total & category counts stable (no post-load mutation).
-      // Only refresh sale_counts if present so territory/category pricing stays synced.
+      // Refresh sale_counts so the search count and the territory options match the live totals above.
       fetch("/api/database-stats")
         .then(function (r) {
           return r.json();
