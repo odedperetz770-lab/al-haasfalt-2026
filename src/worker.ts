@@ -15352,7 +15352,7 @@ const worker = {
     newHeaders.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
     newHeaders.set(
       "Content-Security-Policy",
-      "default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://static.cloudflareinsights.com https://www.paypal.com https://www.sandbox.paypal.com https://challenges.cloudflare.com https://www.googletagmanager.com; connect-src 'self' https:; frame-src 'self' https://www.paypal.com https://www.sandbox.paypal.com https://challenges.cloudflare.com; frame-ancestors 'self';"
+      "default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://static.cloudflareinsights.com https://www.paypal.com https://www.sandbox.paypal.com https://challenges.cloudflare.com https://www.googletagmanager.com https://www.clarity.ms https://scripts.clarity.ms; connect-src 'self' https:; frame-src 'self' https://www.paypal.com https://www.sandbox.paypal.com https://challenges.cloudflare.com; frame-ancestors 'self';"
     );
     return new Response(assetRes.body, {
       status: assetRes.status,
