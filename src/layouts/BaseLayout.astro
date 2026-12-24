@@ -80,7 +80,7 @@ const {
   title,
   description = SITE_DESCRIPTION,
   image: rawImage,
-  ogImage,
+  ogImage: ogImageProp,
   noIndex = false,
   noIndexFollow = false,
   preloadImages = [],
@@ -100,7 +100,7 @@ const {
   quietChrome = false,
   homeV2 = false,
 } = Astro.props;
-const image = rawImage ?? ogImage ?? "/og/default.jpg";
+const image = rawImage ?? ogImageProp ?? "/og/default.jpg";
 // 13.12.2026: "/" is the junction (no menu, no floating helpers). Other pages belong to אספלט שטח or אספלט ליגל.
 const isJunction = siteForPath(Astro.url.pathname) === "junction";
 const nextStepService = nextStep === false ? null : nextStep ? normalizeServiceKey(nextStep) : autoBannerServiceForPath(Astro.url.pathname);
@@ -143,7 +143,7 @@ const canonicalURL = new URL(normalizedCanonical, SITE_URL).toString();
 const pageUpdated = noIndex ? undefined : pageUpdatedFor(Astro.url.pathname);
 // Service pages share with their own card (image + wording) unless a page passed its own image.
 const shareCard = shareCardFor(Astro.url.pathname);
-const ogImage = Astro.props.image === undefined && shareCard ? `/og/${shareCard.slug}.jpg` : image;
+const ogImage = Astro.props.image === undefined && Astro.props.ogImage === undefined && shareCard ? `/og/${shareCard.slug}.jpg` : image;
 // Facebook/WhatsApp want a ~1200x630 JPG, not a multi-MB original or an SVG: use the sized twin
 // (public/og/img/<name>.jpg, made by scripts/make-og-images.mjs) when one exists for this photo.
 const ogTwin = (() => {
