@@ -116,6 +116,17 @@ export const ANCHOR_MATRIX: AnchorRule[] = [
   { phrase: "שמנים תעשייתיים", href: "/database/fuels_oils/", title: "מאגר דלקים ושמנים" },
   { phrase: "דלקים ושמנים", href: "/database/fuels_oils/", title: "מאגר דלקים ושמנים" },
 
+  { phrase: "צומת דרכים", href: "/services/right-timing/", title: "הזמן הנכון — מפה אסטרולוגית אישית ותזמון החלטות" },
+  { phrase: "מתי להחליף עבודה", href: "/services/right-timing/", title: "הזמן הנכון — מפה אסטרולוגית אישית ותזמון החלטות" },
+  { phrase: "החלטת קריירה", href: "/services/right-timing/", title: "הזמן הנכון — מפה אסטרולוגית אישית ותזמון החלטות" },
+  { phrase: "שינוי קריירה", href: "/services/right-timing/", title: "הזמן הנכון — מפה אסטרולוגית אישית ותזמון החלטות" },
+  { phrase: "לעזוב תפקיד", href: "/services/right-timing/", title: "הזמן הנכון — מפה אסטרולוגית אישית ותזמון החלטות" },
+  { phrase: "הזמן הנכון", href: "/services/right-timing/", title: "הזמן הנכון — מפה אסטרולוגית אישית ותזמון החלטות" },
+  { phrase: "תזמון נכון", href: "/services/right-timing/", title: "הזמן הנכון — מפה אסטרולוגית אישית ותזמון החלטות" },
+  { phrase: "עיתוי נכון", href: "/services/right-timing/", title: "הזמן הנכון — מפה אסטרולוגית אישית ותזמון החלטות" },
+  { phrase: "מעבר תפקיד", href: "/services/right-timing/", title: "הזמן הנכון — מפה אסטרולוגית אישית ותזמון החלטות" },
+  { phrase: "קבלת החלטות", href: "/services/right-timing/", title: "הזמן הנכון — מפה אסטרולוגית אישית ותזמון החלטות" },
+
   { phrase: "MATCH", href: "/services/match/", title: "מערכת MATCH לחיבור סוכנים ומעסיקים" },
 
   // Cluster money pages that had no anchors yet (SEO intent map, Oded 18.12.2026 + organic upgrade 22.12.2026).
@@ -251,9 +262,41 @@ export function clusterOf(meta: { title?: string; category?: string; labels?: st
   if (/משפט|דיני עבודה|זכויות|תביע|פיטור|חוזה|הסכם/.test(tags) || /דיני עבודה|פיטורין|תביעה|תביעות|זכויות עובד|הרעת תנאים|כתב הגנה/.test(title)) return "legal";
   return "sales";
 }
+export const CLUSTER_ALLOWED_PAGES: Record<BlogCluster, string[]> = {
+  cv: ["/services/cv", "/tools/ats-check", "/services/interview-prep", "/services/right-timing"],
+  database: ["/database"],
+  legal: [
+    "/legal",
+    "/services/small-claim-filing",
+    "/services/statement-of-defense",
+    "/services/driver-shield",
+    "/services/before-you-sign",
+    "/services/employer-claim",
+    "/documents/letters/demand",
+    "/documents/agreements/lease",
+    "/goready",
+  ],
+  sales: [
+    "/services/lectures",
+    "/database",
+    "/services/right-timing",
+    "/services/cv",
+    "/services/driver-shield",
+    "/services/field-agent-calculator",
+    "/services/before-you-sign",
+    "/services/interview-prep",
+  ],
+};
+
 export function allowForCluster(cluster: BlogCluster): (href: string) => boolean {
-  const money = samePage(CLUSTER_MONEY_PAGE[cluster]);
-  return (href) => href.startsWith("/blog/") || samePage(href) === money;
+  const allowed = new Set(CLUSTER_ALLOWED_PAGES[cluster].map(samePage));
+  return (href) => {
+    const clean = samePage(href);
+    if (clean.startsWith("/blog/")) return true;
+    if (allowed.has(clean)) return true;
+    if ((cluster === "database" || cluster === "sales") && clean.startsWith("/database/")) return true;
+    return false;
+  };
 }
 
 export function remarkAutoInternalLinks() {

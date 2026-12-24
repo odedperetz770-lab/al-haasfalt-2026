@@ -1,4 +1,4 @@
-import { injectInternalLinks } from "./auto-internal-links.ts";
+import { allowForCluster, injectInternalLinks } from "./auto-internal-links.ts";
 import { MATCH_ENABLED, isMatchHref } from "./match-visibility.ts";
 
 function assert(cond: unknown, message: string) {
@@ -53,5 +53,22 @@ const skipSelf = {
 injectInternalLinks(skipSelf, { skipHrefs: ["/services/match"], maxLinks: 10 });
 const skipHrefs = skipSelf.children[0].children.filter((n) => n.type === "link").map((n) => (n as { url?: string }).url);
 assert(!skipHrefs.includes("/services/match/"), "skip current/already-used href");
+
+const timingTree = {
+  type: "root",
+  children: [
+    {
+      type: "paragraph",
+      children: [{ type: "text", value: "כשעומדים בפני צומת דרכים או שוקלים מתי להחליף עבודה, כדאי לעצור ולבדוק את הנתונים." }],
+    },
+  ],
+};
+injectInternalLinks(timingTree, { allowHref: allowForCluster("sales"), maxLinks: 6 });
+const timingHrefs = timingTree.children[0].children
+  .filter((n) => n.type === "link")
+  .map((n) => (n as { url?: string }).url);
+assert(timingHrefs.includes("/services/right-timing/"), "sales cluster should link צומת דרכים → /services/right-timing/");
+assert(allowForCluster("legal")("/services/small-claim-filing/"), "legal cluster should allow small-claim-filing");
+assert(allowForCluster("sales")("/database/"), "sales cluster should allow /database/");
 
 console.log("auto-internal-links tests ok");
