@@ -35,25 +35,20 @@ for (const w of worlds) {
   }
 }
 
-// 3. Every per-world block of the home page is keyed for the CSS filter.
+// 3. All 4 flagship pillars are always visible at the top of the home page,
+//    and every per-world block below them is keyed for the CSS filter.
+for (const flagshipHref of ["/services/lectures/", "/database/", "/services/cv/", "/services/small-claim-filing/"]) {
+  assert(page.includes(`href="${flagshipHref}"`), `home-v2: flagship pillar ${flagshipHref} missing from index.astro`);
+}
 const mustBeKeyed: [string, RegExp][] = [
-  ["slider", /<HomeSlider\b[^>]*world="(field|legal)"/g],
   ["all-services group", /<div class="hv-all__group"[^>]*>/g],
-  ["intro line", /<div class="hv-intro__line"[^>]*>/g],
+  ["stories section", /<section\s+class="compact-block hv-section hv-wrap"\s+data-world-only=\{w\}[^>]*>/g],
 ];
 for (const [name, re] of mustBeKeyed) {
   const hits = page.match(re) ?? [];
   assert(hits.length > 0, `home-v2: no ${name} found in index.astro`);
-  if (name !== "slider") {
-    for (const h of hits) assert(/data-world-only=\{w\}/.test(h), `home-v2: ${name} is not filtered by world: ${h}`);
-  }
+  for (const h of hits) assert(/data-world-only=\{w\}/.test(h), `home-v2: ${name} is not filtered by world: ${h}`);
 }
-const slider = readFileSync(join(root, "src/components/home-v2/HomeSlider.astro"), "utf8");
-assert(/data-world-only=\{world\}/.test(slider), "home-v2: HomeSlider is not filtered by world");
-// Stories and top services sections.
-const sections = page.match(/<section\s+class="compact-block hv-section hv-wrap"[\s\S]*?>/g) ?? [];
-assert(sections.length >= 2, "home-v2: per-world sections not found");
-for (const s of sections) assert(/data-world-only=\{w\}/.test(s), `home-v2: section not filtered by world: ${s}`);
 
 // 4. The filter hides (display:none), not reorders.
 assert(

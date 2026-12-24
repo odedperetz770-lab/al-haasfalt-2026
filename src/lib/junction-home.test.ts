@@ -46,8 +46,12 @@ test("home page v2: own slim header with the field/legal switch, old #legal link
   assert.match(home, /<HomeHeader slot="header"/);
   assert.match(home, /homeV2/);
   const homeHeader = read("src/components/home-v2/HomeHeader.astro");
-  assert.match(homeHeader, /data-world-btn="field"/);
-  assert.match(homeHeader, /data-world-btn="legal"/);
+  assert.match(homeHeader, /\/services\/lectures\//);
+  assert.match(homeHeader, /\/database\//);
+  assert.match(homeHeader, /\/services\/cv\//);
+  assert.match(homeHeader, /\/services\/small-claim-filing\//);
+  assert.match(home, /data-world-btn="field"/);
+  assert.match(home, /data-world-btn="legal"/);
   assert.ok(!/wa\.me|tel:|mailto:/.test(home + homeHeader + read("src/data/home-v2.ts") + read("src/components/junction/JunctionScene.astro") + read("src/content/junction-page.ts")));
   const header = read("src/components/Header.astro");
   assert.match(header, /site !== "junction" && <MobileMenu \/>/);
