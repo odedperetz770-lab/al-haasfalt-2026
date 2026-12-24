@@ -64,7 +64,9 @@ server.listen(PORT, async () => {
     '/services/small-claim-filing/',
     '/services/driver-shield/',
     '/services/cv/',
-    '/services/flight-compensation/'
+    '/services/flight-compensation/',
+    '/services/lectures/',
+    '/about/'
   ];
 
   let hasOverflowFailure = false;
