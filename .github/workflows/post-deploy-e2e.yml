@@ -6,6 +6,12 @@ on:
   schedule:
     - cron: "0 6 * * *"
   workflow_dispatch:
+    inputs:
+      force_fail:
+        description: "Force a controlled test failure to verify alert email delivery to support@"
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   smoke:
@@ -23,4 +29,5 @@ jobs:
         env:
           SMOKE_BASE_URL: https://al-haasfalt.com
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          SMOKE_FORCE_FAIL: ${{ inputs.force_fail == true && '1' || '' }}
         run: node scripts/post-deploy-smoke.mjs

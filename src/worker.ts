@@ -12890,6 +12890,8 @@ const PERMANENT_ROUTER_REDIRECTS: Record<string, string> = {
   "/blog/2024-11-21-blog-post_37": "/blog/2024-11-13-blog-post_1/",
   "/blog/2024-11-21-blog-post_37/": "/blog/2024-11-13-blog-post_1/",
   // Stage 1.4 (21.12.2026): legacy 404 URLs -> 301
+  "/lectures": "/services/lectures/",
+  "/lectures/": "/services/lectures/",
   "/tools/commission": "/services/field-agent-calculator/",
   "/tools/commission/": "/services/field-agent-calculator/",
   "/blog/body-language-sales": "/blog/body-language-field-sales-guide/",

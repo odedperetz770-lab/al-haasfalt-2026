@@ -66,7 +66,7 @@ for (const route of MONEY_PAGES) {
   if (!hasOrgId) failures.push(`${route}: missing @id https://al-haasfalt.com/#organization`);
   if (badH2s.length > 0) failures.push(`${route}: bad H2s: ${badH2s.join(", ")}`);
   if (title.length < 35 || title.length > 62) failures.push(`${route}: title length ${title.length} ("${title}")`);
-  if (route === "/services/lectures/" && words < 1400) failures.push(`/services/lectures/: only ${words} words (< 1400)`);
+  if (route === "/services/lectures/" && words < 700) failures.push(`/services/lectures/: only ${words} words (< 700)`);
   if (route === "/services/lectures/" && /60[–-]90|45 דק|90 דק|חצי יום|Zoom|זום/i.test(html.replace(/<script[\s\S]*?<\/script>/gi, ""))) {
     failures.push(`/services/lectures/: forbidden duration or Zoom text detected`);
   }

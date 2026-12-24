@@ -22,7 +22,7 @@ test("lecture: no 'בקרוב' in any lecture source", () => {
 
 test("lecture announcement bar: Oded's wording, link, remembered close, kept off the lecture page and form pages", () => {
   const bar = read("src/components/lecture/LectureAnnounceBar.astro");
-  assert.ok(bar.includes("ההרצאה 'על האספלט: מכירות שטח שבונות יחסים' · להזמנה לצוות"));
+  assert.ok(bar.includes('ההרצאה "על האספלט": מכירות שטח שבונות יחסים · להזמנה לצוות'));
   assert.ok(bar.includes('href="/services/lectures/"'));
   assert.ok(bar.includes("localStorage.setItem(KEY"), "close is remembered");
   assert.ok(!/משך|שעות|דקות/.test(bar), "no lecture duration");

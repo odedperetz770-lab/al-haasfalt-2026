@@ -28,8 +28,8 @@ export const orgServices: Service[] = [
     icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-7 h-7"><path d="M12 3v10"/><path d="M8.5 8a3.5 3.5 0 0 0 7 0"/><path d="M12 13v3"/><path d="M7 21h10"/><path d="M8 16h8l-1 5H9l-1-5Z"/></svg>`,
     title: "הרצאה למכירות שטח",
     description:
-      "הרצאה לסוכני שטח ולמנהלים שלהם: איך שירות ואמון הופכים להזמנות. 25 שנים בשטח ובניהול.",
-    purpose: "להביא לצוות תוכן שטח אמיתי לסוכנים ולמנהלים יחד.",
+      "מכירות שטח שבונות יחסים: איך אמון ושירות הופכים להזמנות. 25 שנה על האספלט.",
+    purpose: "להביא לצוות תוכן שטח אמיתי לכל מי שעובד מול לקוחות.",
     href: "/services/lectures/",
     badge: "למעסיקים וארגונים",
     cta: "צור קשר"
