@@ -112,6 +112,7 @@ html, body { background-color: var(--hv-cream) !important; }
 }
 @media (min-width: 960px) { .hv-nav { display: flex; } }
 .hv-nav__link {
+  position: relative;
   display: inline-flex;
   align-items: center;
   min-height: 40px;
@@ -124,8 +125,21 @@ html, body { background-color: var(--hv-cream) !important; }
   white-space: nowrap;
   transition: background-color 180ms ease-out, color 180ms ease-out;
 }
+.hv-nav__link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 11px;
+  bottom: 4px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: var(--hv-olive);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
 @media (hover: hover) and (pointer: fine) {
-  .hv-nav__link:hover { background: var(--hv-sand); }
+  .hv-nav__link:hover { background: var(--hv-sand); color: var(--hv-olive); }
+  .hv-nav__link:hover::after { transform: scaleX(1); }
 }
 .hv-nav__sep {
   width: 1px;
@@ -171,7 +185,12 @@ html, body { background-color: var(--hv-cream) !important; }
 }
 .hv-lead__media { position: relative; overflow: hidden; background: #EEF0E6; }
 @media (min-width: 1024px) { .hv-lead__media { order: 2; } }
-.hv-lead__media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hv-lead__media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 600ms var(--hv-ease); }
+@media (hover: hover) and (pointer: fine) {
+  .hv-lead:hover .hv-lead__media img { transform: scale(1.03); }
+  .hv-btn--sign svg, .hv-action svg { transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .hv-btn--sign:hover svg, .hv-card:hover .hv-action svg { transform: translateX(-4px); }
+}
 .hv-lead__plate {
   position: relative;
   background: var(--hv-olive);
@@ -236,8 +255,11 @@ html, body { background-color: var(--hv-cream) !important; }
 .hv-pillar { flex-direction: row; min-height: 118px; }
 .hv-pillar__img { width: 122px; flex: none; }
 .hv-pillar__body { display: flex; flex-direction: column; gap: 5px; padding: 13px 15px; flex: 1; min-width: 0; }
-.hv-pillar__bar { width: 32px; height: 4px; border-radius: 2px; background: #B5533C; margin-bottom: 3px; }
+.hv-pillar__bar { width: 32px; height: 4px; border-radius: 2px; background: #B5533C; margin-bottom: 3px; transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1); }
 .hv-pillar--legal .hv-pillar__bar { background: #5B6B3A; }
+@media (hover: hover) and (pointer: fine) {
+  .hv-pillar:hover .hv-pillar__bar { width: 58px; }
+}
 .hv-pillar__title { font-weight: 800; font-size: 18px; line-height: 1.25; color: var(--hv-ink); }
 .hv-pillar__line { font-size: 14.5px; line-height: 1.45; color: var(--hv-ink-2); }
 .hv-pillar .hv-action { color: #B5533C; padding-top: 6px; font-size: 15px; }
@@ -543,6 +565,7 @@ html.hv-js .hv-reveal.is-in {
 
 @media (prefers-reduced-motion: reduce) {
   .hv-slide, .hv-slide.is-active, .hv-slide__title, .hv-slide__line, .hv-slide__media img,
+  .hv-lead__media img, .hv-pillar__bar, .hv-nav__link::after, .hv-btn--sign svg, .hv-action svg,
   .hv-menu, .hv-menu.is-open, .hv-menu__item, .hv-card, .hv-img img, .hv-btn, .hv-switch__btn, .hv-dot__mark {
     transition: none !important; animation: none !important;
   }
