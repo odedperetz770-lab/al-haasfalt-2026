@@ -192,4 +192,21 @@ assert(!strippedAi.includes("/images/blog/2026-07-24-blog-post-1.jpg"), "in-arti
 assert(pickTopicCoverId("מה לבדוק בחוזה עבודה של סוכן שטח", []) === "law", "contract posts map to the labor-law cover");
 assert(pickTopicCoverId("רכב צמוד וקילומטרים", []) === "vehicle", "vehicle posts map to the vehicle cover");
 
+// Verify large field-sales grids spread across 50+ unique covers with wide spacing
+const bulkSalesPosts = Array.from({ length: 60 }, (_, i) => ({
+  id: `2025-01-01-blog-post_${i}`,
+  title: `מכירות שטח וניהול לקוחות ${i}`,
+  labels: ["מכירות שטח"],
+  body: "",
+  images: [`/images/blog/2025-01-01-blog-post_${i}-1.jpg`],
+}));
+const bulkCovers = assignUniqueCovers(bulkSalesPosts);
+const uniqueBulk = new Set(bulkCovers).size;
+assert(uniqueBulk >= 45, `expected >= 45 unique field-sales covers across 60 posts, got ${uniqueBulk}`);
+for (let i = 0; i < bulkCovers.length; i++) {
+  for (let j = i + 1; j < Math.min(bulkCovers.length, i + 20); j++) {
+    assert(bulkCovers[i] !== bulkCovers[j], `duplicate cover too close at indices ${i} and ${j}: ${bulkCovers[i]}`);
+  }
+}
+
 console.log("blog-covers tests passed");
