@@ -220,41 +220,71 @@ const groups = [
 >
   <div data-pilot-family="documents" class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12 text-slate-900" dir="rtl">
 
-    <!-- HUB: "כל מסמך ומסמך" — four modules, all planned (see src/lib/documents-hub.ts) -->
+    <!-- HUB: "כל מסמך ומסמך" — four visual editorial modules with real site photos -->
     <section class="docs-hub mb-12" aria-labelledby="docs-hub-title">
-      <h1 id="docs-hub-title" class="text-3xl sm:text-4xl font-black text-[#222120] tracking-tight text-center mb-4">
+      <h1 id="docs-hub-title" class="text-3xl sm:text-4xl font-black text-[#2E2118] tracking-tight text-center mb-3">
         {DOCS_SECTION_LABEL}
       </h1>
       <p class="docs-hub-strip">
         {DOCS_STRIP.map((s, i) => (
           <>
             {i > 0 && <span class="docs-hub-sep" aria-hidden="true">|</span>}
-            <span><span aria-hidden="true">{s.icon}</span> {s.text}</span>
+            <span>{s.text}</span>
           </>
         ))}
       </p>
-      <div class="docs-hub-grid mobile-snap-row">
-        {DOC_MODULES.map((m) => (
-          <article id={m.id} class="docs-hub-card" aria-labelledby={`${m.id}-title`}>
-            <div class="docs-hub-card-head">
-              <span class="docs-hub-icon" aria-hidden="true">{m.icon}</span>
-              <h2 id={`${m.id}-title`} class="docs-hub-card-title">{m.title}</h2>
-              {m.status === "soon" && <span class="docs-hub-soon">בקרוב</span>}
-            </div>
-            <p class="docs-hub-desc">{m.description}</p>
-            <ul class="docs-hub-items">
-              {m.items.map((it) => (
-                <li id={`${m.id}-${it.id}`}>
-                  {it.href ? (
-                    <a href={it.href} class="docs-hub-link"><span>{it.label}</span><span class="docs-hub-price">{m.id === "articles" ? `החל מ-${priceLabel("doc_article_short")}` : priceLabel(m.id === "agreements" ? "doc_agreement" : m.id === "proofreading" ? "doc_proofread" : "doc_document")} ←</span></a>
-                  ) : (
-                    <span>{it.label}</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </article>
-        ))}
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+        {DOC_MODULES.map((m) => {
+          const imgMap: Record<string, { src: string; alt: string; accent: string }> = {
+            agreements: { src: "/images/services/contract-640.webp", alt: "חוזה והסכם מודפסים עם עט על שולחן עבודה", accent: "#5B6B3A" },
+            letters: { src: "/images/services/letter-640.webp", alt: "מעטפה ומכתב רשמי ליד משקפי קריאה", accent: "#5B6B3A" },
+            proofreading: { src: "/images/services/proofreading-640.webp", alt: "עריכת טקסט והגהה עם עט לצד כוס קפה", accent: "#B5533C" },
+            articles: { src: "/images/services/recording-640.webp", alt: "מחברת פתוחה וטלפון על שולחן כתיבה", accent: "#B5533C" },
+          };
+          const media = imgMap[m.id] ?? { src: "/images/services/contract-640.webp", alt: m.title, accent: "#3F4A28" };
+          return (
+            <article id={m.id} class="group rounded-[12px] border border-[#E9E0D1] bg-white overflow-hidden shadow-xs hover:shadow-md hover:border-[#D6CAB6] transition-all duration-200 flex flex-col" aria-labelledby={`${m.id}-title`}>
+              <div class="aspect-[16/9] overflow-hidden bg-[#F6EFE3]">
+                <img
+                  src={media.src}
+                  alt={media.alt}
+                  width="640"
+                  height="360"
+                  loading="lazy"
+                  decoding="async"
+                  class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                />
+              </div>
+              <div class="p-5 flex-1 flex flex-col gap-3">
+                <div>
+                  <span class="block w-8 h-1 rounded-full mb-2.5 transition-all duration-200 group-hover:w-14" style={`background-color:${media.accent};`} aria-hidden="true"></span>
+                  <div class="flex items-center justify-between gap-2">
+                    <h2 id={`${m.id}-title`} class="m-0 text-xl font-black text-[#2E2118]">{m.title}</h2>
+                    {m.status === "soon" && <span class="docs-hub-soon">בקרוב</span>}
+                  </div>
+                  <p class="mt-1.5 mb-0 text-sm text-[#574A3F] leading-relaxed">{m.description}</p>
+                </div>
+                <ul class="list-none p-0 m-0 space-y-2 mt-auto pt-2">
+                  {m.items.map((it) => (
+                    <li id={`${m.id}-${it.id}`}>
+                      {it.href ? (
+                        <a href={it.href} class="group/row flex items-center justify-between gap-2 min-h-[46px] px-3.5 py-2 rounded-[8px] border border-[#E9E0D1] bg-[#FFFBF4] hover:bg-[#F6EFE3] hover:border-[#3F4A28] text-[#2E2118] no-underline transition-all">
+                          <span class="font-bold text-sm">{it.label}</span>
+                          <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#3F4A28] shrink-0">
+                            <span>{m.id === "articles" ? `החל מ-${priceLabel("doc_article_short")}` : priceLabel(m.id === "agreements" ? "doc_agreement" : m.id === "proofreading" ? "doc_proofread" : "doc_document")}</span>
+                            <span class="transition-transform duration-200 group-hover/row:-translate-x-1" aria-hidden="true">←</span>
+                          </span>
+                        </a>
+                      ) : (
+                        <span class="block px-3.5 py-2 text-sm text-[#574A3F]">{it.label}</span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </article>
+          );
+        })}
       </div>
     </section>
 
@@ -288,7 +318,7 @@ const groups = [
       <button
         type="button"
         data-cat-filter="all"
-        class="cat-filter-btn px-4 py-2 rounded-full text-xs font-bold transition-all bg-[#1D6B73] text-white shadow-sm"
+        class="cat-filter-btn px-4 py-2 rounded-full text-xs font-bold transition-all bg-[#3F4A28] text-white shadow-sm"
       >
         הכל ({groups.reduce((acc, g) => acc + g.items.length, 0)})
       </button>
