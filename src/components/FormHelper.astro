@@ -181,10 +181,27 @@
       "gmial.com": "gmail.com",
       "gamil.com": "gmail.com",
       "gmal.com": "gmail.com",
+      "gmali.com": "gmail.com",
+      "gmail.co.il": "gmail.com",
       "hotmial.com": "hotmail.com",
+      "hotmal.com": "hotmail.com",
+      "outlok.com": "outlook.com",
       "yaho.com": "yahoo.com",
       "walla.co.li": "walla.co.il",
     };
+
+    function isValidIsraeliId(raw: string): boolean {
+      const digits = raw.replace(/\D/g, "");
+      if (!/^\d{5,9}$/.test(digits)) return false;
+      const padded = digits.padStart(9, "0");
+      let sum = 0;
+      for (let i = 0; i < 9; i++) {
+        let step = Number(padded[i]) * ((i % 2) + 1);
+        if (step > 9) step -= 9;
+        sum += step;
+      }
+      return sum % 10 === 0;
+    }
 
     // Oded's approved mockup "העוזר בטופס: קונוס" (12.12.2026), drawn as is: full face (eyes + mouth) and four states.
     // idle = מסביר, think = חושב (three dots as the mouth), good = כל הכבוד (green check badge),
@@ -274,12 +291,18 @@
       }
       if (spec.kind === "idnum") {
         const d = val.replace(/\D/g, "");
-        if (/^\d{9}$/.test(d)) return { state: "good", msg: "כל הכבוד! המספר בפורמט תקין (9 ספרות)." };
-        return { state: "fix", msg: "בדקו שיש 9 ספרות (ללא מקפים או אותיות)." };
+        if (!/^\d{9}$/.test(d)) return { state: "fix", msg: "בדקו שיש 9 ספרות (ללא מקפים או אותיות)." };
+        if (!isValidIsraeliId(d)) return { state: "fix", msg: "בדקו שוב את הספרות — ספרת הביקורת של מספר הזהות/ח.פ לא תואמת." };
+        return { state: "good", msg: "כל הכבוד! המספר תקין ומאומת." };
       }
       if (spec.kind === "amount") {
         const num = Number(val.replace(/[,₪\s]/g, ""));
-        if (Number.isFinite(num) && num > 0) return { state: "good", msg: "מעולה! הסכום נקלט בפורמט תקין." };
+        if (Number.isFinite(num) && num > 0) {
+          if (location.pathname.includes("small-claim") && num > 39900) {
+            return { state: "fix", msg: "שימו לב: תקרת תביעה קטנה היא 39,900 ₪. מעבר לכך מגישים בבית משפט השלום." };
+          }
+          return { state: "good", msg: "מעולה! הסכום נקלט בפורמט תקין." };
+        }
         return { state: "fix", msg: "כתבו סכום חיובי בספרות בלבד (למשל 4200)." };
       }
       if (spec.kind === "date") {
@@ -306,6 +329,14 @@
       if (spec.kind === "achievements") {
         if (!/\d/.test(val)) return { state: "fix", msg: "טיפ קטן: הוסיפו מספר אחד (שנים, לקוחות או אחוזים) כדי לחזק את הניסוח." };
         return { state: "good", msg: "מעולה! הישג עם מספר נראה מקצועי מאוד." };
+      }
+      if (el instanceof HTMLTextAreaElement && (spec.kind === "tip" || spec.kind === "generic")) {
+        if (val.length < 35) {
+          return { state: "fix", msg: "קצר מדי — הוסיפו עוד משפט עם תאריך או פרט עובדתי כדי שהמסמך יצא חזק ומדויק." };
+        }
+        if (val.length >= 75) {
+          return { state: "good", msg: "מעולה! התיאור ברור ומפורט — בדיוק מה שצריך למסמך משכנע." };
+        }
       }
       return { state: "idle", msg: spec.hint };
     }
