@@ -296,7 +296,8 @@ export default defineConfig({
                 const dated = path.match(/\/blog\/(\d{4}-\d{2}-\d{2})-/);
                 if (dated) item.lastmod = dated[1];
                 else {
-                    const updated = pageUpdatedFor(path) || lastmodFromSource(path);
+                    // Use the latest real modification date (real git log overrides frozen November dates in PAGE_UPDATED)
+                    const updated = [pageUpdatedFor(path), lastmodFromSource(path)].filter(Boolean).sort().at(-1);
                     if (updated) item.lastmod = updated;
                 }
                 if (path === '/blog' || path === '/blog/') item.changefreq = /** @type {any} */ ('weekly');
