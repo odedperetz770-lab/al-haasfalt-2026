@@ -846,8 +846,8 @@ import LineIcon from "./LineIcon.astro";
 
     </div>
 
-    <!-- LEFT COLUMN: STICKY LIVE A4 PREVIEW (50% on Desktop, shown only on the last step) -->
-    <div id="sc-col-preview" class="hidden w-full md:col-span-6 lg:col-span-6 md:sticky md:top-20">
+    <!-- LEFT COLUMN: STICKY LIVE A4 PREVIEW (50% on Desktop, live from Step 1) -->
+    <div id="sc-col-preview" class="hidden md:block w-full md:col-span-6 lg:col-span-6 md:sticky md:top-20">
       <div class="bg-white rounded-[9px] border border-slate-200 p-4 sm:p-5 shadow-sm">
         <!-- Preview Top Header -->
         <div class="flex items-center justify-between pb-3.5 mb-3 border-b border-slate-200">
@@ -909,14 +909,14 @@ import LineIcon from "./LineIcon.astro";
               </div>
 
               <!-- Claim Nature & Amount Pill -->
-              <div class="flex items-center justify-between bg-[#222120]/5 p-2 rounded-lg border border-[#222120]/15 text-[10px] sm:text-[11px]">
+              <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg border text-[10px] sm:text-[11px]" style="background-color:#F6EFE3;border-color:#D6CAB6;color:#2E2118;">
                 <div>
-                  <strong class="text-[#222120]">מהות התביעה:</strong> תביעה כספית / נזיקית / צרכנית
+                  <strong style="color:#2E2118;">מהות התביעה:</strong> תביעה כספית / נזיקית / צרכנית
                 </div>
                 <div>
-                  <strong class="text-[#222120]">סכום התביעה:</strong>
-                  <bdi dir="ltr"><span id="sc-pv-amount" class="font-black text-[#222120] font-mono" dir="ltr">0 ₪</span></bdi>
-                  <span class="text-[9px] text-slate-500">(אגרה: <bdi dir="ltr"><span id="sc-pv-fee" class="font-bold text-amber-900" dir="ltr">50 ₪</span></bdi>)</span>
+                  <strong style="color:#2E2118;">סכום התביעה:</strong>
+                  <bdi dir="ltr"><span id="sc-pv-amount" class="font-black font-mono" style="color:#3F4A28;" dir="ltr">0 ₪</span></bdi>
+                  <span class="text-[9px]" style="color:#574A3F;">(אגרה: <bdi dir="ltr"><span id="sc-pv-fee" class="font-bold" style="color:#8F3F2C;" dir="ltr">50 ₪</span></bdi>)</span>
                 </div>
               </div>
 
@@ -940,7 +940,7 @@ import LineIcon from "./LineIcon.astro";
                   מועד האירוע: <bdi dir="ltr"><span id="sc-pv-date" class="font-bold text-slate-800" dir="ltr">[תאריך האירוע]</span></bdi>
                 </div>
                 <div id="sc-pv-story" class="text-[10px] sm:text-[11px] text-slate-700 bg-slate-50/70 p-2.5 rounded-lg border border-slate-200/70 whitespace-pre-wrap leading-relaxed">
-                  [עובדות המקרה יופיעו כאן בזמן אמת כפי שתקלידו בשלב 2 של השאלון]
+                  [עובדות המקרה יופיעו כאן בזמן אמת כפי שתקלידו בשלב 3 של השאלון]
                 </div>
               </div>
 
@@ -950,7 +950,7 @@ import LineIcon from "./LineIcon.astro";
               <div class="space-y-1 text-[10px] sm:text-[11px]">
                 <strong class="text-[#222120]">3. פירוט ראשי הנזק והסכום הנתבע:</strong>
                 <div id="sc-pv-damages" class="text-[10px] sm:text-[11px] text-slate-700 bg-slate-50/70 p-2.5 rounded-lg border border-slate-200/70 whitespace-pre-wrap leading-relaxed">
-                  [פירוט ראשי הנזק יופיע כאן בזמן אמת כפי שתקלידו בשלב 3]
+                  [פירוט ראשי הנזק יופיע כאן בזמן אמת כפי שתקלידו בשלב 4]
                 </div>
               </div>
 
@@ -1349,7 +1349,7 @@ import LineIcon from "./LineIcon.astro";
 
       const pvStory = document.getElementById("sc-pv-story");
       if (pvStory) {
-        pvStory.textContent = story || "[עובדות המקרה יופיעו כאן בזמן אמת כפי שתקלידו בשלב 2 של השאלון]";
+        pvStory.textContent = story || "[עובדות המקרה יופיעו כאן בזמן אמת כפי שתקלידו בשלב 3 של השאלון]";
       }
 
       const pvAmount = document.getElementById("sc-pv-amount");
@@ -1599,24 +1599,21 @@ import LineIcon from "./LineIcon.astro";
   const formTabIdleClass = "flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-black transition flex items-center justify-center gap-1.5 text-slate-700 hover:text-slate-900";
 
   function syncPreviewVisibility() {
-    const onLastStep = currentMode === "claim" ? claimStep === 5 : defStep === 3;
     const colForm = document.getElementById("sc-col-form");
     const colPreview = document.getElementById("sc-col-preview");
     const mobileTabs = document.getElementById("sc-mobile-tabs");
 
-    // Always land on the form tab when the layout changes
+    // Always land on the form tab when the step changes; live A4 preview is visible on desktop from Step 1.
     colForm?.classList.remove("hidden");
     colPreview?.classList.add("hidden");
     document.getElementById("sc-tab-btn-form")?.setAttribute("class", formTabActiveClass);
     document.getElementById("sc-tab-btn-preview")?.setAttribute("class", formTabIdleClass);
 
-    colPreview?.classList.toggle("md:block", onLastStep);
-    mobileTabs?.classList.toggle("hidden", !onLastStep);
-    mobileTabs?.classList.toggle("flex", onLastStep);
-    colForm?.classList.toggle("md:col-span-6", onLastStep);
-    colForm?.classList.toggle("md:col-span-12", !onLastStep);
-    colForm?.classList.toggle("max-w-3xl", !onLastStep);
-    colForm?.classList.toggle("mx-auto", !onLastStep);
+    colPreview?.classList.add("md:block");
+    mobileTabs?.classList.remove("hidden");
+    mobileTabs?.classList.add("flex");
+    colForm?.classList.add("md:col-span-6");
+    colForm?.classList.remove("md:col-span-12", "max-w-3xl", "mx-auto");
   }
 
   const CLAIM_STEP_TITLES: Record<number, string> = {

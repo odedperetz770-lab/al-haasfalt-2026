@@ -326,7 +326,7 @@ import LineIcon from "./LineIcon.astro";
       <CustomerAccountGate nextPath="/services/cv/">
         <div
           id="cv-flow"
-          class="mx-auto max-w-6xl grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_390px]"
+          class="mx-auto max-w-7xl grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_460px]"
         >
           <div class="min-w-0">
             <FormAutosave
@@ -724,12 +724,12 @@ import LineIcon from "./LineIcon.astro";
 
               <!-- מסלול מאפס: טופס מילוי בשלבים קצרים (פרטים אישיים -> ניסיון -> השכלה וכישורים) -->
               <div id="cv-box-scratch" class="space-y-4" hidden>
-                <div class="flex items-center justify-between gap-2 rounded-[9px] bg-[var(--color-ground)] border border-[#E2E5E9] px-4 py-2.5 text-sm font-extrabold text-[var(--color-ink)]" data-sc-step-bar>
+                <div class="flex items-center justify-between gap-2 border-b border-[#E9E0D1] pb-2 text-sm font-extrabold text-[#2E2118]" data-sc-step-bar>
                   <span id="sc-step-status">חלק 1 מתוך 3: פרטים אישיים והיכרות</span>
                   <div class="flex items-center gap-1.5" aria-hidden="true">
-                    <span data-sc-dot="1" class="w-2.5 h-2.5 rounded-full bg-[var(--color-sign-blue)]"></span>
-                    <span data-sc-dot="2" class="w-2.5 h-2.5 rounded-full bg-[#CBD5E1]"></span>
-                    <span data-sc-dot="3" class="w-2.5 h-2.5 rounded-full bg-[#CBD5E1]"></span>
+                    <span data-sc-dot="1" class="w-2 h-2 rounded-full bg-[#3F4A28]"></span>
+                    <span data-sc-dot="2" class="w-2 h-2 rounded-full bg-[#D6CAB6]"></span>
+                    <span data-sc-dot="3" class="w-2 h-2 rounded-full bg-[#D6CAB6]"></span>
                   </div>
                 </div>
 
@@ -1321,25 +1321,52 @@ import LineIcon from "./LineIcon.astro";
           <!-- Live A4 preview next to the form (desktop); on phones the "תצוגה חיה" button opens the full preview -->
           <aside
             id="cv-live"
-            class="hidden lg:block lg:sticky lg:top-24"
+            class="hidden lg:block lg:sticky lg:top-20"
             aria-label="תצוגה חיה"
             data-i18n-aria="live_aria"
           >
-            <div class="rounded-[9px] border border-[#DFE4E0] bg-white p-3.5">
-              <div class="mb-2.5 flex items-center justify-between border-b border-[#DFE4E0] pb-2">
-                <p
-                  class="m-0 text-sm font-black text-[#111C18]"
-                  data-i18n="live_btn"
+            <div class="rounded-[10px] border border-[#E9E0D1] bg-white p-3.5 shadow-sm">
+              <div class="mb-2.5 flex items-center justify-between border-b border-[#E9E0D1] pb-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-[#5B6B3A] animate-pulse" aria-hidden="true"></span>
+                  <p
+                    class="m-0 text-sm font-black text-[#2E2118]"
+                    data-i18n="live_btn"
+                  >
+                    תצוגה חיה (A4)
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  data-cfp-open
+                  data-validate-skip
+                  class="text-xs font-extrabold text-[#3F4A28] hover:text-[#B5533C] underline underline-offset-4 bg-transparent border-0 cursor-pointer p-0"
                 >
-                  תצוגה חיה
-                </p>
-                <span class="text-[11px] font-bold text-[#0F4C3A]">A4</span>
+                  מסך מלא
+                </button>
+              </div>
+              <!-- 1-click template switcher right above the live A4 preview -->
+              <div class="mb-2.5 flex flex-wrap gap-1.5" role="group" aria-label="החלפת תבנית מהירה" data-cv-quick-templates>
+                {[
+                  { id: "classic", label: "קלאסי" },
+                  { id: "modern", label: "מודרני" },
+                  { id: "executive", label: "בכירים" },
+                  { id: "minimal", label: "נקי" },
+                ].map((t) => (
+                  <button
+                    type="button"
+                    data-quick-tmpl={t.id}
+                    class="px-2.5 py-1 rounded-[6px] border border-[#D6CAB6] bg-[#FFFBF4] text-[#2E2118] text-xs font-bold hover:bg-[#F6EFE3] hover:border-[#3F4A28] transition-colors cursor-pointer"
+                  >
+                    {t.label}
+                  </button>
+                ))}
               </div>
               <div
                 id="cv-live-stage"
                 dir="ltr"
-                class="overflow-hidden rounded-lg border border-[#DFE4E0] bg-white"
-                style="height:520px"
+                class="overflow-hidden rounded-lg border border-[#E9E0D1] bg-white shadow-inner"
+                style="height:640px"
               >
                 <div id="cv-live-sheet" style="width:794px">
                   <iframe
@@ -1353,6 +1380,38 @@ import LineIcon from "./LineIcon.astro";
                 </div>
               </div>
             </div>
+            <script is:inline>
+              (function () {
+                var bar = document.querySelector("[data-cv-quick-templates]");
+                if (!bar || bar.dataset.bound === "1") return;
+                bar.dataset.bound = "1";
+                function syncActive(id) {
+                  bar.querySelectorAll("[data-quick-tmpl]").forEach(function (b) {
+                    var on = b.getAttribute("data-quick-tmpl") === id;
+                    b.style.backgroundColor = on ? "#3F4A28" : "#FFFBF4";
+                    b.style.color = on ? "#FFFBF4" : "#2E2118";
+                    b.style.borderColor = on ? "#3F4A28" : "#D6CAB6";
+                  });
+                }
+                var inp = document.getElementById("cv-selected-template");
+                if (inp && inp.value) syncActive(inp.value);
+                bar.addEventListener("click", function (e) {
+                  var btn = e.target && e.target.closest ? e.target.closest("[data-quick-tmpl]") : null;
+                  if (!btn) return;
+                  var id = btn.getAttribute("data-quick-tmpl");
+                  if (!id) return;
+                  var pickerBtn = document.querySelector('[data-template-id="' + id + '"], [data-cv-template="' + id + '"]');
+                  if (pickerBtn && typeof pickerBtn.click === "function") {
+                    pickerBtn.click();
+                  } else if (inp) {
+                    inp.value = id;
+                    inp.dispatchEvent(new Event("change", { bubbles: true }));
+                    inp.dispatchEvent(new Event("input", { bubbles: true }));
+                  }
+                  syncActive(id);
+                });
+              })();
+            </script>
           </aside>
         </div>
       </CustomerAccountGate>
