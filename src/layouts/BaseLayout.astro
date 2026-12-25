@@ -29,7 +29,16 @@ import ServiceFaqBar from "../components/ServiceFaqBar.astro";
 import ShareBar from "../components/ShareBar.astro";
 import { shareCardFor } from "../data/share-cards";
 import { faqForPath } from "../data/service-faq";
-import { SITE_NAME, SITE_URL, SITE_DESCRIPTION, CONTACT, ANALYTICS, SEARCH_CONSOLE, SOCIAL, NAV_LINKS } from "../consts";
+import {
+  SITE_NAME,
+  SITE_URL,
+  SITE_DESCRIPTION,
+  CONTACT,
+  ANALYTICS,
+  SEARCH_CONSOLE,
+  SOCIAL,
+  NAV_LINKS,
+} from "../consts";
 import "../styles/global.css";
 import "../styles/pilot-theme.css";
 import "../styles/motion.css";
@@ -37,17 +46,29 @@ import ScrollRoad from "../components/ScrollRoad.astro";
 import NextStepBanner from "../components/NextStepBanner.astro";
 import ServiceFeedback from "../components/ServiceFeedback.astro";
 import RecommendedBadges from "../components/RecommendedBadges.astro";
-import { autoBannerServiceForPath, getRecommendationsForService, normalizeServiceKey } from "../data/serviceRecommendations";
+import {
+  autoBannerServiceForPath,
+  getRecommendationsForService,
+  normalizeServiceKey,
+} from "../data/serviceRecommendations";
 import PageByline from "../components/PageByline.astro";
 import { pageUpdatedFor } from "../data/page-updated";
 import PwaHead from "../components/PwaHead.astro";
-import { resolveServiceAccent, serviceAccentInlineStyle } from "../lib/service-accents";
+import {
+  resolveServiceAccent,
+  serviceAccentInlineStyle,
+} from "../lib/service-accents";
 
 interface Props {
   /** With noIndex: keep the page out of the index but let crawlers follow its links ("noindex, follow"). */
   noIndexFollow?: boolean;
   /** LCP images to preload at the very top of <head>, before any stylesheet (perf, 18.12.2026). */
-  preloadImages?: { href: string; media?: string; srcset?: string; sizes?: string }[];
+  preloadImages?: {
+    href: string;
+    media?: string;
+    srcset?: string;
+    sizes?: string;
+  }[];
   title: string;
   description?: string;
   image?: string;
@@ -103,32 +124,45 @@ const {
 const image = rawImage ?? ogImageProp ?? "/og/default.jpg";
 // 13.12.2026: "/" is the junction (no menu, no floating helpers). Other pages belong to אספלט שטח or אספלט ליגל.
 const isJunction = siteForPath(Astro.url.pathname) === "junction";
-const nextStepService = nextStep === false ? null : nextStep ? normalizeServiceKey(nextStep) : autoBannerServiceForPath(Astro.url.pathname);
+const nextStepService =
+  nextStep === false
+    ? null
+    : nextStep
+      ? normalizeServiceKey(nextStep)
+      : autoBannerServiceForPath(Astro.url.pathname);
 const serviceAccent = resolveServiceAccent(Astro.url.pathname);
 // NextStepBanner renders nothing when the service has no recommendations; its wrapper must not reserve space then.
-const hasNextStep = !!nextStepService && getRecommendationsForService(nextStepService, Astro.url.pathname).length > 0;
+const hasNextStep =
+  !!nextStepService &&
+  getRecommendationsForService(nextStepService, Astro.url.pathname).length > 0;
 
 const clampMeta = (text: string, max: number): string => {
   const clean = text.replace(/\s+/g, " ").trim();
   if (clean.length <= max) return clean;
   const cut = clean.slice(0, max - 1);
   const lastSpace = cut.lastIndexOf(" ");
-  const base = lastSpace > Math.floor(max * 0.55) ? cut.slice(0, lastSpace) : cut;
+  const base =
+    lastSpace > Math.floor(max * 0.55) ? cut.slice(0, lastSpace) : cut;
   return base.replace(/[\s\-–—:,|]+$/, "").trim();
 };
 
 // Normalize any separator variant ("— על האספלט") and keep the brand suffix intact without cutting mid-word ("| על").
-const normalizedTitle = title.replace(/\s*[—–\-]\s*על האספלט\s*$/u, ` | ${SITE_NAME}`).trim();
+const normalizedTitle = title
+  .replace(/\s*[—–\-]\s*על האספלט\s*$/u, ` | ${SITE_NAME}`)
+  .trim();
 const brandSuffix = ` | ${SITE_NAME}`;
 const rawBaseTitle = normalizedTitle.endsWith(brandSuffix)
   ? normalizedTitle.slice(0, -brandSuffix.length).trim()
   : normalizedTitle;
 const pageTitle = titleExact
   ? normalizedTitle
-  : normalizedTitle.includes(SITE_NAME) && !normalizedTitle.endsWith(brandSuffix)
+  : normalizedTitle.includes(SITE_NAME) &&
+      !normalizedTitle.endsWith(brandSuffix)
     ? clampMeta(normalizedTitle, 60)
     : `${clampMeta(rawBaseTitle, 60)}${brandSuffix}`;
-const metaDescription = descriptionExact ? description.replace(/\s+/g, " ").trim() : clampMeta(description, 155);
+const metaDescription = descriptionExact
+  ? description.replace(/\s+/g, " ").trim()
+  : clampMeta(description, 155);
 const shareTitle = ogTitle ?? pageTitle;
 const shareDescription = ogDescription ?? metaDescription;
 const rawCanonical = canonicalPath ?? Astro.url.pathname;
@@ -136,24 +170,42 @@ const normalizedCanonical =
   !rawCanonical || rawCanonical === "/"
     ? "/"
     : /\.[a-zA-Z0-9]+$/.test(rawCanonical)
-      ? (rawCanonical.startsWith("/") ? rawCanonical : `/${rawCanonical}`)
+      ? rawCanonical.startsWith("/")
+        ? rawCanonical
+        : `/${rawCanonical}`
       : `${(rawCanonical.startsWith("/") ? rawCanonical : `/${rawCanonical}`).replace(/\/+$/, "")}/`;
 const canonicalURL = new URL(normalizedCanonical, SITE_URL).toString();
 // Author line + last-updated date (src/data/page-updated.ts); unlisted pages show nothing.
 const pageUpdated = noIndex ? undefined : pageUpdatedFor(Astro.url.pathname);
 // Service pages share with their own card (image + wording) unless a page passed its own image.
 const shareCard = shareCardFor(Astro.url.pathname);
-const ogImage = Astro.props.image === undefined && Astro.props.ogImage === undefined && shareCard ? `/og/${shareCard.slug}.jpg` : image;
+const ogImage =
+  Astro.props.image === undefined &&
+  Astro.props.ogImage === undefined &&
+  shareCard
+    ? `/og/${shareCard.slug}.jpg`
+    : image;
 // Facebook/WhatsApp want a ~1200x630 JPG, not a multi-MB original or an SVG: use the sized twin
 // (public/og/img/<name>.jpg, made by scripts/make-og-images.mjs) when one exists for this photo.
 const ogTwin = (() => {
   if (ogImage.startsWith("/og/")) return null;
-  const base = ogImage.split("/").pop()?.replace(/\.[a-zA-Z0-9]+$/, "");
-  return base && existsSync(`${process.cwd()}/public/og/img/${base}.jpg`) ? `/og/img/${base}.jpg` : null;
+  const base = ogImage
+    .split("/")
+    .pop()
+    ?.replace(/\.[a-zA-Z0-9]+$/, "");
+  return base && existsSync(`${process.cwd()}/public/og/img/${base}.jpg`)
+    ? `/og/img/${base}.jpg`
+    : null;
 })();
-const svgTwin = ogImage.endsWith(".svg") && existsSync(`${process.cwd()}/public${ogImage.slice(0, -4)}.jpg`) ? `${ogImage.slice(0, -4)}.jpg` : null;
+const svgTwin =
+  ogImage.endsWith(".svg") &&
+  existsSync(`${process.cwd()}/public${ogImage.slice(0, -4)}.jpg`)
+    ? `${ogImage.slice(0, -4)}.jpg`
+    : null;
 const ogImageShare = ogTwin ?? svgTwin ?? ogImage;
-const ogSized = ogImageShare.startsWith("/og/") || ogImageShare.startsWith("/images/services/");
+const ogSized =
+  ogImageShare.startsWith("/og/") ||
+  ogImageShare.startsWith("/images/services/");
 const resolvedOgWidth = ogImageWidth ?? 1200;
 const resolvedOgHeight = ogImageHeight ?? 630;
 // Bump when the /og/ cards are redrawn: Facebook caches an image by its URL.
@@ -170,12 +222,15 @@ const ogImageURL = new URL(ogNeedsVersion ? `${ogImageShare}?v=${OG_CARDS_VERSIO
 const crumbPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
 // Pages that show their own FAQ block (and its FAQPage schema) skip the shared bar: one FAQ per page (SEO, 18.12.2026).
 const OWN_FAQ_PATHS = new Set(["/services/lectures"]);
-const serviceFaq = OWN_FAQ_PATHS.has(Astro.url.pathname.replace(/\/+$/, "")) ? null : faqForPath(Astro.url.pathname);
-const crumbHrefPath = (href: string) => href.split("#")[0].replace(/\/+$/, "") || "/";
+const serviceFaq = OWN_FAQ_PATHS.has(Astro.url.pathname.replace(/\/+$/, ""))
+  ? null
+  : faqForPath(Astro.url.pathname);
+const crumbHrefPath = (href: string) =>
+  href.split("#")[0].replace(/\/+$/, "") || "/";
 const crumbGroupHref: Record<string, string> = {
   "סוכני שטח": "/services/#field-people",
   "שירותי סוכנים": "/services/#field-people",
-  "מעסיקים": "/services/#employers",
+  מעסיקים: "/services/#employers",
   "שירותים למעסיקים": "/services/#employers",
   "המחלקה המשפטית": "/services/",
   "עזרה משפטית בלי עורך דין": "/services/#services-legal",
@@ -195,17 +250,37 @@ let navCrumbs: { label: string; href: string }[] | null = null;
 // CVs are for every profession, not only field agents: their own trail instead of the menu group.
 const CV_CRUMBS: Record<string, { label: string; href: string }[]> = {
   "/services/cv": [{ label: "קורות חיים", href: "/services/cv/" }],
-  "/services/cv-custom": [{ label: "קורות חיים", href: "/services/cv/" }, { label: "בניית קורות חיים מאפס", href: "/services/cv-custom/" }],
-  "/services/executive-resume": [{ label: "קורות חיים", href: "/services/cv/" }, { label: "קורות חיים לבכירים", href: "/services/executive-resume/" }],
+  "/services/cv-custom": [
+    { label: "קורות חיים", href: "/services/cv/" },
+    { label: "בניית קורות חיים מאפס", href: "/services/cv-custom/" },
+  ],
+  "/services/executive-resume": [
+    { label: "קורות חיים", href: "/services/cv/" },
+    { label: "קורות חיים לבכירים", href: "/services/executive-resume/" },
+  ],
 };
 // Pages outside the menu groups that still need a way back (UX audit 23.10.2026).
 const EXTRA_CRUMBS: Record<string, { label: string; href: string }[]> = {
-  "/services/statement-of-defense": [{ label: "תביעה קטנה: הגשה והגנה", href: "/services/small-claim-filing/" }, { label: "כתב הגנה בתביעה קטנה", href: "/services/statement-of-defense/" }],
-  "/services/employer-claim": [{ label: "בירור זכויות ופנייה למעסיק", href: "/services/employer-claim/" }],
+  "/services/statement-of-defense": [
+    { label: "תביעה קטנה: הגשה והגנה", href: "/services/small-claim-filing/" },
+    { label: "כתב הגנה בתביעה קטנה", href: "/services/statement-of-defense/" },
+  ],
+  "/services/employer-claim": [
+    { label: "בירור זכויות ופנייה למעסיק", href: "/services/employer-claim/" },
+  ],
   "/tools/deadlines": [{ label: "מחשבון מועדים", href: "/tools/deadlines/" }],
-  "/tools/interview-questions": [{ label: "10 שאלות לראיון סוכן שטח", href: "/tools/interview-questions/" }],
-  "/tools/onboarding-checklist": [{ label: "צ׳קליסט חפיפה", href: "/tools/onboarding-checklist/" }],
-  "/services/field-agent-calculator": [{ label: "מחשבון שכר לסוכן שטח", href: "/services/field-agent-calculator/" }],
+  "/tools/interview-questions": [
+    { label: "10 שאלות לראיון סוכן שטח", href: "/tools/interview-questions/" },
+  ],
+  "/tools/onboarding-checklist": [
+    { label: "צ׳קליסט חפיפה", href: "/tools/onboarding-checklist/" },
+  ],
+  "/services/field-agent-calculator": [
+    {
+      label: "מחשבון שכר לסוכן שטח",
+      href: "/services/field-agent-calculator/",
+    },
+  ],
   "/shetach/jobs": [{ label: "משרות לסוכני שטח", href: "/shetach/jobs/" }],
   "/contact": [{ label: "צור קשר", href: "/contact/" }],
   "/ask": [{ label: "יש לי שאלה", href: "/ask/" }],
@@ -227,74 +302,120 @@ if (!isJunction && !ownBreadcrumbs) {
     if (CV_CRUMBS[crumbPath]) pageTrail = CV_CRUMBS[crumbPath];
     else if (EXTRA_CRUMBS[crumbPath]) pageTrail = EXTRA_CRUMBS[crumbPath];
     for (const group of pageTrail ? [] : NAV_LINKS) {
-      const child = group.children?.find((c) => crumbHrefPath(c.href) === crumbPath);
+      const child = group.children?.find(
+        (c) => crumbHrefPath(c.href) === crumbPath,
+      );
       if (child && crumbPath !== "/") {
-        pageTrail = [
-          { label: child.label, href: child.href },
-        ];
+        pageTrail = [{ label: child.label, href: child.href }];
         break;
       }
     }
     if (!pageTrail) {
-      pageTrail = [{ label: rawBaseTitle || pageTitle, href: normalizedCanonical }];
+      pageTrail = [
+        { label: rawBaseTitle || pageTitle, href: normalizedCanonical },
+      ];
     }
-    navCrumbs = pageTrail[0]?.href === wingCrumb.href ? pageTrail : [wingCrumb, ...pageTrail];
+    navCrumbs =
+      pageTrail[0]?.href === wingCrumb.href
+        ? pageTrail
+        : [wingCrumb, ...pageTrail];
   }
 }
 
 const isArabicPage = /^\/ar(\/|$)/.test(Astro.url.pathname);
 const isServicePage = /^\/(ar\/)?(services|goready|appeal|trainings|tools|database|templates|documents|match|small-claims|legal-ai|b2b|submission-guides)(\/|$)/.test(Astro.url.pathname);
-const isDocServicePage = /^\/(ar\/)?(documents|templates|goready|services\/(small-claim-filing|statement-of-defense|before-you-sign|contract-construction|driver-shield|employer-claim|deposit-recovery|flight-compensation|worsened-terms|labor|cv|cv-custom|executive-resume)|tools\/resume-builder)(\/|$)/.test(Astro.url.pathname);
-const isCvServicePage = /^\/(ar\/)?services\/(cv|cv-custom|cv-polish|cv-senior|executive-resume)(\/|$)/.test(Astro.url.pathname);
-const needsFormAssets = isServicePage || /^\/(?:ar\/)?(?:contact|account|goready|ask)(\/|$)/.test(Astro.url.pathname);
+const isDocServicePage =
+  /^\/(ar\/)?(documents|templates|goready|services\/(small-claim-filing|statement-of-defense|before-you-sign|contract-construction|driver-shield|employer-claim|deposit-recovery|flight-compensation|worsened-terms|labor|cv|cv-custom|executive-resume)|tools\/resume-builder)(\/|$)/.test(
+    Astro.url.pathname,
+  );
+const isCvServicePage =
+  /^\/(ar\/)?services\/(cv|cv-custom|cv-polish|cv-senior|executive-resume)(\/|$)/.test(
+    Astro.url.pathname,
+  );
+const needsFormAssets =
+  isServicePage ||
+  /^\/(?:ar\/)?(?:contact|account|goready|ask)(\/|$)/.test(Astro.url.pathname);
 // Lecture announcement bar (19.12.2026, updated 21.12.2026): shown on "/" (homeV2) as well as content hubs;
 // not on the lecture page itself (a service page) and not on any form page.
 const showLectureBar =
   (!isJunction || homeV2) &&
   !isArabicPage &&
   !needsFormAssets &&
-  !/^\/(?:register|refund-request|refund|cv-entry|cv-preview|doc-preview|email|offline|404)(\/|$)/.test(Astro.url.pathname);
-const showFeedbackCard = isServicePage || /^\/(?:ar\/)?(?:ask|database|account)?\/?$/.test(Astro.url.pathname);
+  !/^\/(?:register|refund-request|refund|cv-entry|cv-preview|doc-preview|email|offline|404)(\/|$)/.test(
+    Astro.url.pathname,
+  );
+const showFeedbackCard =
+  isServicePage ||
+  /^\/(?:ar\/)?(?:ask|database|account)?\/?$/.test(Astro.url.pathname);
 
 // Bilingual Hebrew <-> Arabic pairs for hreflang links (only indexable pairs so hreflang is strictly reciprocal)
-const BILINGUAL_HE_PATHS = new Set([
-  "/goready/",
-]);
+const BILINGUAL_HE_PATHS = new Set(["/goready/"]);
 const BILINGUAL_CUSTOM_MAP: Record<string, { he: string; ar: string }> = {};
 const customPair = BILINGUAL_CUSTOM_MAP[normalizedCanonical];
-const heCounterpart = isArabicPage ? normalizedCanonical.replace(/^\/ar/, "") || "/" : normalizedCanonical;
-const hasBilingualPair = !noIndex && (Boolean(customPair) || BILINGUAL_HE_PATHS.has(heCounterpart));
-const hreflangHeUrl = hasBilingualPair ? new URL(customPair ? customPair.he : heCounterpart, SITE_URL).toString() : null;
-const hreflangArUrl = hasBilingualPair ? new URL(customPair ? customPair.ar : `/ar${heCounterpart}`, SITE_URL).toString() : null;
+const heCounterpart = isArabicPage
+  ? normalizedCanonical.replace(/^\/ar/, "") || "/"
+  : normalizedCanonical;
+const hasBilingualPair =
+  !noIndex && (Boolean(customPair) || BILINGUAL_HE_PATHS.has(heCounterpart));
+const hreflangHeUrl = hasBilingualPair
+  ? new URL(customPair ? customPair.he : heCounterpart, SITE_URL).toString()
+  : null;
+const hreflangArUrl = hasBilingualPair
+  ? new URL(
+      customPair ? customPair.ar : `/ar${heCounterpart}`,
+      SITE_URL,
+    ).toString()
+  : null;
 
 // Real BreadcrumbList JSON-LD for every non-home page (no invented data)
-const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs ? {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  name: isArabicPage ? "مسار التنقل" : "פירורי לחם",
-  itemListElement: [
-    { "@type": "ListItem", position: 1, name: isArabicPage ? "الرئيسية" : "דף הבית", item: `${SITE_URL}/` },
-    ...(navCrumbs
-      ? navCrumbs.map((c, idx) => ({
-          "@type": "ListItem",
-          position: idx + 2,
-          name: c.label?.trim() || pageTitle,
-          item: new URL(c.href, SITE_URL).toString(),
-        }))
-      : [{ "@type": "ListItem", position: 2, name: pageTitle, item: canonicalURL }]),
-  ],
-} : null;
+const breadcrumbLd =
+  normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs
+    ? {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        name: isArabicPage ? "مسار التنقل" : "פירורי לחם",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: isArabicPage ? "الرئيسية" : "דף הבית",
+            item: `${SITE_URL}/`,
+          },
+          ...(navCrumbs
+            ? navCrumbs.map((c, idx) => ({
+                "@type": "ListItem",
+                position: idx + 2,
+                name: c.label?.trim() || pageTitle,
+                item: new URL(c.href, SITE_URL).toString(),
+              }))
+            : [
+                {
+                  "@type": "ListItem",
+                  position: 2,
+                  name: pageTitle,
+                  item: canonicalURL,
+                },
+              ]),
+        ],
+      }
+    : null;
 ---
 
 <!doctype html>
-<html lang={isArabicPage ? "ar" : "he"} dir="rtl" class="overflow-x-clip max-w-[100vw] w-full bg-slate-50">
+<html
+  lang={isArabicPage ? "ar" : "he"}
+  dir="rtl"
+  class="overflow-x-clip max-w-[100vw] w-full bg-slate-50"
+>
   <head>
     <meta charset="UTF-8" />
     <meta name="theme-color" content="#F8FAFC" />
     <meta name="color-scheme" content="only light" />
     <style is:inline>
-      :root, html, body {
-        background-color: #F8FAFC;
+      :root,
+      html,
+      body {
+        background-color: #f8fafc;
         color-scheme: only light;
       }
       ::view-transition,
@@ -302,7 +423,7 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
       ::view-transition-image-pair(root),
       ::view-transition-old(root),
       ::view-transition-new(root) {
-        background-color: #F8FAFC;
+        background-color: #f8fafc;
       }
     </style>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -313,25 +434,41 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
         var w = "field";
         try {
           var p = location.pathname;
-          if (/^\/legal(\/|$)/.test(p)) localStorage.setItem("ah-world", "legal");
-          else if (/^\/shetach(\/|$)/.test(p)) localStorage.setItem("ah-world", "field");
+          if (/^\/legal(\/|$)/.test(p))
+            localStorage.setItem("ah-world", "legal");
+          else if (/^\/shetach(\/|$)/.test(p))
+            localStorage.setItem("ah-world", "field");
           if (localStorage.getItem("ah-world") === "legal") w = "legal";
         } catch (_) {}
         document.documentElement.setAttribute("data-world", w);
       })();
     </script>
     {preloadImages.map((p) => (
-      <link rel="preload" as="image" href={p.href} media={p.media} imagesrcset={p.srcset} imagesizes={p.sizes} fetchpriority="high" />
+      <link
+        rel="preload"
+        as="image"
+        href={p.href}
+        media={p.media}
+        imagesrcset={p.srcset}
+        imagesizes={p.sizes}
+        fetchpriority="high"
+      />
     ))}
     <meta name="msvalidate.01" content="C703F1B87B05671DB7D85CA961518388" />
     <meta name="geo.region" content="IL" />
     <meta name="geo.placename" content="Israel" />
     {SEARCH_CONSOLE.googleSiteVerification && (
-      <meta name="google-site-verification" content={SEARCH_CONSOLE.googleSiteVerification} />
+      <meta
+        name="google-site-verification"
+        content={SEARCH_CONSOLE.googleSiteVerification}
+      />
     )}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <PwaHead />
-    <link rel="canonical" href={`https://al-haasfalt.com${normalizedCanonical}`} />
+    <link
+      rel="canonical"
+      href={`https://al-haasfalt.com${normalizedCanonical}`}
+    />
     {hreflangHeUrl && hreflangArUrl && (
       <>
         <link rel="alternate" hreflang="he" href={hreflangHeUrl} />
@@ -341,9 +478,11 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
     )}
     <!-- www/http -> https://al-haasfalt.com is a server 301 (worker.ts wwwToApexRedirect); no client-side redirect (SEO, 18.12.2026). -->
     <script is:inline>
-      if (typeof window !== 'undefined' && !window.location.hash) {
-        if ('scrollRestoration' in history) {
-          try { history.scrollRestoration = 'manual'; } catch (_) {}
+      if (typeof window !== "undefined" && !window.location.hash) {
+        if ("scrollRestoration" in history) {
+          try {
+            history.scrollRestoration = "manual";
+          } catch (_) {}
         }
         window.scrollTo(0, 0);
       }
@@ -352,15 +491,25 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
       (function () {
         try {
           var d = document.documentElement;
-          if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && !d.classList.contains("ah-stop-motion")) {
+          if (
+            !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+            !d.classList.contains("ah-stop-motion")
+          ) {
             d.classList.add("js-reveal");
             // Fail-safe: never leave content hidden if the reveal script did not start.
-            setTimeout(function () { if (!window.__revealReady) d.classList.remove("js-reveal"); }, 2500);
+            setTimeout(function () {
+              if (!window.__revealReady) d.classList.remove("js-reveal");
+            }, 2500);
           }
         } catch (_) {}
       })();
     </script>
-    {noIndex && <meta name="robots" content={noIndexFollow ? "noindex, follow" : "noindex, nofollow"} />}
+    {noIndex && (
+      <meta
+        name="robots"
+        content={noIndexFollow ? "noindex, follow" : "noindex, nofollow"}
+      />
+    )}
 
     <title>{pageTitle}</title>
     <meta name="description" content={metaDescription} />
@@ -370,16 +519,31 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
     <meta property="og:title" content={shareTitle} />
     <meta property="og:description" content={shareDescription} />
     <meta property="og:image" content={ogImageURL} />
-    <meta property="og:image:type" content={ogImageShare.endsWith(".png") ? "image/png" : ogImageShare.endsWith(".webp") ? "image/webp" : "image/jpeg"} />
-    {ogSized && <meta property="og:image:width" content={String(resolvedOgWidth)} />}
-    {ogSized && <meta property="og:image:height" content={String(resolvedOgHeight)} />}
+    <meta
+      property="og:image:type"
+      content={
+        ogImageShare.endsWith(".png")
+          ? "image/png"
+          : ogImageShare.endsWith(".webp")
+            ? "image/webp"
+            : "image/jpeg"
+      }
+    />
+    {ogSized && (
+      <meta property="og:image:width" content={String(resolvedOgWidth)} />
+    )}
+    {ogSized && (
+      <meta property="og:image:height" content={String(resolvedOgHeight)} />
+    )}
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:locale" content="he_IL" />
     <meta property="og:site_name" content={SITE_NAME} />
     {ogType === "article" && publishedTime && (
       <meta property="article:published_time" content={publishedTime} />
     )}
-    {ogType === "article" && <meta property="article:author" content="עודד פרץ" />}
+    {ogType === "article" && (
+      <meta property="article:author" content="עודד פרץ" />
+    )}
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={shareTitle} />
@@ -396,7 +560,12 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
       media="print"
       onload="this.media='all'"
     />
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;800&display=swap" /></noscript>
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;800&display=swap"
+      />
+    </noscript>
 
     {(() => {
       const orgNode = {
@@ -432,59 +601,73 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
         isPartOf: { "@id": "https://al-haasfalt.com/#website" },
         about: { "@id": "https://al-haasfalt.com/#organization" },
       };
-      const graph: Record<string, unknown>[] = [orgNode, websiteNode, webPageNode];
+      const graph: Record<string, unknown>[] = [
+        orgNode,
+        websiteNode,
+        webPageNode,
+      ];
       if (breadcrumbLd) {
-        const { "@context": _ctx, ...bc } = breadcrumbLd as Record<string, unknown>;
+        const { "@context": _ctx, ...bc } = breadcrumbLd as Record<
+          string,
+          unknown
+        >;
         graph.push({ "@id": `${canonicalURL}#breadcrumb`, ...bc });
       }
       return (
         <script
           type="application/ld+json"
-          set:html={JSON.stringify({ "@context": "https://schema.org", "@graph": graph })}
+          set:html={JSON.stringify({
+            "@context": "https://schema.org",
+            "@graph": graph,
+          })}
         />
       );
     })()}
 
     {/* Analytics stay off until an ID is set in src/consts.ts. Consent Mode defaults to denied (lib/analytics.ts). */}
     {(ANALYTICS.gtmContainerId || ANALYTICS.gaMeasurementId) && (
-      <script is:inline set:html={consentBootstrap(ANALYTICS.gtmContainerId ? "" : ANALYTICS.gaMeasurementId)} />
+      <script
+        is:inline
+        set:html={consentBootstrap(
+          ANALYTICS.gtmContainerId ? "" : ANALYTICS.gaMeasurementId,
+        )}
+      />
     )}
-    {
-      ANALYTICS.gtmContainerId && (
-        <script
-          is:inline
-          set:html={`(function(w,d,s,l,i){function loadGtm(){if(w.__ahGtmLoaded)return;w.__ahGtmLoaded=true;w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);}try{if(localStorage.getItem('asphalt_cookie_consent')==='accepted'){loadGtm();}}catch(_){}d.addEventListener('ah:consent-granted',loadGtm);})(window,document,'script','dataLayer','${ANALYTICS.gtmContainerId}');`}
-        />
-      )
-    }
+    {ANALYTICS.gtmContainerId && (
+      <script
+        is:inline
+        set:html={`(function(w,d,s,l,i){function loadGtm(){if(w.__ahGtmLoaded)return;w.__ahGtmLoaded=true;w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);}try{if(localStorage.getItem('asphalt_cookie_consent')==='accepted'){loadGtm();}}catch(_){}d.addEventListener('ah:consent-granted',loadGtm);})(window,document,'script','dataLayer','${ANALYTICS.gtmContainerId}');`}
+      />
+    )}
     {/* Microsoft Clarity heatmaps & UX recordings (loaded only after cookie consent, never before) */}
     <script
       is:inline
       set:html={`(function(c,l,a,r,i){function loadClarity(){if(c.__ahClarityLoaded)return;c.__ahClarityLoaded=true;c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments);};var t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;var y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);}try{if(localStorage.getItem('asphalt_cookie_consent')==='accepted'){loadClarity();}}catch(_){}l.addEventListener('ah:consent-granted',loadClarity);})(window,document,'clarity','script','zy8sqcm76u');`}
     />
-
     <noscript>
       <style>
-        .reveal, .scroll-fade-item { opacity: 1 !important; transform: none !important; }
+        .reveal,
+        .scroll-fade-item {
+          opacity: 1 !important;
+          transform: none !important;
+        }
       </style>
     </noscript>
 
     <slot name="head" />
   </head>
   <body class="min-h-screen flex flex-col bg-slate-50 overflow-x-clip max-w-[100vw] w-full relative">
-    {
-      ANALYTICS.gtmContainerId && (
-        <noscript>
-          <iframe
-            src={`https://www.googletagmanager.com/ns.html?id=${ANALYTICS.gtmContainerId}`}
-            height="0"
-            width="0"
-            style="display:none;visibility:hidden"
-            title="Google Tag Manager"
-          />
-        </noscript>
-      )
-    }
+    {ANALYTICS.gtmContainerId && (
+      <noscript>
+        <iframe
+          src={`https://www.googletagmanager.com/ns.html?id=${ANALYTICS.gtmContainerId}`}
+          height="0"
+          width="0"
+          style="display:none;visibility:hidden"
+          title="Google Tag Manager"
+        />
+      </noscript>
+    )}
     <a
       href="#main-content"
       class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:right-2 focus:z-[100] focus:bg-accent-gold focus:text-text-dark focus:px-4 focus:py-2 focus:rounded-lg focus:font-semibold"
@@ -498,7 +681,9 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
       id="main-content"
       class="flex-1 w-full max-w-[100vw] overflow-x-clip pb-6 md:pb-0"
       data-service-accent={serviceAccent?.id}
-      style={serviceAccent ? serviceAccentInlineStyle(serviceAccent.id) : undefined}
+      style={
+        serviceAccent ? serviceAccentInlineStyle(serviceAccent.id) : undefined
+      }
     >
       {navCrumbs && (
         <div class="site-crumbs-strip">
@@ -509,20 +694,37 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
       )}
       {/* 19.12.2026: the family band under the crumbs repeated the crumbs + H1; one breadcrumb and the H1 are enough. */}
       <slot />
-      {pageUpdated && <PageByline updated={pageUpdated} title={pageTitle} description={description} url={canonicalURL} />}
+      {pageUpdated && (
+        <PageByline
+          updated={pageUpdated}
+          title={pageTitle}
+          description={description}
+          url={canonicalURL}
+        />
+      )}
       {serviceFaq && <ServiceFaqBar items={serviceFaq} />}
       {hasNextStep && (
-        <section class="compact-block max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-6 pb-2" aria-label="הצעד הבא">
+        <section
+          class="compact-block max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-6 pb-2"
+          aria-label="הצעד הבא"
+        >
           <NextStepBanner service={nextStepService} markCompletedOnMount />
         </section>
       )}
       {isServicePage && (
-        <section class="compact-block max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-4" aria-label="שיתוף והצטרפות">
+        <section
+          class="compact-block max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-4"
+          aria-label="שיתוף והצטרפות"
+        >
           <ShareBar title={pageTitle} message={shareCard?.message} />
         </section>
       )}
       {showFeedbackCard && (
-        <ServiceFeedback serviceName={pageTitle} servicePath={normalizedCanonical} isArabic={isArabicPage} />
+        <ServiceFeedback
+          serviceName={pageTitle}
+          servicePath={normalizedCanonical}
+          isArabic={isArabicPage}
+        />
       )}
     </main>
     <Footer full={homeV2} />
@@ -530,9 +732,13 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
     <MobileBottomBar />
     <CookieBanner />
     {isArabicPage && <SiteChromeAr />}
-    {isServicePage && !isCvServicePage && !quietChrome && <LegalTechDisclaimerModal />}
+    {isServicePage && !isCvServicePage && !quietChrome && (
+      <LegalTechDisclaimerModal />
+    )}
     {/* Virtual assistant "עודד" (Stage 2.8): shown on content/home pages, never over Konus on form pages. */}
-    {!needsFormAssets && !/^\/404\/?$/.test(Astro.url.pathname) && <OdedAssistantWidget />}
+    {!needsFormAssets && !/^\/404\/?$/.test(Astro.url.pathname) && (
+      <OdedAssistantWidget />
+    )}
     {/* Konus (form helper): acts only on forms in <main>, next to the active field. */}
     <FormHelper />
     {!quietChrome && <ServicesPortalModal />}
@@ -551,29 +757,52 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
           var main = document.querySelector("main");
           if (!main) return;
           var seq = 0;
-          main.querySelectorAll("input, select, textarea").forEach(function (el) {
-            var type = (el.getAttribute("type") || "").toLowerCase();
-            if (type === "hidden" || type === "submit" || type === "button" || type === "reset") return;
-            if (el.getAttribute("aria-label") || el.getAttribute("aria-labelledby")) return;
-            if (el.closest("label")) return;
-            if (el.id && main.querySelector('label[for="' + CSS.escape(el.id) + '"]')) return;
-            var prev = el.previousElementSibling;
-            if (prev && prev.tagName === "LABEL" && !prev.getAttribute("for")) {
-              if (!el.id) el.id = "alh-a11y-" + (++seq);
-              prev.setAttribute("for", el.id);
-              return;
-            }
-            var parentLabel = el.parentElement && el.parentElement.querySelector(":scope > label:not([for])");
-            if (parentLabel) {
-              if (!el.id) el.id = "alh-a11y-" + (++seq);
-              parentLabel.setAttribute("for", el.id);
-              return;
-            }
-            var ph = el.getAttribute("placeholder");
-            if (ph && ph.trim()) el.setAttribute("aria-label", ph.trim());
-          });
+          main
+            .querySelectorAll("input, select, textarea")
+            .forEach(function (el) {
+              var type = (el.getAttribute("type") || "").toLowerCase();
+              if (
+                type === "hidden" ||
+                type === "submit" ||
+                type === "button" ||
+                type === "reset"
+              )
+                return;
+              if (
+                el.getAttribute("aria-label") ||
+                el.getAttribute("aria-labelledby")
+              )
+                return;
+              if (el.closest("label")) return;
+              if (
+                el.id &&
+                main.querySelector('label[for="' + CSS.escape(el.id) + '"]')
+              )
+                return;
+              var prev = el.previousElementSibling;
+              if (
+                prev &&
+                prev.tagName === "LABEL" &&
+                !prev.getAttribute("for")
+              ) {
+                if (!el.id) el.id = "alh-a11y-" + ++seq;
+                prev.setAttribute("for", el.id);
+                return;
+              }
+              var parentLabel =
+                el.parentElement &&
+                el.parentElement.querySelector(":scope > label:not([for])");
+              if (parentLabel) {
+                if (!el.id) el.id = "alh-a11y-" + ++seq;
+                parentLabel.setAttribute("for", el.id);
+                return;
+              }
+              var ph = el.getAttribute("placeholder");
+              if (ph && ph.trim()) el.setAttribute("aria-label", ph.trim());
+            });
         }
-        if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wireOrphanLabels);
+        if (document.readyState === "loading")
+          document.addEventListener("DOMContentLoaded", wireOrphanLabels);
         else wireOrphanLabels();
       })();
     </script>
@@ -587,7 +816,12 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
     <GatedClick />
     <LivePrices />
     <AccessibilityWidget />
-        <button type="button" id="back-to-top" class="back-to-top" aria-label="חזרה לראש העמוד">
+    <button
+      type="button"
+      id="back-to-top"
+      class="back-to-top"
+      aria-label="חזרה לראש העמוד"
+    >
       ↑
     </button>
 
@@ -595,7 +829,9 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
       // Phones: stack bottom bar / cookie banner / floating buttons without overlap.
       import { installMobileFloatStack } from "../lib/mobile-float-stack";
       installMobileFloatStack();
-      document.addEventListener("astro:page-load", () => installMobileFloatStack());
+      document.addEventListener("astro:page-load", () =>
+        installMobileFloatStack(),
+      );
     </script>
 
     <script>
@@ -610,11 +846,17 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
       import { initReveal } from "../scripts/reveal";
       function initRoadSignature() {
         initReveal();
-        const dividers = Array.from(document.querySelectorAll<HTMLElement>("[data-road-divider]"));
-        if (dividers.length === 0 || !("IntersectionObserver" in window)) return;
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const dividers = Array.from(
+          document.querySelectorAll<HTMLElement>("[data-road-divider]"),
+        );
+        if (dividers.length === 0 || !("IntersectionObserver" in window))
+          return;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+          return;
         const io = new IntersectionObserver((entries) => {
-          entries.forEach((entry) => entry.target.classList.toggle("is-live", entry.isIntersecting));
+          entries.forEach((entry) =>
+            entry.target.classList.toggle("is-live", entry.isIntersecting),
+          );
         });
         dividers.forEach((el) => io.observe(el));
       }
@@ -628,15 +870,26 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
         const prefersReducedMotion =
           window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
           document.documentElement.classList.contains("ah-stop-motion");
-        const revealTargets = Array.from(document.querySelectorAll<HTMLElement>(".reveal"));
-        const autoSelectors = ".svc-list-card, .portal-grid-card, .doc-card, .blog-card, .next-step-banner, .home-subtle-banner, .home-tool-pill, .home-fams li";
-        const autoTargets = document.documentElement.lang === "he"
-          ? Array.from(document.querySelectorAll<HTMLElement>(autoSelectors)).filter((el) => {
-              if (el.classList.contains("reveal") || el.closest("#hero-section") || el.closest("[data-reveal-group], [data-reveal-item]")) return false;
-              const rect = el.getBoundingClientRect();
-              return rect.top >= window.innerHeight * 0.95;
-            })
-          : [];
+        const revealTargets = Array.from(
+          document.querySelectorAll<HTMLElement>(".reveal"),
+        );
+        const autoSelectors =
+          ".svc-list-card, .portal-grid-card, .doc-card, .blog-card, .next-step-banner, .home-subtle-banner, .home-tool-pill, .home-fams li";
+        const autoTargets =
+          document.documentElement.lang === "he"
+            ? Array.from(
+                document.querySelectorAll<HTMLElement>(autoSelectors),
+              ).filter((el) => {
+                if (
+                  el.classList.contains("reveal") ||
+                  el.closest("#hero-section") ||
+                  el.closest("[data-reveal-group], [data-reveal-item]")
+                )
+                  return false;
+                const rect = el.getBoundingClientRect();
+                return rect.top >= window.innerHeight * 0.95;
+              })
+            : [];
 
         if (!prefersReducedMotion) {
           autoTargets.forEach((el) => el.classList.add("scroll-fade-item"));
@@ -667,14 +920,22 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
         }
 
         // Count-up animation for stat numbers
-        const countTargets = Array.from(document.querySelectorAll<HTMLElement>("[data-countup]"));
+        const countTargets = Array.from(
+          document.querySelectorAll<HTMLElement>("[data-countup]"),
+        );
         if (countTargets.length > 0) {
           const prefersReducedMotion =
-          window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-          document.documentElement.classList.contains("ah-stop-motion");
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+            document.documentElement.classList.contains("ah-stop-motion");
           const animateCount = (el: HTMLElement) => {
             if (el.dataset.counted === "1") return;
-            const getRaw = () => (el.getAttribute("data-live-target") || el.getAttribute("data-countup") || el.textContent || "").trim();
+            const getRaw = () =>
+              (
+                el.getAttribute("data-live-target") ||
+                el.getAttribute("data-countup") ||
+                el.textContent ||
+                ""
+              ).trim();
             const initial = getRaw();
             const match0 = initial.match(/^([^\d]*)([\d,]+)(.*)$/);
             if (!match0 || prefersReducedMotion) {
@@ -738,19 +999,25 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
         if (!btn) return;
         const sync = () => {
           const deepMark = Math.max(900, Math.round(window.innerHeight * 1.35));
-          const longPage = document.documentElement.scrollHeight > window.innerHeight * 1.75;
-          btn.classList.toggle("is-visible", longPage && window.scrollY > deepMark);
+          const longPage =
+            document.documentElement.scrollHeight > window.innerHeight * 1.75;
+          btn.classList.toggle(
+            "is-visible",
+            longPage && window.scrollY > deepMark,
+          );
         };
         window.addEventListener("scroll", sync, { passive: true });
         window.addEventListener("resize", sync, { passive: true });
-        btn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+        btn.addEventListener("click", () =>
+          window.scrollTo({ top: 0, behavior: "smooth" }),
+        );
         sync();
       }
       initBackToTop();
       document.addEventListener("astro:page-load", initBackToTop);
 
       // Fast Navigation Link Prefetching (Hover, Touchstart, Focus)
-      (function() {
+      (function () {
         const prefetched = new Set();
         function prefetchUrl(url) {
           if (!url || prefetched.has(url)) return;
@@ -767,17 +1034,32 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
           } catch (_) {}
         }
         function onPointerIntent(e) {
-          const a = e.target && e.target.closest ? e.target.closest("a[href^='/'], [data-astro-prefetch]") : null;
+          const a =
+            e.target && e.target.closest
+              ? e.target.closest("a[href^='/'], [data-astro-prefetch]")
+              : null;
           if (a && a.href) prefetchUrl(a.href);
         }
-        document.addEventListener("mouseover", onPointerIntent, { passive: true });
-        document.addEventListener("touchstart", onPointerIntent, { passive: true });
-        document.addEventListener("focusin", onPointerIntent, { passive: true });
+        document.addEventListener("mouseover", onPointerIntent, {
+          passive: true,
+        });
+        document.addEventListener("touchstart", onPointerIntent, {
+          passive: true,
+        });
+        document.addEventListener("focusin", onPointerIntent, {
+          passive: true,
+        });
       })();
     </script>
 
     <script>
-      import { captureAttribution, recordMarketingEvent, flushMarketingEvents, hasTrackingConsent, clearMarketingStorage } from "../lib/marketing-attribution";
+      import {
+        captureAttribution,
+        recordMarketingEvent,
+        flushMarketingEvents,
+        hasTrackingConsent,
+        clearMarketingStorage,
+      } from "../lib/marketing-attribution";
 
       // Internal tracking only after cookie consent. No consent: nothing is written or sent.
       function initMarketing() {
@@ -812,8 +1094,10 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
 
       // Drop-off measurement: the wizard reports each step, the payment box a payment.
       document.addEventListener("ah:flow", (event) => {
-        const d = (event as CustomEvent<{ type?: string; step?: number }>).detail || {};
-        if (d.type === "FORM_STEP" && Number.isInteger(d.step)) recordMarketingEvent("FORM_STEP", `#step-${d.step}`);
+        const d =
+          (event as CustomEvent<{ type?: string; step?: number }>).detail || {};
+        if (d.type === "FORM_STEP" && Number.isInteger(d.step))
+          recordMarketingEvent("FORM_STEP", `#step-${d.step}`);
         else if (d.type === "PAID") {
           recordMarketingEvent("PAID");
           flushMarketingEvents();
@@ -825,19 +1109,32 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
       });
       window.addEventListener("pagehide", () => flushMarketingEvents());
     </script>
-      <script is:inline>
+    <script is:inline>
       // Stage 1.6 (21.12.2026): business counts come from the single build-time source (src/data/database_counts.json)
       // so static HTML and hydrated DOM show the exact same number across /, /shetach/, /services/, /database/ and /blog/.
     </script>
     <script is:inline>
       // Enhance every horizontal selection rail across all pages & languages with large side scroll buttons + edge fade cues.
       (function () {
-        var SELECTOR = ".cv-tmpl-row, .cfp-cards, .cvpath, .scpath, .cvg-filters, .lg-filters, .hc-quick, .home-blog-row, [data-hscroll-rail]";
-        var CHEV_LEFT = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
-        var CHEV_RIGHT = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>';
+        var SELECTOR =
+          ".cv-tmpl-row, .cfp-cards, .cvpath, .scpath, .cvg-filters, .lg-filters, .hc-quick, .home-blog-row, [data-hscroll-rail]";
+        var CHEV_LEFT =
+          '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+        var CHEV_RIGHT =
+          '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>';
         var lang = document.documentElement.getAttribute("lang") || "he";
-        var lblLeft = lang === "en" ? "Scroll left" : lang === "ar" ? "التمرير لليسار" : "גלילה שמאלה";
-        var lblRight = lang === "en" ? "Scroll right" : lang === "ar" ? "التمرير لليمين" : "גלילה ימינה";
+        var lblLeft =
+          lang === "en"
+            ? "Scroll left"
+            : lang === "ar"
+              ? "التمرير لليسار"
+              : "גלילה שמאלה";
+        var lblRight =
+          lang === "en"
+            ? "Scroll right"
+            : lang === "ar"
+              ? "التمرير لليمين"
+              : "גלילה ימינה";
 
         function attachRail(rail) {
           if (!rail || rail.dataset.hscrollWired === "1") return;
@@ -875,7 +1172,10 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
           wrap.appendChild(btnRight);
 
           function update() {
-            if (rail.scrollWidth <= rail.clientWidth + 4 || rail.clientWidth === 0) {
+            if (
+              rail.scrollWidth <= rail.clientWidth + 4 ||
+              rail.clientWidth === 0
+            ) {
               wrap.classList.remove("can-left", "can-right");
               return;
             }
@@ -895,12 +1195,21 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
 
           function scrollStep(dir) {
             var step = Math.max(200, Math.round(rail.clientWidth * 0.72));
-            var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            rail.scrollBy({ left: dir * step, behavior: reduce ? "auto" : "smooth" });
+            var reduce =
+              window.matchMedia &&
+              window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            rail.scrollBy({
+              left: dir * step,
+              behavior: reduce ? "auto" : "smooth",
+            });
           }
 
-          btnLeft.addEventListener("click", function () { scrollStep(-1); });
-          btnRight.addEventListener("click", function () { scrollStep(1); });
+          btnLeft.addEventListener("click", function () {
+            scrollStep(-1);
+          });
+          btnRight.addEventListener("click", function () {
+            scrollStep(1);
+          });
           rail.addEventListener("scroll", update, { passive: true });
           window.addEventListener("resize", update, { passive: true });
           if (typeof ResizeObserver !== "undefined") {
@@ -925,29 +1234,58 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
       (function () {
         var d = document.documentElement;
         if (!("IntersectionObserver" in window)) return;
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || d.classList.contains("ah-stop-motion")) return;
-        var sel = "#main-content .rs-plate, #main-content [data-service-card], #main-content article, #main-content .rs-shead, main .rs-plate, main .rs-shead";
+        if (
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+          d.classList.contains("ah-stop-motion")
+        )
+          return;
+        var sel =
+          "#main-content .rs-plate, #main-content [data-service-card], #main-content article, #main-content .rs-shead, main .rs-plate, main .rs-shead";
         function arm() {
-          var vh = window.innerHeight, list = document.querySelectorAll(sel), groups = new Map();
-          var io = new IntersectionObserver(function (entries) {
-            entries.forEach(function (e) {
-              if (!e.isIntersecting) return;
-              e.target.classList.add("mo-in"); e.target.classList.remove("mo-pre"); io.unobserve(e.target);
-            });
-          }, { rootMargin: "0px 0px -6% 0px" });
+          var vh = window.innerHeight,
+            list = document.querySelectorAll(sel),
+            groups = new Map();
+          var io = new IntersectionObserver(
+            function (entries) {
+              entries.forEach(function (e) {
+                if (!e.isIntersecting) return;
+                e.target.classList.add("mo-in");
+                e.target.classList.remove("mo-pre");
+                io.unobserve(e.target);
+              });
+            },
+            { rootMargin: "0px 0px -6% 0px" },
+          );
           list.forEach(function (el) {
             if (el.classList.contains("mo-pre")) return;
             var r = el.getBoundingClientRect();
             if (r.top < vh * 0.92) return;
-            var k = el.parentElement, n = groups.get(k) || 0; groups.set(k, n + 1);
+            var k = el.parentElement,
+              n = groups.get(k) || 0;
+            groups.set(k, n + 1);
             el.style.setProperty("--mo-delay", Math.min(n, 5) * 70 + "ms");
-            el.classList.add("mo-pre"); io.observe(el);
+            el.classList.add("mo-pre");
+            io.observe(el);
           });
           d.classList.add("mo-ready");
-          setTimeout(function () { document.querySelectorAll(".mo-pre").forEach(function (el) { if (el.getBoundingClientRect().top < window.innerHeight) { el.classList.add("mo-in"); el.classList.remove("mo-pre"); } }); }, 4000);
-          window.addEventListener("beforeprint", function () { document.querySelectorAll(".mo-pre").forEach(function (el) { el.classList.remove("mo-pre"); el.classList.add("mo-in"); }); });
+          setTimeout(function () {
+            document.querySelectorAll(".mo-pre").forEach(function (el) {
+              if (el.getBoundingClientRect().top < window.innerHeight) {
+                el.classList.add("mo-in");
+                el.classList.remove("mo-pre");
+              }
+            });
+          }, 4000);
+          window.addEventListener("beforeprint", function () {
+            document.querySelectorAll(".mo-pre").forEach(function (el) {
+              el.classList.remove("mo-pre");
+              el.classList.add("mo-in");
+            });
+          });
         }
-        if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", arm); else arm();
+        if (document.readyState === "loading")
+          document.addEventListener("DOMContentLoaded", arm);
+        else arm();
       })();
     </script>
     <script is:inline>
@@ -955,21 +1293,41 @@ const breadcrumbLd = normalizedCanonical !== "/" && !noIndex && !ownBreadcrumbs 
       // field/legal switch itself (same key, same attribute) and the open menu now lists the other world. Elsewhere
       // it saves the world the switch uses and goes to that world's hub, which keeps the same choice.
       document.addEventListener("click", function (e) {
-        var a = e.target && e.target.closest ? e.target.closest("a[data-world-switch]") : null;
-        if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-        var w = a.getAttribute("data-world-switch") === "legal" ? "legal" : "field";
+        var a =
+          e.target && e.target.closest
+            ? e.target.closest("a[data-world-switch]")
+            : null;
+        if (
+          !a ||
+          e.defaultPrevented ||
+          e.button !== 0 ||
+          e.metaKey ||
+          e.ctrlKey ||
+          e.shiftKey ||
+          e.altKey
+        )
+          return;
+        var w =
+          a.getAttribute("data-world-switch") === "legal" ? "legal" : "field";
         var btn = document.querySelector('[data-world-btn="' + w + '"]');
         if (btn) {
           e.preventDefault();
           var box = a.closest("nav") || document;
           btn.click();
-          var next = Array.prototype.filter.call(box.querySelectorAll("a[data-world-switch]"), function (x) { return x.offsetParent !== null; })[0];
+          var next = Array.prototype.filter.call(
+            box.querySelectorAll("a[data-world-switch]"),
+            function (x) {
+              return x.offsetParent !== null;
+            },
+          )[0];
           if (next) next.focus({ preventScroll: true });
           return;
         }
-        try { localStorage.setItem("ah-world", w); } catch (_) {}
+        try {
+          localStorage.setItem("ah-world", w);
+        } catch (_) {}
         document.documentElement.setAttribute("data-world", w);
       });
     </script>
-</body>
+  </body>
 </html>
