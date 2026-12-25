@@ -143,6 +143,7 @@ import {
 import { fetchOrderDetails, capturePayPalOrder, ensurePayPalWebhook, verifyWebhookSignature, createCheckoutOrder, resolvePayPalMode, type PayPalOrderDetails } from "./lib/paypal";
 import { HEALTH_PAGES, healthAlertHtml, runHealthChecks } from "./lib/site-health";
 import { FB_IMAGE_PREFIX, buildMakePayload, fbImagePublicPath, isFbImageKey, makeWebhookUrl, sendToMake, svgCardPage } from "./lib/marketing/make-publisher";
+import { previewNextMetaPost, runMetaDirectPublish } from "./lib/marketing/meta-direct-publisher";
 import { consumeNextFacebookPost, isAuthorizedFacebookNextKey } from "./lib/marketing/facebook-make-queue";
 import { consumeDailyLinkedInPost, consumeSocialPost, type SocialFeedKind, type SocialPool } from "./lib/marketing/social-feed";
 import { type PoolItem, isPausedTopic, labeledImagePage, pickPoolItem, validPoolItems } from "./lib/marketing/fb-pool";
@@ -539,6 +540,10 @@ export interface Env {
   FB_PAGE_ACCESS_TOKEN?: string;
   FACEBOOK_PAGE_ACCESS_TOKEN?: string;
   FB_ACCESS_TOKEN?: string;
+  /** Official Instagram Business Account ID linked to the Facebook Page (Meta Graph API v21.0). */
+  IG_USER_ID?: string;
+  /** Direct Make-free Meta Graph API switch: "on" = live publish (1/day, Sun-Thu daytime only); unset/other = safe DRY RUN. */
+  META_DIRECT_LIVE?: string;
   /** Published Google Sheet CSV URL for /shetach/jobs/ (set via `wrangler secret put JOBS_SHEET_CSV_URL`). */
   JOBS_SHEET_CSV_URL?: string;
 }
@@ -13082,6 +13087,14 @@ const worker = {
       // Daily database agents in their own run: sharing the 08:00 run with the
       // knowledge refresh cut it off before the report (no report 20-22.10.2026).
       if (env.DB) ctx.waitUntil(runDailyDatabaseAgents(env).catch((e) => console.warn("[database-daily] run failed", e)));
+      // Direct Make-free Meta Graph API publisher (FB Page + IG Business). Dormant unless META_DIRECT_LIVE === "on".
+      if (env.META_DIRECT_LIVE === "on") {
+        ctx.waitUntil(
+          runMetaDirectPublish(env, { now: new Date(event.scheduledTime) }).catch((e) =>
+            console.warn("[meta-direct] scheduled publish failed", e),
+          ),
+        );
+      }
       return;
     }
     if (env.DB) {
@@ -13440,6 +13453,20 @@ const worker = {
     }
     if (path === "/api/admin/facebook-publish" && (method === "POST" || method === "GET")) {
       return MARKETING_AGENTS_ENABLED ? handleAdminFacebookPublish(request, env) : Response.json({ error: "סוכן הפייסבוק מושבת." }, { status: 410 });
+    }
+    if (path === "/api/admin/meta-direct/preview" && method === "GET") {
+      if (!env.ADMIN_SECRET || !secretMatches(env.ADMIN_SECRET, request.headers.get("X-Admin-Secret"))) {
+        return Response.json({ error: "Unauthorized" }, { status: 401 });
+      }
+      return Response.json({ ok: true, ...(await previewNextMetaPost(env)) });
+    }
+    if (path === "/api/admin/meta-direct/run" && method === "POST") {
+      if (!env.ADMIN_SECRET || !secretMatches(env.ADMIN_SECRET, request.headers.get("X-Admin-Secret"))) {
+        return Response.json({ error: "Unauthorized" }, { status: 401 });
+      }
+      const body = (await request.json().catch(() => ({}))) as { forceWindow?: boolean };
+      const result = await runMetaDirectPublish(env, { forceWindow: Boolean(body?.forceWindow) });
+      return Response.json(result, { status: result.ok ? 200 : 409 });
     }
 
     // Customer document pages: add the print/PDF + Word bar, or serve ?format=word.
