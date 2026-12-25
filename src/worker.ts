@@ -65,6 +65,7 @@ import { describeProviders, generateText, AiGenerationError, aiConfigured, unwra
 import { ACHIEVEMENT_INPUT_MAX, buildAchievementPrompt, parseAchievementVariants, sampleAchievementVariants } from "./lib/cv-achievement-variants";
 import { parseJobsCsv, formatJobDateHe, isFreshJob, cleanCompanyField, type BoardJob } from "./lib/jobs-board";
 import { answerOdedAssistant } from "./lib/oded-assistant-ai";
+import { polishKonusDraft } from "./lib/konus-ai-polish";
 import { listStudioArticles, listPublishedStudioSlugs, listPublishedStudioArticles, getPublishedStudioArticle, upsertStudioArticle, setStudioArticleStatus, deleteStudioArticle, renderPublishedStudioArticleHtml, renderPublishedStudioCardsHtml } from "./lib/studio-articles-db";
 import type { CvData, CvLang } from "./lib/cv-model";
 import { renderCvHtml, CV_TEMPLATE_IDS, resolveCvAccentHex, normalizeCvFit, type CvTemplate } from "./lib/cv-templates";
@@ -13581,6 +13582,24 @@ const worker = {
         return Response.json({ ok: true, ...out }, { headers: { "Cache-Control": "no-store" } });
       } catch {
         return Response.json({ ok: false, error: "assistant_unavailable" }, { status: 503, headers: { "Cache-Control": "no-store" } });
+      }
+    }
+
+    if (path === "/api/konus/polish" && method === "POST") {
+      try {
+        const b = (await request.json()) as { text?: string; fieldLabel?: string; pagePath?: string; mode?: "cv" | "legal"; alt?: boolean };
+        const txt = String(b.text || "").trim();
+        if (txt.length < 8) return Response.json({ ok: false, error: "too_short" }, { status: 400 });
+        const out = await polishKonusDraft(env, {
+          text: txt,
+          fieldLabel: b.fieldLabel,
+          pagePath: b.pagePath,
+          mode: b.mode,
+          alt: Boolean(b.alt),
+        });
+        return Response.json({ ok: true, ...out }, { headers: { "Cache-Control": "no-store" } });
+      } catch {
+        return Response.json({ ok: false, error: "polish_unavailable" }, { status: 503, headers: { "Cache-Control": "no-store" } });
       }
     }
 

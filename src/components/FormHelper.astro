@@ -148,6 +148,71 @@
     font-weight: 800;
     cursor: pointer;
   }
+  .konus-ai-wrap {
+    margin-top: 0.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .konus-ai-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 36px;
+    padding: 0.25rem 0.8rem;
+    border-radius: 8px;
+    border: 1.5px solid #3f4a28;
+    background: #3f4a28;
+    color: #fffbf4;
+    font-size: 0.84rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background-color 160ms ease, transform 160ms ease;
+  }
+  .konus-ai-btn:hover {
+    background: #2f381d;
+    transform: translateY(-1px);
+  }
+  .konus-ai-btn:disabled {
+    opacity: 0.65;
+    cursor: wait;
+    transform: none;
+  }
+  .konus-ai-btn--ghost {
+    background: #ffffff;
+    color: #3f4a28;
+  }
+  .konus-ai-btn--ghost:hover {
+    background: #f4f1e6;
+  }
+  .konus-ai-box {
+    width: 100%;
+    margin-top: 0.45rem;
+    padding: 0.65rem 0.75rem;
+    border-radius: 8px;
+    border: 1.5px solid #5b6b3a;
+    background: #ffffff;
+    color: #222120;
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+  .konus-ai-box__text {
+    margin: 0;
+    white-space: pre-wrap;
+    font-weight: 600;
+  }
+  .konus-ai-box__tip {
+    margin: 0.4rem 0 0;
+    font-size: 0.82rem;
+    color: #5b6b3a;
+    font-weight: 700;
+  }
+  .konus-ai-box__note {
+    margin: 0.35rem 0 0;
+    font-size: 0.76rem;
+    color: #64748b;
+  }
 </style>
 
 <script>
@@ -419,6 +484,7 @@
       bubble: HTMLDivElement;
       msgEl: HTMLElement;
       actEl: HTMLElement;
+      aiEl: HTMLElement;
       hasValidated: boolean;
       stuckTimer: number | null;
       typingTimer: number | null;
@@ -495,7 +561,7 @@
       bubble.dataset.state = "idle";
       bubble.innerHTML =
         `<div class="konus-avatar" aria-hidden="true" data-k-avatar>${coneSvg("idle")}</div>` +
-        `<div class="min-w-0 flex-1"><p class="m-0 font-bold" data-k-msg></p><div data-k-actions></div></div>` +
+        `<div class="min-w-0 flex-1"><p class="m-0 font-bold" data-k-msg></p><div data-k-actions></div><div class="konus-ai-wrap" data-k-ai></div></div>` +
         `<button type="button" class="konus-hide-btn" data-k-hide aria-label="הסתרת העוזר קונוס">הסתרה</button>`;
       anchorFor(field).insertAdjacentElement("afterend", bubble);
       const existingDesc = field.getAttribute("aria-describedby") || "";
@@ -505,12 +571,16 @@
         bubble,
         msgEl: bubble.querySelector<HTMLElement>("[data-k-msg]")!,
         actEl: bubble.querySelector<HTMLElement>("[data-k-actions]")!,
+        aiEl: bubble.querySelector<HTMLElement>("[data-k-ai]")!,
         hasValidated: false,
         stuckTimer: null,
         typingTimer: null,
         thinkTimer: null,
         avatarEl: bubble.querySelector<HTMLElement>("[data-k-avatar]")!,
       };
+      if (field instanceof HTMLTextAreaElement) {
+        attachAiPolishControl(field, st);
+      }
       states.set(field, st);
       bubble.querySelector<HTMLButtonElement>("[data-k-hide]")!.addEventListener("click", () => {
         setHidden(true);
@@ -536,6 +606,121 @@
 
     function fieldValue(field: Field): string {
       return (field.value || "").trim();
+    }
+
+    function fieldLabelText(field: Field): string {
+      if (field.id) {
+        const lbl = document.querySelector<HTMLLabelElement>(`label[for="${CSS.escape(field.id)}"]`);
+        if (lbl?.textContent) return lbl.textContent.replace(/מה לכתוב כאן\?/g, "").trim();
+      }
+      const parentLbl = field.closest("label");
+      if (parentLbl?.textContent) return parentLbl.textContent.trim();
+      return field.getAttribute("aria-label") || field.getAttribute("placeholder") || field.name || "";
+    }
+
+    function attachAiPolishControl(field: HTMLTextAreaElement, st: State) {
+      let busy = false;
+      const runPolish = async (alt: boolean) => {
+        if (busy) return;
+        const draft = fieldValue(field);
+        if (draft.length < 10) {
+          showBubble(field, st, "fix", "כתבו קודם משפט או שניים משלכם (לפחות 10 תווים), ואז אציע ניסוח משופר ומקצועי.");
+          field.focus();
+          return;
+        }
+        busy = true;
+        setConeState(st, "think");
+        st.msgEl.textContent = alt ? "מכין הצעת נוסח חלופית..." : "קורא את הטיוטה ומלטש ניסוח מקצועי...";
+        const prevBtn = st.aiEl.querySelector<HTMLButtonElement>("[data-k-polish]");
+        if (prevBtn) prevBtn.disabled = true;
+
+        try {
+          const res = await fetch("/api/konus/polish", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              text: draft,
+              fieldLabel: fieldLabelText(field),
+              pagePath: location.pathname,
+              mode,
+              alt,
+            }),
+          });
+          const data = (await res.json()) as { ok?: boolean; suggestion?: string; tip?: string };
+          if (!res.ok || !data.ok || !data.suggestion) throw new Error("unavailable");
+
+          setConeState(st, "good");
+          st.msgEl.textContent = "הנה הצעת ניסוח משופרת (מבוססת רק על מה שכתבתם):";
+          st.aiEl.replaceChildren();
+
+          const box = document.createElement("div");
+          box.className = "konus-ai-box";
+
+          const pText = document.createElement("p");
+          pText.className = "konus-ai-box__text";
+          pText.textContent = data.suggestion;
+          box.appendChild(pText);
+
+          if (data.tip) {
+            const pTip = document.createElement("p");
+            pTip.className = "konus-ai-box__tip";
+            pTip.textContent = `טיפ לחיזוק: ${data.tip}`;
+            box.appendChild(pTip);
+          }
+
+          const pNote = document.createElement("p");
+          pNote.className = "konus-ai-box__note";
+          pNote.textContent = "הצעת ניסוח בלבד — בדקו שכל הפרטים מדויקים לפני שמאשרים.";
+          box.appendChild(pNote);
+
+          const btnRow = document.createElement("div");
+          btnRow.className = "konus-ai-wrap";
+
+          const applyBtn = document.createElement("button");
+          applyBtn.type = "button";
+          applyBtn.className = "konus-ai-btn";
+          applyBtn.textContent = "החלף לנוסח המומלץ";
+          applyBtn.addEventListener("click", () => {
+            field.value = data.suggestion!;
+            field.dispatchEvent(new Event("input", { bubbles: true }));
+            field.dispatchEvent(new Event("change", { bubbles: true }));
+            setConeState(st, "good");
+            st.msgEl.textContent = "מעולה! הנוסח עודכן בשדה — אפשר להמשיך או לערוך לפי הצורך.";
+            renderInitialButton();
+            field.focus();
+          });
+
+          const altBtn = document.createElement("button");
+          altBtn.type = "button";
+          altBtn.className = "konus-ai-btn konus-ai-btn--ghost";
+          altBtn.textContent = "נסה נוסח אחר";
+          altBtn.addEventListener("click", () => runPolish(true));
+
+          btnRow.appendChild(applyBtn);
+          btnRow.appendChild(altBtn);
+          st.aiEl.appendChild(box);
+          st.aiEl.appendChild(btnRow);
+        } catch {
+          setConeState(st, "fix");
+          st.msgEl.textContent = "שירות הליטוש עמוס לרגע — נסו שוב בעוד כמה שניות או המשיכו עם הנוסח שלכם.";
+          renderInitialButton();
+        } finally {
+          busy = false;
+        }
+      };
+
+      const renderInitialButton = () => {
+        st.aiEl.replaceChildren();
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "konus-ai-btn";
+        btn.setAttribute("data-k-polish", "1");
+        btn.textContent = "שפר ניסוח עם AI";
+        btn.addEventListener("click", () => runPolish(false));
+        st.aiEl.appendChild(btn);
+      };
+
+      renderInitialButton();
     }
 
     function setConeState(st: State, state: ConeState) {
