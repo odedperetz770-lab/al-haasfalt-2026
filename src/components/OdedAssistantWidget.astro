@@ -122,18 +122,30 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
 
     <div id="oded-messages" class="oa-messages" aria-live="polite">
       <div class="oa-msg oa-msg--bot">
-        <p>היי, אני עודד. ספר לי מה אתה צריך ואכוון אותך ישר לכלי, למחיר או לטופס המתאים באתר:</p>
+        <p>היי, אני עודד · העוזר הווירטואלי של האתר. אשמח לכוון אותך ישר לכלי, למחיר או לטופס המתאים:</p>
+      </div>
+      <div class="oa-direct-row" role="group" aria-label="פעולות מהירות">
+        <a href="/contact/" class="oa-direct-pill">טופס פנייה</a>
+        <a href="/services/lectures/#join" class="oa-direct-pill">הזמנת הרצאה</a>
+        <a href="/database/" class="oa-direct-pill">מאגר B2B</a>
+      </div>
+      <div class="oa-msg oa-msg--bot">
+        <p>סמן את האפשרות הרלוונטית עבורך או כתוב לי שאלה למטה:</p>
       </div>
       <div class="oa-quick" role="group" aria-label="נושאים מהירים">
         <button type="button" class="oa-chip" data-oa-q="ספר לי על ההרצאה שלך לצוותי שטח">על ההרצאה שלי</button>
         <button type="button" class="oa-chip" data-oa-q="מה כולל מאגר העסקים B2B?">מאגר לקוחות B2B</button>
         <button type="button" class="oa-chip" data-oa-q="איך משדרגים קורות חיים או בודקים ATS?">קורות חיים ו-ATS</button>
-        <button type="button" class="oa-chip" data-oa-q="איך מגישים תביעה קטנה או ערעור על דוח?">תביעה קטנה / דוח</button>
-        <button type="button" class="oa-chip" data-oa-q="איך עובד שירות הזמן הנכון לצומת דרכים?">הזמן הנכון (צומת דרכים)</button>
-        <a href="/contact/" class="oa-chip oa-chip--link">השארת פרטים ←</a>
+        <button type="button" class="oa-chip" data-oa-q="איך מגישים תביעה קטנה?">תביעה קטנה</button>
+        <button type="button" class="oa-chip" data-oa-q="איך מגישים ערעור על דוח חניה או תנועה במגן נהג?">מגן נהג (דוח)</button>
+        <button type="button" class="oa-chip" data-oa-q="איך עובד שירות הזמן הנכון לצומת דרכים?">הזמן הנכון</button>
       </div>
     </div>
 
+    <div class="oa-turn-hint" aria-hidden="true">
+      <span class="oa-turn-dot"></span>
+      <span>תורך — כתוב שאלה או בחר נושא</span>
+    </div>
     <form id="oded-chat-form" class="oa-form" autocomplete="off">
       <label for="oded-chat-input" class="sr-only">כתבו שאלה לעוזר הווירטואלי עודד</label>
       <input
@@ -526,6 +538,47 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
   }
   .oa-send:hover { background: #3F4A28; }
   .oa-send:disabled { opacity: 0.6; cursor: wait; }
+  .oa-direct-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 2px 0 4px;
+  }
+  .oa-direct-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid #C8D0B4;
+    background: #FFFFFF;
+    color: #3F4A28;
+    font-size: 12.5px;
+    font-weight: 800;
+    text-decoration: none;
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+  .oa-direct-pill:hover {
+    background: #EEF0E6;
+    border-color: #5B6B3A;
+  }
+  .oa-turn-hint {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px 2px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #5B6B3A;
+    background: #FFFBF4;
+  }
+  .oa-turn-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: #B5533C;
+  }
 
   @media (prefers-reduced-motion: reduce) {
     .oa-online-dot,
@@ -598,7 +651,7 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
     };
 
     let pushedHistory = false;
-    const setOpen = (open: boolean, fromPopstate = false) => {
+    const setOpen = (open: boolean, fromPopstate = false, isAuto = false) => {
       if (!drawer || !trigger) return;
       const wasOpen = drawer.classList.contains("is-open");
       drawer.classList.toggle("is-open", open);
@@ -607,11 +660,13 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
       trigger.setAttribute("aria-expanded", String(open));
       if (open && !wasOpen) {
         dismissBubble();
-        try {
-          history.pushState({ oaDrawerOpen: true }, "");
-          pushedHistory = true;
-        } catch {}
-        window.setTimeout(() => input?.focus(), 120);
+        if (!isAuto) {
+          try {
+            history.pushState({ oaDrawerOpen: true }, "");
+            pushedHistory = true;
+          } catch {}
+          window.setTimeout(() => input?.focus(), 120);
+        }
       } else if (!open && wasOpen) {
         if (!fromPopstate && pushedHistory) {
           pushedHistory = false;
@@ -623,7 +678,7 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
         } else {
           pushedHistory = false;
         }
-        trigger.focus();
+        if (!isAuto) trigger.focus();
       }
     };
 
@@ -641,12 +696,17 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
       if (e.key === "Escape" && drawer?.classList.contains("is-open")) setOpen(false);
     });
 
-    // Show greeting bubble once per visit after 3.5s
+    // Once per visit after 3.5s: gently auto-open on desktop (>=1024px) like Daniela,
+    // while keeping mobile (<1024px) unobtrusive with the compact greeting bubble only.
     let seenGreeting = false;
     try { seenGreeting = sessionStorage.getItem("oded_greeting_seen") === "1"; } catch {}
-    if (!seenGreeting && bubble) {
+    if (!seenGreeting) {
       window.setTimeout(() => {
-        if (!drawer?.classList.contains("is-open")) {
+        if (drawer?.classList.contains("is-open")) return;
+        const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
+        if (isDesktop) {
+          setOpen(true, false, true);
+        } else if (bubble) {
           bubble.hidden = false;
           try { sessionStorage.setItem("oded_greeting_seen", "1"); } catch {}
         }
