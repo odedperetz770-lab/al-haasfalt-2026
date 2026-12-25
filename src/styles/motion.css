@@ -1,77 +1,267 @@
 /* ==========================================================================
-   Motion layer: the single home of hover, press and entrance motion.
-   Loaded last (BaseLayout.astro), so no older rule cancels it.
-   - Rest state stays flat and calm; motion only answers the user.
-   - Identity stays sign blue #3F4A28. One warm accent (brick #B5533C),
-     used only for the forward arrows when a card or button is hovered.
-   - Everything here is off under prefers-reduced-motion and html.ah-stop-motion.
-   17.12.2026 first version, 18.12.2026 consolidation (feature/css-cleanup-motion).
+   Motion & 3D Final Polish Layer (al-haasfalt.com)
+   Loaded last (BaseLayout.astro), covering home, flagship services, all small
+   services, documents, templates, database, and blog.
+   - Native Cross-Document View Transitions (@view-transition)
+   - Interactive 3D perspective card tilt + cursor specular glare
+   - Image zoom on hover inside cards
+   - Tactile 3D fold-press on card click
+   - 3D tactile buttons with diagonal light-sweep sheen
+   - 3D scroll-reveal entrance (CLS = 0)
+   - 100% disabled under prefers-reduced-motion and html.ah-stop-motion.
    ========================================================================== */
 :root {
   --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --motion-lift-shadow: 0 12px 26px -14px rgba(27, 29, 33, 0.34);
+  --motion-lift-shadow: 0 18px 36px -14px rgba(35, 42, 22, 0.34), 0 6px 14px -6px rgba(35, 42, 22, 0.16);
   --color-warm-accent: #B5533C;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Smooth state changes on everything clickable */
-  html:not(.ah-stop-motion) :is(a, button, .rs-plate, [data-service-card], .road-gate, .home-mobile-featured-card, .svc-acc, .hc-chip) {
+  /* 1. Native Cross-Document Page Transitions (smooth 3D fold/glide between pages, zero broken Back button) */
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root) {
+    animation: m3d-page-out 220ms var(--motion-ease) both;
+    transform-origin: center top;
+  }
+  ::view-transition-new(root) {
+    animation: m3d-page-in 300ms var(--motion-ease) both;
+    transform-origin: center top;
+  }
+
+  @keyframes m3d-page-out {
+    from {
+      opacity: 1;
+      transform: perspective(1200px) scale(1) rotateX(0deg);
+    }
+    to {
+      opacity: 0;
+      transform: perspective(1200px) scale(0.975) rotateX(2.5deg);
+    }
+  }
+  @keyframes m3d-page-in {
+    from {
+      opacity: 0;
+      transform: perspective(1200px) translateY(10px) scale(0.99);
+    }
+    to {
+      opacity: 1;
+      transform: perspective(1200px) translateY(0) scale(1);
+    }
+  }
+
+  /* Smooth state changes on clickable cards & controls */
+  html:not(.ah-stop-motion) :is(
+      a,
+      button,
+      .rs-plate,
+      [data-service-card],
+      .road-gate,
+      .home-mobile-featured-card,
+      .svc-acc,
+      .hc-chip,
+      a.hv-lead,
+      a.hv-flag,
+      a.hv-svc,
+      a.hv-story,
+      a.tmpl-card,
+      article.group,
+      .lp-story
+    ) {
     transition-property: color, background-color, border-color, box-shadow, transform, opacity;
-    transition-duration: 220ms;
+    transition-duration: 240ms;
     transition-timing-function: var(--motion-ease);
   }
 
-  /* Cards: lift and a soft shadow */
+  /* 2. Interactive 3D Card Tilt + Warm Specular Glare */
+  html:not(.ah-stop-motion) :is(
+      a.hv-lead,
+      a.hv-flag,
+      a.hv-svc,
+      a.hv-story,
+      a.tmpl-card,
+      [data-service-card],
+      .rs-plate-link,
+      .road-gate,
+      article.group,
+      .lp-story
+    ) {
+    position: relative;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  html:not(.ah-stop-motion) :is(
+      a.hv-lead,
+      a.hv-flag,
+      a.hv-svc,
+      a.hv-story,
+      a.tmpl-card,
+      [data-service-card],
+      .rs-plate-link,
+      .road-gate,
+      article.group,
+      .lp-story
+    ).m3d-tilting {
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-6px) scale(1.016) !important;
+    box-shadow: var(--motion-lift-shadow) !important;
+    transition-duration: 110ms !important;
+    z-index: 4;
+  }
+
+  html:not(.ah-stop-motion) :is(
+      a.hv-lead,
+      a.hv-flag,
+      a.hv-svc,
+      a.hv-story,
+      a.tmpl-card,
+      [data-service-card],
+      .rs-plate-link,
+      .road-gate,
+      article.group,
+      .lp-story
+    ).m3d-tilting::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      circle 260px at var(--gx, 50%) var(--gy, 50%),
+      rgba(255, 251, 244, 0.22),
+      rgba(255, 251, 244, 0) 68%
+    );
+    z-index: 3;
+  }
+
+  /* Fallback lift when keyboard-focused or hovered without pointer tilt */
   html:not(.ah-stop-motion) :is(
       .rs-plate-link,
       .road-gate,
       .home-mobile-featured-card,
       .svc-acc,
       .hc-chip
-    ):is(:hover, :focus-visible),
-  html:not(.ah-stop-motion) #main-content :is(.svc-flag-card, .portal-grid-card, .hub-jump)[data-service-card]:is(:hover, :focus-visible),
-  html:not(.ah-stop-motion) #main-content .home-fams > li > a[data-service-card]:is(:hover, :focus-visible),
-  html:not(.ah-stop-motion) #main-content #home-services-groups .svc-list-card[data-service-card]:is(:hover, :focus-visible) {
-    transform: translateY(-3px) !important;
+    ):is(:hover, :focus-visible):not(.m3d-tilting),
+  html:not(.ah-stop-motion) #main-content :is(.svc-flag-card, .portal-grid-card, .hub-jump)[data-service-card]:is(:hover, :focus-visible):not(.m3d-tilting),
+  html:not(.ah-stop-motion) #main-content .home-fams > li > a[data-service-card]:is(:hover, :focus-visible):not(.m3d-tilting),
+  html:not(.ah-stop-motion) #main-content #home-services-groups .svc-list-card[data-service-card]:is(:hover, :focus-visible):not(.m3d-tilting) {
+    transform: perspective(900px) translateY(-5px) scale(1.012) !important;
     box-shadow: var(--motion-lift-shadow) !important;
   }
 
-  /* Buttons: a small lift */
-  html:not(.ah-stop-motion) :is(.btn-primary, .btn-secondary, .btn-lift, .lp-btn):hover {
+  /* 3. Image Zoom on Hover inside Cards */
+  html:not(.ah-stop-motion) :is(
+      a.hv-lead,
+      a.hv-flag,
+      a.hv-svc,
+      a.hv-story,
+      a.tmpl-card,
+      [data-service-card],
+      .rs-plate-link,
+      article.group,
+      .lp-story
+    ) img {
+    transition: transform 500ms var(--motion-ease), filter 350ms ease;
+  }
+
+  html:not(.ah-stop-motion) :is(
+      a.hv-lead,
+      a.hv-flag,
+      a.hv-svc,
+      a.hv-story,
+      a.tmpl-card,
+      [data-service-card],
+      .rs-plate-link,
+      article.group,
+      .lp-story
+    ):hover img {
+    transform: scale(1.08);
+    filter: contrast(1.03) saturate(1.05);
+  }
+
+  /* 4. Tactile 3D Fold-Press on Card Selection */
+  html:not(.ah-stop-motion) .m3d-fold,
+  html:not(.ah-stop-motion) :is(
+      a.hv-lead,
+      a.hv-flag,
+      a.hv-svc,
+      a.hv-story,
+      a.tmpl-card,
+      [data-service-card],
+      .rs-plate-link,
+      .road-gate,
+      .home-mobile-featured-card,
+      article.group
+    ):active {
+    transform: perspective(900px) rotateX(7deg) scale(0.965) !important;
+    box-shadow: 0 4px 10px -4px rgba(35, 42, 22, 0.28) !important;
+    transition-duration: 100ms !important;
+  }
+
+  /* 5. 3D Tactile Buttons with Diagonal Light-Sweep Sheen */
+  html:not(.ah-stop-motion) :is(.btn-primary, .btn-lift, .lp-btn--y, .hv-lead__go) {
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 0 rgba(28, 34, 17, 0.55), 0 8px 18px -6px rgba(28, 34, 17, 0.34);
+  }
+
+  html:not(.ah-stop-motion) :is(.btn-primary, .btn-lift, .lp-btn--y, .hv-lead__go)::before {
+    content: "";
+    position: absolute;
+    top: -20%;
+    bottom: -20%;
+    left: -75%;
+    width: 45%;
+    background: linear-gradient(110deg, transparent 0%, rgba(255, 251, 244, 0.36) 50%, transparent 100%);
+    transform: skewX(-22deg);
+    pointer-events: none;
+    transition: left 560ms var(--motion-ease);
+  }
+
+  html:not(.ah-stop-motion) :is(.btn-primary, .btn-lift, .lp-btn--y, .hv-lead__go):hover {
+    transform: translateY(-3px) !important;
+    box-shadow: 0 6px 0 rgba(28, 34, 17, 0.58), 0 14px 26px -8px rgba(28, 34, 17, 0.42) !important;
+  }
+
+  html:not(.ah-stop-motion) :is(.btn-primary, .btn-lift, .lp-btn--y, .hv-lead__go):hover::before {
+    left: 135%;
+  }
+
+  html:not(.ah-stop-motion) :is(.btn-primary, .btn-secondary, .btn-lift, .lp-btn, .hv-lead__go):active {
+    transform: translateY(2px) scale(0.985) !important;
+    box-shadow: 0 1px 0 rgba(28, 34, 17, 0.55), 0 3px 8px -3px rgba(28, 34, 17, 0.25) !important;
+    transition-duration: 80ms !important;
+  }
+
+  html:not(.ah-stop-motion) :is(.btn-secondary, .lp-btn:not(.lp-btn--y)):hover {
     transform: translateY(-2px) !important;
-    box-shadow: 0 8px 18px -10px rgba(27, 29, 33, 0.35) !important;
+    box-shadow: 0 10px 20px -10px rgba(27, 29, 33, 0.32) !important;
   }
 
-  /* Press feedback */
-  html:not(.ah-stop-motion) :is(.btn-primary, .btn-secondary, .btn-lift, .lp-btn, .rs-plate-link, .road-gate, .home-mobile-featured-card, [data-service-card]):active {
-    transform: translateY(0) scale(0.985) !important;
-    transition-duration: 90ms;
-  }
-
-  /* Forward arrows move ahead, in the warm accent */
+  /* Forward arrows glide smoothly in warm brick accent */
   html:not(.ah-stop-motion) .rs-go {
     display: inline-block;
     transition: transform 260ms var(--motion-ease), color 220ms ease;
   }
   html:not(.ah-stop-motion) :is(.rs-plate-link:hover .rs-go, .rs-go:hover) {
-    transform: translateX(-5px);
+    transform: translateX(-6px);
     color: var(--color-warm-accent);
   }
   html:not(.ah-stop-motion) .rs-chip:hover {
-    transform: translateY(-2px);
+    transform: translateY(-3px);
   }
 
-  /* Entrance for blocks below the first screen.
-     CSS alone never hides content: the script in BaseLayout marks only blocks that are
-     still below the fold, unmarks them on arrival, and shows everything after 4s or on print. */
+  /* 6. 3D Scroll Entrance for below-the-fold sections (CLS = 0) */
   html.mo-ready .mo-pre {
     opacity: 0;
-    transform: translateY(18px);
+    transform: perspective(900px) translateY(26px) rotateX(5deg) scale(0.985);
   }
   html.mo-ready .mo-in {
     opacity: 1;
     transform: none;
-    transition: opacity 700ms var(--motion-ease), transform 700ms var(--motion-ease);
+    transition: opacity 680ms var(--motion-ease), transform 680ms var(--motion-ease);
     transition-delay: var(--mo-delay, 0ms);
   }
 
@@ -81,6 +271,7 @@
     transform-origin: 30% 50%;
   }
 }
+
 @keyframes heroDrift {
   from { transform: scale(1.06); }
   to { transform: scale(1); }
