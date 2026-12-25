@@ -31,6 +31,15 @@ const SKIP_SERVICE_PATHS = new Set([
   "/services/lectures",
 ]);
 
+const BRANDED_OG_OVERRIDES: Record<string, string> = {
+  "/database": "/images/og/database-og.jpg",
+  "/services/right-timing": "/images/og/right-timing-og.jpg",
+  "/services/cv-polish": "/images/og/cv-og.jpg",
+  "/services/cv-custom": "/images/og/cv-og.jpg",
+  "/services/small-claim-filing": "/images/og/small-claim-og.jpg",
+  "/services/driver-shield": "/images/og/driver-shield-og.jpg",
+};
+
 const CONVERTED_COVER_MAP: Record<string, string> = {
   "/images/hero/phone-availability.png": "/images/marketing/covers/phone-availability.jpg",
   "/images/blog/covers/recruitment.png": "/images/marketing/covers/recruitment.jpg",
@@ -105,7 +114,8 @@ export const GET: APIRoute = async () => {
   for (const [route, card] of Object.entries(SHARE_CARDS)) {
     if (SKIP_SERVICE_PATHS.has(route) || seenSlugs.has(card.slug)) continue;
     if (card.art === "match" || isPausedTopic({ title: `${card.headline} ${card.sub}`, url: route })) continue;
-    const ogPath = `/og/${card.slug}.jpg`;
+    const ogOverride = BRANDED_OG_OVERRIDES[route];
+    const ogPath = ogOverride && publicFileExists(ogOverride) ? ogOverride : `/og/${card.slug}.jpg`;
     if (!publicFileExists(ogPath)) continue;
     seenSlugs.add(card.slug);
 
