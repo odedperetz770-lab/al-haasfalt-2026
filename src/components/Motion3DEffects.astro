@@ -1,0 +1,107 @@
+---
+/**
+ * Motion3DEffects.astro
+ * Lightweight, zero-dependency 3D card tilt + cursor specular glare + click fold feedback.
+ * - Runs ONLY on fine-pointer desktop devices when reduced-motion & ah-stop-motion are off.
+ * - Uses GPU-composited CSS custom properties (--rx, --ry, --gx, --gy) with rAF throttling.
+ * - Never causes layout shift (CLS = 0) and never interferes with clicks or browser history.
+ */
+---
+
+<script is:inline>
+  (function initMotion3D() {
+    if (typeof window === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+
+    const CARD_SELECTOR = [
+      "a.hv-lead",
+      "a.hv-flag",
+      "a.hv-svc",
+      "a.hv-story",
+      "a.tmpl-card",
+      "[data-service-card]",
+      ".rs-plate-link",
+      ".road-gate",
+      "article.group",
+      ".lp-story",
+    ].join(", ");
+
+    const MAX_TILT = 6.5; // crisp, noticeable 3D tilt without dizzying distortion
+    let activeCard = null;
+    let rafId = 0;
+    let lastEvent = null;
+
+    function isDisabled() {
+      return document.documentElement.classList.contains("ah-stop-motion");
+    }
+
+    function applyTilt() {
+      rafId = 0;
+      if (!activeCard || !lastEvent || isDisabled()) return;
+      const rect = activeCard.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const x = (lastEvent.clientX - rect.left) / rect.width;
+      const y = (lastEvent.clientY - rect.top) / rect.height;
+      const clampedX = Math.max(0, Math.min(1, x));
+      const clampedY = Math.max(0, Math.min(1, y));
+      const ry = (clampedX - 0.5) * (MAX_TILT * 2);
+      const rx = (0.5 - clampedY) * (MAX_TILT * 2);
+      activeCard.style.setProperty("--rx", rx.toFixed(2) + "deg");
+      activeCard.style.setProperty("--ry", ry.toFixed(2) + "deg");
+      activeCard.style.setProperty("--gx", (clampedX * 100).toFixed(1) + "%");
+      activeCard.style.setProperty("--gy", (clampedY * 100).toFixed(1) + "%");
+    }
+
+    function resetCard(card) {
+      if (!card) return;
+      card.classList.remove("m3d-tilting");
+      card.style.removeProperty("--rx");
+      card.style.removeProperty("--ry");
+      card.style.removeProperty("--gx");
+      card.style.removeProperty("--gy");
+    }
+
+    document.addEventListener(
+      "pointermove",
+      (e) => {
+        if (isDisabled()) return;
+        const target = e.target && e.target.closest ? e.target.closest(CARD_SELECTOR) : null;
+        if (target !== activeCard) {
+          if (activeCard) resetCard(activeCard);
+          activeCard = target;
+          if (activeCard) activeCard.classList.add("m3d-tilting");
+        }
+        if (activeCard) {
+          lastEvent = e;
+          if (!rafId) rafId = window.requestAnimationFrame(applyTilt);
+        }
+      },
+      { passive: true },
+    );
+
+    document.addEventListener(
+      "pointerleave",
+      () => {
+        if (activeCard) {
+          resetCard(activeCard);
+          activeCard = null;
+        }
+      },
+      { passive: true },
+    );
+
+    // Tactile 3D fold pulse when selecting a service/article card before navigation
+    document.addEventListener(
+      "pointerdown",
+      (e) => {
+        if (isDisabled()) return;
+        const card = e.target && e.target.closest ? e.target.closest(CARD_SELECTOR) : null;
+        if (!card) return;
+        card.classList.add("m3d-fold");
+        window.setTimeout(() => card.classList.remove("m3d-fold"), 260);
+      },
+      { passive: true },
+    );
+  })();
+</script>
