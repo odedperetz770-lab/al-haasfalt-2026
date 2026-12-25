@@ -1,54 +1,57 @@
 /* ==========================================================================
    Motion & 3D Final Polish Layer (al-haasfalt.com)
-   Loaded last (BaseLayout.astro), covering home, flagship services, all small
+   Loaded last in BaseLayout.astro — covers home, flagship services, all small
    services, documents, templates, database, and blog.
-   - Native Cross-Document View Transitions (@view-transition)
-   - Interactive 3D perspective card tilt + cursor specular glare
-   - Image zoom on hover inside cards
-   - Tactile 3D fold-press on card click
-   - 3D tactile buttons with diagonal light-sweep sheen
-   - 3D scroll-reveal entrance (CLS = 0)
+   - Native Cross-Document 3D Page Transitions (@view-transition)
+   - Bold Interactive 3D Perspective Card Tilt + Cursor Specular Sheen
+   - Dramatic Image Zoom & Contrast Pop on Card Hover
+   - Visible RTL 3D Card Fold-Flip Animation on Card Click (before navigation)
+   - 3D Tactile Bevel Buttons with Diagonal Light-Sweep Sheen (0 scrollWidth impact)
+   - Automatic Staggered 3D Scroll-Reveal Wave for Below-the-Fold Cards (CLS = 0)
    - 100% disabled under prefers-reduced-motion and html.ah-stop-motion.
    ========================================================================== */
 :root {
   --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --motion-lift-shadow: 0 18px 36px -14px rgba(35, 42, 22, 0.34), 0 6px 14px -6px rgba(35, 42, 22, 0.16);
+  --motion-lift-shadow:
+    0 28px 54px -14px rgba(35, 42, 22, 0.46),
+    0 12px 22px -8px rgba(181, 83, 60, 0.18),
+    0 0 0 1.5px rgba(181, 83, 60, 0.42);
   --color-warm-accent: #B5533C;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* 1. Native Cross-Document Page Transitions (smooth 3D fold/glide between pages, zero broken Back button) */
+  /* 1. Native Cross-Document 3D Page Transitions (zero broken Back button) */
   @view-transition {
     navigation: auto;
   }
 
   ::view-transition-old(root) {
-    animation: m3d-page-out 220ms var(--motion-ease) both;
+    animation: m3d-page-out 240ms var(--motion-ease) both;
     transform-origin: center top;
   }
   ::view-transition-new(root) {
-    animation: m3d-page-in 300ms var(--motion-ease) both;
+    animation: m3d-page-in 340ms var(--motion-ease) both;
     transform-origin: center top;
   }
 
   @keyframes m3d-page-out {
     from {
       opacity: 1;
-      transform: perspective(1200px) scale(1) rotateX(0deg);
+      transform: perspective(1100px) scale(1) rotateY(0deg);
     }
     to {
       opacity: 0;
-      transform: perspective(1200px) scale(0.975) rotateX(2.5deg);
+      transform: perspective(1100px) scale(0.96) rotateY(-4deg);
     }
   }
   @keyframes m3d-page-in {
     from {
       opacity: 0;
-      transform: perspective(1200px) translateY(10px) scale(0.99);
+      transform: perspective(1100px) translateY(16px) rotateX(3deg) scale(0.985);
     }
     to {
       opacity: 1;
-      transform: perspective(1200px) translateY(0) scale(1);
+      transform: perspective(1100px) translateY(0) rotateX(0deg) scale(1);
     }
   }
 
@@ -72,11 +75,11 @@
       .lp-story
     ) {
     transition-property: color, background-color, border-color, box-shadow, transform, opacity;
-    transition-duration: 240ms;
+    transition-duration: 280ms;
     transition-timing-function: var(--motion-ease);
   }
 
-  /* 2. Interactive 3D Card Tilt + Warm Specular Glare */
+  /* 2. Bold Interactive 3D Card Tilt + Cursor Specular Sheen */
   html:not(.ah-stop-motion) :is(
       .hv-lead,
       .hv-pillar,
@@ -91,8 +94,8 @@
       .lp-story
     ) {
     position: relative;
-    transform-style: preserve-3d;
     will-change: transform;
+    transform-origin: center center;
   }
 
   html:not(.ah-stop-motion) :is(
@@ -108,10 +111,11 @@
       article.group,
       .lp-story
     ).m3d-tilting {
-    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-6px) scale(1.016) !important;
+    transform: perspective(740px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-11px) scale(1.032) !important;
     box-shadow: var(--motion-lift-shadow) !important;
-    transition-duration: 110ms !important;
-    z-index: 4;
+    border-color: var(--color-warm-accent) !important;
+    transition: transform 90ms linear, box-shadow 220ms var(--motion-ease), border-color 220ms ease !important;
+    z-index: 6;
   }
 
   html:not(.ah-stop-motion) :is(
@@ -133,11 +137,26 @@
     border-radius: inherit;
     pointer-events: none;
     background: radial-gradient(
-      circle 260px at var(--gx, 50%) var(--gy, 50%),
-      rgba(255, 251, 244, 0.22),
-      rgba(255, 251, 244, 0) 68%
+      circle 300px at var(--gx, 50%) var(--gy, 50%),
+      rgba(255, 251, 244, 0.36) 0%,
+      rgba(181, 83, 60, 0.09) 42%,
+      rgba(255, 251, 244, 0) 74%
     );
-    z-index: 3;
+    z-index: 4;
+  }
+
+  /* Dynamic inner micro-motion when hovering/tilting cards */
+  html:not(.ah-stop-motion) :is(.hv-card, .hv-pillar, a.hv-svc):hover .hv-action {
+    transform: translateX(-7px);
+    color: var(--color-warm-accent) !important;
+  }
+  html:not(.ah-stop-motion) .hv-pillar:hover .hv-pillar__bar {
+    width: 76px !important;
+  }
+  html:not(.ah-stop-motion) .hv-top-card:hover .hv-top-card__body::before {
+    width: 64px;
+    background: var(--color-warm-accent);
+    transition: width 260ms var(--motion-ease), background-color 220ms ease;
   }
 
   /* Fallback lift when keyboard-focused or hovered without pointer tilt */
@@ -151,11 +170,12 @@
   html:not(.ah-stop-motion) #main-content :is(.svc-flag-card, .portal-grid-card, .hub-jump)[data-service-card]:is(:hover, :focus-visible):not(.m3d-tilting),
   html:not(.ah-stop-motion) #main-content .home-fams > li > a[data-service-card]:is(:hover, :focus-visible):not(.m3d-tilting),
   html:not(.ah-stop-motion) #main-content #home-services-groups .svc-list-card[data-service-card]:is(:hover, :focus-visible):not(.m3d-tilting) {
-    transform: perspective(900px) translateY(-5px) scale(1.012) !important;
+    transform: perspective(780px) translateY(-8px) scale(1.022) !important;
     box-shadow: var(--motion-lift-shadow) !important;
+    border-color: var(--color-warm-accent) !important;
   }
 
-  /* 3. Image Zoom on Hover inside Cards */
+  /* 3. Dramatic Image Zoom & Contrast Pop on Card Hover (beats home-v2.css) */
   html:not(.ah-stop-motion) :is(
       .hv-lead,
       .hv-pillar,
@@ -168,7 +188,7 @@
       article.group,
       .lp-story
     ) img {
-    transition: transform 500ms var(--motion-ease), filter 350ms ease;
+    transition: transform 520ms var(--motion-ease), filter 360ms ease !important;
   }
 
   html:not(.ah-stop-motion) :is(
@@ -182,13 +202,37 @@
       .rs-plate-link,
       article.group,
       .lp-story
-    ):hover img {
-    transform: scale(1.08);
-    filter: contrast(1.03) saturate(1.05);
+    ):is(:hover, .m3d-tilting) img {
+    transform: scale(1.13) !important;
+    filter: contrast(1.06) saturate(1.10) brightness(1.03) !important;
   }
 
-  /* 4. Tactile 3D Fold-Press on Card Selection */
-  html:not(.ah-stop-motion) .m3d-fold,
+  /* 4. Visible RTL 3D Card Fold-Flip Animation on Card Click (before page opens) */
+  @keyframes m3d-card-fold {
+    0% {
+      transform: perspective(740px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-8px) scale(1.01);
+      opacity: 1;
+    }
+    40% {
+      transform: perspective(740px) rotateY(-22deg) rotateX(7deg) scale(0.95);
+      opacity: 0.94;
+      box-shadow: 0 22px 42px -10px rgba(35, 42, 22, 0.5);
+    }
+    100% {
+      transform: perspective(740px) rotateY(-54deg) rotateX(11deg) scale(0.84);
+      opacity: 0.16;
+      box-shadow: 0 6px 14px -4px rgba(35, 42, 22, 0.25);
+    }
+  }
+
+  html:not(.ah-stop-motion) .m3d-folding {
+    transform-origin: right center !important;
+    animation: m3d-card-fold 250ms var(--motion-ease) forwards !important;
+    pointer-events: none;
+    z-index: 12 !important;
+  }
+
+  /* Instant tactile press feel on touch/mouse-down */
   html:not(.ah-stop-motion) :is(
       .hv-lead,
       .hv-pillar,
@@ -201,45 +245,62 @@
       .road-gate,
       .home-mobile-featured-card,
       article.group
-    ):active {
-    transform: perspective(900px) rotateX(7deg) scale(0.965) !important;
-    box-shadow: 0 4px 10px -4px rgba(35, 42, 22, 0.28) !important;
-    transition-duration: 100ms !important;
+    ):active:not(.m3d-folding) {
+    transform: perspective(740px) rotateX(8deg) scale(0.955) !important;
+    box-shadow: 0 4px 10px -4px rgba(35, 42, 22, 0.3) !important;
+    transition-duration: 90ms !important;
   }
 
-  /* 5. 3D Tactile Buttons with Diagonal Light-Sweep Sheen (zero scrollWidth impact) */
-  html:not(.ah-stop-motion) :is(.btn-primary, .btn-lift, .lp-btn--y, .hv-btn) {
+  /* 5. Bold 3D Tactile Buttons with Diagonal Light-Sweep Sheen (zero scrollWidth impact) */
+  html:not(.ah-stop-motion) :is(.btn-primary, .btn-lift, .lp-btn--y, .hv-btn, .hv-btn--sign) {
     position: relative;
-    box-shadow: 0 4px 0 rgba(28, 34, 17, 0.55), 0 8px 18px -6px rgba(28, 34, 17, 0.34);
+    box-shadow:
+      0 5px 0 rgba(28, 34, 17, 0.62),
+      0 10px 22px -6px rgba(28, 34, 17, 0.36) !important;
     background-image: linear-gradient(
       115deg,
       rgba(255, 251, 244, 0) 0%,
-      rgba(255, 251, 244, 0) 38%,
-      rgba(255, 251, 244, 0.28) 50%,
-      rgba(255, 251, 244, 0) 62%,
+      rgba(255, 251, 244, 0) 34%,
+      rgba(255, 251, 244, 0.50) 50%,
+      rgba(255, 251, 244, 0) 66%,
       rgba(255, 251, 244, 0) 100%
-    );
-    background-size: 240% 100%;
-    background-position: 115% 0;
-    transition-property: color, background-color, background-position, border-color, box-shadow, transform, opacity;
-    transition-duration: 380ms;
+    ) !important;
+    background-size: 260% 100% !important;
+    background-position: 120% 0 !important;
+    transition:
+      transform 240ms var(--motion-ease),
+      box-shadow 240ms var(--motion-ease),
+      background-position 560ms var(--motion-ease),
+      background-color 220ms ease-out,
+      color 200ms ease-out !important;
   }
 
-  html:not(.ah-stop-motion) :is(.btn-primary, .btn-lift, .lp-btn--y, .hv-btn):hover {
-    transform: translateY(-3px) !important;
-    background-position: -15% 0;
-    box-shadow: 0 6px 0 rgba(28, 34, 17, 0.58), 0 14px 26px -8px rgba(28, 34, 17, 0.42) !important;
+  html:not(.ah-stop-motion) :is(.btn-primary, .btn-lift, .lp-btn--y, .hv-btn, .hv-btn--sign):hover {
+    transform: translateY(-4px) scale(1.028) !important;
+    background-position: -20% 0 !important;
+    box-shadow:
+      0 8px 0 rgba(28, 34, 17, 0.64),
+      0 18px 32px -8px rgba(28, 34, 17, 0.46),
+      0 0 0 2px rgba(181, 83, 60, 0.32) !important;
   }
 
-  html:not(.ah-stop-motion) :is(.btn-primary, .btn-secondary, .btn-lift, .lp-btn, .hv-btn):active {
-    transform: translateY(2px) scale(0.985) !important;
-    box-shadow: 0 1px 0 rgba(28, 34, 17, 0.55), 0 3px 8px -3px rgba(28, 34, 17, 0.25) !important;
-    transition-duration: 80ms !important;
+  html:not(.ah-stop-motion) :is(.btn-primary, .btn-secondary, .btn-lift, .lp-btn, .hv-btn, .hv-btn--sign):active {
+    transform: translateY(4px) scale(0.975) !important;
+    box-shadow:
+      0 1px 0 rgba(28, 34, 17, 0.6),
+      0 3px 8px -3px rgba(28, 34, 17, 0.25) !important;
+    transition-duration: 70ms !important;
   }
 
   html:not(.ah-stop-motion) :is(.btn-secondary, .lp-btn:not(.lp-btn--y)):hover {
-    transform: translateY(-2px) !important;
-    box-shadow: 0 10px 20px -10px rgba(27, 29, 33, 0.32) !important;
+    transform: translateY(-3px) scale(1.02) !important;
+    box-shadow: 0 12px 24px -10px rgba(27, 29, 33, 0.36) !important;
+  }
+
+  /* Tactile hover on navigation & filter tabs */
+  html:not(.ah-stop-motion) :is(.tmpl-tab, .hv-ctrl, .rs-chip):hover {
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 8px 18px -8px rgba(35, 42, 22, 0.34);
   }
 
   /* Forward arrows glide smoothly in warm brick accent */
@@ -248,23 +309,24 @@
     transition: transform 260ms var(--motion-ease), color 220ms ease;
   }
   html:not(.ah-stop-motion) :is(.rs-plate-link:hover .rs-go, .rs-go:hover) {
-    transform: translateX(-6px);
+    transform: translateX(-8px);
     color: var(--color-warm-accent);
   }
-  html:not(.ah-stop-motion) .rs-chip:hover {
-    transform: translateY(-3px);
-  }
 
-  /* 6. 3D Scroll Entrance for below-the-fold sections (CLS = 0) */
-  html.mo-ready .mo-pre {
+  /* 6. Automatic 3D Scroll-Reveal Wave for below-the-fold cards (CLS = 0) */
+  html.mo-ready .mo-pre,
+  html.m3d-ready .m3d-reveal-wait {
     opacity: 0;
-    transform: perspective(900px) translateY(26px) rotateX(5deg) scale(0.985);
+    transform: perspective(850px) translateY(34px) rotateX(8deg) scale(0.96);
   }
-  html.mo-ready .mo-in {
+  html.mo-ready .mo-in,
+  html.m3d-ready .m3d-reveal-in {
     opacity: 1;
     transform: none;
-    transition: opacity 680ms var(--motion-ease), transform 680ms var(--motion-ease);
-    transition-delay: var(--mo-delay, 0ms);
+    transition:
+      opacity 640ms var(--motion-ease),
+      transform 640ms var(--motion-ease);
+    transition-delay: var(--m3d-delay, var(--mo-delay, 0ms));
   }
 
   /* Slow drift on hero photos */
@@ -291,5 +353,5 @@
 }
 
 @media print {
-  .mo-pre { opacity: 1 !important; transform: none !important; }
+  .mo-pre, .m3d-reveal-wait { opacity: 1 !important; transform: none !important; }
 }

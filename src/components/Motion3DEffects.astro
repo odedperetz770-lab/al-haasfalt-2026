@@ -1,10 +1,12 @@
 ---
 /**
  * Motion3DEffects.astro
- * Lightweight, zero-dependency 3D card tilt + cursor specular glare + click fold feedback.
- * - Runs ONLY on fine-pointer desktop devices when reduced-motion & ah-stop-motion are off.
- * - Uses GPU-composited CSS custom properties (--rx, --ry, --gx, --gy) with rAF throttling.
- * - Never causes layout shift (CLS = 0) and never interferes with clicks or browser history.
+ * Bold, zero-dependency 3D & Motion engine across al-haasfalt.com:
+ * 1. Interactive 3D perspective card tilt + cursor specular sheen (desktop fine-pointer).
+ * 2. Visible RTL 3D card fold-flip animation (240ms) on card click before navigating
+ *    — preserves 100% native browser Back button & restores cleanly on pageshow/bfcache.
+ * 3. Automatic staggered 3D scroll-reveal wave for below-the-fold cards (CLS = 0, LCP untouched).
+ * 4. 100% disabled under prefers-reduced-motion and html.ah-stop-motion.
  */
 ---
 
@@ -12,7 +14,6 @@
   (function initMotion3D() {
     if (typeof window === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
 
     const CARD_SELECTOR = [
       ".hv-lead",
@@ -28,30 +29,14 @@
       ".lp-story",
     ].join(", ");
 
-    const MAX_TILT = 6.5; // crisp, noticeable 3D tilt without dizzying distortion
+    const MAX_TILT = 11.5; // unmistakable, tactile 3D perspective tilt
+    const isDesktopPointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     let activeCard = null;
     let rafId = 0;
     let lastEvent = null;
 
     function isDisabled() {
       return document.documentElement.classList.contains("ah-stop-motion");
-    }
-
-    function applyTilt() {
-      rafId = 0;
-      if (!activeCard || !lastEvent || isDisabled()) return;
-      const rect = activeCard.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      const x = (lastEvent.clientX - rect.left) / rect.width;
-      const y = (lastEvent.clientY - rect.top) / rect.height;
-      const clampedX = Math.max(0, Math.min(1, x));
-      const clampedY = Math.max(0, Math.min(1, y));
-      const ry = (clampedX - 0.5) * (MAX_TILT * 2);
-      const rx = (0.5 - clampedY) * (MAX_TILT * 2);
-      activeCard.style.setProperty("--rx", rx.toFixed(2) + "deg");
-      activeCard.style.setProperty("--ry", ry.toFixed(2) + "deg");
-      activeCard.style.setProperty("--gx", (clampedX * 100).toFixed(1) + "%");
-      activeCard.style.setProperty("--gy", (clampedY * 100).toFixed(1) + "%");
     }
 
     function resetCard(card) {
@@ -63,46 +48,148 @@
       card.style.removeProperty("--gy");
     }
 
-    document.addEventListener(
-      "pointermove",
-      (e) => {
-        if (isDisabled()) return;
-        const target = e.target && e.target.closest ? e.target.closest(CARD_SELECTOR) : null;
-        if (target !== activeCard) {
-          if (activeCard) resetCard(activeCard);
-          activeCard = target;
-          if (activeCard) activeCard.classList.add("m3d-tilting");
-        }
-        if (activeCard) {
-          lastEvent = e;
-          if (!rafId) rafId = window.requestAnimationFrame(applyTilt);
-        }
-      },
-      { passive: true },
-    );
+    /* ── 1. Desktop 3D Perspective Tilt + Cursor Specular Glare ── */
+    if (isDesktopPointer) {
+      function applyTilt() {
+        rafId = 0;
+        if (!activeCard || !lastEvent || isDisabled()) return;
+        if (activeCard.classList.contains("m3d-folding")) return;
+        const rect = activeCard.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const x = Math.max(0, Math.min(1, (lastEvent.clientX - rect.left) / rect.width));
+        const y = Math.max(0, Math.min(1, (lastEvent.clientY - rect.top) / rect.height));
+        const ry = (x - 0.5) * (MAX_TILT * 2);
+        const rx = (0.5 - y) * (MAX_TILT * 2);
+        activeCard.style.setProperty("--rx", rx.toFixed(2) + "deg");
+        activeCard.style.setProperty("--ry", ry.toFixed(2) + "deg");
+        activeCard.style.setProperty("--gx", (x * 100).toFixed(1) + "%");
+        activeCard.style.setProperty("--gy", (y * 100).toFixed(1) + "%");
+      }
 
-    document.addEventListener(
-      "pointerleave",
-      () => {
-        if (activeCard) {
-          resetCard(activeCard);
-          activeCard = null;
-        }
-      },
-      { passive: true },
-    );
+      document.addEventListener(
+        "pointermove",
+        (e) => {
+          if (isDisabled()) return;
+          const target = e.target && e.target.closest ? e.target.closest(CARD_SELECTOR) : null;
+          if (target !== activeCard) {
+            if (activeCard) resetCard(activeCard);
+            activeCard = target;
+            if (activeCard && !activeCard.classList.contains("m3d-folding")) {
+              activeCard.classList.add("m3d-tilting");
+            }
+          }
+          if (activeCard) {
+            lastEvent = e;
+            if (!rafId) rafId = window.requestAnimationFrame(applyTilt);
+          }
+        },
+        { passive: true },
+      );
 
-    // Tactile 3D fold pulse when selecting a service/article card before navigation
-    document.addEventListener(
-      "pointerdown",
-      (e) => {
-        if (isDisabled()) return;
-        const card = e.target && e.target.closest ? e.target.closest(CARD_SELECTOR) : null;
-        if (!card) return;
-        card.classList.add("m3d-fold");
-        window.setTimeout(() => card.classList.remove("m3d-fold"), 260);
-      },
-      { passive: true },
-    );
+      document.addEventListener(
+        "pointerleave",
+        () => {
+          if (activeCard) {
+            resetCard(activeCard);
+            activeCard = null;
+          }
+        },
+        { passive: true },
+      );
+    }
+
+    /* ── 2. Visible RTL 3D Card Fold-Flip Before Opening Target Page ── */
+    document.addEventListener("click", (e) => {
+      if (isDisabled()) return;
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+        return;
+      }
+      const link = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+      if (!link) return;
+      if (link.target === "_blank" || link.hasAttribute("download")) return;
+
+      const card = link.matches(CARD_SELECTOR) ? link : link.closest(CARD_SELECTOR);
+      if (!card || card.classList.contains("m3d-folding")) return;
+
+      const rawHref = link.getAttribute("href") || "";
+      if (!rawHref || rawHref.startsWith("#") || rawHref.startsWith("mailto:") || rawHref.startsWith("tel:") || rawHref.startsWith("javascript:")) {
+        return;
+      }
+
+      let dest;
+      try {
+        dest = new URL(link.href, window.location.href);
+      } catch {
+        return;
+      }
+      if (dest.origin !== window.location.origin) return;
+      if (dest.pathname === window.location.pathname && dest.search === window.location.search && dest.hash) {
+        return;
+      }
+
+      e.preventDefault();
+      card.classList.remove("m3d-tilting");
+      card.classList.add("m3d-folding");
+      window.setTimeout(() => {
+        window.location.href = dest.href;
+      }, 235);
+    });
+
+    /* Restore folded/tilted cards cleanly on browser Back/Forward (bfcache) */
+    window.addEventListener("pageshow", () => {
+      document.querySelectorAll(".m3d-folding, .m3d-tilting").forEach((el) => {
+        el.classList.remove("m3d-folding", "m3d-tilting");
+        el.style.removeProperty("--rx");
+        el.style.removeProperty("--ry");
+      });
+      activeCard = null;
+    });
+
+    /* ── 3. Automatic Staggered 3D Scroll-Reveal Wave (below-the-fold only, CLS = 0) ── */
+    function initScrollReveal() {
+      if (isDisabled() || typeof IntersectionObserver === "undefined") return;
+      const vh = window.innerHeight || 800;
+      const cards = Array.from(document.querySelectorAll(CARD_SELECTOR)).filter((el) => {
+        if (el.classList.contains("hv-reveal") || el.classList.contains("mo-pre")) return false;
+        const rect = el.getBoundingClientRect();
+        return rect.height > 0 && rect.top > vh * 0.96;
+      });
+      if (!cards.length) return;
+
+      document.documentElement.classList.add("m3d-ready");
+      cards.forEach((el, idx) => {
+        el.classList.add("m3d-reveal-wait");
+        el.style.setProperty("--m3d-delay", ((idx % 4) * 55) + "ms");
+      });
+
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const el = entry.target;
+            el.classList.remove("m3d-reveal-wait");
+            el.classList.add("m3d-reveal-in");
+            io.unobserve(el);
+          });
+        },
+        { rootMargin: "0px 0px -30px 0px", threshold: 0.05 },
+      );
+
+      cards.forEach((el) => io.observe(el));
+
+      /* Failsafe: guarantee no card ever stays hidden */
+      window.setTimeout(() => {
+        document.querySelectorAll(".m3d-reveal-wait").forEach((el) => {
+          el.classList.remove("m3d-reveal-wait");
+          el.classList.add("m3d-reveal-in");
+        });
+      }, 2600);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initScrollReveal, { once: true });
+    } else {
+      initScrollReveal();
+    }
   })();
 </script>
