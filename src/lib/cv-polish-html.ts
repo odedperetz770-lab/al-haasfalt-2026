@@ -70,7 +70,7 @@ const SERVICE_TYPE_LABELS: Record<string, string> = {
   match_employer: "MATCH - מעסיק",
   contract_generation: "הכנת חוזה עבודה",
   lecture_inquiry: "פנייה להזמנת הרצאה",
-  right_timing: "הזמן הנכון",
+  right_timing: "בצומת החלטות",
   driver_shield: "מגן נהג",
   home_lead: "ליד מדף הבית",
   consulting_inquiry: "ייעוץ ארגוני",

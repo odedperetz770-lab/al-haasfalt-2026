@@ -23,7 +23,7 @@ const SERVICE_NAMES: Record<string, string> = {
   before_sign: "בדיקת חוזה לפני חתימה",
   contract_generation: "חוזה לסוכן",
   doc_document: "כל מסמך ומסמך",
-  right_timing: "הזמן הנכון",
+  right_timing: "בצומת החלטות",
   goready: "מגיעים מוכנים — תמונת מצב לפני דיון",
   driver_shield: "מגן נהג",
   driver_shield_analysis: "מגן נהג",

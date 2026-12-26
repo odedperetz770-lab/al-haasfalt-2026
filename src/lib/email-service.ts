@@ -72,7 +72,7 @@ export class EmailService {
         break;
       case 'right_timing':
         titleHebrew = 'בקשת אבחון עיתוי שטח';
-        serviceTag = '[על האספלט - הזמן הנכון]';
+        serviceTag = '[על האספלט - בצומת החלטות]';
         break;
       case 'contact_us':
         titleHebrew = 'הודעה חדשה מטופס צור קשר';
@@ -270,7 +270,7 @@ export class EmailService {
     let serviceTag = '[על האספלט - מאגר נתונים]';
     if (payload.serviceType === 'contracts') serviceTag = '[על האספלט - חוזי העסקה]';
     if (payload.serviceType === 'candidate_screening') serviceTag = '[על האספלט - סינון מועמדים]';
-    if (payload.serviceType === 'right_timing') serviceTag = '[על האספלט - הזמן הנכון]';
+    if (payload.serviceType === 'right_timing') serviceTag = '[על האספלט - בצומת החלטות]';
     if (payload.serviceType === 'goready') serviceTag = '[על האספלט - GOREADY]';
 
     const subject = `${serviceTag} קבלה/חשבונית - ${payload.itemName} (מזהה: ${payload.paymentId})`;

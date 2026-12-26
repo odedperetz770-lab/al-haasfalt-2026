@@ -64,6 +64,15 @@ import { describeModelConfig, TIER_LABELS_HE } from "./lib/ai-models";
 import { describeProviders, generateText, AiGenerationError, aiConfigured, unwrapJson } from "./lib/ai-generate";
 import { ACHIEVEMENT_INPUT_MAX, buildAchievementPrompt, parseAchievementVariants, sampleAchievementVariants } from "./lib/cv-achievement-variants";
 import { parseJobsCsv, formatJobDateHe, isFreshJob, cleanCompanyField, type BoardJob } from "./lib/jobs-board";
+import {
+  ensureEmployerJobsTable,
+  validateEmployerJobInput,
+  signEmployerJobToken,
+  verifyEmployerJobToken,
+  employerExpiryIso,
+  listApprovedEmployerJobs,
+  type EmployerJobRow,
+} from "./lib/employer-jobs";
 import { answerOdedAssistant } from "./lib/oded-assistant-ai";
 import { polishKonusDraft } from "./lib/konus-ai-polish";
 import { listStudioArticles, listPublishedStudioSlugs, listPublishedStudioArticles, getPublishedStudioArticle, upsertStudioArticle, setStudioArticleStatus, deleteStudioArticle, renderPublishedStudioArticleHtml, renderPublishedStudioCardsHtml } from "./lib/studio-articles-db";
@@ -422,7 +431,7 @@ import {
   markRightTimingPaid,
   markRightTimingDelivered,
 } from "./lib/right-timing-db";
-import { renderRightTimingAdminDetail, renderRightTimingPendingPage, renderRightTimingDeliveryPage } from "./lib/right-timing-html";
+import { renderRightTimingAdminDetail, renderRightTimingPendingPage, renderRightTimingDeliveryPage, renderOnePageSummary, renderHebrewLayerSection } from "./lib/right-timing-html";
 import { runQuestionBankEnrichment } from "./lib/question-bank-crawler";
 import { DatabaseCrawlerAgent, normalizePhone } from "./lib/business-database/crawler-agent";
 import {
@@ -547,6 +556,8 @@ export interface Env {
   META_DIRECT_LIVE?: string;
   /** Published Google Sheet CSV URL for /shetach/jobs/ (set via `wrangler secret put JOBS_SHEET_CSV_URL`). */
   JOBS_SHEET_CSV_URL?: string;
+  /** Optional Cloudflare Turnstile secret for /api/jobs/submit spam protection. */
+  TURNSTILE_SECRET_KEY?: string;
 }
 
 const TO_EMAIL = "odedperetz770@gmail.com";
@@ -3446,7 +3457,7 @@ async function handleAdminLaunchCheck(request: Request, env: Env): Promise<Respo
   );
   {
     const daysLeft = Math.floor((skyTableEnd.getTime() - Date.now()) / 86400_000);
-    add("שירותים", "טבלת השמיים של 'הזמן הנכון'", daysLeft > 180 ? "ok" : "warn", daysLeft > 180 ? `מחושבת עד ${skyTableEnd.toISOString().slice(0, 10)}.` : `נגמרת בעוד ${daysLeft} יום. להריץ scripts/build-sky-table.mjs ולפרוס.`);
+    add("שירותים", "טבלת השמיים של 'בצומת החלטות'", daysLeft > 180 ? "ok" : "warn", daysLeft > 180 ? `מחושבת עד ${skyTableEnd.toISOString().slice(0, 10)}.` : `נגמרת בעוד ${daysLeft} יום. להריץ scripts/build-sky-table.mjs ולפרוס.`);
   }
   const webhookId = await payPalWebhookId(env).catch(() => null);
   add("תשלומים", "Webhook של PayPal", webhookId ? "ok" : "warn", webhookId ? "מוגדר — גיבוי לאימות תשלום." : "עוד לא נרשם (נרשם אוטומטית תוך דקה). התשלום עדיין מאומת בשרת בזמן הקנייה; ה-Webhook הוא גיבוי.");
@@ -7000,7 +7011,7 @@ async function finishRightTimingJob(env: Env, sr: ServiceRequestRow, p: Record<s
   const adminUrl = `${job.origin.replace(/\/$/, "")}/admin/right-timing/${row.id}`;
   const ok = Boolean(out.aiDiagnosis);
   await notifyOpsRecipients(env, {
-    subject: `הזמן הנכון — ${ok ? "נמסר אוטומטית ללקוח" : "דורש השלמה ידנית"} — ${row.customer_full_name}`,
+    subject: `בצומת החלטות — ${ok ? "נמסר אוטומטית ללקוח" : "דורש השלמה ידנית"} — ${row.customer_full_name}`,
     html: `<div dir="rtl" style="font-family:sans-serif"><p>${ok ? "הדוח הופק ונמסר אוטומטית ללקוח." : "הניתוח האוטומטי לא הצליח. יש לבדוק."}</p><p><a href="${adminUrl}">פתיחת הדוח</a></p></div>`,
   });
 }
@@ -9663,7 +9674,7 @@ async function handleSubmitCircleInquiry(request: Request, env: Env): Promise<Re
 }
 
 // ---------------------------------------------------------------------------
-// "הזמן הנכון" — natal chart + current transits, HITL before delivery.
+// "בצומת החלטות" — natal chart + current transits, HITL before delivery.
 // Not field-sales seasonality. No Astro-Databank ingest.
 // ---------------------------------------------------------------------------
 
@@ -9748,7 +9759,7 @@ async function runRightTimingAnalysis(env: Env, row: RightTimingRow): Promise<Re
     await noteGeminiFailure(
       env,
       rightTimingAiErr ?? new Error(`right-timing fallback: ${out.aiSource}`),
-      `הזמן הנכון (${row.id}) — נפילה לתבנית דטרמיניסטית`,
+      `בצומת החלטות (${row.id}) — נפילה לתבנית דטרמיניסטית`,
       (args) => notifyOpsRecipients(env, args),
     ).catch(() => undefined);
   }
@@ -9864,6 +9875,7 @@ async function autoDeliverRightTiming(
         .join("")}</ol>`
       : "";
     const contentHtml = [
+      renderOnePageSummary(out, row.dilemma_context),
       para("סיכום הדילמה", ai.dilemmaSummary),
       para("כיוון מומלץ", ai.careerVerdict),
       optionsHtml,
@@ -9873,6 +9885,7 @@ async function autoDeliverRightTiming(
       stepsHtml || para("צעדים לביצוע", ai.practicalRecommendation),
       para("נקודת בדיקה", ai.checkpoint),
       out.timingReport ? timingReportEmailHtml(out.timingReport) : "",
+      renderHebrewLayerSection(out),
       ai.astrologicalAnalysis ? para("מפת הלידה והמעברים שלכם", ai.astrologicalAnalysis) : "",
     ].join("");
     const delivery = buildBrandedDeliveryEmail({
@@ -10134,10 +10147,10 @@ async function handleSubmitRightTiming(request: Request, env: Env, ctx?: Executi
   });
 
   const adminUrl = new URL(`/admin/requests/${serviceRequestId}`, request.url).toString();
-  const rightTimingSubject = `טופס "הזמן הנכון" הוגש — טרם שולם — ${customerFullName}`;
+  const rightTimingSubject = `טופס "בצומת החלטות" הוגש — טרם שולם — ${customerFullName}`;
   const emailHtml = `
     <div dir="rtl" style="font-family: sans-serif;">
-      <h2>בקשה חדשה - הזמן הנכון</h2>
+      <h2>בקשה חדשה - בצומת החלטות</h2>
       <p><strong>לקוח:</strong> ${escapeHtml(customerFullName)} - ${escapeHtml(contactPhone)}</p>
       <p><strong>דילמה:</strong> ${escapeHtml(dilemmaContext)}</p>
       ${natal ? `<p><strong>לידה:</strong> ${escapeHtml(gregorianDob)} ${escapeHtml(birthTime)} · ${escapeHtml(city?.name ?? "")}</p>
@@ -11582,10 +11595,10 @@ async function activatePaidServiceRequest(
       if (ctx) ctx.waitUntil(deliveryTask);
       else void deliveryTask;
       const adminUrl = new URL(`/admin/right-timing/${rightTiming.id}`, request.url).toString();
-      const rightTimingPaidSubject = `תשלום התקבל - הזמן הנכון - ${rightTiming.customer_full_name}`;
+      const rightTimingPaidSubject = `תשלום התקבל - בצומת החלטות - ${rightTiming.customer_full_name}`;
       const rightTimingPaidResult = await notifyOpsRecipients(env, {
         subject: rightTimingPaidSubject,
-        html: `<div dir="rtl" style="font-family: sans-serif;"><h2>תשלום אומת - הזמן הנכון</h2><p>${escapeHtml(rightTiming.customer_full_name)} שילם/ה והפקת הדוח הופעלה אוטומטית.</p><p><a href="${adminUrl}">פתיחת התיק</a></p></div>`,
+        html: `<div dir="rtl" style="font-family: sans-serif;"><h2>תשלום אומת - בצומת החלטות</h2><p>${escapeHtml(rightTiming.customer_full_name)} שילם/ה והפקת הדוח הופעלה אוטומטית.</p><p><a href="${adminUrl}">פתיחת התיק</a></p></div>`,
       }, OPS_ALERT_RECIPIENTS);
       if (rightTimingPaidResult.ok) await applyServiceGmailLabel(env, "right_timing", rightTimingPaidSubject);
       specialNotice = true;
@@ -13220,8 +13233,154 @@ const worker = {
       return Response.json({ ok: true, service, sources }, { headers: { "Cache-Control": "public, max-age=300" } });
     }
 
+    // Employer free job submission (/shetach/jobs/ -> POST /api/jobs/submit):
+    // Saves as `pending` in D1 and sends a one-time HMAC-signed approval email to support@al-haasfalt.com.
+    if ((path === "/api/jobs/submit" || path === "/api/jobs/submit/") && method === "POST") {
+      if (!env.DB) {
+        return Response.json({ ok: false, error: "מסד הנתונים אינו זמין כעת." }, { status: 503 });
+      }
+      let rawBody: Record<string, unknown> = {};
+      try {
+        rawBody = (await request.json()) as Record<string, unknown>;
+      } catch {
+        return Response.json({ ok: false, error: "בקשה לא תקינה." }, { status: 400 });
+      }
+      if (env.TURNSTILE_SECRET_KEY) {
+        const tsToken = String(rawBody.turnstileToken ?? rawBody["cf-turnstile-response"] ?? "").trim();
+        if (!tsToken) {
+          return Response.json({ ok: false, error: "יש להשלים את אימות האבטחה לפני השליחה." }, { status: 400 });
+        }
+        try {
+          const vRes = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: new URLSearchParams({ secret: env.TURNSTILE_SECRET_KEY, response: tsToken }),
+          });
+          const vJson = (await vRes.json()) as { success?: boolean };
+          if (!vJson.success) {
+            return Response.json({ ok: false, error: "אימות האבטחה נכשל. נסו שוב." }, { status: 400 });
+          }
+        } catch {
+          return Response.json({ ok: false, error: "שגיאה באימות האבטחה. נסו שוב." }, { status: 502 });
+        }
+      }
+      const checked = validateEmployerJobInput(rawBody);
+      if (!checked.ok) {
+        return Response.json({ ok: false, error: checked.error }, { status: 400 });
+      }
+      const d = checked.data;
+      const jobId = `emp-${crypto.randomUUID().slice(0, 12)}`;
+      const nowIso = new Date().toISOString();
+      await ensureEmployerJobsTable(env.DB);
+      await env.DB.prepare(
+        `INSERT INTO employer_jobs (id, company, role, region, sector, description, apply_contact, status, token_used, published_at, expires_at, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', 0, '', '', ?)`,
+      )
+        .bind(jobId, d.company, d.role, d.region, d.sector, d.description, d.applyContact, nowIso)
+        .run();
+
+      const secret = env.ADMIN_API_KEY || env.RESEND_API_KEY || "al-haasfalt-employer-jobs-v1";
+      const approveToken = await signEmployerJobToken(jobId, "approve", secret);
+      const removeToken = await signEmployerJobToken(jobId, "remove", secret);
+      const approveUrl = `https://al-haasfalt.com/api/jobs/approve?id=${encodeURIComponent(jobId)}&token=${encodeURIComponent(approveToken)}`;
+      const removeUrl = `https://al-haasfalt.com/api/jobs/remove?id=${encodeURIComponent(jobId)}&token=${encodeURIComponent(removeToken)}`;
+      const escH = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const emailHtml = `<div dir="rtl" style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#1b1d21;">
+        <h2 style="color:#3F4A28;">משרה חדשה ממתינה לאישור — לוח משרות שטח</h2>
+        <p><strong>חברה:</strong> ${escH(d.company)}</p>
+        <p><strong>תפקיד:</strong> ${escH(d.role)}</p>
+        <p><strong>אזור:</strong> ${escH(d.region)} · <strong>תחום:</strong> ${escH(d.sector)}</p>
+        <p><strong>תיאור קצר:</strong> ${escH(d.description)}</p>
+        <p><strong>קישור / מייל להגשה:</strong> ${escH(d.applyContact)}</p>
+        <div style="margin:24px 0;display:flex;gap:12px;">
+          <a href="${approveUrl}" style="display:inline-block;padding:12px 22px;background:#3F4A28;color:#fff;text-decoration:none;border-radius:8px;font-weight:bold;">אישור ופרסום בלוח (30 יום)</a>
+          <a href="${removeUrl}" style="display:inline-block;padding:12px 18px;background:#fff;color:#991b1b;border:2px solid #991b1b;text-decoration:none;border-radius:8px;font-weight:bold;margin-right:10px;">דחייה / מחיקה</a>
+        </div>
+        <p style="font-size:12px;color:#64748b;">מזהה משרה: ${escH(jobId)} · קישור חד-פעמי חתום.</p>
+      </div>`;
+      await sendEmail(env, {
+        to: "support@al-haasfalt.com",
+        subject: `אישור משרת שטח חדשה: ${d.role} — ${d.company}`,
+        html: emailHtml,
+      }).catch(() => null);
+      return Response.json(
+        {
+          ok: true,
+          id: jobId,
+          status: "pending",
+          message: "המשרה התקבלה וממתינה לאישור קצר. לאחר אישור תופיע בלוח המשרות ל-30 יום.",
+        },
+        { headers: { "Cache-Control": "no-store" } },
+      );
+    }
+
+    // One-time HMAC-signed approval link for employer jobs (GET /api/jobs/approve?id=...&token=...)
+    if ((path === "/api/jobs/approve" || path === "/api/jobs/approve/") && method === "GET") {
+      if (!env.DB) return new Response("DB unavailable", { status: 503 });
+      const id = (url.searchParams.get("id") ?? "").trim();
+      const token = (url.searchParams.get("token") ?? "").trim();
+      const secret = env.ADMIN_API_KEY || env.RESEND_API_KEY || "al-haasfalt-employer-jobs-v1";
+      const valid = await verifyEmployerJobToken(id, "approve", token, secret);
+      if (!valid) {
+        return new Response(`<html lang="he" dir="rtl"><body style="font-family:Arial;padding:32px;"><h2>קישור אישור לא תקין</h2></body></html>`, {
+          status: 403,
+          headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+        });
+      }
+      await ensureEmployerJobsTable(env.DB);
+      const row = await env.DB.prepare("SELECT * FROM employer_jobs WHERE id = ?").bind(id).first<EmployerJobRow>();
+      if (!row) {
+        return new Response(`<html lang="he" dir="rtl"><body style="font-family:Arial;padding:32px;"><h2>המשרה לא נמצאה</h2></body></html>`, {
+          status: 404,
+          headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+        });
+      }
+      if (row.token_used && row.status === "approved") {
+        return new Response(`<html lang="he" dir="rtl"><body style="font-family:Arial;padding:32px;"><h2>המשרה כבר אושרה ופורסמה</h2><p><a href="/shetach/jobs/">ללוח המשרות ←</a></p></body></html>`, {
+          headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+        });
+      }
+      const { publishedAt, expiresAt } = employerExpiryIso();
+      await env.DB.prepare(
+        "UPDATE employer_jobs SET status = 'approved', token_used = 1, published_at = ?, expires_at = ? WHERE id = ?",
+      )
+        .bind(publishedAt, expiresAt, id)
+        .run();
+      return new Response(
+        `<html lang="he" dir="rtl"><body style="font-family:Arial;padding:32px;max-width:560px;margin:0 auto;">
+          <h2 style="color:#3F4A28;">המשרה אושרה ופורסמה בלוח!</h2>
+          <p><strong>${row.role}</strong> — ${row.company} (${row.region})</p>
+          <p>תוקף הפרסום: 30 יום (עד ${expiresAt}).</p>
+          <p><a href="/shetach/jobs/" style="display:inline-block;padding:10px 18px;background:#3F4A28;color:#fff;text-decoration:none;border-radius:8px;font-weight:bold;">לצפייה בלוח המשרות ←</a></p>
+        </body></html>`,
+        { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } },
+      );
+    }
+
+    // Signed remove/reject link for employer jobs (GET /api/jobs/remove?id=...&token=...)
+    if ((path === "/api/jobs/remove" || path === "/api/jobs/remove/") && method === "GET") {
+      if (!env.DB) return new Response("DB unavailable", { status: 503 });
+      const id = (url.searchParams.get("id") ?? "").trim();
+      const token = (url.searchParams.get("token") ?? "").trim();
+      const secret = env.ADMIN_API_KEY || env.RESEND_API_KEY || "al-haasfalt-employer-jobs-v1";
+      const valid = await verifyEmployerJobToken(id, "remove", token, secret);
+      if (!valid) {
+        return new Response(`<html lang="he" dir="rtl"><body style="font-family:Arial;padding:32px;"><h2>קישור לא תקין</h2></body></html>`, {
+          status: 403,
+          headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+        });
+      }
+      await ensureEmployerJobsTable(env.DB);
+      await env.DB.prepare("UPDATE employer_jobs SET status = 'deleted', token_used = 1 WHERE id = ?").bind(id).run();
+      return new Response(
+        `<html lang="he" dir="rtl"><body style="font-family:Arial;padding:32px;"><h2>המשרה הוסרה מהלוח</h2><p><a href="/shetach/jobs/">חזרה ללוח המשרות ←</a></p></body></html>`,
+        { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } },
+      );
+    }
+
     // Field-sales jobs board (/shetach/jobs/): reads published CSV from secret JOBS_SHEET_CSV_URL,
-    // follows 302 redirects to googleusercontent.com, filters expired / non-drushim rows, caches 3h.
+    // follows 302 redirects to googleusercontent.com, filters expired / non-drushim rows, caches 3h,
+    // and merges approved employer-submitted jobs from D1.
     if ((path === "/api/jobs" || path === "/api/jobs/") && method === "GET") {
       const sheetUrl = (env.JOBS_SHEET_CSV_URL ?? "").trim();
       if (!sheetUrl) {
@@ -13277,17 +13436,29 @@ const worker = {
         }
       }
 
+      const employerJobs = env.DB ? await listApprovedEmployerJobs(env.DB) : [];
+      const mergedJobs = [...employerJobs, ...listPayload.jobs].sort((a, b) =>
+        (b.published_at || "").localeCompare(a.published_at || ""),
+      );
+      const mergedLatest = mergedJobs.reduce((max, j) => (j.published_at > max ? j.published_at : max), listPayload.latest_published_at);
+      const finalPayload = {
+        ...listPayload,
+        count: mergedJobs.length,
+        jobs: mergedJobs,
+        latest_published_at: mergedLatest,
+      };
+
       const id = (url.searchParams.get("id") ?? "").trim();
       if (id) {
-        const job = listPayload.jobs.find((j) => j.id === id) ?? null;
+        const job = mergedJobs.find((j) => j.id === id) ?? null;
         return Response.json(
-          { ok: Boolean(job), job, count: listPayload.count, jobs: listPayload.jobs, updated_at: listPayload.updated_at },
-          { headers: { "Cache-Control": "public, max-age=300" } },
+          { ok: Boolean(job), job, count: finalPayload.count, jobs: mergedJobs, updated_at: finalPayload.updated_at },
+          { headers: { "Cache-Control": "public, max-age=60" } },
         );
       }
 
-      return Response.json(listPayload, {
-        headers: { "Cache-Control": "public, max-age=3600" },
+      return Response.json(finalPayload, {
+        headers: { "Cache-Control": "public, max-age=60" },
       });
     }
 

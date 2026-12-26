@@ -19,6 +19,7 @@ export type CanonicalServiceId =
   | "ats_check"
   | "cv_executive"
   | "interview"
+  | "jobs"
   | "database"
   | "right_timing"
   | "field_calc"
@@ -56,8 +57,9 @@ export const SERVICE_INFO: Record<CanonicalServiceId, ServiceInfo> = {
   ats_check: { title: "בדיקת קורות חיים חינם (ATS)", href: "/tools/ats-check/", ctaLabel: "לבדיקת ATS חינם ←", category: "cv" },
   cv_executive: { title: "קורות חיים לבכירים", href: "/services/executive-resume/", ctaLabel: "למסלול בכירים ←", category: "cv" },
   interview: { title: "הכנה לראיון עבודה", href: "/services/interview-prep/", ctaLabel: "להכנה לראיון ←", category: "cv" },
+  jobs: { title: "משרות לסוכני שטח", href: "/shetach/jobs/", ctaLabel: "למשרות ←", category: "business" },
   database: { title: "מאגר לקוחות B2B", href: "/database/", ctaLabel: "למאגר לקוחות B2B ←", category: "business" },
-  right_timing: { title: "הזמן הנכון", href: "/services/right-timing/", ctaLabel: "לבדיקת הזמן הנכון ←", category: "business" },
+  right_timing: { title: "בצומת החלטות", href: "/services/right-timing/", ctaLabel: "לבדיקת בצומת החלטות ←", category: "business" },
   field_calc: { title: "מחשבון סוכן שטח", href: "/services/field-agent-calculator/", ctaLabel: "למחשבון ←", category: "business" },
   driver_shield: { title: "מגן נהג וערעורים", href: "/services/driver-shield/", ctaLabel: "למגן נהג וערעורים ←", category: "legal" },
   small_claims: { title: "תביעה קטנה", href: "/services/small-claim-filing/", ctaLabel: "לעריכת תביעה קטנה ←", category: "legal" },
@@ -79,6 +81,7 @@ const RECS: Record<CanonicalServiceId, RecSpec[]> = {
     { targetId: "ats_check", reason: "בדיקה מהירה חינם בדפדפן האם מערכות הסינון (ATS) קוראות את הקובץ שלכם." },
     { targetId: "cv_executive", reason: "למנהלי מכירות ובכירים: מסלול ייעודי עם דגש על P&L, ניהול צוותים ומדדים עסקיים." },
     { targetId: "right_timing", reason: "מתלבטים אם לעבור תפקיד עכשיו? מיקוד החלטה ותוכנית פעולה ל־14 יום." },
+    { targetId: "jobs", reason: "משרות שטח חדשות מכל הארץ, עם התאמת קורות החיים למשרה." },
   ],
   ats_check: [
     { targetId: "cv", reason: "מצאתם פערים ב-ATS? אפשר לשדרג או לכתוב קורות חיים מותאמים למשרה." },
@@ -170,7 +173,7 @@ const RULES: [CanonicalServiceId, RegExp][] = [
   ["goready", /^(goready|employer_claim_prep)$|goready|evidence-index|evidence-transcript/],
   ["demand_letters", /^(demand_letters|deposit_recovery|deal_cancellation|flight_compensation)$|\/documents\/letters\/demand(\/|$)|demand-letter|deposit-recovery|deal-cancellation|flight-compensation|legal-demand|\/services\/consumer\/|\/services\/rent|\/tools\/debt-calculator|מכתב דרישה|פנייה מוקדמת/],
   ["contracts", /^(before_sign|contract_generation|contract_check|contract_review)$|before-you-sign|contract-|\/services\/legal-tech\/contract-check|\/documents\/agreements\/(nda|mou|lease)(\/|$)|בדיקת חוזה/],
-  ["right_timing", /^right_timing$|right-timing|timing-analysis|הזמן הנכון/],
+  ["right_timing", /^right_timing$|right-timing|timing-analysis|בצומת החלטות/],
   ["field_calc", /^field_calc$|field-agent-calculator/],
   ["deadlines", /^deadlines$|\/tools\/deadlines|מחשבון מועדים/],
   ["employers", /^employers$|candidate-|\/services\/screening|\/services\/onboarding|onboarding-checklist|employer-circles|match-employer/],

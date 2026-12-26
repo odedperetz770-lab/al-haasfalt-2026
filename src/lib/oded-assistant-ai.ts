@@ -64,7 +64,7 @@ const SYSTEM_PROMPT = `אתה "עודד · עוזר וירטואלי (AI)" של 
 - פורטל דיני עבודה (/services/labor/) [${PRICES.labor_resignation_standard} ₪ למכתבי התפטרות/סעיף 11(א)/דרישת שכר מולן, ${PRICES.doc_document} ₪ להודעה על תנאי עבודה וזימון לשימוע]: מכתבים לעובדים ולמעסיקים.
 - הסכם סודיות NDA (/documents/agreements/nda/) [${PRICES.doc_agreement} ₪]: הסכם סודיות ואי-שידול מידתי, Word + PDF למייל.
 - מחולל מאמרים (/documents/articles/) [מ-${PRICES.doc_article_short} ₪] והגהה וליטוש (/documents/proofreading/) [${PRICES.doc_proofread} ₪].
-- הזמן הנכון (/services/right-timing/) [${PRICES.right_timing} ₪]: דוח עיתוי לקבלת החלטות הכולל רכיב של מפת לידה (אסטרולוגיה) ולוח עברי — נדרשים תאריך ועיר לידה.
+- בצומת החלטות (/services/right-timing/) [${PRICES.right_timing} ₪]: דוח עיתוי לקבלת החלטות הכולל רכיב של מפת לידה (אסטרולוגיה) ולוח עברי — נדרשים תאריך ועיר לידה.
 
 כלים חינמיים ועמודי מידע באתר:
 - לוח משרות לסוכני שטח (/shetach/jobs/): משרות שטח עדכניות מכל הארץ לפי אזור ותפקיד + כפתור התאמת קו״ח.

@@ -210,7 +210,7 @@ export const agentCareerNavGroup: NavGroup = {
     },
     {
       href: "/services/right-timing/",
-      label: "הזמן הנכון (ניתוח עיתוי והחלטות)",
+      label: "בצומת החלטות (ניתוח עיתוי והחלטות)",
       desc: "תאריך עברי, מזל וגימטריה — ניתוח עיתוי למעבר, מו״מ וסגירת עסקה",
       icon: navIcons.target,
       ...catalogPrice("right_timing"),

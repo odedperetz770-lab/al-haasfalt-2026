@@ -12,6 +12,8 @@ export interface TimingAsk {
   from: string;
   to: string;
   excludedWeekdays?: number[];
+  /** True when the user's real deadline (rangeTo) is fewer than 7 days away. */
+  narrowRange?: boolean;
 }
 
 const DAY = 86400_000;
@@ -39,13 +41,20 @@ export function parseTimingAsk(body: Record<string, unknown>, now = new Date()):
   if (from < today) from = today;
   const maxTo = ymd(new Date(new Date(`${from}T12:00:00Z`).getTime() + 90 * DAY));
   const minTo = ymd(new Date(new Date(`${from}T12:00:00Z`).getTime() + 7 * DAY));
-  let to = okDate(body.rangeTo) || ymd(new Date(new Date(`${from}T12:00:00Z`).getTime() + 60 * DAY));
+  const explicitTo = okDate(body.rangeTo);
+  let to = explicitTo || ymd(new Date(new Date(`${from}T12:00:00Z`).getTime() + 60 * DAY));
+  let narrowRange = false;
   if (to > maxTo) to = maxTo;
-  if (to < minTo) to = minTo;
+  if (explicitTo && to >= from && to < minTo) {
+    // 3.1: Respect real near deadlines instead of extending past them to 7 days.
+    narrowRange = true;
+  } else if (to < minTo) {
+    to = minTo;
+  }
   const excludedWeekdays = Array.isArray(body.excludedWeekdays)
     ? [...new Set(body.excludedWeekdays.map(Number).filter((n) => Number.isInteger(n) && n >= 0 && n <= 6))]
     : [];
-  return { decision, from, to, excludedWeekdays: excludedWeekdays.length < 7 ? excludedWeekdays : [] };
+  return { decision, from, to, excludedWeekdays: excludedWeekdays.length < 7 ? excludedWeekdays : [], ...(narrowRange ? { narrowRange: true } : {}) };
 }
 
 /** Israel midnight of a "YYYY-MM-DD" date as an instant (start) and the next midnight (end). */
@@ -57,9 +66,10 @@ function israelDayBounds(from: string, to: string): { start: Date; end: Date } {
 }
 
 /** Computed only after payment (from runRightTimingAnalysis). Cheap: the sky comes from the precomputed table. */
-export function computeTimingReport(ask: TimingAsk, question: string, natalSunLongitude?: number): TimingReport {
+export function computeTimingReport(ask: TimingAsk, question: string, natalSunLongitude?: number): TimingReport & { narrowRange?: boolean } {
   const { start, end } = israelDayBounds(ask.from, ask.to);
-  return buildTimingReport({ decision: ask.decision, question, from: start, to: end, excludedWeekdays: ask.excludedWeekdays, natalSunLongitude }, tableSky);
+  const report = buildTimingReport({ decision: ask.decision, question, from: start, to: end, excludedWeekdays: ask.excludedWeekdays, natalSunLongitude }, tableSky);
+  return ask.narrowRange ? { ...report, narrowRange: true } : report;
 }
 
 type Stored = Omit<TimingReport, "windows" | "avoid"> & {
@@ -99,7 +109,11 @@ export function timingReportEmailHtml(r: TimingReport | Stored): string {
   const avoid = s.avoid.length
     ? list(s.avoid.map((a) => `<strong>${esc(dateShort(a.start))}–${esc(dateShort(a.end))}:</strong> ${esc(a.text)}`))
     : note("אין בטווח שבחרת תקופה ארוכה שעדיף להימנע ממנה.");
+  const narrowNote = (s as { narrowRange?: boolean }).narrowRange
+    ? note("המועד שהזנתם קרוב (פחות מ-7 ימים) — ולכן טווח הבחירה מצומצם עד למועד ההחלטה עצמו.")
+    : "";
   return [
+    narrowNote,
     title(`3 חלונות זמן מומלצים ל${s.decisionHe}`),
     windows,
     title("תקופות שעדיף להימנע מהן"),
@@ -123,7 +137,11 @@ export function renderTimingReportBlock(r: TimingReport | Stored): string {
   const avoid = s.avoid.length
     ? `<ul>${s.avoid.map((a) => `<li><strong>${esc(dateShort(a.start))}–${esc(dateShort(a.end))}:</strong> ${esc(a.text)}</li>`).join("")}</ul>`
     : `<p>אין בטווח שבחרת תקופה ארוכה שעדיף להימנע ממנה.</p>`;
+  const narrowBanner = (s as { narrowRange?: boolean }).narrowRange
+    ? `<p style="background:#EEF0E6;border-right:4px solid #5B6B3A;padding:8px 12px;border-radius:6px;font-size:0.88rem;margin:0 0 10px;">המועד שהזנתם קרוב (פחות מ-7 ימים) — ולכן טווח הבחירה מצומצם עד למועד ההחלטה עצמו.</p>`
+    : "";
   return `<div class="rt-card rt-timing">
+    ${narrowBanner}
     <h3 style="margin-top:0">3 חלונות זמן מומלצים ל${esc(s.decisionHe)}</h3>
     ${windows}
     <h4>תקופות שעדיף להימנע מהן</h4>
