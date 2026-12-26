@@ -58,7 +58,7 @@ export const SHARE_CARDS: Record<string, ShareCard> = {
   "/documents/agreements/mou": { slug: "doc-mou", art: "contract", icon: "🤝", headline: "זיכרון דברים", sub: "רכב, ציוד, דירה או כללי", message: "זיכרון דברים לרכב, ציוד, דירה או כל עסקה — Word ו-PDF למייל:" },
   "/documents/agreements/nda": { slug: "doc-nda", art: "contract", icon: "🔒", headline: "הסכם סודיות NDA", sub: "כל מסמך ומסמך", message: "הסכם סודיות (NDA) מסודר — Word ו-PDF למייל:" },
   "/documents/letters": { slug: "doc-letters", art: "letter", icon: "📄", headline: "כל מכתב ומכתב", sub: "התראה, שימוע, פיטורין ותנאי עבודה", message: "מכתב התראה, זימון לשימוע, מכתב פיטורין או התפטרות — Word ו-PDF:" },
-  "/documents/letters/demand": { slug: "doc-demand", art: "letter", icon: "✉️", headline: "מכתב התראה / דרישת חוב", sub: "כל מסמך ומסמך", message: "מכתב התראה או דרישת חוב מסודר — Word ו-PDF למייל:" },
+  "/documents/letters/demand": { slug: "doc-demand", art: "letter", icon: "✉️", headline: "תבנית פנייה מוקדמת / דרישת תשלום עצמית", sub: "כל מסמך ומסמך", message: "תבנית פנייה מוקדמת ודרישת תשלום מסודרת, Word ו-PDF למייל:" },
   "/documents/letters/hearing": { slug: "doc-hearing", art: "letter", icon: "📅", headline: "זימון לשימוע", sub: "כל מסמך ומסמך", message: "זימון לשימוע לפני פיטורין, מסודר — Word ו-PDF למייל:" },
   "/documents/letters/termination": { slug: "doc-termination", art: "letter", icon: "📄", headline: "מכתב פיטורין / התפטרות", sub: "כל מסמך ומסמך", message: "מכתב פיטורין או התפטרות מסודר — Word ו-PDF למייל:" },
   "/documents/letters/conditions": { slug: "doc-conditions", art: "checklist", icon: "📋", headline: "הודעה על תנאי עבודה", sub: "כל מסמך ומסמך", message: "הודעה לעובד על תנאי עבודה — Word ו-PDF למייל:" },
@@ -78,6 +78,19 @@ export const SHARE_CARDS: Record<string, ShareCard> = {
   "/services/labor/resignation-special": { slug: "labor-special", art: "letter", icon: "📄", headline: "התפטרות בדין מפוטר", sub: "בריאות, לידה או העתקת מגורים", message: "מתפטרים בגלל בריאות, לידה או מעבר דירה? מכתב התפטרות בדין מפוטר:" },
   "/services/labor/terms-of-employment": { slug: "labor-terms", art: "checklist", icon: "📋", headline: "הודעה לעובד על תנאי עבודה", sub: "לפי חוק הודעה לעובד", message: "הודעה לעובד על תנאי עבודה, לפי חוק הודעה לעובד:" },
   "/services/labor/wage-demand": { slug: "labor-wage", art: "calc", icon: "💸", headline: "דרישת שכר שלא שולם", sub: "הלנת שכר וניכויים אסורים", message: "השכר לא שולם או שנוכה ממנו כסף? התראה מסודרת לפני תביעה:" },
+  // "תבניות חינם" (D1.1 — 26.12.2026)
+  "/templates": { slug: "templates", art: "contract", icon: "📄", headline: "תבניות חינם", sub: "הסכמים ומכתבים · Word ו-PDF", message: "תבניות הסכמים ומכתבים חינם, ממלאים אונליין ומורידים Word או PDF:" },
+  "/templates/legal": { slug: "templates-legal", art: "contract", icon: "⚖️", headline: "תבניות מסמכים וחוזים", sub: "חינם, בלי הרשמה", message: "תבניות מסמכים וחוזים חינם, בלי הרשמה — ממלאים אונליין ומורידים Word או PDF:" },
+  "/templates/cv": { slug: "templates-cv", art: "cv", icon: "📄", headline: "תבניות קורות חיים", sub: "לאנשי מכירות ושטח", message: "תבניות קורות חיים מעוצבות לאנשי מכירות ושטח:" },
+  "/templates/work-conditions-notice": { slug: "tpl-work-conditions-notice", art: "checklist", icon: "📋", headline: "הודעה לעובד על תנאי עבודה", sub: "תבנית חינם · Word ו-PDF", message: "תבנית חינם להודעה לעובד על תנאי עבודה — ממלאים אונליין ומורידים Word או PDF:" },
+  "/templates/resignation-letter": { slug: "tpl-resignation-letter", art: "letter", icon: "✉️", headline: "מכתב התפטרות", sub: "תבנית חינם · Word ו-PDF", message: "תבנית חינם למכתב התפטרות עם חישוב הודעה מוקדמת — Word ו-PDF:" },
+  "/templates/pay-documents-request": { slug: "tpl-pay-documents-request", art: "calc", icon: "💰", headline: "בקשה לתלושי שכר ופירוט עמלות", sub: "תבנית חינם · Word ו-PDF", message: "תבנית חינם לבקשת תלושי שכר ופירוט עמלות — ממלאים אונליין ומורידים Word או PDF:" },
+  "/templates/final-settlement-request": { slug: "tpl-final-settlement-request", art: "letter", icon: "📄", headline: "גמר חשבון ושחרור כספים", sub: "תבנית חינם · Word ו-PDF", message: "תבנית חינם לבקשת גמר חשבון ושחרור כספים בסיום עבודה — Word ו-PDF:" },
+  "/templates/b2b-field-agent-agreement": { slug: "tpl-b2b-field-agent-agreement", art: "contract", icon: "🚗", headline: "הסכם העסקת סוכן שטח ומנהל מכירות B2B", sub: "תבנית חינם · Word ו-PDF", message: "תבנית חינם להסכם העסקת סוכן שטח ומנהל מכירות B2B — Word ו-PDF:" },
+  "/templates/b2b-freelance-sales-agreement": { slug: "tpl-b2b-freelance-sales-agreement", art: "contract", icon: "🤝", headline: "הסכם התקשרות עם סוכן עצמאי / יועץ מסחרי (B2B)", sub: "תבנית חינם · Word ו-PDF", message: "תבנית חינם להסכם התקשרות עם סוכן עצמאי / יועץ מסחרי B2B — Word ו-PDF:" },
+  "/templates/b2b-sales-nda-agreement": { slug: "tpl-b2b-sales-nda-agreement", art: "contract", icon: "🔒", headline: "הסכם סודיות והגנה על מאגר לקוחות מסחרי (NDA לשטח)", sub: "תבנית חינם · Word ו-PDF", message: "תבנית חינם להסכם סודיות NDA והגנה על מאגר לקוחות — Word ו-PDF:" },
+  "/templates/memorandum-of-understanding": { slug: "tpl-memorandum-of-understanding", art: "contract", icon: "✍️", headline: "זיכרון דברים (Memorandum of Understanding / MOU)", sub: "תבנית חינם · Word ו-PDF", message: "תבנית חינם לזיכרון דברים (MOU) — ממלאים אונליין ומורידים Word או PDF:" },
+  "/templates/residential-lease-agreement": { slug: "tpl-residential-lease-agreement", art: "contract", icon: "🏠", headline: "חוזה שכירות בלתי מוגנת (דירת מגורים / נכס)", sub: "תבנית חינם · Word ו-PDF", message: "תבנית חינם לחוזה שכירות דירה בלתי מוגנת — ממלאים אונליין ומורידים Word או PDF:" },
 };
 
 /** Older or alternative paths of an existing service: same card as the service. */
@@ -117,10 +130,12 @@ export function shareCardFor(pathname: string): ShareCard | undefined {
   if (ALIASES[p]) return SHARE_CARDS[ALIASES[p]];
   // Database sectors (/database/<sector>) and city-report appeals (/appeal/<type>) take their section's card.
   for (const section of ["/database", "/appeal"]) if (p.startsWith(`${section}/`) && SHARE_CARDS[section]) return SHARE_CARDS[section];
-  if (!p.startsWith("/documents/")) return undefined;
-  while (p.includes("/") && p !== "/documents") {
+  // Under /documents/ and /templates/, a page without its own card takes its closest parent's card.
+  const parentRoot = p.startsWith("/documents/") ? "/documents" : p.startsWith("/templates/") ? "/templates" : null;
+  if (!parentRoot) return undefined;
+  while (p.includes("/") && p !== parentRoot) {
     p = p.slice(0, p.lastIndexOf("/"));
     if (SHARE_CARDS[p]) return SHARE_CARDS[p];
   }
-  return undefined;
+  return SHARE_CARDS[parentRoot];
 }
