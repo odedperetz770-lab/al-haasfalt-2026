@@ -156,10 +156,26 @@ const serviceIconSvg = (() => {
         <p class="svc-price">
           {Astro.slots.has("price") ? <slot name="price" /> : price}
         </p>
-        <button type="button" class="svc-start btn-primary" data-svc-start data-hero-cta>
+        <button
+          type="button"
+          class="svc-start btn-primary"
+          data-svc-start
+          data-hero-cta
+        >
           <span>{startLabel}</span>
-          <svg class="sign-arrow-sm" width="20" height="14" viewBox="0 0 46 30" aria-hidden="true">
-            <path d="M44 15H10M20 4 8 15l12 11" fill="none" stroke="currentColor" stroke-width="5" />
+          <svg
+            class="sign-arrow-sm"
+            width="20"
+            height="14"
+            viewBox="0 0 46 30"
+            aria-hidden="true"
+          >
+            <path
+              d="M44 15H10M20 4 8 15l12 11"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="5"
+            />
           </svg>
         </button>
         {lang !== "ar" && (
@@ -167,7 +183,7 @@ const serviceIconSvg = (() => {
             {hasPreview
               ? "✓ רואים תצוגה מקדימה לפני שמשלמים · "
               : "✓ משלמים רק אם בוחרים להמשיך · "}
-            הטיוטה נשמרת במכשיר בזמן המילוי. בשליחה, הפרטים והקבצים עוברים לשרת ולשירות AI רק להפקת המסמך (לא לאימון), נשלחים במייל ונשמרים עד 12 חודשים (תוכן הזמנה נמחק אחרי 90 יום, או 30 יום ללא תשלום).{" "}
+            הטיוטה נשמרת במכשיר בזמן המילוי. בשליחה, הפרטים והקבצים עוברים לשרת ולשירות AI חיצוני להפקת המסמך בלבד (לא לאימון). המחיקה נעשית באופן תקופתי ובהיקף מוגבל, בלי מועד מובטח —{" "}
             <a href="/privacy/" class="underline hover:text-[var(--color-ink)]">מדיניות הפרטיות</a>
           </p>
         )}
@@ -221,7 +237,9 @@ const serviceIconSvg = (() => {
       aria-label="שלבי השירות"
       hidden
     ></div>
-    {!Astro.url.pathname.startsWith("/ar/") && <FormTipBanner variant={tipVariant} />}
+    {!Astro.url.pathname.startsWith("/ar/") && (
+      <FormTipBanner variant={tipVariant} />
+    )}
     <slot />
   </div>
 
@@ -265,7 +283,7 @@ const serviceIconSvg = (() => {
     position: relative;
     overflow: hidden;
     background: #ffffff;
-    border: 1px solid #E2E5E9;
+    border: 1px solid #e2e5e9;
     border-top: 4px solid var(--color-sign-blue);
     border-radius: var(--radius-sign);
     padding: 20px;
@@ -738,7 +756,10 @@ const serviceIconSvg = (() => {
     function measure() {
       const header = document.getElementById("main-site-header");
       const pos = header ? getComputedStyle(header).position : "";
-      const top = header && (pos === "sticky" || pos === "fixed") ? Math.ceil(header.getBoundingClientRect().height) : 0;
+      const top =
+        header && (pos === "sticky" || pos === "fixed")
+          ? Math.ceil(header.getBoundingClientRect().height)
+          : 0;
       root.style.setProperty("--site-header-h", top + "px");
       root.style.setProperty("--svc-top", top + "px");
       root.style.setProperty(
@@ -778,7 +799,8 @@ const serviceIconSvg = (() => {
       let cur = 1;
       let total = 2;
       // Pages whose wizard keeps its own steps (e.g. the small claim wizard) publish them here.
-      const ext = (window as any).__svcExternalProgress as { cur: number; total: number } | undefined;
+      const ext = (window as any).__svcExternalProgress as
+        { cur: number; total: number } | undefined;
       // The wizard sits in the first part of the flow, so there its own counter wins over the part counter.
       if (ext && ext.total > 1 && current === 0) {
         cur = ext.cur;
@@ -792,7 +814,10 @@ const serviceIconSvg = (() => {
         );
         if (!pay || pay.offsetHeight === 0) {
           total = 1;
-        } else if (pay.getBoundingClientRect().top < window.innerHeight * 0.65) {
+        } else if (
+          pay.getBoundingClientRect().top <
+          window.innerHeight * 0.65
+        ) {
           cur = 2;
         }
       }

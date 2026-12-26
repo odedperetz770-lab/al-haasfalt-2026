@@ -332,6 +332,18 @@ const office = LECTURE_IMAGES.officeField;
           var body = await res.json().catch(function () { return null; });
           if (res.ok && body && body.ok !== false) {
             show(thanks, "ok");
+            try {
+              if (typeof window.gtag === "function") {
+                window.gtag("event", "generate_lead", {
+                  event_category: "lecture",
+                  event_label: company || "lecture_inquiry",
+                  value: 1,
+                });
+              }
+              if (typeof window.clarity === "function") {
+                window.clarity("event", "lecture_inquiry");
+              }
+            } catch (_) {}
             form.reset();
           } else {
             show((body && body.error) || "משהו השתבש. אפשר לנסות שוב.", "error");
