@@ -366,7 +366,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     services: [
       { label: "קורות חיים שמתאימים למשרה", href: "/services/cv/", key: "/services/cv" },
       { label: "מחשבון שכר לסוכן שטח", href: "/services/field-agent-calculator/", key: "/services/field-agent-calculator" },
-      { label: "הזמן הנכון", href: "/services/right-timing/", key: "/services/right-timing" },
+      { label: "בצומת החלטות", href: "/services/right-timing/", key: "/services/right-timing" },
     ],
   },
   {

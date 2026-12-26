@@ -29,7 +29,7 @@ export const SERVICE_LABELS: ServiceLabelConfig[] = [
   { serviceType: "contract_generation", displayName: "אספלט/הכנת חוזה", color: { backgroundColor: "#f6c5be", textColor: "#822111" } },
   { serviceType: "goready", displayName: "אספלט/מגיעים מוכנים", color: { backgroundColor: "#cccccc", textColor: "#434343" } },
   { serviceType: "employer_claim", displayName: "אספלט/תביעת מעביד", color: { backgroundColor: "#f6c5be", textColor: "#822111" } },
-  { serviceType: "right_timing", displayName: "אספלט/הזמן הנכון", color: { backgroundColor: "#fef1d1", textColor: "#7a4706" } },
+  { serviceType: "right_timing", displayName: "אספלט/בצומת החלטות", color: { backgroundColor: "#fef1d1", textColor: "#7a4706" } },
   { serviceType: "payment", displayName: "אספלט/תשלומים", color: { backgroundColor: "#fbe983", textColor: "#684e07" } },
   { serviceType: "lecture_inquiry", displayName: "אספלט/הזמנת הרצאה", color: { backgroundColor: "#fbe983", textColor: "#684e07" } },
   { serviceType: "consulting_inquiry", displayName: "אספלט/ייעוץ ארגוני", color: { backgroundColor: "#b3efd3", textColor: "#04502e" } },

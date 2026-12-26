@@ -15,6 +15,7 @@ export const LEGAL_PATH_PREFIXES = [
   "/goready",
   "/small-claims",
   "/documents",
+  "/templates",
   "/services/legal-tech",
   "/services/driver-shield",
   "/services/small-claim",

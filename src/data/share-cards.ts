@@ -33,7 +33,7 @@ export const SHARE_CARDS: Record<string, ShareCard> = {
   "/services/demand-letters": { slug: "demand-letters", art: "letter", icon: "✉️", headline: "מכתבי התראה בקליק", sub: "דרישה מסודרת לפני תביעה", message: "מכתב התראה מסודר לפני תביעה — עם הראיות כנספחים:" },
   "/services/goready": { slug: "goready", art: "court", icon: "📂", headline: "מגיעים מוכנים לדיון", sub: "ריכוז ובדיקת ראיות", message: "יש דיון משפטי בקרוב? ריכוז ובדיקת הראיות לפני הדיון:" },
   "/goready": { slug: "goready", art: "court", icon: "📂", headline: "מגיעים מוכנים לדיון", sub: "ריכוז ובדיקת ראיות", message: "יש דיון משפטי בקרוב? ריכוז ובדיקת הראיות לפני הדיון:" },
-  "/services/right-timing": { slug: "right-timing", art: "timing", icon: "🧭", headline: "הזמן הנכון", sub: "דוח תזמון אישי להחלטה", message: "עומד/ת בפני החלטה? דוח תזמון אישי:" },
+  "/services/right-timing": { slug: "right-timing", art: "timing", icon: "🧭", headline: "בצומת החלטות", sub: "מתי לזוז, מתי לחכות, ומה הצעד הראשון", message: "בצומת החלטות — להחליף עבודה, לפתוח עסק או לחתום על עסקה? מתי לזוז, מתי לחכות ומה הצעד הראשון:" },
   "/services/match": { slug: "match", art: "match", icon: "🤝", headline: "MATCH", sub: "משרות וגיוס סוכני שטח B2B", message: "משרות לסוכני שטח וגיוס סוכנים B2B, בדיסקרטיות:" },
   "/services/match-candidate": { slug: "match-candidate", art: "match", icon: "🧑‍💼", headline: "משרות לסוכני שטח", sub: "חיפוש עבודה דיסקרטי · MATCH", message: "מחפש/ת עבודה כסוכן/ת שטח? חיפוש דיסקרטי מול מעסיקים:" },
   "/services/match-employer": { slug: "match-employer", art: "match", icon: "🏢", headline: "גיוס סוכני שטח", sub: "פרסום משרה ומועמדים מתאימים", message: "מגייסים סוכן/ת שטח? מועמדים מתאימים דרך MATCH:" },

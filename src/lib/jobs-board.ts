@@ -15,6 +15,8 @@ export interface BoardJob {
   source_url: string;
   published_at: string;
   expires_at: string;
+  /** "employer" = submitted directly via /shetach/jobs/ free form & approved by Oded. */
+  source?: "drushim" | "employer";
 }
 
 export const JOB_REGIONS = ["הכל", "צפון", "שרון", "מרכז", "ירושלים", "דרום", "ארצי"] as const;
@@ -301,13 +303,39 @@ export function cleanCompanyField(raw: string): string {
   return v;
 }
 
+/** Accept drushim.co.il for scraped jobs, or HTTPS/mailto for Oded-approved employer jobs. */
+export function isAllowedJobApplyUrl(raw: string | undefined | null, source?: "drushim" | "employer"): boolean {
+  if (source === "employer") {
+    const s = (raw ?? "").trim();
+    if (!s) return false;
+    if (s.startsWith("mailto:")) return /^mailto:[^\s@]+@[^\s@]+\.[^\s@]{2,}/i.test(s);
+    try {
+      const u = new URL(s);
+      return u.protocol === "https:" && u.hostname.includes(".");
+    } catch {
+      return false;
+    }
+  }
+  return isAllowedDrushimUrl(raw);
+}
+
+const REGION_MATCH_PATTERNS: Record<string, RegExp> = {
+  "צפון": /צפון|חיפה|קריות|גליל|עמקים|עפולה|טבריה|כרמיאל|נהריה|עכו|צפת/,
+  "שרון": /שרון|נתניה|כפר\s*סבא|רעננה|הרצליה|הוד\s*השרון|חדרה|קיסריה|עמק\s*חפר/,
+  "מרכז": /מרכז|תל\s*אביב|גוש\s*דן|שפלה|ראשון\s*לציון|פתח\s*תקווה|רמת\s*גן|חולון|רחובות|לוד|רמלה|מודיעין(?!\s*עילית)/,
+  "ירושלים": /ירושלים|מבשרת|מעלה\s*אדומים|בית\s*שמש|גבעת\s*זאב|מודיעין\s*עילית/,
+  "דרום": /דרום|באר\s*שבע|אשדוד|אשקלון|קריית\s*גת|נגב|אילת|שדרות|נתיבות|אופקים/,
+  "ארצי": /ארצי|כל\s*הארץ/,
+};
+
 export function matchesJobFilter(job: BoardJob, region: string, role: string): boolean {
   const normRegion = (region || "הכל").trim();
   const normRole = (role || "הכל").trim();
+  const regionPat = REGION_MATCH_PATTERNS[normRegion];
   const regionOk =
     normRegion === "הכל" ||
     job.region.includes(normRegion) ||
-    (normRegion === "ארצי" && /ארצי|כל הארץ/.test(job.region));
+    Boolean(regionPat && regionPat.test(job.region));
   const roleOk = normRole === "הכל" || job.role.includes(normRole) || job.title.includes(normRole);
   return regionOk && roleOk;
 }

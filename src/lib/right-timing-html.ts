@@ -4,6 +4,8 @@ import type { NatalPositions, TimingVerdict } from "./astrology-engine";
 import { dmy, describeTransitAspect, scoreTransitAspect, type RankedWindow, type TransitAspect } from "./natal-aspects";
 import { knowledgeAppendixHtml } from "./knowledge-report";
 import { renderTimingReportBlock } from "./timing-report-view";
+import type { HebrewLayer } from "./hebrew-calendar";
+import { RIGHT_TIMING_BRAND } from "../data/right-timing-brand";
 import {
   getZodiacCareerProfile,
   getZodiacActionGuidance,
@@ -25,8 +27,11 @@ interface RightTimingReportOutput {
   transitAspects?: TransitAspect[];
   /** Rule-based windows (timing-rules.ts), computed after payment. */
   timingReport?: Parameters<typeof renderTimingReportBlock>[0];
+  hebrewLayer?: HebrewLayer | null;
+  motherName?: string;
   aiDiagnosis?: {
     astrologicalAnalysis?: string;
+    hebrewLayerNote?: string;
     dilemmaSummary?: string;
     careerVerdict?: string;
     reasonedRecommendation?: string;
@@ -86,7 +91,54 @@ export function renderTransitAspectsSection(aspects: TransitAspect[] | undefined
   </div>`;
 }
 
-function renderReport(output: RightTimingReportOutput): string {
+/** 3.3: "ההחלטה שלך בעמוד אחד" — first block in report & email (olive palette, no extra AI call). */
+export function renderOnePageSummary(output: RightTimingReportOutput, customerQuestion?: string): string {
+  const ai = output.aiDiagnosis;
+  const q = (customerQuestion || ai?.dilemmaSummary || "").trim();
+  const verdict = (ai?.careerVerdict || output.timingVerdict?.verdictLabel || "").trim();
+  const firstStep = (ai?.firstStep || ai?.actionSteps?.[0] || "").trim();
+  const tr = output.timingReport as {
+    windows?: Array<{ start: string; end: string }>;
+    avoid?: Array<{ start: string; end: string; text: string }>;
+  } | undefined;
+  const top3 = (tr?.windows ?? []).slice(0, 3);
+  const firstAvoid = tr?.avoid?.[0];
+  const fmtHeDate = (iso: string) =>
+    new Intl.DateTimeFormat("he-IL", { timeZone: "Asia/Jerusalem", weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(iso));
+  const fmtShort = (iso: string) =>
+    new Intl.DateTimeFormat("he-IL", { timeZone: "Asia/Jerusalem", day: "numeric", month: "numeric", year: "numeric" }).format(new Date(iso));
+
+  if (!q && !verdict && !top3.length && !firstStep) return "";
+  return `<section class="rt-card rt-one-page" style="background:#EEF0E6;border:2px solid #5B6B3A;border-radius:12px;padding:18px 20px;margin-bottom:18px;color:#1F2415;">
+    <p style="margin:0 0 4px;font-size:12px;font-weight:800;color:#5B6B3A;">${escapeHtml(RIGHT_TIMING_BRAND.name)} · סיכום בעמוד אחד</p>
+    <h2 style="margin:0 0 12px;font-size:1.25rem;font-weight:900;color:#1F2415;">ההחלטה שלך בעמוד אחד</h2>
+    ${q ? `<p style="margin:0 0 8px;font-size:0.95rem;"><strong>השאלה שלך:</strong> ${escapeHtml(q.slice(0, 260))}</p>` : ""}
+    ${verdict ? `<p style="margin:0 0 10px;padding:10px 12px;background:#FFFFFF;border-right:4px solid #5B6B3A;border-radius:8px;font-size:0.98rem;"><strong>הכיוון המומלץ:</strong> ${escapeHtml(verdict)}</p>` : ""}
+    ${top3.length ? `<div style="margin:0 0 10px;"><strong>3 חלונות הזמן הראשונים:</strong><ol style="margin:4px 0 0;padding-right:20px;line-height:1.6;">${top3.map((w) => `<li>${escapeHtml(fmtHeDate(w.start))}</li>`).join("")}</ol></div>` : ""}
+    ${firstAvoid ? `<p style="margin:0 0 10px;font-size:0.9rem;color:#3F4A28;"><strong>תקופה ראשונה להימנע ממנה:</strong> ${escapeHtml(fmtShort(firstAvoid.start))}–${escapeHtml(fmtShort(firstAvoid.end))} (${escapeHtml(firstAvoid.text)})</p>` : ""}
+    ${firstStep ? `<p style="margin:0;padding:10px 12px;background:#3F4A28;color:#FFFFFF;border-radius:8px;font-size:0.95rem;"><strong>הצעד הראשון למחר בבוקר:</strong> ${escapeHtml(firstStep)}</p>` : ""}
+  </section>`;
+}
+
+/** 3.2: "השכבה העברית" — Hebrew date, Sefer Yetzirah month sign, gematria, optional mother's name. */
+export function renderHebrewLayerSection(output: RightTimingReportOutput): string {
+  const hl = output.hebrewLayer;
+  const note = output.aiDiagnosis?.hebrewLayerNote;
+  if (!hl && !note) return "";
+  return `<div class="rt-card" style="background:#FAFBF7;border:1px solid #C8D0B4;border-right:4px solid #5B6B3A;border-radius:12px;padding:16px 18px;margin-top:1rem;">
+    <h3 style="margin:0 0 8px;font-size:1.05rem;color:#3F4A28;font-weight:800;">השכבה העברית (מסורת פרשנית)</h3>
+    ${hl ? `<div class="rt-grid">
+      ${hl.hebrewDob?.formatted ? `<div><span>תאריך לידה עברי</span><strong>${escapeHtml(hl.hebrewDob.formatted)}</strong></div>` : ""}
+      ${hl.hebrewDob?.monthSign ? `<div><span>מזל החודש (ספר יצירה)</span><strong>${escapeHtml(hl.hebrewDob.monthSign)}</strong></div>` : ""}
+      ${hl.nameGematria?.standard ? `<div><span>גימטריית השם</span><strong>${hl.nameGematria.standard} (מצומצם: ${hl.nameGematria.reduced})</strong></div>` : ""}
+      ${output.motherName ? `<div><span>שם האם</span><strong>${escapeHtml(output.motherName)}${hl.motherGematria?.standard ? ` (${hl.motherGematria.standard})` : ""}</strong></div>` : ""}
+    </div>` : ""}
+    ${note ? `<p style="margin:8px 0 0;font-size:0.92rem;line-height:1.6;color:#2B331B;">${escapeHtml(note)}</p>` : ""}
+    <p class="muted" style="font-size:0.8rem;margin:8px 0 0;">השכבה העברית מוצגת כמסורת פרשנית משלימה בלבד ואינה קובעת את ההמלצה המעשית.</p>
+  </div>`;
+}
+
+function renderReport(output: RightTimingReportOutput, customerQuestion?: string): string {
   const { timingVerdict } = output;
   const verdictClass = timingVerdict.verdict === "favorable" ? "rt-good" : timingVerdict.verdict === "challenging" ? "rt-wait" : "rt-neutral";
   const verdictIcon = timingVerdict.verdict === "favorable" ? "✅" : timingVerdict.verdict === "challenging" ? "⏳" : "➖";
@@ -236,10 +288,12 @@ function renderReport(output: RightTimingReportOutput): string {
     : "";
 
   return `<div class="rt-report">
+    ${renderOnePageSummary(output, customerQuestion)}
     ${aiBlock}
     ${output.timingReport ? renderTimingReportBlock(output.timingReport) : ""}
     ${renderRankedWindowsSection(output.rankedWindows)}
     ${renderTransitAspectsSection(output.transitAspects)}
+    ${renderHebrewLayerSection(output)}
     ${optionalAppendixSection}
     ${knowledgeAppendixHtml("right-timing")}
   </div>`;
@@ -281,14 +335,14 @@ export function renderRightTimingAdminDetail(row: RightTimingRequestRow): string
   const body = `
     <p><a href="/admin/requests/${row.service_request_id}">&larr; חזרה לבקשה</a></p>
     <div class="card">
-      <h1 style="margin-top:0">הזמן הנכון - ${escapeHtml(row.customer_full_name)}</h1>
+      <h1 style="margin-top:0">${RIGHT_TIMING_BRAND.name} - ${escapeHtml(row.customer_full_name)}</h1>
       <p class="muted">${escapeHtml(row.contact_phone)}${row.contact_email ? " · " + escapeHtml(row.contact_email) : ""}</p>
       ${birthLine}
       <span class="badge">${escapeHtml(row.status)}</span>
     </div>
     ${renderIntakeGeneratedPair(
     `<p>${escapeHtml(row.dilemma_context)}</p>`,
-    `${RT_STYLE}${renderReport(output)}`,
+    `${RT_STYLE}${renderReport(output, row.dilemma_context)}`,
   )}
     ${row.status === "PAID" ? `
     <div class="card">
@@ -297,14 +351,14 @@ export function renderRightTimingAdminDetail(row: RightTimingRequestRow): string
       </form>
     </div>` : `<p class="muted">ממתין לתשלום מהלקוח לפני שניתן לאשר ולשלוח.</p>`}
   `;
-  return shell(`הזמן הנכון - ${row.customer_full_name}`, body, "אספלט - הזמן הנכון");
+  return shell(`${RIGHT_TIMING_BRAND.name} - ${row.customer_full_name}`, body, `אספלט - ${RIGHT_TIMING_BRAND.name}`);
 }
 
 export function renderRightTimingPendingPage(): string {
   return shell(
     "הדוח בהכנה",
     `<div class="card"><h1 style="margin-top:0">הדוח עדיין בהכנה</h1><p>הדוח מחושב ונכתב אוטומטית ועובר בדיקות איכות לפני שליחתו. תקבל/י עדכון במייל ברגע שיהיה מוכן.</p></div>`,
-    "אספלט - הזמן הנכון",
+    `אספלט - ${RIGHT_TIMING_BRAND.name}`,
   );
 }
 
@@ -317,8 +371,8 @@ export function renderRightTimingDeliveryPage(row: RightTimingRequestRow): strin
     </div>
     ${renderIntakeGeneratedPair(
     `<p>${escapeHtml(row.dilemma_context)}</p>`,
-    `${RT_STYLE}${renderReport(output)}`,
+    `${RT_STYLE}${renderReport(output, row.dilemma_context)}`,
   )}
   `;
-  return shell(`הזמן הנכון - ${row.customer_full_name}`, body, "אספלט - הזמן הנכון");
+  return shell(`${RIGHT_TIMING_BRAND.name} - ${row.customer_full_name}`, body, `אספלט - ${RIGHT_TIMING_BRAND.name}`);
 }

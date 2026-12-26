@@ -44,7 +44,7 @@ export const SERVICE_DISPLAY_NAMES: Record<BrandedServiceKey, string> = {
   match_candidate: "MATCH מועמדים",
   before_sign: "לפני שחותמים",
   interview_prep: "הכנה לראיון",
-  right_timing: "הזמן הנכון",
+  right_timing: "בצומת החלטות",
   small_claim_filing: "הגשת תביעה קטנה",
   statement_of_defense: "כתב הגנה בתביעה קטנה",
   demand_letter_response: "מענה למכתב התראה",
@@ -126,7 +126,7 @@ export function brandedCaseBodyParagraph(vars: BrandedCaseVars): string {
     return `שלום ${name}, תודה שבחרת ב'על האספלט'. קורות החיים שלך נקלטו בהצלחה בהזמנה ${caseNo}. ${SLA_DELIVERY_LINE}`;
   }
   if (key === "right_timing") {
-    return `שלום ${name}, תודה שבחרת ב'על האספלט'. ההזמנה שלך לדוח 'הזמן הנכון' התקבלה בהזמנה ${caseNo}, ואנחנו כבר מטפלים בה. ${SLA_DELIVERY_LINE}`;
+    return `שלום ${name}, תודה שבחרת ב'על האספלט'. ההזמנה שלך לדוח 'בצומת החלטות' התקבלה בהזמנה ${caseNo}, ואנחנו כבר מטפלים בה. ${SLA_DELIVERY_LINE}`;
   }
   if (key === "contact" || key === "home_lead") {
     return `שלום ${name}, פנייתך בנושא ${subject} התקבלה במוקד 'על האספלט'. נציג מקצועי יחזור אליך טלפונית לנייד ${phone} בהקדם האפשרי.`;

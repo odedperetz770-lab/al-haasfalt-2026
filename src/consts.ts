@@ -3,7 +3,7 @@ import { PRICES, priceLabel } from "./config/prices.ts";
 export const SITE_NAME = "על האספלט";
 export const SITE_URL = "https://al-haasfalt.com";
 export const SITE_DESCRIPTION =
-  "על האספלט: כלים דיגיטליים בשירות עצמי — קורות חיים מותאמים למשרה, תביעה קטנה, כתב הגנה, מגן נהג, הזמן הנכון, הכנה לדיון, מאגר עסקים B2B והרצאות. עודד פרץ.";
+  "על האספלט: כלים דיגיטליים בשירות עצמי — קורות חיים מותאמים למשרה, תביעה קטנה, כתב הגנה, מגן נהג, בצומת החלטות, הכנה לדיון, מאגר עסקים B2B והרצאות. עודד פרץ.";
 
 export const CONTACT = {
   location: "ישראל",
@@ -82,7 +82,7 @@ export type ServiceOrbId = "match" | "right-timing" | "database";
 /** Circular CTAs in Header (not text nav). Links stay /services/match/, /services/right-timing/, /database/. */
 export const SERVICE_ORBS: { href: string; service: ServiceOrbId; label: string }[] = [
   { href: "/services/match/", service: "match", label: "MATCH" },
-  { href: "/services/right-timing/", service: "right-timing", label: "הזמן הנכון" },
+  { href: "/services/right-timing/", service: "right-timing", label: "בצומת החלטות" },
   { href: "/database/", service: "database", label: "מאגר" },
 ];
 
@@ -98,7 +98,7 @@ export const NAV_LINKS: NavLink[] = [
       { href: "/tools/ats-check/", label: "בדיקת קורות חיים בחינם", description: "האם מערכות הסינון יקראו אותם?", eyebrow: "חינם", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h4"/></svg>` },
       { href: "/services/cv/", label: "קורות חיים שמתאימים למשרה", description: "בנייה מאפס או שדרוג מותאם למערכות גיוס ומעסיקים", eyebrow: priceLabel("cv_polish"), priceServiceId: "cv_custom", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h4"/></svg>` },
       { href: "/shetach/jobs/", label: "לוח משרות לסוכני שטח", description: "משרות שטח מכל הארץ, עם התאמת קורות חיים לכל משרה", eyebrow: "חינם", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>` },
-      { href: "/services/right-timing/", label: "הזמן הנכון", description: "תזמון מהלכי קריירה ומעברי תפקיד", eyebrow: priceLabel("right_timing"), icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>` },
+      { href: "/services/right-timing/", label: "בצומת החלטות", description: "תזמון מהלכי קריירה ומעברי תפקיד", eyebrow: priceLabel("right_timing"), icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>` },
     ],
   },
   {

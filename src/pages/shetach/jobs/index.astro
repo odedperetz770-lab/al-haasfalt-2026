@@ -36,6 +36,14 @@ import { JOB_REGIONS, JOB_ROLES } from "../../../lib/jobs-board";
               כל משרה כאן היא תפקיד שטח בלבד, עם שורה ממני על מה לבדוק לפני שמגישים.
             </p>
           </div>
+          <div class="mt-4 flex flex-wrap gap-2.5">
+            <a
+              href="#post-job-section"
+              class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-[8px] bg-[#5B6B3A] hover:bg-[#3F4A28] text-white font-extrabold text-sm no-underline transition-colors"
+            >
+              מעסיקים? פרסמו משרת שטח חינם ↓
+            </a>
+          </div>
         </div>
 
         <aside
@@ -110,8 +118,72 @@ import { JOB_REGIONS, JOB_ROLES } from "../../../lib/jobs-board";
           </div>
 
           <p class="mt-6 text-xs sm:text-sm text-[#4b4f57] m-0">
-            המשרות מוצגות בתקציר עם קישור למודעה המקורית בדרושים. כל משרה מוצגת עד 30 יום.
+            המשרות מוצגות בתקציר עם קישור להגשה. כל משרה מוצגת עד 30 יום.
           </p>
+
+          <!-- טופס "פרסם משרה" חינם למעסיקים (1.1–1.4) -->
+          <section
+            id="post-job-section"
+            class="mt-8 bg-white border border-[#d9d4cb] border-t-[6px] border-t-[#5B6B3A] rounded-[10px] p-5 sm:p-7"
+            aria-labelledby="post-job-title"
+          >
+            <p class="text-xs font-extrabold text-[#5B6B3A] m-0 mb-1">למעסיקים ומגייסי מכירות שטח · חינם</p>
+            <h2 id="post-job-title" class="text-2xl font-extrabold text-[#1b1d21] m-0 mb-2">
+              פרסם משרת שטח בלוח — חינם
+            </h2>
+            <p class="text-sm text-[#4b4f57] m-0 mb-5 leading-relaxed">
+              מגייסים סוכן שטח, מנהל אזור או מנהל תיקי לקוחות? מלאו את הפרטים בקצרה. המשרה עוברת אישור קצר ומופיעה בלוח ל-30 יום עם סימון <strong>"פורסם ע״י המעסיק"</strong>.
+            </p>
+            <form id="employer-job-form" class="space-y-4" novalidate>
+              <input type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label for="ej-company" class="block text-sm font-bold text-[#1b1d21] mb-1">שם החברה *</label>
+                  <input id="ej-company" name="company" type="text" required maxlength="100" placeholder="למשל: א.ב. הפצה בע״מ" class="w-full min-h-[44px] px-3.5 py-2 rounded-[8px] border border-[#c8d0b4] bg-[#fafbf7] text-sm text-[#1b1d21]" />
+                </div>
+                <div>
+                  <label for="ej-role" class="block text-sm font-bold text-[#1b1d21] mb-1">שם התפקיד *</label>
+                  <input id="ej-role" name="role" type="text" required maxlength="120" placeholder="למשל: סוכן מכירות שטח B2B" class="w-full min-h-[44px] px-3.5 py-2 rounded-[8px] border border-[#c8d0b4] bg-[#fafbf7] text-sm text-[#1b1d21]" />
+                </div>
+                <div>
+                  <label for="ej-region" class="block text-sm font-bold text-[#1b1d21] mb-1">אזור *</label>
+                  <select id="ej-region" name="region" required class="w-full min-h-[44px] px-3.5 py-2 rounded-[8px] border border-[#c8d0b4] bg-[#fafbf7] text-sm text-[#1b1d21]">
+                    <option value="">בחרו אזור…</option>
+                    {JOB_REGIONS.filter((r) => r !== "הכל").map((region) => (
+                      <option value={region}>{region}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label for="ej-sector" class="block text-sm font-bold text-[#1b1d21] mb-1">תחום פעילות *</label>
+                  <input id="ej-sector" name="sector" type="text" required maxlength="80" placeholder="למשל: חומרי בניין / מזון / תעשייה" class="w-full min-h-[44px] px-3.5 py-2 rounded-[8px] border border-[#c8d0b4] bg-[#fafbf7] text-sm text-[#1b1d21]" />
+                </div>
+              </div>
+              <div>
+                <label for="ej-desc" class="block text-sm font-bold text-[#1b1d21] mb-1">תיאור קצר של המשרה ומה חשוב לדעת *</label>
+                <textarea id="ej-desc" name="description" required rows="3" maxlength="400" placeholder="תנאי שטח, רכב צמוד, סוג לקוחות, ניסיון נדרש (עד 400 תווים)…" class="w-full px-3.5 py-2.5 rounded-[8px] border border-[#c8d0b4] bg-[#fafbf7] text-sm text-[#1b1d21]"></textarea>
+              </div>
+              <div>
+                <label for="ej-apply" class="block text-sm font-bold text-[#1b1d21] mb-1">קישור להגשה (HTTPS) או כתובת מייל לקורות חיים *</label>
+                <input id="ej-apply" name="applyContact" type="text" required maxlength="240" dir="ltr" placeholder="jobs@company.co.il או https://company.co.il/careers/..." class="w-full min-h-[44px] px-3.5 py-2 rounded-[8px] border border-[#c8d0b4] bg-[#fafbf7] text-sm text-[#1b1d21] text-left" />
+              </div>
+              <div id="ej-turnstile-slot" class="cf-turnstile" data-theme="light"></div>
+              <label class="flex items-start gap-2.5 text-xs text-[#4b4f57] cursor-pointer">
+                <input id="ej-terms" name="agreedTerms" type="checkbox" required class="mt-0.5 w-4 h-4 accent-[#3F4A28]" />
+                <span>אני מאשר/ת שמדובר במשרת שטח אמיתית, ללא תוכן פוגעני, וידוע לי שאתר "על האספלט" רשאי לא לפרסם משרה שאינה מתאימה ללוח. הפרסום חינם למשך 30 יום.</span>
+              </label>
+              <div class="flex flex-wrap items-center gap-3">
+                <button
+                  type="submit"
+                  id="ej-submit-btn"
+                  class="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-[8px] bg-[#3F4A28] hover:bg-[#2F381E] text-white font-extrabold text-sm cursor-pointer border-0 transition-colors"
+                >
+                  שליחת משרה לאישור ופרסום חינם ←
+                </button>
+                <p id="ej-status" class="text-sm font-bold m-0" role="status" aria-live="polite"></p>
+              </div>
+            </form>
+          </section>
         </div>
 
         <!-- שלט צד ירוק (1.5) -->
@@ -148,7 +220,7 @@ import { JOB_REGIONS, JOB_ROLES } from "../../../lib/jobs-board";
 </BaseLayout>
 
 <script>
-  import { cleanCompanyField, formatJobDateHe, isAllowedDrushimUrl, isFreshJob, matchesJobFilter, type BoardJob } from "../../../lib/jobs-board";
+  import { cleanCompanyField, formatJobDateHe, isAllowedJobApplyUrl, isFreshJob, matchesJobFilter, type BoardJob } from "../../../lib/jobs-board";
 
   const listEl = document.getElementById("jobs-list");
   const countEl = document.getElementById("jobs-count");
@@ -276,6 +348,13 @@ import { JOB_REGIONS, JOB_ROLES } from "../../../lib/jobs-board";
         badgesWrap.appendChild(freshBadge);
       }
 
+      if (job.source === "employer") {
+        const empBadge = document.createElement("span");
+        empBadge.className = "inline-flex items-center px-2.5 py-1 rounded-full bg-[#5B6B3A] text-white font-extrabold text-xs shrink-0";
+        empBadge.textContent = "פורסם ע״י המעסיק";
+        badgesWrap.appendChild(empBadge);
+      }
+
       const regionBadge = document.createElement("span");
       regionBadge.className = "inline-flex items-center px-3 py-1 rounded-full bg-[#EEF0E6] text-[#3F4A28] font-extrabold text-xs shrink-0";
       regionBadge.textContent = job.region;
@@ -326,11 +405,18 @@ import { JOB_REGIONS, JOB_ROLES } from "../../../lib/jobs-board";
 
       const sourceLink = document.createElement("a");
       sourceLink.href = job.source_url;
-      sourceLink.target = "_blank";
-      sourceLink.rel = "noopener nofollow";
+      if (!job.source_url.startsWith("mailto:")) {
+        sourceLink.target = "_blank";
+        sourceLink.rel = "noopener nofollow";
+      }
       sourceLink.setAttribute("data-job-source", job.id);
       sourceLink.className = "job-btn inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-[8px] border-2 border-[#3F4A28] bg-white hover:bg-[#e8f0fb] text-[#3F4A28] font-extrabold text-sm no-underline transition-colors";
-      sourceLink.textContent = "למשרה בדרושים";
+      sourceLink.textContent =
+        job.source === "employer"
+          ? job.source_url.startsWith("mailto:")
+            ? "שליחת קורות חיים למייל"
+            : "להגשה באתר המעסיק"
+          : "למשרה בדרושים";
 
       actions.appendChild(tailorLink);
       actions.appendChild(sourceLink);
@@ -373,7 +459,7 @@ import { JOB_REGIONS, JOB_ROLES } from "../../../lib/jobs-board";
             j &&
             typeof j.title === "string" &&
             j.title.trim().length > 0 &&
-            isAllowedDrushimUrl(j.source_url) &&
+            isAllowedJobApplyUrl(j.source_url, j.source) &&
             (!j.expires_at || j.expires_at >= today),
         )
         .sort((a, b) => (b.published_at || "").localeCompare(a.published_at || ""));
@@ -408,6 +494,54 @@ import { JOB_REGIONS, JOB_ROLES } from "../../../lib/jobs-board";
       renderEmptyState({ filtered: false });
     }
   })();
+
+  // Employer free job submission handler
+  const empForm = document.getElementById("employer-job-form") as HTMLFormElement | null;
+  const empBtn = document.getElementById("ej-submit-btn") as HTMLButtonElement | null;
+  const empStatus = document.getElementById("ej-status");
+  if (empForm && empBtn && empStatus) {
+    empForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      empStatus.textContent = "";
+      empStatus.className = "text-sm font-bold m-0 text-[#3F4A28]";
+      const fd = new FormData(empForm);
+      const payload = {
+        company: String(fd.get("company") || ""),
+        role: String(fd.get("role") || ""),
+        region: String(fd.get("region") || ""),
+        sector: String(fd.get("sector") || ""),
+        description: String(fd.get("description") || ""),
+        applyContact: String(fd.get("applyContact") || ""),
+        agreedTerms: fd.get("agreedTerms") === "on",
+        website: String(fd.get("website") || ""),
+        turnstileToken: String(fd.get("cf-turnstile-response") || ""),
+      };
+      empBtn.disabled = true;
+      empBtn.textContent = "שולח…";
+      try {
+        const res = await fetch("/api/jobs/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = (await res.json()) as { ok?: boolean; message?: string; error?: string };
+        if (res.ok && data.ok) {
+          empStatus.className = "text-sm font-bold m-0 text-[#0a6b3a]";
+          empStatus.textContent = data.message || "המשרה נשלחה לאישור ותופיע בלוח לאחר אישור קצר.";
+          empForm.reset();
+        } else {
+          empStatus.className = "text-sm font-bold m-0 text-[#991b1b]";
+          empStatus.textContent = data.error || "לא ניתן היה לשלוח את המשרה. בדקו את השדות ונסו שוב.";
+        }
+      } catch {
+        empStatus.className = "text-sm font-bold m-0 text-[#991b1b]";
+        empStatus.textContent = "שגיאת תקשורת זמנית. נסו שוב בעוד רגע.";
+      } finally {
+        empBtn.disabled = false;
+        empBtn.textContent = "שליחת משרה לאישור ופרסום חינם ←";
+      }
+    });
+  }
 </script>
 
 <style>

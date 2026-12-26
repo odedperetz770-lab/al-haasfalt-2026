@@ -27,11 +27,14 @@ const BANNERS = {
     alt: "משדרגים את קורות החיים — שירות כתיבת קורות חיים מקצועיים מותאם למערכות ATS וכתיבה מקצועית",
   },
   database: {
-    src: "/images/upsale/database.webp",
+    // 26.12.2026 (Section 6): Replaced yellow-stripe baked-text image with face-free photo + olive HTML overlay.
+    src: "",
+    photoBg: "/images/site/business-database-1920.webp",
     width: 1200,
     height: 150,
     href: "/database/",
     shortLabel: "מאגר עסקים מוכן לפי אזור וקטגוריה",
+    subLabel: "8,942 עסקים ונקודות מכירה בישראל — טלפון, כתובת ו-Waze מוכנים מהיום הראשון",
     alt: "מאגר עסקים מוכן — עסקים מפולחים לפי טריטוריה וקטגוריה, רשימות מדויקות לעבודה מהירה בשטח",
   },
   driver_shield: {
@@ -105,6 +108,29 @@ const isNarrow = Boolean(item) && item.height === 150;
         decoding="async"
         class="block w-full h-auto object-contain"
       />
+    ) : "photoBg" in item && item.photoBg ? (
+      <span class="relative flex items-center justify-between gap-4 px-5 sm:px-7 py-5 overflow-hidden text-white" dir="rtl">
+        <img
+          src={item.photoBg}
+          alt=""
+          aria-hidden="true"
+          width="1200"
+          height="150"
+          loading="lazy"
+          decoding="async"
+          class="absolute inset-0 w-full h-full object-cover object-center"
+        />
+        <span class="absolute inset-0 bg-gradient-to-l from-[#1C2212]/92 via-[#2B331B]/82 to-[#2B331B]/55" aria-hidden="true"></span>
+        <span class="relative z-10 flex flex-col gap-1 text-right">
+          <span class="text-base sm:text-lg font-black text-white leading-snug">{item.shortLabel}</span>
+          {"subLabel" in item && item.subLabel && (
+            <span class="text-xs sm:text-sm font-semibold text-[#EEF0E6]">{item.subLabel}</span>
+          )}
+        </span>
+        <span class="relative z-10 shrink-0 inline-flex items-center gap-1 px-4 py-2 rounded-full bg-[#5B6B3A] border border-[#EEF0E6]/40 text-xs sm:text-sm font-extrabold text-white">
+          למאגר העסקים ←
+        </span>
+      </span>
     ) : (
       <span class="flex items-center justify-between gap-3 px-5 py-4 bg-white text-[#1a2a4a] border-r-[6px] border-r-[#3F4A28]" dir="rtl">
         <span class="font-extrabold text-base sm:text-lg">{item.shortLabel}</span>

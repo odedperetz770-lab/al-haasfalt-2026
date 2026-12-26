@@ -872,20 +872,69 @@ const datasetSchema = {
             </p>
           </div>
 
-          <ServicePaymentBox
-            price={priceLabel("database_access")}
-            priceNote="כולל מע״מ · תשלום מאובטח בכרטיס אשראי באתר, גישה לקטגוריה אחת בטריטוריה ל־30 יום"
-            amount={String(PRICES.database_access)}
-            itemName="מאגר עסקים B2B — קטגוריה אחת בטריטוריה ל־30 יום"
-            ctaLabel="מעבר לתשלום באשראי"
-            trackingId="database_agent_unlock"
-            serviceId="database_access"
-            disclaimer={[
-              "תשלום מאובטח באתר בלבד (סוכנים ומעסיקים כאחד — ללא תשלום דחוי בחשבונית).",
-              "בלי תשלום: 3 עסקים לדוגמה — שם ועיר.",
-              `תשלום של ${priceLabel("database_access")} פותח גישה לקטגוריה שבחרתם בטריטוריה שנבחרה למשך 30 יום (שם, כתובת, טלפון וניווט). אין ייצוא, אין הורדה ואין העתקה.`,
-            ]}
-          />
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+            <div>
+              <ServicePaymentBox
+                price={priceLabel("database_access")}
+                priceNote="כולל מע״מ · תשלום מאובטח בכרטיס אשראי באתר, גישה לקטגוריה אחת בטריטוריה ל־30 יום"
+                amount={String(PRICES.database_access)}
+                itemName="מאגר עסקים B2B — קטגוריה אחת בטריטוריה ל־30 יום"
+                ctaLabel="מעבר לתשלום באשראי"
+                trackingId="database_agent_unlock"
+                serviceId="database_access"
+                disclaimer={[
+                  "תשלום מאובטח באתר בלבד (סוכנים ומעסיקים כאחד — ללא תשלום דחוי בחשבונית).",
+                  "בלי תשלום: 3 עסקים לדוגמה — שם ועיר.",
+                  `תשלום של ${priceLabel("database_access")} פותח גישה לקטגוריה שבחרתם בטריטוריה שנבחרה למשך 30 יום (שם, כתובת, טלפון וניווט). אין ייצוא, אין הורדה ואין העתקה.`,
+                ]}
+              />
+            </div>
+
+            <!-- Section 5: Desktop Left Side Panel (hidden on mobile so payment is never pushed down) -->
+            <aside
+              id="db-payment-side-panel"
+              class="hidden lg:flex flex-col justify-between overflow-hidden rounded-2xl border border-[#C8D0B4] bg-white shadow-sm"
+              aria-label="מה מקבלים בגישה ל-30 יום"
+            >
+              <div class="relative h-44 overflow-hidden">
+                <img
+                  src="/images/site/business-database-1920.webp"
+                  alt="טאבלט עם מפת לקוחות על לוח מחוונים של רכב בבוקר"
+                  width="960"
+                  height="420"
+                  loading="lazy"
+                  decoding="async"
+                  class="w-full h-full object-cover object-center"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-[#1C2212]/90 via-[#1C2212]/45 to-transparent"></div>
+                <div class="absolute bottom-3 right-4 left-4 text-white">
+                  <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#5B6B3A] text-[11px] font-extrabold mb-1">גישה מיידית ל-30 יום</span>
+                  <h3 class="text-lg font-black m-0 leading-snug !text-white drop-shadow-sm">
+                    {totalBusinessesCount.toLocaleString("he-IL")} עסקים ונקודות מכירה בישראל
+                  </h3>
+                </div>
+              </div>
+              <div class="p-5 space-y-4 text-right">
+                <ul class="space-y-2 text-sm text-[#2B331B] list-none p-0 m-0">
+                  <li class="flex items-start gap-2"><span class="text-[#5B6B3A] font-black">✓</span><span>סינון מהיר לפי טריטוריה, ענף ויישוב</span></li>
+                  <li class="flex items-start gap-2"><span class="text-[#5B6B3A] font-black">✓</span><span>שם העסק, כתובת מלאה, טלפון ישיר וכפתור ניווט Waze</span></li>
+                  <li class="flex items-start gap-2"><span class="text-[#5B6B3A] font-black">✓</span><span>פתיחה מיידית בדפדפן ובנייד ל-30 יום מרגע התשלום</span></li>
+                </ul>
+                <div class="rounded-xl border border-[#D5DCC4] bg-[#FAFBF7] p-3 text-xs">
+                  <p class="font-extrabold text-[#3F4A28] m-0 mb-1.5">דוגמת שורת עסק לאחר פתיחה:</p>
+                  <div class="flex items-center justify-between gap-2 text-[#1F2415] select-none" aria-hidden="true">
+                    <span class="font-bold">א.מ. אספקה טכנית בע״מ · חיפה</span>
+                    <span class="blur-[4px] font-mono">04-872-4190</span>
+                    <span class="px-2 py-0.5 rounded bg-[#EEF0E6] text-[#3F4A28] font-bold">Waze</span>
+                  </div>
+                </div>
+                <p class="text-xs text-[#4A5238] border-t border-[#E6EAD9] pt-3 m-0 leading-relaxed">
+                  🔒 חיבור מאובטח (SSL) · שירות דיגיטלי הנפתח מיידית לאחר תשלום. לפרטי ביטול והחזרים ראו את{" "}
+                  <a href="/refund-policy/" class="font-bold text-[#3F4A28] underline">מדיניות ההחזרים</a>.
+                </p>
+              </div>
+            </aside>
+          </div>
           </details>
           <script is:inline>
             (function () {

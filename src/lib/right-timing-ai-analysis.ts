@@ -24,6 +24,8 @@ export interface RightTimingAiDiagnosis {
   changeReadinessIndex: number | null;
   dilemmaSummary?: string;
   astrologicalAnalysis: string;
+  /** 2–3 sentences interpreting the Hebrew layer (traditional interpretive layer, does not dictate the recommendation). */
+  hebrewLayerNote?: string;
   careerVerdict: string;
   reasonedRecommendation?: string;
   whatCouldChangeIt?: string;
@@ -145,6 +147,7 @@ ${computed.text}
 - תמונת עיתוי כללית: ${args.timingVerdict.verdictLabel} — ${args.timingVerdict.explanationHebrew}
 ${profileContext}
 ${natalDataBlock}
+${args.hebrewLayerBlock ? `\nהשכבה העברית (מסורת פרשנית בלבד — להכניס לשדה hebrewLayerNote בלבד, לא קובעת את ההמלצה):\n${args.hebrewLayerBlock}\n` : ""}
 ${args.timingWindowsBlock ?? ""}
 
 החזר JSON בלבד, במבנה הבא:
@@ -169,6 +172,7 @@ ${args.timingWindowsBlock ?? ""}
   "nowSuitable": "2–3 משפטים: מה נכון לקדם מיד ומה להשהות",
   "nextWindow": "2–3 משפטים: נקודת הביקורת הקרובה ומה צריך לקרות עד אליה",
   "astrologicalAnalysis": "${hasNatalAppendix ? "4–6 משפטים: מפת הלידה וההיבטים והמעברים הרלוונטיים להחלטה, כל טענה מפנה לנתון מהבלוק, ובסוף משפט הסתייגות קצר" : ""}",
+  "hebrewLayerNote": "${args.hebrewLayerBlock ? "2–3 משפטים קצרים על השכבה העברית (תאריך עברי, מזל החודש לפי ספר יצירה וערך גימטריה מהבלוק למעלה) — מוצג כמסורת פרשנית בלבד ולא קובע את ההמלצה" : ""}",
   "practicalRecommendation": "תקציר הצעדים הממוספרים",
   "goReadyUpsellRecommended": false,
   "goReadyUpsellReason": ""
@@ -209,13 +213,14 @@ goReadyUpsellRecommended = true רק אם הדילמה מציינת עימות �
       else if (Array.isArray(v)) v.forEach((x, i) => put(`${k}.${i}`, x));
       else if (v && typeof v === "object") Object.entries(v).forEach(([kk, vv]) => put(`${k}.${kk}`, vv));
     };
-    for (const k of ["dilemmaSummary", "careerVerdict", "reasonedRecommendation", "whatCouldChangeIt", "firstStep", "plan14Days", "checkpoint", "actionSteps", "practicalRecommendation", "nowSuitable", "nextWindow", "astrologicalAnalysis", "optionsComparison", "factsAssumptionsMissing"] as const) put(k, d[k]);
+    for (const k of ["dilemmaSummary", "careerVerdict", "reasonedRecommendation", "whatCouldChangeIt", "firstStep", "plan14Days", "checkpoint", "actionSteps", "practicalRecommendation", "nowSuitable", "nextWindow", "astrologicalAnalysis", "hebrewLayerNote", "optionsComparison", "factsAssumptionsMissing"] as const) put(k, d[k]);
     return out;
   };
   const verify = (d: Partial<RightTimingAiDiagnosis>): { ok: boolean; problems: string[] } => {
     if (!computed) return { ok: true, problems: [] };
     const res = checkAstroOutput(textFields(d), computed, `${args.dilemmaContext}
-${args.customerName}`);
+${args.customerName}
+${args.hebrewLayerBlock || ""}`);
     const problems = [...res.problems];
     if (!referencesComputedData(String(d.astrologicalAnalysis || ""), computed)) problems.push("הניתוח האסטרולוגי חסר או לא מפנה לנתון מחושב");
     if (!referencesWindowOrPair(String(d.reasonedRecommendation || ""), computed) && !referencesComputedData(String(d.reasonedRecommendation || ""), computed)) problems.push("ההמלצה המנומקת לא מפנה לנתון מחושב");

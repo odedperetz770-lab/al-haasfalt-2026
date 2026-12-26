@@ -64,7 +64,7 @@ export const SLIDES: Record<World, HomeSlide[]> = {
     // share headline + share sub
     { href: "/database/", title: "טריטוריה חדשה? הלקוחות כבר ברשימה", line: "מאגר עסקים B2B לפי אזור וענף", cta: "למאגר העסקים", ...slide("database", "טלפון עם ניווט על לוח המחוונים של רכב סוכן שטח בדרך ללקוח") },
     // nav label + nav description
-    { href: "/services/right-timing/", title: "הזמן הנכון", line: "תזמון מהלכי קריירה ומעברי תפקיד", cta: "לשירות הזמן הנכון", ...slide("crossroads", "אדם עומד בפיצול דרכים כפרית בשעת שקיעה ושוקל לאן להמשיך") },
+    { href: "/services/right-timing/", title: "בצומת החלטות", line: "תזמון מהלכי קריירה ומעברי תפקיד", cta: "לשירות בצומת החלטות", ...slide("crossroads", "אדם עומד בפיצול דרכים כפרית בשעת שקיעה ושוקל לאן להמשיך") },
   ],
   legal: [
     // share headline + svc purpose
@@ -90,7 +90,7 @@ export const ALL_SERVICES: HomeService[] = [
   { world: "field", href: "/tools/interview-questions/", title: "שאלות לראיון סוכן שטח", line: "10 שאלות מפתח + 100 להכנה · חינם", image: S("interview", "ראיון עבודה במשרד מואר, מועמדת ומראיינת ליד שולחן עץ") },
   { world: "field", href: "/tools/onboarding-checklist/", title: "צ׳קליסט קליטת סוכן שטח", line: "סדר פעולות לקליטה מקצועית של סוכן חדש בארגון.", image: H("first-day", "סוכן שטח הולך לרכב בכביש כפרי בבוקר") },
   { world: "field", href: "/tools/new-client/", title: "טופס פתיחת לקוח בשטח", line: "עם חתימה דיגיטלית", image: S("new-client", "סוכן שטח ובעלת חנות חותמת על טאבלט ליד הדלפק") },
-  { world: "field", href: "/services/right-timing/", title: "הזמן הנכון", line: "ניתוח מיקוד החלטה ותוכנית פעולה ל-14 יום.", image: S("crossroads", "אדם עומד בפיצול דרכים כפרית בשעת שקיעה") },
+  { world: "field", href: "/services/right-timing/", title: "בצומת החלטות", line: "ניתוח מיקוד החלטה ותוכנית פעולה ל-14 יום.", image: S("crossroads", "אדם עומד בפיצול דרכים כפרית בשעת שקיעה") },
   { world: "field", href: "/services/lectures/", title: "על האספלט · מכירות שטח שבונות יחסים", line: "מכירות שטח שבונות יחסים: איך אמון ושירות הופכים להזמנות.", image: H("lecture", "אולם הרצאות מלא מול מסך") },
   { world: "field", href: "/documents/proofreading/", title: "הגהה וליטוש ניסוחים", line: "שיפור בהירות, דיוק ומבנה לטקסט קיים לפני שליחה.", image: S("proofreading", "עמוד מודפס בעריכה עם עט, ליד ספל קפה") },
   { world: "field", href: "/documents/articles/", title: "כל מאמר ומאמר", line: "מאמר לבלוג לפי נישה", image: S("recording", "טלפון ומחברת פתוחה על שולחן כתיבה") },
