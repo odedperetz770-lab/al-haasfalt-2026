@@ -17,7 +17,7 @@ image: "/images/blog/nano/arraba-listening-blog.webp"
 images: ["/images/blog/nano/arraba-listening-blog.webp"]
 imageAlt: "פגישת מכירות שטח באולם תצוגה מקומי בצפון ישראל עם דוגמאות סחורה ושתי כוסות קפה על שולחן עץ באור טבעי חם"
 draft: false
-permalink: "https://al-haasfalt.com/blog/listening-under-pressure-field-sales-arraba"
+permalink: "https://al-haasfalt.com/blog/listening-under-pressure-field-sales-arraba/"
 ---
 
 אחד המבחנים הכי קשים של סוכן מכירות שטח הוא לא מה שקורה כשיש לך זמן פנוי — אלא מה אתה עושה ביום שבו הראש שלך כבר בפגישה הבאה והטלפון לא מפסיק לרעוד בכיס.
@@ -54,3 +54,7 @@ permalink: "https://al-haasfalt.com/blog/listening-under-pressure-field-sales-ar
 3. **כשלקוח מרגיש שראית אותו כאדם, המחיר מפסיק להיות שדה קרב:** לקוח שמרגיש מולך אמון וכבוד לא מחפש לסחוט כל שקל — הוא מחפש עם מי לעבוד לטווח ארוך.
 
 גם ביום הכי לחוץ, הפגישה שאתה נמצא בה עכשיו היא הפגישה הכי חשובה ביום שלך.
+
+---
+
+סיפורים כאלה מהכביש הם בדיוק הסיבה שנולדה [ההרצאה הפרונטלית שלי לצוותי מכירות שטח](/services/lectures/) — אפשר לקרוא גם את הסיפור המלא מאחורי בניית ההרצאה במאמר [למה בניתי את ההרצאה על מכירות שטח](/blog/why-i-built-the-field-sales-lecture/).

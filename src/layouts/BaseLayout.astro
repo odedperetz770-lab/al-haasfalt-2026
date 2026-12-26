@@ -43,7 +43,6 @@ import "../styles/global.css";
 import "../styles/pilot-theme.css";
 import "../styles/motion.css";
 import ScrollRoad from "../components/ScrollRoad.astro";
-import Motion3DEffects from "../components/Motion3DEffects.astro";
 import NextStepBanner from "../components/NextStepBanner.astro";
 import ServiceFeedback from "../components/ServiceFeedback.astro";
 import RecommendedBadges from "../components/RecommendedBadges.astro";
@@ -210,12 +209,15 @@ const ogSized =
 const resolvedOgWidth = ogImageWidth ?? 1200;
 const resolvedOgHeight = ogImageHeight ?? 630;
 // Bump when the /og/ cards are redrawn: Facebook caches an image by its URL.
-const OG_CARDS_VERSION = "2026-12-25";
+const OG_CARDS_VERSION = "2026-12-26";
 const ogNeedsVersion =
   ogImageShare.startsWith("/og/") ||
   ogImageShare.startsWith("/images/og/") ||
   ogImageShare.includes("og-lecture-");
-const ogImageURL = new URL(ogNeedsVersion ? `${ogImageShare}?v=${OG_CARDS_VERSION}` : ogImageShare, SITE_URL).toString();
+const ogImageURL = new URL(
+  ogNeedsVersion ? `${ogImageShare}?v=${OG_CARDS_VERSION}` : ogImageShare,
+  SITE_URL,
+).toString();
 
 // Breadcrumbs for every page that lives in the main menu, derived from
 // NAV_LINKS so the trail and the menu can never disagree. Pages outside the
@@ -324,7 +326,10 @@ if (!isJunction && !ownBreadcrumbs) {
 }
 
 const isArabicPage = /^\/ar(\/|$)/.test(Astro.url.pathname);
-const isServicePage = /^\/(ar\/)?(services|goready|appeal|trainings|tools|database|templates|documents|match|small-claims|legal-ai|b2b|submission-guides)(\/|$)/.test(Astro.url.pathname);
+const isServicePage =
+  /^\/(ar\/)?(services|goready|appeal|trainings|tools|database|templates|documents|match|small-claims|legal-ai|b2b|submission-guides)(\/|$)/.test(
+    Astro.url.pathname,
+  );
 const isDocServicePage =
   /^\/(ar\/)?(documents|templates|goready|services\/(small-claim-filing|statement-of-defense|before-you-sign|contract-construction|driver-shield|employer-claim|deposit-recovery|flight-compensation|worsened-terms|labor|cv|cv-custom|executive-resume)|tools\/resume-builder)(\/|$)/.test(
     Astro.url.pathname,
@@ -676,7 +681,6 @@ const breadcrumbLd =
       דלג לתוכן הראשי
     </a>
     {!isJunction && <ScrollRoad />}
-    <Motion3DEffects />
     {showLectureBar && <LectureAnnounceBar />}
     {homeV2 ? <slot name="header" /> : <Header />}
     <main
@@ -737,8 +741,8 @@ const breadcrumbLd =
     {isServicePage && !isCvServicePage && !quietChrome && (
       <LegalTechDisclaimerModal />
     )}
-    {/* Virtual assistant "עודד" (Stage 2.8): shown on content/home pages, never over Konus on form pages. */}
-    {!needsFormAssets && !/^\/404\/?$/.test(Astro.url.pathname) && (
+    {/* Virtual assistant "עודד" (Stage 2.8 + 1.2): shown on content, home & catalog hub pages, never over Konus on wizard form pages. */}
+    {(!needsFormAssets || /^\/(services|services\/lectures|contact|documents|templates)\/?$/.test(Astro.url.pathname)) && !/^\/404\/?$/.test(Astro.url.pathname) && (
       <OdedAssistantWidget />
     )}
     {/* Konus (form helper): acts only on forms in <main>, next to the active field. */}
@@ -824,7 +828,9 @@ const breadcrumbLd =
       class="back-to-top"
       aria-label="חזרה לראש העמוד"
     >
-      ↑
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 19V5M5 12l7-7 7 7" />
+      </svg>
     </button>
 
     <script>

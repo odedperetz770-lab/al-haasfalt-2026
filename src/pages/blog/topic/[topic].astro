@@ -1,0 +1,100 @@
+---
+/**
+ * 8.I (26.12.2026): Static crawlable topic archive pages for all 17 BLOG_TOPICS.
+ * Gives Google direct crawl paths to every blog post (instead of JS-only filtering)
+ * and automatically joins sitemap-0.xml.
+ */
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { BLOG_TOPICS, type BlogTopic } from "../../../lib/blog-topics";
+import { getAllPosts, getPostSlug, getExcerpt } from "../../../lib/posts";
+import { BLOG_DUPLICATE_CANONICAL } from "../../../lib/blog-duplicates";
+
+export async function getStaticPaths() {
+  const allPosts = (await getAllPosts()).filter(
+    (p) => !BLOG_DUPLICATE_CANONICAL[getPostSlug(p)],
+  );
+  return BLOG_TOPICS.map((topic) => ({
+    params: { topic },
+    props: {
+      topic,
+      posts: allPosts.filter((p) => (p.data.topics ?? []).includes(topic)),
+    },
+  }));
+}
+
+interface Props {
+  topic: BlogTopic;
+  posts: Awaited<ReturnType<typeof getAllPosts>>;
+}
+
+const { topic, posts } = Astro.props;
+const title = `${topic} — מאמרים ומדריכים | על האספלט`;
+const description = `מאמרים ומדריכים מעשיים בנושא ${topic} באתר על האספלט של עודד פרץ (${posts.length} מאמרים).`;
+---
+
+<BaseLayout title={title} description={description} titleExact>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14" dir="rtl">
+    <nav class="text-sm text-slate-600 mb-4 flex items-center gap-2" aria-label="פירורי לחם">
+      <a href="/" class="hover:underline text-[#3F4A28] font-bold">דף הבית</a>
+      <span aria-hidden="true">/</span>
+      <a href="/blog/" class="hover:underline text-[#3F4A28] font-bold">בלוג ומאמרים</a>
+      <span aria-hidden="true">/</span>
+      <span class="text-slate-900 font-bold">{topic}</span>
+    </nav>
+
+    <header class="mb-8 border-b border-[#D7DDC8] pb-6">
+      <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-[#EEF0E6] text-[#3F4A28] border border-[#C8D0B4] mb-3">
+        נושא בבלוג · {posts.length} מאמרים
+      </span>
+      <h1 class="text-3xl sm:text-4xl font-black text-[#222120] m-0">{topic}</h1>
+      <p class="text-slate-600 mt-2 mb-0 text-base leading-relaxed">
+        כל המאמרים והמדריכים המעשיים של עודד פרץ בנושא {topic}.
+      </p>
+    </header>
+
+    {posts.length === 0 ? (
+      <p class="text-slate-600">אין כרגע מאמרים משויכים לנושא זה. <a href="/blog/" class="text-[#3F4A28] font-bold underline">לכל המאמרים בבלוג ←</a></p>
+    ) : (
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {posts.map((post) => {
+          const slug = getPostSlug(post);
+          const excerpt = post.data.description ?? getExcerpt(post.body ?? "", 135, post.data.title);
+          return (
+            <a
+              href={`/blog/${slug}/`}
+              class="hv-card flex flex-col justify-between rounded-xl border border-[#D7DDC8] bg-white p-5 no-underline hover:border-[#5B6B3A] transition-colors"
+            >
+              <div>
+                <h2 class="text-lg font-extrabold text-[#222120] leading-snug mb-2">{post.data.title}</h2>
+                <p class="text-sm text-slate-600 leading-relaxed m-0">{excerpt}</p>
+              </div>
+              <span class="inline-flex items-center gap-1 text-sm font-extrabold text-[#3F4A28] mt-4">
+                <span>לקריאת המאמר</span>
+                <span aria-hidden="true">←</span>
+              </span>
+            </a>
+          );
+        })}
+      </div>
+    )}
+
+    <section class="mt-12 pt-8 border-t border-[#D7DDC8]" aria-label="נושאים נוספים בבלוג">
+      <h2 class="text-lg font-black text-[#222120] mb-4">כל נושאי הבלוג</h2>
+      <div class="flex flex-wrap gap-2">
+        {BLOG_TOPICS.map((t) => (
+          <a
+            href={`/blog/topic/${encodeURIComponent(t)}/`}
+            class:list={[
+              "px-3 py-1.5 rounded-full text-xs font-bold no-underline border transition-colors",
+              t === topic
+                ? "bg-[#3F4A28] text-white border-[#3F4A28]"
+                : "bg-[#EEF0E6] text-[#3F4A28] border-[#C8D0B4] hover:bg-[#dfe5d1]",
+            ]}
+          >
+            {t}
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

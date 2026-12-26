@@ -16,7 +16,7 @@ const buildKnowledgeBase = {
     title: "הרצאה: על האספלט — מכירות שטח שבונות יחסים",
     href: "/services/lectures/",
     summary:
-      'ההרצאה שלי, "על האספלט: מכירות שטח שבונות יחסים", מתקיימת פרונטלית אצלכם בחברה ומיועדת לכל ארגון שמעסיק סוכני שטח B2B. יש בה סיפורים אמיתיים מהשטח, תובנות וכלים פרקטיים לבניית מערכות יחסים והזמנות חוזרות. אפשר להשאיר פרטים בעמוד ההרצאה ואחזור אליכם לשיחת היכרות.',
+      'ההרצאה שלי, "על האספלט: מכירות שטח שבונות יחסים", מתקיימת אצלכם בחברה ומותאמת לענף. יש בה ארבעה סיפורים אמיתיים מהשטח וחמש תחנות בדרך, לכל מי שעובד מול לקוחות. אפשר להשאיר פרטים בעמוד ההרצאה ואחזור אליכם לשיחת היכרות.',
   },
   services: ALL_SERVICES.map((s) => ({
     title: s.title,
@@ -117,7 +117,7 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
     </header>
 
     <p class="oa-availability">
-      אני זמין 24/7. לשאלה שאני לא יודע לענות עליה: השאירו פרטים ואחזור אליכם תוך יום עסקים.
+      אני זמין 24/7. לשאלה שלא מצאתם עליה תשובה — <a href="/contact/" class="underline font-bold text-[#3F4A28]">פנו דרך דף צור קשר ←</a>
     </p>
 
     <div id="oded-messages" class="oa-messages" aria-live="polite">
@@ -655,6 +655,7 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
       if (!drawer || !trigger) return;
       const wasOpen = drawer.classList.contains("is-open");
       drawer.classList.toggle("is-open", open);
+      document.documentElement.classList.toggle("oa-chat-open", open);
       drawer.setAttribute("aria-hidden", open ? "false" : "true");
       drawer.inert = !open;
       trigger.setAttribute("aria-expanded", String(open));
@@ -696,17 +697,14 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
       if (e.key === "Escape" && drawer?.classList.contains("is-open")) setOpen(false);
     });
 
-    // Once per visit after 3.5s: gently auto-open on desktop (>=1024px) like Daniela,
-    // while keeping mobile (<1024px) unobtrusive with the compact greeting bubble only.
+    // Q4 (26.12.2026): Never auto-open chat drawer on desktop or mobile — chat opens ONLY on explicit click.
+    // Keep only the subtle dismissible greeting bubble once per session.
     let seenGreeting = false;
     try { seenGreeting = sessionStorage.getItem("oded_greeting_seen") === "1"; } catch {}
     if (!seenGreeting) {
       window.setTimeout(() => {
         if (drawer?.classList.contains("is-open")) return;
-        const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
-        if (isDesktop) {
-          setOpen(true, false, true);
-        } else if (bubble) {
+        if (bubble) {
           bubble.hidden = false;
           try { sessionStorage.setItem("oded_greeting_seen", "1"); } catch {}
         }
@@ -718,7 +716,22 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
       const div = document.createElement("div");
       div.className = `oa-msg oa-msg--${role}`;
       const p = document.createElement("p");
-      p.textContent = text;
+      // 1.4: Never show raw internal paths (/blog/..., /services/...) as plain text; render clickable links.
+      const pathRx = /(\/(?:ar\/)?(?:blog|services|documents|templates|database|tools|appeal|contact|about|privacy|refunds|shetach|legal|goready|faq)(?:\/[a-z0-9_-]+)*\/?)/gi;
+      const parts = String(text || "").split(pathRx);
+      parts.forEach((part) => {
+        if (!part) return;
+        if (part.startsWith("/") && pathRx.test(part)) {
+          pathRx.lastIndex = 0;
+          const a = document.createElement("a");
+          a.href = part;
+          a.className = "underline font-bold text-[#3F4A28]";
+          a.textContent = part === "/contact/" ? "דף צור קשר" : "לעמוד המתאים";
+          p.appendChild(a);
+        } else {
+          p.appendChild(document.createTextNode(part));
+        }
+      });
       div.appendChild(p);
       if (link && link.href) {
         const a = document.createElement("a");

@@ -100,7 +100,6 @@ export const ANCHOR_MATRIX: AnchorRule[] = [
   { phrase: "מוסכים", href: "/database/spare_parts_automotive/", title: "מאגר חלפי רכב ומוסכים ארצי" },
 
   { phrase: "אספקה טכנית", href: "/database/work_tools/", title: "מאגר כלי עבודה ואספקה טכנית" },
-  { phrase: "כלי עבודה", href: "/database/work_tools/", title: "מאגר כלי עבודה ואספקה טכנית" },
   { phrase: "טמבוריות", href: "/database/work_tools/", title: "מאגר כלי עבודה ואספקה טכנית" },
 
   { phrase: "חומרי בניין", href: "/database/iron_metals/", title: "מאגר ברזל, מתכות וחומרי בניין" },
@@ -132,7 +131,7 @@ export const ANCHOR_MATRIX: AnchorRule[] = [
   // Cluster money pages that had no anchors yet (SEO intent map, Oded 18.12.2026 + organic upgrade 22.12.2026).
   { phrase: "הרצאה על מכירות שטח", href: "/services/lectures/", title: "הרצאה לסוכני שטח וצוותי מכירות" },
   { phrase: "הרצאה לסוכני שטח", href: "/services/lectures/", title: "הרצאה לסוכני שטח וצוותי מכירות" },
-  { phrase: "סדנת מכירות שטח", href: "/services/lectures/", title: "הרצאה על מכירות שטח" },
+  { phrase: "הרצאה על מכירות שטח", href: "/services/lectures/", title: "הרצאה על מכירות שטח" },
   { phrase: "הרצאה לצוותי מכירות", href: "/services/lectures/", title: "הרצאה לצוותי מכירות שטח" },
   { phrase: "צוותי מכירות", href: "/services/lectures/", title: "הרצאה לצוותי מכירות שטח" },
   { phrase: "צוות המכירות", href: "/services/lectures/", title: "הרצאה על מכירות שטח" },
