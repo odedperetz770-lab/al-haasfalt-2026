@@ -13585,6 +13585,11 @@ const worker = {
       }
     }
 
+    // Item 6 (26.12.2026): NDA is 35 ILS everywhere, never free in /templates/
+    if (path === "/templates/b2b-sales-nda-agreement" || path === "/templates/b2b-sales-nda-agreement/") {
+      return Response.redirect(new URL("/documents/agreements/nda/", request.url).toString(), 301);
+    }
+
     if (path === "/api/konus/polish" && method === "POST") {
       try {
         const b = (await request.json()) as { text?: string; fieldLabel?: string; pagePath?: string; mode?: "cv" | "legal"; alt?: boolean };
