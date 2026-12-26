@@ -13592,6 +13592,24 @@ const worker = {
     if (path === "/templates/residential-lease-agreement" || path === "/templates/residential-lease-agreement/") {
       return Response.redirect(new URL("/documents/agreements/lease/", request.url).toString(), 301);
     }
+    // Item 10 (26.12.2026): 301 redirects for legacy 404 URLs from Google Search Console Coverage Drilldown
+    const GSC_404_REDIRECTS: Record<string, string> = {
+      "/blog/pension-and-study-fund-rights": "/services/labor/",
+      "/blog/13": "/blog/",
+      "/blog/14": "/blog/",
+      "/blog/15": "/blog/",
+      "/blog/16": "/blog/",
+      "/services/contract-review": "/services/before-you-sign/",
+      "/services/catalog": "/services/",
+      "/tools/ceramics-list": "/database/ceramics_sanitary/",
+      "/for-employers": "/services/lectures/",
+      "/for-field-sales": "/shetach/",
+    };
+    const normGscPath = path.endsWith("/") && path.length > 1 ? path.slice(0, -1) : path;
+    if (GSC_404_REDIRECTS[normGscPath]) {
+      return Response.redirect(new URL(GSC_404_REDIRECTS[normGscPath], request.url).toString(), 301);
+    }
+
     // 7.1 (26.12.2026): 301 redirect duplicate Blogger re-imports to original canonical post
     const DUP_BLOG_MAP: Record<string, string> = {
       "/blog/2026-08-06-blog-post_80": "/blog/2026-07-08-blog-post_80/",
