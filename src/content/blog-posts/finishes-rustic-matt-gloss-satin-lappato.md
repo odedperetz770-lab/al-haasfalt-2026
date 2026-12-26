@@ -14,7 +14,7 @@ image: "/images/blog/nano/porcelain-finishes-comparison-blog.webp"
 images: ["/images/blog/nano/porcelain-finishes-comparison-blog.webp"]
 imageAlt: "השוואת גימורי אריחי פורצלן: Rustic, מט, מבריק, סאטן ולפאטו"
 hideLectureBanner: true
-draft: true
+draft: false
 permalink: "https://al-haasfalt.com/blog/finishes-rustic-matt-gloss-satin-lappato"
 faq:
   - q: "Rustic מתאים למקלחת?"
@@ -56,19 +56,8 @@ faq:
 **מה ההבדל סאטן ללפאטו?**
 סאטן ברק רך אחיד; לפאטו ברק חלקי לא אחיד.
 
-## תמונות למאמר — מה צריך וזכויות
-- **תמונה:** חמישה אריחים באותו צבע בגימורים שונים
-  - **זכויות/מקור מותר:** צילום עצמי באולם, בלי מותג
-  - **כיתוב:** Rustic, מט, מבריק, סאטן, לפאטו זה ליד זה
-  - **טקסט חלופי:** Rustic, מט, מבריק, סאטן, לפאטו זה ליד זה
-- **תמונה:** אריח Rustic בחצר
-  - **זכויות/מקור מותר:** צילום עצמי/אישור יצרן
-  - **כיתוב:** Rustic בחוץ: טקסטורה ואופי
-  - **טקסט חלופי:** Rustic בחוץ: טקסטורה ואופי
 
-> לא להשתמש בתמונת יצרן/ספק בלי אישור כתוב לשימוש מסחרי. לא להמציא קישור תמונה. צילום עצמי באולם/אתר עדיף, בלי פרטי לקוח ובלי לוגו שלא אושר.
-
-## מקורות ובדיקה לפני פרסום
+## מקורות ובדיקה
 - https://luminatile.com/blog/rustic-finish-tiles-guide ; https://www.novatileandstone.com/blog/our-blog-8/tile-finishes-1211
 - לבדוק דף טכני של הדגם המדויק לפני הבטחה ללקוח. מספרים משתנים לפי תקן מקומי ויצרן.
 

@@ -14,7 +14,7 @@ image: "/images/trainings/bookmatch-eight-tiles.webp"
 images: ["/images/trainings/bookmatch-eight-tiles.webp"]
 imageAlt: "אריחי פורצלן דמויי שיש ואבן טבעית בסגנון Calacatta ו-Bookmatch"
 hideLectureBanner: true
-draft: true
+draft: false
 permalink: "https://al-haasfalt.com/blog/tile-names"
 faq:
   - q: "Calacatta זה שיש?"
@@ -53,19 +53,8 @@ Calacatta/Statuario/Carrara שמות שיש מקרארה; אריח הוא פור
 **מה היתרון?**
 מראה אבן, תחזוקה קלה יותר לפי דגם.
 
-## תמונות למאמר — מה צריך וזכויות
-- **תמונה:** אריח Taj Mahal בהיר עם ורידים
-  - **זכויות/מקור מותר:** קיים ב-workspace: ~/workspace/proactivity/fanal-taj-mahal-2026-12-21/taj-mahal-1.jpg ו-taj-mahal-2.jpg — לשימוש מסחרי צריך אישור חברה
-  - **כיתוב:** Taj Mahal: פורצלן בהשראת קוורציט, לא אבן
-  - **טקסט חלופי:** Taj Mahal: פורצלן בהשראת קוורציט, לא אבן
-- **תמונה:** שיש אמיתי מול הדפס
-  - **זכויות/מקור מותר:** צילום עצמי/מאגר חופשי
-  - **כיתוב:** השראה מול חומר
-  - **טקסט חלופי:** השראה מול חומר
 
-> לא להשתמש בתמונת יצרן/ספק בלי אישור כתוב לשימוש מסחרי. לא להמציא קישור תמונה. צילום עצמי באולם/אתר עדיף, בלי פרטי לקוח ובלי לוגו שלא אושר.
-
-## מקורות ובדיקה לפני פרסום
+## מקורות ובדיקה
 - https://cooperbuild.com/insights/posts/what-is-calacatta-complete-guide/ ; https://www.fanal.com/wp-content/uploads/2026/09/FANAL-Desplegable-Taj-Mahal.pdf
 - לבדוק דף טכני של הדגם המדויק לפני הבטחה ללקוח. מספרים משתנים לפי תקן מקומי ויצרן.
 

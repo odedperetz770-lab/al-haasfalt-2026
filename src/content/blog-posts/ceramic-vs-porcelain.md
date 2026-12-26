@@ -61,6 +61,8 @@ faq:
 
 ## המשך קריאה במדריכי הקרמיקה והפורצלן
 
+- **המאמר הבא בסדרה:** [גימורי אריחים: Rustic, מט, מבריק, סאטן ולפאטו](/blog/finishes-rustic-matt-gloss-satin-lappato/)
+
 - **מדריך מעשי לבית:** [איך בוחרים אריחי פורצלן לבית בלי טעויות](/blog/how-to-choose-porcelain-tiles-home-guide/)
 - **בטיחות והחלקה:** [מדריך ריצוף גרניט פורצלן ותקן 2279 (דרגות R9–R13)](/blog/ceramics-porcelain-anti-slip-standard-2279-guide/)
 - **לכל מאמרי הפורצלן והקרמיקה:** [עמוד עולם הפורצלן והקרמיקה](/blog/porcelain/)
