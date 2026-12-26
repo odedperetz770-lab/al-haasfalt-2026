@@ -11,6 +11,7 @@ topics: ["אריחי פורצלן וקרמיקה", "עיצוב ואדריכלו�
 images: ["/images/blog/ceramics/baldocer-quios-1.webp"]
 heroImage: "/images/blog/ceramics/baldocer-quios-1.webp"
 imageAlt: "סלון וחלל אוכל עם רצפת פורצלן מבריקה בגוון בהיר בפורמט גדול, סדרת QUIOS של Baldocer"
+description: "מאת עודד פרץ שוק הקרמיקה מוצף דגמים, שמות וסגנונות. לקוח ממוצע נכנס לאולם תצוגה, רואה אלף אפשרויות, ומקווה שמישהו יכוון."
 ---
 **מאת עודד פרץ**
 

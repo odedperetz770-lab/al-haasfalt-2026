@@ -11,6 +11,7 @@ topics: ["אריחי פורצלן וקרמיקה", "עיצוב ואדריכלו�
 images: ["/images/blog/ceramics/baldocer-statuario-1.webp"]
 heroImage: "/images/blog/ceramics/baldocer-statuario-1.webp"
 imageAlt: "לוח פורצלן לבן בדוגמת שיש קלקטה עם עורקים אפורים, סדרת STATUARIO של Baldocer"
+description: "מי שמסתובב מספיק שנים בעולם הקרמיקה יודע: שני אריחים באותו גודל, באותו גוון, יכולים להיראות שונה לגמרי כשפורסים אותם על 60–80 מ״ר."
 ---
 מי שמסתובב מספיק שנים בעולם הקרמיקה יודע:
 

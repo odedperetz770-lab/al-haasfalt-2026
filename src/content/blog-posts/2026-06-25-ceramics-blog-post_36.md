@@ -11,6 +11,7 @@ topics: ["אריחי פורצלן וקרמיקה", "עיצוב ואדריכלו�
 images: ["/images/blog/ceramics/baldocer-ravello-1.webp"]
 heroImage: "/images/blog/ceramics/baldocer-ravello-1.webp"
 imageAlt: "סלון שטוף אור שמש עם ריצוף פורצלן בגוון בז׳ ובמרקם אבן, סדרת RAVELLO של Baldocer"
+description: "רוב האנשים שמגיעים לבחור אבן טבעית – שיש, אוניקס, גרניט – רואים מולם לוח אחד או חתיכה קטנה וצריך “לדמיין את הבית”."
 ---
 ### Visualize the Art of Color Variation
 

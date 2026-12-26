@@ -13,16 +13,17 @@ interface Props {
 }
 
 const { items, schema = true } = Astro.props;
-const trail: Crumb[] = [{ label: "דף הבית", href: "/" }, ...items];
+const isAr = Astro.url.pathname === "/ar" || Astro.url.pathname.startsWith("/ar/");
+const trail: Crumb[] = [{ label: isAr ? "الصفحة الرئيسية" : "דף הבית", href: isAr ? "/ar/services/" : "/" }, ...items];
 
 const breadcrumbSchema = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
-  name: "פירורי לחם",
+  name: isAr ? "مسار التنقل" : "פירורי לחם",
   itemListElement: trail.map((crumb, i) => ({
     "@type": "ListItem",
     position: i + 1,
-    name: crumb.label?.trim() || "עמוד",
+    name: crumb.label?.trim() || (isAr ? "صفحة" : "עמוד"),
     item: new URL(crumb.href, SITE_URL).toString(),
   })),
 };
@@ -31,7 +32,7 @@ const breadcrumbSchema = {
 {schema && <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />}
 
 <!-- Small, quiet labels: orientation first, one tap back to any level. -->
-<nav aria-label="פירורי לחם" class="site-crumbs" dir="rtl">
+<nav aria-label={isAr ? "مسار التنقل" : "פירורי לחם"} class="site-crumbs" dir="rtl">
   <ol>
     {
       trail.map((crumb, i) => (

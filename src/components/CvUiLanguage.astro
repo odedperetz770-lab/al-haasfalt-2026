@@ -163,7 +163,9 @@
     try { urlLang = new URLSearchParams(location.search).get("lang"); } catch {}
     let saved: string | null = null;
     try { saved = localStorage.getItem(KEY); } catch {}
-    if (urlLang === "ar" || saved === "ar") {
+    if (urlLang === "en" || urlLang === "he") {
+      try { localStorage.removeItem(KEY); } catch {}
+    } else if (urlLang === "ar" || (!urlLang && saved === "ar")) {
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { apply("ar"); });
       else apply("ar");
     }

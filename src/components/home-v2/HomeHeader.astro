@@ -1,12 +1,45 @@
 ---
 /**
- * Home v2 slim header (19.12.2026): logo, the field/legal switch, one menu.
- * The switch and the menu are wired in src/scripts/home-v2.ts.
- * Menu labels are the footer's own link labels (src/components/Footer.astro), nothing new.
- * 19.12.2026 (Oded): the menu shows only the chosen world's group, plus one small link to the other world
- * ("לשירותי ליגל" / "לשירותי שטח", data-world-switch, handled in BaseLayout). "עוד באתר" stays in both worlds.
+ * Unified Site Header (4.1, 27.12.2026):
+ * One consistent road-sign header across the entire site (desktop & mobile),
+ * using the clean Home top-nav bar + "כל מסמך ומסמך", "כניסה", and language switch.
  */
 import BrandMark from "../BrandMark.astro";
+
+const pathname = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const isAr = pathname === "/ar" || pathname.startsWith("/ar/");
+const isCvRoute =
+  pathname === "/services/cv" ||
+  pathname === "/services/cv-custom" ||
+  pathname === "/services/executive-resume";
+
+const arHref = (() => {
+  if (isAr) return pathname + "/";
+  if (pathname === "/services/cv" || pathname === "/services/cv-custom") return "/ar/cv/";
+  if (pathname === "/services/driver-shield") return "/ar/services/driver-shield/";
+  if (pathname === "/services/small-claim-filing") return "/ar/services/small-claim-filing/";
+  if (pathname === "/services/statement-of-defense") return "/ar/services/statement-of-defense/";
+  if (pathname === "/services/before-you-sign") return "/ar/services/before-you-sign/";
+  if (pathname === "/services/contract-construction") return "/ar/services/contract-construction/";
+  if (pathname === "/services/employer-claim") return "/ar/services/employer-claim/";
+  if (pathname === "/documents") return "/ar/documents/";
+  if (pathname === "/goready") return "/ar/goready/";
+  if (pathname === "/privacy") return "/ar/privacy/";
+  if (pathname === "/account") return "/ar/account/";
+  return "/ar/services/";
+})();
+
+const heHref = (() => {
+  if (!isAr) return pathname === "/" ? "/" : pathname + "/";
+  if (pathname === "/ar/cv") return "/services/cv/";
+  if (pathname === "/ar/services") return "/services/";
+  if (pathname === "/ar/documents") return "/documents/";
+  if (pathname === "/ar/goready") return "/goready/";
+  if (pathname === "/ar/privacy") return "/privacy/";
+  if (pathname === "/ar/account") return "/account/";
+  const stripped = pathname.replace(/^\/ar/, "") || "/";
+  return stripped.endsWith("/") ? stripped : stripped + "/";
+})();
 
 const fieldLinks = [
   { href: "/shetach/", label: "אספלט שטח – הבית של סוכני השטח" },
@@ -26,52 +59,92 @@ const legalLinks = [
   { href: "/services/demand-letter-response/", label: "מענה למכתב התראה" },
   { href: "/services/before-you-sign/", label: "לפני שחותמים · בדיקת חוזה" },
   { href: "/goready/", label: "מגיעים מוכנים" },
-  { href: "/documents/", label: "מסמכים ותבניות" },
+  { href: "/documents/", label: "כל מסמך ומסמך" },
 ];
 const moreLinks = [
   { href: "/services/", label: "כל השירותים" },
+  { href: "/documents/", label: "כל מסמך ומסמך" },
   { href: "/blog/", label: "ידע ומאמרים" },
   { href: "/about/", label: "אודות" },
   { href: "/faq/", label: "שאלות ותשובות" },
   { href: "/ask/", label: "יש לי שאלה" },
   { href: "/contact/", label: "צור קשר" },
-  { href: "/account/", label: "ההזמנות שלי" },
-  { href: "/ar/services/", label: "العربية (ערבית)" },
+  { href: "/account/", label: "כניסה / ההזמנות שלי" },
+  { href: arHref, label: "العربية (ערבית)" },
 ];
-// Stagger index restarts in every column, so the whole menu is in place within ~350ms.
-const groups = [
-  { id: "field", title: "אספלט שטח", links: fieldLinks, world: "field", switchTo: { w: "legal", href: "/legal/", label: "לשירותי ליגל" } },
-  { id: "legal", title: "אספלט ליגל", links: legalLinks, world: "legal", switchTo: { w: "field", href: "/shetach/", label: "לשירותי שטח" } },
-  { id: "more", title: "עוד באתר", links: moreLinks, world: undefined, switchTo: undefined },
-].map((g) => ({ ...g, links: g.links.map((l, i) => ({ ...l, i })) }));
+
+const arLinks = [
+  { href: "/ar/services/", label: "الخدمات الرئيسية" },
+  { href: "/ar/cv/", label: "السيرة الذاتية (CV + ATS)" },
+  { href: "/ar/services/driver-shield/", label: "درع السائق والاعتراضات" },
+  { href: "/ar/services/small-claim-filing/", label: "دعوى صغيرة" },
+  { href: "/ar/documents/", label: "المستندات والنماذج" },
+  { href: "/ar/goready/", label: "الاستعداد للجلسة (GoReady)" },
+  { href: "/ar/account/", label: "طلباتي / تسجيل الدخول" },
+  { href: heHref, label: "עברית (האתר בעברית)" },
+];
+
+const groups = isAr
+  ? [{ id: "ar-all", title: "الخدمات بالعربية", links: arLinks.map((l, i) => ({ ...l, i })), world: undefined, switchTo: undefined }]
+  : [
+      { id: "field", title: "אספלט שטח", links: fieldLinks.map((l, i) => ({ ...l, i })), world: "field", switchTo: { w: "legal", href: "/legal/", label: "לשירותי ליגל" } },
+      { id: "legal", title: "אספלט ליגל", links: legalLinks.map((l, i) => ({ ...l, i })), world: "legal", switchTo: { w: "field", href: "/shetach/", label: "לשירותי שטח" } },
+      { id: "more", title: "עוד באתר", links: moreLinks.map((l, i) => ({ ...l, i })), world: undefined, switchTo: undefined },
+    ];
 ---
 
 <header class="hv-header" id="main-site-header" dir="rtl" data-hv-header>
   <div class="hv-header__bar">
-    <a href="/" class="hv-brand" aria-label="על האספלט, דף הבית" aria-current="page">
+    <a href={isAr ? "/ar/services/" : "/"} class="hv-brand" aria-label={isAr ? "على الأسفلت، الصفحة الرئيسية" : "על האספלט, דף הבית"} aria-current={pathname === "/" || pathname === "/ar/services" ? "page" : undefined}>
       <BrandMark class="hv-brand__mark" />
-      <span class="hv-brand__name">על האספלט</span>
+      <span class="hv-brand__name">{isAr ? "على الأسفلت" : "על האספלט"}</span>
     </a>
 
-    <nav class="hv-nav" aria-label="שירותים מרכזיים">
-      <a href="/services/lectures/" class="hv-nav__link">הרצאה</a>
-      <a href="/database/" class="hv-nav__link">מאגר עסקים</a>
-      <a href="/services/cv/" class="hv-nav__link">קורות חיים</a>
-      <a href="/services/small-claim-filing/" class="hv-nav__link">תביעה קטנה</a>
-      <span class="hv-nav__sep" aria-hidden="true"></span>
-      <a href="/services/" class="hv-nav__link">כל הכלים</a>
-      <a href="/blog/" class="hv-nav__link">בלוג</a>
-      <a href="/ar/services/" class="hv-nav__link" lang="ar">العربية</a>
-    </nav>
+    {isAr ? (
+      <nav class="hv-nav" aria-label="الخدمات الرئيسية">
+        <a href="/ar/services/" class="hv-nav__link">الخدمات</a>
+        <a href="/ar/cv/" class="hv-nav__link">السيرة الذاتية</a>
+        <a href="/ar/services/driver-shield/" class="hv-nav__link">درع السائق</a>
+        <a href="/ar/documents/" class="hv-nav__link">المستندات</a>
+        <span class="hv-nav__sep" aria-hidden="true"></span>
+        <a href="/ar/account/" class="hv-nav__link">دخول</a>
+        <a href={heHref} class="hv-nav__link hv-nav__lang" data-header-lang="he" lang="he">עברית</a>
+      </nav>
+    ) : (
+      <nav class="hv-nav" aria-label="שירותים מרכזיים">
+        <a href="/services/lectures/" class="hv-nav__link">הרצאה</a>
+        <a href="/database/" class="hv-nav__link">מאגר עסקים</a>
+        <a href="/services/cv/" class="hv-nav__link">קורות חיים</a>
+        <a href="/services/small-claim-filing/" class="hv-nav__link">תביעה קטנה</a>
+        <a href="/documents/" class="hv-nav__link">כל מסמך ומסמך</a>
+        <span class="hv-nav__sep" aria-hidden="true"></span>
+        <a href="/services/" class="hv-nav__link">כל הכלים</a>
+        <a href="/blog/" class="hv-nav__link">בלוג</a>
+        <a href="/account/" class="hv-nav__link">כניסה</a>
+        <a href={arHref} class="hv-nav__link hv-nav__lang" data-header-lang="ar" lang="ar">العربية</a>
+        {isCvRoute && (
+          <a href={`${pathname}/?lang=en`} class="hv-nav__link hv-nav__lang" data-header-lang="en" lang="en">English</a>
+        )}
+      </nav>
+    )}
 
     <div class="hv-header__actions">
+      <a
+        href={isAr ? heHref : arHref}
+        class="hv-mobile-lang"
+        lang={isAr ? "he" : "ar"}
+        data-header-lang={isAr ? "he" : "ar"}
+      >
+        {isAr ? "עברית" : "العربية"}
+      </a>
+
       <button
         type="button"
         data-a11y-toggle
         class="hv-a11y-btn"
         aria-controls="a11y-panel"
         aria-expanded="false"
-        aria-label="פתיחת תפריט נגישות"
+        aria-label={isAr ? "فتح قائمة إمكانية الوصول" : "פתיחת תפריט נגישות"}
       >
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="4" r="2" /><path d="M5 8l7 2 7-2" /><path d="M12 10v4" /><path d="M9 21l3-7 3 7" /><path d="M8 12l-2 3" /><path d="M16 12l2 3" />
@@ -86,12 +159,12 @@ const groups = [
         data-hv-menu-btn
       >
         <span class="hv-menu-btn__icon" aria-hidden="true"><span></span><span></span><span></span></span>
-        <span class="hv-menu-btn__label">תפריט</span>
+        <span class="hv-menu-btn__label">{isAr ? "القائمة" : "תפריט"}</span>
       </button>
     </div>
   </div>
 
-  <nav id="hv-menu" class="hv-menu" aria-label="תפריט ראשי" data-hv-menu inert>
+  <nav id="hv-menu" class="hv-menu" aria-label={isAr ? "القائمة الرئيسية" : "תפריט ראשי"} data-hv-menu inert>
     <div class="hv-menu__inner">
       <div class="hv-menu__grid">
         {groups.map((g) => (
@@ -116,3 +189,249 @@ const groups = [
   </nav>
   <div class="sr-only" aria-live="polite" data-hv-announce></div>
 </header>
+
+<style is:global>
+  .hv-header {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: rgba(255, 251, 244, 0.97);
+    border-bottom: 1px solid #E9E0D1;
+    color: #2E2118;
+  }
+  .hv-header__bar {
+    max-width: 1200px;
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 60px;
+    padding: 6px 16px;
+  }
+  @media (min-width: 768px) {
+    .hv-header__bar { padding-inline: 28px; min-height: 68px; }
+  }
+  .hv-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    color: #2E2118;
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 18px;
+    white-space: nowrap;
+    border-radius: 8px;
+  }
+  .hv-brand__mark { width: 30px; height: 30px; flex: none; }
+  .hv-brand__mark .brandmark-path-1 { stroke: #2E2118; }
+  .hv-brand__mark .brandmark-path-2 { stroke: #B5533C; }
+  @media (max-width: 379px) {
+    .hv-brand__name { font-size: 16px; }
+    .hv-brand__mark { width: 26px; height: 26px; }
+  }
+  .hv-nav {
+    display: none;
+    align-items: center;
+    gap: 2px;
+  }
+  @media (min-width: 1024px) {
+    .hv-nav { display: flex; }
+  }
+  .hv-nav__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 9px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 15px;
+    color: #2E2118;
+    white-space: nowrap;
+    transition: background-color 180ms ease-out, color 180ms ease-out;
+  }
+  .hv-nav__link:hover {
+    background: #F6EFE3;
+    color: #3F4A28;
+  }
+  .hv-nav__lang {
+    border: 1px solid #D6CAB6;
+    background: #FFFBF4;
+    padding: 0 10px;
+    font-size: 14px;
+  }
+  .hv-nav__sep {
+    width: 1px;
+    height: 18px;
+    background: #D6CAB6;
+    margin-inline: 4px;
+  }
+  .hv-header__actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hv-mobile-lang {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 10px;
+    border-radius: 9px;
+    border: 1.5px solid #D6CAB6;
+    background: #FFFBF4;
+    color: #2E2118;
+    font-weight: 700;
+    font-size: 14px;
+    text-decoration: none;
+  }
+  @media (min-width: 1024px) {
+    .hv-mobile-lang { display: none; }
+  }
+  .hv-a11y-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    background: transparent;
+    color: #2E2118;
+    border: 1.5px solid #D6CAB6;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  @media (min-width: 768px) {
+    .hv-a11y-btn { display: none; }
+  }
+  .hv-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 10px;
+    background: transparent;
+    color: #2E2118;
+    border: 1.5px solid #D6CAB6;
+    border-radius: 9px;
+    font: inherit;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .hv-menu-btn:hover { background: #F6EFE3; border-color: #574A3F; }
+  .hv-menu-btn__icon { position: relative; width: 18px; height: 14px; display: inline-block; }
+  .hv-menu-btn__icon span {
+    position: absolute; inset-inline: 0; height: 2px; border-radius: 2px; background: currentColor;
+    transition: transform 240ms ease, opacity 160ms ease;
+  }
+  .hv-menu-btn__icon span:nth-child(1) { top: 0; }
+  .hv-menu-btn__icon span:nth-child(2) { top: 6px; }
+  .hv-menu-btn__icon span:nth-child(3) { top: 12px; }
+  .hv-menu-btn[aria-expanded="true"] .hv-menu-btn__icon span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  .hv-menu-btn[aria-expanded="true"] .hv-menu-btn__icon span:nth-child(2) { opacity: 0; }
+  .hv-menu-btn[aria-expanded="true"] .hv-menu-btn__icon span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+  @media (max-width: 459px) {
+    .hv-menu-btn__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  }
+  .hv-menu {
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    background: #FFFBF4;
+    border-bottom: 1px solid #D6CAB6;
+    box-shadow: 0 14px 32px -12px rgba(46, 33, 24, 0.28);
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transition: max-height 260ms ease, opacity 200ms ease, visibility 0s linear 260ms;
+  }
+  .hv-menu.is-open {
+    max-height: 80vh;
+    overflow-y: auto;
+    opacity: 1;
+    visibility: visible;
+    transition: max-height 260ms ease, opacity 200ms ease, visibility 0s;
+  }
+  .hv-menu__inner {
+    max-width: 1200px;
+    margin-inline: auto;
+    padding: 20px 24px 28px;
+  }
+  .hv-menu__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  @media (min-width: 768px) {
+    .hv-menu__grid { grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  }
+  .hv-menu__title {
+    font-weight: 800;
+    font-size: 14px;
+    color: #3F4A28;
+    border-bottom: 1.5px solid #E9E0D1;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+  }
+  .hv-menu__group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .hv-menu__item a {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 4px 8px;
+    border-radius: 7px;
+    color: #2E2118;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .hv-menu__item a:hover { background: #F6EFE3; color: #3F4A28; }
+</style>
+
+<script is:inline>
+  (function () {
+    function wireUnifiedHeader() {
+      var header = document.querySelector("[data-hv-header]");
+      if (!header || header.dataset.hvWired === "1") return;
+      header.dataset.hvWired = "1";
+      var btn = header.querySelector("[data-hv-menu-btn]");
+      var menu = header.querySelector("[data-hv-menu]");
+      if (!btn || !menu) return;
+      function setOpen(open) {
+        btn.setAttribute("aria-expanded", String(open));
+        menu.classList.toggle("is-open", open);
+        if (open) menu.removeAttribute("inert");
+        else menu.setAttribute("inert", "");
+      }
+      btn.addEventListener("click", function (ev) {
+        if (window.__hvReady) return; // home-v2.ts handles home page
+        ev.stopPropagation();
+        setOpen(btn.getAttribute("aria-expanded") !== "true");
+      });
+      document.addEventListener("keydown", function (ev) {
+        if (window.__hvReady) return;
+        if (ev.key === "Escape" && btn.getAttribute("aria-expanded") === "true") setOpen(false);
+      });
+      document.addEventListener("click", function (ev) {
+        if (window.__hvReady) return;
+        if (btn.getAttribute("aria-expanded") === "true" && !header.contains(ev.target)) setOpen(false);
+      });
+      header.querySelectorAll('a[data-header-lang="he"]').forEach(function (a) {
+        a.addEventListener("click", function () {
+          try {
+            localStorage.removeItem("alh_cv_ui_lang");
+            localStorage.removeItem("alhaasfalt_ui_lang");
+          } catch (_) {}
+        });
+      });
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wireUnifiedHeader);
+    else wireUnifiedHeader();
+    document.addEventListener("astro:page-load", wireUnifiedHeader);
+  })();
+</script>

@@ -317,6 +317,9 @@ import { JOB_REGIONS, JOB_ROLES } from "../../../lib/jobs-board";
     listEl.appendChild(card);
   }
 
+  let visibleCount = 20;
+  const PAGE_SIZE = 20;
+
   function renderJobs() {
     if (!listEl) return;
     const filtered = allJobs.filter((j) => matchesJobFilter(j, activeRegion, activeRole));
@@ -325,8 +328,9 @@ import { JOB_REGIONS, JOB_ROLES } from "../../../lib/jobs-board";
       return;
     }
 
+    const slice = filtered.slice(0, visibleCount);
     listEl.replaceChildren();
-    for (const job of filtered) {
+    for (const job of slice) {
       const card = document.createElement("article");
       card.className = "job-card bg-white border border-[#d9d4cb] border-t-[6px] border-t-[#3F4A28] rounded-[10px] p-5 space-y-3";
 
@@ -423,11 +427,30 @@ import { JOB_REGIONS, JOB_ROLES } from "../../../lib/jobs-board";
 
       listEl.appendChild(card);
     }
+
+    if (filtered.length > visibleCount) {
+      const remaining = filtered.length - visibleCount;
+      const moreWrap = document.createElement("div");
+      moreWrap.className = "pt-2 flex flex-col items-center gap-2";
+      const moreBtn = document.createElement("button");
+      moreBtn.type = "button";
+      moreBtn.id = "jobs-load-more";
+      moreBtn.className =
+        "min-h-[48px] px-6 py-2.5 rounded-[10px] bg-[#3F4A28] hover:bg-[#333C20] text-white font-extrabold text-sm cursor-pointer border-0 transition-colors";
+      moreBtn.textContent = `עוד משרות (מציג ${slice.length} מתוך ${filtered.length} · נותרו ${remaining})`;
+      moreBtn.addEventListener("click", () => {
+        visibleCount += PAGE_SIZE;
+        renderJobs();
+      });
+      moreWrap.appendChild(moreBtn);
+      listEl.appendChild(moreWrap);
+    }
   }
 
   document.querySelectorAll<HTMLButtonElement>("[data-filter-region]").forEach((btn) => {
     btn.addEventListener("click", () => {
       activeRegion = btn.dataset.filterRegion || "הכל";
+      visibleCount = PAGE_SIZE;
       updateFilterButtons();
       syncUrl();
       renderJobs();
@@ -437,6 +460,7 @@ import { JOB_REGIONS, JOB_ROLES } from "../../../lib/jobs-board";
   document.querySelectorAll<HTMLButtonElement>("[data-filter-role]").forEach((btn) => {
     btn.addEventListener("click", () => {
       activeRole = btn.dataset.filterRole || "הכל";
+      visibleCount = PAGE_SIZE;
       updateFilterButtons();
       syncUrl();
       renderJobs();

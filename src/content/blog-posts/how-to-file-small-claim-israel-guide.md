@@ -146,3 +146,7 @@ imageAlt: "הכנת כתב תביעה קטנה ונספחים להגשה ביש�
 - [השבת פיקדון שכירות](/services/small-claims/guides/rent-deposit/)
 - [איחור באספקת מוצר או רהיט](/services/small-claims/guides/late-delivery/)
 - [טכנאי שלא הגיע במועד](/services/small-claims/guides/technician-no-show/)
+
+לקריאה משלימה בנושא תביעות: [מלכודת ה-3,000 שקל בהתמודדות מול ספקים](/blog/the-3000-shekel-trap/).
+
+ובמקרה שקיבלתם תביעה, ראו את הכלי ל [הכנת כתב הגנה בתביעה קטנה](/services/statement-of-defense/).
