@@ -96,7 +96,9 @@ function resolveInternalTarget(href) {
   if (!clean || !clean.startsWith("/") || clean.startsWith("//") || clean.startsWith("/api/") || clean.startsWith("/_astro/")) {
     return true;
   }
-  const rel = clean.replace(/^\/+/, "");
+  let decoded = clean;
+  try { decoded = decodeURIComponent(clean); } catch {}
+  const rel = decoded.replace(/^\/+/, "");
   const candidates = [
     path.join(DIST, rel),
     path.join(DIST, rel, "index.html"),
