@@ -84,6 +84,9 @@
   /* 13.12.2026 (final round, item 2): one help per field. "מה לכתוב כאן?" shows only after Konus was hidden,
      as the way to bring it back; while Konus is on, its tip next to the active field is the help. */
   html:not([data-konus-hidden]) .konus-help-btn { display: none; }
+  /* 27.12.2026 (5.2): when Konus is active, hide duplicate red inline error lines; Konus "לא לא" + field border carry the message. */
+  html:not([data-konus-hidden]) body[data-form-helper-page="1"] .sc-error-text,
+  html:not([data-konus-hidden]) body[data-form-helper-page="1"] .def-error-text { display: none !important; }
   .konus-help-btn {
     display: inline-flex;
     align-items: center;
@@ -842,10 +845,11 @@
           const spec = resolveSpec(field);
           if (!spec || (!hintOf.has(field) && !spec.example)) return;
           const lbl = form.querySelector<HTMLLabelElement>(`label[for="${CSS.escape(field.id)}"]`);
-          if (!lbl || lbl.querySelector(".konus-help-btn")) return;
+          if (!lbl || lbl.nextElementSibling?.classList.contains("konus-help-btn")) return;
           const helpBtn = document.createElement("button");
           helpBtn.type = "button";
           helpBtn.className = "konus-help-btn";
+          helpBtn.id = `${field.id}-konus-help`;
           helpBtn.textContent = "מה לכתוב כאן?";
           helpBtn.addEventListener("click", (ev) => {
             ev.preventDefault();
@@ -862,7 +866,11 @@
               },
             });
           });
-          lbl.appendChild(helpBtn);
+          lbl.insertAdjacentElement("afterend", helpBtn);
+          const prevDesc = (field.getAttribute("aria-describedby") || "").trim();
+          if (!prevDesc.split(/\s+/).includes(helpBtn.id)) {
+            field.setAttribute("aria-describedby", [prevDesc, helpBtn.id].filter(Boolean).join(" "));
+          }
         });
       });
     }

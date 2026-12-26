@@ -70,7 +70,7 @@ export function shell(title: string, bodyHtml: string, headerLabel = "אספלט
   label { display:block; font-weight:600; margin-bottom:0.4rem; color:var(--grey); }
   input, select, textarea { width:100%; padding:0.6rem 0.75rem; border:1px solid rgba(10,25,47,0.2); border-radius:8px; font-family:inherit; font-size:1rem; margin-bottom:1rem; }
   textarea { resize:vertical; min-height:6rem; }
-  button, .btn { display:inline-flex; align-items:center; justify-content:center; background:var(--gold); color:var(--navy); font-weight:700; border:none; border-radius:8px; padding:0.75rem 1.5rem; font-size:1rem; cursor:pointer; text-decoration:none; }
+  button, .btn { display:inline-flex; align-items:center; justify-content:center; background:var(--gold); color:#ffffff; font-weight:700; border:none; border-radius:8px; padding:0.75rem 1.5rem; font-size:1rem; cursor:pointer; text-decoration:none; }
   button:hover, .btn:hover { filter:brightness(1.05); }
   button:disabled { opacity:0.5; cursor:not-allowed; }
   table { width:100%; border-collapse:collapse; }

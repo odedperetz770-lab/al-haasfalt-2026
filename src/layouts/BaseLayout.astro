@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import LectureAnnounceBar from "../components/lecture/LectureAnnounceBar.astro";
 import Breadcrumbs from "../components/Breadcrumbs.astro";
 import Header from "../components/Header.astro";
+import HomeHeader from "../components/home-v2/HomeHeader.astro";
 import { siteForPath } from "../config/site-areas";
 import Footer from "../components/Footer.astro";
 import AccessibilityWidget from "../components/AccessibilityWidget.astro";
@@ -159,7 +160,7 @@ const pageTitle = titleExact
   : normalizedTitle.includes(SITE_NAME) &&
       !normalizedTitle.endsWith(brandSuffix)
     ? clampMeta(normalizedTitle, 60)
-    : `${clampMeta(rawBaseTitle, 60)}${brandSuffix}`;
+    : `${clampMeta(rawBaseTitle, Math.max(20, 60 - brandSuffix.length))}${brandSuffix}`;
 const metaDescription = descriptionExact
   ? description.replace(/\s+/g, " ").trim()
   : clampMeta(description, 155);
@@ -209,7 +210,7 @@ const ogSized =
 const resolvedOgWidth = ogImageWidth ?? 1200;
 const resolvedOgHeight = ogImageHeight ?? 630;
 // Bump when the /og/ cards are redrawn: Facebook caches an image by its URL.
-const OG_CARDS_VERSION = "2026-12-26-b";
+const OG_CARDS_VERSION = "2026-12-26";
 const ogNeedsVersion =
   ogImageShare.startsWith("/og/") ||
   ogImageShare.startsWith("/images/og/") ||
@@ -291,14 +292,26 @@ const EXTRA_CRUMBS: Record<string, { label: string; href: string }[]> = {
   "/services/lectures": [{ label: "הרצאה", href: "/services/lectures/" }],
   "/services": [{ label: "כל השירותים", href: "/services/" }],
 };
+const isArabicPage = /^\/ar(\/|$)/.test(Astro.url.pathname);
+const GENERAL_NO_WING_PATHS = new Set([
+  "/faq",
+  "/contact",
+  "/sitemap",
+  "/privacy",
+  "/refund-request",
+  "/terms",
+  "/accessibility",
+  "/templates",
+]);
 const siteWing = siteForPath(Astro.url.pathname);
-const wingCrumb =
-  siteWing === "legal"
+const wingCrumb = isArabicPage
+  ? { label: "الخدمات", href: "/ar/services/" }
+  : siteWing === "legal"
     ? { label: "אספלט ליגל", href: "/legal/" }
     : { label: "אספלט שטח", href: "/shetach/" };
 
 if (!isJunction && !ownBreadcrumbs) {
-  if (crumbPath === "/shetach" || crumbPath === "/legal") {
+  if (crumbPath === "/shetach" || crumbPath === "/legal" || crumbPath === "/ar/services") {
     navCrumbs = [wingCrumb];
   } else {
     let pageTrail: { label: string; href: string }[] | null = null;
@@ -319,13 +332,11 @@ if (!isJunction && !ownBreadcrumbs) {
       ];
     }
     navCrumbs =
-      pageTrail[0]?.href === wingCrumb.href
+      GENERAL_NO_WING_PATHS.has(crumbPath) || pageTrail[0]?.href === wingCrumb.href
         ? pageTrail
         : [wingCrumb, ...pageTrail];
   }
 }
-
-const isArabicPage = /^\/ar(\/|$)/.test(Astro.url.pathname);
 const isServicePage =
   /^\/(ar\/)?(services|goready|appeal|trainings|tools|database|templates|documents|match|small-claims|legal-ai|b2b|submission-guides)(\/|$)/.test(
     Astro.url.pathname,
@@ -682,7 +693,7 @@ const breadcrumbLd =
     </a>
     {!isJunction && <ScrollRoad />}
     {showLectureBar && <LectureAnnounceBar />}
-    {homeV2 ? <slot name="header" /> : <Header />}
+    {homeV2 ? <slot name="header" /> : <HomeHeader />}
     <main
       id="main-content"
       class="flex-1 w-full max-w-[100vw] overflow-x-clip pb-6 md:pb-0"
@@ -742,9 +753,11 @@ const breadcrumbLd =
       <LegalTechDisclaimerModal />
     )}
     {/* Virtual assistant "עודד" (Stage 2.8 + 1.2): shown on content, home & catalog hub pages, never over Konus on wizard form pages. */}
-    {(!needsFormAssets || /^\/(services|services\/lectures|contact|documents|templates)\/?$/.test(Astro.url.pathname)) && !/^\/404\/?$/.test(Astro.url.pathname) && (
-      <OdedAssistantWidget />
-    )}
+    {(!needsFormAssets ||
+      /^\/(services|services\/lectures|contact|documents|templates)\/?$/.test(
+        Astro.url.pathname,
+      )) &&
+      !/^\/404\/?$/.test(Astro.url.pathname) && <OdedAssistantWidget />}
     {/* Konus (form helper): acts only on forms in <main>, next to the active field. */}
     <FormHelper />
     {!quietChrome && <ServicesPortalModal />}
@@ -828,7 +841,17 @@ const breadcrumbLd =
       class="back-to-top"
       aria-label="חזרה לראש העמוד"
     >
-      <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        width="22"
+        height="22"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="3"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
         <path d="M12 19V5M5 12l7-7 7 7" />
       </svg>
     </button>
@@ -1013,6 +1036,14 @@ const breadcrumbLd =
             "is-visible",
             longPage && window.scrollY > deepMark,
           );
+          const ft = document.querySelector("[data-site-footer], [data-junction-footer]");
+          if (ft && window.innerWidth >= 768) {
+            const rect = ft.getBoundingClientRect();
+            const overlap = Math.max(0, Math.ceil(window.innerHeight - rect.top));
+            btn.style.setProperty("--btt-footer-lift", overlap > 0 ? `${overlap + 12}px` : "0px");
+          } else {
+            btn.style.setProperty("--btt-footer-lift", "0px");
+          }
         };
         window.addEventListener("scroll", sync, { passive: true });
         window.addEventListener("resize", sync, { passive: true });

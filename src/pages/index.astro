@@ -8,33 +8,75 @@ import { PRICE_RANGE } from "../config/prices";
  * Copy rule: every title and line comes from text already on the site (see src/data/home-v2.ts).
  */
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { RIGHT_TIMING_BRAND } from "../data/right-timing-brand";
 import HomeHeader from "../components/home-v2/HomeHeader.astro";
 import "../styles/home-v2.css";
 import databaseCounts from "../data/database_counts.json";
-import { SLIDES, ALL_SERVICES, WORLD_COPY, LEGAL_STORY_IDS, LEGAL_TOPICS, OFF_TOPICS, FIELD_TOPICS, type World } from "../data/home-v2";
-import { getAllPosts, getPostSlug, getUniqueCoverImages, getExcerpt, getReadingTime, type PostEntry } from "../lib/posts";
+import {
+  SLIDES,
+  ALL_SERVICES,
+  WORLD_COPY,
+  LEGAL_STORY_IDS,
+  LEGAL_TOPICS,
+  OFF_TOPICS,
+  FIELD_TOPICS,
+  type World,
+} from "../data/home-v2";
+import {
+  getAllPosts,
+  getPostSlug,
+  getUniqueCoverImages,
+  getExcerpt,
+  getReadingTime,
+  type PostEntry,
+} from "../lib/posts";
 import { BLOG_DUPLICATE_CANONICAL } from "../lib/blog-duplicates";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
-const allPosts = (await getAllPosts()).filter((p) => !BLOG_DUPLICATE_CANONICAL[getPostSlug(p)]);
+const allPosts = (await getAllPosts()).filter(
+  (p) => !BLOG_DUPLICATE_CANONICAL[getPostSlug(p)],
+);
 const byId = new Map(allPosts.map((p) => [getPostSlug(p), p]));
-const legalStories = LEGAL_STORY_IDS.map((id) => byId.get(id)).filter((p): p is PostEntry => !!p);
-const hasAny = (p: PostEntry, list: string[]) => (p.data.topics ?? []).some((t) => list.includes(t));
-const allFieldStories = allPosts
-  .filter((p) => !LEGAL_STORY_IDS.includes(getPostSlug(p)) && hasAny(p, FIELD_TOPICS) && !hasAny(p, LEGAL_TOPICS) && !hasAny(p, OFF_TOPICS));
+const legalStories = LEGAL_STORY_IDS.map((id) => byId.get(id)).filter(
+  (p): p is PostEntry => !!p,
+);
+const hasAny = (p: PostEntry, list: string[]) =>
+  (p.data.topics ?? []).some((t) => list.includes(t));
+const allFieldStories = allPosts.filter(
+  (p) =>
+    !LEGAL_STORY_IDS.includes(getPostSlug(p)) &&
+    hasAny(p, FIELD_TOPICS) &&
+    !hasAny(p, LEGAL_TOPICS) &&
+    !hasAny(p, OFF_TOPICS),
+);
 const allLegalStories = [
   ...legalStories,
-  ...allPosts.filter((p) => !LEGAL_STORY_IDS.includes(getPostSlug(p)) && hasAny(p, LEGAL_TOPICS) && !hasAny(p, OFF_TOPICS)),
+  ...allPosts.filter(
+    (p) =>
+      !LEGAL_STORY_IDS.includes(getPostSlug(p)) &&
+      hasAny(p, LEGAL_TOPICS) &&
+      !hasAny(p, OFF_TOPICS),
+  ),
 ];
 const fieldStories = allFieldStories.slice(0, 5);
-const stories: Record<World, PostEntry[]> = { field: fieldStories, legal: legalStories };
+const stories: Record<World, PostEntry[]> = {
+  field: fieldStories,
+  legal: legalStories,
+};
 const covers = getUniqueCoverImages([...allFieldStories, ...allLegalStories]);
-const fmtDate = (d: string) => new Date(d).toLocaleDateString("he-IL", { day: "numeric", month: "long", year: "numeric" });
+const fmtDate = (d: string) =>
+  new Date(d).toLocaleDateString("he-IL", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
 // Light copies of the story covers (resized from the same photos, public/images/home/v2/covers/); the original is the fallback.
 const coverAt = (src: string, w: 960 | 320) => {
-  const name = src.split("/").pop()?.replace(/\.[a-z]+$/i, "") ?? "";
+  const name =
+    src
+      .split("/")
+      .pop()
+      ?.replace(/\.[a-z]+$/i, "") ?? "";
   const small = `/images/home/v2/covers/${name}-${w}.webp`;
   return existsSync(join(process.cwd(), "public", small)) ? small : src;
 };
@@ -51,11 +93,19 @@ const storyOf = (p: PostEntry) => ({
 const storyPool = {
   field: allFieldStories.map((p) => {
     const s = storyOf(p);
-    return { ...s, cover960: coverAt(s.cover, 960), cover320: coverAt(s.cover, 320) };
+    return {
+      ...s,
+      cover960: coverAt(s.cover, 960),
+      cover320: coverAt(s.cover, 320),
+    };
   }),
   legal: allLegalStories.map((p) => {
     const s = storyOf(p);
-    return { ...s, cover960: coverAt(s.cover, 960), cover320: coverAt(s.cover, 320) };
+    return {
+      ...s,
+      cover960: coverAt(s.cover, 960),
+      cover320: coverAt(s.cover, 320),
+    };
   }),
 };
 const storyPoolJson = JSON.stringify(storyPool).replace(/</g, "\\u003c");
@@ -149,7 +199,13 @@ const homeGraphSchema = {
   nextStep={false}
   quietChrome
   homeV2
-  preloadImages={[{ href: firstField.img800, srcset: `${firstField.img800} 800w, ${firstField.img1280} 1280w`, sizes: "(min-width: 1024px) 700px, 100vw" }]}
+  preloadImages={[
+    {
+      href: firstField.img800,
+      srcset: `${firstField.img800} 800w, ${firstField.img1280} 1280w`,
+      sizes: "(min-width: 1024px) 700px, 100vw",
+    },
+  ]}
   description="על האספלט (עודד פרץ): הרצאה פרונטלית על מכירות שטח B2B לכל מי שעובד מול לקוחות, לצד קורות חיים שעוברים ATS, מאגר 8,942 עסקים B2B וכלים משפטיים בשירות עצמי."
 >
   <script
@@ -159,187 +215,335 @@ const homeGraphSchema = {
   />
   <script is:inline slot="head">
     // Old links "/#legal" open the home page in the legal world.
-    try { if (location.hash === "#legal") { localStorage.setItem("ah-world", "legal"); document.documentElement.setAttribute("data-world", "legal"); } } catch (_) {}
+    try {
+      if (location.hash === "#legal") {
+        localStorage.setItem("ah-world", "legal");
+        document.documentElement.setAttribute("data-world", "legal");
+      }
+    } catch (_) {}
     // Scroll reveal is armed only when JS runs and motion is allowed (no hidden content without JS).
-    try { if (!matchMedia("(prefers-reduced-motion: reduce)").matches) { document.documentElement.classList.add("hv-js"); setTimeout(function () { if (!window.__hvReady) document.documentElement.classList.remove("hv-js"); }, 3000); } } catch (_) {}
+    try {
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.documentElement.classList.add("hv-js");
+        setTimeout(function () {
+          if (!window.__hvReady)
+            document.documentElement.classList.remove("hv-js");
+        }, 3000);
+      }
+    } catch (_) {}
   </script>
   <HomeHeader slot="header" />
 
   <div class="hv" dir="rtl">
-   <div class="hv-body">
-    <section class="compact-block hv-intro hv-wrap" aria-labelledby="hv-h1">
-      <h1 id="hv-h1" class="hv-h1">על האספלט: כלים מהשטח לכל מי שעובד</h1>
-      <p class="hv-intro__line">ארבעת השירותים המרכזיים במקום אחד — בלי לחפש בין עולמות ותפריטים.</p>
-    </section>
+    <div class="hv-body">
+      <section class="compact-block hv-intro hv-wrap" aria-labelledby="hv-h1">
+        <h1 id="hv-h1" class="hv-h1">
+          על האספלט: כלים מהשטח לכל מי שעובד
+        </h1>
+        <p class="hv-intro__line">
+          ארבעת השירותים המרכזיים במקום אחד — בלי לחפש בין עולמות ותפריטים.
+        </p>
+      </section>
 
-    <section class="compact-block hv-wrap" aria-label="ארבעת השירותים המרכזיים">
-      <article class="hv-lead">
-        <div class="hv-lead__media">
-          <img
-            src={firstField.img800}
-            srcset={`${firstField.img800} 800w, ${firstField.img1280} 1280w`}
-            sizes="(min-width: 1024px) 700px, 100vw"
-            width="1280"
-            height="720"
-            alt={firstField.alt}
-            loading="eager"
-            fetchpriority="high"
-            decoding="async"
-          />
-        </div>
-        <div class="hv-lead__plate">
-          <h2 class="hv-lead__title">על האספלט · מכירות שטח שבונות יחסים</h2>
-          <p class="hv-lead__line">הרצאה פרונטלית אצלכם בחברה, מבוססת על 25 שנה בשטח: איך אמון, הקשבה ושירות אמיתי הופכים להזמנות חוזרות.</p>
-          <a class="hv-btn hv-btn--sign" href="/services/lectures/">
-            <span>מה יש בהרצאה</span>
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6" /></svg>
-          </a>
-        </div>
-      </article>
-
-      <ul class="hv-pillars">
-        <li>
-          <a href="/database/" class="hv-pillar hv-card">
-            <span class="hv-pillar__img hv-img"><img src="/images/home/v2/slide-database-800.webp" alt="טלפון עם ניווט על לוח המחוונים של רכב סוכן שטח בדרך ללקוח" width="640" height="400" loading="eager" decoding="async" /></span>
-            <span class="hv-pillar__body">
-              <span class="hv-pillar__bar" aria-hidden="true"></span>
-              <span class="hv-pillar__title">מאגר עסקים B2B</span>
-              <span class="hv-pillar__line">{databaseCounts.total.toLocaleString("he-IL")} עסקים לפי ענף וטריטוריה — סינון מהיר ויציאה לשטח עם רשימה מסודרת.</span>
-              <span class="hv-action">למאגר העסקים<Fragment set:html={chevron} /></span>
-            </span>
-          </a>
-        </li>
-        <li>
-          <a href="/services/cv/" class="hv-pillar hv-card">
-            <span class="hv-pillar__img hv-img"><img src="/images/home/v2/slide-cv-800.webp" alt="ידיים מחזיקות קורות חיים מודפסים ליד כוס קפה על שולחן עץ" width="640" height="400" loading="eager" decoding="async" /></span>
-            <span class="hv-pillar__body">
-              <span class="hv-pillar__bar" aria-hidden="true"></span>
-              <span class="hv-pillar__title">קורות חיים</span>
-              <span class="hv-pillar__line">בדיקת ATS חינם, שדרוג למשרה ספציפית, או כתיבה לבכירים — 3 מסלולים ברורים.</span>
-              <span class="hv-action">לבחירת מסלול<Fragment set:html={chevron} /></span>
-            </span>
-          </a>
-        </li>
-        <li>
-          <a href="/services/small-claim-filing/" class="hv-pillar hv-pillar--legal hv-card">
-            <span class="hv-pillar__img hv-img"><img src="/images/home/v2/slide-small-claims-800.webp" alt="קלסרים פתוחים, מחשבון ומסמכים על שולחן עץ לקראת הגשת תביעה קטנה" width="640" height="400" loading="eager" decoding="async" /></span>
-            <span class="hv-pillar__body">
-              <span class="hv-pillar__bar" aria-hidden="true"></span>
-              <span class="hv-pillar__title">תביעה קטנה בקליק</span>
-              <span class="hv-pillar__line">ניסוח כתב תביעה מסודר לפי סעיפים ונספחים, מוכן להגשה עצמאית בנט המשפט.</span>
-              <span class="hv-action">להתחיל תביעה קטנה<Fragment set:html={chevron} /></span>
-            </span>
-          </a>
-        </li>
-      </ul>
-    </section>
-
-    <section class="compact-block hv-section hv-wrap hv-all" id="all-tools" aria-labelledby="hv-all-title">
-      <div class="hv-section__head">
-        <h2 id="hv-all-title" class="hv-h2">עוד כלים ומדריכים באתר</h2>
-        <div class="hv-switch" role="group" aria-label="בחירת עולם: שטח או ליגל" data-hv-switch>
-          <button type="button" class="hv-switch__btn" data-world-btn="field" aria-pressed="true">
-            <span class="hv-switch__arrow" aria-hidden="true">→</span><span>שטח</span>
-          </button>
-          <button type="button" class="hv-switch__btn" data-world-btn="legal" aria-pressed="false">
-            <span>ליגל</span><span class="hv-switch__arrow" aria-hidden="true">←</span>
-          </button>
-        </div>
-      </div>
-      {[{ w: "field" as World, list: fieldServices.filter((s) => !["/services/lectures/", "/database/", "/services/cv/"].includes(s.href)) }, { w: "legal" as World, list: legalServices.filter((s) => s.href !== "/services/small-claim-filing/") }].map(({ w, list }) => (
-        <div class="hv-all__group" data-group={w} data-world-only={w}>
-          <div class="hv-h3-row"><h3 class="hv-h3"><span class="hv-h3__sign">{WORLD_COPY[w].homeLabel}</span></h3></div>
-          <ul class="hv-grid">
-            {list.map((s, i) => (
-              <li class="hv-reveal" style={`--d:${i % 4}`}>
-                <a href={s.href} class="hv-svc hv-card">
-                  <span class="hv-svc__img hv-img"><img src={s.image.src} alt={s.image.alt} width="640" height="400" loading="lazy" decoding="async" /></span>
-                  <span class="hv-svc__body">
-                    <span class="hv-svc__title">{s.title}</span>
-                    <span class="hv-svc__line">{s.line}</span>
-                    <span class="hv-action">כניסה<Fragment set:html={chevron} /></span>
-                  </span>
-                </a>
-              </li>
-            ))}
-            {w === "field" && (
-              <li class="hv-reveal col-span-full md:col-span-2" id="home-crossroads-banner">
-                <a
-                  href={RIGHT_TIMING_BRAND.path}
-                  class="hv-card group relative flex flex-col justify-end overflow-hidden rounded-2xl border border-[#C8D0B4] min-h-[240px] h-full no-underline text-white"
-                >
-                  <img
-                    src={RIGHT_TIMING_BRAND.heroImage}
-                    alt="דרך מתפצלת לשני שבילים באור בוקר חם"
-                    width="1200"
-                    height="630"
-                    loading="lazy"
-                    decoding="async"
-                    class="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <span class="absolute inset-0 bg-gradient-to-t from-[#1C2212]/95 via-[#1C2212]/70 to-[#1C2212]/20" aria-hidden="true"></span>
-                  <span class="relative z-10 p-6 flex flex-col items-start gap-2 text-right">
-                    <span class="inline-block px-3 py-0.5 rounded-full bg-[#5B6B3A] border border-[#EEF0E6]/40 text-xs font-extrabold text-white">
-                      {RIGHT_TIMING_BRAND.kicker}
-                    </span>
-                    <span class="text-2xl font-black text-white leading-tight">
-                      {RIGHT_TIMING_BRAND.name}
-                    </span>
-                    <span class="text-sm font-semibold text-[#EEF0E6] leading-relaxed max-w-xl">
-                      {RIGHT_TIMING_BRAND.sub}
-                    </span>
-                    <span class="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#5B6B3A] group-hover:bg-[#3F4A28] border border-[#EEF0E6]/50 text-sm font-extrabold text-white transition-colors">
-                      למפה שלי<Fragment set:html={chevron} />
-                    </span>
-                  </span>
-                </a>
-              </li>
-            )}
-          </ul>
-        </div>
-      ))}
-    </section>
-
-    {worlds.map((w) => {
-      const [lead, ...rest] = stories[w].map(storyOf);
-      return (
-        <section class="compact-block hv-section hv-wrap" data-world-only={w} aria-labelledby={`hv-stories-${w}`}>
-          <div class="hv-section__head">
-            <h2 id={`hv-stories-${w}`} class="hv-h2">{w === "field" ? "ידע ומאמרים מהשטח" : "מדריכים משפטיים וזכויות"}</h2>
-            <a href="/blog/" class="hv-textlink">לכל המאמרים</a>
+      <section
+        class="compact-block hv-wrap"
+        aria-label="ארבעת השירותים המרכזיים"
+      >
+        <article class="hv-lead">
+          <div class="hv-lead__media">
+            <img
+              src={firstField.img800}
+              srcset={`${firstField.img800} 800w, ${firstField.img1280} 1280w`}
+              sizes="(min-width: 1024px) 700px, 100vw"
+              width="1280"
+              height="720"
+              alt={firstField.alt}
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
+            />
           </div>
-          <div class="hv-stories">
-            {lead && (
-              <a href={lead.href} class="hv-story-lead hv-card hv-reveal">
-                <span class="hv-story-lead__img hv-img"><img src={coverAt(lead.cover, 960)} alt={lead.alt} width="960" height="540" loading="lazy" decoding="async" /></span>
-                <span class="hv-story-lead__body">
-                  <span class="hv-story-lead__title">{lead.title}</span>
-                  <span class="hv-story-lead__excerpt">{lead.excerpt}</span>
-                  <span class="hv-meta"><time datetime={lead.iso}>{lead.date}</time>, {lead.minutes} דק׳ קריאה</span>
+          <div class="hv-lead__plate">
+            <h2 class="hv-lead__title">על האספלט · מכירות שטח שבונות יחסים</h2>
+            <p class="hv-lead__line">
+              הרצאה פרונטלית אצלכם בחברה, מבוססת על 25 שנה בשטח: איך אמון, הקשבה
+              ושירות אמיתי הופכים להזמנות חוזרות.
+            </p>
+            <a class="hv-btn hv-btn--sign" href="/services/lectures/">
+              <span>מה יש בהרצאה</span>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M15 6l-6 6 6 6" />
+              </svg>
+            </a>
+          </div>
+        </article>
+
+        <ul class="hv-pillars">
+          <li>
+            <a href="/database/" class="hv-pillar hv-card">
+              <span class="hv-pillar__img hv-img">
+                <img
+                  src="/images/home/v2/slide-database-800.webp"
+                  alt="טלפון עם ניווט על לוח המחוונים של רכב סוכן שטח בדרך ללקוח"
+                  width="640"
+                  height="400"
+                  loading="eager"
+                  decoding="async"
+                />
+              </span>
+              <span class="hv-pillar__body">
+                <span class="hv-pillar__bar" aria-hidden="true"></span>
+                <span class="hv-pillar__title">מאגר עסקים B2B</span>
+                <span class="hv-pillar__line">
+                  {databaseCounts.total.toLocaleString("he-IL")} עסקים לפי ענף
+                  וטריטוריה — סינון מהיר ויציאה לשטח עם רשימה מסודרת.
                 </span>
-              </a>
-            )}
-            <ul class="hv-story-list">
-              {rest.map((s, i) => (
-                <li class="hv-reveal" style={`--d:${i}`}>
-                  <a href={s.href} class="hv-story hv-card">
-                    <span class="hv-story__img hv-img"><img src={coverAt(s.cover, 320)} alt={s.alt} width="320" height="240" loading="lazy" decoding="async" /></span>
-                    <span class="hv-story__body">
-                      <span class="hv-story__title">{s.title}</span>
-                      <span class="hv-meta"><time datetime={s.iso}>{s.date}</time></span>
+                <span class="hv-action">
+                  למאגר העסקים
+                  <Fragment set:html={chevron} />
+                </span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a href="/services/cv/" class="hv-pillar hv-card">
+              <span class="hv-pillar__img hv-img">
+                <img
+                  src="/images/home/v2/slide-cv-800.webp"
+                  alt="ידיים מחזיקות קורות חיים מודפסים ליד כוס קפה על שולחן עץ"
+                  width="640"
+                  height="400"
+                  loading="eager"
+                  decoding="async"
+                />
+              </span>
+              <span class="hv-pillar__body">
+                <span class="hv-pillar__bar" aria-hidden="true"></span>
+                <span class="hv-pillar__title">קורות חיים</span>
+                <span class="hv-pillar__line">
+                  בדיקת ATS חינם, שדרוג למשרה ספציפית, או כתיבה לבכירים — 3
+                  מסלולים ברורים.
+                </span>
+                <span class="hv-action">
+                  לבחירת מסלול
+                  <Fragment set:html={chevron} />
+                </span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a
+              href="/services/small-claim-filing/"
+              class="hv-pillar hv-pillar--legal hv-card"
+            >
+              <span class="hv-pillar__img hv-img">
+                <img
+                  src="/images/home/v2/slide-small-claims-800.webp"
+                  alt="קלסרים פתוחים, מחשבון ומסמכים על שולחן עץ לקראת הגשת תביעה קטנה"
+                  width="640"
+                  height="400"
+                  loading="eager"
+                  decoding="async"
+                />
+              </span>
+              <span class="hv-pillar__body">
+                <span class="hv-pillar__bar" aria-hidden="true"></span>
+                <span class="hv-pillar__title">תביעה קטנה בקליק</span>
+                <span class="hv-pillar__line">
+                  ניסוח כתב תביעה מסודר לפי סעיפים ונספחים, מוכן להגשה עצמאית
+                  בנט המשפט.
+                </span>
+                <span class="hv-action">
+                  להתחיל תביעה קטנה
+                  <Fragment set:html={chevron} />
+                </span>
+              </span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <section
+        class="compact-block hv-section hv-wrap hv-all"
+        id="all-tools"
+        aria-labelledby="hv-all-title"
+      >
+        <div class="hv-section__head">
+          <h2 id="hv-all-title" class="hv-h2">
+            עוד כלים ומדריכים באתר
+          </h2>
+          <div
+            class="hv-switch"
+            role="group"
+            aria-label="בחירת עולם: שטח או ליגל"
+            data-hv-switch
+          >
+            <button
+              type="button"
+              class="hv-switch__btn"
+              data-world-btn="field"
+              aria-pressed="true"
+            >
+              <span class="hv-switch__arrow" aria-hidden="true">
+                →
+              </span>
+              <span>שטח</span>
+            </button>
+            <button
+              type="button"
+              class="hv-switch__btn"
+              data-world-btn="legal"
+              aria-pressed="false"
+            >
+              <span>ליגל</span>
+              <span class="hv-switch__arrow" aria-hidden="true">
+                ←
+              </span>
+            </button>
+          </div>
+        </div>
+        {[
+          {
+            w: "field" as World,
+            list: fieldServices.filter(
+              (s) =>
+                ![
+                  "/services/lectures/",
+                  "/database/",
+                  "/services/cv/",
+                ].includes(s.href),
+            ),
+          },
+          {
+            w: "legal" as World,
+            list: legalServices.filter(
+              (s) => s.href !== "/services/small-claim-filing/",
+            ),
+          },
+        ].map(({ w, list }) => (
+          <div class="hv-all__group" data-group={w} data-world-only={w}>
+            <div class="hv-h3-row">
+              <h3 class="hv-h3">
+                <span class="hv-h3__sign">{WORLD_COPY[w].homeLabel}</span>
+              </h3>
+            </div>
+            <ul class="hv-grid">
+              {list.map((s, i) => (
+                <li class="hv-reveal" style={`--d:${i % 4}`}>
+                  <a href={s.href} class="hv-svc hv-card">
+                    <span class="hv-svc__img hv-img">
+                      <img
+                        src={s.image.src}
+                        alt={s.image.alt}
+                        width="640"
+                        height="400"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </span>
+                    <span class="hv-svc__body">
+                      <span class="hv-svc__title">{s.title}</span>
+                      <span class="hv-svc__line">{s.line}</span>
+                      <span class="hv-action">
+                        כניסה
+                        <Fragment set:html={chevron} />
+                      </span>
                     </span>
                   </a>
                 </li>
               ))}
             </ul>
           </div>
-        </section>
-      );
-    })}
-   </div>
+        ))}
+      </section>
+
+      {worlds.map((w) => {
+        const [lead, ...rest] = stories[w].map(storyOf);
+        return (
+          <section
+            class="compact-block hv-section hv-wrap"
+            data-world-only={w}
+            aria-labelledby={`hv-stories-${w}`}
+          >
+            <div class="hv-section__head">
+              <h2 id={`hv-stories-${w}`} class="hv-h2">
+                {w === "field"
+                  ? "ידע ומאמרים מהשטח"
+                  : "מדריכים משפטיים וזכויות"}
+              </h2>
+              <a href="/blog/" class="hv-textlink">
+                לכל המאמרים
+              </a>
+            </div>
+            <div class="hv-stories">
+              {lead && (
+                <a href={lead.href} class="hv-story-lead hv-card hv-reveal">
+                  <span class="hv-story-lead__img hv-img">
+                    <img
+                      src={coverAt(lead.cover, 960)}
+                      alt={lead.alt}
+                      width="960"
+                      height="540"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </span>
+                  <span class="hv-story-lead__body">
+                    <span class="hv-story-lead__title">{lead.title}</span>
+                    <span class="hv-story-lead__excerpt">{lead.excerpt}</span>
+                    <span class="hv-meta">
+                      <time datetime={lead.iso}>{lead.date}</time>,{" "}
+                      {lead.minutes} דק׳ קריאה
+                    </span>
+                  </span>
+                </a>
+              )}
+              <ul class="hv-story-list">
+                {rest.map((s, i) => (
+                  <li class="hv-reveal" style={`--d:${i}`}>
+                    <a href={s.href} class="hv-story hv-card">
+                      <span class="hv-story__img hv-img">
+                        <img
+                          src={coverAt(s.cover, 320)}
+                          alt={s.alt}
+                          width="320"
+                          height="240"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </span>
+                      <span class="hv-story__body">
+                        <span class="hv-story__title">{s.title}</span>
+                        <span class="hv-meta">
+                          <time datetime={s.iso}>{s.date}</time>
+                        </span>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        );
+      })}
+    </div>
   </div>
 
-  <script type="application/json" id="hv-story-pool" set:html={storyPoolJson}></script>
+  <script
+    type="application/json"
+    id="hv-story-pool"
+    set:html={storyPoolJson}
+  ></script>
   <script>
     import "../scripts/home-v2.ts";
   </script>

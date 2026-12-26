@@ -1,6 +1,6 @@
 ---
 import { displayImage } from "../lib/webp";
-import { BLOG_TOPICS } from "../lib/blog-topics";
+import { BLOG_TOPICS, mapLabelToTopic } from "../lib/blog-topics";
 import BaseLayout from "./BaseLayout.astro";
 import Breadcrumbs from "../components/Breadcrumbs.astro";
 import RelatedArticles from "../components/RelatedArticles.astro";
@@ -237,7 +237,7 @@ const faqSchema =
             />
             <div>
               <p class="font-bold text-slate-900 text-sm">מאת <a href="/about/" class="text-slate-900 hover:text-[#3F4A28] underline-offset-2 hover:underline">עודד פרץ</a></p>
-              <p class="text-xs text-slate-500">מנהל מכירות ויועץ למכירות שטח | למעלה מ-25 שנות ניסיון</p>
+              <p class="text-xs text-slate-500">מנהל מכירות ויועץ למכירות שטח | 25 שנות ניסיון</p>
             </div>
           </div>
 
@@ -404,13 +404,13 @@ const faqSchema =
         </div>
       </div>
 
-      <!-- Article Tags & Labels (7.8: clickable links to static /blog/topic/ pages) -->
+      <!-- Article Tags & Labels (7.4: clickable links to static /blog/topic/ pages) -->
       {labels.length > 0 && (
         <div class="flex flex-wrap items-center gap-2 mt-8 pt-6 border-t border-black/10">
           <span class="text-sm font-bold text-slate-700 ml-2">נושאים קשורים:</span>
           {labels.map((label) => {
-            const isTopic = (BLOG_TOPICS as readonly string[]).includes(label);
-            const href = isTopic ? `/blog/topic/${encodeURIComponent(label)}/` : `/blog/?q=${encodeURIComponent(label)}`;
+            const mappedTopic = mapLabelToTopic(label);
+            const href = mappedTopic ? `/blog/topic/${encodeURIComponent(mappedTopic)}/` : `/blog/?q=${encodeURIComponent(label)}`;
             return (
               <a
                 href={href}
@@ -457,7 +457,7 @@ const faqSchema =
 
       {pilotArticle && (
         <div class="my-8">
-          <PilotServiceStrip activeFamily="article" />
+          <PilotServiceStrip activeFamily={pillar === "legal" ? "legal" : "database"} />
         </div>
       )}
       <div class="my-6">

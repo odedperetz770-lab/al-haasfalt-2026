@@ -11,6 +11,7 @@ topics: ["אריחי פורצלן וקרמיקה", "עיצוב ואדריכלו�
 images: ["/images/blog/ceramics/baldocer-patmos-1.webp"]
 heroImage: "/images/blog/ceramics/baldocer-patmos-1.webp"
 imageAlt: "סלון עם רצפת פורצלן לבנה מבריקה בדוגמת שיש עם עורקים אפורים, סדרת PATMOS של Baldocer"
+description: "מאת עודד פרץ אולמות תצוגה בנויים לייצר התלהבות: אלפי דגמים, שמות נוצצים, מבצעים שמתחלפים."
 ---
 **מאת עודד פרץ**
 

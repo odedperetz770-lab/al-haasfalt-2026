@@ -466,7 +466,7 @@ export function renderAdminDashboard(
       <a href="/admin/google/connect"><button type="button">${googleConnections.length > 0 ? "חבר מחדש / חבר חשבון נוסף" : "חבר את Gmail ו-Calendar"}</button></a>
       ${gmailConn ? `
       <form method="POST" action="/admin/google/setup-labels" style="display:inline-block;margin-inline-start:0.5rem" onsubmit="fetch(this.action,{method:'POST'}).then(r=>r.json()).then(d=>alert(JSON.stringify(d,null,2)));return false;">
-        <button type="submit" style="background:#eab308">צור / רענן תוויות לכל שירות</button>
+        <button type="submit" style="background:#eab308;color:#111827">צור / רענן תוויות לכל שירות</button>
       </form>` : ""}
       <p style="margin-top:0.75rem"><a href="/admin/gmail">תיבות Gmail לפי שירות</a></p>
     </div>

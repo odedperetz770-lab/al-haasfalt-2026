@@ -11,6 +11,7 @@ topics: ["אריחי פורצלן וקרמיקה", "עיצוב ואדריכלו�
 images: ["/images/blog/ceramics/baldocer-sorrento-1.webp"]
 heroImage: "/images/blog/ceramics/baldocer-sorrento-1.webp"
 imageAlt: "סלון מרווח עם רצפת פורצלן בגוון בז׳ בהיר בפורמט גדול, סדרת SORRENTO של Baldocer"
+description: "מאת עודד פרץ כך בוחרים קרמיקה ואריחי פורצלן לבית בישראל: מבדילים נכון בין קרמיקה לקיר לפורצלן לרצפה/חוץ, בוחרים גימור (מט/מבריק/טקסטורה), מידה."
 ---
 **מאת עודד פרץ**
 

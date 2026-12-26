@@ -99,7 +99,7 @@ export const SERVICE_ACCENTS: Record<ServiceAccentId, ServiceAccent> = {
   },
   "right-timing": {
     id: "right-timing",
-    labelHe: "הזמן הנכון",
+    labelHe: "בצומת החלטות",
     accent: "#4E438A",
     accentStrong: "#3D336B",
     accentTint: "#F5F4FB",

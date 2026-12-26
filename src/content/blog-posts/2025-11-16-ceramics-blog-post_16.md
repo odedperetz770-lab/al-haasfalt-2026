@@ -11,6 +11,7 @@ topics: ["אריחי פורצלן וקרמיקה", "עיצוב ואדריכלו�
 images: ["/images/blog/ceramics/baldocer-ural-1.webp"]
 heroImage: "/images/blog/ceramics/baldocer-ural-1.webp"
 imageAlt: "מטבח וסלון עם ריצוף פורצלן בגוון אבן בז׳ אפרפר, סדרת URAL של Baldocer"
+description: "כשלקוח נכנס לאולם תצוגה, רוב האנשים מסתכלים על שני דברים: צבע ו- גודל . אבל בעולם הקרמיקה והפורצלן המודרני יש שלושה מושגים שקובעים איך הרצפה תיראה."
 ---
 ## No Repetitive, Faces ו-Variation: המדריך המלא לריצוף שנראה טבעי ולא “מודפס”
 

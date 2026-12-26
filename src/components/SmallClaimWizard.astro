@@ -192,7 +192,6 @@ import LineIcon from "./LineIcon.astro";
     <button type="button" id="sc-tab-btn-form" class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-black transition flex items-center justify-center gap-1.5 bg-[var(--color-sign-blue)] text-white shadow-sm">
       <span><LineIcon name="pencil" /></span>
       <span>עריכה</span>
-      <span class="text-[11px] font-normal opacity-90">(שלב <span data-sc-step-num>1</span>/5)</span>
     </button>
     <button type="button" id="sc-tab-btn-preview" class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-black transition flex items-center justify-center gap-1.5 text-slate-700 hover:text-slate-900">
       <span><LineIcon name="eye" /></span>
@@ -213,7 +212,7 @@ import LineIcon from "./LineIcon.astro";
         <!-- STEP 1: PLAINTIFF DETAILS (אתה / את) -->
         <div id="sc-step-1" class="sc-step-pane space-y-5">
           <div class="border-b border-slate-200 pb-3">
-            <p class="text-base! sm:text-lg! font-bold! leading-[1.3]! tracking-normal! text-[#222120] m-0"><span class="sr-only">שלב 1 מתוך 5: </span>פרטי התובע/ת (שלך)</p>
+            <p class="text-base! sm:text-lg! font-bold! leading-[1.3]! tracking-normal! text-[#222120] m-0">פרטי התובע/ת (שלך)</p>
             <p class="text-xs text-slate-500">הזינו את פרטיכם האישיים. הנתונים מתעדכנים מיידית בטיוטת כתב התביעה.</p>
           </div>
 
@@ -258,7 +257,7 @@ import LineIcon from "./LineIcon.astro";
         <!-- STEP 2: DEFENDANT & COURT VENUE -->
         <div id="sc-step-2" class="sc-step-pane hidden space-y-5">
           <div class="border-b border-slate-200 pb-3">
-            <p class="text-base! sm:text-lg! font-bold! leading-[1.3]! tracking-normal! text-[#222120] m-0"><span class="sr-only">שלב 2 מתוך 5: </span>פרטי הנתבע/ת ובית המשפט המוסמך</p>
+            <p class="text-base! sm:text-lg! font-bold! leading-[1.3]! tracking-normal! text-[#222120] m-0">פרטי הנתבע/ת ובית המשפט המוסמך</p>
             <p class="text-xs text-slate-500">נגד מי מוגשת התביעה ובאיזו עיר? הסמכות המקומית נקבעת לרוב לפי מקום עסקי הנתבע או מקום ביצוע העסקה.</p>
           </div>
 
@@ -313,7 +312,7 @@ import LineIcon from "./LineIcon.astro";
         <!-- STEP 3: FACTS & TIMELINE -->
         <div id="sc-step-3" class="sc-step-pane hidden space-y-5">
           <div class="border-b border-slate-200 pb-3">
-            <p class="text-base! sm:text-lg! font-bold! leading-[1.3]! tracking-normal! text-[#222120] m-0"><span class="sr-only">שלב 3 מתוך 5: </span>תיאור עובדות המקרה וציר הזמן</p>
+            <p class="text-base! sm:text-lg! font-bold! leading-[1.3]! tracking-normal! text-[#222120] m-0">תיאור עובדות המקרה וציר הזמן</p>
             <p class="text-xs text-slate-500">תארו בשפה שלכם מה קרה. הדברים יסודרו בסעיפים עובדתיים מנומקים בטיוטת ה-A4.</p>
           </div>
 
@@ -373,7 +372,7 @@ import LineIcon from "./LineIcon.astro";
         <!-- STEP 4: DAMAGES & COURT FEE -->
         <div id="sc-step-4" class="sc-step-pane hidden space-y-5">
           <div class="border-b border-slate-200 pb-3">
-            <p class="text-base! sm:text-lg! font-bold! leading-[1.3]! tracking-normal! text-[#222120] m-0"><span class="sr-only">שלב 4 מתוך 5: </span>סכום התביעה ופירוט רכיבי הנזק</p>
+            <p class="text-base! sm:text-lg! font-bold! leading-[1.3]! tracking-normal! text-[#222120] m-0">סכום התביעה ופירוט רכיבי הנזק</p>
             <p class="text-xs text-slate-500">הגדירו את סכום הפיצוי המבוקש. המערכת תחשב אוטומטית את אגרת בית המשפט.</p>
           </div>
 
@@ -469,7 +468,7 @@ import LineIcon from "./LineIcon.astro";
         <!-- STEP 5: REVIEW, SELF-HELP DECLARATION & SUBMIT -->
         <div id="sc-step-5" class="sc-step-pane hidden space-y-5">
           <div class="border-b border-slate-200 pb-3">
-            <p class="text-base! sm:text-lg! font-bold! leading-[1.3]! tracking-normal! text-[#222120] m-0"><span class="sr-only">שלב 5 מתוך 5: </span>בדיקה סופית, אישור והפקת כתב התביעה</p>
+            <p class="text-base! sm:text-lg! font-bold! leading-[1.3]! tracking-normal! text-[#222120] m-0">בדיקה סופית, אישור והפקת כתב התביעה</p>
             <p class="text-xs text-slate-500">בדקו את תמצית הפרטים, אשרו את השימוש בשירות עצמי והפיקו את כתב התביעה הסופי (PDF).</p>
           </div>
 
@@ -1781,6 +1780,7 @@ import LineIcon from "./LineIcon.astro";
     if (!valid && firstInvalid) {
       firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
       firstInvalid.focus();
+      firstInvalid.dispatchEvent(new Event("invalid", { cancelable: true }));
     }
 
     return valid;
@@ -1970,6 +1970,7 @@ import LineIcon from "./LineIcon.astro";
     const pane = document.getElementById(`def-step-${step}`);
     if (!pane) return true;
     let valid = true;
+    let firstInvalid: HTMLElement | null = null;
     const requiredInputs = pane.querySelectorAll("input[required], textarea[required]") as NodeListOf<HTMLInputElement | HTMLTextAreaElement>;
     requiredInputs.forEach((inp) => {
       if (inp.closest(".hidden")) return;
@@ -1978,6 +1979,7 @@ import LineIcon from "./LineIcon.astro";
         if (!(inp as HTMLInputElement).checked) {
           err?.classList.remove("hidden");
           valid = false;
+          if (!firstInvalid) firstInvalid = inp;
         } else {
           err?.classList.add("hidden");
         }
@@ -1987,11 +1989,17 @@ import LineIcon from "./LineIcon.astro";
         err?.classList.remove("hidden");
         inp.classList.add("border-rose-400");
         valid = false;
+        if (!firstInvalid) firstInvalid = inp;
       } else {
         err?.classList.add("hidden");
         inp.classList.remove("border-rose-400");
       }
     });
+    if (!valid && firstInvalid) {
+      (firstInvalid as HTMLElement).scrollIntoView({ behavior: "smooth", block: "center" });
+      (firstInvalid as HTMLElement).focus();
+      (firstInvalid as HTMLElement).dispatchEvent(new Event("invalid", { cancelable: true }));
+    }
     return valid;
   }
 

@@ -11,6 +11,7 @@ topics: ["אריחי פורצלן וקרמיקה", "עיצוב ואדריכלו�
 images: ["/images/blog/ceramics/baldocer-taj-mahal-1.webp"]
 heroImage: "/images/blog/ceramics/baldocer-taj-mahal-1.webp"
 imageAlt: "חלל אוכל פתוח עם רצפת פורצלן בגוון קרם בפורמט גדול, סדרת TAJ MAHAL של Baldocer"
+description: "כל מי שעבר שיפוץ מכיר את הרגע הזה: בחרתם אריח מדהים באולם התצוגה, דמיינתם איך הסלון שלכם הופך למגזין עיצוב, אבל כשהמשלוח מגיע והרצף מתחיל לעבוד."
 ---
 ## למה הרצפה שלי נראית ככה? המדריך המלא
 
