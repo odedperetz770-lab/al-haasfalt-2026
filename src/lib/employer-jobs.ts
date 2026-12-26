@@ -52,6 +52,40 @@ export async function ensureEmployerJobsTable(db: D1Database): Promise<void> {
       )`,
     )
     .run();
+  await db
+    .prepare(
+      `CREATE TABLE IF NOT EXISTS employer_job_rate_limits (
+        ip_hash TEXT NOT NULL,
+        created_at_ms INTEGER NOT NULL
+      )`,
+    )
+    .run();
+}
+
+/** Persistent D1 rate limiter: max 3 submissions per rolling 60 minutes per IP hash. */
+export async function checkEmployerJobRateLimit(
+  db: D1Database,
+  ipHash: string,
+  maxPerHour = 3,
+  nowMs = Date.now(),
+): Promise<{ allowed: boolean; count: number }> {
+  await ensureEmployerJobsTable(db);
+  const cutoff = nowMs - 3_600_000;
+  // Prune old entries outside the 1-hour window
+  await db.prepare("DELETE FROM employer_job_rate_limits WHERE created_at_ms < ?").bind(cutoff).run();
+  const row = await db
+    .prepare("SELECT COUNT(*) AS cnt FROM employer_job_rate_limits WHERE ip_hash = ? AND created_at_ms >= ?")
+    .bind(ipHash, cutoff)
+    .first<{ cnt: number }>();
+  const count = Number(row?.cnt ?? 0);
+  if (count >= maxPerHour) {
+    return { allowed: false, count };
+  }
+  await db
+    .prepare("INSERT INTO employer_job_rate_limits (ip_hash, created_at_ms) VALUES (?, ?)")
+    .bind(ipHash, nowMs)
+    .run();
+  return { allowed: true, count: count + 1 };
 }
 
 export function validateEmployerJobInput(

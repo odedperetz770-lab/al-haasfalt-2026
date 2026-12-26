@@ -66,6 +66,7 @@ import { ACHIEVEMENT_INPUT_MAX, buildAchievementPrompt, parseAchievementVariants
 import { parseJobsCsv, formatJobDateHe, isFreshJob, cleanCompanyField, type BoardJob } from "./lib/jobs-board";
 import {
   ensureEmployerJobsTable,
+  checkEmployerJobRateLimit,
   validateEmployerJobInput,
   signEmployerJobToken,
   verifyEmployerJobToken,
@@ -13252,30 +13253,22 @@ const worker = {
       } catch {
         return Response.json({ ok: false, error: "בקשה לא תקינה." }, { status: 400 });
       }
-      // Strict Turnstile enforcement: reject any submission without a token (HTTP 400), never bypass.
-      const tsToken = String(rawBody.turnstileToken ?? rawBody["cf-turnstile-response"] ?? "").trim();
-      if (!tsToken) {
-        return Response.json({ ok: false, error: "יש להשלים את אימות האבטחה (Turnstile) לפני השליחה." }, { status: 400 });
-      }
-      if (!env.TURNSTILE_SECRET_KEY) {
-        return Response.json({ ok: false, error: "אימות האבטחה (Turnstile) אינו מוגדר עדיין בשרת." }, { status: 503 });
-      }
-      try {
-        const vRes = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: new URLSearchParams({ secret: env.TURNSTILE_SECRET_KEY, response: tsToken }),
-        });
-        const vJson = (await vRes.json()) as { success?: boolean };
-        if (!vJson.success) {
-          return Response.json({ ok: false, error: "אימות האבטחה נכשל. נסו שוב." }, { status: 400 });
-        }
-      } catch {
-        return Response.json({ ok: false, error: "שגיאה באימות האבטחה. נסו שוב." }, { status: 502 });
-      }
+      // Anti-spam: Honeypot + server-side validation + persistent D1 IP rate limit (max 3/hour per IP).
       const checked = validateEmployerJobInput(rawBody);
       if (!checked.ok) {
         return Response.json({ ok: false, error: checked.error }, { status: 400 });
+      }
+      const clientIp =
+        request.headers.get("CF-Connecting-IP") ||
+        request.headers.get("X-Forwarded-For")?.split(",")[0]?.trim() ||
+        "unknown";
+      const ipHash = await sha256Hex(`jobs:${clientIp}`);
+      const rl = await checkEmployerJobRateLimit(env.DB, ipHash, 3);
+      if (!rl.allowed) {
+        return Response.json(
+          { ok: false, error: "הגעתם למגבלת 3 שליחות בשעה מכתובת זו. נסו שוב מאוחר יותר." },
+          { status: 429, headers: { "Retry-After": "3600", "Cache-Control": "no-store" } },
+        );
       }
       const d = checked.data;
       const jobId = `emp-${crypto.randomUUID().slice(0, 12)}`;
@@ -13307,7 +13300,7 @@ const worker = {
         </div>
         <p style="font-size:12px;color:#64748b;">מזהה משרה: ${escH(jobId)} · קישור חד-פעמי חתום.</p>
       </div>`;
-      await sendEmail(env, {
+      const emailRes = await sendEmail(env, {
         to: "support@al-haasfalt.com",
         subject: `אישור משרת שטח חדשה: ${d.role} — ${d.company}`,
         html: emailHtml,
@@ -13317,6 +13310,7 @@ const worker = {
           ok: true,
           id: jobId,
           status: "pending",
+          emailSent: Boolean(emailRes?.ok),
           message: "המשרה התקבלה וממתינה לאישור קצר. לאחר אישור תופיע בלוח המשרות ל-30 יום.",
         },
         { headers: { "Cache-Control": "no-store" } },
