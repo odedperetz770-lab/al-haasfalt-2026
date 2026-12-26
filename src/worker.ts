@@ -9901,6 +9901,14 @@ async function autoDeliverRightTiming(
     emailStatus = res?.ok ? "accepted_by_provider" : "failed";
     out.emailStatus = emailStatus;
     out.deliveryEmailSent = res?.ok ? true : false;
+    // Privacy: scrub optional motherName from D1 immediately after report generation & delivery.
+    delete out.motherName;
+    await env.DB.prepare("UPDATE right_timing_requests SET computed_output_json = ?, updated_at = datetime('now') WHERE id = ?")
+      .bind(JSON.stringify(out), row.id)
+      .run();
+  } else if (out.motherName) {
+    // Also scrub motherName from D1 when no email was provided, right after report generation.
+    delete out.motherName;
     await env.DB.prepare("UPDATE right_timing_requests SET computed_output_json = ?, updated_at = datetime('now') WHERE id = ?")
       .bind(JSON.stringify(out), row.id)
       .run();
@@ -10116,7 +10124,6 @@ async function handleSubmitRightTiming(request: Request, env: Env, ctx?: Executi
       gregorianDob,
       birthTime,
       birthCityId,
-      motherName: motherName || undefined,
       zodiacSign: zodiacSign || undefined,
       aiJob: { kind: "right_timing", requirePaid: true, origin: new URL(request.url).origin },
     },
@@ -13245,24 +13252,26 @@ const worker = {
       } catch {
         return Response.json({ ok: false, error: "בקשה לא תקינה." }, { status: 400 });
       }
-      if (env.TURNSTILE_SECRET_KEY) {
-        const tsToken = String(rawBody.turnstileToken ?? rawBody["cf-turnstile-response"] ?? "").trim();
-        if (!tsToken) {
-          return Response.json({ ok: false, error: "יש להשלים את אימות האבטחה לפני השליחה." }, { status: 400 });
+      // Strict Turnstile enforcement: reject any submission without a token (HTTP 400), never bypass.
+      const tsToken = String(rawBody.turnstileToken ?? rawBody["cf-turnstile-response"] ?? "").trim();
+      if (!tsToken) {
+        return Response.json({ ok: false, error: "יש להשלים את אימות האבטחה (Turnstile) לפני השליחה." }, { status: 400 });
+      }
+      if (!env.TURNSTILE_SECRET_KEY) {
+        return Response.json({ ok: false, error: "אימות האבטחה (Turnstile) אינו מוגדר עדיין בשרת." }, { status: 503 });
+      }
+      try {
+        const vRes = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({ secret: env.TURNSTILE_SECRET_KEY, response: tsToken }),
+        });
+        const vJson = (await vRes.json()) as { success?: boolean };
+        if (!vJson.success) {
+          return Response.json({ ok: false, error: "אימות האבטחה נכשל. נסו שוב." }, { status: 400 });
         }
-        try {
-          const vRes = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-            method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
-            body: new URLSearchParams({ secret: env.TURNSTILE_SECRET_KEY, response: tsToken }),
-          });
-          const vJson = (await vRes.json()) as { success?: boolean };
-          if (!vJson.success) {
-            return Response.json({ ok: false, error: "אימות האבטחה נכשל. נסו שוב." }, { status: 400 });
-          }
-        } catch {
-          return Response.json({ ok: false, error: "שגיאה באימות האבטחה. נסו שוב." }, { status: 502 });
-        }
+      } catch {
+        return Response.json({ ok: false, error: "שגיאה באימות האבטחה. נסו שוב." }, { status: 502 });
       }
       const checked = validateEmployerJobInput(rawBody);
       if (!checked.ok) {
