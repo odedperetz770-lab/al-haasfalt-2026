@@ -13585,6 +13585,30 @@ const worker = {
       }
     }
 
+    // Q1 (26.12.2026): One price per agreement — free Lease/MOU templates redirect 301 to 35 ILS service
+    if (path === "/templates/memorandum-of-understanding" || path === "/templates/memorandum-of-understanding/") {
+      return Response.redirect(new URL("/documents/agreements/mou/", request.url).toString(), 301);
+    }
+    if (path === "/templates/residential-lease-agreement" || path === "/templates/residential-lease-agreement/") {
+      return Response.redirect(new URL("/documents/agreements/lease/", request.url).toString(), 301);
+    }
+    // 7.1 (26.12.2026): 301 redirect duplicate Blogger re-imports to original canonical post
+    const DUP_BLOG_MAP: Record<string, string> = {
+      "/blog/2026-08-06-blog-post_80": "/blog/2026-07-08-blog-post_80/",
+      "/blog/2026-08-05-blog-post_532": "/blog/2026-07-20-blog-post_532/",
+      "/blog/2026-08-05-blog-post_7": "/blog/2026-07-25-blog-post_7/",
+      "/blog/reading-body-language-field-sales": "/blog/body-language-field-sales-guide/",
+      "/blog/2024-11-29-blog-post_67": "/blog/believing-in-the-product-field-sales/",
+      "/blog/2024-11-18-blog-post_32": "/blog/2024-11-13-blog-post_1/",
+      "/blog/2024-11-18-blog-post_55": "/blog/2024-11-13-blog-post_1/",
+      "/blog/2024-11-15-blog-post_27": "/blog/2024-11-13-blog-post_1/",
+      "/blog/2024-11-21-blog-post_37": "/blog/2024-11-13-blog-post_1/",
+    };
+    const normBlogPath = path.endsWith("/") ? path.slice(0, -1) : path;
+    if (DUP_BLOG_MAP[normBlogPath]) {
+      return Response.redirect(new URL(DUP_BLOG_MAP[normBlogPath], request.url).toString(), 301);
+    }
+
     // Item 6 (26.12.2026): NDA is 35 ILS everywhere, never free in /templates/
     if (path === "/templates/b2b-sales-nda-agreement" || path === "/templates/b2b-sales-nda-agreement/") {
       return Response.redirect(new URL("/documents/agreements/nda/", request.url).toString(), 301);
