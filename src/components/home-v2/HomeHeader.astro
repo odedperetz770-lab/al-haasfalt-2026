@@ -179,6 +179,12 @@ const groups = isAr
 
   <nav id="hv-menu" class="hv-menu" aria-label={isAr ? "القائمة الرئيسية" : "תפריט ראשי"} data-hv-menu inert>
     <div class="hv-menu__inner">
+      {!isAr && (
+        <div class="hv-menu__tabs" role="tablist" aria-label="בחירת אגף בתפריט">
+          <button type="button" role="tab" class="hv-menu__tab is-active" data-menu-tab="field" aria-selected="true">אספלט שטח</button>
+          <button type="button" role="tab" class="hv-menu__tab" data-menu-tab="legal" aria-selected="false">אספלט ליגל</button>
+        </div>
+      )}
       <div class="hv-menu__grid">
         {groups.map((g) => (
           <div class="hv-menu__group" data-menu-group={g.id} data-world-only={g.world}>
@@ -211,6 +217,9 @@ const groups = isAr
     background: rgba(255, 251, 244, 0.97);
     border-bottom: 1px solid #E9E0D1;
     color: #2E2118;
+  }
+  .hv-header.is-menu-open {
+    z-index: 80;
   }
   .hv-header__bar {
     max-width: 1200px;
@@ -353,6 +362,9 @@ const groups = isAr
   @media (max-width: 459px) {
     .hv-menu-btn__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   }
+  @media (min-width: 1280px) {
+    .hv-menu-btn { display: none; }
+  }
   .hv-menu {
     position: absolute;
     inset-inline: 0;
@@ -376,7 +388,43 @@ const groups = isAr
   .hv-menu__inner {
     max-width: 1200px;
     margin-inline: auto;
-    padding: 20px 24px 28px;
+    padding: 16px 20px 120px;
+  }
+  @media (min-width: 768px) {
+    .hv-menu__inner { padding: 20px 24px 28px; }
+  }
+  .hv-menu__tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 16px;
+    padding: 4px;
+    border-radius: 10px;
+    background: #F1EFE7;
+    border: 1px solid #DFDACB;
+  }
+  @media (min-width: 768px) {
+    .hv-menu__tabs { display: none; }
+  }
+  .hv-menu__tab {
+    min-height: 44px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #2E2118;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+  .hv-menu__tab.is-active {
+    background: #3F4A28;
+    color: #FFFBF4;
+  }
+  @media (max-width: 767px) {
+    .hv-menu[data-active-tab="field"] .hv-menu__group[data-menu-group="legal"] { display: none; }
+    .hv-menu[data-active-tab="legal"] .hv-menu__group[data-menu-group="field"] { display: none; }
   }
   .hv-menu__grid {
     display: grid;
@@ -421,8 +469,30 @@ const groups = isAr
       function setOpen(open) {
         btn.setAttribute("aria-expanded", String(open));
         menu.classList.toggle("is-open", open);
+        header.classList.toggle("is-menu-open", open);
         if (open) menu.removeAttribute("inert");
         else menu.setAttribute("inert", "");
+      }
+      var tabs = header.querySelectorAll("[data-menu-tab]");
+      if (tabs.length) {
+        var isLegalPath = /^\/(legal|documents|goready|appeal|services\/(small-claim|statement-of-defense|driver-shield|before-you-sign|demand-letter|contract-construction|employer-claim|deposit-recovery|flight-compensation|worsened-terms|labor))(\/|$)/.test(location.pathname);
+        var activeTab = isLegalPath ? "legal" : "field";
+        function applyTab(tab) {
+          activeTab = tab;
+          menu.setAttribute("data-active-tab", tab);
+          tabs.forEach(function (t) {
+            var on = t.getAttribute("data-menu-tab") === tab;
+            t.classList.toggle("is-active", on);
+            t.setAttribute("aria-selected", String(on));
+          });
+        }
+        applyTab(activeTab);
+        tabs.forEach(function (t) {
+          t.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            applyTab(t.getAttribute("data-menu-tab") || "field");
+          });
+        });
       }
       btn.addEventListener("click", function (ev) {
         if (window.__hvReady) return; // home-v2.ts handles home page

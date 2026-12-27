@@ -1,5 +1,5 @@
 ---
-import { PRICE_RANGE } from "../config/prices";
+import { PRICE_RANGE, priceLabel } from "../config/prices";
 /**
  * "/" home v2 (19.12.2026, design command v2): a news-style home with one field (שטח) / legal (ליגל) switch
  * in the header. The switch swaps the slider, the top stories, the top services, the all-services group and the accent
@@ -252,6 +252,9 @@ const homeGraphSchema = {
         <h1 id="hv-h1" class="hv-h1">
           על האספלט: כלים מהשטח לכל מי שעובד
         </h1>
+        <p class="hv-sub">
+          אספלט שטח ואספלט ליגל — הרצאה, קורות חיים, מאגר עסקים וכלי מסמכים עצמאיים מבית עודד פרץ.
+        </p>
         <div class="hv-wings" role="group" aria-label="בחירת אגף: אספלט שטח או אספלט ליגל">
           {worlds.map((w) => (
             <button type="button" class={`hv-wing hv-wing--${w}`} data-world-btn={w} aria-pressed={w === "field" ? "true" : "false"}>
@@ -303,6 +306,7 @@ const homeGraphSchema = {
               </svg>
             </a>
             <a class="hv-lead__second" href="/services/lectures/#join">להזמנת הרצאה</a>
+            <span class="hv-price-anchor hv-price-anchor--plate">הצעת מחיר בשיחת היכרות</span>
           </div>
         </article>
 
@@ -314,7 +318,8 @@ const homeGraphSchema = {
             <span class="hv-pillar__body">
               <span class="hv-pillar__bar" aria-hidden="true"></span>
               <span class="hv-pillar__title">קורות חיים</span>
-              <span class="hv-pillar__line">בדיקת ATS חינם, שדרוג למשרה ספציפית, או כתיבה לבכירים — 3 מסלולים ברורים.</span>
+              <span class="hv-pillar__line">בדיקת <bdi dir="ltr">ATS</bdi> חינם, שדרוג למשרה ספציפית, או כתיבה לבכירים — 3 מסלולים ברורים.</span>
+              <span class="hv-price-anchor">החל מ-{priceLabel("cv_polish")}</span>
               <span class="hv-action">לבחירת מסלול <Fragment set:html={chevron} /></span>
             </span>
           </a>
@@ -534,8 +539,8 @@ const homeGraphSchema = {
                     <span class="hv-story-lead__title">{lead.title}</span>
                     <span class="hv-story-lead__excerpt">{lead.excerpt}</span>
                     <span class="hv-meta">
-                      <time datetime={lead.iso}>{lead.date}</time>,{" "}
-                      {lead.minutes} דק׳ קריאה
+                      <bdi><time datetime={lead.iso}>{lead.date}</time></bdi> ·{" "}
+                      <bdi>{lead.minutes} דק׳ קריאה</bdi>
                     </span>
                   </span>
                 </a>
@@ -557,7 +562,7 @@ const homeGraphSchema = {
                       <span class="hv-story__body">
                         <span class="hv-story__title">{s.title}</span>
                         <span class="hv-meta">
-                          <time datetime={s.iso}>{s.date}</time>
+                          <bdi><time datetime={s.iso}>{s.date}</time></bdi>
                         </span>
                       </span>
                     </a>
@@ -579,4 +584,28 @@ const homeGraphSchema = {
   <script>
     import "../scripts/home-v2.ts";
   </script>
+  <style is:global>
+    .hv-sub {
+      margin: 0.45rem 0 0;
+      max-width: 60ch;
+      font-size: clamp(0.95rem, 1.4vw, 1.08rem);
+      line-height: 1.5;
+      font-weight: 600;
+      color: #4d453b;
+    }
+    .hv-price-anchor {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.875rem;
+      font-weight: 800;
+      color: #3f4a28;
+    }
+    .hv-price-anchor--plate {
+      display: block;
+      margin-top: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #574a3f;
+    }
+  </style>
 </BaseLayout>

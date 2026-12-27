@@ -377,8 +377,21 @@ const showFeedbackCard =
   /^\/(?:ar\/)?(?:ask|database|account)?\/?$/.test(Astro.url.pathname);
 
 // Bilingual Hebrew <-> Arabic pairs for hreflang links (only indexable pairs so hreflang is strictly reciprocal)
-const BILINGUAL_HE_PATHS = new Set(["/goready/"]);
-const BILINGUAL_CUSTOM_MAP: Record<string, { he: string; ar: string }> = {};
+const BILINGUAL_HE_PATHS = new Set([
+  "/goready/",
+  "/services/",
+  "/documents/",
+  "/services/small-claim-filing/",
+  "/services/statement-of-defense/",
+  "/services/driver-shield/",
+  "/services/before-you-sign/",
+  "/services/employer-claim/",
+  "/services/contract-construction/",
+]);
+const BILINGUAL_CUSTOM_MAP: Record<string, { he: string; ar: string }> = {
+  "/services/cv/": { he: "/services/cv/", ar: "/ar/cv/" },
+  "/ar/cv/": { he: "/services/cv/", ar: "/ar/cv/" },
+};
 const customPair = BILINGUAL_CUSTOM_MAP[normalizedCanonical];
 const heCounterpart = isArabicPage
   ? normalizedCanonical.replace(/^\/ar/, "") || "/"

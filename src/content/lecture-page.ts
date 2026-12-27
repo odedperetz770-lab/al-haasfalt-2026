@@ -164,6 +164,13 @@ export const LECTURE_PAGE = {
         requestMessage: "הרשמה לעדכון כשההרצאה תהיה מוכנה",
       },
 
+  /**
+   * B2B social proof & lecture packages (data-driven template).
+   * Keep empty until Oded supplies real, verified quotes/packages; nothing renders while empty.
+   */
+  testimonials: [] as Array<{ quote: string; author: string; role: string; company?: string }>,
+  packages: [] as Array<{ title: string; subtitle: string; details: string }>,
+
   faq: {
     title: "שאלות נפוצות",
     items: [
