@@ -1302,6 +1302,9 @@ const breadcrumbLd =
             if (el.classList.contains("mo-pre")) return;
             var r = el.getBoundingClientRect();
             if (r.top < vh * 0.92) return;
+            // A block taller than the screen (the about page text) is never hidden: tilted in 3D, the browser
+            // could fail to report it as visible, and it stayed blank.
+            if (r.height > vh * 0.9) return;
             var k = el.parentElement,
               n = groups.get(k) || 0;
             groups.set(k, n + 1);
