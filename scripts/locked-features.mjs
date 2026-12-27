@@ -66,6 +66,24 @@ for (const s of ["ceramic-vs-porcelain", "bevel-rectified-non-rectified", "thin-
   if (/<img[^>]+googleusercontent/.test(mainOf(page(`blog/${s}`)))) bad(`supplier/Blogger image is back in /blog/${s}/`);
 }
 
+// 8. The service is called "בצומת החלטות", also in the automatic Facebook posts.
+for (const f of ["src/lib/marketing/facebook-make-queue.ts", "src/data/right-timing-brand.ts"]) {
+  if (readFileSync(join(root, f), "utf8").includes("הזמן הנכון")) bad(`old service name "הזמן הנכון" is back in ${f}`);
+}
+
+// 9. Night requests of 27.12, second round.
+{
+  const src = (f) => readFileSync(join(root, f), "utf8");
+  const need = [
+    ["src/components/OdedAssistantWidget.astro", "oa-world--legal", "the assistant no longer offers both worlds"],
+    ["src/components/OdedAssistantWidget.astro", "onHome", "the assistant no longer opens on the home page"],
+    ["src/pages/services/cv.astro", "data-cv-tracks", "the olive choice on the CV page is gone"],
+    ["src/pages/shetach/jobs/index.astro", "jobs-offers", "the offers beside the jobs list are gone"],
+    ["src/pages/services/lectures.astro", "data-acts-bar", "the lecture topics are a flat list again"],
+  ];
+  for (const [f, s, msg] of need) if (!src(f).includes(s)) bad(msg);
+}
+
 if (errors.length) {
   console.error(`locked-features: ${errors.length} problem(s)\n - ${errors.join("\n - ")}`);
   process.exit(1);

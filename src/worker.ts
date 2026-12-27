@@ -12962,8 +12962,8 @@ const PERMANENT_ROUTER_REDIRECTS: Record<string, string> = {
   "/cv-preview/": "/services/cv/",
   "/services/small-claims-claim": "/services/small-claim-filing/",
   "/services/small-claims-claim/": "/services/small-claim-filing/",
-  "/ar": "/ar/goready/",
-  "/ar/": "/ar/goready/",
+  "/ar": "/ar/services/",
+  "/ar/": "/ar/services/",
   "/database": "/database/",
   "/sitemap.xml": "/sitemap-index.xml",
   // 17.12.2026: body-language article renamed (lecture wording removed from the title and URL). Old URL -> new, 301.

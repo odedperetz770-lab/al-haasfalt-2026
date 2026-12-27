@@ -132,7 +132,7 @@ export const META_CONTENT_POOL: readonly MetaContentItem[] = [
   {
     slug: "service-right-timing",
     kind: "service",
-    title: "הזמן הנכון — דוח החלטה אישי בצומת דרכים",
+    title: "בצומת החלטות — דוח החלטה אישי",
     url: `${SITE}/services/right-timing/`,
     imageUrl: `${SITE}/images/og/right-timing-og.jpg?v=2026-12-25`,
     caption:

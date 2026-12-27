@@ -66,7 +66,7 @@ const road = LECTURE_IMAGES.asphalt;
         <span class="lp-kick">{P.hero.kicker}</span>
         <h1 id="lp-title">{P.hero.titleA}{P.hero.titleB && <>{" "}<span class="lp-hero-sub">{P.hero.titleB}</span></>}</h1>
         {P.hero.subline && <p class="lp-hero-tagline">{P.hero.subline}</p>}
-        <p class="lp-hero-lead">{P.hero.lead}</p>
+        <p class="lp-hero-lead photo-sub">{P.hero.lead}</p>
         <div class="lp-btns">
           <a class="lp-btn lp-btn--y" href={P.hero.primary.href}>{P.hero.primary.label} <span aria-hidden="true">←</span></a>
           <a class="lp-btn lp-btn--w" href={P.hero.secondary.href}>{P.hero.secondary.label}</a>
@@ -130,19 +130,58 @@ const road = LECTURE_IMAGES.asphalt;
         loading="lazy"
         decoding="async"
       />
-      <div class="lp-wrap lp-acts-in">
-        <div class="lp-dir">
+      <div class="lp-wrap lp-acts-in" data-acts>
+        <div class="lp-dir lp-acts-head">
           <h2 id="lp-acts-title">{P.acts.title}</h2>
-          <p>{P.acts.lead}</p>
-          <ol role="list">
-            {P.acts.items.map(([title, text]) => (
-              <li>
-                <div><b>{title}</b><span>{text}</span></div>
+          <p class="photo-sub">{P.acts.lead}</p>
+        </div>
+        <div class="lp-road">
+          <ol class="lp-road-cards" role="list">
+            {P.acts.items.map(([title, text], n) => (
+              <li class:list={["lp-road-card", n === 0 && "is-on"]} id={`lp-act-${n}`}>
+                <b>{title}</b><span>{text}</span>
               </li>
             ))}
           </ol>
+          <div class="lp-road-bar" data-acts-bar hidden>
+            <span class="lp-road-car" aria-hidden="true"></span>
+            {P.acts.items.map(([title], n) => (
+              <button type="button" aria-pressed={n === 0 ? "true" : "false"} aria-controls={`lp-act-${n}`} aria-label={title}><i aria-hidden="true"></i><span>{title}</span></button>
+            ))}
+            <button type="button" class="lp-road-pause" data-acts-pause aria-label="עצירת ההחלפה האוטומטית">❚❚</button>
+          </div>
         </div>
       </div>
+      <script is:inline>
+        (function () {
+          var root = document.querySelector("[data-acts]");
+          if (!root) return;
+          var bar = root.querySelector("[data-acts-bar]"), pause = root.querySelector("[data-acts-pause]");
+          var cards = root.querySelectorAll(".lp-road-card"), stops = bar.querySelectorAll("button:not([data-acts-pause])");
+          var now = 0, timer = 0, seen = false, hold = false;
+          var stopped = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("ah-stop-motion");
+          function go(n) {
+            now = n;
+            cards.forEach(function (c, k) { c.classList.toggle("is-on", k === n); });
+            stops.forEach(function (s, k) { s.setAttribute("aria-pressed", String(k === n)); s.classList.toggle("is-past", k < n); });
+            bar.style.setProperty("--at", n);
+          }
+          function plan() {
+            clearInterval(timer);
+            pause.textContent = stopped ? "▶" : "❚❚";
+            pause.setAttribute("aria-label", stopped ? "הפעלת ההחלפה האוטומטית" : "עצירת ההחלפה האוטומטית");
+            if (!stopped && seen && !hold) timer = setInterval(function () { go((now + 1) % cards.length); }, 4500);
+          }
+          stops.forEach(function (s, k) { s.addEventListener("click", function () { stopped = true; go(k); plan(); }); });
+          pause.addEventListener("click", function () { stopped = !stopped; plan(); });
+          root.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") { hold = true; plan(); } });
+          root.addEventListener("pointerleave", function () { hold = false; plan(); });
+          root.classList.add("is-live");
+          bar.hidden = false;
+          go(0);
+          if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; plan(); }, { threshold: 0.35 }).observe(root);
+        })();
+      </script>
     </section>
 
     <!-- ד. מה הצוות לוקח מחר בבוקר -->
@@ -454,7 +493,31 @@ const road = LECTURE_IMAGES.asphalt;
   /* ג. five acts: one blue direction sign */
   .lp-acts { position: relative; color: #fff; background: #F3F4EC; }
   .lp-acts-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .lp-acts-in { position: relative; padding-top: 56px; padding-bottom: 56px; }
+  .lp-acts-in { position: relative; padding-top: 32px; padding-bottom: 28px; }
+  .lp-acts-in.is-live { min-height: min(720px, 88svh); display: flex; flex-direction: column; justify-content: space-between; gap: 180px; }
+  .lp-acts-head { width: fit-content; max-width: min(100%, 620px); }
+  .lp-road-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .lp-road-card { background: var(--lp-sign); color: #fff; border-radius: 10px; border-inline-start: 7px solid #b5533c; padding: 18px 22px; box-shadow: 0 14px 30px -12px rgba(20, 26, 12, 0.55); }
+  .lp-road-card b { display: block; font-size: clamp(27px, 4vw, 42px); line-height: 1.12; font-weight: 900; }
+  .lp-road-card span { display: block; margin-top: 6px; font-size: clamp(18px, 2.2vw, 23px); line-height: 1.45; color: #fffbf4; }
+  .is-live .lp-road-cards { max-width: 640px; }
+  .is-live .lp-road-card { grid-area: 1 / 1; visibility: hidden; opacity: 0; transform: perspective(900px) translateX(-46px) rotateY(16deg); transition: opacity 420ms ease, transform 520ms cubic-bezier(0.22, 0.9, 0.2, 1), visibility 0s linear 420ms; }
+  .is-live .lp-road-card.is-on { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+  .lp-road-bar { --at: 0; position: relative; display: grid; grid-template-columns: repeat(5, 1fr) 48px; margin-top: 14px; background: #24261f; border-radius: 10px; padding: 8px 6px 10px; }
+  .lp-road-bar[hidden] { display: none; }
+  .lp-road-bar::before { content: ""; position: absolute; top: 28px; inset-inline: 24px 60px; height: 3px; background: repeating-linear-gradient(90deg, #fffbf4 0 18px, transparent 18px 32px); opacity: 0.55; }
+  .lp-road-bar button { position: relative; min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; padding: 10px 4px 4px; border: 0; background: none; color: #fffbf4; font: inherit; font-size: 16px; font-weight: 700; line-height: 1.2; cursor: pointer; }
+  .lp-road-bar i { width: 20px; height: 20px; border-radius: 50%; border: 3px solid #fffbf4; background: #24261f; transition: background-color 300ms ease; }
+  .lp-road-bar .is-past i { background: #8a9a63; }
+  .lp-road-bar button[aria-pressed="true"] { font-weight: 900; }
+  .lp-road-car { position: absolute; z-index: 1; top: 21px; width: 34px; height: 18px; border-radius: 7px; background: #b5533c; border: 2px solid #fffbf4; inset-inline-start: calc(6px + (100% - 60px) * (var(--at) + 0.5) / 5 - 17px); transition: inset-inline-start 700ms cubic-bezier(0.4, 0, 0.2, 1); pointer-events: none; }
+  .lp-road-bar .lp-road-pause { justify-content: center; font-size: 13px; padding: 0; min-width: 48px; }
+  .lp-road-bar button:focus-visible { outline: 3px solid #fffbf4; outline-offset: -3px; border-radius: 8px; }
+  @media (max-width: 700px) {
+    .lp-acts-in.is-live { min-height: 0; gap: 150px; }
+    .lp-road-bar button:not(.lp-road-pause) span { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .is-live .lp-road-card, .lp-road-car, .lp-road-bar i { transition: none; } }
   .lp-dir {
     max-width: 760px; background: var(--lp-sign); border-radius: 10px;
     box-shadow: inset 0 0 0 4px var(--lp-sign), inset 0 0 0 7px #fff, 0 10px 24px rgba(63, 74, 40, 0.16);

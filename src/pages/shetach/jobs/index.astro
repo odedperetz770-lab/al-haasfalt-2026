@@ -1,6 +1,10 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { JOB_REGIONS, JOB_ROLES } from "../../../lib/jobs-board";
+import { flagshipCards } from "../../../data/world-services";
+
+// Offers beside the jobs list: titles, lines and photos come from the site's own service list.
+const offers = flagshipCards("field").filter((c) => ["/services/cv/", "/services/right-timing/"].includes(c.href));
 ---
 
 <BaseLayout
@@ -185,7 +189,8 @@ import { JOB_REGIONS, JOB_ROLES } from "../../../lib/jobs-board";
           </section>
         </div>
 
-        <!-- שלט צד ירוק (1.5) -->
+        <!-- שלט צד ירוק (1.5) + הצעות שנשארות על המסך בזמן הגלילה (27.12) -->
+        <div class="jobs-side">
         <aside
           class="bg-white border border-[#d9d4cb] border-t-[6px] border-t-[#0a6b3a] rounded-[10px] p-5 space-y-4"
           aria-labelledby="jobs-side-title"
@@ -213,6 +218,19 @@ import { JOB_REGIONS, JOB_ROLES } from "../../../lib/jobs-board";
             </a>
           </div>
         </aside>
+        <div class="jobs-offers">
+          {offers.map((o) => (
+            <a class="jobs-offer" href={o.href}>
+              <span class="jobs-offer__pic"><img src={o.img} alt={o.alt} loading="lazy" decoding="async" /></span>
+              <span class="jobs-offer__in">
+                <b>{o.title}</b>
+                <span>{o.line}</span>
+                <em>לשירות <span aria-hidden="true">←</span></em>
+              </span>
+            </a>
+          ))}
+        </div>
+        </div>
       </div>
     </div>
   </div>
@@ -571,4 +589,22 @@ import { JOB_REGIONS, JOB_ROLES } from "../../../lib/jobs-board";
   .jobs-page {
     font-family: "Assistant", "Heebo", system-ui, sans-serif;
   }
+  .jobs-side { display: flex; flex-direction: column; gap: 18px; }
+  .jobs-offers { display: grid; gap: 14px; }
+  .jobs-offer { display: block; overflow: hidden; border-radius: 10px; background: #3f4a28; color: #fffbf4; text-decoration: none; box-shadow: 0 12px 26px -16px rgba(46, 33, 24, 0.6); transition: transform 220ms ease, box-shadow 220ms ease; }
+  .jobs-offer:hover { transform: translateY(-3px); box-shadow: 0 18px 32px -16px rgba(46, 33, 24, 0.7); }
+  .jobs-offer:focus-visible { outline: 3px solid #b5533c; outline-offset: 3px; }
+  .jobs-offer__pic { display: block; height: 128px; overflow: hidden; }
+  .jobs-offer__pic img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 500ms ease; }
+  .jobs-offer:hover img { transform: scale(1.05); }
+  .jobs-offer__in { display: grid; gap: 4px; padding: 13px 16px 14px; }
+  .jobs-offer b { font-size: 20px; line-height: 1.2; font-weight: 900; color: #fffbf4; }
+  .jobs-offer__in > span { font-size: 15.5px; line-height: 1.45; color: #ede5d6; }
+  .jobs-offer em { font-style: normal; font-size: 16px; font-weight: 800; color: #fffbf4; margin-top: 2px; }
+  @media (min-width: 1024px) {
+    .jobs-side { align-self: stretch; }
+    .jobs-offers { position: sticky; top: 96px; }
+  }
+  @media (min-width: 1024px) and (max-height: 720px) { .jobs-offer__pic { height: 84px; } }
+  @media (prefers-reduced-motion: reduce) { .jobs-offer, .jobs-offer img { transition: none; } }
 </style>

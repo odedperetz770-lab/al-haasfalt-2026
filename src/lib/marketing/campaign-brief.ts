@@ -24,7 +24,7 @@ const DEMAND_KEYWORDS: Array<[slug: string, pattern: RegExp]> = [
   ["cv-polish", /קורות חיים|קו["״]ח|\bcv\b|ATS/i],
   ["executive-resume", /בכיר|מנהל(?:ים)? בכיר/],
   ["goready", /goready|הכנה לדיון|ראיות/i],
-  ["right-timing", /הזמן הנכון|תזמון/],
+  ["right-timing", /בצומת החלטות|הזמן הנכון|תזמון/],
   ["database", /מאגר|לקוחות B2B|נקודות מכירה/i],
   ["before-you-sign", /בדיקת חוזה|לפני חתימה|לפני שחותמים/],
 ];

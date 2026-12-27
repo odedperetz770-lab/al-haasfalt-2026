@@ -56,8 +56,8 @@ test("every redirect source ends without a loop, within 3 hops, on a final URL",
 
 test("the URLs checked for Search Console answer with a single hop", () => {
   assert.deepEqual(follow("/b2b/"), ["/b2b/", "/services/"]);
-  assert.deepEqual(follow("/ar"), ["/ar", "/ar/goready/"]);
-  assert.deepEqual(follow("/ar/"), ["/ar/", "/ar/goready/"]);
+  assert.deepEqual(follow("/ar"), ["/ar", "/ar/services/"]);
+  assert.deepEqual(follow("/ar/"), ["/ar/", "/ar/services/"]);
   assert.deepEqual(follow("/database"), ["/database", "/database/"]);
 });
 
