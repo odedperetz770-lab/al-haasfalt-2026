@@ -39,6 +39,8 @@ export function unifyJsonLdInHtml(html: string): string {
   let hasWebSite = false;
   let hasWebPage = false;
   let hasBreadcrumb = false;
+  let faqNode: Record<string, unknown> | null = null;
+  const faqSeen = new Set<string>();
 
   for (const m of matches) {
     const raw = (m[1] || "").trim();
@@ -79,6 +81,29 @@ export function unifyJsonLdInHtml(html: string): string {
       } else if (types.includes("BreadcrumbList")) {
         if (hasBreadcrumb) continue;
         hasBreadcrumb = true;
+      } else if (types.includes("FAQPage")) {
+        const rawEntities = Array.isArray(node.mainEntity) ? node.mainEntity : [];
+        if (!faqNode) {
+          const deduped: unknown[] = [];
+          for (const item of rawEntities) {
+            const q = item && typeof item === "object" ? String((item as Record<string, unknown>).name || "").trim() : "";
+            if (q && faqSeen.has(q)) continue;
+            if (q) faqSeen.add(q);
+            deduped.push(item);
+          }
+          faqNode = { ...node, mainEntity: deduped };
+          nodes.push(faqNode);
+        } else {
+          const existing = Array.isArray(faqNode.mainEntity) ? (faqNode.mainEntity as unknown[]) : [];
+          for (const item of rawEntities) {
+            const q = item && typeof item === "object" ? String((item as Record<string, unknown>).name || "").trim() : "";
+            if (q && faqSeen.has(q)) continue;
+            if (q) faqSeen.add(q);
+            existing.push(item);
+          }
+          faqNode.mainEntity = existing;
+        }
+        continue;
       }
       nodes.push(node);
     }
