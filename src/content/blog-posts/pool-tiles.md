@@ -10,6 +10,9 @@ tags: ["אריח לבריכה","רובה אפוקסי בריכה","שפת ברי
 labels: ["אריח לבריכה","רובה אפוקסי בריכה","שפת בריכה","מוזאיקה בריכה"]
 topics: ["אריחי פורצלן וקרמיקה", "מדריכים טכניים"]
 related: ["delivery-date-stock","country-of-origin","anti-slip-r9-r13-barefoot"]
+image: "/images/blog/nano/porcelain-antislip-hero-blog.webp"
+images: ["/images/blog/nano/porcelain-antislip-hero-blog.webp"]
+imageAlt: "ריצוף פורצלן במעבר מהבית לאזור החוץ"
 hideLectureBanner: true
 draft: false
 permalink: "https://al-haasfalt.com/blog/pool-tiles"

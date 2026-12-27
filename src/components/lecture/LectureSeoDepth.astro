@@ -5,6 +5,7 @@
  * NO Zoom, NO "למנהלים", "25 שנה על האספלט" only.
  * Includes conditional YouTube embed + VideoObject schema when youtubeId is provided.
  */
+import { LECTURE_COPY } from "../../content/lecture-copy";
 interface Props {
   youtubeId?: string;
   youtubeTitle?: string;
@@ -12,28 +13,7 @@ interface Props {
 
 const { youtubeId = "", youtubeTitle = "עודד פרץ — הצצה להרצאה על מכירות שטח" } = Astro.props;
 
-const stations = [
-  {
-    title: "חוקי האספלט",
-    body: "למה מכירות שטח הן מערכת יחסים ולא עסקה של רגע, ומה זה אומר לביקור של מחר.",
-  },
-  {
-    title: "מי בנוי לשטח",
-    body: "האופי, השגרה והידע שמחזיקים איש שטח לאורך שנים, גם בתקופות קשות.",
-  },
-  {
-    title: "פותחים שטח חדש",
-    body: "איך נכנסים לעסק חדש, מתבוננים לפני שמדברים, ומתחילים ממוצר אחד.",
-  },
-  {
-    title: "בונים קשר לשנים",
-    body: "שירות, זמינות, כנות, והבטחה שנכתבת ומקוימת.",
-  },
-  {
-    title: "הדרך ממשיכה",
-    body: "איך שומרים על הלקוח גם כשהוא עבר למתחרה, ולמה זה מחזיר אותו.",
-  },
-];
+const takeaways = LECTURE_COPY.takeaways;
 
 const faqs = [
   {
@@ -90,25 +70,22 @@ const videoSchema = youtubeId
 <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
 {videoSchema && <script type="application/ld+json" set:html={JSON.stringify(videoSchema)} />}
 
-<section class="lp-sec bg-white border-t border-[#D7DDC8]" aria-labelledby="lec-depth-title">
-  <div class="lp-wrap space-y-12 text-right leading-relaxed text-[#222120]">
+<section class="bg-white border-t border-[#D7DDC8] py-12 sm:py-14" aria-labelledby="lec-depth-title">
+  <div class="max-w-[1180px] mx-auto px-[18px] space-y-12 text-right leading-relaxed text-[#222120]">
     <!-- מה יש בהרצאה "על האספלט" -->
     <div class="space-y-4">
       <h2 id="lec-depth-title" class="text-2xl sm:text-3xl font-black text-[#2B331B]">
-        מה יש בהרצאה "על האספלט"
+        {takeaways.heading}
       </h2>
       <p class="text-base text-[#3D4238] max-w-4xl">
-        סוכן שטח חוזר לאותו לקוח שוב ושוב, לאורך שנים. מה שמחזיק את הקשר הוא לא משפט מחץ, אלא שהלקוח יודע שאפשר לסמוך עליו: שהוא עונה, מגיע, מקיים מה שאמר ולא לוחץ. ההרצאה עוברת על הדרך הזו בחמש תחנות, ובכל תחנה סיפור אמיתי מהשטח.
+        סוכן שטח חוזר לאותו לקוח שוב ושוב, לאורך שנים. מה שמחזיק את הקשר הוא לא משפט מחץ, אלא שהלקוח יודע שאפשר לסמוך עליו: שהוא עונה, מגיע, מקיים מה שאמר ולא לוחץ. ההרצאה עוברת על הדרך הזו דרך סיפורים אמיתיים מהשטח.
       </p>
 
       <ul class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 list-none p-0 m-0" role="list">
-        {stations.map((st, idx) => (
-          <li class:list={["rounded-2xl border border-[#D7DDC8] bg-[#F8F9F5] p-5 space-y-1.5", idx === 4 && "md:col-span-2"]}>
-            <span class="inline-block text-xs font-extrabold text-[#5B6B3A] mb-1">תחנה {idx + 1}</span>
-            <h3 class="text-lg font-extrabold text-[#2B331B] m-0">
-              {st.title}
-            </h3>
-            <p class="text-sm text-[#3D4238] m-0">{st.body}</p>
+        {takeaways.items.map((st, idx) => (
+          <li class:list={["rounded-xl border border-[#D7DDC8] border-r-[5px] border-r-[#B5533C] bg-[#F8F9F5] p-5 space-y-1.5", idx === 4 && "md:col-span-2"]}>
+            <h3 class="text-xl font-extrabold text-[#2B331B] m-0">{st.title}</h3>
+            <p class="text-base text-[#3D4238] m-0">{st.body}</p>
           </li>
         ))}
       </ul>
@@ -140,10 +117,6 @@ const videoSchema = youtubeId
 
     <!-- מי עומד מול הצוות -->
     <div class="rounded-2xl border border-[#D7DDC8] bg-[#F8F9F5] p-6 sm:p-8 space-y-3">
-      <h2 class="text-2xl font-black text-[#2B331B] m-0">מי עומד מול הצוות? עודד פרץ — 25 שנה על האספלט</h2>
-      <p class="text-base text-[#3D4238] m-0">
-        עודד פרץ מכר בעצמו בשטח וניהל צוותי סוכנים. 25 שנה על האספלט, בחברות ובתחומים מגוונים. היום הוא מלמד את מה שהכביש לימד אותו — איך נראית כניסה ללקוח חדש בבוקר, איך פותרים תקלה שמעכבת תשלום, ואיך בונים קו לקוחות נאמן שמחזיק שנים.
-      </p>
       <p class="text-sm text-[#4B4F57] m-0">
         לצד ההרצאה לארגונים, עודד הקים את פורטל <a href="/shetach/" class="font-bold text-[#3F4A28] underline">אספלט שטח</a> — בית מקצועי לסוכני שטח בישראל הכולל מאות מאמרים מעשיים, <a href="/services/field-agent-calculator/" class="font-bold text-[#3F4A28] underline">מחשבון שכר ועמלות</a>, <a href="/shetach/jobs/" class="font-bold text-[#3F4A28] underline">לוח משרות שטח</a> ו<a href="/database/" class="font-bold text-[#3F4A28] underline">מאגר עסקים B2B</a>.
       </p>

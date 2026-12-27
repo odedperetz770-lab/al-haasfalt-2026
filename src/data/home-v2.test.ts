@@ -35,11 +35,12 @@ for (const w of worlds) {
   }
 }
 
-// 3. All 4 flagship pillars are always visible at the top of the home page,
+// 3. The flagship services of both wings are on the home page (order by Oded, 27.12.2026),
 //    and every per-world block below them is keyed for the CSS filter.
-for (const flagshipHref of ["/services/lectures/", "/database/", "/services/cv/", "/services/small-claim-filing/"]) {
-  assert(page.includes(`href="${flagshipHref}"`), `home-v2: flagship pillar ${flagshipHref} missing from index.astro`);
+for (const flagshipHref of ["/services/lectures/", "/services/cv/", "/database/", "/tools/interview-questions/", "/shetach/jobs/", "/services/small-claim-filing/", "/services/driver-shield/"]) {
+  assert(page.includes(`"${flagshipHref}"`), `home-v2: flagship pillar ${flagshipHref} missing from index.astro`);
 }
+assert(page.includes("<CrossroadsBanner />"), "home-v2: crossroads banner missing from index.astro");
 const mustBeKeyed: [string, RegExp][] = [
   ["all-services group", /<div class="hv-all__group"[^>]*>/g],
   ["stories section", /<section\s+class="compact-block hv-section hv-wrap"\s+data-world-only=\{w\}[^>]*>/g],

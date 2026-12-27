@@ -68,6 +68,7 @@ const timing = readFileSync(join(root, "pages/services/right-timing.astro"), "ut
 assert(
   (timing.includes("לא הבטחה להצלחה") && timing.includes("תחזית עתידית") && timing.includes("אין התחייבות לתוצאה")) ||
     timing.includes("לא הבטחת דיוק") ||
+    timing.includes("לא חיזוי ולא הבטחה לתוצאה") ||
     timing.includes("לא מדע ולא הבטחה"),
   "right-timing stays honest"
 );

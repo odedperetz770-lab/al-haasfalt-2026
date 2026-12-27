@@ -16,7 +16,7 @@ const buildKnowledgeBase = {
     title: "הרצאה: על האספלט — מכירות שטח שבונות יחסים",
     href: "/services/lectures/",
     summary:
-      'ההרצאה שלי, "על האספלט: מכירות שטח שבונות יחסים", מתקיימת אצלכם בחברה ומותאמת לענף. יש בה ארבעה סיפורים אמיתיים מהשטח וחמש תחנות בדרך, לכל מי שעובד מול לקוחות. אפשר להשאיר פרטים בעמוד ההרצאה ואחזור אליכם לשיחת היכרות.',
+      'ההרצאה שלי, "על האספלט: מכירות שטח שבונות יחסים", מתקיימת אצלכם בחברה ומותאמת לענף. יש בה ארבעה סיפורים אמיתיים מהשטח וכלים לביקור הבא, לכל מי שעובד מול לקוחות. אפשר להשאיר פרטים בעמוד ההרצאה ואחזור אליכם לשיחת היכרות.',
   },
   services: ALL_SERVICES.map((s) => ({
     title: s.title,
@@ -134,11 +134,11 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
       </div>
       <div class="oa-quick" role="group" aria-label="נושאים מהירים">
         <button type="button" class="oa-chip" data-oa-q="ספר לי על ההרצאה שלך לצוותי שטח">על ההרצאה שלי</button>
-        <button type="button" class="oa-chip" data-oa-q="מה כולל מאגר העסקים B2B?">מאגר לקוחות B2B</button>
         <button type="button" class="oa-chip" data-oa-q="איך משדרגים קורות חיים או בודקים ATS?">קורות חיים ו-ATS</button>
+        <button type="button" class="oa-chip" data-oa-q="איך עובד שירות בצומת החלטות לצומת דרכים?">בצומת החלטות</button>
+        <button type="button" class="oa-chip" data-oa-q="מה כולל מאגר העסקים B2B?">מאגר לקוחות B2B</button>
         <button type="button" class="oa-chip" data-oa-q="איך מגישים תביעה קטנה?">תביעה קטנה</button>
         <button type="button" class="oa-chip" data-oa-q="איך מגישים ערעור על דוח חניה או תנועה במגן נהג?">מגן נהג (דוח)</button>
-        <button type="button" class="oa-chip" data-oa-q="איך עובד שירות בצומת החלטות לצומת דרכים?">בצומת החלטות</button>
       </div>
     </div>
 
@@ -321,6 +321,24 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
       width: min(370px, calc(100vw - 32px));
       max-height: min(560px, calc(100dvh - 120px));
     }
+  }
+  /* Large on a computer (Oded, 27.12.2026). */
+  @media (min-width: 1024px) {
+    .oa-drawer {
+      width: 450px;
+      max-height: min(700px, calc(100dvh - 160px));
+      transform: perspective(1200px) translateY(28px) rotateX(-8deg) scale(0.94);
+      transform-origin: 0 100%;
+      transition: opacity 320ms ease-out, transform 420ms cubic-bezier(0.22, 0.9, 0.2, 1), visibility 0s linear 420ms;
+    }
+    .oa-drawer .oa-header { padding: 16px 18px; }
+    .oa-drawer .oa-header-avatar { width: 60px; height: 60px; }
+    .oa-drawer .oa-title { font-size: 18px; }
+    .oa-drawer .oa-sub { font-size: 13.5px; }
+    .oa-drawer .oa-msg { font-size: 16px; }
+    .oa-drawer .oa-chip, .oa-drawer .oa-direct-pill { font-size: 14.5px; min-height: 42px; padding: 6px 14px; }
+    .oa-drawer .oa-availability { font-size: 13.5px; }
+    .oa-drawer .oa-input { font-size: 16px; min-height: 48px; }
   }
   .oa-drawer.is-open {
     opacity: 1;
@@ -697,8 +715,19 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
       if (e.key === "Escape" && drawer?.classList.contains("is-open")) setOpen(false);
     });
 
-    // Q4 (26.12.2026): Never auto-open chat drawer on desktop or mobile — chat opens ONLY on explicit click.
-    // Keep only the subtle dismissible greeting bubble once per session.
+    // LOCKED (Oded, 27.12.2026, replaces Q4 of 26.12): on a computer the assistant opens large as soon as the
+    // visitor arrives and offers help. Once per visit; closing it keeps it closed. Phones get the bubble only.
+    // scripts/locked-features.mjs stops a deploy that removes this.
+    let autoOpened = false;
+    try { autoOpened = sessionStorage.getItem("oded_auto_opened") === "1"; } catch {}
+    if (!autoOpened && window.matchMedia("(min-width: 1024px) and (min-height: 620px)").matches) {
+      window.setTimeout(() => {
+        if (drawer?.classList.contains("is-open")) return;
+        try { sessionStorage.setItem("oded_auto_opened", "1"); } catch {}
+        setOpen(true, false, true);
+      }, 900);
+    }
+    // The small dismissible greeting bubble, once per session.
     let seenGreeting = false;
     try { seenGreeting = sessionStorage.getItem("oded_greeting_seen") === "1"; } catch {}
     if (!seenGreeting) {

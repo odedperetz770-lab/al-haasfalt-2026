@@ -25,7 +25,7 @@ const lectureSchemaExtra = {
   },
 };
 
-const office = LECTURE_IMAGES.officeField;
+const road = LECTURE_IMAGES.asphalt;
 ---
 
 <BaseLayout
@@ -86,7 +86,7 @@ const office = LECTURE_IMAGES.officeField;
         <div class="lp-stories">
           {P.stories.items.map((s) => (
             <article class="lp-st">
-              <img
+              <div class="lp-st__img"><img
                 src={lectureSrc(s.img)}
                 srcset={lectureSrcset(s.img)}
                 sizes="(min-width: 1180px) 280px, (min-width: 600px) 50vw, 100vw"
@@ -95,7 +95,7 @@ const office = LECTURE_IMAGES.officeField;
                 alt={s.name}
                 loading="lazy"
                 decoding="async"
-              />
+              /></div>
               <div class="lp-st-sign">
                 <h3>{s.name}</h3>
                 <span>{s.place}</span>
@@ -107,15 +107,25 @@ const office = LECTURE_IMAGES.officeField;
       </div>
     </section>
 
+    <section class="lp-mid" aria-label="הזמנת ההרצאה">
+      <div class="lp-wrap lp-mid-in">
+        <div>
+          <p class="lp-mid-t">{P.midCta.title}</p>
+          <p class="lp-mid-x">{P.midCta.text}</p>
+        </div>
+        <a class="lp-btn lp-btn--y" href="#join">{P.hero.primary.label} <span aria-hidden="true">←</span></a>
+      </div>
+    </section>
+
     <!-- ג. נושאי ההרצאה: שלט הכוונה אחד -->
     <section class="lp-acts" aria-labelledby="lp-acts-title">
       <img
         class="lp-acts-img"
-        src={lectureSrc(office)}
-        srcset={lectureSrcset(office)}
+        src={lectureSrc(road, "large")}
+        srcset={lectureSrcset(road)}
         sizes="100vw"
         width="640"
-        height={office.h640}
+        height={road.h640}
         alt=""
         loading="lazy"
         decoding="async"
@@ -404,7 +414,9 @@ const office = LECTURE_IMAGES.officeField;
   .lp-hero-in { position: relative; z-index: 1; padding-top: 28px; padding-bottom: 28px; width: 100%; }
   .lp-hero h1 { font-size: clamp(26px, 5.2vw, 48px); line-height: 1.08; margin: 10px 0 8px; max-width: 24ch; font-weight: 900; color: #fff; }
   .lp-hero-sub { display: block; margin-top: 6px; font-size: clamp(19px, 3vw, 26px); font-weight: 800; color: #fff; }
-  .lp-hero-tagline { font-size: clamp(18px, 2.7vw, 24px); font-weight: 800; color: #eef0e6; margin: 0 0 8px; max-width: 44ch; line-height: 1.25; }
+  #lec-main .lp-hero .lp-btn--y { background-color: #b5533c; }
+  #lec-main .lp-hero .lp-btn--y:hover { background-color: #8f3f2c; }
+  #lec-main .lp-hero-tagline { font-size: clamp(20px, 3.2vw, 30px) !important; font-weight: 800; color: #eef0e6; margin: 0 0 8px; max-width: 44ch; line-height: 1.25; }
   .lp-hero-lead { font-size: clamp(16px, 2.3vw, 20px); max-width: 44ch; margin: 0 0 16px; color: #ece9e3; }
   .lp-km { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 0; padding: 0; list-style: none; }
   .lp-km li { background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 999px; padding: 3px 10px; font-size: 14px; }
@@ -427,7 +439,12 @@ const office = LECTURE_IMAGES.officeField;
   /* ב. stories */
   .lp-stories { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 18px; }
   .lp-st { background: #fff; border-radius: 6px; overflow: hidden; border: 1px solid var(--lp-line); display: flex; flex-direction: column; }
-  .lp-st img { aspect-ratio: 16 / 10; object-fit: cover; width: 100%; height: auto; }
+  .lp-st__img { overflow: hidden; aspect-ratio: 16 / 10; }
+  .lp-st__img img { object-fit: cover; width: 100%; height: 100%; }
+  .lp-mid { background: #8f3f2c; color: #fffbf4; padding: 26px 0; }
+  .lp-mid-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px; }
+  #lec-main .lp-mid-t { margin: 0; color: #fffbf4; font-size: clamp(22px, 3.4vw, 32px) !important; line-height: 1.15; font-weight: 900; }
+  #lec-main .lp-mid-x { margin: 4px 0 0; font-size: 17px; color: #fffbf4; }
   .lp-st-sign { background: var(--lp-sign); color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; gap: 10px; align-items: center; }
   .lp-st-sign h3 { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.3; }
   .lp-st-sign span { font-size: 13px; opacity: 0.85; white-space: nowrap; }
@@ -436,7 +453,7 @@ const office = LECTURE_IMAGES.officeField;
 
   /* ג. five acts: one blue direction sign */
   .lp-acts { position: relative; color: #fff; background: #F3F4EC; }
-  .lp-acts-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.22; }
+  .lp-acts-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .lp-acts-in { position: relative; padding-top: 56px; padding-bottom: 56px; }
   .lp-dir {
     max-width: 760px; background: var(--lp-sign); border-radius: 10px;

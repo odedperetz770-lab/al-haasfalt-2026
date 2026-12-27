@@ -227,7 +227,7 @@ if (!root.classList.contains("hv-js") || !("IntersectionObserver" in window)) {
         io.unobserve(en.target);
       }
     }
-  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+  }, { rootMargin: "100000px 0px -4% 0px", threshold: 0 });
   revealEls.forEach((el) => io.observe(el));
 }
 

@@ -27,9 +27,13 @@
       ".road-gate",
       "article.group",
       ".lp-story",
+      ".lp-st",
+      ".wc-card",
+      ".xr-banner",
+      ".blog-card",
     ].join(", ");
 
-    const MAX_TILT = 11.5; // unmistakable, tactile 3D perspective tilt
+    const MAX_TILT = 9; // for a normal card; wide cards tilt less, so the movement stays calm
     const isDesktopPointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     let activeCard = null;
     let rafId = 0;
@@ -58,8 +62,9 @@
         if (!rect.width || !rect.height) return;
         const x = Math.max(0, Math.min(1, (lastEvent.clientX - rect.left) / rect.width));
         const y = Math.max(0, Math.min(1, (lastEvent.clientY - rect.top) / rect.height));
-        const ry = (x - 0.5) * (MAX_TILT * 2);
-        const rx = (0.5 - y) * (MAX_TILT * 2);
+        const tilt = Math.max(2.2, Math.min(MAX_TILT, (MAX_TILT * 380) / rect.width));
+        const ry = (x - 0.5) * (tilt * 2);
+        const rx = (0.5 - y) * (tilt * 2);
         activeCard.style.setProperty("--rx", rx.toFixed(2) + "deg");
         activeCard.style.setProperty("--ry", ry.toFixed(2) + "deg");
         activeCard.style.setProperty("--gx", (x * 100).toFixed(1) + "%");
@@ -150,7 +155,7 @@
       if (isDisabled() || typeof IntersectionObserver === "undefined") return;
       const vh = window.innerHeight || 800;
       const cards = Array.from(document.querySelectorAll(CARD_SELECTOR)).filter((el) => {
-        if (el.classList.contains("hv-reveal") || el.classList.contains("mo-pre")) return false;
+        if (el.classList.contains("hv-reveal") || el.closest(".hv-reveal") || el.classList.contains("scroll-fade-item") || el.classList.contains("reveal") || el.classList.contains("mo-pre")) return false;
         const rect = el.getBoundingClientRect();
         return rect.height > 0 && rect.top > vh * 0.96;
       });
@@ -162,8 +167,10 @@
         el.style.setProperty("--m3d-delay", ((idx % 4) * 55) + "ms");
       });
 
+      let observed = false;
       const io = new IntersectionObserver(
         (entries) => {
+          observed = true;
           entries.forEach((entry) => {
             if (!entry.isIntersecting) return;
             const el = entry.target;
@@ -172,13 +179,15 @@
             io.unobserve(el);
           });
         },
-        { rootMargin: "0px 0px -30px 0px", threshold: 0.05 },
+        { rootMargin: "100000px 0px -30px 0px", threshold: 0 },
       );
 
       cards.forEach((el) => io.observe(el));
 
-      /* Failsafe: guarantee no card ever stays hidden */
+      /* Failsafe: only if the observer never reported. (It used to reveal every card after 2.6s, so
+         visitors who scrolled later saw no entrance at all.) */
       window.setTimeout(() => {
+        if (observed) return;
         document.querySelectorAll(".m3d-reveal-wait").forEach((el) => {
           el.classList.remove("m3d-reveal-wait");
           el.classList.add("m3d-reveal-in");

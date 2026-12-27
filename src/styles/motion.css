@@ -72,6 +72,10 @@
       a.hv-story,
       a.tmpl-card,
       article.group,
+      .lp-st,
+      .wc-card,
+      .xr-banner,
+      .blog-card,
       .lp-story
     ) {
     transition-property: color, background-color, border-color, box-shadow, transform, opacity;
@@ -91,6 +95,10 @@
       .rs-plate-link,
       .road-gate,
       article.group,
+      .lp-st,
+      .wc-card,
+      .xr-banner,
+      .blog-card,
       .lp-story
     ) {
     position: relative;
@@ -109,6 +117,10 @@
       .rs-plate-link,
       .road-gate,
       article.group,
+      .lp-st,
+      .wc-card,
+      .xr-banner,
+      .blog-card,
       .lp-story
     ).m3d-tilting {
     transform: perspective(740px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-11px) scale(1.032) !important;
@@ -129,6 +141,10 @@
       .rs-plate-link,
       .road-gate,
       article.group,
+      .lp-st,
+      .wc-card,
+      .xr-banner,
+      .blog-card,
       .lp-story
     ).m3d-tilting::after {
     content: "";
@@ -186,6 +202,10 @@
       [data-service-card],
       .rs-plate-link,
       article.group,
+      .lp-st,
+      .wc-card,
+      .xr-banner,
+      .blog-card,
       .lp-story
     ) img {
     transition: transform 520ms var(--motion-ease), filter 360ms ease !important;
@@ -201,6 +221,10 @@
       [data-service-card],
       .rs-plate-link,
       article.group,
+      .lp-st,
+      .wc-card,
+      .xr-banner,
+      .blog-card,
       .lp-story
     ):is(:hover, .m3d-tilting) img {
     transform: scale(1.13) !important;
@@ -244,7 +268,11 @@
       .rs-plate-link,
       .road-gate,
       .home-mobile-featured-card,
-      article.group
+      article.group,
+      .lp-st,
+      .wc-card,
+      .xr-banner,
+      .blog-card
     ):active:not(.m3d-folding) {
     transform: perspective(740px) rotateX(8deg) scale(0.955) !important;
     box-shadow: 0 4px 10px -4px rgba(35, 42, 22, 0.3) !important;
@@ -339,6 +367,33 @@
 @keyframes heroDrift {
   from { transform: scale(1.06); }
   to { transform: scale(1); }
+}
+
+/* 27.12.2026: photos move a little with the scroll. Pure CSS, also on phones (which have no hover tilt).
+   Uses the separate scale/translate properties, so it adds to the hover zoom instead of fighting it. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.ah-stop-motion) :is(.wc-img, .hv-img, .hv-lead__media, .xr-photo, .lp-st__img) img {
+      animation: photoDepth linear both;
+      animation-timeline: view();
+    }
+  }
+}
+@keyframes photoDepth {
+  from { scale: 1.14; translate: 0 -4%; }
+  to { scale: 1.08; translate: 0 3%; }
+}
+/* The arrow of the one main button gives a short nudge every few seconds. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.ah-stop-motion) :is(.hv-btn--sign svg, .svc-start svg, .xr-btn .xr-arrow, .lp-hero .lp-btn--y span) {
+    display: inline-block;
+    animation: arrowNudge 4.5s ease-in-out infinite;
+  }
+}
+@keyframes arrowNudge {
+  0%, 78%, 100% { translate: 0 0; }
+  86% { translate: -7px 0; }
+  93% { translate: -2px 0; }
 }
 
 /* Hero photo container */

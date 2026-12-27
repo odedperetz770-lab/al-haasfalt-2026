@@ -190,6 +190,10 @@ if (!existsSync(join(root, "dist"))) {
 const dist = spawnSync(process.execPath, [join(root, "scripts/verify-dist.mjs")], { stdio: "inherit" });
 if (dist.status !== 0) process.exit(dist.status ?? 1);
 
+// Decisions that must never be lost again (27.12.2026).
+const locked = spawnSync(process.execPath, [join(root, "scripts/locked-features.mjs")], { stdio: "inherit" });
+if (locked.status !== 0) process.exit(locked.status ?? 1);
+
 const seo = spawnSync(process.execPath, [join(root, "scripts/pre-deploy-seo-check.mjs")], { stdio: "inherit" });
 if (seo.status !== 0) process.exit(seo.status ?? 1);
 

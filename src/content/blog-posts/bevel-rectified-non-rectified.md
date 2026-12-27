@@ -10,6 +10,9 @@ tags: ["אריח מנוסר","rectified","פאזה אריח","רוחב פוגה"
 labels: ["אריח מנוסר","rectified","פאזה אריח","רוחב פוגה","אריח מטרו"]
 topics: ["אריחי פורצלן וקרמיקה", "מדריכים טכניים"]
 related: ["anti-slip-r9-r13-barefoot","thin-gauged-porcelain","tone-batch-caliber"]
+image: "/images/trainings/rectified-edge.webp"
+images: ["/images/trainings/rectified-edge.webp"]
+imageAlt: "אריח פורצלן מנוסר: שפה ישרה וחדה בחתך צד"
 hideLectureBanner: true
 draft: false
 permalink: "https://al-haasfalt.com/blog/bevel-rectified-non-rectified"

@@ -32,7 +32,7 @@ test("Stage 3: paid services mark aiFallbackUsed, log event, and alert office on
   assert.ok(workerSrc.includes("aiFallbackUsed: employerFallbackUsed"));
   // 6. Right timing
   assert.ok(workerSrc.includes("out.aiFallbackUsed = isFallback || !valid"));
-  assert.ok(workerSrc.includes("הזמן הנכון (${row.id}) — נפילה לתבנית דטרמיניסטית"));
+  assert.match(workerSrc, /\(\$\{row\.id\}\) — נפילה לתבנית דטרמיניסטית/); // service renamed to "בצומת החלטות"
   // 7. Legal drafting engine (api-handlers)
   assert.ok(legalApiSrc.includes('const aiFallbackUsed = draft.modelUsed === "open_rag_template"'));
   assert.ok(legalApiSrc.includes("noteGeminiFailure("));

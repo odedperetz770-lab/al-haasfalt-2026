@@ -10,6 +10,9 @@ tags: ["אריח מדוקק","פורצלן דק","פאנל גדול","gauged por
 labels: ["אריח מדוקק","פורצלן דק","פאנל גדול","gauged porcelain"]
 topics: ["אריחי פורצלן וקרמיקה", "מדריכים טכניים"]
 related: ["bevel-rectified-non-rectified","full-body-vs-20mm","quantity-waste-calculation"]
+image: "/images/site/ceramics-blog-1920.webp"
+images: ["/images/site/ceramics-blog-1920.webp"]
+imageAlt: "פאנלים גדולים של פורצלן באולם תצוגה"
 hideLectureBanner: true
 draft: false
 permalink: "https://al-haasfalt.com/blog/thin-gauged-porcelain"

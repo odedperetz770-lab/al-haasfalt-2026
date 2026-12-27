@@ -10,6 +10,7 @@ import { PRICE_RANGE } from "../config/prices";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import HomeHeader from "../components/home-v2/HomeHeader.astro";
 import "../styles/home-v2.css";
+import CrossroadsBanner from "../components/CrossroadsBanner.astro";
 import databaseCounts from "../data/database_counts.json";
 import {
   SLIDES,
@@ -120,6 +121,17 @@ const trust = [
   { n: String(ALL_SERVICES.length), label: "שירותים וכלים באתר" },
 ];
 const firstField = SLIDES.field[0];
+const firstLegal = SLIDES.legal[0];
+const svc = (href: string) => {
+  const s = ALL_SERVICES.find((x) => x.href === href);
+  if (!s) throw new Error(`home: unknown service ${href}`);
+  return s;
+};
+const slideOf = (href: string, w: World) => SLIDES[w].find((x) => x.href === href);
+// Oded's order (27.12.2026): lecture, CV, crossroads, database, interview, jobs. Legal is its own wing.
+const fieldRow = ["/database/", "/tools/interview-questions/", "/shetach/jobs/"].map(svc);
+const legalRow = ["/services/statement-of-defense/", "/services/driver-shield/", "/goready/"].map(svc);
+const FEATURED = ["/services/lectures/", "/services/cv/", "/services/right-timing/", "/services/small-claim-filing/", ...fieldRow.map((s) => s.href), ...legalRow.map((s) => s.href)];
 const chevron = `<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>`;
 
 const homeGraphSchema = {
@@ -240,14 +252,20 @@ const homeGraphSchema = {
         <h1 id="hv-h1" class="hv-h1">
           על האספלט: כלים מהשטח לכל מי שעובד
         </h1>
-        <p class="hv-intro__line">
-          ארבעת השירותים המרכזיים במקום אחד — בלי לחפש בין עולמות ותפריטים.
-        </p>
+        <div class="hv-wings" role="group" aria-label="בחירת אגף: אספלט שטח או אספלט ליגל">
+          {worlds.map((w) => (
+            <button type="button" class={`hv-wing hv-wing--${w}`} data-world-btn={w} aria-pressed={w === "field" ? "true" : "false"}>
+              <span class="hv-wing__name">{WORLD_COPY[w].homeLabel}</span>
+              <span class="hv-wing__line">{WORLD_COPY[w].line}</span>
+            </button>
+          ))}
+        </div>
       </section>
 
       <section
         class="compact-block hv-wrap"
-        aria-label="ארבעת השירותים המרכזיים"
+        data-world-only="field"
+        aria-label="אספלט שטח: השירותים המרכזיים"
       >
         <article class="hv-lead">
           <div class="hv-lead__media">
@@ -285,91 +303,71 @@ const homeGraphSchema = {
                 <path d="M15 6l-6 6 6 6" />
               </svg>
             </a>
+            <a class="hv-lead__second" href="/services/lectures/#join">להזמנת הרצאה</a>
           </div>
         </article>
 
+        <div class="hv-duo">
+          <a href="/services/cv/" class="hv-pillar hv-card hv-duo__cv">
+            <span class="hv-pillar__img hv-img">
+              <img src="/images/home/v2/slide-cv-800.webp" alt="ידיים מחזיקות קורות חיים מודפסים ליד כוס קפה על שולחן עץ" width="640" height="400" loading="eager" decoding="async" />
+            </span>
+            <span class="hv-pillar__body">
+              <span class="hv-pillar__bar" aria-hidden="true"></span>
+              <span class="hv-pillar__title">קורות חיים</span>
+              <span class="hv-pillar__line">בדיקת ATS חינם, שדרוג למשרה ספציפית, או כתיבה לבכירים — 3 מסלולים ברורים.</span>
+              <span class="hv-action">לבחירת מסלול <Fragment set:html={chevron} /></span>
+            </span>
+          </a>
+          <CrossroadsBanner />
+        </div>
+
         <ul class="hv-pillars">
-          <li>
-            <a href="/database/" class="hv-pillar hv-card">
-              <span class="hv-pillar__img hv-img">
-                <img
-                  src="/images/home/v2/slide-database-800.webp"
-                  alt="טלפון עם ניווט על לוח המחוונים של רכב סוכן שטח בדרך ללקוח"
-                  width="640"
-                  height="400"
-                  loading="eager"
-                  decoding="async"
-                />
-              </span>
-              <span class="hv-pillar__body">
-                <span class="hv-pillar__bar" aria-hidden="true"></span>
-                <span class="hv-pillar__title">מאגר עסקים B2B</span>
-                <span class="hv-pillar__line">
-                  {databaseCounts.total.toLocaleString("he-IL")} עסקים לפי ענף
-                  וטריטוריה — סינון מהיר ויציאה לשטח עם רשימה מסודרת.
+          {fieldRow.map((s) => (
+            <li>
+              <a href={s.href} class="hv-pillar hv-card">
+                <span class="hv-pillar__img hv-img">
+                  <img src={slideOf(s.href, "field")?.img800 ?? s.image.src} alt={s.image.alt} width="640" height="400" loading="lazy" decoding="async" />
                 </span>
-                <span class="hv-action">
-                  למאגר העסקים
-                  <Fragment set:html={chevron} />
+                <span class="hv-pillar__body">
+                  <span class="hv-pillar__bar" aria-hidden="true"></span>
+                  <span class="hv-pillar__title">{s.title}</span>
+                  <span class="hv-pillar__line">{s.href === "/database/" ? `${databaseCounts.total.toLocaleString("he-IL")} עסקים לפי ענף וטריטוריה — סינון מהיר ויציאה לשטח עם רשימה מסודרת.` : s.line}</span>
+                  <span class="hv-action">כניסה <Fragment set:html={chevron} /></span>
                 </span>
-              </span>
-            </a>
-          </li>
-          <li>
-            <a href="/services/cv/" class="hv-pillar hv-card">
-              <span class="hv-pillar__img hv-img">
-                <img
-                  src="/images/home/v2/slide-cv-800.webp"
-                  alt="ידיים מחזיקות קורות חיים מודפסים ליד כוס קפה על שולחן עץ"
-                  width="640"
-                  height="400"
-                  loading="eager"
-                  decoding="async"
-                />
-              </span>
-              <span class="hv-pillar__body">
-                <span class="hv-pillar__bar" aria-hidden="true"></span>
-                <span class="hv-pillar__title">קורות חיים</span>
-                <span class="hv-pillar__line">
-                  בדיקת ATS חינם, שדרוג למשרה ספציפית, או כתיבה לבכירים — 3
-                  מסלולים ברורים.
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="compact-block hv-wrap" data-world-only="legal" aria-label="אספלט ליגל: השירותים המרכזיים">
+        <article class="hv-lead">
+          <div class="hv-lead__media">
+            <img src={firstLegal.img800} srcset={`${firstLegal.img800} 800w, ${firstLegal.img1280} 1280w`} sizes="(min-width: 1024px) 700px, 100vw" width="1280" height="720" alt={firstLegal.alt} loading="lazy" decoding="async" />
+          </div>
+          <div class="hv-lead__plate">
+            <h2 class="hv-lead__title">{firstLegal.title}</h2>
+            <p class="hv-lead__line">{firstLegal.line}</p>
+            <a class="hv-btn hv-btn--sign" href="/services/small-claim-filing/"><span>{firstLegal.cta}</span> <Fragment set:html={chevron} /></a>
+          </div>
+        </article>
+        <ul class="hv-pillars">
+          {legalRow.map((s) => (
+            <li>
+              <a href={s.href} class="hv-pillar hv-pillar--legal hv-card">
+                <span class="hv-pillar__img hv-img">
+                  <img src={slideOf(s.href, "legal")?.img800 ?? s.image.src} alt={s.image.alt} width="640" height="400" loading="lazy" decoding="async" />
                 </span>
-                <span class="hv-action">
-                  לבחירת מסלול
-                  <Fragment set:html={chevron} />
+                <span class="hv-pillar__body">
+                  <span class="hv-pillar__bar" aria-hidden="true"></span>
+                  <span class="hv-pillar__title">{s.title}</span>
+                  <span class="hv-pillar__line">{s.line}</span>
+                  <span class="hv-action">כניסה <Fragment set:html={chevron} /></span>
                 </span>
-              </span>
-            </a>
-          </li>
-          <li>
-            <a
-              href="/services/small-claim-filing/"
-              class="hv-pillar hv-pillar--legal hv-card"
-            >
-              <span class="hv-pillar__img hv-img">
-                <img
-                  src="/images/home/v2/slide-small-claims-800.webp"
-                  alt="קלסרים פתוחים, מחשבון ומסמכים על שולחן עץ לקראת הגשת תביעה קטנה"
-                  width="640"
-                  height="400"
-                  loading="eager"
-                  decoding="async"
-                />
-              </span>
-              <span class="hv-pillar__body">
-                <span class="hv-pillar__bar" aria-hidden="true"></span>
-                <span class="hv-pillar__title">תביעה קטנה בקליק</span>
-                <span class="hv-pillar__line">
-                  ניסוח כתב תביעה מסודר לפי סעיפים ונספחים, מוכן להגשה עצמאית
-                  בנט המשפט.
-                </span>
-                <span class="hv-action">
-                  להתחיל תביעה קטנה
-                  <Fragment set:html={chevron} />
-                </span>
-              </span>
-            </a>
-          </li>
+              </a>
+            </li>
+          ))}
         </ul>
       </section>
 
@@ -415,20 +413,11 @@ const homeGraphSchema = {
         {[
           {
             w: "field" as World,
-            list: fieldServices.filter(
-              (s) =>
-                ![
-                  "/services/lectures/",
-                  "/database/",
-                  "/services/cv/",
-                ].includes(s.href),
-            ),
+            list: fieldServices.filter((s) => !FEATURED.includes(s.href)),
           },
           {
             w: "legal" as World,
-            list: legalServices.filter(
-              (s) => s.href !== "/services/small-claim-filing/",
-            ),
+            list: legalServices.filter((s) => !FEATURED.includes(s.href)),
           },
         ].map(({ w, list }) => (
           <div class="hv-all__group" data-group={w} data-world-only={w}>

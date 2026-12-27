@@ -30,7 +30,7 @@ test("lecture announcement bar: Oded's wording, link, remembered close, kept off
   assert.ok(base.includes("{showLectureBar && <LectureAnnounceBar />}"));
   assert.match(base, /const showLectureBar =[\s\S]*?!needsFormAssets/);
   // /services/lectures/ is a service page, so needsFormAssets already keeps the bar off it.
-  assert.match(base, /const isServicePage = \/\^\\\/\(ar\\\/\)\?\(services\|/);
+  assert.match(base, /const isServicePage =\s*\/\^\\\/\(ar\\\/\)\?\(services\|/);
 });
 
 test("blog: one lecture card at the end of field-sales posts, no lecture upsell slots", () => {

@@ -81,19 +81,20 @@ export const SLIDES: Record<World, HomeSlide[]> = {
 /** Every service, in one uniform grid. Titles/one-liners: hub first, then nav, then share cards. */
 export const ALL_SERVICES: HomeService[] = [
   // ── שטח ──
+  { world: "field", href: "/services/lectures/", title: "על האספלט · מכירות שטח שבונות יחסים", line: "מכירות שטח שבונות יחסים: איך אמון ושירות הופכים להזמנות.", image: H("lecture", "אולם הרצאות מלא מול מסך") },
   { world: "field", href: "/services/cv/", title: "קורות חיים", line: "שדרוג או בנייה מאפס לסוכני שטח, מנהלים וכל מקצוע.", image: H("cv", "ידיים מחזיקות קורות חיים מודפסים ליד כוס קפה") },
+  { world: "field", href: "/services/right-timing/", title: "בצומת החלטות", line: "ניתוח מיקוד החלטה ותוכנית פעולה ל-14 יום.", image: S("crossroads", "אדם עומד בפיצול דרכים כפרית בשעת שקיעה") },
+  { world: "field", href: "/database/", title: "מאגר עסקים B2B", line: "מאגר אסטרטגי לפי ענף וטריטוריה", image: S("database", "פנים רכב של סוכן שטח עם טאבלט ומחברת על המושב") },
+  { world: "field", href: "/tools/interview-questions/", title: "שאלות לראיון סוכן שטח", line: "10 שאלות מפתח + 100 להכנה · חינם", image: S("interview", "ראיון עבודה במשרד מואר, מועמדת ומראיינת ליד שולחן עץ") },
+  { world: "field", href: "/shetach/jobs/", title: "לוח משרות לסוכני שטח", line: "משרות שטח מכל הארץ, עם התאמת קורות חיים לכל משרה", image: H("warehouse", "שני אנשי מכירות משוחחים בפתח מחסן בשעת ערב") },
   { world: "field", href: "/tools/ats-check/", title: "בדיקת ATS חינם", line: "בדיקה מהירה של קובץ קורות החיים מול מערכות סינון.", image: S("resume", "קורות חיים מודפסים על שולחן עבודה ליד מחשב נייד") },
   { world: "field", href: "/services/executive-resume/", title: "קורות חיים לבכירים", line: "מיצוב מנהלים בכירים ומנהלי מכירות עם מדדים עסקיים.", image: H("candidate", "שיחת ראיון ליד שולחן בחדר תצוגה") },
-  { world: "field", href: "/shetach/jobs/", title: "לוח משרות לסוכני שטח", line: "משרות שטח מכל הארץ, עם התאמת קורות חיים לכל משרה", image: H("warehouse", "שני אנשי מכירות משוחחים בפתח מחסן בשעת ערב") },
-  { world: "field", href: "/database/", title: "מאגר לקוחות B2B", line: "מאגר אסטרטגי לפי ענף וטריטוריה", image: S("database", "פנים רכב של סוכן שטח עם טאבלט ומחברת על המושב") },
   { world: "field", href: "/services/field-agent-calculator/", title: "מחשבון סוכן שטח", line: "בדיקת שכר, עמלות, רכב ותנאי שטח מול הצעת עבודה.", image: S("field-car", "תיק דוגמאות ומחברת הזמנות על המושב ברכב של סוכן שטח") },
-  { world: "field", href: "/tools/interview-questions/", title: "שאלות לראיון סוכן שטח", line: "10 שאלות מפתח + 100 להכנה · חינם", image: S("interview", "ראיון עבודה במשרד מואר, מועמדת ומראיינת ליד שולחן עץ") },
   { world: "field", href: "/tools/onboarding-checklist/", title: "צ׳קליסט קליטת סוכן שטח", line: "סדר פעולות לקליטה מקצועית של סוכן חדש בארגון.", image: H("first-day", "סוכן שטח הולך לרכב בכביש כפרי בבוקר") },
   { world: "field", href: "/tools/new-client/", title: "טופס פתיחת לקוח בשטח", line: "עם חתימה דיגיטלית", image: S("new-client", "סוכן שטח ובעלת חנות חותמת על טאבלט ליד הדלפק") },
-  { world: "field", href: "/services/right-timing/", title: "בצומת החלטות", line: "ניתוח מיקוד החלטה ותוכנית פעולה ל-14 יום.", image: S("crossroads", "אדם עומד בפיצול דרכים כפרית בשעת שקיעה") },
-  { world: "field", href: "/services/lectures/", title: "על האספלט · מכירות שטח שבונות יחסים", line: "מכירות שטח שבונות יחסים: איך אמון ושירות הופכים להזמנות.", image: H("lecture", "אולם הרצאות מלא מול מסך") },
-  { world: "field", href: "/documents/proofreading/", title: "הגהה וליטוש ניסוחים", line: "שיפור בהירות, דיוק ומבנה לטקסט קיים לפני שליחה.", image: S("proofreading", "עמוד מודפס בעריכה עם עט, ליד ספל קפה") },
   { world: "field", href: "/documents/articles/", title: "כל מאמר ומאמר", line: "מאמר לבלוג לפי נישה", image: S("recording", "טלפון ומחברת פתוחה על שולחן כתיבה") },
+  { world: "field", href: "/documents/proofreading/", title: "הגהה וליטוש ניסוחים", line: "שיפור בהירות, דיוק ומבנה לטקסט קיים לפני שליחה.", image: S("proofreading", "עמוד מודפס בעריכה עם עט, ליד ספל קפה") },
+  { world: "field", href: "/blog/", title: "ידע ומאמרים מהשטח", line: "מדריכים מעשיים במכירות שטח, חוזים וניהול טריטוריה.", image: { src: "/images/blog/nano/coffee-break-field-day-blog-640.webp", alt: "הפסקת קפה באמצע יום עבודה בשטח" } },
   // ── ליגל ──
   { world: "legal", href: "/services/small-claim-filing/", title: "הגשת תביעה קטנה", line: "ניסוח טיוטת כתב תביעה מסודרת לפי סעיפים ונספחים.", image: S("small-claim", "מסמכים ותיקייה על שולחן לקראת הגשת תביעה קטנה") },
   { world: "legal", href: "/services/statement-of-defense/", title: "כתב הגנה בתביעה קטנה", line: "מענה מסודר ומנומק כנתבע בתוך חלון 30 הימים.", image: S("defense", "ידיים מחזיקות מכתב ומעטפה ליד שולחן") },

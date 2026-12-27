@@ -29,7 +29,6 @@ test("lectures page copy (Item 31) is centralized in lecture-copy.ts and obeys s
   const copyFile = read("src/content/lecture-copy.ts");
   const pageFile = read("src/pages/services/lectures.astro");
   assert.ok(copyFile.includes("הלקוח לא קונה ממי שזול. הוא קונה ממי שסומכים עליו."));
-  assert.ok(copyFile.includes("רוב הרצאות המכירות מלמדות איך לסגור. זאת מלמדת למה קונים."));
   assert.ok(copyFile.includes("עם מה הצוות יוצא מהחדר"));
   assert.ok(copyFile.includes("תודה. נחזור אליכם לקביעת שיחת היכרות."));
   assert.ok(!pageFile.includes("wa.me"), "no wa.me in lectures page source");

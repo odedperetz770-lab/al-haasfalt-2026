@@ -41,15 +41,19 @@ const heHref = (() => {
   return stripped.endsWith("/") ? stripped : stripped + "/";
 })();
 
+// Order by Oded, 27.12.2026: lecture, CV, crossroads, database, interview, jobs. Then the smaller tools.
 const fieldLinks = [
   { href: "/shetach/", label: "אספלט שטח – הבית של סוכני השטח" },
-  { href: "/shetach/jobs/", label: "לוח משרות שטח" },
+  { href: "/services/lectures/", label: "הרצאה" },
   { href: "/services/cv/", label: "קורות חיים" },
+  { href: "/services/right-timing/", label: "בצומת החלטות" },
   { href: "/database/", label: "מאגר עסקים" },
   { href: "/tools/interview-questions/", label: "שאלות לראיון" },
+  { href: "/shetach/jobs/", label: "לוח משרות שטח" },
   { href: "/services/field-agent-calculator/", label: "מחשבון שכר" },
   { href: "/tools/onboarding-checklist/", label: "צ׳קליסט חפיפה" },
-  { href: "/services/lectures/", label: "הרצאה" },
+  { href: "/documents/articles/", label: "כל מאמר ומאמר" },
+  { href: "/documents/proofreading/", label: "הגהה וליטוש ניסוחים" },
 ];
 const legalLinks = [
   { href: "/legal/", label: "בית אספלט ליגל" },
@@ -112,13 +116,15 @@ const groups = isAr
       </nav>
     ) : (
       <nav class="hv-nav" aria-label="שירותים מרכזיים">
-        <a href="/services/lectures/" class="hv-nav__link">הרצאה</a>
-        <a href="/database/" class="hv-nav__link">מאגר עסקים</a>
-        <a href="/services/cv/" class="hv-nav__link">קורות חיים</a>
-        <a href="/services/small-claim-filing/" class="hv-nav__link">תביעה קטנה</a>
-        <a href="/documents/" class="hv-nav__link">כל מסמך ומסמך</a>
+        <a href="/services/lectures/" class="hv-nav__link" aria-current={pathname === "/services/lectures" ? "page" : undefined}>הרצאה</a>
+        <a href="/services/cv/" class="hv-nav__link" aria-current={isCvRoute ? "page" : undefined}>קורות חיים</a>
+        <a href="/services/right-timing/" class="hv-nav__link" aria-current={pathname === "/services/right-timing" ? "page" : undefined}>בצומת החלטות</a>
+        <a href="/database/" class="hv-nav__link" aria-current={pathname.startsWith("/database") ? "page" : undefined}>מאגר עסקים</a>
+        <a href="/shetach/jobs/" class="hv-nav__link hv-nav__wide" aria-current={pathname === "/shetach/jobs" ? "page" : undefined}>דרושים</a>
         <span class="hv-nav__sep" aria-hidden="true"></span>
-        <a href="/services/" class="hv-nav__link">כל הכלים</a>
+        <a href="/legal/" class="hv-nav__link hv-nav__legal" aria-current={pathname === "/legal" ? "page" : undefined}>אספלט ליגל</a>
+        <a href="/documents/" class="hv-nav__link hv-nav__wide" aria-current={pathname === "/documents" ? "page" : undefined}>כל מסמך ומסמך</a>
+        <span class="hv-nav__sep" aria-hidden="true"></span>
         <a href="/blog/" class="hv-nav__link">בלוג</a>
         <a href="/account/" class="hv-nav__link">כניסה</a>
         <a href={arHref} class="hv-nav__link hv-nav__lang" data-header-lang="ar" lang="ar">العربية</a>
@@ -258,6 +264,9 @@ const groups = isAr
     background: #F6EFE3;
     color: #3F4A28;
   }
+  .hv-nav__link[aria-current="page"] { background: #F6EFE3; color: #3F4A28; box-shadow: inset 0 -3px 0 #B5533C; }
+  .hv-nav__legal { background: #EDF0E3; color: #3F4A28; }
+  @media (max-width: 1179px) { .hv-nav__wide { display: none; } }
   .hv-nav__lang {
     border: 1px solid #D6CAB6;
     background: #FFFBF4;

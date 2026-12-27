@@ -10,6 +10,9 @@ tags: ["פול בודי","אריח 20 ממ","אריח לחוץ","רגליות","
 labels: ["פול בודי","אריח 20 ממ","אריח לחוץ","רגליות","הנחה יבשה"]
 topics: ["אריחי פורצלן וקרמיקה", "מדריכים טכניים"]
 related: ["thin-gauged-porcelain","variation-faces","anti-slip-r9-r13-barefoot"]
+image: "/images/trainings/porcelain-tile-types.webp"
+images: ["/images/trainings/porcelain-tile-types.webp"]
+imageAlt: "חתך של אריח מזוגג, אריח צבוע בגוף ואריח פול-בודי זה ליד זה"
 hideLectureBanner: true
 draft: false
 permalink: "https://al-haasfalt.com/blog/full-body-vs-20mm"

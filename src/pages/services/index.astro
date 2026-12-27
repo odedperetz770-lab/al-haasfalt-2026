@@ -164,6 +164,24 @@ const MOBILE_SERVICE_GROUPS = [
   },
 ];
 import LineIcon from "../../components/LineIcon.astro";
+import WorldCards from "../../components/WorldCards.astro";
+import { flagshipCards } from "../../data/world-services";
+import { WORLD_COPY } from "../../data/home-v2";
+// Phone list by wing (Oded, 27.12.2026): שטח in his order, ליגל on its own, writing tools last.
+const allItems = [
+  ...MOBILE_SERVICE_GROUPS.flatMap((g) => g.items),
+  { href: "/tools/interview-questions/", title: "שאלות לראיון סוכן שטח", desc: "10 שאלות מפתח + 100 להכנה · חינם", icon: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z M8 9h8 M8 13h5" },
+  { href: "/shetach/jobs/", title: "לוח משרות לסוכני שטח", desc: "משרות שטח מכל הארץ, עם התאמת קורות חיים לכל משרה", icon: "M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" },
+  { href: "/documents/articles/", title: "כל מאמר ומאמר", desc: "מאמר לבלוג לפי נישה", icon: "M4 4h16v16H4z M8 9h8 M8 13h8 M8 17h5" },
+];
+const FIELD_ORDER = ["/services/lectures/", "/services/cv/", "/services/right-timing/", "/database/", "/tools/interview-questions/", "/shetach/jobs/", "/tools/ats-check/", "/services/executive-resume/", "/tools/resume-builder/", "/services/field-agent-calculator/", "/tools/onboarding-checklist/"];
+const WRITING = ["/documents/articles/", "/documents/proofreading/", "/blog/", "/ask/"];
+const pick = (hrefs: string[]) => hrefs.map((h) => allItems.find((i) => i.href === h)!);
+const MOBILE_WORLD_GROUPS = [
+  { heading: WORLD_COPY.field.homeLabel, items: pick(FIELD_ORDER) },
+  { heading: WORLD_COPY.legal.homeLabel, items: allItems.filter((i) => ![...FIELD_ORDER, ...WRITING].includes(i.href)) },
+  { heading: "כתיבה, הגהה ומאמרים", items: pick(WRITING) },
+];
 const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
   n: ex.n,
   href: `/legal/#${ex.id}`,
@@ -395,6 +413,17 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
 
   <RoadDivider />
 
+  <div class="bg-[#FFFBF4] border-b border-[#E9E0D1] py-7 sm:py-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <WorldCards id="wing-field" world="field" heading={WORLD_COPY.field.homeLabel} line={WORLD_COPY.field.line} more={{ href: "/shetach/", label: "לאספלט שטח" }} items={flagshipCards("field")} />
+    </div>
+  </div>
+  <div class="bg-[#F4F6EE] border-b border-[#DDE2CF] py-7 sm:py-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <WorldCards id="wing-legal" world="legal" heading={WORLD_COPY.legal.homeLabel} line={WORLD_COPY.legal.line} more={{ href: "/legal/", label: "לאספלט ליגל" }} items={flagshipCards("legal")} />
+    </div>
+  </div>
+
   <!-- Item 4.3: Shared "מה קרה לכם?" road junction sign linking to /legal/ exits -->
   <section
     id="services-legal"
@@ -411,112 +440,6 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
     </div>
   </section>
 
-  <!-- Mobile-only visual flagship strip (horizontal snap row, 1:1 no crop) -->
-  <section
-    class="md:hidden bg-[#F7F7F5] px-4 pt-5 pb-2"
-    dir="rtl"
-    aria-label="שירותים מובילים"
-  >
-    <div class="mobile-snap-row">
-      <a
-        href="/services/cv/"
-        class="block rounded-xl overflow-hidden border border-[#E4E4E0] bg-white no-underline text-[#222120]"
-      >
-        <picture>
-          <source
-            srcset="/images/services/cv-field-agent-480.webp 480w, /images/services/cv-field-agent-960.webp 960w"
-            sizes="82vw"
-            type="image/webp"
-          />
-          <img
-            src="/images/services/cv-field-agent.jpg"
-            alt="קורות חיים לסוכני שטח"
-            width="480"
-            height="480"
-            loading="eager"
-            decoding="async"
-            class="w-full aspect-square object-cover block"
-          />
-        </picture>
-        <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
-          <span class="font-extrabold text-sm text-[#222120]">
-            קורות חיים לסוכני שטח
-          </span>
-          <span
-            class="text-[var(--color-sign-blue)] font-bold"
-            aria-hidden="true"
-          >
-            ←
-          </span>
-        </div>
-      </a>
-      <a
-        href="/services/before-you-sign/"
-        class="block rounded-xl overflow-hidden border border-[#E4E4E0] bg-white no-underline text-[#222120]"
-      >
-        <picture>
-          <source
-            srcset="/images/services/before-you-sign-field-480.webp 480w, /images/services/before-you-sign-field-960.webp 960w"
-            sizes="82vw"
-            type="image/webp"
-          />
-          <img
-            src="/images/services/before-you-sign-field.jpg"
-            alt="לפני שחותמים — בדיקת חוזה עבודה"
-            width="480"
-            height="480"
-            loading="lazy"
-            decoding="async"
-            class="w-full aspect-square object-cover block"
-          />
-        </picture>
-        <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
-          <span class="font-extrabold text-sm text-[#222120]">
-            לפני שחותמים
-          </span>
-          <span
-            class="text-[var(--color-sign-blue)] font-bold"
-            aria-hidden="true"
-          >
-            ←
-          </span>
-        </div>
-      </a>
-      <a
-        href="/services/lectures/"
-        class="block rounded-xl overflow-hidden border border-[#E4E4E0] bg-white no-underline text-[#222120]"
-      >
-        <picture>
-          <source
-            srcset="/images/services/lecture-field-sales-480.webp 480w, /images/services/lecture-field-sales-960.webp 960w"
-            sizes="82vw"
-            type="image/webp"
-          />
-          <img
-            src="/images/services/lecture-field-sales.jpg"
-            alt="הרצאה למכירות שטח"
-            width="480"
-            height="480"
-            loading="lazy"
-            decoding="async"
-            class="w-full aspect-square object-cover block"
-          />
-        </picture>
-        <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
-          <span class="font-extrabold text-sm text-[#222120]">
-            הרצאה למכירות שטח
-          </span>
-          <span
-            class="text-[var(--color-sign-blue)] font-bold"
-            aria-hidden="true"
-          >
-            ←
-          </span>
-        </div>
-      </a>
-    </div>
-  </section>
-
   <!-- Mobile-only accessible accordion groups of all active services (1st group open by default, rest collapsed) -->
   <section
     id="services-mobile-clean-list"
@@ -525,7 +448,7 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
     aria-label="כל השירותים הפעילים"
   >
     <div class="space-y-3">
-      {MOBILE_SERVICE_GROUPS.map((group, idx) => {
+      {MOBILE_WORLD_GROUPS.map((group, idx) => {
         const isOpen = idx === 0;
         const btnId = `svc-mob-acc-btn-${idx}`;
         const panelId = `svc-mob-acc-panel-${idx}`;
@@ -672,137 +595,6 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
   </script>
 
   <div class="hidden md:block max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 sm:py-10">
-    <!-- Live menu order: flagship cards -->
-    <section
-      aria-label="שירותי הדגל לפי סדר התפריט"
-      class="compact-block mb-8 sm:mb-12"
-    >
-      <div
-        class="svc-compact-grid grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
-        data-reveal-group
-      >
-        <a
-          href="/services/cv/"
-          class="svc-flag-card"
-          data-service-card="cv"
-          style={serviceAccentInlineStyle("cv")}
-        >
-          <span class="svc-flag-ic" aria-hidden="true">
-            <LineIcon name="doc" />
-          </span>
-          <h2 class="svc-flag-title">קורות חיים</h2>
-          <p class="svc-flag-desc">
-            שדרוג, בנייה מאפס ובכירים, מותאם לסינון ATS.
-          </p>
-          <span class="svc-flag-cta">לשירות קו״ח ←</span>
-        </a>
-        <a
-          href="/database/"
-          class="svc-flag-card"
-          data-service-card="database"
-          style={serviceAccentInlineStyle("database")}
-        >
-          <span class="svc-flag-ic" aria-hidden="true">
-            <LineIcon name="chart" />
-          </span>
-          <h2 class="svc-flag-title">מאגר עסקים B2B</h2>
-          <p class="svc-flag-desc">
-            <span data-db-count="full" data-countup>
-              {databaseCounts.total.toLocaleString("he-IL")}
-            </span>{" "}
-            נקודות מכירה וקניינים לפי אזור.
-          </p>
-          <span class="svc-flag-cta">כניסה למאגר ←</span>
-        </a>
-        <a
-          href="/services/right-timing/"
-          class="svc-flag-card"
-          data-service-card="right-timing"
-          style={serviceAccentInlineStyle("right-timing")}
-        >
-          <span class="svc-flag-ic" aria-hidden="true">
-            <LineIcon name="map" />
-          </span>
-          <h2 class="svc-flag-title">בצומת החלטות</h2>
-          <p class="svc-flag-desc">
-            ניתוח החלטה אישי ועסקי לתזמון מהלכי קריירה ומו״מ.
-          </p>
-          <span class="svc-flag-cta">לניתוח החלטה ←</span>
-        </a>
-        <a
-          href="/services/driver-shield/"
-          class="svc-flag-card"
-          data-service-card="driver-shield"
-          style={serviceAccentInlineStyle("driver-shield")}
-        >
-          <span class="svc-flag-ic" aria-hidden="true">
-            <LineIcon name="shield" />
-          </span>
-          <h2 class="svc-flag-title">מגן נהג</h2>
-          <p class="svc-flag-desc">ערעור והמרה לאזהרה בדוחות תנועה וחניה.</p>
-          <span class="svc-flag-cta">למגן נהג ←</span>
-        </a>
-        <a
-          href="/services/small-claim-filing/"
-          class="svc-flag-card"
-          data-service-card="small-claim"
-          style={serviceAccentInlineStyle("small-claim")}
-        >
-          <span class="svc-flag-ic" aria-hidden="true">
-            <LineIcon name="scale" />
-          </span>
-          <h2 class="svc-flag-title">תביעה קטנה</h2>
-          <p class="svc-flag-desc">
-            טיוטת כתב תביעה מסודרת לפי סעיפים ונספחים.
-          </p>
-          <span class="svc-flag-cta">להגשת תביעה ←</span>
-        </a>
-        <a
-          href="/services/statement-of-defense/"
-          class="svc-flag-card"
-          data-service-card="statement-of-defense"
-          style={serviceAccentInlineStyle("statement-of-defense")}
-        >
-          <span class="svc-flag-ic" aria-hidden="true">
-            <LineIcon name="clipboard" />
-          </span>
-          <h2 class="svc-flag-title">כתב הגנה</h2>
-          <p class="svc-flag-desc">
-            מענה מסודר כנתבע לתביעה קטנה או סדר דין מהיר.
-          </p>
-          <span class="svc-flag-cta">לכתב הגנה ←</span>
-        </a>
-        <a
-          href="/services/lectures/"
-          class="svc-flag-card"
-          data-service-card="lectures"
-          style={serviceAccentInlineStyle("lectures")}
-        >
-          <span class="svc-flag-ic" aria-hidden="true">
-            <LineIcon name="mic" />
-          </span>
-          <h2 class="svc-flag-title">הרצאה: על האספלט</h2>
-          <p class="svc-flag-desc">
-            מכירות שטח שבונות יחסים: איך אמון ושירות הופכים להזמנות.
-          </p>
-          <span class="svc-flag-cta">לפרטי ההרצאה ←</span>
-        </a>
-        <a
-          href="/goready/"
-          class="svc-flag-card"
-          data-service-card="goready"
-          style={serviceAccentInlineStyle("goready")}
-        >
-          <span class="svc-flag-ic" aria-hidden="true">
-            <LineIcon name="target" />
-          </span>
-          <h2 class="svc-flag-title">מגיעים מוכנים (GoReady)</h2>
-          <p class="svc-flag-desc">סידור ראיות כרונולוגי ותרגול לקראת דיון.</p>
-          <span class="svc-flag-cta">להכנה לדיון ←</span>
-        </a>
-      </div>
-    </section>
-
     <!-- ======================================================== -->
     <!-- PORTAL VIEW 1: סוכני שטח (FILTERED & CURATED AGENT PORTAL) -->
     <!-- ======================================================== -->
@@ -811,555 +603,6 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
       class="space-y-8 sm:space-y-12 scroll-mt-24 sm:scroll-mt-28"
       style="scroll-margin-top: 80px;"
     >
-      <!-- 2. תביעות, הגנה, הכנה לדיון וזכויות -->
-      <section
-        id="goready-claims"
-        class="compact-block hub-fam scroll-mt-24 sm:scroll-mt-28"
-      >
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-5 border-b border-[#E2E8F0] pb-3 gap-2">
-          <div>
-            <span class="marker-tag text-[#334155] text-xs font-bold uppercase block mb-1">
-              צרכנות, תחבורה, תביעות ודיונים
-            </span>
-            <h2
-              data-reveal
-              class="text-xl sm:text-2xl font-black text-[#0F172A] flex items-center gap-2"
-            >
-              <span>
-                <LineIcon name="scale" />
-              </span>{" "}
-              תביעה קטנה, כתב הגנה והכנה לדיון
-            </h2>
-            <p class="text-xs sm:text-sm font-bold text-[#334155] mt-1 mb-0">
-              כלים עצמאיים ונפרדים: הגשת תביעה כתובע, מענה כנתבע, או הכנה ליום
-              הדיון כשיש תאריך
-            </p>
-            <p class="text-xs text-[#334155] font-medium mt-0.5">
-              כלי הכנה, סדר ועימוד עובדתי (Self-Help), לא ייעוץ משפטי
-            </p>
-          </div>
-          <span class="text-xs text-[#334155] font-bold hidden sm:inline">
-            כלים עצמאיים לפי שלב
-          </span>
-        </div>
-
-        <div
-          class="svc-compact-grid grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 max-w-6xl mx-auto"
-          data-reveal-group
-        >
-          <!-- 1. אני תובע: תביעה קטנה -->
-          <a
-            href="/services/small-claim-filing/"
-            class="portal-grid-card group text-right no-underline"
-            data-service-card="small-claim"
-            style={serviceAccentInlineStyle("small-claim")}
-          >
-            <div class="flex items-center justify-between mb-1">
-              <span class="portal-card-icon">
-                <ServiceListIcon
-                  name="gavel"
-                  size="md"
-                  color="var(--service-accent)"
-                />
-              </span>
-            </div>
-            <span class="svc-card-eyebrow block text-xs font-bold text-[var(--color-sign-blue)]">
-              אני תובע
-            </span>
-            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
-              הגשת תביעה קטנה (טיוטת כתב תביעה)
-            </h3>
-            <p class="text-xs text-[#334155] font-medium">
-              כלי הכנה והסבר, לא ייעוץ משפטי
-            </p>
-            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
-              סידור כל העובדות והסעיפים לטיוטת כתב תביעה תקנית, בליווי הנחיות
-              הגשה בנט המשפט.
-            </p>
-            <span class="btn-primary w-full sm:w-auto mt-auto">
-              <span>להתחיל תביעה קטנה</span>
-              <span class="svc-cta-arrow" aria-hidden="true">
-                ←
-              </span>
-            </span>
-          </a>
-
-          <!-- 2. אני נתבע: כתב הגנה -->
-          <a
-            href="/services/statement-of-defense/"
-            class="portal-grid-card group text-right no-underline"
-            data-service-card="statement-of-defense"
-            style={serviceAccentInlineStyle("statement-of-defense")}
-          >
-            <div class="flex items-center justify-between mb-1">
-              <span class="portal-card-icon">
-                <ServiceListIcon
-                  name="shield"
-                  size="md"
-                  color="var(--service-accent)"
-                />
-              </span>
-            </div>
-            <span class="svc-card-eyebrow block text-xs font-bold text-[var(--color-sign-blue)]">
-              תבעו אותי (אני נתבע)
-            </span>
-            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
-              הגנה מתביעה קטנה (כתב הגנה)
-            </h3>
-            <p class="text-xs text-[#334155] font-medium">
-              כלי הכנה והסבר, לא ייעוץ משפטי
-            </p>
-            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
-              תבעו אתכם בתביעות קטנות? מענה מסודר ומנומק לפי סעיפי התביעה בתוך
-              חלון 30 הימים.
-            </p>
-            <span class="btn-primary w-full sm:w-auto mt-auto">
-              <span>לעריכת כתב הגנה</span>
-              <span class="svc-cta-arrow" aria-hidden="true">
-                ←
-              </span>
-            </span>
-          </a>
-
-          <!-- 3. מגיעים מוכנים: הכנה לדיון -->
-          <a
-            href="/goready/"
-            class="portal-grid-card group text-right no-underline"
-            data-service-card="goready"
-            style={serviceAccentInlineStyle("goready")}
-          >
-            <div class="flex items-center justify-between mb-1">
-              <span class="portal-card-icon">
-                <ServiceListIcon
-                  name="scale"
-                  size="md"
-                  color="var(--service-accent)"
-                />
-              </span>
-            </div>
-            <span class="svc-card-eyebrow block text-xs font-bold text-[var(--color-sign-blue)]">
-              הכנה לדיון
-            </span>
-            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
-              מגיעים מוכנים (הכנה לדיון)
-            </h3>
-            <p class="text-xs text-[#334155] font-medium">
-              כלי הכנה והסבר, לא ייעוץ משפטי
-            </p>
-            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
-              הכנה דיגיטלית לדיון משפטי, שימוע או מחלוקת: סידור חומרים, ציר זמן,
-              זיהוי סתירות ותרגול שאלות קשות.
-            </p>
-            <span class="btn-primary w-full sm:w-auto mt-auto">
-              <span>לשירות מגיעים מוכנים</span>
-              <span class="svc-cta-arrow" aria-hidden="true">
-                ←
-              </span>
-            </span>
-          </a>
-
-          <!-- 4. מגן נהג -->
-          <a
-            href="/services/driver-shield/"
-            class="portal-grid-card group text-right no-underline"
-            data-service-card="driver-shield"
-            style={serviceAccentInlineStyle("driver-shield")}
-          >
-            <div class="flex items-center justify-between mb-1">
-              <span class="portal-card-icon">
-                <ServiceListIcon
-                  name="car"
-                  size="md"
-                  color="var(--service-accent)"
-                />
-              </span>
-            </div>
-            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
-              מגן נהג וערעורים
-            </h3>
-            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
-              קיבלתם דוח תנועה או קנס חניה? אבחון עובדתי מובנה והגשת בקשה מסודרת
-              למשטרה או לעירייה.
-            </p>
-            <span class="btn-primary w-full sm:w-auto mt-auto">
-              <span>לבדיקת דוח תנועה</span>
-              <span class="svc-cta-arrow" aria-hidden="true">
-                ←
-              </span>
-            </span>
-          </a>
-
-          <!-- 5. פיצוי טיסה (חוק טיבי) -->
-          <a
-            href="/services/flight-compensation/"
-            class="portal-grid-card group text-right no-underline"
-            data-service-card="flight-compensation"
-            style={serviceAccentInlineStyle("flight-compensation")}
-          >
-            <div class="flex items-center justify-between mb-1">
-              <span class="portal-card-icon">
-                <ServiceListIcon
-                  name="plane"
-                  size="md"
-                  color="var(--service-accent)"
-                />
-              </span>
-            </div>
-            <span class="svc-card-eyebrow block text-xs font-bold text-[var(--color-sign-blue)]">
-              חוק שירותי תעופה
-            </span>
-            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
-              פיצוי טיסה — ביטול, הקדמה או עיכוב
-            </h3>
-            <p class="text-xs text-[#334155] font-medium">
-              חישוב סטטוטורי ללא הוכחת נזק (עד 3,670 ₪ לנוסע)
-            </p>
-            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
-              הטיסה בוטלה או התעכבה מעל 8 שעות? הפקת מכתב דרישה רשמי עם
-              אולטימטום 14 ימים או טיוטת תביעה קטנה.
-            </p>
-            <span class="btn-primary w-full sm:w-auto mt-auto">
-              <span>לחישוב פיצוי טיסה</span>
-              <span class="svc-cta-arrow" aria-hidden="true">
-                ←
-              </span>
-            </span>
-          </a>
-          <!-- 6. דיני עבודה וסיום העסקה -->
-          <a
-            href="/services/labor/"
-            class="portal-grid-card group text-right no-underline"
-            data-service-card="labor"
-            style={serviceAccentInlineStyle("labor")}
-          >
-            <div class="flex items-center justify-between mb-1">
-              <span class="portal-card-icon">
-                <ServiceListIcon
-                  name="briefcase"
-                  size="md"
-                  color="var(--service-accent)"
-                />
-              </span>
-            </div>
-            <span class="svc-card-eyebrow block text-xs font-bold text-[var(--color-sign-blue)]">
-              דיני עבודה וסיום העסקה
-            </span>
-            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
-              התפטרות, הודעה מוקדמת והגנת שכר
-            </h3>
-            <p class="text-xs text-[#334155] font-medium">
-              חישובים ומכתבים סטטוטוריים לפי חוקי העבודה
-            </p>
-            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
-              הודעה מוקדמת, התפטרות בדין מפוטר (סעיף 11(א)), עילות מיוחדות
-              (בריאות/לידה/מגורים), שכר מולן וזימון לשימוע.
-            </p>
-            <span class="btn-primary w-full sm:w-auto mt-auto">
-              <span>לפורטל דיני עבודה</span>
-              <span class="svc-cta-arrow" aria-hidden="true">
-                ←
-              </span>
-            </span>
-          </a>
-          <!-- 7-9. Consumer compensation and demand-letter response (added 2026-11-05) -->
-          <a
-            href="/services/consumer/spam/"
-            class="portal-grid-card group text-right no-underline"
-            data-service-card="consumer"
-            style={serviceAccentInlineStyle("consumer")}
-          >
-            <div class="flex items-center justify-between mb-1">
-              <span class="portal-card-icon">
-                <ServiceListIcon
-                  name="spam"
-                  size="md"
-                  color="var(--service-accent)"
-                />
-              </span>
-            </div>
-            <span class="svc-card-eyebrow block text-xs font-bold text-[var(--color-sign-blue)]">
-              חוק התקשורת, סעיף 30א
-            </span>
-            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
-              פיצוי על הודעות ספאם
-            </h3>
-            <p class="text-xs text-[#334155] font-medium">
-              עד 1,000 ₪ לכל הודעה, ללא הוכחת נזק
-            </p>
-            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
-              קיבלתם הודעת SMS פרסומית, אימייל שיווקי או צינתוק מבלי שנתתם הסכמה
-              בכתב? החוק מאפשר לדרוש פיצוי סטטוטורי ללא הוכחת נזק.
-            </p>
-            <span class="btn-primary w-full sm:w-auto mt-auto">
-              <span>למכתב דרישה על ספאם</span>
-              <span class="svc-cta-arrow" aria-hidden="true">
-                ←
-              </span>
-            </span>
-          </a>
-          <a
-            href="/services/consumer/technician/"
-            class="portal-grid-card group text-right no-underline"
-            data-service-card="consumer"
-            style={serviceAccentInlineStyle("consumer")}
-          >
-            <div class="flex items-center justify-between mb-1">
-              <span class="portal-card-icon">
-                <ServiceListIcon
-                  name="wrench"
-                  size="md"
-                  color="var(--service-accent)"
-                />
-              </span>
-            </div>
-            <span class="svc-card-eyebrow block text-xs font-bold text-[var(--color-sign-blue)]">
-              סעיף 18א לחוק הגנת הצרכן
-            </span>
-            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
-              פיצוי על איחור טכנאי
-            </h3>
-            <p class="text-xs text-[#334155] font-medium">
-              300 ₪ מעל שעתיים, 600 ₪ מעל 3 שעות
-            </p>
-            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
-              המתנתם לטכנאי של חברת תקשורת, גז, חשמל או מוצרי חשמל והוא איחר
-              מעבר לשעתיים? החוק קובע פיצוי כספי לדוגמה ללא הוכחת נזק.
-            </p>
-            <span class="btn-primary w-full sm:w-auto mt-auto">
-              <span>לחישוב הפיצוי</span>
-              <span class="svc-cta-arrow" aria-hidden="true">
-                ←
-              </span>
-            </span>
-          </a>
-          <a
-            href="/services/demand-letter-response/"
-            class="portal-grid-card group text-right no-underline"
-            data-service-card="demand-letter"
-            style={serviceAccentInlineStyle("demand-letter")}
-          >
-            <div class="flex items-center justify-between mb-1">
-              <span class="portal-card-icon">
-                <ServiceListIcon
-                  name="mail"
-                  size="md"
-                  color="var(--service-accent)"
-                />
-              </span>
-            </div>
-            <span class="svc-card-eyebrow block text-xs font-bold text-[var(--color-sign-blue)]">
-              קיבלתם מכתב התראה
-            </span>
-            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
-              מענה למכתב התראה לפני תביעה
-            </h3>
-            <p class="text-xs text-[#334155] font-medium">
-              מכתב תשובה עובדתי ומנומק
-            </p>
-            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
-              קיבלתם מכתב התראה, דרישת תשלום מחברת גבייה או התראה מתאגיד? מכתב
-              תשובה שקול יכול לעצור את ההליך לפני בית המשפט.
-            </p>
-            <span class="btn-primary w-full sm:w-auto mt-auto">
-              <span>למענה על מכתב התראה</span>
-              <span class="svc-cta-arrow" aria-hidden="true">
-                ←
-              </span>
-            </span>
-          </a>
-        </div>
-
-        <p class="mt-4 max-w-6xl mx-auto text-xs sm:text-sm text-[#334155] leading-relaxed text-right">
-          מדריכי הכנה לתביעה קטנה לפי סוג מקרה:{" "}
-          <a
-            href="/services/small-claims/guides/flight-delay/"
-            class="font-semibold text-[var(--color-sign-blue)] hover:underline"
-          >
-            טיסה שבוטלה או התעכבה
-          </a>
-          {" · "}
-          <a
-            href="/services/small-claims/guides/garage-vehicle/"
-            class="font-semibold text-[var(--color-sign-blue)] hover:underline"
-          >
-            מוסך ורכב
-          </a>
-          {" · "}
-          <a
-            href="/services/small-claims/guides/rent-deposit/"
-            class="font-semibold text-[var(--color-sign-blue)] hover:underline"
-          >
-            שכירות ופיקדון
-          </a>
-          {" · "}
-          <a
-            href="/services/small-claims/guides/late-delivery/"
-            class="font-semibold text-[var(--color-sign-blue)] hover:underline"
-          >
-            איחור באספקה
-          </a>
-          {" · "}
-          <a
-            href="/services/small-claims/guides/technician-no-show/"
-            class="font-semibold text-[var(--color-sign-blue)] hover:underline"
-          >
-            טכנאי שלא הגיע
-          </a>
-        </p>
-      </section>
-
-      <!-- 4. הגהה, עריכה ומאמרים לבלוג -->
-      <section
-        id="content-writing"
-        class="compact-block hub-fam scroll-mt-24 sm:scroll-mt-28"
-      >
-        <div class="mb-5 border-b border-[#E6DDD6] pb-4 text-right">
-          <span class="marker-tag text-[#6B5344] text-sm font-bold block mb-1.5">
-            חוזים, הסכמים וכתיבה עסקית
-          </span>
-          <h2
-            data-reveal
-            class="text-2xl sm:text-3xl font-black text-[#1E242B] flex items-center gap-2.5 m-0"
-          >
-            <span aria-hidden="true">
-              <LineIcon name="folder" />
-            </span>
-            <span>כל מסמך ומסמך – בדיקת חוזים, מכתבים ותוכן</span>
-          </h2>
-          <p class="text-sm sm:text-base text-[#1E242B]/80 leading-relaxed mt-2 m-0 max-w-3xl text-right">
-            בדיקת חוזה לפני חתימה וכלים מקצועיים לניסוח הסכמים, מכתבים רשמיים,
-            הגהה ומאמרים.
-          </p>
-        </div>
-
-        <div
-          class="svc-compact-grid grid grid-cols-2 gap-3 sm:gap-4 max-w-4xl mx-auto"
-          data-reveal-group
-        >
-          <!-- לפני שחותמים · בדיקת חוזה -->
-          <a
-            href="/services/before-you-sign/"
-            class="portal-grid-card group text-right no-underline"
-            data-service-card="documents"
-            style={serviceAccentInlineStyle("documents")}
-          >
-            <div class="flex items-center justify-between mb-1">
-              <span class="portal-card-icon">
-                <ServiceListIcon
-                  name="contract"
-                  size="md"
-                  color="var(--service-accent)"
-                />
-              </span>
-            </div>
-            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
-              לפני שחותמים · בדיקת חוזה
-            </h3>
-            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
-              לראות לפני החתימה אם מה שכתוב בחוזה תואם למה שסוכם איתכם.
-            </p>
-            <span class="btn-primary w-full sm:w-auto mt-auto">
-              <span>לבדיקת חוזה</span>
-              <span class="svc-cta-arrow" aria-hidden="true">
-                ←
-              </span>
-            </span>
-          </a>
-
-          <!-- כל מסמך ומסמך: מכתבים והסכמים -->
-          <a
-            href="/documents/"
-            class="portal-grid-card group text-right no-underline"
-            data-service-card="documents"
-            style={serviceAccentInlineStyle("documents")}
-          >
-            <div class="flex items-center justify-between mb-1">
-              <span class="portal-card-icon">
-                <ServiceListIcon
-                  name="folder"
-                  size="md"
-                  color="var(--service-accent)"
-                />
-              </span>
-            </div>
-            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
-              כל מסמך ומסמך: מכתבים והסכמים
-            </h3>
-            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
-              הסכמים, מכתבים, הגהה ומאמרים
-            </p>
-            <span class="btn-primary w-full sm:w-auto mt-auto">
-              <span>למרכז המסמכים</span>
-              <span class="svc-cta-arrow" aria-hidden="true">
-                ←
-              </span>
-            </span>
-          </a>
-
-          <!-- הגהה וליטוש ניסוחים -->
-          <a
-            href="/documents/proofreading/"
-            class="portal-grid-card group text-right no-underline"
-            data-service-card="documents"
-            style={serviceAccentInlineStyle("documents")}
-          >
-            <div class="flex items-center justify-between mb-1">
-              <span class="portal-card-icon">
-                <ServiceListIcon
-                  name="pen"
-                  size="md"
-                  color="var(--service-accent)"
-                />
-              </span>
-            </div>
-            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
-              הגהה וליטוש ניסוחים
-            </h3>
-            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
-              הגהה וליטוש של כל טקסט, בטון שבוחרים, עם פירוט של כל תיקון דקדוק,
-              פיסוק וסגנון.
-            </p>
-            <span class="btn-primary text-white w-full sm:w-auto mt-auto">
-              <span class="text-white">להגהה וליטוש</span>
-              <span class="text-white" aria-hidden="true">
-                ←
-              </span>
-            </span>
-          </a>
-
-          <!-- מחולל מאמרים לבלוג -->
-          <a
-            href="/documents/articles/"
-            class="portal-grid-card group text-right no-underline"
-            data-service-card="documents"
-            style={serviceAccentInlineStyle("documents")}
-          >
-            <div class="flex items-center justify-between mb-1">
-              <span class="portal-card-icon">
-                <ServiceListIcon
-                  name="article"
-                  size="md"
-                  color="var(--service-accent)"
-                />
-              </span>
-            </div>
-            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
-              מחולל מאמרים לבלוג
-            </h3>
-            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
-              מחולל מאמרים מקצועי לבלוג לפי מה שהלקוחות מחפשים בגוגל, כולל
-              תיאורי מטא ופוסט לרשתות.
-            </p>
-            <span class="btn-primary text-white w-full sm:w-auto mt-auto">
-              <span class="text-white">למחולל מאמרים</span>
-              <span class="text-white" aria-hidden="true">
-                ←
-              </span>
-            </span>
-          </a>
-        </div>
-      </section>
-
       <!-- 1. מסלולי קורות חיים -->
       <section
         id="career-cv"
@@ -1757,6 +1000,555 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
           </a>
         </div>
       </section>
+
+      <!-- 4. הגהה, עריכה ומאמרים לבלוג -->
+      <section
+        id="content-writing"
+        class="compact-block hub-fam scroll-mt-24 sm:scroll-mt-28"
+      >
+        <div class="mb-5 border-b border-[#E6DDD6] pb-4 text-right">
+          <span class="marker-tag text-[#6B5344] text-sm font-bold block mb-1.5">
+            חוזים, הסכמים וכתיבה עסקית
+          </span>
+          <h2
+            data-reveal
+            class="text-2xl sm:text-3xl font-black text-[#1E242B] flex items-center gap-2.5 m-0"
+          >
+            <span aria-hidden="true">
+              <LineIcon name="folder" />
+            </span>
+            <span>כל מסמך ומסמך – בדיקת חוזים, מכתבים ותוכן</span>
+          </h2>
+          <p class="text-sm sm:text-base text-[#1E242B]/80 leading-relaxed mt-2 m-0 max-w-3xl text-right">
+            בדיקת חוזה לפני חתימה וכלים מקצועיים לניסוח הסכמים, מכתבים רשמיים,
+            הגהה ומאמרים.
+          </p>
+        </div>
+
+        <div
+          class="svc-compact-grid grid grid-cols-2 gap-3 sm:gap-4 max-w-4xl mx-auto"
+          data-reveal-group
+        >
+          <!-- לפני שחותמים · בדיקת חוזה -->
+          <a
+            href="/services/before-you-sign/"
+            class="portal-grid-card group text-right no-underline"
+            data-service-card="documents"
+            style={serviceAccentInlineStyle("documents")}
+          >
+            <div class="flex items-center justify-between mb-1">
+              <span class="portal-card-icon">
+                <ServiceListIcon
+                  name="contract"
+                  size="md"
+                  color="var(--service-accent)"
+                />
+              </span>
+            </div>
+            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
+              לפני שחותמים · בדיקת חוזה
+            </h3>
+            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
+              לראות לפני החתימה אם מה שכתוב בחוזה תואם למה שסוכם איתכם.
+            </p>
+            <span class="btn-primary w-full sm:w-auto mt-auto">
+              <span>לבדיקת חוזה</span>
+              <span class="svc-cta-arrow" aria-hidden="true">
+                ←
+              </span>
+            </span>
+          </a>
+
+          <!-- כל מסמך ומסמך: מכתבים והסכמים -->
+          <a
+            href="/documents/"
+            class="portal-grid-card group text-right no-underline"
+            data-service-card="documents"
+            style={serviceAccentInlineStyle("documents")}
+          >
+            <div class="flex items-center justify-between mb-1">
+              <span class="portal-card-icon">
+                <ServiceListIcon
+                  name="folder"
+                  size="md"
+                  color="var(--service-accent)"
+                />
+              </span>
+            </div>
+            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
+              כל מסמך ומסמך: מכתבים והסכמים
+            </h3>
+            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
+              הסכמים, מכתבים, הגהה ומאמרים
+            </p>
+            <span class="btn-primary w-full sm:w-auto mt-auto">
+              <span>למרכז המסמכים</span>
+              <span class="svc-cta-arrow" aria-hidden="true">
+                ←
+              </span>
+            </span>
+          </a>
+
+          <!-- הגהה וליטוש ניסוחים -->
+          <a
+            href="/documents/proofreading/"
+            class="portal-grid-card group text-right no-underline"
+            data-service-card="documents"
+            style={serviceAccentInlineStyle("documents")}
+          >
+            <div class="flex items-center justify-between mb-1">
+              <span class="portal-card-icon">
+                <ServiceListIcon
+                  name="pen"
+                  size="md"
+                  color="var(--service-accent)"
+                />
+              </span>
+            </div>
+            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
+              הגהה וליטוש ניסוחים
+            </h3>
+            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
+              הגהה וליטוש של כל טקסט, בטון שבוחרים, עם פירוט של כל תיקון דקדוק,
+              פיסוק וסגנון.
+            </p>
+            <span class="btn-primary text-white w-full sm:w-auto mt-auto">
+              <span class="text-white">להגהה וליטוש</span>
+              <span class="text-white" aria-hidden="true">
+                ←
+              </span>
+            </span>
+          </a>
+
+          <!-- מחולל מאמרים לבלוג -->
+          <a
+            href="/documents/articles/"
+            class="portal-grid-card group text-right no-underline"
+            data-service-card="documents"
+            style={serviceAccentInlineStyle("documents")}
+          >
+            <div class="flex items-center justify-between mb-1">
+              <span class="portal-card-icon">
+                <ServiceListIcon
+                  name="article"
+                  size="md"
+                  color="var(--service-accent)"
+                />
+              </span>
+            </div>
+            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
+              מחולל מאמרים לבלוג
+            </h3>
+            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
+              מחולל מאמרים מקצועי לבלוג לפי מה שהלקוחות מחפשים בגוגל, כולל
+              תיאורי מטא ופוסט לרשתות.
+            </p>
+            <span class="btn-primary text-white w-full sm:w-auto mt-auto">
+              <span class="text-white">למחולל מאמרים</span>
+              <span class="text-white" aria-hidden="true">
+                ←
+              </span>
+            </span>
+          </a>
+        </div>
+      </section>
+
+      <!-- 2. תביעות, הגנה, הכנה לדיון וזכויות -->
+      <section
+        id="goready-claims"
+        class="compact-block hub-fam scroll-mt-24 sm:scroll-mt-28"
+      >
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-5 border-b border-[#E2E8F0] pb-3 gap-2">
+          <div>
+            <span class="marker-tag text-[#334155] text-xs font-bold uppercase block mb-1">
+              צרכנות, תחבורה, תביעות ודיונים
+            </span>
+            <h2
+              data-reveal
+              class="text-xl sm:text-2xl font-black text-[#0F172A] flex items-center gap-2"
+            >
+              <span>
+                <LineIcon name="scale" />
+              </span>{" "}
+              תביעה קטנה, כתב הגנה והכנה לדיון
+            </h2>
+            <p class="text-xs sm:text-sm font-bold text-[#334155] mt-1 mb-0">
+              כלים עצמאיים ונפרדים: הגשת תביעה כתובע, מענה כנתבע, או הכנה ליום
+              הדיון כשיש תאריך
+            </p>
+            <p class="text-xs text-[#334155] font-medium mt-0.5">
+              כלי הכנה, סדר ועימוד עובדתי (Self-Help), לא ייעוץ משפטי
+            </p>
+          </div>
+          <span class="text-xs text-[#334155] font-bold hidden sm:inline">
+            כלים עצמאיים לפי שלב
+          </span>
+        </div>
+
+        <div
+          class="svc-compact-grid grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 max-w-6xl mx-auto"
+          data-reveal-group
+        >
+          <!-- 1. אני תובע: תביעה קטנה -->
+          <a
+            href="/services/small-claim-filing/"
+            class="portal-grid-card group text-right no-underline"
+            data-service-card="small-claim"
+            style={serviceAccentInlineStyle("small-claim")}
+          >
+            <div class="flex items-center justify-between mb-1">
+              <span class="portal-card-icon">
+                <ServiceListIcon
+                  name="gavel"
+                  size="md"
+                  color="var(--service-accent)"
+                />
+              </span>
+            </div>
+            <span class="svc-card-eyebrow block text-xs font-bold text-[var(--color-sign-blue)]">
+              אני תובע
+            </span>
+            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
+              הגשת תביעה קטנה (טיוטת כתב תביעה)
+            </h3>
+            <p class="text-xs text-[#334155] font-medium">
+              כלי הכנה והסבר, לא ייעוץ משפטי
+            </p>
+            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
+              סידור כל העובדות והסעיפים לטיוטת כתב תביעה תקנית, בליווי הנחיות
+              הגשה בנט המשפט.
+            </p>
+            <span class="btn-primary w-full sm:w-auto mt-auto">
+              <span>להתחיל תביעה קטנה</span>
+              <span class="svc-cta-arrow" aria-hidden="true">
+                ←
+              </span>
+            </span>
+          </a>
+
+          <!-- 2. אני נתבע: כתב הגנה -->
+          <a
+            href="/services/statement-of-defense/"
+            class="portal-grid-card group text-right no-underline"
+            data-service-card="statement-of-defense"
+            style={serviceAccentInlineStyle("statement-of-defense")}
+          >
+            <div class="flex items-center justify-between mb-1">
+              <span class="portal-card-icon">
+                <ServiceListIcon
+                  name="shield"
+                  size="md"
+                  color="var(--service-accent)"
+                />
+              </span>
+            </div>
+            <span class="svc-card-eyebrow block text-xs font-bold text-[var(--color-sign-blue)]">
+              תבעו אותי (אני נתבע)
+            </span>
+            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
+              הגנה מתביעה קטנה (כתב הגנה)
+            </h3>
+            <p class="text-xs text-[#334155] font-medium">
+              כלי הכנה והסבר, לא ייעוץ משפטי
+            </p>
+            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
+              תבעו אתכם בתביעות קטנות? מענה מסודר ומנומק לפי סעיפי התביעה בתוך
+              חלון 30 הימים.
+            </p>
+            <span class="btn-primary w-full sm:w-auto mt-auto">
+              <span>לעריכת כתב הגנה</span>
+              <span class="svc-cta-arrow" aria-hidden="true">
+                ←
+              </span>
+            </span>
+          </a>
+
+          <!-- 3. מגיעים מוכנים: הכנה לדיון -->
+          <a
+            href="/goready/"
+            class="portal-grid-card group text-right no-underline"
+            data-service-card="goready"
+            style={serviceAccentInlineStyle("goready")}
+          >
+            <div class="flex items-center justify-between mb-1">
+              <span class="portal-card-icon">
+                <ServiceListIcon
+                  name="scale"
+                  size="md"
+                  color="var(--service-accent)"
+                />
+              </span>
+            </div>
+            <span class="svc-card-eyebrow block text-xs font-bold text-[var(--color-sign-blue)]">
+              הכנה לדיון
+            </span>
+            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
+              מגיעים מוכנים (הכנה לדיון)
+            </h3>
+            <p class="text-xs text-[#334155] font-medium">
+              כלי הכנה והסבר, לא ייעוץ משפטי
+            </p>
+            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
+              הכנה דיגיטלית לדיון משפטי, שימוע או מחלוקת: סידור חומרים, ציר זמן,
+              זיהוי סתירות ותרגול שאלות קשות.
+            </p>
+            <span class="btn-primary w-full sm:w-auto mt-auto">
+              <span>לשירות מגיעים מוכנים</span>
+              <span class="svc-cta-arrow" aria-hidden="true">
+                ←
+              </span>
+            </span>
+          </a>
+
+          <!-- 4. מגן נהג -->
+          <a
+            href="/services/driver-shield/"
+            class="portal-grid-card group text-right no-underline"
+            data-service-card="driver-shield"
+            style={serviceAccentInlineStyle("driver-shield")}
+          >
+            <div class="flex items-center justify-between mb-1">
+              <span class="portal-card-icon">
+                <ServiceListIcon
+                  name="car"
+                  size="md"
+                  color="var(--service-accent)"
+                />
+              </span>
+            </div>
+            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
+              מגן נהג וערעורים
+            </h3>
+            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
+              קיבלתם דוח תנועה או קנס חניה? אבחון עובדתי מובנה והגשת בקשה מסודרת
+              למשטרה או לעירייה.
+            </p>
+            <span class="btn-primary w-full sm:w-auto mt-auto">
+              <span>לבדיקת דוח תנועה</span>
+              <span class="svc-cta-arrow" aria-hidden="true">
+                ←
+              </span>
+            </span>
+          </a>
+
+          <!-- 5. פיצוי טיסה (חוק טיבי) -->
+          <a
+            href="/services/flight-compensation/"
+            class="portal-grid-card group text-right no-underline"
+            data-service-card="flight-compensation"
+            style={serviceAccentInlineStyle("flight-compensation")}
+          >
+            <div class="flex items-center justify-between mb-1">
+              <span class="portal-card-icon">
+                <ServiceListIcon
+                  name="plane"
+                  size="md"
+                  color="var(--service-accent)"
+                />
+              </span>
+            </div>
+            <span class="svc-card-eyebrow block text-xs font-bold text-[var(--color-sign-blue)]">
+              חוק שירותי תעופה
+            </span>
+            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
+              פיצוי טיסה — ביטול, הקדמה או עיכוב
+            </h3>
+            <p class="text-xs text-[#334155] font-medium">
+              חישוב סטטוטורי ללא הוכחת נזק (עד 3,670 ₪ לנוסע)
+            </p>
+            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
+              הטיסה בוטלה או התעכבה מעל 8 שעות? הפקת מכתב דרישה רשמי עם
+              אולטימטום 14 ימים או טיוטת תביעה קטנה.
+            </p>
+            <span class="btn-primary w-full sm:w-auto mt-auto">
+              <span>לחישוב פיצוי טיסה</span>
+              <span class="svc-cta-arrow" aria-hidden="true">
+                ←
+              </span>
+            </span>
+          </a>
+          <!-- 6. דיני עבודה וסיום העסקה -->
+          <a
+            href="/services/labor/"
+            class="portal-grid-card group text-right no-underline"
+            data-service-card="labor"
+            style={serviceAccentInlineStyle("labor")}
+          >
+            <div class="flex items-center justify-between mb-1">
+              <span class="portal-card-icon">
+                <ServiceListIcon
+                  name="briefcase"
+                  size="md"
+                  color="var(--service-accent)"
+                />
+              </span>
+            </div>
+            <span class="svc-card-eyebrow block text-xs font-bold text-[var(--color-sign-blue)]">
+              דיני עבודה וסיום העסקה
+            </span>
+            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
+              התפטרות, הודעה מוקדמת והגנת שכר
+            </h3>
+            <p class="text-xs text-[#334155] font-medium">
+              חישובים ומכתבים סטטוטוריים לפי חוקי העבודה
+            </p>
+            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
+              הודעה מוקדמת, התפטרות בדין מפוטר (סעיף 11(א)), עילות מיוחדות
+              (בריאות/לידה/מגורים), שכר מולן וזימון לשימוע.
+            </p>
+            <span class="btn-primary w-full sm:w-auto mt-auto">
+              <span>לפורטל דיני עבודה</span>
+              <span class="svc-cta-arrow" aria-hidden="true">
+                ←
+              </span>
+            </span>
+          </a>
+          <!-- 7-9. Consumer compensation and demand-letter response (added 2026-11-05) -->
+          <a
+            href="/services/consumer/spam/"
+            class="portal-grid-card group text-right no-underline"
+            data-service-card="consumer"
+            style={serviceAccentInlineStyle("consumer")}
+          >
+            <div class="flex items-center justify-between mb-1">
+              <span class="portal-card-icon">
+                <ServiceListIcon
+                  name="spam"
+                  size="md"
+                  color="var(--service-accent)"
+                />
+              </span>
+            </div>
+            <span class="svc-card-eyebrow block text-xs font-bold text-[var(--color-sign-blue)]">
+              חוק התקשורת, סעיף 30א
+            </span>
+            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
+              פיצוי על הודעות ספאם
+            </h3>
+            <p class="text-xs text-[#334155] font-medium">
+              עד 1,000 ₪ לכל הודעה, ללא הוכחת נזק
+            </p>
+            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
+              קיבלתם הודעת SMS פרסומית, אימייל שיווקי או צינתוק מבלי שנתתם הסכמה
+              בכתב? החוק מאפשר לדרוש פיצוי סטטוטורי ללא הוכחת נזק.
+            </p>
+            <span class="btn-primary w-full sm:w-auto mt-auto">
+              <span>למכתב דרישה על ספאם</span>
+              <span class="svc-cta-arrow" aria-hidden="true">
+                ←
+              </span>
+            </span>
+          </a>
+          <a
+            href="/services/consumer/technician/"
+            class="portal-grid-card group text-right no-underline"
+            data-service-card="consumer"
+            style={serviceAccentInlineStyle("consumer")}
+          >
+            <div class="flex items-center justify-between mb-1">
+              <span class="portal-card-icon">
+                <ServiceListIcon
+                  name="wrench"
+                  size="md"
+                  color="var(--service-accent)"
+                />
+              </span>
+            </div>
+            <span class="svc-card-eyebrow block text-xs font-bold text-[var(--color-sign-blue)]">
+              סעיף 18א לחוק הגנת הצרכן
+            </span>
+            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
+              פיצוי על איחור טכנאי
+            </h3>
+            <p class="text-xs text-[#334155] font-medium">
+              300 ₪ מעל שעתיים, 600 ₪ מעל 3 שעות
+            </p>
+            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
+              המתנתם לטכנאי של חברת תקשורת, גז, חשמל או מוצרי חשמל והוא איחר
+              מעבר לשעתיים? החוק קובע פיצוי כספי לדוגמה ללא הוכחת נזק.
+            </p>
+            <span class="btn-primary w-full sm:w-auto mt-auto">
+              <span>לחישוב הפיצוי</span>
+              <span class="svc-cta-arrow" aria-hidden="true">
+                ←
+              </span>
+            </span>
+          </a>
+          <a
+            href="/services/demand-letter-response/"
+            class="portal-grid-card group text-right no-underline"
+            data-service-card="demand-letter"
+            style={serviceAccentInlineStyle("demand-letter")}
+          >
+            <div class="flex items-center justify-between mb-1">
+              <span class="portal-card-icon">
+                <ServiceListIcon
+                  name="mail"
+                  size="md"
+                  color="var(--service-accent)"
+                />
+              </span>
+            </div>
+            <span class="svc-card-eyebrow block text-xs font-bold text-[var(--color-sign-blue)]">
+              קיבלתם מכתב התראה
+            </span>
+            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
+              מענה למכתב התראה לפני תביעה
+            </h3>
+            <p class="text-xs text-[#334155] font-medium">
+              מכתב תשובה עובדתי ומנומק
+            </p>
+            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
+              קיבלתם מכתב התראה, דרישת תשלום מחברת גבייה או התראה מתאגיד? מכתב
+              תשובה שקול יכול לעצור את ההליך לפני בית המשפט.
+            </p>
+            <span class="btn-primary w-full sm:w-auto mt-auto">
+              <span>למענה על מכתב התראה</span>
+              <span class="svc-cta-arrow" aria-hidden="true">
+                ←
+              </span>
+            </span>
+          </a>
+        </div>
+
+        <p class="mt-4 max-w-6xl mx-auto text-xs sm:text-sm text-[#334155] leading-relaxed text-right">
+          מדריכי הכנה לתביעה קטנה לפי סוג מקרה:{" "}
+          <a
+            href="/services/small-claims/guides/flight-delay/"
+            class="font-semibold text-[var(--color-sign-blue)] hover:underline"
+          >
+            טיסה שבוטלה או התעכבה
+          </a>
+          {" · "}
+          <a
+            href="/services/small-claims/guides/garage-vehicle/"
+            class="font-semibold text-[var(--color-sign-blue)] hover:underline"
+          >
+            מוסך ורכב
+          </a>
+          {" · "}
+          <a
+            href="/services/small-claims/guides/rent-deposit/"
+            class="font-semibold text-[var(--color-sign-blue)] hover:underline"
+          >
+            שכירות ופיקדון
+          </a>
+          {" · "}
+          <a
+            href="/services/small-claims/guides/late-delivery/"
+            class="font-semibold text-[var(--color-sign-blue)] hover:underline"
+          >
+            איחור באספקה
+          </a>
+          {" · "}
+          <a
+            href="/services/small-claims/guides/technician-no-show/"
+            class="font-semibold text-[var(--color-sign-blue)] hover:underline"
+          >
+            טכנאי שלא הגיע
+          </a>
+        </p>
+      </section>
     </div>
 
     <!-- Related Articles -->
@@ -1874,6 +1666,21 @@ const servicesLegalExits = LEGAL_EXITS.map((ex) => ({
   .hub-jump:focus-visible {
     outline: 2px solid var(--service-accent, var(--color-sign-blue));
     outline-offset: 2px;
+  }
+
+  /* One hue per wing instead of a different color per card (palette 19.12.2026; CLAUDE.md rule 3). */
+  .portal-grid-card,
+  .hub-jump {
+    --service-accent: #3f4a28 !important;
+    --service-accent-strong: #2b331b !important;
+    --service-accent-tint: #f4f6ee !important;
+    --service-accent-border: #c8d0b4 !important;
+  }
+  :is(#career-cv, #b2b-database) .portal-grid-card {
+    --service-accent: #8f3f2c !important;
+    --service-accent-strong: #6e3226 !important;
+    --service-accent-tint: #fbf3ef !important;
+    --service-accent-border: #e6cfc6 !important;
   }
 
   .svc-flag-card {

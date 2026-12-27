@@ -1,0 +1,73 @@
+#!/usr/bin/env node
+/**
+ * Locked decisions (Oded, 27.12.2026: "ליישר קו אחת ולתמיד").
+ * Each item below was approved, shipped, and then lost in a later merge. This runs on the built site inside
+ * deploy-guard, so a deploy that drops one of them stops. Change a check only when Oded changes the decision.
+ */
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+import vm from "node:vm";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const dist = join(root, "dist");
+const errors = [];
+const bad = (m) => errors.push(m);
+const page = (p) => {
+  const f = join(dist, p, "index.html");
+  if (!existsSync(f)) { bad(`page missing: /${p}`); return ""; }
+  return readFileSync(f, "utf8");
+};
+const mainOf = (h) => h.slice(h.indexOf('id="main-content"'), h.indexOf("</main>"));
+const files = (dir, ext) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(join(dir, e.name), ext) : e.name.endsWith(ext) ? [join(dir, e.name)] : []));
+
+// 1. Every inline script on every page parses. (A TypeScript "as" in an inline script killed the whole
+//    "בצומת החלטות" form on the live site and no check noticed.)
+for (const f of files(dist, ".html")) {
+  for (const m of readFileSync(f, "utf8").matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {
+    if (/\bsrc=|type="(?!text\/javascript)/.test(m[1]) || !m[2].trim()) continue;
+    try { new vm.Script(m[2]); } catch (e) { bad(`broken inline script in ${relative(dist, f)}: ${e.message}`); }
+  }
+}
+
+// 2. The 3D motion engine is on the page (dropped by the 26.12 merge).
+const home = page("");
+for (const [name, h] of [["home", home], ["services", page("services")], ["blog", page("blog")], ["ar/services", page("ar/services")]]) {
+  if (h && !h.includes("initMotion3D")) bad(`3D motion engine is not loaded on ${name}`);
+}
+
+// 3. אספלט שטח and אספלט ליגל are separate, and שטח is in Oded's order.
+const FIELD = ["/services/lectures/", "/services/cv/", "/services/right-timing/", "/database/", "/tools/interview-questions/", "/shetach/jobs/"];
+const LEGAL = ["/services/small-claim-filing/", "/services/statement-of-defense/", "/services/driver-shield/", "/goready/"];
+const block = (h, label) => { const i = h.indexOf(`aria-label="${label}`); return i < 0 ? "" : h.slice(i, h.indexOf("</section>", i)); };
+const fieldTop = block(home, "אספלט שטח: השירותים המרכזיים");
+const legalTop = block(home, "אספלט ליגל: השירותים המרכזיים");
+const inOrder = (h, list) => { const ix = list.map((x) => h.indexOf(`href="${x}"`)); return ix.every((v, i) => v >= 0 && (i === 0 || v > ix[i - 1])); };
+if (!inOrder(fieldTop, FIELD)) bad("home: אספלט שטח is missing a service or is not in order (lecture, CV, crossroads, database, interview, jobs)");
+if (!inOrder(legalTop, LEGAL)) bad("home: אספלט ליגל block is missing a service");
+if (LEGAL.some((x) => fieldTop.includes(`href="${x}"`))) bad("home: a legal service is inside the אספלט שטח block");
+if (FIELD.some((x) => legalTop.includes(`href="${x}"`))) bad("home: a field service is inside the אספלט ליגל block");
+
+// 4. "בצומת החלטות" keeps its photo banner.
+for (const p of ["", "shetach"]) if (!page(p).includes("xr-banner")) bad(`crossroads banner missing on /${p}`);
+
+// 5. Arabic service pages have photos.
+for (const p of ["ar/services", "ar/cv", "ar/goready", "ar/documents", "ar/services/driver-shield", "ar/services/small-claim-filing", "ar/services/statement-of-defense", "ar/services/before-you-sign", "ar/services/contract-construction", "ar/services/employer-claim"]) {
+  if (!mainOf(page(p)).includes("<img")) bad(`Arabic page without any photo: /${p}/`);
+}
+
+// 6. The assistant opens large on a computer.
+const js = files(dist, ".js").map((f) => readFileSync(f, "utf8")).join("\n") + home;
+if (!js.includes("oded_auto_opened")) bad("the assistant no longer opens by itself on desktop");
+
+// 7. Lecture page: no "חמש תחנות" (24.12.2026). Ceramics series: no Blogger/supplier-logo images.
+if (/חמש תחנות/.test(mainOf(page("services/lectures")))) bad('lecture page says "חמש תחנות" again');
+for (const s of ["ceramic-vs-porcelain", "bevel-rectified-non-rectified", "thin-gauged-porcelain", "full-body-vs-20mm", "variation-faces", "pool-tiles", "country-of-origin", "tile-names"]) {
+  if (/<img[^>]+googleusercontent/.test(mainOf(page(`blog/${s}`)))) bad(`supplier/Blogger image is back in /blog/${s}/`);
+}
+
+if (errors.length) {
+  console.error(`locked-features: ${errors.length} problem(s)\n - ${errors.join("\n - ")}`);
+  process.exit(1);
+}
+console.log("locked-features: ok");
