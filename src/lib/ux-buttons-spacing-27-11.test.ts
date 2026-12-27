@@ -24,7 +24,7 @@ test("buttons: one size, type and radius for every main action button", () => {
 test("buttons: one hover (mouse only) and one press, none under reduced motion", () => {
   assert.match(block, /@media \(hover: hover\) and \(pointer: fine\) \{[\s\S]{0,700}:hover \{\s*transform: translateY\(-3px\) !important;/);
   assert.match(block, /:active \{\s*transform: translateY\(0\) scale\(0\.98\) !important;/);
-  assert.match(block, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]{0,900}html #main-content[\s\S]{0,700}transform: none !important; \}/);
+  assert.match(block, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]{0,900}html #main-content[\s\S]{0,700}transform: none !important;\s*\}/);
   assert.ok(block.includes("html.ah-stop-motion #main-content"), "site stop-motion switch also stops the lift");
 });
 

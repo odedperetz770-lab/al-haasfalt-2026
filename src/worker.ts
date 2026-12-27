@@ -3112,16 +3112,13 @@ interface CheckoutQuote {
   coupon?: string;
   /** B2B directory: the business category the buyer chose (recorded on the grant). */
   category?: string;
-  /** The buyer ticked SelfHelpAck in the payment box (required, see SELF_HELP_ACK_EXEMPT). */
+  /** The buyer ticked SelfHelpAck in the payment box (required for every service). */
   selfHelpAck?: boolean;
   /** data-ack-version of the wording they ticked. */
   ackVersion?: string;
   /** Service request this payment belongs to, when the page has one. */
   requestId?: string;
 }
-
-/** Services whose payment box has no SelfHelpAck (not a document or a legal-type tool). */
-const SELF_HELP_ACK_EXEMPT = new Set(["whatsapp_assistant"]);
 
 /** Category ids are slugs like "ceramics_sanitary"; anything else is dropped. */
 function cleanCategoryId(value: unknown): string {
@@ -3286,7 +3283,7 @@ async function handleCreatePayPalOrder(request: Request, env: Env): Promise<Resp
   }
   // No payment without the self-help acknowledgement, and every acknowledgement is recorded
   // (time, wording version, IP, PayPal order) so it can be shown later if a dispute arises.
-  if (!SELF_HELP_ACK_EXEMPT.has(quote.serviceId) && body.selfHelpAck !== true) {
+  if (body.selfHelpAck !== true) {
     const msg = "יש לסמן את תיבת האישור (כלי לעזרה עצמית, תקנון ומדיניות פרטיות) לפני התשלום.";
     return Response.json({ error: "self-help acknowledgement missing", userMessage: msg }, { status: 400 });
   }

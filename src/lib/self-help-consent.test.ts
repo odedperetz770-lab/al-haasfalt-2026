@@ -14,7 +14,7 @@ const box = readFileSync(join(root, "src/components/ServicePaymentBox.astro"), "
 const ack = readFileSync(join(root, "src/components/SelfHelpAck.astro"), "utf8");
 
 const create = worker.slice(worker.indexOf("async function handleCreatePayPalOrder"), worker.indexOf("async function handleAdminPricesPage"));
-assert(/body\.selfHelpAck !== true/.test(create), "create-order must refuse an order without selfHelpAck");
+assert(/if \(body\.selfHelpAck !== true\) \{/.test(create), "create-order must refuse an order without selfHelpAck, for every service");
 assert(create.indexOf("selfHelpAck !== true") < create.indexOf("createCheckoutOrder("), "the check must run before PayPal is called");
 assert(/INSERT INTO audit_logs[\s\S]*SELF_HELP_ACK/.test(create), "create-order must record the acknowledgement");
 
