@@ -49,7 +49,7 @@ for (const budget of [900, 600, 300]) {
 // --- fake D1 ---------------------------------------------------------------
 type Biz = { id: string; business_name: string; city: string; region: string; category: string; phone: string; phone_norm: string; address: string; company_id: string | null; is_active: number };
 
-function makeFakeD1(opts: { legacyCursor?: number } = {}) {
+function makeFakeD1(opts: { legacyCursor?: number; stalest?: string } = {}) {
   const businesses: Biz[] = [];
   const cursors = new Map<string, number>();
   const reviews = new Set<string>();
@@ -84,6 +84,7 @@ function makeFakeD1(opts: { legacyCursor?: number } = {}) {
       if (sql.includes("FROM business_sync_cursor WHERE id = 1")) {
         return opts.legacyCursor === undefined ? null : { cursor_position: opts.legacyCursor };
       }
+      if (sql.includes("HAVING newest <")) return opts.stalest ? { category: opts.stalest } : null;
       if (sql.includes("INSERT INTO places_usage")) {
         const [month, cap] = args;
         const calls = usage.get(month) ?? 0;
@@ -230,6 +231,19 @@ try {
   assert.equal(fillFake.cursors.get("fill-osm:*|*|*"), 8);
   await new DatabaseCrawlerAgent(fillFake.db, {} as any).runFillBatch();
   assert.equal(fillFake.cursors.get("fill-osm:*|*|*"), 16);
+
+  // 7. The stalest category gets a small share of the same daily allowance, on its own cursor.
+  const key = { GOOGLE_PLACES_API_KEY: "test", PLACES_MONTHLY_CAP: "100000" } as any;
+  const stale = makeFakeD1({ stalest: "cnc_machining" });
+  const fill7 = await new DatabaseCrawlerAgent(stale.db, key).runFillBatch();
+  assert.equal(fill7.refreshedCategory, "cnc_machining");
+  assert.equal(stale.cursors.get("places:cnc_machining|*|*"), 5);
+  assert.equal(fill7.placesAllowance, 25);
+  assert.equal(fill7.placesCalls, 25, "refresh is inside the daily allowance, not on top of it");
+  const fresh = makeFakeD1();
+  const fill8 = await new DatabaseCrawlerAgent(fresh.db, key).runFillBatch();
+  assert.equal(fill8.refreshedCategory, null, "nothing stale: all calls go to the fill");
+  assert.equal(fill8.placesCalls, 25);
 } finally {
   globalThis.fetch = realFetch;
   console.warn = realWarn;

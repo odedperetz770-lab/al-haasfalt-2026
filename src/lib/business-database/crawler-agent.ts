@@ -44,6 +44,10 @@ const OSM_SYNC_BATCH_SIZE = 8;
 const DEFAULT_PLACES_MONTHLY_CAP = 900;
 /** Daily fill run: Places calls per day while some category x region is still thin. */
 const FILL_PLACES_PER_DAY = 25;
+/** Part of the daily fill calls kept for the category that has gone longest without an update. */
+const REFRESH_PLACES_PER_DAY = 5;
+/** A category is refreshed once its newest row is at least this old. */
+const REFRESH_AFTER_DAYS = 14;
 /** Daily phone enrichment: Places lookups for existing rows with no phone (env PHONE_ENRICH_PER_DAY overrides). */
 const DEFAULT_PHONE_ENRICH_PER_DAY = 20;
 /** A category x region counts as "full" at this many active businesses. */
@@ -111,6 +115,8 @@ export interface FillRunResult {
   placesCalls?: number;
   warnings?: string[];
   placesCallsLeftThisMonth: number;
+  /** The stalest category refreshed this run, if one was due. */
+  refreshedCategory?: string | null;
 }
 
 export type UpsertOutcome = "added" | "updated" | "review" | "skipped";
@@ -528,6 +534,20 @@ export class DatabaseCrawlerAgent {
   }
 
   /**
+   * The category whose newest row is oldest, when that is REFRESH_AFTER_DAYS or more.
+   * The fill run looks only at thin cells, so a well-filled category (CNC, car parts)
+   * otherwise waited months for the weekly rotation to reach it (27.12.2026).
+   */
+  private async stalestCategory(): Promise<string | null> {
+    const row = await this.d1.prepare(`
+      SELECT category, MAX(COALESCE(last_scraped_at, created_at)) AS newest FROM local_businesses
+      WHERE COALESCE(is_active, 1) = 1 GROUP BY category
+      HAVING newest < datetime('now', ?) ORDER BY newest ASC LIMIT 1
+    `).bind(`-${REFRESH_AFTER_DAYS} days`).first<{ category: string }>();
+    return row && buildSearchQueue({ categoryId: row.category }).length ? row.category : null;
+  }
+
+  /**
    * Fill agent (daily): works only on category x region cells that are still
    * below target, thinnest first. Google Places is used within the free-tier
    * budget; OpenStreetMap (free) always runs.
@@ -541,6 +561,19 @@ export class DatabaseCrawlerAgent {
       console.warn("[CrawlerAgent] GOOGLE_PLACES_API_KEY is not set - fill run uses OpenStreetMap only.");
       warnings.push(PLACES_SKIPPED_NO_KEY);
     }
+    const tally = emptyTally();
+    let placesAllowance = 0;
+    let refreshedCategory: string | null = null;
+    if (hasPlacesKey) {
+      placesAllowance = placesRunAllowance({ remaining: await this.placesCallsLeft(), nominal: FILL_PLACES_PER_DAY });
+      // Taken out of the same daily allowance, never on top of it.
+      const refreshCalls = Math.min(REFRESH_PLACES_PER_DAY, Math.ceil(placesAllowance / 4));
+      refreshedCategory = refreshCalls ? await this.stalestCategory() : null;
+      if (refreshedCategory) {
+        const r = await this.runPlacesSyncBatch({ categoryId: refreshedCategory }, refreshCalls);
+        for (const k of Object.keys(tally) as (keyof BatchTally)[]) tally[k] += r[k];
+      }
+    }
     const { results: counts } = await this.d1.prepare(`
       SELECT category, region, COUNT(*) AS n FROM local_businesses
       WHERE COALESCE(is_active, 1) = 1 GROUP BY category, region
@@ -552,7 +585,7 @@ export class DatabaseCrawlerAgent {
     const thin = fullQueue.filter((e) => (have.get(cellOf(e)) ?? 0) < target);
     const thinCells = new Set(thin.map(cellOf)).size;
     if (!thin.length) {
-      return { thinCells: 0, scanned: 0, added: 0, updated: 0, duplicateReviewQueued: 0, placesAllowance: 0, placesCalls: 0, warnings, placesCallsLeftThisMonth: await this.placesCallsLeft() };
+      return { thinCells: 0, scanned: tally.scanned, added: tally.added, updated: tally.updated, duplicateReviewQueued: tally.duplicateReview, placesAllowance, placesCalls: tally.placesCalls, warnings, placesCallsLeftThisMonth: await this.placesCallsLeft(), refreshedCategory };
     }
 
     // Thinnest cells first; a rotating cursor spreads work across localities.
@@ -560,7 +593,6 @@ export class DatabaseCrawlerAgent {
     const cursorRow = await this.d1.prepare(`SELECT cursor_position FROM database_fill_cursor WHERE id = 1`).first<{ cursor_position: number }>();
     let position = cursorRow?.cursor_position ?? 0;
 
-    const tally = emptyTally();
     const touched = new Map<string, number>();
     const record = (cell: string, outcome: UpsertOutcome) => {
       countOutcome(tally, outcome);
@@ -575,9 +607,7 @@ export class DatabaseCrawlerAgent {
         last_run_at = CURRENT_TIMESTAMP, last_run_added = excluded.last_run_added
     `).bind(position % Math.max(1, thin.length), tally.added).run();
 
-    let placesAllowance = 0;
     if (hasPlacesKey) {
-      placesAllowance = placesRunAllowance({ remaining: await this.placesCallsLeft(), nominal: FILL_PLACES_PER_DAY });
       for (let i = 0; i < Math.min(FILL_PLACES_PER_DAY, thin.length) && tally.placesCalls < placesAllowance; i++) {
         const entry = thin[position % thin.length];
         position++;
@@ -655,6 +685,7 @@ export class DatabaseCrawlerAgent {
       placesCalls: tally.placesCalls,
       warnings,
       placesCallsLeftThisMonth: await this.placesCallsLeft(),
+      refreshedCategory,
     };
   }
 
