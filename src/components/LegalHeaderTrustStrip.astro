@@ -1,0 +1,52 @@
+---
+/**
+ * C2 + C3 (27.12.2026):
+ * Header-area strip rendered on every Asfalt Legal service & document page:
+ * - C2: Visible one-time price right at the top (390px & 1280px, no scroll, no login),
+ *       pulled from the same PRICES source as the payment box.
+ * - C3: "נבנה על ידי עודד פרץ" with existing site photo, clarifying self-help (not legal advice).
+ */
+import { legalHeaderPriceLabel, type LegalPageMeta } from "../data/legal-next-steps";
+
+interface Props {
+  meta: LegalPageMeta;
+}
+
+const { meta } = Astro.props;
+const priceText = legalHeaderPriceLabel(meta);
+---
+
+<div
+  class="legal-header-trust max-w-6xl mx-auto px-4 sm:px-6 pt-3 pb-1"
+  dir="rtl"
+  data-legal-trust-strip
+>
+  <div class="flex flex-wrap items-center justify-between gap-2.5 rounded-[10px] border border-[#D7DDC8] bg-[#FFFBF4] px-3.5 py-2.5 text-[#222120] shadow-2xs">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <img
+        src="/images/assistant-oded-96.webp"
+        alt="עודד פרץ"
+        width="36"
+        height="36"
+        loading="eager"
+        decoding="async"
+        class="w-9 h-9 rounded-full object-cover border-2 border-[#5B6B3A] shrink-0"
+      />
+      <div class="text-xs sm:text-[13.5px] leading-snug">
+        <span class="font-extrabold text-[#2B331B]">נבנה על ידי עודד פרץ</span>
+        <span class="text-[#5B6B3A] mx-1.5" aria-hidden="true">·</span>
+        <span class="text-[#4B4F57] font-semibold">כלי שירות עצמי (אינו ייעוץ משפטי)</span>
+      </div>
+    </div>
+
+    {priceText && (
+      <div
+        class="inline-flex items-center gap-1.5 rounded-full bg-[#EEF0E6] border border-[#5B6B3A]/40 px-3 py-1 text-xs sm:text-[13.5px] font-extrabold text-[#2B331B] shrink-0"
+        data-legal-header-price
+      >
+        <span>מחיר חד-פעמי:</span>
+        <span data-live-price={meta.priceKey}>{priceText}</span>
+      </div>
+    )}
+  </div>
+</div>

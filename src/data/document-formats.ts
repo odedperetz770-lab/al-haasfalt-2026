@@ -658,6 +658,284 @@ const finalSettlementRequest: DocumentFormat = {
   },
 };
 
+/* ───────────── B1. ייפוי כוח (כללי / לעניין מסוים) ───────────── */
+const powerOfAttorneyFormat: DocumentFormat = {
+  id: "power-of-attorney",
+  version: 1,
+  title: "ייפוי כוח (כללי / לעניין מסוים)",
+  short: "מסמיכים אדם אחר לפעול בשמכם מול גוף, רשות או צד שלישי בעניין מוגדר או כללי.",
+  who: "ליחידים ולבעלי עסקים שרוצים למנות נציג לטיפול בפעולה מוגדרת",
+  fields: [
+    { name: "principalName", label: "שם מלא של נותן ייפוי הכוח (המייפה)", placeholder: "למשל: יוסי כהן" },
+    { name: "principalId", label: "מספר ת.ז. / ח.פ. של המייפה", placeholder: "9 ספרות" },
+    { name: "principalAddress", label: "כתובת המייפה", placeholder: "רחוב, מספר, עיר" },
+    { name: "agentName", label: "שם מלא של מיופה הכוח (הנציג)", placeholder: "למשל: דנה לוי" },
+    { name: "agentId", label: "מספר ת.ז. של מיופה הכוח", placeholder: "9 ספרות" },
+    { name: "poaScopeType", label: "סוג ייפוי הכוח", type: "select", options: [{ value: "specific", label: "לעניין מסוים (מומלץ)" }, { value: "general", label: "כללי (פעולות שוטפות שאינן דורשות נוטריון)" }] },
+    { name: "poaMatter", label: "העניין / הפעולות שלגביהן ניתנת ההסמכה", type: "textarea", placeholder: "למשל: קבלת מידע וטפסים, הגשת בקשה, טיפול מול ספק או גוף מוגדר..." },
+    { name: "targetBody", label: "מול מי פועל מיופה הכוח (אופציונלי)", placeholder: "למשל: עיריית תל אביב / חברת התקשורת / ספק" },
+    { name: "validUntil", label: "תוקף ייפוי הכוח עד תאריך (אופציונלי)", type: "date" },
+    { name: "date", label: "תאריך חתימה", type: "date" },
+  ],
+  sources: [SOURCES.contractsLaw],
+  render(v) {
+    const scopeLabel = v.poaScopeType === "general" ? "ייפוי כוח כללי לפעולות שוטפות" : "ייפוי כוח לעניין מסוים";
+    const until = formatDateHe(v.validUntil) ? `ייפוי כוח זה יעמוד בתוקפו עד ליום ${formatDateHe(v.validUntil)}, אלא אם יבוטל קודם לכן בהודעה בכתב.` : "ייפוי כוח זה יעמוד בתוקפו עד להשלמת הפעולה שלשמה ניתן או עד לביטולו בהודעה בכתב מאת המייפה.";
+    return {
+      title: scopeLabel,
+      date: formatDateHe(v.date) || formatDateHe(today()),
+      from: `המייפה: ${val(v, "principalName", "שם המייפה")} (ת.ז./ח.פ. ${val(v, "principalId", "מספר זיהוי")}), מכתובת ${val(v, "principalAddress", "כתובת המייפה")}`,
+      to: `מיופה הכוח: ${val(v, "agentName", "שם מיופה הכוח")} (ת.ז. ${val(v, "agentId", "ת.ז. מיופה הכוח")})`,
+      subject: v.targetBody ? `הסמכה לפעול בשמי מול ${v.targetBody}` : "הסמכה לפעול בשם המייפה",
+      paragraphs: [
+        `אני החתום/ה מטה, ${val(v, "principalName", "שם המייפה")}, ת.ז./ח.פ. ${val(v, "principalId", "מספר זיהוי")}, מכתובת ${val(v, "principalAddress", "כתובת")}, ממנה ומסמיך/ה בזאת את ${val(v, "agentName", "שם מיופה הכוח")}, ת.ז. ${val(v, "agentId", "ת.ז. מיופה הכוח")}, לשמש כמיופה כוחי ולפעול בשמי ובמקומי בעניין המפורט להלן:`,
+      ],
+      list: [
+        `היקף ההסמכה: ${val(v, "poaMatter", "פירוט הפעולות שלגביהן ניתנת ההסמכה")}.`,
+        ...(v.targetBody ? [`הגורם שכלפיו מופנה ייפוי הכוח: ${v.targetBody}.`] : []),
+        "במסגרת ההסמכה הנ״ל רשאי מיופה הכוח למסור ולקבל מסמכים, לקבל מידע ולחתום על אישורי מסירה הנדרשים לביצוע הפעולה המוגדרת בלבד.",
+        "מיופה הכוח אינו רשאי להעביר את הסמכות הלאה לאחר (ללא הרשאה מפורשת בכתב) ואינו רשאי לבצע פעולות החורגות מהעניין שהוגדר לעיל.",
+        until,
+      ],
+      signature: [
+        `ולראיה באתי על החתום היום, ${formatDateHe(v.date) || formatDateHe(today())}:`,
+        `חתימת המייפה: ______________________   (${val(v, "principalName", "שם המייפה")})`,
+      ],
+      footnote: "חשוב: טיוטה זו מיועדת לייפוי כוח רגיל בלבד. עסקאות במקרקעין, ייצוג בפעולות הדורשות אימות נוטריוני וייפוי כוח מתמשך (לפי חוק הכשרות המשפטית והאפוטרופסות) מחייבים נוטריון או עורך דין מוסמך ואינם מכוסים בטופס זה.",
+    };
+  },
+};
+
+/* ───────────── B2. כתב התחייבות (לקוח / ספק / החזר חוב) ───────────── */
+const undertakingFormat: DocumentFormat = {
+  id: "undertaking-letter",
+  version: 1,
+  title: "כתב התחייבות (לקוח / ספק / החזר חוב)",
+  short: "תיעוד ברור בכתב של התחייבות לתשלום, אספקה, החזר חוב או עמידה בלוחות זמנים.",
+  who: "לעסקים, ספקים, לקוחות ופרטיים המעגנים התחייבות חד-צדדית בכתב",
+  fields: [
+    { name: "obligorName", label: "שם המתחייב (אדם או חברה)", placeholder: "למשל: א.ב. מסחר בע״מ / דני כהן" },
+    { name: "obligorId", label: "ת.ז. / ח.פ. של המתחייב", placeholder: "9 ספרות" },
+    { name: "beneficiaryName", label: "לכבוד (המוטב / הצד שלו ניתנת ההתחייבות)", placeholder: "למשל: חברת השיווק / רון לוי" },
+    { name: "undertakingType", label: "סוג ההתחייבות", type: "select", options: [{ value: "debt", label: "החזר חוב / פריסת תשלום" }, { value: "client", label: "התחייבות לקוח (תשלום / שמירת ציוד)" }, { value: "supplier", label: "התחייבות ספק (אספקה / תיקון / מועד)" }] },
+    { name: "amount", label: "סכום ההתחייבות בש״ח (אם רלוונטי)", placeholder: "למשל: 8,500" },
+    { name: "details", label: "פירוט ההתחייבות ואופן הביצוע", type: "textarea", placeholder: "למשל: תשלום יתרת החוב ב-3 תשלומים שווים בהעברה בנקאית / אספקת הסחורה במלואה..." },
+    { name: "dueDate", label: "מועד יעד לביצוע / פירעון סופי", type: "date" },
+    { name: "date", label: "תאריך חתימה", type: "date" },
+  ],
+  sources: [SOURCES.contractsLaw],
+  render(v) {
+    const typeMap: Record<string, string> = {
+      debt: "כתב התחייבות להחזר חוב",
+      client: "כתב התחייבות לקוח",
+      supplier: "כתב התחייבות ספק",
+    };
+    const docTitle = typeMap[v.undertakingType ?? ""] || "כתב התחייבות";
+    return {
+      title: docTitle,
+      date: formatDateHe(v.date) || formatDateHe(today()),
+      to: `לכבוד: ${val(v, "beneficiaryName", "שם המוטב")}`,
+      from: `מאת: ${val(v, "obligorName", "שם המתחייב")} (ת.ז./ח.פ. ${val(v, "obligorId", "מספר זיהוי")})`,
+      subject: docTitle,
+      paragraphs: [
+        `אני/אנו החתום/ים מטה, ${val(v, "obligorName", "שם המתחייב")} (ת.ז./ח.פ. ${val(v, "obligorId", "מספר זיהוי")}), מתחייב/ים בזאת באופן מפורש ובלתי חוזר כלפי ${val(v, "beneficiaryName", "שם המוטב")} כדלקמן:`,
+      ],
+      list: [
+        `מהות ההתחייבות: ${val(v, "details", "פירוט ההתחייבות ואופן הביצוע")}.`,
+        ...(v.amount ? [`סכום ההתחייבות: ${v.amount} ₪.`] : []),
+        `מועד הביצוע / הפירעון הסופי: עד ליום ${formatDateHe(v.dueDate) || "[להשלים: תאריך יעד]"}.`,
+        "המתחייב מצהיר כי קרא והבין את תוכן ההתחייבות וכי הוא חותם עליה מרצונו החופשי.",
+        "אי-עמידה בהתחייבות במועד שנקבע תאפשר למוטב לפעול בכל דרך חוקית לאכיפתה, לאחר מסירת הודעה בכתב.",
+      ],
+      signature: [
+        `ולראיה באתי על החתום ביום ${formatDateHe(v.date) || formatDateHe(today())}:`,
+        `חתימת המתחייב: ______________________   (${val(v, "obligorName", "שם המתחייב")})`,
+      ],
+      footnote: "יש לשמור עותק חתום אצל שני הצדדים ולתעד אסמכתאות תשלום או מסירה.",
+    };
+  },
+};
+
+/* ───────────── B3. הסכם נותן שירות / קבלן עצמאי (מותאם לסוכנים עצמאיים) ───────────── */
+const independentContractorFormat: DocumentFormat = {
+  id: "independent-contractor-agreement",
+  version: 1,
+  title: "הסכם נותן שירות / קבלן עצמאי",
+  short: "הסכם מסודר בין מזמין עבודה לנותן שירות עצמאי או סוכן שטח עצמאי — תכולה, תמורה, חשבוניות והיעדר יחסי עובד-מעסיק.",
+  who: "לעסקים, קבלנים עצמאיים, פרילנסרים וסוכני שטח עצמאיים",
+  fields: [
+    { name: "clientName", label: "שם המזמין (חברה / עוסק)", placeholder: "למשל: אלפא הפצה בע״מ" },
+    { name: "clientId", label: "ח.פ. / ע.מ. של המזמין", placeholder: "9 ספרות" },
+    { name: "contractorName", label: "שם נותן השירות / הסוכן העצמאי", placeholder: "למשל: אבי לוי" },
+    { name: "contractorId", label: "ע.מ. / ח.פ. של נותן השירות", placeholder: "9 ספרות" },
+    { name: "servicesScope", label: "תיאור השירותים / הטריטוריה", type: "textarea", placeholder: "למשל: פתיחת נקודות מכירה באזור הצפון, טיפול בהזמנות שוטפות וגבייה..." },
+    { name: "feeTerms", label: "תמורה ותנאי תשלום (ריטיינר / עמלה / שוטף+)", placeholder: "למשל: 6% עמלה ממחזור שנגבה בפועל + מע״מ, שוטף + 30 כנגד חשבונית מס" },
+    { name: "startDate", label: "מועד תחילת ההתקשרות", type: "date" },
+    { name: "noticeDays", label: "ימי הודעה מוקדמת לסיום ההסכם", placeholder: "למשל: 30" },
+    { name: "date", label: "תאריך חתימה", type: "date" },
+  ],
+  sources: [SOURCES.contractsLaw, SOURCES.commercialTortsLaw],
+  render(v) {
+    const notice = /^\d+$/.test((v.noticeDays ?? "").trim()) ? v.noticeDays.trim() : "30";
+    return {
+      title: "הסכם למתן שירותים (קבלן / סוכן עצמאי)",
+      date: formatDateHe(v.date) || formatDateHe(today()),
+      from: `המזמין: ${val(v, "clientName", "שם המזמין")} (ח.פ./ע.מ. ${val(v, "clientId", "מספר מזהה")})`,
+      to: `נותן השירות: ${val(v, "contractorName", "שם נותן השירות")} (ע.מ./ח.פ. ${val(v, "contractorId", "מספר מזהה")})`,
+      subject: "הסכם למתן שירותים כקבלן עצמאי",
+      paragraphs: [
+        `שנערך ונחתם ביום ${formatDateHe(v.date) || formatDateHe(today())} בין ${val(v, "clientName", "שם המזמין")} (להלן: "המזמין") לבין ${val(v, "contractorName", "שם נותן השירות")} (להלן: "נותן השירות").`,
+      ],
+      list: [
+        `מהות השירותים: נותן השירות יספק למזמין את השירותים הבאים: ${val(v, "servicesScope", "פירוט השירותים והטריטוריה")}.`,
+        `מועד תחילה: ההתקשרות תחל ביום ${formatDateHe(v.startDate) || "[להשלים: תאריך תחילה]"} ותימשך עד לסיומה בהודעה מוקדמת בכתב של ${notice} ימים מצד כלשהו.`,
+        `תמורה וחשבונית: בתמורה למתן השירותים ישלם המזמין לנותן השירות ${val(v, "feeTerms", "סכום / שיעור עמלה ותנאי תשלום")}, כנגד חשבונית מס כדין ואישור ניכוי מס במקור וניהול ספרים תקף.`,
+        "מעמד עצמאי: מוסכם כי נותן השירות פועל כקבלן עצמאי, מנהל עסק עצמאי ונושא בעצמו בכל תשלומי המס, הביטוח הלאומי, הרכב וההוצאות העסקיות. אין בהסכם זה כדי ליצור יחסי עובד-מעסיק בין הצדדים (מבלי לגרוע מהדין החל על אופן ההעסקה בפועל).",
+        "סודיות ורשימות לקוחות: נותן השירות ישמור בסודיות מחירונים, תנאי סחר ומידע עסקי של המזמין שהגיע אליו במהלך ההתקשרות, ולא יעשה בהם שימוש שלא לצורך ביצוע ההסכם.",
+        "סיום ההתקשרות וגמר חשבון: עם סיום ההסכם יושלמו תשלומי התמורה והעמלות עבור עסקאות שנסגרו ונגבו עד למועד הסיום, ויוחזרו דוגמאות או ציוד השייכים למזמין.",
+      ],
+      signature: [
+        `חתימת המזמין: ______________________   (${val(v, "clientName", "שם המזמין")})`,
+        `חתימת נותן השירות: ______________________   (${val(v, "contractorName", "שם נותן השירות")})`,
+      ],
+      footnote: "שימו לב: סיווג יחסי עובד-מעסיק נקבע בדין לפי אופן ההעסקה בפועל ולא רק לפי הכותרת בהסכם. במקרה של ספק כדאי להתייעץ עם עורך דין לדיני עבודה.",
+    };
+  },
+};
+
+/* ───────────── B4. פרוטוקול ועד בית — גרסה א׳ (בחירת ועד בית / ועד משותף) ───────────── */
+const vaadBayitCommitteeFormat: DocumentFormat = {
+  id: "vaad-bayit-committee-protocol",
+  version: 1,
+  title: "פרוטוקול אסיפת דיירים — בחירת ועד בית",
+  short: "תיעוד מסודר של אסיפת בעלי דירות לבחירת נציגות הבית המשותף (ועד בית), תקציב ודמי ועד.",
+  who: "לוועדי בתים משותפים ולבעלי דירות המכנסים אסיפת דיירים",
+  fields: [
+    { name: "buildingAddress", label: "כתובת הבית המשותף", placeholder: "למשל: רחוב הרצל 18, חיפה" },
+    { name: "meetingDate", label: "תאריך האסיפה", type: "date" },
+    { name: "totalApartments", label: "מספר הדירות בבניין", placeholder: "למשל: 16" },
+    { name: "attendeesCount", label: "מספר המשתתפים / מיופי הכוח באסיפה", placeholder: "למשל: 11" },
+    { name: "electedMembers", label: "שמות חברי הוועד שנבחרו (שם, דירה ות.ז.)", type: "textarea", placeholder: "למשל:\n1. משה כהן — דירה 4, ת.ז. ...\n2. רונית לוי — דירה 9, ת.ז. ..." },
+    { name: "monthlyFee", label: "דמי ועד חודשיים שאושרו (אופציונלי)", placeholder: "למשל: 250 ₪ לדירה" },
+    { name: "notes", label: "החלטות נוספות באסיפה (אופציונלי)", type: "textarea", placeholder: "למשל: טיפול בתחזוקת מעלית, ניקיון חדר מדרגות..." },
+    { name: "chairName", label: "שם יו״ר האסיפה / רושם הפרוטוקול", placeholder: "שם מלא" },
+  ],
+  sources: [SOURCES.contractsLaw],
+  render(v) {
+    return {
+      title: "פרוטוקול אסיפת בעלי דירות — בחירת נציגות הבית המשותף (ועד בית)",
+      date: formatDateHe(v.meetingDate) || formatDateHe(today()),
+      subject: `בית משותף בכתובת: ${val(v, "buildingAddress", "כתובת הבניין")}`,
+      paragraphs: [
+        `ביום ${formatDateHe(v.meetingDate) || "[להשלים: תאריך האסיפה]"} התכנסה אסיפת בעלי הדירות בבית המשותף בכתובת ${val(v, "buildingAddress", "כתובת הבניין")}. מתוך ${val(v, "totalApartments", "מספר דירות")} דירות בבניין נכחו באסיפה ${val(v, "attendeesCount", "מספר משתתפים")} בעלי דירות (באופן אישי או באמצעות ייפוי כוח).`,
+      ],
+      list: [
+        `בחירת נציגות הבית המשותף (ועד הבית): ברוב קולות המשתתפים הוחלט למנות את חברי הוועד הבאים לניהול ענייני הבית המשותף:\n${val(v, "electedMembers", "שמות חברי הוועד שנבחרו")}`,
+        "סמכויות הנציגות: הנציגות שנבחרה מוסמכת לנהל את ענייני התחזוקה השוטפת של הרכוש המשותף, לגבות את דמי הוועד ולפעול מול ספקים ורשויות בשם הבית המשותף.",
+        ...(v.monthlyFee ? [`דמי ועד חודשיים: אושר כי דמי הוועד החודשיים יעמדו על ${v.monthlyFee}.`] : []),
+        ...(v.notes ? [`החלטות נוספות: ${v.notes}.`] : []),
+      ],
+      signature: [
+        `נרשם ונחתם ביום ${formatDateHe(v.meetingDate) || formatDateHe(today())}:`,
+        `יו״ר האסיפה / רושם הפרוטוקול: ______________________   (${val(v, "chairName", "שם יו״ר האסיפה")})`,
+        "חתימות חברי הוועד הנבחרים: ______________________   ______________________",
+      ],
+      footnote: "יש לתלות עותק מהפרוטוקול בלוח המודעות של הבניין ולשמור את המקור בתיק ועד הבית יחד עם רשימת הנוכחים.",
+    };
+  },
+};
+
+/* ───────────── B5. פרוטוקול ועד בית — גרסה ב׳ (החלטה על פתיחת חשבון בנק לוועד) ───────────── */
+const vaadBayitBankFormat: DocumentFormat = {
+  id: "vaad-bayit-bank-protocol",
+  version: 1,
+  title: "פרוטוקול ועד בית — פתיחת חשבון בנק והרשאות חתימה",
+  short: "פרוטוקול החלטת אסיפת דיירים לפתיחת חשבון בנק ייעודי לוועד הבית והגדרת מורשי החתימה.",
+  who: "לוועדי בתים הנדרשים להציג לבנק פרוטוקול חתום לפתיחת חשבון או החלפת מורשי חתימה",
+  fields: [
+    { name: "buildingAddress", label: "כתובת הבית המשותף", placeholder: "למשל: רחוב סוקולוב 12, הרצליה" },
+    { name: "meetingDate", label: "תאריך האסיפה", type: "date" },
+    { name: "bankName", label: "שם הבנק והסניף (אם נקבע)", placeholder: "למשל: בנק לאומי / הפועלים, סניף מרכז" },
+    { name: "signatories", label: "מורשי החתימה בחשבון (שם מלא, ת.ז. ומספר דירה)", type: "textarea", placeholder: "למשל:\n1. דוד אברהם, ת.ז. ..., דירה 3\n2. שרה מזרחי, ת.ז. ..., דירה 8" },
+    { name: "signatureRule", label: "זכויות החתימה בחשבון", type: "select", options: [{ value: "joint", label: "חתימת שניים יחד (מומלץ לשקיפות)" }, { value: "single", label: "חתימת כל אחד ממורשי החתימה בנפרד" }] },
+    { name: "attendeesCount", label: "מספר המשתתפים שאישרו את ההחלטה", placeholder: "למשל: 12 מתוך 16 דירות" },
+    { name: "chairName", label: "שם יו״ר האסיפה", placeholder: "שם מלא" },
+  ],
+  sources: [SOURCES.contractsLaw],
+  render(v) {
+    const ruleText =
+      v.signatureRule === "single"
+        ? "כל אחד ממורשי החתימה המפורטים לעיל יהיה רשאי לחתום בנפרד בשם חשבון ועד הבית ולבצע פעולות שוטפות."
+        : "כל משיכה, העברה בנקאית או התחייבות כספית בחשבון תחייב חתימה משותפת של שניים ממורשי החתימה המפורטים לעיל.";
+    return {
+      title: "פרוטוקול החלטת אסיפת דיירים — פתיחת חשבון בנק לוועד הבית ומינוי מורשי חתימה",
+      date: formatDateHe(v.meetingDate) || formatDateHe(today()),
+      subject: `נציגות הבית המשותף בכתובת: ${val(v, "buildingAddress", "כתובת הבניין")}`,
+      paragraphs: [
+        `ביום ${formatDateHe(v.meetingDate) || "[להשלים: תאריך האסיפה]"} התקיימה אסיפת בעלי הדירות של הבית המשותף בכתובת ${val(v, "buildingAddress", "כתובת הבניין")}, בהשתתפות ${val(v, "attendeesCount", "מספר משתתפים")}, והתקבלו ברוב קולות ההחלטות הבאות:`,
+      ],
+      list: [
+        `פתיחת / ניהול חשבון בנק לוועד: הוחלט לפתוח ולנהל חשבון בנק ייעודי עבור נציגות הבית המשותף ${v.bankName ? `ב-${v.bankName}` : "בבנק שייבחר על ידי הוועד"}, אשר ישמש אך ורק להפקדת דמי הוועד ולתשלום הוצאות הבית המשותף.`,
+        `מינוי מורשי חתימה: מונו כמורשי חתימה בחשבון הוועד:\n${val(v, "signatories", "שמות ומספרי ת.ז. של מורשי החתימה")}`,
+        `הרכב זכויות החתימה: ${ruleText}`,
+        "מורשי החתימה מוסמכים לחתום על טפסי פתיחת החשבון הנדרשים על ידי הבנק, לקבל מידע ודפי חשבון ולנהל את הפעילות הבנקאית השוטפת של הוועד.",
+      ],
+      signature: [
+        `אישור הפרוטוקול (תאריך: ${formatDateHe(v.meetingDate) || formatDateHe(today())}):`,
+        `יו״ר האסיפה: ______________________   (${val(v, "chairName", "שם יו״ר האסיפה")})`,
+        "חתימות מורשי החתימה: ______________________   ______________________",
+      ],
+      footnote: "חשוב: כל בנק רשאי לדרוש טפסים פנימיים נוספים, צילומי תעודות זהות של מורשי החתימה או רשימת חתימות של בעלי הדירות. מומלץ לבדוק מראש מול הסניף.",
+    };
+  },
+};
+
+/* ───────────── B6. כתב ערבות (ערב לחוב / לחוזה) ───────────── */
+const guaranteeFormat: DocumentFormat = {
+  id: "guarantee-letter",
+  version: 1,
+  title: "כתב ערבות (ערב לחוב / לחוזה)",
+  short: "כתב ערבות אישית להבטחת חוב או התחייבויות בחוזה — עם תקרת סכום ברורה והסבר על משמעות הערבות.",
+  who: "למשכירים, ספקים, שוכרים וערבים המבקשים להגדיר ערבות מוגבלת וברורה בכתב",
+  fields: [
+    { name: "guarantorName", label: "שם מלא של הערב", placeholder: "למשל: אברהם ישראלי" },
+    { name: "guarantorId", label: "ת.ז. של הערב", placeholder: "9 ספרות" },
+    { name: "guarantorAddress", label: "כתובת הערב", placeholder: "רחוב, מספר, עיר" },
+    { name: "creditorName", label: "שם הנושה / בעל החוזה (למשל המשכיר או הספק)", placeholder: "שם מלא או שם חברה" },
+    { name: "debtorName", label: "שם החייב העיקרי (למשל השוכר או הלקוח)", placeholder: "שם מלא או שם חברה" },
+    { name: "underlyingDoc", label: "על איזה חוזה או חוב חלה הערבות", placeholder: "למשל: חוזה שכירות לדירה ברחוב ... מיום ..." },
+    { name: "maxAmount", label: "תקרת סכום הערבות בש״ח (מומלץ לקבוע תקרה)", placeholder: "למשל: 30,000" },
+    { name: "validUntil", label: "מועד פקיעת הערבות (אופציונלי)", type: "date" },
+    { name: "date", label: "תאריך חתימה", type: "date" },
+  ],
+  sources: [SOURCES.contractsLaw],
+  render(v) {
+    const cap = v.maxAmount ? `אחריות הערב לפי כתב ערבות זה מוגבלת לתקרה כוללת שלא תעלה על ${v.maxAmount} ₪.` : "מומלץ לציין תקרת סכום מרבית לערבות לפני החתימה.";
+    const expiry = formatDateHe(v.validUntil) ? `ערבות זו תעמוד בתוקפה עד ליום ${formatDateHe(v.validUntil)}, ובלבד שלא נמסרה דרישה בכתב לפני מועד זה.` : "ערבות זו תעמוד בתוקפה עד לפירעון מלא של ההתחייבויות שלגביהן ניתנה.";
+    return {
+      title: "כתב ערבות אישית",
+      date: formatDateHe(v.date) || formatDateHe(today()),
+      to: `לכבוד (הנושה): ${val(v, "creditorName", "שם הנושה / המשכיר")}`,
+      from: `הערב: ${val(v, "guarantorName", "שם הערב")} (ת.ז. ${val(v, "guarantorId", "ת.ז. הערב")}), מכתובת ${val(v, "guarantorAddress", "כתובת הערב")}`,
+      subject: `ערבות להבטחת התחייבויות ${val(v, "debtorName", "שם החייב העיקרי")}`,
+      paragraphs: [
+        `אני החתום/ה מטה, ${val(v, "guarantorName", "שם הערב")}, ת.ז. ${val(v, "guarantorId", "ת.ז. הערב")}, ערב/ה בזאת כלפי ${val(v, "creditorName", "שם הנושה")} לקיום התחייבויותיו של ${val(v, "debtorName", "שם החייב העיקרי")} על פי ${val(v, "underlyingDoc", "תיאור החוזה או החוב")}.`,
+      ],
+      list: [
+        cap,
+        "פנייה לערב תיעשה בכתב רק לאחר שהחייב העיקרי לא פרע את חיובו במועד שנקבע, ובכפוף להוראות חוק הערבות, התשכ״ז-1967.",
+        "הערב מצהיר כי עיין בעיקרי ההתחייבות שלגביה הוא חותם וכי ידוע לו שאם החייב לא ישלם — ייתכן שיידרש לשלם במקומו עד לתקרת הערבות.",
+        expiry,
+      ],
+      signature: [
+        `ולראיה באתי על החתום היום, ${formatDateHe(v.date) || formatDateHe(today())}:`,
+        `חתימת הערב: ______________________   (${val(v, "guarantorName", "שם הערב")})`,
+      ],
+      footnote: "לתשומת לב הערב: חתימה על ערבות היא התחייבות כספית מחייבת לכל דבר. בחוק הערבות קיימות הגנות מיוחדות ל״ערב יחיד״ ו״ערב מוגן״ — במקרה של סכומים גבוהים או ספק מומלץ להתייעץ עם עורך דין.",
+    };
+  },
+};
+
 export const DOCUMENT_FORMATS: DocumentFormat[] = [
   workConditions,
   resignation,
@@ -668,6 +946,12 @@ export const DOCUMENT_FORMATS: DocumentFormat[] = [
   b2bSalesNdaAgreement,
   memorandumOfUnderstanding,
   residentialLeaseAgreement,
+  powerOfAttorneyFormat,
+  undertakingFormat,
+  independentContractorFormat,
+  vaadBayitCommitteeFormat,
+  vaadBayitBankFormat,
+  guaranteeFormat,
 ];
 
 /** Generators that exist but wait for Oded's text: built as noindex pages, never listed. */

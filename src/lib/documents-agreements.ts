@@ -25,7 +25,16 @@ import {
   type Values,
 } from "../data/document-formats";
 
-export type AgreementKind = "lease" | "mou" | "nda";
+export type AgreementKind =
+  | "lease"
+  | "mou"
+  | "nda"
+  | "power-of-attorney"
+  | "undertaking"
+  | "independent-contractor"
+  | "vaad-bayit-committee"
+  | "vaad-bayit-bank"
+  | "guarantee";
 export type MouNiche = "car" | "goods" | "apartment" | "general";
 
 /** service_requests.service_type and the price-catalog id for every "כל מסמך ומסמך" order. */
@@ -76,6 +85,12 @@ const mou = formatById("memorandum-of-understanding")!;
 const mouApartment = formatById("memorandum-apartment")!;
 const mouCar = formatById("memorandum-car")!;
 const nda = formatById("b2b-sales-nda-agreement")!;
+const poa = formatById("power-of-attorney")!;
+const undertakingFmt = formatById("undertaking-letter")!;
+const contractorFmt = formatById("independent-contractor-agreement")!;
+const vaadCommitteeFmt = formatById("vaad-bayit-committee-protocol")!;
+const vaadBankFmt = formatById("vaad-bayit-bank-protocol")!;
+const guaranteeFmt = formatById("guarantee-letter")!;
 
 const field = (fields: FormatField[], name: string, extra: Partial<AgreementField> = {}): AgreementField => {
   const f = fields.find((x) => x.name === name);
@@ -207,10 +222,85 @@ const ndaFields: AgreementField[] = [
   field(nda.fields, "date"),
 ];
 
+const poaFields: AgreementField[] = [
+  field(poa.fields, "principalName", { required: true }),
+  field(poa.fields, "principalId", { required: true }),
+  field(poa.fields, "principalAddress", { required: true }),
+  field(poa.fields, "agentName", { required: true }),
+  field(poa.fields, "agentId", { required: true }),
+  field(poa.fields, "poaScopeType", { required: true }),
+  field(poa.fields, "poaMatter", { required: true }),
+  field(poa.fields, "targetBody"),
+  field(poa.fields, "validUntil"),
+  field(poa.fields, "date"),
+];
+
+const undertakingFields: AgreementField[] = [
+  field(undertakingFmt.fields, "obligorName", { required: true }),
+  field(undertakingFmt.fields, "obligorId", { required: true }),
+  field(undertakingFmt.fields, "beneficiaryName", { required: true }),
+  field(undertakingFmt.fields, "undertakingType", { required: true }),
+  field(undertakingFmt.fields, "amount"),
+  field(undertakingFmt.fields, "details", { required: true }),
+  field(undertakingFmt.fields, "dueDate", { required: true }),
+  field(undertakingFmt.fields, "date"),
+];
+
+const contractorFields: AgreementField[] = [
+  field(contractorFmt.fields, "clientName", { required: true }),
+  field(contractorFmt.fields, "clientId", { required: true }),
+  field(contractorFmt.fields, "contractorName", { required: true }),
+  field(contractorFmt.fields, "contractorId", { required: true }),
+  field(contractorFmt.fields, "servicesScope", { required: true }),
+  field(contractorFmt.fields, "feeTerms", { required: true }),
+  field(contractorFmt.fields, "startDate"),
+  field(contractorFmt.fields, "noticeDays"),
+  field(contractorFmt.fields, "date"),
+];
+
+const vaadCommitteeFields: AgreementField[] = [
+  field(vaadCommitteeFmt.fields, "buildingAddress", { required: true }),
+  field(vaadCommitteeFmt.fields, "meetingDate", { required: true }),
+  field(vaadCommitteeFmt.fields, "totalApartments", { required: true }),
+  field(vaadCommitteeFmt.fields, "attendeesCount", { required: true }),
+  field(vaadCommitteeFmt.fields, "electedMembers", { required: true }),
+  field(vaadCommitteeFmt.fields, "monthlyFee"),
+  field(vaadCommitteeFmt.fields, "notes"),
+  field(vaadCommitteeFmt.fields, "chairName", { required: true }),
+];
+
+const vaadBankFields: AgreementField[] = [
+  field(vaadBankFmt.fields, "buildingAddress", { required: true }),
+  field(vaadBankFmt.fields, "meetingDate", { required: true }),
+  field(vaadBankFmt.fields, "bankName"),
+  field(vaadBankFmt.fields, "signatories", { required: true }),
+  field(vaadBankFmt.fields, "signatureRule", { required: true }),
+  field(vaadBankFmt.fields, "attendeesCount", { required: true }),
+  field(vaadBankFmt.fields, "chairName", { required: true }),
+];
+
+const guaranteeFields: AgreementField[] = [
+  field(guaranteeFmt.fields, "guarantorName", { required: true }),
+  field(guaranteeFmt.fields, "guarantorId", { required: true }),
+  field(guaranteeFmt.fields, "guarantorAddress", { required: true }),
+  field(guaranteeFmt.fields, "creditorName", { required: true }),
+  field(guaranteeFmt.fields, "debtorName", { required: true }),
+  field(guaranteeFmt.fields, "underlyingDoc", { required: true }),
+  field(guaranteeFmt.fields, "maxAmount"),
+  field(guaranteeFmt.fields, "validUntil"),
+  field(guaranteeFmt.fields, "date"),
+];
+
 export const AGREEMENTS: Record<AgreementKind, AgreementSpec> = {
   lease: { kind: "lease", slug: "lease", label: "חוזה שכירות דירה", formatId: lease.id, fields: leaseFields },
   mou: { kind: "mou", slug: "mou", label: "זיכרון דברים מודולרי", formatId: mou.id, fields: mouFields },
   nda: { kind: "nda", slug: "nda", label: "הסכם סודיות NDA", formatId: nda.id, fields: ndaFields },
+  "power-of-attorney": { kind: "power-of-attorney", slug: "power-of-attorney", label: "ייפוי כוח (כללי / לעניין מסוים)", formatId: poa.id, fields: poaFields },
+  undertaking: { kind: "undertaking", slug: "undertaking", label: "כתב התחייבות", formatId: undertakingFmt.id, fields: undertakingFields },
+  "independent-contractor": { kind: "independent-contractor", slug: "independent-contractor", label: "הסכם נותן שירות / קבלן עצמאי", formatId: contractorFmt.id, fields: contractorFields },
+  "vaad-bayit-committee": { kind: "vaad-bayit-committee", slug: "vaad-bayit-committee", label: "פרוטוקול ועד בית — בחירת ועד", formatId: vaadCommitteeFmt.id, fields: vaadCommitteeFields },
+  "vaad-bayit-bank": { kind: "vaad-bayit-bank", slug: "vaad-bayit-bank", label: "פרוטוקול ועד בית — פתיחת חשבון בנק", formatId: vaadBankFmt.id, fields: vaadBankFields },
+  guarantee: { kind: "guarantee", slug: "guarantee", label: "כתב ערבות", formatId: guaranteeFmt.id, fields: guaranteeFields },
 };
 
 export const AGREEMENT_KINDS = Object.keys(AGREEMENTS) as AgreementKind[];
@@ -393,9 +483,14 @@ export function renderAgreement(kind: AgreementKind, values: Values): AgreementD
     }
     return applyMouBinding(mou.render(v), v);
   }
-  const doc = nda.render(v);
-  if (!t(v, "compensationAmount")) return doc;
-  return { ...doc, list: [...(doc.list ?? []), AGREEMENT_CLAUSES.ndaCompensation(t(v, "compensationAmount"))] };
+  if (kind === "nda") {
+    const doc = nda.render(v);
+    if (!t(v, "compensationAmount")) return doc;
+    return { ...doc, list: [...(doc.list ?? []), AGREEMENT_CLAUSES.ndaCompensation(t(v, "compensationAmount"))] };
+  }
+  const customFmt = formatById(AGREEMENTS[kind].formatId);
+  if (!customFmt) throw new Error(`documents-agreements: unknown format for ${kind}`);
+  return customFmt.render(v);
 }
 
 /* ───────────── HTML ───────────── */

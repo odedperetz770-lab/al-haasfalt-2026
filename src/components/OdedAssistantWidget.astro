@@ -11,6 +11,8 @@ import { SITE_CATALOG, FIXED_CONFIG } from "../lib/ai-agents/site-catalog";
 import { ALL_SERVICES } from "../data/home-v2";
 import { PRICES, priceLabel } from "../config/prices";
 
+const isAr = Astro.url.pathname === "/ar" || Astro.url.pathname.startsWith("/ar/");
+
 const buildKnowledgeBase = {
   lecture: {
     title: "הרצאה: על האספלט — מכירות שטח שבונות יחסים",
@@ -44,9 +46,9 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
   <!-- Once-per-visit greeting bubble (appears ~3.5s after load, dismissible) -->
   <div id="oded-greeting-bubble" class="oa-bubble" role="status" aria-live="polite" hidden>
     <button type="button" id="oded-bubble-open" class="oa-bubble-text">
-      היי, אני עודד · מכוון אותך ישר לכלי הנכון
+      {isAr ? "مرحباً، أنا عوديد · أوجّهك مباشرة إلى الأداة المناسبة" : "היי, אני עודד · מכוון אותך ישר לכלי הנכון"}
     </button>
-    <button type="button" id="oded-bubble-close" class="oa-bubble-close" aria-label="סגירת בועית הברכה">
+    <button type="button" id="oded-bubble-close" class="oa-bubble-close" aria-label={isAr ? "إغلاق فقاعة الترحيب" : "סגירת בועית הברכה"}>
       ✕
     </button>
   </div>
@@ -56,7 +58,7 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
     type="button"
     id="oded-assistant-trigger"
     class="oa-launcher"
-    aria-label="פתיחת הצ׳אט עם עודד — עוזר וירטואלי (AI)"
+    aria-label={isAr ? "فتح الدردشة مع عوديد — مساعد افتراضي (AI)" : "פתיחת הצ׳אט עם עודד — עוזר וירטואלי (AI)"}
     aria-haspopup="dialog"
     aria-expanded="false"
     aria-controls="oded-assistant-drawer"
@@ -64,7 +66,7 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
     <img
       src="/images/assistant-oded-96.webp"
       srcset="/images/assistant-oded-96.webp 1x, /images/assistant-oded-192.webp 2x"
-      alt="עודד — עוזר וירטואלי"
+      alt={isAr ? "عوديد — مساعد افتراضي" : "עודד — עוזר וירטואלי"}
       width="56"
       height="56"
       class="oa-avatar"
@@ -100,69 +102,77 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
         </div>
         <div>
           <div class="oa-title-row">
-            <p id="oded-drawer-title" class="oa-title" aria-label="עודד · עוזר וירטואלי (AI)">עודד · עוזר וירטואלי (AI)</p>
+            <p id="oded-drawer-title" class="oa-title" aria-label={isAr ? "عوديد · مساعد افتراضي (AI)" : "עודד · עוזר וירטואלי (AI)"}>{isAr ? "عوديد · مساعد افتراضي (AI)" : "עודד · עוזר וירטואלי (AI)"}</p>
             <span class="oa-badge-ai">AI</span>
           </div>
-          <p class="oa-sub">מכוון לכל הכלים, השירותים והמחירים · 24/7</p>
+          <p class="oa-sub">{isAr ? "أوجّهك لكل الأدوات والخدمات والأسعار · 24/7" : "מכוון לכל הכלים, השירותים והמחירים · 24/7"}</p>
         </div>
       </div>
       <div class="oa-header-actions">
-        <button type="button" id="oded-mute-btn" class="oa-icon-btn" aria-label="השתקת צלילים" aria-pressed="false" title="השתקה">
+        <button type="button" id="oded-mute-btn" class="oa-icon-btn" aria-label={isAr ? "كتم الأصوات" : "השתקת צלילים"} aria-pressed="false" title={isAr ? "كتم" : "השתקה"}>
           <span data-mute-ico aria-hidden="true">🔊</span>
         </button>
-        <button type="button" id="oded-close-btn" class="oa-icon-btn" aria-label="סגירת הצ׳אט">
+        <button type="button" id="oded-close-btn" class="oa-icon-btn" aria-label={isAr ? "إغلاق الدردشة" : "סגירת הצ׳אט"}>
           <span aria-hidden="true">✕</span>
         </button>
       </div>
     </header>
 
     <p class="oa-availability">
-      אני זמין 24/7. לשאלה שלא מצאתם עליה תשובה — <a href="/contact/" class="underline font-bold text-[#3F4A28]">פנו דרך דף צור קשר ←</a>
+      {isAr ? (
+        <>متاح 24/7. لأي سؤال لم تجد إجابته — <a href="/contact/" class="underline font-bold text-[#3F4A28]">تواصل عبر صفحة اتصل بنا ←</a></>
+      ) : (
+        <>אני זמין 24/7. לשאלה שלא מצאתם עליה תשובה — <a href="/contact/" class="underline font-bold text-[#3F4A28]">פנו דרך דף צור קשר ←</a></>
+      )}
     </p>
 
     <div id="oded-messages" class="oa-messages" aria-live="polite">
       <div class="oa-msg oa-msg--bot">
-        <p><strong>היי, אני עודד. טוב שבאתם.</strong><br />במה אפשר לעזור היום? יש כאן שני עולמות, בחרו מה שקרוב אליכם:</p>
+        {isAr ? (
+          <p><strong>مرحباً، أنا عوديد. أهلاً بك.</strong><br />كيف يمكنني مساعدتك اليوم؟ اختر المسار الأقرب إليك:</p>
+        ) : (
+          <p><strong>היי, אני עודד. טוב שבאתם.</strong><br />במה אפשר לעזור היום? יש כאן שני עולמות, בחרו מה שקרוב אליכם:</p>
+        )}
       </div>
       <div class="oa-worlds">
-        <div class="oa-world oa-world--field" role="group" aria-label="אספלט שטח">
-          <p class="oa-world-t">אספלט שטח</p>
-          <p class="oa-world-s">מכירות, קריירה ועסק</p>
-          <button type="button" class="oa-chip" data-oa-q="ספר לי על ההרצאה שלך לצוותי שטח">על ההרצאה שלי</button>
-          <button type="button" class="oa-chip" data-oa-q="איך משדרגים קורות חיים או בודקים ATS?">קורות חיים</button>
-          <button type="button" class="oa-chip" data-oa-q="איך עובד שירות בצומת החלטות?">בצומת החלטות</button>
-          <button type="button" class="oa-chip" data-oa-q="מה כולל מאגר העסקים B2B?">מאגר עסקים</button>
+        <div class="oa-world oa-world--field" role="group" aria-label={isAr ? "أسفلت شيتاح" : "אספלט שטח"}>
+          <p class="oa-world-t">{isAr ? "أسفلت شيتاح" : "אספלט שטח"}</p>
+          <p class="oa-world-s">{isAr ? "المبيعات والمسيرة المهنية" : "מכירות, קריירה ועסק"}</p>
+          <button type="button" class="oa-chip" data-oa-q={isAr ? "أخبرني عن المحاضرة لفرق المبيعات" : "ספר לי על ההרצאה שלך לצוותי שטח"}>{isAr ? "عن المحاضرة" : "על ההרצאה שלי"}</button>
+          <button type="button" class="oa-chip" data-oa-q={isAr ? "كيف أطور سيرتي الذاتية أو أفحص ATS؟" : "איך משדרגים קורות חיים או בודקים ATS?"}>{isAr ? "السيرة الذاتية" : "קורות חיים"}</button>
+          <button type="button" class="oa-chip" data-oa-q={isAr ? "كيف تعمل خدمة مفترق القرارات؟" : "איך עובד שירות בצומת החלטות?"}>{isAr ? "مفترق القرارات" : "בצומת החלטות"}</button>
+          <button type="button" class="oa-chip" data-oa-q={isAr ? "ماذا تشمل قاعدة بيانات الشركات B2B؟" : "מה כולל מאגר העסקים B2B?"}>{isAr ? "قاعدة الشركات" : "מאגר עסקים"}</button>
         </div>
-        <div class="oa-world oa-world--legal" role="group" aria-label="אספלט ליגל">
-          <p class="oa-world-t">אספלט ליגל</p>
-          <p class="oa-world-s">זכויות, תביעות ומסמכים</p>
-          <button type="button" class="oa-chip" data-oa-q="איך מגישים תביעה קטנה?">תביעה קטנה</button>
-          <button type="button" class="oa-chip" data-oa-q="איך מגישים ערעור על דוח חניה או תנועה במגן נהג?">דוח חניה או תנועה</button>
-          <button type="button" class="oa-chip" data-oa-q="איך בודקים חוזה לפני שחותמים?">חוזה לפני חתימה</button>
-          <a href="/documents/" class="oa-chip">מסמכים ותבניות</a>
+        <div class="oa-world oa-world--legal" role="group" aria-label={isAr ? "أسفلت ليغال" : "אספלט ליגל"}>
+          <p class="oa-world-t">{isAr ? "أسفلت ليغال" : "אספלט ליגל"}</p>
+          <p class="oa-world-s">{isAr ? "الحقوق والدعاوى والمستندات" : "זכויות, תביעות ומסמכים"}</p>
+          <button type="button" class="oa-chip" data-oa-q={isAr ? "كيف أقدم دعوى صغيرة؟" : "איך מגישים תביעה קטנה?"}>{isAr ? "دعوى صغيرة" : "תביעה קטנה"}</button>
+          <button type="button" class="oa-chip" data-oa-q={isAr ? "كيف أعترض على مخالفة سير أو وقوف؟" : "איך מגישים ערעור על דוח חניה או תנועה במגן נהג?"}>{isAr ? "مخالفة سير أو وقوف" : "דוח חניה או תנועה"}</button>
+          <button type="button" class="oa-chip" data-oa-q={isAr ? "كيف أفحص عقداً قبل التوقيع؟" : "איך בודקים חוזה לפני שחותמים?"}>{isAr ? "فحص عقد قبل التوقيع" : "חוזה לפני חתימה"}</button>
+          <a href={isAr ? "/ar/documents/" : "/documents/"} class="oa-chip">{isAr ? "المستندات والقوالب" : "מסמכים ותבניות"}</a>
         </div>
       </div>
-      <div class="oa-direct-row" role="group" aria-label="פעולות מהירות">
-        <a href="/services/lectures/#join" class="oa-direct-pill">הזמנת הרצאה</a>
-        <a href="/contact/" class="oa-direct-pill">טופס פנייה</a>
+      <div class="oa-direct-row" role="group" aria-label={isAr ? "إجراءات سريعة" : "פעולות מהירות"}>
+        <a href="/services/lectures/#join" class="oa-direct-pill">{isAr ? "حجز محاضرة" : "הזמנת הרצאה"}</a>
+        <a href="/contact/" class="oa-direct-pill">{isAr ? "نموذج تواصل" : "טופס פנייה"}</a>
       </div>
     </div>
 
     <div class="oa-turn-hint" aria-hidden="true">
       <span class="oa-turn-dot"></span>
-      <span>תורך — כתוב שאלה או בחר נושא</span>
+      <span>{isAr ? "دورك — اكتب سؤالاً أو اختر موضوعاً" : "תורך — כתוב שאלה או בחר נושא"}</span>
     </div>
     <form id="oded-chat-form" class="oa-form" autocomplete="off">
-      <label for="oded-chat-input" class="sr-only">כתבו שאלה לעוזר הווירטואלי עודד</label>
+      <label for="oded-chat-input" class="sr-only">{isAr ? "اكتب سؤالاً للمساعد الافتراضي عوديد" : "כתבו שאלה לעוזר הווירטואלי עודד"}</label>
       <input
         id="oded-chat-input"
         type="text"
         maxlength="400"
-        placeholder="כתבו שאלה כאן..."
+        placeholder={isAr ? "اكتب سؤالك هنا..." : "כתבו שאלה כאן..."}
         class="oa-input"
       />
-      <button type="submit" id="oded-chat-send" class="oa-send" aria-label="שליחת שאלה">
-        שליחה
+      <button type="submit" id="oded-chat-send" class="oa-send" aria-label={isAr ? "إرسال السؤال" : "שליחת שאלה"}>
+        {isAr ? "إرسال" : "שליחה"}
       </button>
     </form>
   </div>
@@ -310,7 +320,7 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
     border: 1px solid #D7DDC8;
     border-radius: 16px;
     box-shadow: 0 20px 44px -14px rgba(34, 33, 32, 0.36);
-    display: flex;
+    display: none;
     flex-direction: column;
     overflow: hidden;
     opacity: 0;
@@ -319,34 +329,8 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
     visibility: hidden;
     transition: opacity 220ms ease-out, transform 240ms cubic-bezier(0.22, 0.7, 0.2, 1), visibility 0s linear 240ms;
   }
-  @media (min-width: 768px) {
-    .oa-drawer {
-      bottom: 76px;
-      left: 20px;
-      right: auto;
-      width: min(370px, calc(100vw - 32px));
-      max-height: min(560px, calc(100dvh - 120px));
-    }
-  }
-  /* Large on a computer (Oded, 27.12.2026). */
-  @media (min-width: 1024px) {
-    .oa-drawer {
-      width: 450px;
-      max-height: min(700px, calc(100dvh - 160px));
-      transform: perspective(1200px) translateY(28px) rotateX(-8deg) scale(0.94);
-      transform-origin: 0 100%;
-      transition: opacity 320ms ease-out, transform 420ms cubic-bezier(0.22, 0.9, 0.2, 1), visibility 0s linear 420ms;
-    }
-    .oa-drawer .oa-header { padding: 16px 18px; }
-    .oa-drawer .oa-header-avatar { width: 60px; height: 60px; }
-    .oa-drawer .oa-title { font-size: 18px; }
-    .oa-drawer .oa-sub { font-size: 13.5px; }
-    .oa-drawer .oa-msg { font-size: 16px; }
-    .oa-drawer .oa-chip, .oa-drawer .oa-direct-pill { font-size: 14.5px; min-height: 42px; padding: 6px 14px; }
-    .oa-drawer .oa-availability { font-size: 13.5px; }
-    .oa-drawer .oa-input { font-size: 16px; min-height: 48px; }
-  }
   .oa-drawer.is-open {
+    display: flex;
     opacity: 1;
     transform: translateY(0) scale(1);
     pointer-events: auto;
@@ -732,37 +716,8 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
       if (e.key === "Escape" && drawer?.classList.contains("is-open")) setOpen(false);
     });
 
-    // LOCKED (Oded, 27.12.2026, replaces Q4 of 26.12): on a computer the assistant opens large as soon as the
-    // visitor arrives and offers both worlds. It opens (a) on every arrival from outside (typed address, search,
-    // social), on whatever page they land, (b) on the home page, until the visitor closes it, (c) on the first page that
-    // has it, if they landed on a form page. Phones get the bubble only.
-    // scripts/locked-features.mjs stops a deploy that removes this.
-    const flag = (k: string) => { try { return sessionStorage.getItem(k) === "1"; } catch { return false; } };
-    const nav = performance.getEntriesByType?.("navigation")[0] as PerformanceNavigationTiming | undefined;
-    let sameSite = false;
-    try { sameSite = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch {}
-    const arrived = !sameSite && (!nav || nav.type === "navigate");
-    const onHome = location.pathname === "/";
-    const wantOpen = arrived || !flag("oded_auto_opened") || (onHome && !flag("oded_closed"));
-    if (wantOpen && window.matchMedia("(min-width: 1024px) and (min-height: 560px)").matches) {
-      window.setTimeout(() => {
-        if (drawer?.classList.contains("is-open")) return;
-        try { sessionStorage.setItem("oded_auto_opened", "1"); } catch {}
-        setOpen(true, false, true);
-        // Opened by itself and nobody touched it: after a full screen of scrolling it folds back to the round
-        // button, so it never sits on top of the page the visitor is reading.
-        const from = window.scrollY;
-        let touched = false;
-        drawer?.addEventListener("pointerdown", () => { touched = true; }, { once: true });
-        drawer?.addEventListener("focusin", () => { touched = true; }, { once: true });
-        const onScroll = () => {
-          if (Math.abs(window.scrollY - from) < window.innerHeight) return;
-          window.removeEventListener("scroll", onScroll);
-          if (!touched && drawer?.classList.contains("is-open")) setOpen(false, false, true);
-        };
-        window.addEventListener("scroll", onScroll, { passive: true });
-      }, 500);
-    }
+    // A1 (Oded, 27.12.2026 final closure, Q4): chat NEVER auto-opens on any page or viewport (desktop or mobile,
+    // first visit or return visit). Only opens on explicit user click on the launcher or greeting bubble.
     // The small dismissible greeting bubble, once per session.
     let seenGreeting = false;
     try { seenGreeting = sessionStorage.getItem("oded_greeting_seen") === "1"; } catch {}

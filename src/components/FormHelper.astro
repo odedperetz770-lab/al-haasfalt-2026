@@ -815,13 +815,28 @@
       }
       restoreChip?.remove();
       hideAllBubbles(st.bubble);
-      if (!st.hasValidated || st.bubble.dataset.state !== "fix") {
+      const isMarkedInvalid =
+        field.getAttribute("aria-invalid") === "true" ||
+        field.classList.contains("border-rose-400") ||
+        field.classList.contains("border-red-500") ||
+        field.classList.contains("fv-invalid") ||
+        field.classList.contains("fx-bad");
+      if (isMarkedInvalid) {
+        const inlineErr = field.parentElement?.querySelector(".sc-error-text, .def-error-text")?.textContent?.trim();
+        const fixMsg =
+          inlineErr ||
+          (field.validity?.valueMissing ? "לא לא — השדה הזה חובה כדי להמשיך. ממלאים ומתקדמים." : "") ||
+          validateField(field, st.spec).msg ||
+          "לא לא — יש כאן שדה חובה שחסר. ממלאים וממשיכים.";
+        st.hasValidated = true;
+        showBubble(field, st, "fix", fixMsg);
+      } else if (!st.hasValidated || st.bubble.dataset.state !== "fix") {
         showBubble(field, st, "idle", st.spec.hint);
       }
       if (st.stuckTimer) window.clearTimeout(st.stuckTimer);
       if (st.spec.example) {
         st.stuckTimer = window.setTimeout(() => {
-          if (document.activeElement === field && !fieldValue(field)) {
+          if (document.activeElement === field && !fieldValue(field) && st.bubble.dataset.state !== "fix") {
             showBubble(field, st, "idle", `נתקעתם? ${st.spec.hint} ${st.spec.example}`, {
               label: "הבנתי",
               onClick: () => {
@@ -833,6 +848,35 @@
         }, 12000);
       }
     });
+
+    // A8 (27.12.2026): Whenever any wizard/form triggers "invalid" on a missing or invalid field (e.g. clicking "המשך"
+    // with empty required fields), Konus switches to "fix" ("לא לא") mode with ONE concise error message.
+    let lastInvalidTs = 0;
+    document.addEventListener(
+      "invalid",
+      (e) => {
+        const field = e.target as Field | null;
+        if (!field || !(field instanceof HTMLElement) || !field.matches(FIELD_SEL)) return;
+        if (field.closest("[data-service-feedback]") || !isEligible(containerOf(field))) return;
+        const now = Date.now();
+        // If a native form submit fires invalid on multiple fields in the same tick, show Konus on the first one only.
+        if (now - lastInvalidTs < 80) return;
+        lastInvalidTs = now;
+        if (hidden) setHidden(false);
+        const st = ensureState(field);
+        if (!st) return;
+        hideAllBubbles(st.bubble);
+        const inlineErr = field.parentElement?.querySelector(".sc-error-text, .def-error-text")?.textContent?.trim();
+        const res = validateField(field, st.spec);
+        const fixMsg =
+          inlineErr ||
+          (res.state === "fix" && res.msg ? res.msg : "") ||
+          "לא לא — השדה הזה חובה כדי להמשיך. ממלאים ומתקדמים.";
+        st.hasValidated = true;
+        showBubble(field, st, "fix", fixMsg);
+      },
+      true,
+    );
 
     // "מה לכתוב כאן?" next to the labels of fields that have a dedicated tip, in every eligible form.
     function addHelpButtons() {

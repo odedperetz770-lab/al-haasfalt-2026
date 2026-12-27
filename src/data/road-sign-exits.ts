@@ -260,6 +260,42 @@ export const LEGAL_EXITS: LegalExitGroup[] = [
         href: "/services/deal-cancellation/",
         price: priceLabel("deal_cancellation"),
       },
+      {
+        title: "ייפוי כוח (כללי / לעניין מסוים)",
+        description: "הסמכה בכתב לנציג לטיפול בפעולה מוגדרת (לא נוטריוני / לא מתמשך).",
+        href: "/documents/agreements/power-of-attorney/",
+        price: priceLabel("doc_agreement"),
+      },
+      {
+        title: "כתב התחייבות",
+        description: "התחייבות בכתב של לקוח, ספק או להחזר חוב במועד מוגדר.",
+        href: "/documents/agreements/undertaking/",
+        price: priceLabel("doc_agreement"),
+      },
+      {
+        title: "הסכם נותן שירות / קבלן עצמאי",
+        description: "הסכם עבודה עצמאית מותאם גם לסוכני שטח עצמאיים.",
+        href: "/documents/agreements/independent-contractor/",
+        price: priceLabel("doc_agreement"),
+      },
+      {
+        title: "פרוטוקול ועד בית — בחירת ועד",
+        description: "תיעוד אסיפת דיירים לבחירת נציגות הבית המשותף ודמי ועד.",
+        href: "/documents/agreements/vaad-bayit-committee/",
+        price: priceLabel("doc_agreement"),
+      },
+      {
+        title: "פרוטוקול ועד בית — פתיחת חשבון בנק",
+        description: "פרוטוקול החלטה לבנק ומינוי מורשי חתימה לחשבון הוועד.",
+        href: "/documents/agreements/vaad-bayit-bank/",
+        price: priceLabel("doc_agreement"),
+      },
+      {
+        title: "כתב ערבות",
+        description: "ערבות אישית לחוב או לחוזה עם תקרת סכום ברורה והסבר לערב.",
+        href: "/documents/agreements/guarantee/",
+        price: priceLabel("doc_agreement"),
+      },
     ],
   },
   {

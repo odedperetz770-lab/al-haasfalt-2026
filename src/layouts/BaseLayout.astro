@@ -55,6 +55,9 @@ import {
   normalizeServiceKey,
 } from "../data/serviceRecommendations";
 import PageByline from "../components/PageByline.astro";
+import LegalHeaderTrustStrip from "../components/LegalHeaderTrustStrip.astro";
+import LegalNextStepsBox from "../components/LegalNextStepsBox.astro";
+import { legalPageMetaFor } from "../data/legal-next-steps";
 import { pageUpdatedFor } from "../data/page-updated";
 import PwaHead from "../components/PwaHead.astro";
 import {
@@ -127,6 +130,7 @@ const {
 const image = rawImage ?? ogImageProp ?? "/og/default.jpg";
 // 13.12.2026: "/" is the junction (no menu, no floating helpers). Other pages belong to אספלט שטח or אספלט ליגל.
 const isJunction = siteForPath(Astro.url.pathname) === "junction";
+const legalMeta = legalPageMetaFor(Astro.url.pathname);
 const nextStepService =
   nextStep === false
     ? null
@@ -313,7 +317,11 @@ const wingCrumb = isArabicPage
     : { label: "אספלט שטח", href: "/shetach/" };
 
 if (!isJunction && !ownBreadcrumbs) {
-  if (crumbPath === "/shetach" || crumbPath === "/legal" || crumbPath === "/ar/services") {
+  if (
+    crumbPath === "/shetach" ||
+    crumbPath === "/legal" ||
+    crumbPath === "/ar/services"
+  ) {
     navCrumbs = [wingCrumb];
   } else {
     let pageTrail: { label: string; href: string }[] | null = null;
@@ -334,7 +342,8 @@ if (!isJunction && !ownBreadcrumbs) {
       ];
     }
     navCrumbs =
-      GENERAL_NO_WING_PATHS.has(crumbPath) || pageTrail[0]?.href === wingCrumb.href
+      GENERAL_NO_WING_PATHS.has(crumbPath) ||
+      pageTrail[0]?.href === wingCrumb.href
         ? pageTrail
         : [wingCrumb, ...pageTrail];
   }
@@ -691,14 +700,14 @@ const breadcrumbLd =
       href="#main-content"
       class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:right-2 focus:z-[100] focus:bg-accent-gold focus:text-text-dark focus:px-4 focus:py-2 focus:rounded-lg focus:font-semibold"
     >
-      דלג לתוכן הראשי
+      {isArabicPage ? "انتقل إلى المحتوى الرئيسي" : "דלג לתוכן הראשי"}
     </a>
     {!isJunction && <ScrollRoad />}
     {showLectureBar && <LectureAnnounceBar />}
     {homeV2 ? <slot name="header" /> : <HomeHeader />}
     <main
       id="main-content"
-      class="flex-1 w-full max-w-[100vw] overflow-x-clip pb-6 md:pb-0"
+      class="flex-1 w-full max-w-[100vw] overflow-x-clip pb-6 md:pb-16"
       data-service-accent={serviceAccent?.id}
       style={
         serviceAccent ? serviceAccentInlineStyle(serviceAccent.id) : undefined
@@ -713,7 +722,9 @@ const breadcrumbLd =
       )}
       {/* 19.12.2026: the family band under the crumbs repeated the crumbs + H1; one breadcrumb and the H1 are enough. */}
       {isArabicPage && <ArPhotoBand />}
+      {legalMeta && <LegalHeaderTrustStrip meta={legalMeta} />}
       <slot />
+      {legalMeta && <LegalNextStepsBox meta={legalMeta} />}
       {pageUpdated && (
         <PageByline
           updated={pageUpdated}
@@ -763,7 +774,7 @@ const breadcrumbLd =
       !/^\/404\/?$/.test(Astro.url.pathname) && <OdedAssistantWidget />}
     {/* Konus (form helper): acts only on forms in <main>, next to the active field. */}
     <FormHelper />
-    {!quietChrome && <ServicesPortalModal />}
+    {!quietChrome && !isArabicPage && <ServicesPortalModal />}
     {isServicePage && !quietChrome && <DocumentPreviewModal />}
     {needsFormAssets && (
       <>
@@ -1039,11 +1050,14 @@ const breadcrumbLd =
             "is-visible",
             longPage && window.scrollY > deepMark,
           );
-          const ft = document.querySelector("[data-site-footer], [data-junction-footer]");
+          const ft = document.querySelector(
+            "[data-site-footer], [data-junction-footer]",
+          );
           if (ft && window.innerWidth >= 768) {
             const rect = ft.getBoundingClientRect();
             const overlap = Math.max(0, Math.ceil(window.innerHeight - rect.top));
-            btn.style.setProperty("--btt-footer-lift", overlap > 0 ? `${overlap + 12}px` : "0px");
+            // Lift #back-to-top cleanly into main's bottom padding (md:pb-16) so it never overlaps footer OR main buttons (A14).
+            btn.style.setProperty("--btt-footer-lift", overlap > 0 ? `${overlap + 8}px` : "0px");
           } else {
             btn.style.setProperty("--btt-footer-lift", "0px");
           }

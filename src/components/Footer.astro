@@ -9,9 +9,9 @@ const site = siteForPath(Astro.url.pathname);
 /** Home v2 (19.12.2026): "/" gets the full footer with separate field/legal navigation. */
 const { full = false } = Astro.props as { full?: boolean };
 const linkCls = "inline-flex items-center min-h-[44px] text-[14.5px] text-[#262D35] hover:text-[var(--color-sign-blue)] hover:underline underline-offset-4 transition-colors";
-// 17.12.2026 (footer shortening): denser links on desktop (14px, 22px rows); 44px tap rows on phones.
-const colLinkCls = "inline-flex items-center min-h-[44px] md:min-h-[22px] text-[14px] leading-tight text-[#262D35] hover:text-[var(--color-sign-blue)] hover:underline underline-offset-4 transition-colors";
-const navLinkCls = "inline-flex items-center min-h-[44px] md:min-h-[22px] text-[13px] text-[var(--color-text)] hover:text-[var(--color-sign-blue)] hover:underline underline-offset-2 transition-colors";
+// 17.12.2026 + 27.12.2026 (A14): denser links on desktop (13.5px, 20px rows) to keep desktop footer <=300px; 44px tap rows on phones.
+const colLinkCls = "inline-flex items-center min-h-[44px] md:min-h-[20px] text-[14px] md:text-[13.5px] leading-tight text-[#262D35] hover:text-[var(--color-sign-blue)] hover:underline underline-offset-4 transition-colors";
+const navLinkCls = "inline-flex items-center min-h-[44px] md:min-h-[20px] text-[13px] text-[var(--color-text)] hover:text-[var(--color-sign-blue)] hover:underline underline-offset-2 transition-colors";
 ---
 
 {site === "junction" && !full ? (
@@ -24,10 +24,10 @@ const navLinkCls = "inline-flex items-center min-h-[44px] md:min-h-[22px] text-[
   </div>
 </footer>
 ) : (
-<footer class="site-asphalt-footer bg-[#F4F5F7] text-[var(--color-ink)] border-t border-t-[#D5D9DF] pt-3 pb-28 md:pt-2.5 md:pb-3 overflow-x-clip" dir="rtl" data-site-footer>
+<footer class="site-asphalt-footer bg-[#F4F5F7] text-[var(--color-ink)] border-t border-t-[#D5D9DF] pt-3 pb-28 md:pt-2 md:pb-2 overflow-x-clip" dir="rtl" data-site-footer>
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <!-- שורה עליונה אחת: לוגו + פייסבוק ולינקדאין (בלי כפתור "דף הבית") -->
-    <div class="pb-1.5 mb-2 md:mb-2 border-b border-[#D5D9DF] flex items-center justify-between gap-3">
+    <div class="pb-1 mb-1.5 md:mb-1 border-b border-[#D5D9DF] flex items-center justify-between gap-3">
       <a href={isAr ? "/ar/services/" : "/"} class="font-bold text-[16px] text-[var(--color-ink)] no-underline hover:text-[var(--color-sign-blue)]">{isAr ? "على الأسفلت" : SITE_NAME}</a>
       <SocialLinks variant="dark" />
     </div>
@@ -52,8 +52,8 @@ const navLinkCls = "inline-flex items-center min-h-[44px] md:min-h-[22px] text-[
       ) : (
         <details class="ft-group flex flex-col min-w-0" open>
           <summary class="ft-summary"><span class="font-bold text-[var(--color-ink)] text-[15px]">אספלט שטח</span></summary>
-          <ul class="flex flex-col mt-1 md:mt-1">
-            <li><a href="/shetach/" class={colLinkCls}>אספלט שטח – הבית של סוכני השטח</a></li>
+          <ul class="flex flex-col mt-1 md:mt-0.5 md:grid md:grid-cols-2 md:gap-x-3">
+            <li><a href="/shetach/" class={colLinkCls}>אספלט שטח</a></li>
             <li><a href="/services/lectures/" class={colLinkCls}>הרצאה</a></li>
             <li><a href="/services/cv/" class={colLinkCls}>קורות חיים</a></li>
             <li><a href="/services/right-timing/" class={colLinkCls}>בצומת החלטות</a></li>
@@ -75,7 +75,7 @@ const navLinkCls = "inline-flex items-center min-h-[44px] md:min-h-[22px] text-[
       {!isAr && (
         <details class="ft-group flex flex-col min-w-0" open>
           <summary class="ft-summary"><span class="font-bold text-[var(--color-ink)] text-[15px]">אספלט ליגל</span></summary>
-          <ul class="flex flex-col mt-1 md:mt-1">
+          <ul class="flex flex-col mt-1 md:mt-0.5 md:grid md:grid-cols-2 md:gap-x-3">
             <li><a href="/legal/" class={colLinkCls}>בית אספלט ליגל</a></li>
             <li><a href="/services/driver-shield/" class={colLinkCls}>מגן נהג וערעורים</a></li>
             <li><a href="/services/small-claim-filing/" class={colLinkCls}>תביעה קטנה</a></li>
@@ -108,8 +108,8 @@ const navLinkCls = "inline-flex items-center min-h-[44px] md:min-h-[22px] text-[
 
     </div>
 
-    <!-- שורת קישורים קטנה אחת (13px) -->
-    <nav aria-label={isAr ? "روابط الموقع" : "קישורי האתר"} class="mt-2 md:mt-2 pt-1.5 border-t border-[#D5D9DF] flex flex-wrap items-center gap-x-3 gap-y-0 md:gap-x-4">
+    <!-- שורה קישורים קטנה אחת (13px) -->
+    <nav aria-label={isAr ? "روابط الموقع" : "קישורי האתר"} class="mt-1.5 md:mt-1 pt-1 border-t border-[#D5D9DF] flex flex-wrap items-center gap-x-3 gap-y-0 md:gap-x-4">
       <a href={isAr ? "/ar/account/" : "/account/"} class={navLinkCls + " font-bold text-[#262D35]"}>{isAr ? "طلباتي" : "ההזמנות שלי"}</a>
       <a href="/ask/" class={navLinkCls}>{isAr ? "لدي سؤال (بالعبرية)" : "יש לי שאלה"}</a>
       <a href="/contact/" class={navLinkCls}>{isAr ? "تواصل معنا (بالعبرية)" : "צור קשר"}</a>
