@@ -30,7 +30,7 @@ export const DEFAULT_SERVICE_PRICES: readonly PricedService[] = [
   { serviceId: "cv_custom", labelHe: "קורות חיים מותאמים למשרה", amountIls: PRICES.cv_custom },
   { serviceId: "cv_custom_bilingual", labelHe: "קורות חיים מותאמים למשרה — עברית + English", amountIls: PRICES.cv_custom_bilingual },
   { serviceId: "interview_prep", labelHe: "הכנה לראיון", amountIls: PRICES.interview_prep },
-  { serviceId: "right_timing", labelHe: "הזמן הנכון", amountIls: PRICES.right_timing },
+  { serviceId: "right_timing", labelHe: "בצומת החלטות", amountIls: PRICES.right_timing },
   { serviceId: "before_you_sign", labelHe: "לפני שחותמים", amountIls: PRICES.before_you_sign },
   { serviceId: "candidate_screening", labelHe: "סינון מועמדים (למועמד)", amountIls: PRICES.candidate_screening },
   { serviceId: "database_access", labelHe: "מאגר B2B לאזור", amountIls: PRICES.database_access },

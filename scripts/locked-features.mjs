@@ -67,7 +67,7 @@ for (const s of ["ceramic-vs-porcelain", "bevel-rectified-non-rectified", "thin-
 }
 
 // 8. The service is called "בצומת החלטות", also in the automatic Facebook posts.
-for (const f of ["src/lib/marketing/facebook-make-queue.ts", "src/data/right-timing-brand.ts"]) {
+for (const f of ["src/lib/service-prices.ts", "src/lib/marketing/facebook-make-queue.ts", "src/data/right-timing-brand.ts"]) {
   if (readFileSync(join(root, f), "utf8").includes("הזמן הנכון")) bad(`old service name "הזמן הנכון" is back in ${f}`);
 }
 
