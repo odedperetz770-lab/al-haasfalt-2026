@@ -1,4 +1,5 @@
 ---
+import { databasePhoto } from "../../data/database-photos";
 import { PRICES, priceLabel } from "../../config/prices";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ServiceSchema from "../../components/ServiceSchema.astro";
@@ -624,61 +625,25 @@ const datasetSchema = {
           </span>
         </div>
 
-        <div class="db-cat-grid grid grid-cols-1 md:grid-cols-2 border border-slate-300/90 rounded-xl bg-white divide-y md:divide-y-0 md:gap-px md:bg-slate-200 overflow-hidden">
+        <div class="dbc-grid">
           {commercial16Categories.map((cat) => (
-            <article class="db-cat flex flex-col justify-between bg-white p-4 hover:bg-[#F7F6F2]/70 transition-colors text-right">
-              <div>
-                <div class="flex items-baseline justify-between gap-2 mb-1">
-                  <h3
-                    class="font-black text-[#111827] text-sm sm:text-base leading-snug inline-flex items-center gap-2"
-                    title={cat.name}
-                  >
-                    <svg class="w-4 h-4 text-[#0F766E] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h2M13 10h2M9 14h2M13 14h2" />
-                    </svg>
-                    <span>{cat.name}</span>
-                  </h3>
-                  <span class="text-xs font-bold text-[#0F766E] shrink-0">
-                    <span data-cat-keys={cat.id}>
-                      {cat.count.toLocaleString("he-IL")}
-                    </span>{" "}
-                    רשומות
-                  </span>
-                </div>
-                <p
-                  class="db-cat-desc text-xs text-slate-600 leading-relaxed mb-1.5 line-clamp-1"
-                  title={cat.desc}
-                >
-                  {cat.desc}
-                </p>
-                <p class="db-cat-date text-[11px] text-slate-500 mb-2">
-                  עדכון: {lastUpdatedDateFormatted}
-                </p>
-              </div>
-              <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                <a
-                  href={cat.route}
-                  class="db-cat-list inline-flex min-h-11 items-center gap-1 text-xs font-bold text-[#0F766E] hover:text-[#115E59] underline underline-offset-4 transition-colors"
-                >
-                  <span>לרשימת העסקים</span>
-                  <span aria-hidden="true">←</span>
-                </a>
-                <a
-                  href="#agent-unlock"
-                  data-buy-category={cat.id}
-                  class="inline-flex min-h-11 items-center justify-center gap-1 rounded-lg border border-slate-300 bg-[#F7F6F2] hover:border-[#0F766E] hover:bg-[#0F766E] hover:text-white text-[#111827] px-3 py-1.5 text-xs font-bold transition-colors no-underline"
-                >
-                  <span class="whitespace-nowrap">
-                    רכישת קטגוריה ·{" "}
-                    <span data-live-price="database_access">
-                      {priceLabel("database_access")}
-                    </span>
-                  </span>
+            <article class="dbc">
+              <a href={cat.route} class="dbc__pic" tabindex="-1" aria-hidden="true">
+                <img src={databasePhoto(cat.id).src} alt={databasePhoto(cat.id).alt} width="490" height="364" loading="lazy" decoding="async" />
+                <span class="dbc__n"><span data-cat-keys={cat.id}>{cat.count.toLocaleString("he-IL")}</span> רשומות</span>
+              </a>
+              <div class="dbc__in">
+                <h3><a href={cat.route}>{cat.name}</a></h3>
+                <p>{cat.desc}</p>
+                <a href={cat.route} class="dbc__list">לרשימת העסקים <span aria-hidden="true">←</span></a>
+                <a href="#agent-unlock" data-buy-category={cat.id} class="dbc__buy">
+                  רכישת קטגוריה · <span data-live-price="database_access">{priceLabel("database_access")}</span>
                 </a>
               </div>
             </article>
           ))}
         </div>
+        <p class="dbc-date">הנתונים עודכנו: {lastUpdatedDateFormatted}</p>
       </section>
 
       <!-- Secondary Purchase & Terms Summary (Below Search & Index) -->
@@ -1061,7 +1026,7 @@ const datasetSchema = {
               });
               lastSyncEl.textContent = syncText;
               // The category cards carried the build-time date: show the same live date everywhere.
-              document.querySelectorAll(".db-cat-date").forEach(function (el) {
+              document.querySelectorAll(".dbc-date").forEach(function (el) {
                 el.textContent = "תאריך עדכון נתונים: " + syncText;
               });
             }
@@ -1966,4 +1931,27 @@ const datasetSchema = {
     }
     .db-unlock-summary:focus-visible { outline: 2px solid #047857; outline-offset: 2px; }
   }
+</style>
+
+<style is:global>
+  .dbc-grid { display: grid; gap: 16px; grid-template-columns: 1fr; }
+  .dbc { display: flex; flex-direction: column; overflow: hidden; background: #fff; border: 1px solid #d6cab6; border-radius: 12px; color: #2e2118; transition: box-shadow 240ms ease, border-color 240ms ease; }
+  .dbc:hover { box-shadow: 0 18px 32px -18px rgba(46, 33, 24, 0.55); border-color: #5b6b3a; }
+  .dbc__pic { position: relative; display: block; aspect-ratio: 490 / 330; overflow: hidden; }
+  .dbc__pic img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 600ms ease; }
+  .dbc:hover .dbc__pic img { transform: scale(1.06); }
+  .dbc__n { position: absolute; bottom: 10px; inset-inline-start: 10px; padding: 5px 12px; border-radius: 6px; background: #3f4a28; color: #fffbf4; font-size: 15px; font-weight: 800; }
+  .dbc__in { display: flex; flex-direction: column; flex: 1; gap: 8px; padding: 16px; }
+  #main-content .dbc h3 { margin: 0; font-size: 20px !important; line-height: 1.25; font-weight: 900; }
+  .dbc h3 a { color: #2e2118; text-decoration: none; }
+  .dbc h3 a:hover { color: #3f4a28; text-decoration: underline; text-underline-offset: 4px; }
+  #main-content .dbc p { margin: 0; flex: 1; font-size: 16px !important; line-height: 1.5; }
+  .dbc__list { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; font-size: 16.5px; font-weight: 800; color: #3f4a28; text-decoration: underline; text-underline-offset: 4px; }
+  .dbc__buy { min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 6px; border-radius: 8px; background: #3f4a28; color: #fffbf4 !important; font-size: 15px; font-weight: 800; text-decoration: none; white-space: nowrap; transition: background-color 200ms ease; }
+  .dbc__buy:hover { background: #2f381e; }
+  .dbc a:focus-visible { outline: 3px solid #b5533c; outline-offset: 2px; }
+  #main-content .dbc-date { margin: 12px 0 0; font-size: 15px !important; color: #574a3f; }
+  @media (min-width: 560px) { .dbc-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1100px) { .dbc-grid { grid-template-columns: repeat(4, 1fr); } }
+  @media (prefers-reduced-motion: reduce) { .dbc, .dbc__pic img { transition: none; } }
 </style>

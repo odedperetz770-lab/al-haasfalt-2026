@@ -78,6 +78,7 @@ for (const f of ["src/lib/service-prices.ts", "src/lib/marketing/facebook-make-q
     ["src/components/OdedAssistantWidget.astro", "oa-world--legal", "the assistant no longer offers both worlds"],
     ["src/components/OdedAssistantWidget.astro", "onHome", "the assistant no longer opens on the home page"],
     ["src/layouts/BaseLayout.astro", "r.height > vh * 0.9", "tall text blocks can stay blank again (about page)"],
+    ["src/pages/database/index.astro", "databasePhoto(cat.id)", "the database categories lost their photos"],
     ["src/pages/services/cv.astro", "data-cv-tracks", "the olive choice on the CV page is gone"],
     ["src/pages/shetach/jobs/index.astro", "jobs-offers", "the offers beside the jobs list are gone"],
     ["src/pages/services/lectures.astro", "data-acts-bar", "the lecture topics are a flat list again"],
