@@ -62,9 +62,10 @@ const MAP: Record<string, LegalPageMeta> = {
     priceKey: "statement_of_defense",
     where: "מגישים בתיק הקיים בנט המשפט (GovID) או במזכירות בית המשפט שבו נפתחה התביעה.",
     fee: "הגשת כתב הגנה בתביעה קטנה פטורה מאגרה (בדקו באתר הרשות השופטת במקרה של תביעה שכנגד).",
-    deadline: "15 יום מיום ההמצאה (תביעות קטנות).",
+    deadline: "30 יום מיום קבלת כתב התביעה (תביעות קטנות).",
     nextStep: "מעלים את כתב ההגנה והנספחים לפני תום המועד ושומרים אישור הגשה.",
-    ...SMALL_CLAIMS_SOURCE,
+    sourceLabel: "gov.il — הגשת כתב הגנה - תביעות קטנות",
+    sourceUrl: "https://www.gov.il/he/service/statement_of_defense_in_small_claims",
   },
   "/services/driver-shield": {
     priceKey: "driver_shield",
