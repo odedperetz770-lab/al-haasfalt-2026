@@ -56,9 +56,9 @@ for (const p of ["ar/services", "ar/cv", "ar/goready", "ar/documents", "ar/servi
   if (!mainOf(page(p)).includes("<img")) bad(`Arabic page without any photo: /${p}/`);
 }
 
-// 6. The assistant opens large on a computer.
+// 6. A1 (Oded, 27.12.2026 final closure, Q4): the assistant NEVER auto-opens on any page or viewport.
 const js = files(dist, ".js").map((f) => readFileSync(f, "utf8")).join("\n") + home;
-if (!js.includes("oded_auto_opened")) bad("the assistant no longer opens by itself on desktop");
+if (js.includes("oded_auto_opened")) bad("the assistant still auto-opens (A1 forbids auto-open)");
 
 // 7. Lecture page: no "חמש תחנות" (24.12.2026). Ceramics series: no Blogger/supplier-logo images.
 if (/חמש תחנות/.test(mainOf(page("services/lectures")))) bad('lecture page says "חמש תחנות" again');
@@ -76,7 +76,6 @@ for (const f of ["src/lib/service-prices.ts", "src/lib/marketing/facebook-make-q
   const src = (f) => readFileSync(join(root, f), "utf8");
   const need = [
     ["src/components/OdedAssistantWidget.astro", "oa-world--legal", "the assistant no longer offers both worlds"],
-    ["src/components/OdedAssistantWidget.astro", "onHome", "the assistant no longer opens on the home page"],
     ["src/layouts/BaseLayout.astro", "r.height > vh * 0.9", "tall text blocks can stay blank again (about page)"],
     ["src/pages/database/index.astro", "databasePhoto(cat.id)", "the database categories lost their photos"],
     ["src/pages/services/cv.astro", "data-cv-tracks", "the olive choice on the CV page is gone"],

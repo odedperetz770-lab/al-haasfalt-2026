@@ -12,7 +12,7 @@ assert.equal(noticePeriod("wage", 40).days, "month", "4(4)");
 assert.equal(fullMonthsBetween("2025-01-15", "2026-01-14"), 11);
 assert.equal(fullMonthsBetween("2025-01-15", "2026-01-15"), 12);
 
-assert.equal(DOCUMENT_FORMATS.length, 9);
+assert.equal(DOCUMENT_FORMATS.length, 15);
 for (const f of DOCUMENT_FORMATS) {
   assert.ok(f.id && f.version >= 1 && f.fields.length > 0);
   assert.ok(f.sources.every((s) => s.verified && s.url.startsWith("https://he.wikisource.org/")), "only free, verified sources");

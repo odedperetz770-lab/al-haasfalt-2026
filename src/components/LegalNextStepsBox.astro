@@ -1,0 +1,55 @@
+---
+/**
+ * C1 (27.12.2026):
+ * Short "מה קורה אחרי שמורידים את המסמך" box on every Asfalt Legal service & document page.
+ * Only verified official fees/deadlines are stated; otherwise falls back explicitly to gov.il / court site.
+ */
+import type { LegalPageMeta } from "../data/legal-next-steps";
+
+interface Props {
+  meta: LegalPageMeta;
+}
+
+const { meta } = Astro.props;
+---
+
+<section
+  class="compact-block max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-6 pb-2"
+  dir="rtl"
+  aria-labelledby="legal-next-steps-title"
+  data-legal-next-steps
+>
+  <div class="rounded-[12px] border border-[#D7DDC8] border-r-[5px] border-r-[#5B6B3A] bg-[#FFFBF4] p-5 sm:p-6 shadow-xs">
+    <h2 id="legal-next-steps-title" class="text-lg sm:text-xl font-black text-[#2B331B] m-0 mb-3">
+      מה קורה אחרי שמורידים את המסמך
+    </h2>
+
+    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm text-[#222120] m-0">
+      <div class="rounded-[8px] bg-white border border-[#E6E8DC] p-3">
+        <dt class="font-extrabold text-[#3F4A28] text-xs mb-1">איפה מגישים או שולחים</dt>
+        <dd class="m-0 leading-relaxed">{meta.where}</dd>
+      </div>
+      <div class="rounded-[8px] bg-white border border-[#E6E8DC] p-3">
+        <dt class="font-extrabold text-[#3F4A28] text-xs mb-1">אגרה</dt>
+        <dd class="m-0 leading-relaxed">{meta.fee}</dd>
+      </div>
+      <div class="rounded-[8px] bg-white border border-[#E6E8DC] p-3">
+        <dt class="font-extrabold text-[#3F4A28] text-xs mb-1">מועד חשוב</dt>
+        <dd class="m-0 leading-relaxed">{meta.deadline}</dd>
+      </div>
+      <div class="rounded-[8px] bg-white border border-[#E6E8DC] p-3">
+        <dt class="font-extrabold text-[#3F4A28] text-xs mb-1">הצעד הבא</dt>
+        <dd class="m-0 leading-relaxed">{meta.nextStep}</dd>
+      </div>
+    </dl>
+
+    {meta.sourceUrl && meta.sourceLabel && (
+      <p class="mt-3 mb-0 text-xs text-[#54453A]">
+        מקור רשמי לבדיקה ועדכונים:{" "}
+        <a href={meta.sourceUrl} target="_blank" rel="noopener noreferrer" class="font-bold text-[#3F4A28] underline">
+          {meta.sourceLabel}
+        </a>
+      </p>
+    )}
+  </div>
+</section>

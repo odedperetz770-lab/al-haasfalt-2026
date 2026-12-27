@@ -6,10 +6,11 @@
  */
 ---
 
-<div class="cvui" role="group" aria-label="שפת הממשק · لغة الواجهة" data-ui-keep>
-  <span class="cvui-label">שפת הממשק · لغة الواجهة:</span>
+<div class="cvui" role="group" aria-label="שפת הממשק · لغة الواجهة · Interface language" data-ui-keep>
+  <span class="cvui-label">שפת הממשק · لغة الواجهة · Language:</span>
   <button type="button" class="cvui-btn" data-ui-lang="he" aria-pressed="true">עברית</button>
   <button type="button" class="cvui-btn" data-ui-lang="ar" aria-pressed="false">العربية</button>
+  <button type="button" class="cvui-btn" data-ui-lang="en" aria-pressed="false">English</button>
   <span class="cvui-note">משנה את שפת הדף והטופס. את שפת המסמך בוחרים בטופס. · يغيّر لغة الصفحة والنموذج فقط.</span>
 </div>
 
@@ -28,16 +29,29 @@
     const root = document.body;
     if (!root) return;
     let AR: Record<string, string> | null = null;
-    let loadingDict: Promise<Record<string, string>> | null = null;
+    let EN: Record<string, string> | null = null;
+    let loadingAr: Promise<Record<string, string>> | null = null;
+    let loadingEn: Promise<Record<string, string>> | null = null;
+    let activeDict: Record<string, string> | null = null;
     function loadArDict(): Promise<Record<string, string>> {
       if (AR) return Promise.resolve(AR);
-      if (!loadingDict) {
-        loadingDict = fetch("/data/cv-ui-ar-dict.json")
+      if (!loadingAr) {
+        loadingAr = fetch("/data/cv-ui-ar-dict.json")
           .then((r) => (r.ok ? r.json() : {}))
           .then((d) => { AR = (d && typeof d === "object" ? d : {}) as Record<string, string>; return AR; })
           .catch(() => { AR = {}; return AR; });
       }
-      return loadingDict;
+      return loadingAr;
+    }
+    function loadEnDict(): Promise<Record<string, string>> {
+      if (EN) return Promise.resolve(EN);
+      if (!loadingEn) {
+        loadingEn = fetch("/data/cv-ui-en-dict.json")
+          .then((r) => (r.ok ? r.json() : {}))
+          .then((d) => { EN = (d && typeof d === "object" ? d : {}) as Record<string, string>; return EN; })
+          .catch(() => { EN = {}; return EN; });
+      }
+      return loadingEn;
     }
     const ATTRS = ["placeholder", "aria-label", "title"];
     let done: Array<{ node: any; attr?: string; he: string; ar: string }> = [];
@@ -53,8 +67,8 @@
     }
     function tr(s: string) {
       const t = s.trim();
-      if (!t || !AR || !Object.prototype.hasOwnProperty.call(AR, t)) return null;
-      return s.replace(t, AR[t]);
+      if (!t || !activeDict || !Object.prototype.hasOwnProperty.call(activeDict, t)) return null;
+      return s.replace(t, activeDict[t]);
     }
     function textNode(t: Node) {
       if (skip(t.parentElement)) return;
@@ -97,9 +111,13 @@
         if (box) box.setAttribute("aria-label", "لغة الواجهة");
         if (lbl) lbl.textContent = "لغة الواجهة:";
         if (note) note.textContent = "يغيّر لغة الصفحة والنموذج فقط. لغة المستند تُختار داخل النموذج.";
+      } else if (lang === "en") {
+        if (box) box.setAttribute("aria-label", "Interface language");
+        if (lbl) lbl.textContent = "Interface language:";
+        if (note) note.textContent = "Changes the page and form language only. Choose the CV document language inside the form.";
       } else {
-        if (box) box.setAttribute("aria-label", "שפת הממשק · لغة الواجهة");
-        if (lbl) lbl.textContent = "שפת הממשק · لغة الواجهة:";
+        if (box) box.setAttribute("aria-label", "שפת הממשק · لغة الواجهة · Interface language");
+        if (lbl) lbl.textContent = "שפת הממשק · لغة الواجهة · Language:";
         if (note) note.textContent = "משנה את שפת הדף והטופס. את שפת המסמך בוחרים בטופס. · يغيّر لغة الصفحة والنموذج فقط.";
       }
     }
@@ -108,6 +126,7 @@
         paint(lang);
         if (lang === "he") {
           document.documentElement.setAttribute("lang", "he");
+          document.documentElement.setAttribute("dir", "rtl");
           try {
             localStorage.removeItem(KEY);
             localStorage.removeItem("alh_cv_ui_lang");
@@ -121,10 +140,12 @@
         return;
       }
       if (observer) { observer.disconnect(); observer = null; }
-      if (lang === "ar") {
-        await loadArDict();
+      restore();
+      if (lang === "ar" || lang === "en") {
+        activeDict = lang === "en" ? await loadEnDict() : await loadArDict();
         translateTree(root);
-        document.documentElement.setAttribute("lang", "ar");
+        document.documentElement.setAttribute("lang", lang);
+        document.documentElement.setAttribute("dir", lang === "en" ? "ltr" : "rtl");
         observer = new MutationObserver(function (muts) {
           observer?.disconnect();
           muts.forEach(function (m) {
@@ -134,10 +155,11 @@
           observer?.observe(root, { childList: true, characterData: true, subtree: true });
         });
         observer.observe(root, { childList: true, characterData: true, subtree: true });
-        try { localStorage.setItem(KEY, "ar"); } catch {}
+        try { localStorage.setItem(KEY, lang); } catch {}
       } else {
-        restore();
+        activeDict = null;
         document.documentElement.setAttribute("lang", "he");
+        document.documentElement.setAttribute("dir", "rtl");
         try {
           localStorage.removeItem(KEY);
           localStorage.removeItem("alh_cv_ui_lang");
@@ -157,14 +179,24 @@
       document.dispatchEvent(new CustomEvent("ui-lang-change", { detail: { lang } }));
     }
     document.querySelectorAll(".cvui-btn").forEach(function (b) {
-      b.addEventListener("click", function () { apply(b.getAttribute("data-ui-lang") === "ar" ? "ar" : "he"); });
+      b.addEventListener("click", function () {
+        const target = b.getAttribute("data-ui-lang");
+        apply(target === "ar" ? "ar" : target === "en" ? "en" : "he");
+      });
+    });
+    document.addEventListener("cve:lang-change", function (ev: any) {
+      const target = ev?.detail?.lang;
+      if (target === "he" || target === "ar" || target === "en") apply(target);
     });
     let urlLang: string | null = null;
     try { urlLang = new URLSearchParams(location.search).get("lang"); } catch {}
     let saved: string | null = null;
     try { saved = localStorage.getItem(KEY); } catch {}
-    if (urlLang === "en" || urlLang === "he") {
+    if (urlLang === "he") {
       try { localStorage.removeItem(KEY); } catch {}
+    } else if (urlLang === "en" || (!urlLang && saved === "en")) {
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { apply("en"); });
+      else apply("en");
     } else if (urlLang === "ar" || (!urlLang && saved === "ar")) {
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { apply("ar"); });
       else apply("ar");

@@ -6,6 +6,7 @@
  */
 import { DRAFT_WATERMARK_TEXT } from "../lib/draft-pdf";
 import { DRAFT_GUARD_NOTE } from "../lib/doc-draft-guard";
+const isAr = Astro.url.pathname === "/ar" || Astro.url.pathname.startsWith("/ar/");
 ---
 
 <div
@@ -43,10 +44,10 @@ import { DRAFT_GUARD_NOTE } from "../lib/doc-draft-guard";
             id="doc-preview-title"
             class="font-black text-sm sm:text-base leading-tight"
           >
-            תצוגה מקדימה של המסמך
+            {isAr ? "معاينة المستند" : "תצוגה מקדימה של המסמך"}
           </p>
           <p id="doc-preview-subtitle" class="text-[11px] text-slate-300">
-            בדקו שהפרטים נכונים לפני התשלום. שדה שעדיין לא מילאתם מסומן.
+            {isAr ? "تأكد من صحة البيانات قبل الدفع. الحقول الفارغة محددة بوضوح." : "בדקו שהפרטים נכונים לפני התשלום. שדה שעדיין לא מילאתם מסומן."}
           </p>
         </div>
       </div>
@@ -57,12 +58,12 @@ import { DRAFT_GUARD_NOTE } from "../lib/doc-draft-guard";
           id="pv-lang-label"
           class="text-xs text-slate-300 hidden md:inline"
         >
-          שפת תצוגה:
+          {isAr ? "لغة العرض:" : "שפת תצוגה:"}
         </span>
         <div
           class="inline-flex p-1 bg-slate-900 rounded-full border border-slate-700 shadow-inner"
           role="group"
-          aria-label="שפת התצוגה המקדימה"
+          aria-label={isAr ? "لغة المعاينة" : "שפת התצוגה המקדימה"}
         >
           <button
             type="button"
@@ -70,7 +71,7 @@ import { DRAFT_GUARD_NOTE } from "../lib/doc-draft-guard";
             class="min-h-[36px] px-3 py-1 rounded-full text-xs font-bold transition-all text-white bg-[var(--color-sign-blue)] shadow-xs cursor-pointer"
             onclick="window.renderDocPreviewLanguage('he')"
           >
-            <span id="pv-lang-he-label">עברית</span>
+            <span id="pv-lang-he-label">{isAr ? "العبرية" : "עברית"}</span>
           </button>
           <button
             type="button"
@@ -86,7 +87,7 @@ import { DRAFT_GUARD_NOTE } from "../lib/doc-draft-guard";
             class="min-h-[36px] px-3 py-1 rounded-full text-xs font-bold transition-all text-slate-300 hover:text-white cursor-pointer"
             onclick="window.renderDocPreviewLanguage('bi')"
           >
-            <span id="pv-lang-bi-label">דו-לשוני</span>
+            <span id="pv-lang-bi-label">{isAr ? "ثنائي اللغة" : "דו-לשוני"}</span>
           </button>
         </div>
 
@@ -96,14 +97,14 @@ import { DRAFT_GUARD_NOTE } from "../lib/doc-draft-guard";
           class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-black border border-slate-700 text-white hover:text-white text-xs font-bold cursor-pointer transition-colors"
           onclick="window.print()"
         >
-          <span>🖨️</span> <span id="pv-print-label">הדפסה</span>
+          <span>🖨️</span> <span id="pv-print-label">{isAr ? "طباعة" : "הדפסה"}</span>
         </button>
 
         <button
           type="button"
           id="doc-preview-close-btn"
           class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer text-sm font-bold"
-          aria-label="סגור תצוגה מקדימה"
+          aria-label={isAr ? "إغلاق المعاينة" : "סגור תצוגה מקדימה"}
           onclick="window.closeDocPreviewModal()"
         >
           ✕
@@ -123,7 +124,7 @@ import { DRAFT_GUARD_NOTE } from "../lib/doc-draft-guard";
           class="pointer-events-none select-none absolute inset-0 flex items-center justify-center opacity-[0.05] rotate-[-28deg] text-5xl sm:text-7xl font-black text-slate-900 text-center uppercase tracking-widest"
           aria-hidden="true"
         >
-          <span id="pv-watermark">תצוגה מקדימה · טיוטה</span>
+          <span id="pv-watermark">{isAr ? "معاينة · مسودة" : "תצוגה מקדימה · טיוטה"}</span>
         </div>
 
         <!-- Free-draft guard: shown only for the agreement / letter forms (doc-agreement-*), see renderModalContent -->
@@ -167,13 +168,13 @@ import { DRAFT_GUARD_NOTE } from "../lib/doc-draft-guard";
           <div class="text-left text-xs font-bold text-slate-600 space-y-0.5">
             <p>
               <span class="text-slate-500" id="pv-label-date">
-                תאריך:
+                {isAr ? "التاريخ:" : "תאריך:"}
               </span>{" "}
               <span id="pv-doc-date"></span>
             </p>
             <p>
               <span class="text-slate-500" id="pv-label-ref">
-                מזהה טיוטה:
+                {isAr ? "مرجع المسودة:" : "מזהה טיוטה:"}
               </span>{" "}
               <bdi id="pv-doc-ref" class="font-mono text-[10px]">
                 DRAFT-IL
@@ -190,11 +191,10 @@ import { DRAFT_GUARD_NOTE } from "../lib/doc-draft-guard";
         <!-- Footer Note -->
         <div class="mt-8 pt-4 border-t border-slate-200 text-xs text-slate-600">
           <p class="font-bold text-slate-800" id="pv-foot-note">
-            מסמך זה הופק לעיון ובדיקת פרטים.
+            {isAr ? "تم إنشاء هذا المستند للمعاينة ومراجعة التفاصيل." : "מסמך זה הופק לעיון ובדיקת פרטים."}
           </p>
           <p id="pv-foot-after" class="text-[11px] text-slate-400 mt-0.5">
-            לאחר השלמת התהליך והתשלום, יישלח קובץ סופי ערוך ומסודר בפורמט PDF
-            ו-Word לכתובת הדוא״ל.
+            {isAr ? "بعد إتمام العملية والدفع، سيتم إرسال الملف النهائي المنسّق بصيغتي PDF وWord إلى بريدك الإلكتروني." : "לאחר השלמת התהליך והתשלום, יישלח קובץ סופי ערוך ומסודר בפורמט PDF ו-Word לכתובת הדוא״ל."}
           </p>
         </div>
       </article>
@@ -207,7 +207,7 @@ import { DRAFT_GUARD_NOTE } from "../lib/doc-draft-guard";
         class="min-h-[44px] px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-bold text-xs sm:text-sm cursor-pointer transition-colors"
         onclick="window.closeDocPreviewModal()"
       >
-        <span id="pv-btn-close-label">סגירה וחזרה לטופס</span>
+        <span id="pv-btn-close-label">{isAr ? "إغلاق والعودة إلى النموذج" : "סגירה וחזרה לטופס"}</span>
       </button>
 
       <button
