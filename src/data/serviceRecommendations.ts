@@ -83,6 +83,11 @@ const RECS: Record<CanonicalServiceId, RecSpec[]> = {
     { targetId: "right_timing", reason: "מתלבטים אם לעבור תפקיד עכשיו? מיקוד החלטה ותוכנית פעולה ל־14 יום." },
     { targetId: "jobs", reason: "משרות שטח חדשות מכל הארץ, עם התאמת קורות החיים למשרה." },
   ],
+  jobs: [
+    { targetId: "cv", reason: "מתאימים את קורות החיים למשרת השטח לפני שמגישים." },
+    { targetId: "interview", reason: "מתכוננים לשאלות שמנהלי מכירות שואלים בראיון." },
+    { targetId: "field_calc", reason: "מחשבים שכר, עמלות ורכב לפני שחותמים." },
+  ],
   ats_check: [
     { targetId: "cv", reason: "מצאתם פערים ב-ATS? אפשר לשדרג או לכתוב קורות חיים מותאמים למשרה." },
     { targetId: "cv_executive", reason: "למנהלים ובכירים: ניסוח ממוקד הישגים מסחריים והתאמת ATS." },
@@ -290,6 +295,7 @@ const ARTICLE_REASONS: Record<CanonicalServiceId, string> = {
   deadlines: "לחשב את המועד האחרון להגשה לפי סוג ההליך.",
   employers: "סינון והערכת מועמדים לתפקידי שטח.",
   documents: "מסמך משפטי או עסקי מוכן.",
+  jobs: "משרות שטח מכל הארץ, מתעדכנות כל יום.",
   knowledge: "מדריכים מעשיים מהשטח.",
 };
 

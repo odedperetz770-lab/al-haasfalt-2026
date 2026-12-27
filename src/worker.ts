@@ -559,6 +559,8 @@ export interface Env {
   JOBS_SHEET_CSV_URL?: string;
   /** Optional Cloudflare Turnstile secret for /api/jobs/submit spam protection. */
   TURNSTILE_SECRET_KEY?: string;
+  /** Optional admin API key used for signing employer job approval links. */
+  ADMIN_API_KEY?: string;
 }
 
 const TO_EMAIL = "odedperetz770@gmail.com";
@@ -9872,10 +9874,11 @@ async function autoDeliverRightTiming(
         .map((s: string) => `<li>${escapeHtml(s)}</li>`)
         .join("")}</ol>`
       : "";
+    const rtOut = out as unknown as Parameters<typeof renderOnePageSummary>[0];
     const contentHtml = [
-      renderOnePageSummary(out, row.dilemma_context),
-      renderTimeReading(out),
-      renderQuestions(out),
+      renderOnePageSummary(rtOut, row.dilemma_context),
+      renderTimeReading(rtOut),
+      renderQuestions(rtOut),
       para("סיכום הדילמה", ai.dilemmaSummary),
       para("כיוון מומלץ", ai.careerVerdict),
       optionsHtml,
@@ -9885,7 +9888,7 @@ async function autoDeliverRightTiming(
       stepsHtml || para("צעדים לביצוע", ai.practicalRecommendation),
       para("נקודת בדיקה", ai.checkpoint),
       out.timingReport ? timingReportEmailHtml(out.timingReport) : "",
-      renderHebrewLayerSection(out),
+      renderHebrewLayerSection(rtOut),
       ai.astrologicalAnalysis ? para("מפת הלידה והמעברים שלכם", ai.astrologicalAnalysis) : "",
     ].join("");
     const delivery = buildBrandedDeliveryEmail({
