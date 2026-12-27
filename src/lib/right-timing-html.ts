@@ -30,6 +30,9 @@ interface RightTimingReportOutput {
   hebrewLayer?: HebrewLayer | null;
   motherName?: string;
   aiDiagnosis?: {
+    timeReading?: Array<{ when: string; sky?: string; use: string }>;
+    questionsToAsk?: string[];
+    openingLine?: string;
     astrologicalAnalysis?: string;
     hebrewLayerNote?: string;
     dilemmaSummary?: string;
@@ -120,6 +123,36 @@ export function renderOnePageSummary(output: RightTimingReportOutput, customerQu
   </section>`;
 }
 
+/** 27.12.2026: the time first, then the customer in relation to it. Every window says what to do in it. */
+export function renderTimeReading(output: RightTimingReportOutput): string {
+  const ai = output.aiDiagnosis;
+  const windows = ai?.timeReading ?? [];
+  const you = hasNatal(output) ? (ai?.astrologicalAnalysis || "").trim() : "";
+  if (!windows.length && !you) return "";
+  return `<section class="rt-card" style="background:#FFFFFF;border:1px solid #C8D0B4;border-radius:12px;padding:18px 20px;margin-bottom:18px;color:#1F2415;">
+    ${windows.length ? `<h2 style="margin:0 0 10px;font-size:1.2rem;font-weight:900;color:#3F4A28;">הזמן: מה לעשות בכל חלון</h2>
+    ${windows.map((w) => `<div style="margin:0 0 10px;padding:12px 14px;background:#EEF0E6;border-radius:8px;">
+      <p style="margin:0 0 4px;font-weight:900;color:#3F4A28;">${escapeHtml(w.when)}</p>
+      <p style="margin:0 0 4px;font-size:1rem;line-height:1.6;"><strong>${escapeHtml(w.use)}</strong></p>
+      ${w.sky ? `<p style="margin:0;font-size:0.92rem;line-height:1.55;">${escapeHtml(w.sky)}</p>` : ""}
+    </div>`).join("")}` : ""}
+    ${you ? `<h2 style="margin:14px 0 8px;font-size:1.2rem;font-weight:900;color:#3F4A28;">את/ה ביחס לזמן</h2>
+    <p style="margin:0;font-size:1rem;line-height:1.7;">${escapeHtml(you)}</p>` : ""}
+  </section>`;
+}
+
+/** The questions to ask before deciding, and one ready opening sentence. */
+export function renderQuestions(output: RightTimingReportOutput): string {
+  const ai = output.aiDiagnosis;
+  const qs = ai?.questionsToAsk ?? [];
+  if (!qs.length && !ai?.openingLine) return "";
+  return `<section class="rt-card" style="background:#FAFBF7;border:1px solid #C8D0B4;border-radius:12px;padding:18px 20px;margin-bottom:18px;color:#1F2415;">
+    ${qs.length ? `<h2 style="margin:0 0 8px;font-size:1.2rem;font-weight:900;color:#3F4A28;">מה לשאול לפני שמחליטים</h2>
+    <ul style="margin:0;padding-right:20px;line-height:1.7;">${qs.map((q) => `<li>${escapeHtml(q)}</li>`).join("")}</ul>` : ""}
+    ${ai?.openingLine ? `<p style="margin:12px 0 0;padding:10px 12px;background:#EEF0E6;border-radius:8px;"><strong>משפט פתיחה מוכן:</strong> ${escapeHtml(ai.openingLine)}</p>` : ""}
+  </section>`;
+}
+
 /** 3.2: "השכבה העברית" — Hebrew date, Sefer Yetzirah month sign, gematria, optional mother's name. */
 export function renderHebrewLayerSection(output: RightTimingReportOutput): string {
   const hl = output.hebrewLayer;
@@ -138,7 +171,7 @@ export function renderHebrewLayerSection(output: RightTimingReportOutput): strin
   </div>`;
 }
 
-function renderReport(output: RightTimingReportOutput, customerQuestion?: string): string {
+function renderReport(output: RightTimingReportOutput, customerQuestion?: string, forCustomer = false): string {
   const { timingVerdict } = output;
   const verdictClass = timingVerdict.verdict === "favorable" ? "rt-good" : timingVerdict.verdict === "challenging" ? "rt-wait" : "rt-neutral";
   const verdictIcon = timingVerdict.verdict === "favorable" ? "✅" : timingVerdict.verdict === "challenging" ? "⏳" : "➖";
@@ -262,7 +295,8 @@ function renderReport(output: RightTimingReportOutput, customerQuestion?: string
 
   const aiBlock = ai
     ? `<div class="rt-verdict rt-neutral">
-      <p class="muted" style="font-size:0.8rem">סיכום והמלצה מעשית · ${escapeHtml(sourceLabel)}</p>
+      <h2 style="margin:0 0 10px;font-size:1.2rem;font-weight:900;color:#3F4A28;">ההתלבטות עצמה: האפשרויות וההמלצה</h2>
+      ${forCustomer ? "" : `<p class="muted" style="font-size:0.8rem">${escapeHtml(sourceLabel)}</p>`}
       ${ai.dilemmaSummary ? `<p><strong>סיכום הדילמה:</strong> ${escapeHtml(ai.dilemmaSummary)}</p>` : ""}
       ${ai.careerVerdict ? `<p><strong>כיוון מומלץ:</strong> ${escapeHtml(ai.careerVerdict)}</p>` : ""}
       ${optionsHtml}
@@ -281,7 +315,6 @@ function renderReport(output: RightTimingReportOutput, customerQuestion?: string
           ${timingVerdict?.explanationHebrew ? `<p>${escapeHtml(timingVerdict.explanationHebrew)}</p>` : ""}
           ${timingVerdict?.nextWindowHint ? `<p><strong>החלון הבא:</strong> ${escapeHtml(timingVerdict.nextWindowHint)}</p>` : ""}
         </div>
-        ${ai?.astrologicalAnalysis ? `<p style="margin:10px 0 0;"><strong>היבט פרשני אישי:</strong> ${escapeHtml(ai.astrologicalAnalysis)}</p>` : ""}
         ${zodiacBlock}
         ${natalBlock}
       </div>`
@@ -289,7 +322,9 @@ function renderReport(output: RightTimingReportOutput, customerQuestion?: string
 
   return `<div class="rt-report">
     ${renderOnePageSummary(output, customerQuestion)}
+    ${renderTimeReading(output)}
     ${aiBlock}
+    ${renderQuestions(output)}
     ${output.timingReport ? renderTimingReportBlock(output.timingReport) : ""}
     ${renderRankedWindowsSection(output.rankedWindows)}
     ${renderTransitAspectsSection(output.transitAspects)}
@@ -369,10 +404,7 @@ export function renderRightTimingDeliveryPage(row: RightTimingRequestRow): strin
       <h1 style="margin-top:0">הדוח שלך מוכן</h1>
       <p class="muted">שלום ${escapeHtml(row.customer_full_name)},</p>
     </div>
-    ${renderIntakeGeneratedPair(
-    `<p>${escapeHtml(row.dilemma_context)}</p>`,
-    `${RT_STYLE}${renderReport(output, row.dilemma_context)}`,
-  )}
+    ${RT_STYLE}${renderReport(output, row.dilemma_context, true)}
   `;
   return shell(`${RIGHT_TIMING_BRAND.name} - ${row.customer_full_name}`, body, `אספלט - ${RIGHT_TIMING_BRAND.name}`);
 }

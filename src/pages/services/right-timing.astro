@@ -28,6 +28,9 @@ import ServiceStartShell from "../../components/ServiceStartShell.astro";
 import PilotServiceStrip from "../../components/PilotServiceStrip.astro";
 import "../../styles/pilot-theme.css";
 import LineIcon from "../../components/LineIcon.astro";
+import CrossroadsExamples from "../../components/CrossroadsExamples.astro";
+import { CROSSROADS_EXAMPLES } from "../../data/crossroads-examples";
+const ex = CROSSROADS_EXAMPLES[0];
 ---
 
 <BaseLayout
@@ -182,15 +185,15 @@ import LineIcon from "../../components/LineIcon.astro";
                 שם בדוי · דוגמה
               </span>
             </div>
-            <img
-              src="/images/services/right-timing-summary-example.jpg"
-              alt="דוגמה לעמוד ההחלטה שלך בעמוד אחד בדוח בצומת החלטות"
-              width="760"
-              height="520"
-              loading="lazy"
-              decoding="async"
-              class="w-full h-auto rounded-lg border border-[#D5DCC4]"
-            />
+            <div class="rt-mini">
+              <p class="rt-mini__q">״{ex.question.split("?")[0].split(". ").pop()}?״</p>
+              <p class="rt-mini__d"><b>הכיוון:</b> {ex.options.find((o) => o.best)?.name}</p>
+              <ul>
+                {ex.windows.map((w) => <li><b>{w.when.split(",").slice(0, 2).join(",")}</b><span>{w.use}</span></li>)}
+              </ul>
+              <p class="rt-mini__w"><b>להימנע:</b> {ex.avoid.when}</p>
+              <a href="#rt-examples">לדוגמה המלאה, ועוד שתיים ↓</a>
+            </div>
           </div>
           <img
             src="/images/lecture/carDusk-640.webp"
@@ -1182,6 +1185,7 @@ import LineIcon from "../../components/LineIcon.astro";
         </details>
         </Fragment>
       </ServiceStartShell>
+      <CrossroadsExamples />
       <div class="mt-6 sm:mt-8">
         <PilotServiceStrip activeFamily="timing" />
       </div>
@@ -1985,4 +1989,15 @@ import LineIcon from "../../components/LineIcon.astro";
   #timing-form [data-error-field] {
     scroll-margin-top: 7.5rem;
   }
+</style>
+
+<style is:global>
+  .rt-mini { padding: 16px; background: #fafbf7; border: 1px solid #c8d0b4; border-radius: 10px; color: #2e2118; }
+  #main-content .rt-mini p { margin: 0 0 10px; font-size: 16.5px !important; line-height: 1.5; }
+  #main-content .rt-mini .rt-mini__q { font-size: 18.5px !important; font-weight: 800; }
+  #main-content .rt-mini .rt-mini__d { padding: 10px 14px; background: #3f4a28; color: #fffbf4; border-radius: 8px; }
+  .rt-mini ul { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
+  .rt-mini li { display: grid; gap: 2px; padding-bottom: 8px; border-bottom: 1px solid #dce2ce; font-size: 16px; line-height: 1.45; }
+  .rt-mini li b { color: #3f4a28; font-size: 16.5px; }
+  .rt-mini a { display: inline-flex; align-items: center; min-height: 44px; font-size: 16.5px; font-weight: 800; color: #8f3f2c; text-decoration: underline; text-underline-offset: 4px; }
 </style>

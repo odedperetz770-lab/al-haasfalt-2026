@@ -6,11 +6,11 @@ pubDate: "2026-06-28"
 author: "עודד פרץ"
 slug: "blog-post_22"
 permalink: "https://oded-ceramics.blogspot.com/2025/11/blog-post_22.html"
-category: "אריחי פורצלן"
+category: "קרמיקה ופורצלן"
 labels: ["אריחי פורצלן","קרמיקה"]
 topics: ["אריחי פורצלן וקרמיקה", "עיצוב ואדריכלות", "מדריכים טכניים"]
 images: ["/images/blog/ceramics/baldocer-iceland-1.webp"]
-imageAlt: "חדר רחצה לבן ומואר עם חיפוי פורצלן לבן בדוגמת שיש, סדרת ICELAND של Baldocer"
+imageAlt: "חדר רחצה לבן ומואר עם חיפוי פורצלן לבן בדוגמת שיש"
 description: "בעולם העיצוב והבנייה, בחירת אריחי פורצלן היא החלטה מהותית המשפיעה על מראה הבית ועמידותו לאורך שנים."
 ---
 ## הקדמה: מעבר למראה – מה מסתתר מתחת לפני השטח?

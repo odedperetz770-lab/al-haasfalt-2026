@@ -5,12 +5,12 @@ pubDate: "2025-11-12"
 author: "עודד פרץ"
 slug: "blog-post_26"
 permalink: "https://oded-ceramics.blogspot.com/2025/11/blog-post_26.html"
-category: "אריחי פורצלן"
-labels: ["אריחי פורצלן","קרמיקה","בלדוסר","טאו","מעצבים","עודד פרץ.","עיצוב הבית"]
+category: "קרמיקה ופורצלן"
+labels: ["אריחי פורצלן","קרמיקה","טאו","מעצבים","עודד פרץ.","עיצוב הבית"]
 topics: ["אריחי פורצלן וקרמיקה", "עיצוב ואדריכלות", "מדריכים טכניים"]
 images: ["/images/blog/ceramics/baldocer-sorrento-1.webp"]
 heroImage: "/images/blog/ceramics/baldocer-sorrento-1.webp"
-imageAlt: "סלון מרווח עם רצפת פורצלן בגוון בז׳ בהיר בפורמט גדול, סדרת SORRENTO של Baldocer"
+imageAlt: "סלון מרווח עם רצפת פורצלן בגוון בז׳ בהיר בפורמט גדול"
 description: "מאת עודד פרץ כך בוחרים קרמיקה ואריחי פורצלן לבית בישראל: מבדילים נכון בין קרמיקה לקיר לפורצלן לרצפה/חוץ, בוחרים גימור (מט/מבריק/טקסטורה), מידה."
 ---
 **מאת עודד פרץ**

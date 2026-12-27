@@ -5,12 +5,12 @@ pubDate: "2025-11-12"
 author: "עודד פרץ"
 slug: "blog-post_12"
 permalink: "https://oded-ceramics.blogspot.com/2025/11/blog-post_12.html"
-category: "אריחי פורצלן"
-labels: ["אריחי פורצלן","קרמיקה","מעצבים","עודד פרץ. בלדוסר","עיצוב הבית"]
+category: "קרמיקה ופורצלן"
+labels: ["אריחי פורצלן","קרמיקה","מעצבים","עיצוב הבית"]
 topics: ["אריחי פורצלן וקרמיקה", "עיצוב ואדריכלות", "מדריכים טכניים"]
 images: ["/images/blog/ceramics/baldocer-patmos-1.webp"]
 heroImage: "/images/blog/ceramics/baldocer-patmos-1.webp"
-imageAlt: "סלון עם רצפת פורצלן לבנה מבריקה בדוגמת שיש עם עורקים אפורים, סדרת PATMOS של Baldocer"
+imageAlt: "סלון עם רצפת פורצלן לבנה מבריקה בדוגמת שיש עם עורקים אפורים"
 description: "מאת עודד פרץ אולמות תצוגה בנויים לייצר התלהבות: אלפי דגמים, שמות נוצצים, מבצעים שמתחלפים."
 ---
 **מאת עודד פרץ**

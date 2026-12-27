@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { getAllPosts, getCoverImage, getPostSlug, getUniqueCoverImages } from "../lib/posts";
+import { BLOG_DUPLICATE_CANONICAL } from "../lib/blog-duplicates";
 import { getSeoDescription } from "../lib/seo-content";
 import { getPostPillar, getPillarBadge } from "../lib/blog-categories";
 
@@ -8,7 +9,8 @@ import { getPostPillar, getPillarBadge } from "../lib/blog-categories";
 // enough to search against. This endpoint gives the client script every
 // post's title, excerpt (from the actual body), and labels in one fetch.
 export const GET: APIRoute = async () => {
-  const posts = await getAllPosts();
+  // Duplicates of another article stay out, so the numbers match the blog page.
+  const posts = (await getAllPosts()).filter((p) => !BLOG_DUPLICATE_CANONICAL[getPostSlug(p)]);
   const pillars = new Map<string, "sales" | "legal" | "ceramics">();
   for (const post of posts) {
     pillars.set(
@@ -42,6 +44,7 @@ export const GET: APIRoute = async () => {
       excerpt: getSeoDescription(post.data.title, post.body ?? "", 160),
       body: getSeoDescription(post.data.title, post.body ?? "", 20000),
       labels: post.data.labels,
+      topics: post.data.topics ?? [],
       category: badge.label,
       pillar,
       date: post.data.date,

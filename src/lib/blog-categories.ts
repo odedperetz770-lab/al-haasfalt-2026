@@ -7,23 +7,26 @@ export const BLOG_PILLARS = [
   },
   {
     id: "sales",
-    label: "מכירות שטח",
+    label: "שטח",
     icon: "🎯",
-    desc: "תובנות, ניהול סוכנים, גיוס, טקטיקות ומכירות שטח B2B",
+    desc: "מכירות שטח, ניהול סוכנים, גיוס, קריירה וקורות חיים",
   },
   {
     id: "legal",
-    label: "זכויות ודיני עבודה",
+    label: "משפטי",
     icon: "⚖️",
-    desc: "דיני עבודה, חוזים, עמלות, זכויות עובדים ותביעות",
+    desc: "תביעות קטנות, חוזים, דיני עבודה וזכויות צרכן",
   },
   {
     id: "ceramics",
-    label: "אריחי פורצלן וקרמיקה",
+    label: "קרמיקה ופורצלן",
     icon: "🧱",
-    desc: "מדריכים טכניים, אריחי פורצלן, בלדוסר, שונות גוון וריצוף",
+    desc: "איך בוחרים אריחים: גוף, גוון, גימור, החלקה, תקנים וכמויות",
   },
 ] as const;
+
+/** Small claims and consumer wording (without "גבייה", which is also a sales topic). */
+const SMALL_CLAIMS = /תביע(?:ה|ות)\s*קטנ(?:ה|ות)|כתב הגנה|מכתב התראה|צרכנ|ספאם|פיקדון שכירו|נט המשפט/;
 
 export type BlogPillarId = (typeof BLOG_PILLARS)[number]["id"];
 
@@ -55,8 +58,13 @@ export function getPostPillar(post: {
     return "ceramics";
   }
 
-  // 2. Check Legal / Labor
+  // CV and career articles belong to שטח (Oded, 27.12.2026), also when a label mentions an employment contract.
+  if (cat.includes("קורות חיים") || cat.includes("קריירה") || /קורות חיים|קו"ח/.test(title)) return "sales";
+
+  // 2. Legal: small claims, contracts, labor law and consumer rights are one area.
   if (
+    /תביע|חוזים|הגנה/.test(cat) ||
+    SMALL_CLAIMS.test(allText) ||
     cat.includes("משפט") ||
     cat.includes("זכויות") ||
     cat.includes("דיני עבודה") ||
@@ -84,18 +92,18 @@ export function getPillarBadge(pillar: "sales" | "legal" | "ceramics"): {
   switch (pillar) {
     case "ceramics":
       return {
-        label: "אריחי פורצלן וקרמיקה",
+        label: "קרמיקה ופורצלן",
         colorClass: "bg-amber-50 text-amber-800 border-amber-200",
       };
     case "legal":
       return {
-        label: "זכויות ודיני עבודה",
+        label: "משפטי",
         colorClass: "bg-emerald-50 text-emerald-800 border-emerald-200",
       };
     case "sales":
     default:
       return {
-        label: "מכירות שטח",
+        label: "שטח",
         colorClass: "bg-sky-50 text-sky-800 border-sky-200",
       };
   }
@@ -104,45 +112,17 @@ export function getPillarBadge(pillar: "sales" | "legal" | "ceramics"): {
 /** The card label for a post (same as the blog list): its pillar's badge label. 28.11.2026: cards that passed no
  *  category fell back to "מכירות שטח", so porcelain posts were labelled as sales posts on the hub and in related rows. */
 export function postCardCategory(post: { data: { title: string; labels?: string[] } & Record<string, unknown>; body?: string }): string {
-  const title = post.data.title || "";
-  const cat = ((post.data as { category?: string }).category || "").trim();
-  const labels = post.data.labels || [];
-  const all = `${title} ${cat} ${labels.join(" ")}`.toLowerCase();
-  if (
-    /תביע(?:ה|ות)\s*קטנ(?:ה|ות)|כתב הגנה|מכתב התראה|צרכנ|ספאם|טיסה|טכנאי|פיקדון שכירו|דירת מגורים|נט המשפט|גבייה/.test(
-      all,
-    )
-  ) {
-    return "תביעות קטנות וצרכנות";
-  }
   return getPillarBadge(
     getPostPillar({ title: post.data.title, category: (post.data as { category?: string }).category, labels: post.data.labels, body: post.body }),
   ).label;
 }
 
-/** Breadcrumb/header badge for a single blog post: distinguishes small-claims & consumer defense from labor law. */
+/** Breadcrumb/header badge of a post: the same area label as everywhere else. */
 export function getPostBreadcrumbBadge(post: {
   title?: string;
   category?: string;
   labels?: string[];
   body?: string;
-}): {
-  label: string;
-  colorClass: string;
-} {
-  const title = post.title || "";
-  const cat = (post.category || "").trim();
-  const labels = post.labels || [];
-  const all = `${title} ${cat} ${labels.join(" ")}`.toLowerCase();
-  if (
-    /תביע(?:ה|ות)\s*קטנ(?:ה|ות)|כתב הגנה|מכתב התראה|צרכנ|ספאם|טיסה|טכנאי|פיקדון שכירו|דירת מגורים|נט המשפט|גבייה/.test(
-      all,
-    )
-  ) {
-    return {
-      label: "תביעות קטנות וצרכנות",
-      colorClass: "bg-sky-50 text-sky-900 border-sky-200",
-    };
-  }
+}): { label: string; colorClass: string } {
   return getPillarBadge(getPostPillar(post));
 }

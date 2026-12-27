@@ -5,12 +5,12 @@ pubDate: "2026-06-25"
 author: "עודד פרץ"
 slug: "blog-post_74"
 permalink: "https://oded-ceramics.blogspot.com/2025/11/blog-post_74.html"
-category: "אריחי פורצלן"
-labels: ["אריחי פורצלן","קרמיקה","בלדוסר","כיצד רוכשים אריחי פורצלן","להבין את עולם הקרמיקה","פורצלן"]
+category: "קרמיקה ופורצלן"
+labels: ["אריחי פורצלן","קרמיקה","כיצד רוכשים אריחי פורצלן","להבין את עולם הקרמיקה","פורצלן"]
 topics: ["אריחי פורצלן וקרמיקה", "עיצוב ואדריכלות", "מדריכים טכניים"]
 images: ["/images/blog/ceramics/baldocer-kronos-1.webp"]
 heroImage: "/images/blog/ceramics/baldocer-kronos-1.webp"
-imageAlt: "חדר רחצה עם חיפוי וריצוף פורצלן בגוון אפור אבן, סדרת KRONOS של Baldocer"
+imageAlt: "חדר רחצה עם חיפוי וריצוף פורצלן בגוון אפור אבן"
 description: "כשלקוח רואה על הקרטון את המילה Porcelain , הוא מניח שהכול אותו דבר: “פורצלן זה פורצלן”."
 ---
 ### מה בעצם יש בתוך האריח?

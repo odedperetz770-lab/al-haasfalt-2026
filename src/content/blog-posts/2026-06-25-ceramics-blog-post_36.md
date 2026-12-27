@@ -5,12 +5,12 @@ pubDate: "2026-06-25"
 author: "עודד פרץ"
 slug: "blog-post_36"
 permalink: "https://oded-ceramics.blogspot.com/2025/11/blog-post_36.html"
-category: "אריחי פורצלן"
-labels: ["אריחי פורצלן","קרמיקה","בלדוסר","כך רוכשים אריחי קרמיקה","להבין את עולם הקרמיקה","עודד פרץ  בלדוסר","עודד פרץ."]
+category: "קרמיקה ופורצלן"
+labels: ["אריחי פורצלן","קרמיקה","כך רוכשים אריחי קרמיקה","להבין את עולם הקרמיקה","עודד פרץ."]
 topics: ["אריחי פורצלן וקרמיקה", "עיצוב ואדריכלות", "מדריכים טכניים"]
 images: ["/images/blog/ceramics/baldocer-ravello-1.webp"]
 heroImage: "/images/blog/ceramics/baldocer-ravello-1.webp"
-imageAlt: "סלון שטוף אור שמש עם ריצוף פורצלן בגוון בז׳ ובמרקם אבן, סדרת RAVELLO של Baldocer"
+imageAlt: "סלון שטוף אור שמש עם ריצוף פורצלן בגוון בז׳ ובמרקם אבן"
 description: "רוב האנשים שמגיעים לבחור אבן טבעית – שיש, אוניקס, גרניט – רואים מולם לוח אחד או חתיכה קטנה וצריך “לדמיין את הבית”."
 ---
 ### Visualize the Art of Color Variation

@@ -5,12 +5,12 @@ pubDate: "2026-06-25"
 author: "עודד פרץ"
 slug: "blog-post_17"
 permalink: "https://oded-ceramics.blogspot.com/2026/02/blog-post_17.html"
-category: "אריחי פורצלן"
+category: "קרמיקה ופורצלן"
 labels: ["אריחי פורצלן","קרמיקה"]
 topics: ["אריחי פורצלן וקרמיקה", "עיצוב ואדריכלות", "מדריכים טכניים"]
 images: ["/images/blog/ceramics/baldocer-asphalt-1.webp"]
 heroImage: "/images/blog/ceramics/baldocer-asphalt-1.webp"
-imageAlt: "לובי עם ריצוף וקיר מפורצלן בגוון בטון אפור בהיר, סדרת ASPHALT של Baldocer"
+imageAlt: "לובי עם ריצוף וקיר מפורצלן בגוון בטון אפור בהיר"
 description: "יש רגעים באולם תצוגה שבהם אני עומד מול קיר אריחים ומרגיש שהשיחה האמיתית כלל לא התחילה. הלקוח מדבר על צבע. המוכר מדבר על מבצע."
 ---
 יש רגעים באולם תצוגה שבהם אני עומד מול קיר אריחים ומרגיש שהשיחה האמיתית כלל לא התחילה.

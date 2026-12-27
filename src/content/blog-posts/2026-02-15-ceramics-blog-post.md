@@ -5,12 +5,12 @@ pubDate: "2026-02-15"
 author: "עודד פרץ"
 slug: "blog-post"
 permalink: "https://oded-ceramics.blogspot.com/2026/02/blog-post.html"
-category: "אריחי פורצלן"
+category: "קרמיקה ופורצלן"
 labels: ["אריחי פורצלן","קרמיקה"]
 topics: ["אריחי פורצלן וקרמיקה", "עיצוב ואדריכלות", "מדריכים טכניים"]
 images: ["/images/blog/ceramics/baldocer-taj-mahal-1.webp"]
 heroImage: "/images/blog/ceramics/baldocer-taj-mahal-1.webp"
-imageAlt: "חלל אוכל פתוח עם רצפת פורצלן בגוון קרם בפורמט גדול, סדרת TAJ MAHAL של Baldocer"
+imageAlt: "חלל אוכל פתוח עם רצפת פורצלן בגוון קרם בפורמט גדול"
 description: "כל מי שעבר שיפוץ מכיר את הרגע הזה: בחרתם אריח מדהים באולם התצוגה, דמיינתם איך הסלון שלכם הופך למגזין עיצוב, אבל כשהמשלוח מגיע והרצף מתחיל לעבוד."
 ---
 ## למה הרצפה שלי נראית ככה? המדריך המלא

@@ -5,12 +5,12 @@ pubDate: "2026-06-25"
 author: "עודד פרץ"
 slug: "blog-post_40"
 permalink: "https://oded-ceramics.blogspot.com/2025/11/blog-post_40.html"
-category: "אריחי פורצלן"
+category: "קרמיקה ופורצלן"
 labels: ["אריחי פורצלן","קרמיקה","אריחי קרמיקה כיצד רוכשים","כך רוכשים אריחי קרמיקה","להבין את עולם הקרמיקה"]
 topics: ["אריחי פורצלן וקרמיקה", "עיצוב ואדריכלות", "מדריכים טכניים"]
 images: ["/images/blog/ceramics/baldocer-statuario-1.webp"]
 heroImage: "/images/blog/ceramics/baldocer-statuario-1.webp"
-imageAlt: "לוח פורצלן לבן בדוגמת שיש קלקטה עם עורקים אפורים, סדרת STATUARIO של Baldocer"
+imageAlt: "לוח פורצלן לבן בדוגמת שיש קלקטה עם עורקים אפורים"
 description: "מי שמסתובב מספיק שנים בעולם הקרמיקה יודע: שני אריחים באותו גודל, באותו גוון, יכולים להיראות שונה לגמרי כשפורסים אותם על 60–80 מ״ר."
 ---
 מי שמסתובב מספיק שנים בעולם הקרמיקה יודע:

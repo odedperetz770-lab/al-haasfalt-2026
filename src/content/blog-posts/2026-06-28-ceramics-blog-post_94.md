@@ -5,12 +5,12 @@ pubDate: "2026-06-28"
 author: "עודד פרץ"
 slug: "blog-post_94"
 permalink: "https://oded-ceramics.blogspot.com/2025/11/blog-post_94.html"
-category: "אריחי פורצלן"
+category: "קרמיקה ופורצלן"
 labels: ["אריחי פורצלן","קרמיקה","אדריכלים","טאו","כיצד רוכשים אריחי פורצלן","כך רוכשים אריחי קרמיקה","להבין את עולם הקרמיקה","מעצבים"]
 topics: ["אריחי פורצלן וקרמיקה", "עיצוב ואדריכלות", "מדריכים טכניים"]
 images: ["/images/blog/ceramics/baldocer-cream-chamber-1.webp"]
 heroImage: "/images/blog/ceramics/baldocer-cream-chamber-1.webp"
-imageAlt: "מטבח וחלל אוכל עם ריצוף פורצלן בגוון קרם, סדרת CREAM CHAMBER של Baldocer"
+imageAlt: "מטבח וחלל אוכל עם ריצוף פורצלן בגוון קרם"
 description: "נתחיל ישר בעניין, בלי דיפלומטיה מיותרת – אבל גם בלי הכללות מסוכנות 😊 המאמר הזה נועד להיות אובייקטיבי ומקצועי , ולתת כלים למי שמוכר קרמיקה ולמי."
 ---
 נתחיל ישר בעניין, בלי דיפלומטיה מיותרת – אבל גם בלי הכללות מסוכנות 😊

@@ -4,7 +4,7 @@
  */
 
 import { generateText, aiConfigured, type GenerateEnv } from "./ai-generate";
-import { checkAstroOutput, referencesComputedData, referencesWindowOrPair } from "./astro-output-check";
+import { checkAstroOutput, extractDates, referencesComputedData, referencesWindowOrPair } from "./astro-output-check";
 import type { ComputedAstro } from "./natal-chart";
 import type { NatalPositions, TimingVerdict } from "./astrology-engine";
 import {
@@ -20,7 +20,20 @@ export interface RightTimingOptionComparison {
   fit: string;
 }
 
+/** What to do in one computed window (or not to do in a period to avoid), tied to the customer's own dilemma. */
+export interface RightTimingWindowUse {
+  when: string;
+  sky: string;
+  use: string;
+}
+
 export interface RightTimingAiDiagnosis {
+  /** 27.12.2026: the timing comes first in the report, and every window says what to do in it for this decision. */
+  timeReading?: RightTimingWindowUse[];
+  /** Questions to ask before deciding, each with who to ask. */
+  questionsToAsk?: string[];
+  /** One ready sentence that opens the most important conversation. */
+  openingLine?: string;
   changeReadinessIndex: number | null;
   dilemmaSummary?: string;
   astrologicalAnalysis: string;
@@ -133,6 +146,9 @@ ${computed.text}
 1. להתמקד אך ורק בנתונים שהלקוח כתב. אסור להמציא עובדות, מועדים, מספרים או הבטחות הצלחה.
 2. אין ייעוץ משפטי, רפואי או פיננסי מחייב.
 3. כתיבה ישירה, ברורה, בגוף שני, ללא סלנג שטח וללא סיסמאות.
+3א. עומק: הלקוח משלם כדי לקבל עזרה אמיתית, לא תקציר. אסור לענות במשפטים כלליים שמתאימים לכל אחד ("לבדוק את כל האפשרויות", "להקשיב לעצמך"). כל סעיף חייב להזכיר פרט מהדילמה עצמה: סכום, אדם, מועד, תנאי או חשש שהלקוח כתב.
+3ב. סדר החשיבה: קודם הזמן (מה כל חלון מתאים לו בהחלטה הזו), אחר כך הלקוח ביחס לזמן (מה במפה שלו קשור לסוג ההתלבטות), ואז ההתלבטות עצמה: האפשרויות זו מול זו, הכרעה מנומקת, ומה עושים בפועל.
+3ג. לקחת עמדה: לבחור אפשרות אחת כמומלצת, לומר באיזה תנאי היא נכונה ומה המבחן שיראה שטעינו.
 4. הניתוח האסטרולוגי (astrologicalAnalysis) הוא סעיף מרכזי בדוח, לא נספח אופציונלי. ${hasNatalAppendix ? "הוא נשען אך ורק על בלוק הנתונים המחושבים שלהלן." : "אין נתונים מחושבים, ולכן החזר astrologicalAnalysis כמחרוזת ריקה."}
 5. אסור לציין מיקום כוכב, מזל, בית, היבט או תאריך שלא מופיעים בבלוק הנתונים המחושבים.
 6. כל המלצה חייבת להפנות לפחות לנתון מחושב אחד מהבלוק (כוכב ומזל, היבט, או תאריך מהבלוק).
@@ -153,25 +169,30 @@ ${args.timingWindowsBlock ?? ""}
 החזר JSON בלבד, במבנה הבא:
 {
   "changeReadinessIndex": 0-100,
-  "dilemmaSummary": "2–3 משפטים המסכמים את צומת ההחלטה, העדיפות המרכזית והאילוצים שהוזנו",
+  "dilemmaSummary": "3–4 משפטים: מה באמת עומד להכרעה, מה מושך לכל צד, העדיפות המרכזית והאילוצים שהוזנו",
   "careerVerdict": "שורת סיכום קצרה: מה הכיוון המומלץ כרגע (כולל אפשרות לאיסוף מידע לפני הכרעה)",
+  "timeReading": [
+    { "when": "יום, תאריך ושעות של חלון מהבלוק, בדיוק כפי שהם כתובים בו", "sky": "משפט אחד: על איזה מיקום או היבט מהבלוק החלון נשען", "use": "1–2 משפטים: איזה צעד מתוך ההחלטה הזו מתאים לעשות בו, ועם מי" }
+  ],
   "optionsComparison": [
-    { "option": "שם האפשרות כפי שהוזנה", "pros": "יתרונות לפי הנתונים", "risks": "סיכונים או חסמים", "fit": "התאמה לעדיפות ולאילוצים" }
+    { "option": "שם האפשרות כפי שהוזנה", "pros": "2–3 משפטים: מה מרוויחים, עם הפרטים שהלקוח כתב", "risks": "2–3 משפטים: מה מסכנים ומה המחיר אם זה נכשל", "fit": "1–2 משפטים: באיזה תנאי האפשרות הזו נכונה, מול העדיפות והאילוצים" }
   ],
   "factsAssumptionsMissing": {
     "facts": ["עובדה מבוססת מתוך דברי הלקוח"],
     "assumptions": ["הנחה שדורשת בדיקה"],
     "missingInfo": ["מידע חסר שכדאי לברר לפני הכרעה"]
   },
-  "reasonedRecommendation": "3–5 משפטים: המלצה מנומקת ומותנית המצליבה את האפשרויות מול העדיפות והאילוצים",
-  "whatCouldChangeIt": "1–2 משפטים: איזה נתון או תשובה חדשים עשויים לשנות את ההמלצה",
+  "reasonedRecommendation": "6–9 משפטים: איזו אפשרות מומלצת ולמה היא עדיפה על האחרות, באיזה סדר לפעול בחלונות הזמן, מה התנאי שבו עוברים לאפשרות השנייה, ומה המבחן להצלחה",
+  "whatCouldChangeIt": "2–3 משפטים: איזה נתון או תשובה חדשים ישנו את ההמלצה, ולאן",
+  "questionsToAsk": ["5–7 שאלות מדויקות, כל אחת פותחת במי ששואלים: 'למנהל: ...', 'לספק: ...', 'לעצמי: ...'"],
+  "openingLine": "משפט אחד מוכן לאמירה, בגוף ראשון, שפותח את השיחה החשובה ביותר בהחלטה",
   "firstStep": "צעד ראשון ממוקד לביצוע ב־48 השעות הקרובות",
-  "plan14Days": ["ימים 1–4: ...", "ימים 5–10: ...", "ימים 11–14: נקודת בדיקה והכרעה"],
+  "plan14Days": ["5–6 שלבים, כל אחד עם ימים ופעולה אחת ברורה: 'ימים 1–2: ...', 'ימים 3–5: ...', ועד 'יום 14: נקודת בדיקה והכרעה'"],
   "checkpoint": "תאריך/תנאי ברור לנקודת הבדיקה בעוד 7–14 יום",
   "actionSteps": ["צעד 1", "צעד 2", "צעד 3"],
   "nowSuitable": "2–3 משפטים: מה נכון לקדם מיד ומה להשהות",
   "nextWindow": "2–3 משפטים: נקודת הביקורת הקרובה ומה צריך לקרות עד אליה",
-  "astrologicalAnalysis": "${hasNatalAppendix ? "4–6 משפטים: מפת הלידה וההיבטים והמעברים הרלוונטיים להחלטה, כל טענה מפנה לנתון מהבלוק, ובסוף משפט הסתייגות קצר" : ""}",
+  "astrologicalAnalysis": "${hasNatalAppendix ? "6–8 משפטים: מה במפת הלידה קשור לסוג ההחלטה הזו, איך זה מסביר את ההתלבטות שהלקוח תיאר, ואיזה מעבר פועל עליו בתקופה הזו. כל טענה מפנה לנתון מהבלוק, ובסוף משפט הסתייגות קצר" : ""}",
   "hebrewLayerNote": "${args.hebrewLayerBlock ? "2–3 משפטים קצרים על השכבה העברית (תאריך עברי, מזל החודש לפי ספר יצירה וערך גימטריה מהבלוק למעלה) — מוצג כמסורת פרשנית בלבד ולא קובע את ההמלצה" : ""}",
   "practicalRecommendation": "תקציר הצעדים הממוספרים",
   "goReadyUpsellRecommended": false,
@@ -179,7 +200,7 @@ ${args.timingWindowsBlock ?? ""}
 }
 
 goReadyUpsellRecommended = true רק אם הדילמה מציינת עימות קשה מול מנהלים, התעמרות, או חשש לפיטורים/זכויות.
-הגבל כל רשימה לעד 3 נקודות קצרות בלבד כדי שה-JSON יישאר תמציתי ומלא.
+אורך: factsAssumptionsMissing ו-actionSteps עד 4 פריטים בכל רשימה. timeReading: פריט לכל חלון שבבלוק, עד 3; אם אין חלונות בבלוק החזר רשימה ריקה. שאר הסעיפים לפי האורך שנכתב לצידם, בלי לקצר ובלי לחזור על אותו משפט בשני סעיפים.
 `;
 
   let aiProvider: "claude" | "gemini" = "gemini";
@@ -213,7 +234,7 @@ goReadyUpsellRecommended = true רק אם הדילמה מציינת עימות �
       else if (Array.isArray(v)) v.forEach((x, i) => put(`${k}.${i}`, x));
       else if (v && typeof v === "object") Object.entries(v).forEach(([kk, vv]) => put(`${k}.${kk}`, vv));
     };
-    for (const k of ["dilemmaSummary", "careerVerdict", "reasonedRecommendation", "whatCouldChangeIt", "firstStep", "plan14Days", "checkpoint", "actionSteps", "practicalRecommendation", "nowSuitable", "nextWindow", "astrologicalAnalysis", "hebrewLayerNote", "optionsComparison", "factsAssumptionsMissing"] as const) put(k, d[k]);
+    for (const k of ["timeReading", "questionsToAsk", "openingLine", "dilemmaSummary", "careerVerdict", "reasonedRecommendation", "whatCouldChangeIt", "firstStep", "plan14Days", "checkpoint", "actionSteps", "practicalRecommendation", "nowSuitable", "nextWindow", "astrologicalAnalysis", "hebrewLayerNote", "optionsComparison", "factsAssumptionsMissing"] as const) put(k, d[k]);
     return out;
   };
   const verify = (d: Partial<RightTimingAiDiagnosis>): { ok: boolean; problems: string[] } => {
@@ -369,7 +390,19 @@ ${chk.problems.slice(0, 8).map((p) => `- ${p}`).join("\n")}
     parsed.whatCouldChangeIt || "שינוי מהותי בלוח הזמנים המחייב, בתנאים הכתובים או קבלת מידע חדש על סיכון בלתי הפיך עשוי להטות את ההמלצה לאפשרות החלופית.",
   );
 
+  const text = (x: unknown) => applyZeroTyposRule(String(x ?? "").trim());
+  const timeReading = (Array.isArray(parsed.timeReading) ? parsed.timeReading : [])
+    .filter((w) => w && typeof w.when === "string" && w.when.trim() && typeof w.use === "string" && w.use.trim())
+    // A window date that is not one of the computed dates is dropped, never shown.
+    .filter((w) => { const known = new Set(extractDates(`${computed?.text ?? ""}\n${args.timingWindowsBlock ?? ""}`)); const ds = extractDates(w.when); return ds.length > 0 && ds.every((d) => known.has(d)); })
+    .slice(0, 3)
+    .map((w) => ({ when: text(w.when), sky: text(w.sky), use: text(w.use) }));
+  const questionsToAsk = (Array.isArray(parsed.questionsToAsk) ? parsed.questionsToAsk : []).map(text).filter(Boolean).slice(0, 7);
+
   return {
+    ...(timeReading.length ? { timeReading } : {}),
+    ...(questionsToAsk.length ? { questionsToAsk } : {}),
+    ...(parsed.openingLine ? { openingLine: text(parsed.openingLine) } : {}),
     changeReadinessIndex: usedAi && typeof parsed.changeReadinessIndex === "number" ? parsed.changeReadinessIndex : null,
     dilemmaSummary,
     nowSuitable,

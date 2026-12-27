@@ -432,7 +432,7 @@ import {
   markRightTimingPaid,
   markRightTimingDelivered,
 } from "./lib/right-timing-db";
-import { renderRightTimingAdminDetail, renderRightTimingPendingPage, renderRightTimingDeliveryPage, renderOnePageSummary, renderHebrewLayerSection } from "./lib/right-timing-html";
+import { renderRightTimingAdminDetail, renderRightTimingPendingPage, renderRightTimingDeliveryPage, renderOnePageSummary, renderTimeReading, renderQuestions, renderHebrewLayerSection } from "./lib/right-timing-html";
 import { runQuestionBankEnrichment } from "./lib/question-bank-crawler";
 import { DatabaseCrawlerAgent, normalizePhone } from "./lib/business-database/crawler-agent";
 import {
@@ -9877,6 +9877,8 @@ async function autoDeliverRightTiming(
       : "";
     const contentHtml = [
       renderOnePageSummary(out, row.dilemma_context),
+      renderTimeReading(out),
+      renderQuestions(out),
       para("סיכום הדילמה", ai.dilemmaSummary),
       para("כיוון מומלץ", ai.careerVerdict),
       optionsHtml,

@@ -1,0 +1,150 @@
+---
+/** Three full worked examples of the "בצומת החלטות" report, in the report's own order: time, you, the options, what to do. */
+import { CROSSROADS_EXAMPLES as EX } from "../data/crossroads-examples";
+---
+
+<section id="rt-examples" class="rx" aria-labelledby="rx-title">
+  <h2 id="rx-title">ככה נראה ניתוח מלא</h2>
+  <p class="rx-lead">שלוש החלטות, שלושה אנשים. קודם הזמן, אחר כך אתם, ואז ההתלבטות עצמה עם תשובה.</p>
+
+  <div class="rx-tabs" role="tablist" aria-label="דוגמאות">
+    {EX.map((e, i) => (
+      <button type="button" role="tab" id={`rx-t-${e.id}`} aria-controls={`rx-p-${e.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>{e.tab}</button>
+    ))}
+  </div>
+
+  {EX.map((e, i) => (
+    <div class="rx-panel" id={`rx-p-${e.id}`} role="tabpanel" aria-labelledby={`rx-t-${e.id}`} hidden={i !== 0}>
+      <header class="rx-q">
+        <p class="rx-who">{e.who} · {e.birth}</p>
+        <p class="rx-ask">״{e.question}״</p>
+      </header>
+
+      <h3>הזמן</h3>
+      <ol class="rx-time" role="list">
+        {e.windows.map((w) => (
+          <li><b>{w.when}</b><span>{w.sky}</span><strong>{w.use}</strong></li>
+        ))}
+      </ol>
+      <p class="rx-avoid"><b>עדיף להימנע: {e.avoid.when}.</b> {e.avoid.why}</p>
+
+      <h3>אתם ביחס לזמן</h3>
+      <p class="rx-text">{e.you}</p>
+
+      <h3>האפשרויות, זו מול זו</h3>
+      <div class="rx-opts">
+        {e.options.map((o) => (
+          <div class:list={["rx-opt", o.best && "is-best"]}>
+            <h4>{o.name}{o.best && <span>הכיוון המומלץ</span>}</h4>
+            <p><b>מה מרוויחים:</b> {o.gain}</p>
+            <p><b>מה מסכנים:</b> {o.risk}</p>
+            <p><b>מתי זה נכון:</b> {o.fit}</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="rx-answer">
+        <h3>ההמלצה</h3>
+        <p>{e.recommendation}</p>
+        <p class="rx-change"><b>מה ישנה אותה:</b> {e.change}</p>
+      </div>
+
+      <div class="rx-two">
+        <div>
+          <h3>מה לשאול לפני שמחליטים</h3>
+          <ul>{e.questions.map((q) => <li>{q}</li>)}</ul>
+          <p class="rx-open"><b>משפט פתיחה מוכן:</b> ״{e.opening}״</p>
+        </div>
+        <div>
+          <h3>14 הימים הקרובים</h3>
+          <ol>{e.plan.map((s) => <li>{s}</li>)}</ol>
+        </div>
+      </div>
+    </div>
+  ))}
+
+  <div class="rx-foot">
+    <button type="button" class="rx-cta" data-rx-start>לניתוח של ההחלטה שלי <span aria-hidden="true">←</span></button>
+    <p>האנשים בדוגמאות בדויים. המפות והתאריכים חושבו ב-27.12.2026 במנוע של השירות. אסטרולוגיה היא מסורת פרשנית ולא תחזית, וההחלטה שלכם.</p>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    var root = document.getElementById("rt-examples");
+    if (!root) return;
+    var tabs = Array.prototype.slice.call(root.querySelectorAll('[role="tab"]'));
+    function pick(t, focus) {
+      tabs.forEach(function (x) {
+        var on = x === t;
+        x.setAttribute("aria-selected", String(on));
+        x.tabIndex = on ? 0 : -1;
+        var p = document.getElementById(x.getAttribute("aria-controls"));
+        p.hidden = !on;
+        p.classList.toggle("is-switched", on);
+      });
+      if (focus) t.focus();
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener("click", function () { pick(t); });
+      t.addEventListener("keydown", function (e) {
+        var d = e.key === "ArrowLeft" ? 1 : e.key === "ArrowRight" ? -1 : 0;
+        if (d) { e.preventDefault(); pick(tabs[(i + d + tabs.length) % tabs.length], true); }
+      });
+    });
+    root.querySelector("[data-rx-start]").addEventListener("click", function () {
+      var start = document.querySelector("[data-svc-start]");
+      if (!start) return;
+      start.scrollIntoView({ block: "center" });
+      start.click();
+    });
+  })();
+</script>
+
+<style is:global>
+  .rx { margin-top: 40px; color: #2e2118; scroll-margin-top: 90px; }
+  #main-content .rx h2 { margin: 0; font-size: clamp(28px, 4vw, 42px) !important; line-height: 1.12; font-weight: 900; }
+  #main-content .rx h3 { margin: 28px 0 12px !important; font-size: clamp(21px, 2.4vw, 27px) !important; line-height: 1.2; font-weight: 900; color: #3f4a28; }
+  #main-content .rx p { font-size: 17.5px !important; line-height: 1.6; }
+  #main-content .rx .rx-lead { margin: 8px 0 18px; font-size: clamp(18px, 1.8vw, 21px) !important; max-width: 56ch; }
+  .rx-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .rx-tabs button { flex: 1 1 150px; min-height: 54px; padding: 0 16px; border: 2px solid #3f4a28; border-radius: 10px; background: #fff; color: #3f4a28; font: inherit; font-size: 18px; font-weight: 800; cursor: pointer; transition: background-color 220ms ease, color 220ms ease; }
+  .rx-tabs button[aria-selected="true"] { background: #3f4a28; color: #fffbf4; }
+  .rx-tabs button:focus-visible, .rx-cta:focus-visible { outline: 3px solid #b5533c; outline-offset: 3px; }
+  .rx-panel { margin-top: 14px; padding: clamp(18px, 3vw, 36px); background: #fff; border: 1px solid #c8d0b4; border-radius: 14px; }
+  .rx-panel.is-switched { animation: rx-in 380ms cubic-bezier(0.22, 0.9, 0.2, 1); }
+  @keyframes rx-in { from { opacity: 0; transform: translateX(-28px); } }
+  .rx-q { padding-bottom: 18px; border-bottom: 1px solid #dce2ce; }
+  #main-content .rx .rx-who { margin: 0; font-weight: 700; color: #8f3f2c; }
+  #main-content .rx .rx-ask { margin: 8px 0 0; font-size: clamp(19px, 2.1vw, 24px) !important; line-height: 1.5; font-weight: 700; }
+  .rx-time { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .rx-time li { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; background: #eef0e6; border-radius: 10px; }
+  .rx-time b { font-size: 19px; font-weight: 900; color: #3f4a28; }
+  .rx-time span { font-size: 16.5px; line-height: 1.5; }
+  .rx-time strong { margin-top: auto; padding-top: 8px; border-top: 1px solid #c8d0b4; font-size: 17.5px; line-height: 1.45; }
+  #main-content .rx .rx-avoid { margin: 12px 0 0; padding: 14px 18px; background: #fbefea; border-radius: 10px; }
+  .rx-avoid b { color: #8f3f2c; }
+  #main-content .rx .rx-text { margin: 0; max-width: none; }
+  .rx-opts { display: grid; gap: 12px; }
+  .rx-opt { padding: 18px; border: 1px solid #d6cab6; border-radius: 10px; }
+  .rx-opt.is-best { border: 2px solid #3f4a28; background: #fafbf7; }
+  #main-content .rx-opt h4 { margin: 0 0 8px; font-size: 20px !important; font-weight: 900; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+  .rx-opt h4 span { padding: 3px 10px; border-radius: 6px; background: #3f4a28; color: #fffbf4; font-size: 14px; font-weight: 800; }
+  #main-content .rx .rx-opt p { margin: 0 0 6px; font-size: 16.5px !important; }
+  .rx-answer { margin-top: 26px; padding: clamp(18px, 2.6vw, 30px); border-radius: 12px; background: #3f4a28; color: #fffbf4; }
+  #main-content .rx .rx-answer h3 { margin: 0 0 8px !important; color: #fffbf4; }
+  #main-content .rx .rx-answer p { margin: 0; color: #fffbf4; font-size: clamp(18px, 1.7vw, 20px) !important; }
+  #main-content .rx .rx-answer .rx-change { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255, 251, 244, 0.35); font-size: 17px !important; }
+  .rx-two { display: grid; gap: 0 36px; }
+  .rx-two ul, .rx-two ol { margin: 0; padding-inline-start: 22px; display: grid; gap: 8px; font-size: 17px; line-height: 1.5; }
+  .rx-two ul { list-style: disc; } .rx-two ol { list-style: decimal; }
+  .rx-open { margin: 14px 0 0; padding: 12px 16px; background: #eef0e6; border-radius: 10px; }
+  .rx-foot { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
+  .rx-cta { min-height: 56px; padding: 0 28px; border: 0; border-radius: 10px; background: #b5533c; color: #fff; font: inherit; font-size: 19px; font-weight: 800; cursor: pointer; }
+  .rx-cta:hover { background: #8f3f2c; }
+  #main-content .rx .rx-foot p { flex: 1 1 320px; margin: 0; font-size: 15px !important; color: #574a3f; }
+  @media (min-width: 800px) { .rx-time, .rx-opts { grid-template-columns: repeat(3, 1fr); } .rx-two { grid-template-columns: 1fr 1fr; } }
+  /* while the visitor fills the form there is nothing here to distract */
+  body:has(.svc-shell[data-state="started"]) .rx { display: none; }
+  @media (prefers-reduced-motion: reduce) { .rx-panel.is-switched { animation: none; } }
+</style>

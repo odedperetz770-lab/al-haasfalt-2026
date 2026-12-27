@@ -5,7 +5,7 @@ description: "טון הוא גוון, באטש מנת ייצור, קליבר ק�
 date: "2026-12-27"
 pubDate: 2026-12-27
 author: "עודד פרץ"
-category: "אריחי פורצלן וקרמיקה"
+category: "קרמיקה ופורצלן"
 tags: ["טון אריח","באטש","קליבר","shade batch caliber"]
 labels: ["טון אריח","באטש","קליבר","shade batch caliber"]
 topics: ["אריחי פורצלן וקרמיקה", "מדריכים טכניים"]

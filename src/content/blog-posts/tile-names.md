@@ -5,7 +5,7 @@ description: "שם אריח הוא השראה ושיווק, לא חומר. מס�
 date: "2026-12-27"
 pubDate: 2026-12-27
 author: "עודד פרץ"
-category: "אריחי פורצלן וקרמיקה"
+category: "קרמיקה ופורצלן"
 tags: ["שמות אריחים","Calacatta פורצלן","Taj Mahal אריח","Travertino"]
 labels: ["שמות אריחים","Calacatta פורצלן","Taj Mahal אריח","Travertino"]
 topics: ["אריחי פורצלן וקרמיקה", "מדריכים טכניים"]

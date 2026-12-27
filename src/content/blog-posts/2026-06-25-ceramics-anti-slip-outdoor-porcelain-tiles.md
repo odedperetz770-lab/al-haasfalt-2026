@@ -5,12 +5,12 @@ pubDate: "2026-06-25"
 author: "עודד פרץ"
 slug: "anti-slip-outdoor-porcelain-tiles"
 permalink: "https://oded-ceramics.blogspot.com/2025/11/anti-slip-outdoor-porcelain-tiles.html"
-category: "אריחי פורצלן"
+category: "קרמיקה ופורצלן"
 labels: ["אריחי פורצלן","קרמיקה","עודד פרץ.","עיצוב הבית","פורצלן"]
 topics: ["אריחי פורצלן וקרמיקה", "עיצוב ואדריכלות", "מדריכים טכניים"]
 images: ["/images/blog/ceramics/baldocer-salerno-1.webp"]
 heroImage: "/images/blog/ceramics/baldocer-salerno-1.webp"
-imageAlt: "מרפסת מקורה עם פינת אוכל חיצונית מרוצפת בפורצלן בגוון אבן בהיר, סדרת SALERNO של Baldocer"
+imageAlt: "מרפסת מקורה עם פינת אוכל חיצונית מרוצפת בפורצלן בגוון אבן בהיר"
 description: "ריצוף חוץ הוא “מגרש אמיתי”: גשם, שמש, בוץ, כלור בבריכה ושומנים מהמנגל. אם הריצוף לא מספק אחיזה—הסיכון להחלקות ופציעות עולה משמעותית, במיוחד ליד."
 ---
 ## אריחי פורצלן לחוץ: איך בוחרים Anti-Slip נכון?

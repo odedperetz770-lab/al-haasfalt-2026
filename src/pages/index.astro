@@ -451,10 +451,38 @@ const homeGraphSchema = {
                   </a>
                 </li>
               ))}
+              {/* fills whatever is left of the last row, in 2, 3 and 4 columns */}
+              <li
+                class="hv-fill hv-reveal"
+                style={[2, 3, 4].map((c) => `--s${c}:${c - (list.length % c)}`).join(";")}
+              >
+                {w === "legal" ? (
+                  <button type="button" class="hv-fill__card hv-fill__card--legal" data-ask-oded>
+                    <img src="/images/assistant-oded-192.webp" alt="" width="84" height="84" loading="lazy" decoding="async" />
+                    <b>לא בטוחים מה מתאים?</b>
+                    <span>כתבו לעודד במשפט מה קרה, והוא יכוון לשירות הנכון.</span>
+                    <em>שאלו את עודד</em>
+                  </button>
+                ) : (
+                  <a href="/services/lectures/#join" class="hv-fill__card">
+                    <b>הצוות שלכם בשטח?</b>
+                    <span>ההרצאה ״על האספלט״ מגיעה אליכם לחברה ומותאמת לענף.</span>
+                    <em>להזמנת הרצאה</em>
+                  </a>
+                )}
+              </li>
             </ul>
           </div>
         ))}
       </section>
+      <script is:inline>
+        document.querySelectorAll("[data-ask-oded]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var d = document.getElementById("oded-assistant-drawer"), t = document.getElementById("oded-assistant-trigger");
+            if (t && !(d && d.classList.contains("is-open"))) t.click();
+          });
+        });
+      </script>
 
       {worlds.map((w) => {
         const [lead, ...rest] = stories[w].map(storyOf);
