@@ -84,6 +84,8 @@ for (const f of ["src/lib/service-prices.ts", "src/lib/marketing/facebook-make-q
     ["src/pages/services/lectures.astro", "data-acts-bar", "the lecture topics are a flat list again"],
     ["src/pages/services/right-timing.astro", "<CrossroadsExamples />", "the three worked examples of the crossroads service are gone"],
     ["src/lib/right-timing-ai-analysis.ts", "timeReading", "the crossroads report lost its timing section"],
+    ["src/content/lecture-page.ts", "מה אתם הייתם עושים?", "the lecture page gives answers again instead of the six questions (27.12.2026)"],
+    ["src/content/lecture-page.ts", "כמה צלצולים עד שהמכירה מתה?", "the six lecture questions were changed (27.12.2026)"],
     ["src/pages/index.astro", "hv-fill", "the last row of the services grid can have an empty square again"],
   ];
   for (const [f, s, msg] of need) if (!src(f).includes(s)) bad(msg);
