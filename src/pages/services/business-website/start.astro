@@ -2,7 +2,7 @@
 import SiteWalk from "../../../components/SiteWalk.astro";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { ADDONS, contactHref, DEMOS, demoHref, OFFER, PULSE_LABELS, pulses } from "../../../data/business-website";
-import { FEELS, GOALS, PHOTOS, REACH } from "../../../data/site-order";
+import { ACCESS, FEELS, GOALS, PHOTOS, REACH } from "../../../data/site-order";
 import "../../../styles/site-order.css";
 
 const nis = (n: number) => `${n.toLocaleString("en-US")} ₪`;
@@ -15,7 +15,7 @@ const base = pulses(OFFER.basePrice);
     <div class="so-wrap">
       <h1 class="sr-only">בוחרים אתר לעסק</h1>
       <noscript><p class="so-note">השאלון צריך JavaScript. אפשר גם <a href={contactHref()}>לכתוב לנו בטופס</a>, ונשאל את אותן שאלות במייל.</p></noscript>
-      <form data-quiz data-fx="off" novalidate hidden>
+      <form data-quiz data-konus-off data-fx="off" novalidate hidden>
         <div class="q-top">
           <p data-count aria-live="polite"></p>
           <div class="q-bar" aria-hidden="true">{Array.from({ length: 7 }, () => <i></i>)}</div>
@@ -39,7 +39,14 @@ const base = pulses(OFFER.basePrice);
           <div data-reach-more hidden>
             <p class="so-note"><b>באתר שלך:</b> <span data-lead-text></span>.</p>
             <label class="so-field"><span data-ask-text></span><input type="text" name="place" maxlength="300" /></label>
+            <fieldset data-access hidden>
+              <legend>נגישות המקום. חשוב</legend>
+              <p class="so-hint">לאנשים עם מוגבלות זה קובע אם אפשר להגיע אליך. מסמנים מה יש היום, ונכתוב באתר רק את מה שסימנת.</p>
+              {ACCESS.map((a) => <label class="so-check"><input type="checkbox" name="access" value={a.id} /><span>{a.title}</span></label>)}
+            </fieldset>
           </div>
+          <label class="so-field"><span>באילו מילים היית רוצה שימצאו אותך בגוגל? לא חובה</span><input type="text" name="search" maxlength="400" placeholder="למשל: מספרה בחיפה, תספורת גברים, עיצוב זקן" /></label>
+          <p class="so-hint">נכתוב את האתר סביב המילים האלה. מקום בגוגל אף אחד לא יכול להבטיח.</p>
         </section>
 
         <section data-step hidden aria-labelledby="q3">
@@ -64,21 +71,32 @@ const base = pulses(OFFER.basePrice);
         </section>
 
         <section data-step hidden aria-labelledby="q6">
-          <h2 class="q-h" id="q6" tabindex="-1">יש לך תמונות של העסק?</h2>
+          <h2 class="q-h" id="q6" tabindex="-1">יש לך תמונות ולוגו?</h2>
           <p class="so-lead">עכשיו רק מסמנים. מעלים אותן בדף הפרויקט שלך, שנפתח אחרי ההזמנה והתשלום הראשון.</p>
           <fieldset><legend class="sr-only">תמונות</legend>{PHOTOS.map((p) => <label class="so-pick"><input type="radio" name="photos" value={p.id} /><span><b>{p.title}</b></span></label>)}</fieldset>
+          <fieldset>
+            <legend>ולוגו?</legend>
+            <label class="so-pick"><input type="radio" name="logo" value="yes" /><span><b>יש לי לוגו</b></span></label>
+            <label class="so-pick"><input type="radio" name="logo" value="no" /><span><b>אין לי</b><small>לא נורא. נכתוב את השם בעיצוב נקי, וזה כלול במחיר</small></span></label>
+          </fieldset>
           <label class="so-check"><input type="checkbox" name="reviews" /><span>יש לי המלצות אמיתיות מלקוחות</span></label>
         </section>
 
         <section data-step hidden aria-labelledby="q7">
-          <h2 class="q-h" id="q7" tabindex="-1">מה תהיה הכתובת של האתר?</h2>
+          <h2 class="q-h" id="q7" tabindex="-1">מה הכתובת, ואיך פונים אליך?</h2>
           <p class="so-lead">כתובת .com. כותבים את השם באנגלית, ואנחנו בודקים מה פנוי. אפשר לדלג.</p>
           <label class="so-field"><span>שם באנגלית</span><input type="text" name="english" dir="ltr" maxlength="40" placeholder="moshe cohen" autocapitalize="off" spellcheck="false" /></label>
           <p style="margin-top:12px"><button class="so-btn so-btn--line" type="button" data-check>לבדוק מה פנוי</button></p>
           <div data-domains aria-live="polite"></div>
           <label class="so-check"><input type="checkbox" name="ownDomain" /><span>כבר יש לי כתובת</span></label>
           <label class="so-field" data-own hidden><span>הכתובת שלי</span><input type="text" name="ownName" dir="ltr" maxlength="80" /></label>
-          <label class="so-check"><input type="checkbox" name="bizEmail" /><span>אני רוצה גם מייל עם שם העסק. תגידו לי את המחיר מראש</span></label>
+          <label class="so-check"><input type="checkbox" name="bizEmail" /><span>אני רוצה גם כתובת מייל עם שם העסק. כלול במחיר, והמיילים יגיעו לתיבה הרגילה שלי</span></label>
+          <label class="so-field"><span>לאיזה מייל יגיעו הפניות מהאתר? אם זה המייל שלך, אפשר לדלג</span><input type="email" name="inbox" dir="ltr" maxlength="120" /></label>
+          <fieldset>
+            <legend>לשים באתר כפתור וואטסאפ אליך?</legend>
+            <label class="so-pick"><input type="radio" name="whatsapp" value="yes" /><span><b>כן</b><small>את המספר נבקש בדף הפרויקט</small></span></label>
+            <label class="so-pick"><input type="radio" name="whatsapp" value="no" /><span><b>לא, רק טופס</b></span></label>
+          </fieldset>
         </section>
 
         <section data-step hidden aria-labelledby="q8">
@@ -88,7 +106,7 @@ const base = pulses(OFFER.basePrice);
             {DEMOS.map((d, i) => (
               <label class="q-style" data-style={d.id} hidden>
                 <span class="so-clip"><SiteWalk id={d.id} order={i} alt={`חלקים מאתר הדוגמה ${d.name}, ${d.field}`} /></span>
-                <span class="q-style__row"><input type="radio" name="style" value={d.id} /><b>{d.name}</b><small data-why>{d.field}</small></span>
+                <span class="q-style__row"><input type="radio" name="style" value={d.id} /><b>{d.kind}</b><small>אתר לדוגמה: {d.name}</small><small data-why>{d.field}</small></span>
                 <a href={demoHref(d.id)} target="_blank" rel="noopener">לפתוח את הדוגמה</a>
               </label>
             ))}
@@ -101,7 +119,7 @@ const base = pulses(OFFER.basePrice);
           <h2 class="q-h" id="q9" tabindex="-1">סיכום והזמנה</h2>
           <p class="so-lead">שום דבר לא משולם בדף הזה.</p>
           <fieldset>
-            <legend>תוספות, לא חובה</legend>
+            <legend>רוצה להוסיף? לא חייבים, האתר שלם גם בלי זה</legend>
             {ADDONS.map((a) => <label class="so-pick"><input type="checkbox" name="addon" value={a.id} /><span><b>{a.title}</b><small>{a.desc}</small></span><strong>{nis(a.price)}</strong></label>)}
           </fieldset>
           <div class="so-sum">
@@ -128,7 +146,7 @@ const base = pulses(OFFER.basePrice);
 <script>
   import type { Studio, Shot } from "../../../scripts/site-studio";
   import { isDemoId, orderTotal, pulses } from "../../../data/business-website";
-  import { cleanAnswers, cleanDomain, recommendStyles } from "../../../data/site-order";
+  import { cleanAnswers, cleanDomain, comesToBusiness, recommendStyles } from "../../../data/site-order";
 
   const form = document.querySelector<HTMLFormElement>("[data-quiz]")!;
   const $ = <T extends HTMLElement>(s: string) => form.querySelector<T>(s)!;
@@ -154,13 +172,13 @@ const base = pulses(OFFER.basePrice);
   const on = (n: string) => new FormData(form).has(n);
   const answers = () =>
     cleanAnswers({
-      what: val("what"), bizName: val("bizName"), reach: val("reach"), place: val("place"), goal: val("goal"), special: val("special"), wish: val("wish"), feel: val("feel"), photos: val("photos"),
+      what: val("what"), bizName: val("bizName"), reach: val("reach"), place: val("place"), goal: val("goal"), special: val("special"), wish: val("wish"), search: val("search"), inbox: val("inbox"), whatsapp: val("whatsapp"), access: new FormData(form).getAll("access").map(String), logo: val("logo"), feel: val("feel"), photos: val("photos"),
       reviews: on("reviews"), domain: on("ownDomain") ? val("ownName") : val("domain"), ownDomain: on("ownDomain"), bizEmail: on("bizEmail"),
     });
 
   const save = () => {
     try {
-      const data = Object.fromEntries([...new FormData(form)].filter(([k]) => !["name", "email", "phone", "consent"].includes(k)).map(([k]) => [k, new FormData(form).getAll(k)]));
+      const data = Object.fromEntries([...new FormData(form)].filter(([k]) => !["name", "email", "phone", "inbox", "consent"].includes(k)).map(([k]) => [k, new FormData(form).getAll(k)]));
       sessionStorage.setItem(KEY, JSON.stringify({ at, data }));
     } catch {}
   };
@@ -171,11 +189,11 @@ const base = pulses(OFFER.basePrice);
 
   const problem = (): string => {
     if (at === 0) return val("what").length < 3 ? "כתבו במשפט מה העסק עושה." : !val("bizName") ? "מה שם העסק?" : "";
-    if (at === 1) return !on("reach") ? "בחרו אפשרות אחת." : !val("place") ? "חסרה תשובה אחת קטנה למטה." : "";
+    if (at === 1) return !on("reach") ? "בחרו אפשרות אחת." : !val("place") ? "חסרה תשובה אחת קטנה למטה." : comesToBusiness(val("reach")) && !on("access") ? "חשוב: סמנו מה יש במקום מבחינת נגישות. אם אין או לא בטוחים, מסמנים את האפשרות האחרונה." : "";
     if (at === 2) return on("goal") ? "" : "בחרו אפשרות אחת.";
     if (at === 4) return on("feel") ? "" : "בחרו אפשרות אחת.";
-    if (at === 5) return on("photos") ? "" : "בחרו אפשרות אחת.";
-    if (at === 6) return on("ownDomain") && !val("ownName") ? "מה הכתובת שלך?" : "";
+    if (at === 5) return !on("photos") ? "בחרו אפשרות אחת." : !on("logo") ? "ומה לגבי לוגו?" : "";
+    if (at === 6) return on("ownDomain") && !val("ownName") ? "מה הכתובת שלך?" : val("inbox") && !answers().inbox ? "המייל לפניות לא תקין." : !on("whatsapp") ? "כפתור וואטסאפ, כן או לא?" : "";
     if (at === 7) return isDemoId(val("style")) ? "" : "בחרו סגנון.";
     if (at === 8) {
       if (val("name").length < 2) return "חסר שם מלא.";
@@ -262,6 +280,7 @@ const base = pulses(OFFER.basePrice);
       $("[data-ask-text]").textContent = r.dataset.ask!;
       $<HTMLInputElement>('input[name="place"]').placeholder = r.dataset.hint!;
     }
+    $("[data-access]").hidden = !r || !comesToBusiness(r.value);
     $("[data-own]").hidden = !on("ownDomain");
     const total = orderTotal(new FormData(form).getAll("addon").map(String));
     $("[data-total]").textContent = nis(total);
@@ -273,7 +292,12 @@ const base = pulses(OFFER.basePrice);
     clearTimeout(typing);
     typing = window.setTimeout(live, 220);
   });
-  form.addEventListener("change", () => (sync(), save()));
+  form.addEventListener("change", (e) => {
+    const t = e.target as HTMLInputElement;   // "nothing yet" and a real answer never stay ticked together
+    if (t.name === "access" && t.checked) form.querySelectorAll<HTMLInputElement>('input[name="access"]').forEach((el) => { if ((t.value === "none") !== (el.value === "none")) el.checked = false; });
+    sync();
+    save();
+  });
   $("[data-all]").addEventListener("click", (e) => {
     $("[data-advice]").dataset.all = "1";
     form.querySelectorAll<HTMLElement>("[data-style]").forEach((el) => {

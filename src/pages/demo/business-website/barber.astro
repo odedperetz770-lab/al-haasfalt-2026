@@ -1,0 +1,166 @@
+---
+import DemoFilm from "../../../components/DemoFilm.astro";
+import DemoSite from "../../../layouts/DemoSite.astro";
+
+const cuts = [
+  { name: "תספורת", time: "30 דקות", text: "מדברים רגע, חותכים, שוטפים ומסדרים." },
+  { name: "זקן", time: "20 דקות", text: "קו נקי בלחי ובצוואר, מגבת חמה בסוף." },
+  { name: "תספורת וזקן", time: "50 דקות", text: "הכול בישיבה אחת, בלי למהר." },
+  { name: "ילדים", time: "25 דקות", text: "סבלנות, כיסא גבוה ומספריים שקטים." },
+];
+const hours = [["ראשון", "10:00", "20:00"], ["שני", "10:00", "20:00"], ["שלישי", "10:00", "20:00"], ["רביעי", "10:00", "20:00"], ["חמישי", "09:00", "21:00"], ["שישי", "08:00", "14:00"]];
+const rules = [
+  ["מגיעים בזמן", "הכיסא שלך מהדקה הראשונה."],
+  ["מראים תמונה", "קל יותר מלהסביר עם הידיים."],
+  ["אומרים אם לא", "עוצרים, מסתכלים במראה ומתקנים."],
+];
+const faq = [
+  ["אפשר להגיע בלי תור?", "אם יש כיסא פנוי, בשמחה. כדי לא לחכות, קובעים."],
+  ["איך מבטלים?", "הודעה כמה שעות לפני, ומישהו אחר ייהנה מהתור."],
+  ["מסתפרים אצלכם גם עם שיער ארוך?", "כן. כתבו לנו מה האורך, כדי שנשמור מספיק זמן."],
+];
+---
+
+<DemoSite id="barber" description="אתר דמו למספרת גברים: תספורות, עיצוב זקן ושעות פתיחה." fonts={[{ file: "secular-one", family: "Secular One" }, { file: "assistant", family: "Assistant", weight: "200 800" }]}>
+  <div class="page">
+    <header class="top">
+      <a class="logo" href="#top"><i aria-hidden="true"></i>קו ישר</a>
+      <nav aria-label="ניווט באתר"><a href="#cuts">מה עושים</a><a href="#hours">שעות</a><a href="#rules">אצלנו</a><a href="#faq">שאלות</a></nav>
+      <button type="button" class="btn top__btn" data-demo-action="וואטסאפ">לקבוע תור</button>
+    </header>
+
+    <DemoFilm cut="stripes" acts={[
+      { clip: "barber-cut", a: "שב.", b: "תנשום.", alt: "ספר חותך שיער במספריים ובמסרק" },
+      { clip: "barber-macro", a: "קו", b: "ישר.", alt: "תקריב של מסרק ומספריים בשיער" },
+      { clip: "barber-shop", a: "הכיסא", b: "שלך.", alt: "מספרה עם מראות מוארות וספר שעובד ליד הכיסא" },
+    ]}>
+      <p>מספרת גברים ברמת גן. תספורות, זקן וילדים.</p>
+      <button type="button" class="btn" data-demo-action="טופס קביעת תור">לקבוע תור</button>
+    </DemoFilm>
+
+    <section class="cuts" id="cuts">
+      <h2 data-rise>גוזרים ובוחרים</h2>
+      <div class="roll" data-roll>
+        {cuts.map((c) => (
+          <article class="slip">
+            <h3>{c.name}</h3><p class="slip__time">{c.time}</p><p>{c.text}</p>
+          </article>
+        ))}
+        <svg class="snips" viewBox="0 0 200 100" aria-hidden="true"><g class="snip snip--a"><path d="M196 44 92 54 60 66l-4-8 32-12z" fill="#c9ccce" /><circle cx="38" cy="72" r="20" fill="none" stroke="currentColor" stroke-width="9" /></g><g class="snip snip--b"><path d="M196 56 92 46 60 34l-4 8 32 12z" fill="#eef0f1" /><circle cx="38" cy="28" r="20" fill="none" stroke="currentColor" stroke-width="9" /></g><circle cx="90" cy="50" r="4" fill="#55595c" /></svg>
+      </div>
+      <button type="button" class="btn cuts__next" hidden>לגזור, ולעבור לבא</button>
+    </section>
+
+    <section class="hours" id="hours">
+      <h2 data-rise>פתוח עכשיו?</h2>
+      <table>
+        <caption class="sr">שעות פתיחה</caption>
+        <tbody>{hours.map(([d, a, b]) => <tr><th scope="row">{d}</th><td><bdi>{a}</bdi></td><td aria-hidden="true"><span></span></td><td><bdi>{b}</bdi></td></tr>)}</tbody>
+      </table>
+    </section>
+
+    <section class="rules" id="rules">
+      <h2 class="sr">איך זה אצלנו</h2>
+      <ol>{rules.map(([t, d]) => <li><h3>{t}</h3><p>{d}</p></li>)}</ol>
+    </section>
+
+    <section class="faq" id="faq">
+      <h2 data-rise>רגע לפני</h2>
+      <div>{faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</div>
+    </section>
+
+    <section class="end" id="contact">
+      <video muted loop playsinline preload="none" poster="/videos/demo/barber-shop-wide.webp" data-src="/videos/demo/barber-shop-wide.mp4" aria-hidden="true"></video>
+      <div>
+        <h2 data-rise>מתי נוח לך?</h2>
+        <p>שולחים יום ושעה, ומקבלים אישור.</p>
+        <button type="button" class="btn" data-demo-action="וואטסאפ">לקבוע תור</button>
+      </div>
+    </section>
+    <footer><p>קו ישר, מספרה לגברים, רמת גן</p></footer>
+  </div>
+</DemoSite>
+
+<script>
+  import { start } from "../../../scripts/demo-barber";
+  start();
+</script>
+
+<style>
+  .page { --night: #17181a; --tile: #f3f1ec; --pole: #c5282f; --on: #fff; --wall: #d9dcd8; --focus: #17181a; --veil: 18 19 21; background: var(--tile); color: var(--night); font: 500 18px/1.6 Assistant, Arial, sans-serif; }
+  :global([data-colors="2"]) .page { --night: #17352a; --tile: #f2f6ef; --pole: #2f7a58; --wall: #cfe3d4; --focus: #17352a; --veil: 14 32 25; }
+  :global([data-colors="3"]) .page { --night: #3a1c2a; --tile: #fbf1ec; --pole: #b2455a; --wall: #f0c9bb; --focus: #3a1c2a; --veil: 40 18 28; }
+  .page :global(.film) { --shade: 16 17 19; --film-size: clamp(4.8rem, 14vw, 14rem); --film-size-m: clamp(4.4rem, 23vw, 7rem); color: var(--tile); font-family: "Secular One", sans-serif; }
+  .page :global(.film__cta p), .page :global(.film__pause) { font-family: Assistant, sans-serif; }
+  h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+  ul, ol { padding: 0; list-style: none; }
+  a { color: inherit; }
+  a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+  .top { position: absolute; z-index: 5; inset-inline: 0; display: flex; align-items: center; gap: 36px; padding: 18px clamp(18px, 4vw, 60px); }
+  .logo { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+  .top nav { display: flex; gap: 28px; }
+  .top nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none; }
+  .top nav a:hover { text-decoration: underline; text-underline-offset: 6px; }
+  .top__btn { margin-inline-start: auto; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 28px; border: 0; cursor: pointer; transition: background-color .25s, color .25s, transform .15s; }
+  .btn:active { transform: translateY(2px); }
+  .top .top__btn { min-height: 46px; padding: 0 20px; font-size: 16px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  summary { display: flex; align-items: center; min-height: 70px; font-size: 1.2rem; font-weight: 700; cursor: pointer; }
+  details p { padding-block-end: 22px; max-width: 60ch; }
+  .end { position: relative; display: grid; align-items: end; min-height: 92vh; overflow: hidden; }
+  .end video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .end::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(0deg, rgb(var(--veil) / .92), rgb(var(--veil) / .1) 72%); }
+  .end > div { position: relative; z-index: 2; padding: clamp(28px, 6vw, 90px) clamp(18px, 6vw, 100px); }
+  .end p { margin-block: 14px 26px; font-size: 1.25rem; }
+  footer { display: flex; flex-wrap: wrap; gap: 4px 28px; padding: 24px clamp(18px, 6vw, 100px); font-size: 15px; }
+  @media (max-width: 760px) { .top nav { display: none; } }
+  .top { color: var(--tile); --focus: var(--tile); }
+  h2, h3, .logo { font-family: "Secular One", sans-serif; font-weight: 400; line-height: 1; letter-spacing: -.02em; text-wrap: balance; }
+  h2 { font-size: clamp(2.8rem, 7.4vw, 7.4rem); }
+  .logo { gap: 12px; font-size: 27px; }
+  .logo i, .hours td span { background: repeating-linear-gradient(135deg, var(--tile) 0 7px, var(--pole) 7px 14px, var(--tile) 14px 21px, var(--night) 21px 28px); }
+  .logo i { width: 12px; height: 34px; border-radius: 6px; background-size: 100% 40px; animation: pole 2.4s linear infinite; }
+  @keyframes pole { to { background-position-y: 39.6px; } }
+  .btn { border-radius: 0; background: var(--pole); color: var(--on); font: 800 18px Assistant, sans-serif; }
+  .btn:hover { background: var(--night); color: var(--tile); }
+
+  /* A roll of paper: the scissors cross, the slip falls, and the next one is already hanging. */
+  .cuts { position: relative; padding: clamp(80px, 9vw, 150px) clamp(18px, 6vw, 100px); background: var(--wall); overflow: hidden; }
+  .roll { display: grid; gap: 14px; margin-block-start: clamp(28px, 4vw, 56px); }
+  .slip { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 6px 40px; padding: clamp(24px, 4vw, 60px); background: #fffdf9; color: var(--night); }
+  .slip h3 { font-size: clamp(3.2rem, 9.6vw, 10rem); line-height: .92; }
+  .slip p { grid-column: 1; max-width: 34ch; font-size: clamp(1.2rem, 1.9vw, 1.6rem); }
+  .slip .slip__time { grid-area: 1 / 2; font: 400 clamp(1.3rem, 2.6vw, 2.4rem) "Secular One", sans-serif; color: var(--pole); }
+  .snips { display: none; color: var(--night); }
+  .roll.is-live { position: relative; display: block; height: clamp(330px, 34vw, 520px); }
+  .is-live .slip { position: absolute; inset: 0; box-shadow: 0 18px 40px rgb(20 20 20 / .16); }
+  .is-live .slip::after { content: ""; position: absolute; inset-inline: 0; top: 0; border-top: 3px dashed var(--wall); }
+  .is-live .snips { position: absolute; z-index: 6; top: 0; left: 0; display: block; width: clamp(130px, 16vw, 230px); visibility: hidden; }
+  .snip { transform-origin: 90px 50px; }
+  .cuts__next { margin-block-start: 26px; }
+
+  .hours { display: grid; grid-template-columns: 1fr 1.4fr; gap: 40px clamp(30px, 7vw, 120px); align-items: start; padding: clamp(80px, 10vw, 160px) clamp(18px, 6vw, 100px); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 0; height: clamp(58px, 6vw, 84px); font: 400 clamp(1.4rem, 2.8vw, 2.6rem) "Secular One", sans-serif; text-align: start; white-space: nowrap; }
+  .hours td:nth-of-type(2) { width: 38%; padding-inline: 18px; }
+  .hours td span { display: block; height: 14px; border-radius: 7px; }
+  .rules { background: var(--night); color: var(--tile); }
+  .rules ol { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .rules li { padding: clamp(50px, 6vw, 100px) clamp(18px, 3.4vw, 56px); }
+  .rules li + li { border-inline-start: 1px solid color-mix(in oklab, var(--tile) 26%, transparent); }
+  .rules h3 { margin-block-end: 12px; font-size: clamp(2rem, 3.6vw, 3.6rem); }
+  .faq { display: grid; grid-template-columns: 1fr 1.3fr; gap: 40px clamp(30px, 7vw, 120px); padding: clamp(80px, 9vw, 140px) clamp(18px, 6vw, 100px); }
+  .faq h2 { font-size: clamp(2.8rem, 5.6vw, 5.4rem); }
+  details + details { border-top: 2px solid var(--night); }
+  .end { color: var(--tile); --focus: var(--tile); }
+  footer { background: var(--night); color: var(--tile); }
+  @media (max-width: 760px) {
+    .hours, .faq, .rules ol, .slip { grid-template-columns: minmax(0, 1fr); }
+    .slip .slip__time { grid-area: auto; }
+    .rules li { padding-block: 34px; }
+    .rules li + li { border-inline-start: 0; border-top: 1px solid color-mix(in oklab, var(--tile) 26%, transparent); }
+    .roll.is-live { height: 330px; }
+    .slip { align-content: start; }
+  }
+</style>

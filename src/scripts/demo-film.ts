@@ -66,6 +66,45 @@ const CUTS: Record<string, string> = {
  float m=smoothstep(.2,-.2,x+(fbm(o*3.+t*.12)-.48)*.22);
  return mix(pa(w),pb(w),m)+vec3(1.,.9,.74)*exp(-abs(x)*5.)*.42*sin(p*3.14159);
 }`,
+  // The next shot opens like a flower: four rings of petals, each a little later than the one outside it.
+  petals: `vec3 cut(){
+ vec2 q=(v-vec2(.38,.5))*vec2(r.x/r.y,1.);
+ float a=atan(q.y,q.x),d=length(q),M=length(vec2(r.x/r.y,1.))*.8;
+ vec3 c=pa(v);
+ for(int i=0;i<4;i++){
+  float fi=float(i),k=clamp(p*1.55-fi*.17,0.,1.);k=k*k*(3.-2.*k);
+  float w=a*2.5+fi*.8+(1.-k)*1.3,R=k*M*1.42*(.72+.28*pow(abs(cos(w)),.6)),e=d-R;
+  if(k<=0.)continue;
+  if(e>0.){c*=mix(.62,1.,smoothstep(0.,.1,e));continue;}
+  vec3 s=i==0?vec3(.72,.16,.30):i==1?vec3(.90,.45,.55):vec3(.98,.82,.84);
+  float vein=n(vec2(w*9.,d*2.5));
+  s*=.74+.2*vein+.16*smoothstep(-.32,0.,e)+.1*pow(abs(cos(w)),.5);
+  c=i==3?pb(v):s;
+ }
+ return c;
+}`,
+  // A plane takes one long shaving off the old shot; it curls, and the next shot is the clean wood under it.
+  plane: `vec3 cut(){
+ float R=.085*min(1.,r.y/r.x*1.4)+.02,s=1.-v.x,f=mix(-R*1.3,1.+R*1.3,p)+(v.y-.5)*.05,d=s-f;
+ vec3 c=d<0.?pb(v)*mix(.55,1.,smoothstep(-R,-R-.1,d)):pa(v)*mix(.5,1.,smoothstep(R,R+.14,d));
+ if(abs(d)<R){
+  float th=asin(d/R),w=f+R*(th+1.5708),g=fbm(vec2(w*5.,v.y*70.));
+  vec3 wood=mix(vec3(.96,.80,.56),vec3(.80,.55,.31),g*1.1);
+  c=wood*(.3+.82*max(0.,cos(th+.45)));
+  c=mix(c,pa(vec2(1.-w,v.y))*1.15,.16)*smoothstep(R,R*.93,abs(d));
+ }
+ return c;
+}`,
+  // The pole of a barber shop turns across the frame.
+  stripes: `vec3 cut(){
+ float asp=r.x/r.y,K=((1.-v.x)*asp+v.y*.55)/(asp+.55),F=p*1.62-.02,z=F-K;
+ if(z<0.)return pa(v)*mix(.55,1.,smoothstep(0.,-.05,z));
+ if(z>.6)return pb(v)*mix(.55,1.,smoothstep(.6,.66,z));
+ float b=z/.6*4.,i=floor(b),x=fract(b);
+ vec3 s=i==0.||i==3.?vec3(.95,.94,.90):i==1.?vec3(.78,.16,.19):vec3(.13,.14,.15);
+ float e=smoothstep(0.,.03,x)*smoothstep(1.,.97,x);
+ return s*(.72+.34*sin((v.x*.8+.15)*3.14159))*(.8+.2*e)*(.97+.03*n(v*r*.5));
+}`,
   // A clap of chalk: the lens is hit, covered in dust, and the next shot is there when it settles.
   dust: `vec3 cut(){
  vec2 q=(v-vec2(.4,.5))*vec2(r.x/r.y,1.);

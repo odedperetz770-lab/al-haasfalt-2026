@@ -59,13 +59,17 @@ export function orderTotal(addonIds: readonly string[]): number {
   return OFFER.basePrice + ADDONS.filter((a) => addonIds.includes(a.id)).reduce((sum, a) => sum + a.price, 0);
 }
 
-/** colors: three palettes of the same site, [base, accent]. The demo switches between them with [data-colors]. */
+/** kind: what the business is, first thing a visitor reads; name: the invented name of the sample.
+ * colors: three palettes of the same site, [base, accent]. The demo switches between them with [data-colors]. */
 export const DEMOS = [
-  { id: "contractor", name: "קור וזרם", field: "מיזוג אוויר וחשמל", mood: "תעשייתי וישיר", swatch: ["#1d1a17", "#f4c400", "#f0ebe2"], colors: [["#1d1a17", "#f4c400"], ["#171b17", "#7fd18b"], ["#1f1716", "#f0785a"]] },
-  { id: "clinic", name: "קליניקת מרווה", field: "פיזיותרפיה ושיקום", mood: "חם ורגוע", swatch: ["#46604f", "#e6d3ba", "#f1e6d6"], colors: [["#46604f", "#f1e6d6"], ["#8d4650", "#f7e8e1"], ["#33342f", "#eceae2"]] },
-  { id: "advisor", name: "מפתח משכנתאות", field: "ייעוץ משכנתאות", mood: "שקט ומכובד", swatch: ["#0f3032", "#f2e7d3", "#f2e7d3"], colors: [["#0f3032", "#f2e7d3"], ["#3c1722", "#f6e8dc"], ["#2f3620", "#f0ecd8"]] },
-  { id: "fitness", name: "סטודיו דופק", field: "אימונים אישיים ותזונה", mood: "אנרגטי ונועז", swatch: ["#191412", "#c81f2b", "#efe6da"], colors: [["#191412", "#c81f2b"], ["#14180f", "#c3e03c"], ["#1a1420", "#f3b6c0"]] },
-  { id: "catering", name: "שולחן פתוח", field: "קייטרינג בוטיק", mood: "חם ומזמין", swatch: ["#21110b", "#5a1426", "#f8ead6"], colors: [["#5a1426", "#f8ead6"], ["#3f4f1e", "#f3f0d9"], ["#a8331f", "#ffeadb"]] },
+  { id: "contractor", kind: "חשמלאי ומיזוג", name: "קור וזרם", field: "מיזוג אוויר וחשמל", mood: "תעשייתי וישיר", swatch: ["#1d1a17", "#f4c400", "#f0ebe2"], colors: [["#1d1a17", "#f4c400"], ["#171b17", "#7fd18b"], ["#1f1716", "#f0785a"]] },
+  { id: "clinic", kind: "קליניקה ומטפלים", name: "קליניקת מרווה", field: "פיזיותרפיה ושיקום", mood: "חם ורגוע", swatch: ["#46604f", "#e6d3ba", "#f1e6d6"], colors: [["#46604f", "#f1e6d6"], ["#8d4650", "#f7e8e1"], ["#33342f", "#eceae2"]] },
+  { id: "advisor", kind: "יועצים", name: "מפתח משכנתאות", field: "ייעוץ משכנתאות", mood: "שקט ומכובד", swatch: ["#0f3032", "#f2e7d3", "#f2e7d3"], colors: [["#0f3032", "#f2e7d3"], ["#3c1722", "#f6e8dc"], ["#2f3620", "#f0ecd8"]] },
+  { id: "fitness", kind: "מאמן אישי וחדר כושר", name: "סטודיו דופק", field: "אימונים אישיים ותזונה", mood: "אנרגטי ונועז", swatch: ["#191412", "#c81f2b", "#efe6da"], colors: [["#191412", "#c81f2b"], ["#14180f", "#c3e03c"], ["#1a1420", "#f3b6c0"]] },
+  { id: "catering", kind: "קייטרינג ואוכל", name: "שולחן פתוח", field: "קייטרינג בוטיק", mood: "חם ומזמין", swatch: ["#21110b", "#5a1426", "#f8ead6"], colors: [["#5a1426", "#f8ead6"], ["#3f4f1e", "#f3f0d9"], ["#a8331f", "#ffeadb"]] },
+  { id: "flowers", kind: "חנות פרחים", name: "עלי כותרת", field: "חנות פרחים", mood: "בהיר וצבעוני", swatch: ["#1f4a34", "#f6d3da", "#fff6f3"], colors: [["#1f4a34", "#f6d3da"], ["#7a2338", "#f3e7a9"], ["#5a3a1c", "#f9d7a8"]] },
+  { id: "wood", kind: "נגרייה", name: "שבבים", field: "נגרייה ורהיטים בהזמנה", mood: "טבעי ושורשי", swatch: ["#2b1d13", "#ecdcc2", "#ecdcc2"], colors: [["#2b1d13", "#ecdcc2"], ["#24392d", "#e6dcc0"], ["#a8432a", "#efe8dc"]] },
+  { id: "barber", kind: "מספרה", name: "קו ישר", field: "מספרה לגברים", mood: "נקי ומודרני", swatch: ["#17181a", "#c5282f", "#f3f1ec"], colors: [["#17181a", "#c5282f"], ["#17352a", "#cfe3d4"], ["#3a1c2a", "#f0b9a8"]] },
 ] as const;
 export type DemoId = (typeof DEMOS)[number]["id"];
 

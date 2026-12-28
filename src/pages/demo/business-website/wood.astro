@@ -1,0 +1,174 @@
+---
+import DemoFilm from "../../../components/DemoFilm.astro";
+import DemoSite from "../../../layouts/DemoSite.astro";
+
+const kinds = [
+  { id: "oak", name: "אלון", text: "קשה, עם סיבים בולטים. לשולחן שאוכלים עליו כל יום." },
+  { id: "walnut", name: "אגוז", text: "כהה ושקט. לספרייה, למזנון ולכל מה שרואים מקרוב." },
+  { id: "pine", name: "אורן", text: "בהיר, קל, עם עיניים. לחדר ילדים ולמדפים." },
+];
+const works = [
+  ["שולחנות", "במידה של הפינה שלך, לא של הקטלוג."],
+  ["ספריות", "מהרצפה לתקרה, גם כשהקיר לא ישר."],
+  ["מטבחים", "חזיתות עץ, מגירות שנסגרות בשקט."],
+  ["תיקון", "כיסא של סבתא, דלת שנתקעת, משטח שנשרט."],
+];
+const steps = [
+  ["מודדים אצלך", "עם סרט מדידה ועם שאלות: מי יושב, מה מונח, מה מפריע."],
+  ["בוחרים עץ", "מחזיקים דוגמאות ביד, לאור של החדר."],
+  ["משרטטים ומאשרים", "רואים מידות ומחיר, ורק אז חותכים."],
+  ["מרכיבים", "מביאים, מיישרים, ומנקים את השבבים."],
+];
+const faq = [
+  ["אפשר להביא שרטוט או תמונה?", "כן. גם צילום של משהו שראית ברחוב הוא התחלה טובה."],
+  ["איך שומרים על שולחן עץ?", "מטלית לחה, בלי חומרים חזקים. פעם בשנה מורחים שמן, ואנחנו מסבירים איך."],
+  ["העץ יזוז עם הזמן?", "עץ מלא זז קצת עם העונות. בונים כך שיהיה לו לאן."],
+];
+---
+
+<DemoSite id="wood" description="אתר דמו לנגרייה: רהיטים בהזמנה, ספריות, מטבחים ותיקונים." fonts={[{ file: "david-libre", family: "David Libre", weight: "700" }, { file: "assistant", family: "Assistant", weight: "200 800" }]}>
+  <div class="page">
+    <header class="top">
+      <a class="logo" href="#top">שבבים</a>
+      <nav aria-label="ניווט באתר"><a href="#tree">בוחרים עץ</a><a href="#works">מה בונים</a><a href="#steps">איך עובדים</a><a href="#faq">שאלות</a></nav>
+      <button type="button" class="btn top__btn" data-demo-action="וואטסאפ">לשלוח מידות</button>
+    </header>
+
+    <DemoFilm cut="plane" acts={[
+      { clip: "wood-shavings", a: "מורידים", b: "שכבה.", alt: "נגר מקציע לוח עץ ושבבים מצטברים על השולחן" },
+      { clip: "wood-saw", a: "חותכים", b: "פעם אחת.", alt: "מסור יד חותך קורת עץ בנגרייה" },
+      { clip: "wood-shave", a: "ונשאר", b: "רהיט.", alt: "כלי יד מפליז מחליק מוט עץ" },
+    ]}>
+      <p>נגרייה קטנה בעמק חפר. רהיטים בהזמנה ותיקונים.</p>
+      <button type="button" class="btn" data-demo-action="טופס פנייה">לספר מה צריך</button>
+    </DemoFilm>
+
+    <section class="tree" id="tree">
+      <div class="tree__head">
+        <h2 data-rise>תעבירו מקצועה על הלוח</h2>
+        <div class="kinds" role="group" aria-label="סוג העץ">
+          {kinds.map((k, i) => <button type="button" data-kind={k.id} aria-pressed={i === 0 ? "true" : "false"}>{k.name}</button>)}
+        </div>
+      </div>
+      <div class="plank" data-plank data-wood="oak" style="--x: 38%">
+        <span class="plank__rough" aria-hidden="true"></span><span class="plank__done" aria-hidden="true"></span>
+        <svg class="tool" viewBox="0 0 150 400" aria-hidden="true">
+          <rect x="22" y="14" width="106" height="372" rx="14" fill="#6d4022" /><rect x="22" y="14" width="106" height="372" rx="14" fill="none" stroke="#3a2010" stroke-width="3" />
+          <rect x="34" y="196" width="82" height="15" fill="#20130b" /><rect x="38" y="140" width="74" height="60" rx="4" fill="#b9b4ab" /><rect x="38" y="140" width="74" height="14" fill="#e6e2da" />
+          <circle cx="75" cy="78" r="27" fill="#8d5630" stroke="#3a2010" stroke-width="3" /><circle cx="68" cy="70" r="9" fill="#b98253" />
+          <rect x="55" y="246" width="40" height="108" rx="18" fill="#8d5630" stroke="#3a2010" stroke-width="3" /><rect x="62" y="256" width="9" height="84" rx="4" fill="#b98253" />
+        </svg>
+        <input type="range" min="0" max="100" value="38" aria-label="להעביר את המקצועה: מלוח גולמי ללוח גמור" />
+      </div>
+      <div class="said" aria-live="polite">{kinds.map((k, i) => <p data-on={i === 0 ? "" : undefined}><b>{k.name}.</b> {k.text}</p>)}</div>
+    </section>
+
+    <section class="works" id="works">
+      <h2 class="sr">מה בונים</h2>
+      <ul>{works.map(([t, d]) => <li><h3>{t}</h3><p>{d}</p></li>)}</ul>
+    </section>
+
+    <section class="steps" id="steps">
+      <h2 data-rise>מהמידה ועד הבית</h2>
+      <ol>{steps.map(([t, d]) => <li><h3>{t}</h3><p>{d}</p></li>)}</ol>
+    </section>
+
+    <section class="faq" id="faq">
+      <h2 data-rise>שואלים אותנו</h2>
+      <div>{faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</div>
+    </section>
+
+    <section class="end" id="contact">
+      <video muted loop playsinline preload="none" poster="/videos/demo/wood-saw-wide.webp" data-src="/videos/demo/wood-saw-wide.mp4" aria-hidden="true"></video>
+      <div>
+        <h2 data-rise>יש פינה שמחכה?</h2>
+        <p>רוחב, עומק, גובה ותמונה. משם מתחילים.</p>
+        <button type="button" class="btn" data-demo-action="וואטסאפ">לשלוח מידות</button>
+      </div>
+    </section>
+    <footer><p>שבבים, נגרייה ורהיטים בהזמנה, עמק חפר</p></footer>
+  </div>
+</DemoSite>
+
+<script>
+  import { start } from "../../../scripts/demo-wood";
+  start();
+</script>
+
+<style>
+  .page { --bark: #2b1d13; --birch: #ecdcc2; --birch-2: #dcc5a0; --cut: #a8432a; --focus: #a8432a; --veil: 34 22 14; background: var(--birch); color: var(--bark); font: 500 19px/1.65 Assistant, Arial, sans-serif; }
+  :global([data-colors="2"]) .page { --bark: #24392d; --birch: #e6dcc0; --birch-2: #cfc79f; --cut: #8a5a1c; --focus: #8a5a1c; --veil: 22 34 27; }
+  :global([data-colors="3"]) .page { --bark: #7c2f1c; --birch: #efe8dc; --birch-2: #e3cdb9; --cut: #2f3a32; --focus: #2f3a32; --veil: 58 22 13; }
+  .page :global(.film) { --shade: 34 22 14; --film-size: clamp(4.8rem, 13.4vw, 13.4rem); --film-size-m: clamp(4.2rem, 21vw, 6.6rem); color: var(--birch); font-family: "David Libre", serif; font-weight: 700; }
+  .page :global(.film__cta p), .page :global(.film__pause) { font-family: Assistant, sans-serif; font-weight: 500; }
+  h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+  ul, ol { padding: 0; list-style: none; }
+  a { color: inherit; }
+  a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+  .top { position: absolute; z-index: 5; inset-inline: 0; display: flex; align-items: center; gap: 36px; padding: 18px clamp(18px, 4vw, 60px); }
+  .logo { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+  .top nav { display: flex; gap: 28px; }
+  .top nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none; }
+  .top nav a:hover { text-decoration: underline; text-underline-offset: 6px; }
+  .top__btn { margin-inline-start: auto; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 28px; border: 0; cursor: pointer; transition: background-color .25s, color .25s, transform .15s; }
+  .btn:active { transform: translateY(2px); }
+  .top .top__btn { min-height: 46px; padding: 0 20px; font-size: 16px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  summary { display: flex; align-items: center; min-height: 70px; font-size: 1.2rem; font-weight: 700; cursor: pointer; }
+  details p { padding-block-end: 22px; max-width: 60ch; }
+  .end { position: relative; display: grid; align-items: end; min-height: 92vh; overflow: hidden; }
+  .end video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .end::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(0deg, rgb(var(--veil) / .92), rgb(var(--veil) / .1) 72%); }
+  .end > div { position: relative; z-index: 2; padding: clamp(28px, 6vw, 90px) clamp(18px, 6vw, 100px); }
+  .end p { margin-block: 14px 26px; font-size: 1.25rem; }
+  footer { display: flex; flex-wrap: wrap; gap: 4px 28px; padding: 24px clamp(18px, 6vw, 100px); font-size: 15px; }
+  @media (max-width: 760px) { .top nav { display: none; } }
+  .top { color: var(--birch); --focus: var(--birch); }
+  h2, h3, .logo { font-family: "David Libre", serif; font-weight: 700; line-height: 1; text-wrap: balance; }
+  h2 { font-size: clamp(2.9rem, 7vw, 7rem); }
+  .logo { font-size: 36px; }
+  .btn { border-radius: 2px; background: var(--birch); color: var(--bark); font: 800 18px Assistant, sans-serif; }
+  .btn:hover { background: var(--cut); color: #fff; }
+
+  /* Rough board on one side of the plane, oiled board on the other. The range input is the handle. */
+  .tree { padding-block: clamp(70px, 8vw, 130px); }
+  .tree__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px 40px; padding-inline: clamp(18px, 6vw, 100px); }
+  .kinds { display: flex; gap: 26px; }
+  .kinds button { min-height: 52px; padding: 0; border: 0; border-bottom: 4px solid transparent; background: none; color: inherit; font: 700 1.7rem "David Libre", serif; cursor: pointer; }
+  .kinds button[aria-pressed="true"] { border-color: var(--cut); }
+  .plank { position: relative; height: clamp(300px, 36vw, 540px); margin-block: 34px 26px; overflow: hidden; touch-action: pan-y; }
+  .plank > span { position: absolute; inset: 0; background-size: cover; background-position: center; }
+  .plank__done { clip-path: inset(0 0 0 var(--x)); }
+  .plank[data-wood="oak"] .plank__rough { background-image: url("/images/demo-wood/oak-rough.webp"); }
+  .plank[data-wood="oak"] .plank__done { background-image: url("/images/demo-wood/oak.webp"); }
+  .plank[data-wood="walnut"] .plank__rough { background-image: url("/images/demo-wood/walnut-rough.webp"); }
+  .plank[data-wood="walnut"] .plank__done { background-image: url("/images/demo-wood/walnut.webp"); }
+  .plank[data-wood="pine"] .plank__rough { background-image: url("/images/demo-wood/pine-rough.webp"); }
+  .plank[data-wood="pine"] .plank__done { background-image: url("/images/demo-wood/pine.webp"); }
+  .tool { position: absolute; z-index: 2; top: 50%; left: var(--x); height: 74%; width: auto; transform: translate(-62%, -50%); filter: drop-shadow(-14px 18px 16px rgb(20 10 4 / .5)); pointer-events: none; }
+  .plank input { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; direction: ltr; cursor: ew-resize; }
+  .plank:has(input:focus-visible) { outline: 4px solid var(--focus); outline-offset: 4px; }
+  .plank :global(.curl) { position: absolute; z-index: 1; width: 46px; height: 30px; border: 5px solid #efcf9c; border-inline-start-color: #c99a5e; border-radius: 50%; box-shadow: inset 0 0 0 3px rgb(160 105 50 / .35), 3px 6px 8px rgb(30 15 5 / .35); pointer-events: none; }
+  .said { display: grid; padding-inline: clamp(18px, 6vw, 100px); }
+  .said p { grid-area: 1 / 1; max-width: 40ch; font-size: clamp(1.25rem, 1.9vw, 1.6rem); visibility: hidden; }
+  .said p[data-on] { visibility: visible; }
+
+  .works { background: var(--bark); color: var(--birch); }
+  .works li { display: grid; grid-template-columns: 5fr 4fr; align-items: baseline; gap: 10px 40px; padding: clamp(24px, 3.4vw, 50px) clamp(18px, 6vw, 100px); border-bottom: 1px solid color-mix(in oklab, var(--birch) 28%, transparent); }
+  .works h3 { font-size: clamp(3.2rem, 9vw, 9rem); line-height: .9; }
+  .works p { font-size: 1.3rem; }
+  .steps { padding: clamp(80px, 10vw, 160px) clamp(18px, 6vw, 100px); background: var(--birch-2); }
+  .steps ol { display: grid; grid-template-columns: 1fr 1fr; gap: 44px clamp(30px, 8vw, 140px); margin-block-start: clamp(34px, 5vw, 80px); }
+  .steps h3 { margin-block-end: 8px; font-size: 2.1rem; }
+  .steps li:nth-child(even) { margin-block-start: clamp(0px, 5vw, 90px); }
+  .faq { display: grid; grid-template-columns: 1fr 1.3fr; gap: 40px clamp(30px, 7vw, 120px); padding: clamp(80px, 9vw, 140px) clamp(18px, 6vw, 100px); }
+  .faq h2 { font-size: clamp(2.8rem, 5.4vw, 5.2rem); }
+  details + details { border-top: 2px solid var(--bark); }
+  .end { color: var(--birch); --focus: var(--birch); }
+  footer { background: var(--bark); color: var(--birch); }
+  @media (max-width: 760px) {
+    .works li, .steps ol, .faq { grid-template-columns: minmax(0, 1fr); }
+    .steps li:nth-child(even) { margin-block-start: 0; }
+  }
+</style>

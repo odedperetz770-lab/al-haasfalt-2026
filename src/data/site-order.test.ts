@@ -9,6 +9,10 @@ assert.equal(a.goal, "call");
 assert.equal(a.reviews, false);
 assert.equal(a.domain, "my-shop.com");
 assert.equal(a.bizName.length, 60);
+assert.deepEqual([cleanAnswers({ inbox: "a@b.co", whatsapp: "yes" }).inbox, cleanAnswers({ inbox: "<x>@b.co" }).inbox, cleanAnswers({ whatsapp: "maybe" }).whatsapp], ["a@b.co", "", ""]);
+assert.deepEqual([a.search, a.access, a.logo], ["", [], ""]);
+assert.deepEqual(cleanAnswers({ reach: "visit", access: ["ramp<", "toilet", "entrance"], logo: "no" }).access, ["entrance", "toilet"]);
+assert.deepEqual(cleanAnswers({ reach: "area", access: ["toilet"] }).access, [], "asked only when customers come in");
 
 for (const bad of ["a.co.il", "x", "-a.com", "a--b.com", "שלום.com", "a b.com", null, "evil.com.net"]) assert.equal(cleanDomain(bad), null, String(bad));
 assert.deepEqual(domainIdeas("Moshe Cohen", ["haifa"]).slice(0, 3), ["moshecohen.com", "moshe-cohen.com", "moshecohen-haifa.com"]);
@@ -17,7 +21,9 @@ assert.deepEqual(domainIdeas("משה"), []);
 // recommendation: the trade leads, the client's feeling wins, always two different ones
 const rec = (what: string, feel = "") => recommendStyles({ what, special: "", feel, photos: "yes" }).map((r) => r.id);
 assert.equal(rec("אני חשמלאי מוסמך")[0], "contractor");
-assert.equal(rec("מספרה בחיפה, ספר גברים")[0], "clinic");
+assert.equal(rec("מספרה בחיפה, ספר גברים")[0], "barber");
+assert.equal(rec("נגרייה, מטבחים ורהיטים")[0], "wood");
+assert.equal(rec("חנות פרחים ועציצים")[0], "flowers");
 assert.equal(rec("אני חשמלאי", "fitness")[0], "fitness");
 assert.equal(rec("אני חשמלאי", "fitness")[1], "contractor");
 for (const w of ["", "משהו מוזר לגמרי"]) assert.equal(new Set(rec(w)).size, 2);

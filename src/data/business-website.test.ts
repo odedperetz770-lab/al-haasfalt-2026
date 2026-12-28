@@ -12,7 +12,7 @@ for (let t = 1; t < 3000; t++) assert.equal(pulses(t).reduce((a, b) => a + b, 0)
 
 assert.equal(orderTotal(["nope"]), 1199, "an unknown add-on is ignored");
 assert.equal(ADDONS.length, 3);
-assert.equal(DEMOS.length, 5);
+assert.equal(DEMOS.length, 8);
 assert.deepEqual([OFFER.freeUpdatesPerYear, OFFER.extraUpdate, OFFER.renewal], [4, 49, 169]);
 assert.ok(!isDemoId("<script>") && !isDemoId(null) && isDemoId("clinic"));
 

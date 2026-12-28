@@ -27,8 +27,11 @@ export const SKINS: Record<string, Skin> = {
   advisor: { bg: "#0f3032", ink: "#f2e7d3", accent: "#f2e7d3", on: "#1c2524", band: "#6b4427", bandInk: "#f2e7d3", photo: "film-advisor", font: "D Frank", weight: 500, split: false },
   fitness: { bg: "#191412", ink: "#efe6da", accent: "#c81f2b", on: "#ffffff", band: "#8a4a2c", bandInk: "#fff3e4", photo: "film-fitness", font: "D Secular", weight: 400, split: false },
   catering: { bg: "#21110b", ink: "#f8ead6", accent: "#f8ead6", on: "#21110b", band: "#5a1426", bandInk: "#f8ead6", photo: "film-catering", font: "D Suez", weight: 400, split: false },
+  flowers: { bg: "#fff6f3", ink: "#1f4a34", accent: "#1f4a34", on: "#fff6f3", band: "#f6d3da", bandInk: "#1f4a34", photo: "film-flowers", font: "D Bellefair", weight: 400, split: false },
+  wood: { bg: "#2b1d13", ink: "#ecdcc2", accent: "#ecdcc2", on: "#2b1d13", band: "#ecdcc2", bandInk: "#2b1d13", photo: "film-wood", font: "D David", weight: 700, split: false },
+  barber: { bg: "#17181a", ink: "#f3f1ec", accent: "#c5282f", on: "#ffffff", band: "#f3f1ec", bandInk: "#17181a", photo: "film-barber", font: "D Secular", weight: 400, split: false },
 };
-const FILES: Record<string, string> = { "D Assistant": "assistant", "D Frank": "frank-ruhl-libre", "D Secular": "secular-one", "D Suez": "suez-one" };
+const FILES: Record<string, string> = { "D Assistant": "assistant", "D Frank": "frank-ruhl-libre", "D Secular": "secular-one", "D Suez": "suez-one", "D Bellefair": "bellefair", "D David": "david-libre" };
 const GOAL: Record<string, string> = { call: "להתקשר עכשיו", message: "לשלוח הודעה", come: "איך מגיעים", form: "להשאיר פרטים" };
 
 const photos = new Map<string, HTMLImageElement>();

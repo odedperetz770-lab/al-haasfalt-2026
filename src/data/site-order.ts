@@ -26,6 +26,9 @@ export const FEELS = [
   { id: "catering", title: "חם וביתי" },
   { id: "advisor", title: "שקט ומכובד" },
   { id: "contractor", title: "מעשי וישיר" },
+  { id: "flowers", title: "בהיר וצבעוני" },
+  { id: "wood", title: "טבעי ושורשי" },
+  { id: "barber", title: "נקי ומודרני" },
 ] as const satisfies readonly { id: DemoId; title: string }[];
 
 export const PHOTOS = [
@@ -33,6 +36,17 @@ export const PHOTOS = [
   { id: "some", title: "יש חלק" },
   { id: "no", title: "אין לי, תבחרו תמונות מורשות" },
 ] as const;
+
+/** Asked only when customers come to the business (Oded, 28.12.2026). The site says exactly what was ticked, nothing more. */
+export const ACCESS = [
+  { id: "entrance", title: "כניסה בלי מדרגות, או עם רמפה" },
+  { id: "toilet", title: "שירותים נגישים" },
+  { id: "parking", title: "חניית נכים ליד הכניסה" },
+  { id: "lift", title: "מעלית, או שהכול בקומת הכניסה" },
+  { id: "help", title: "אפשר להתקשר מראש ונצא לעזור" },
+  { id: "none", title: "עדיין אין, או שאני לא בטוח" },
+] as const;
+export const comesToBusiness = (reach: string) => reach === "visit" || reach === "both";
 
 export interface SiteAnswers {
   what: string;
@@ -43,6 +57,14 @@ export interface SiteAnswers {
   special: string;
   /** The site they want, in their own words (Oded, 28.12.2026). */
   wish: string;
+  /** Words he wants to be found by in Google. */
+  search: string;
+  /** Where the site form sends to; "" = the email of the order. */
+  inbox: string;
+  whatsapp: "yes" | "no" | "";
+  access: string[];
+  /** "" = not asked yet (orders from before 28.12.2026). */
+  logo: "yes" | "no" | "";
   feel: string;
   photos: string;
   reviews: boolean;
@@ -65,6 +87,11 @@ export function cleanAnswers(raw: Record<string, unknown> | null | undefined): S
     goal: oneOf(GOALS, r.goal, "call"),
     special: text(r.special, 1200),
     wish: text(r.wish, 2000),
+    search: text(r.search, 400),
+    inbox: typeof r.inbox === "string" && r.inbox.length <= 120 && /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/.test(r.inbox.trim()) ? r.inbox.trim() : "",
+    whatsapp: r.whatsapp === "yes" || r.whatsapp === "no" ? r.whatsapp : "",
+    access: Array.isArray(r.access) && comesToBusiness(String(r.reach)) ? ACCESS.map((a) => a.id as string).filter((id) => (r.access as unknown[]).includes(id)) : [],
+    logo: r.logo === "yes" || r.logo === "no" ? r.logo : "",
     feel: r.feel === "" || r.feel == null ? "" : oneOf(FEELS, r.feel, "contractor"),
     photos: oneOf(PHOTOS, r.photos, "some"),
     reviews: r.reviews === true,
@@ -95,11 +122,14 @@ export function domainIdeas(name: string, extra: string[] = []): string[] {
 
 /* ---------- which style to recommend ---------- */
 const TRADE_WORDS: Record<DemoId, string[]> = {
-  contractor: ["חשמל", "מיזוג", "מזגנ", "אינסטל", "שיפוצ", "קבלן", "נגר", "מסגר", "גינ", "איטום", "אלומיניום", "מנעול", "הובל", "ניקיון", "קרמיקה", "אריח", "בנייה", "בניה", "רכב", "מוסך", "צבע"],
-  clinic: ["קליניק", "פיזיו", "טיפול", "מטפל", "רופא", "שיניים", "קוסמט", "פסיכו", "דיאט", "תזונ", "ספר", "מניקור", "יופי", "עיסוי", "רפלקס", "גן ילדים", "וטרינר"],
+  contractor: ["חשמל", "מיזוג", "מזגנ", "אינסטל", "שיפוצ", "קבלן", "מסגר", "גינ", "איטום", "אלומיניום", "מנעול", "הובל", "ניקיון", "קרמיקה", "אריח", "בנייה", "בניה", "רכב", "מוסך", "צבע"],
+  clinic: ["קליניק", "פיזיו", "טיפול", "מטפל", "רופא", "שיניים", "קוסמט", "פסיכו", "דיאט", "תזונ", "מניקור", "יופי", "עיסוי", "רפלקס", "גן ילדים", "וטרינר"],
   advisor: ["משכנת", "יועץ", "ייעוץ", "יעוץ", "עורך דין", "עורכת דין", "רואה חשבון", "ביטוח", "פיננס", "נדלן", "נדל", "תיווך", "אדריכל", "הנהלת חשבונות", "גיוס", "מצבות"],
   fitness: ["כושר", "אימון", "מאמן", "ספורט", "ריקוד", "לחימה", "יוגה", "פילאטיס", "די ג'יי", "מוזיק", "צילום", "אירוע"],
-  catering: ["קייטרינג", "מסעד", "אוכל", "אפי", "עוג", "קפה", "בית קפה", "מאפ", "שף", "יין", "צימר", "אירוח", "פרח", "מתנות"],
+  catering: ["קייטרינג", "מסעד", "אוכל", "אפי", "עוג", "קפה", "בית קפה", "מאפ", "שף", "יין", "צימר", "אירוח"],
+  flowers: ["פרח", "זר", "משתל", "עציצ", "מתנות", "בלונ", "עיצוב אירועים", "חתונ", "בגדי ילדים", "סטודיו ליצירה"],
+  wood: ["נגר", "רהיט", "עץ", "מטבחים", "פרקט", "ריפוד", "קרמיקאי", "עבודת יד", "קדר"],
+  barber: ["ספר ", "מספר", "ברבר", "תספור", "זקן", "קעקוע", "אופנה", "אופטיק"],
 };
 
 export interface StyleAdvice {

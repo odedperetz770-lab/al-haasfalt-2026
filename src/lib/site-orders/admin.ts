@@ -1,6 +1,6 @@
 /** Oded's screen: who waits for whom, the client's material in one place, and one button per stage. */
 import { ADDONS, DEMOS } from "../../data/business-website.ts";
-import { GOALS, PHOTOS, pulseOf, REACH, STAGES, waitsForClient, type SiteAnswers } from "../../data/site-order.ts";
+import { ACCESS, comesToBusiness, GOALS, PHOTOS, pulseOf, REACH, STAGES, waitsForClient, type SiteAnswers } from "../../data/site-order.ts";
 import { listEvents, listFiles, listPayments, type Db, type OrderRow } from "./db.ts";
 import { esc, projectUrl } from "./emails.ts";
 import { amountOf } from "./payments.ts";
@@ -54,7 +54,13 @@ export function buildBrief(o: OrderRow, files: { name: string; kind: string }[],
     `הפעולה החשובה: ${GOALS.find((g) => g.id === a.goal)!.title}`,
     `מה מיוחד: ${a.special || "לא נמסר"}`,
     `האתר שהלקוח רוצה, במילים שלו: ${a.wish || "לא נמסר"}`,
-    `כתובת: ${a.ownDomain ? "יש דומיין קיים, " : ""}${a.domain || "עוד לא נבחרה"}${a.bizEmail ? ". רוצה מייל עסקי, לתת מחיר מראש" : ""}`,
+    `מילים שרוצה שימצאו אותו בגוגל: ${a.search || "לא נמסר"}`,
+    ...(comesToBusiness(a.reach) ? [`נגישות המקום (לכתוב באתר ובהצהרת הנגישות רק מה שסומן): ${(a.access ?? []).map((id) => ACCESS.find((x) => x.id === id)?.title).join(", ") || "לא נמסר, חובה לשאול"}`] : []),
+    `לוגו: ${a.logo === "yes" ? "יש, צריך להעלות" : a.logo === "no" ? "אין. לכתוב את השם בעיצוב נקי, כלול במחיר" : "לא נמסר"}`,
+    `כתובת: ${a.ownDomain ? "יש דומיין קיים, " : ""}${a.domain || "עוד לא נבחרה"}`,
+    `הטופס באתר שולח אל: ${a.inbox || o.email}`,
+    ...(a.bizEmail ? ["רוצה כתובת מייל עם שם העסק: להגדיר העברה (Cloudflare Email Routing) אל התיבה שלמעלה, כלול במחיר"] : []),
+    `כפתור וואטסאפ באתר: ${a.whatsapp === "yes" ? "כן" : a.whatsapp === "no" ? "לא" : "לא נמסר"}`,
     `תמונות: ${PHOTOS.find((p) => p.id === a.photos)!.title}`,
     `תוספות: ${(JSON.parse(o.addons) as string[]).map((id) => ADDONS.find((x) => x.id === id)?.title).join(", ") || "אין"}`,
     "",

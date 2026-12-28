@@ -1,0 +1,165 @@
+---
+import DemoFilm from "../../../components/DemoFilm.astro";
+import DemoSite from "../../../layouts/DemoSite.astro";
+
+const petals = [
+  ["יום הולדת", "זר עגול וצבעוני, עם פרח אחד גדול באמצע."],
+  ["סליחה", "ורוד עדין ולבן. בלי שלט, המילים שלך."],
+  ["תודה", "שדה קטן: פרחי עונה ועשבים, קשור בחוט."],
+  ["לידה", "לבן וירוק, בלי ריח חזק, באגרטל מוכן."],
+  ["סתם ככה", "חמישה גבעולים מאותו פרח. זה מספיק."],
+  ["שבת", "זר נמוך לשולחן, שלא מסתיר אף אחד."],
+  ["בית חדש", "ענפים גבוהים שמחזיקים שבועיים."],
+];
+const seasons = [
+  { name: "חורף", what: "כלניות, נוריות, נרקיסים", tone: "rose" },
+  { name: "אביב", what: "אדמוניות, טוליפים, לוע ארי", tone: "leaf" },
+  { name: "קיץ", what: "חמניות, ליזיאנטוס, זיניות", tone: "sun" },
+  { name: "סתיו", what: "דליות, חרציות, ענפי פרי", tone: "ink" },
+];
+const care = [
+  ["חותכים באלכסון", "סנטימטר אחד, לפני שמכניסים למים."],
+  ["מים כל יומיים", "קרירים, עד חצי גובה האגרטל."],
+  ["רחוק מהשמש", "וגם רחוק מקערת הפירות."],
+];
+const faq = [
+  ["עד מתי אפשר להזמין להיום?", "כותבים לנו, ועונים אם עוד יש משלוח היום."],
+  ["אפשר לבחור כל פרח בנפרד?", "בטח. מספרים מה אוהבים ומה לא, ואנחנו משלימים לפי מה שהגיע בבוקר."],
+  ["יש אלרגיה בבית.", "כתבו לנו מראש. נבחר פרחים בלי אבקה וריח חזק."],
+];
+---
+
+<DemoSite id="flowers" description="אתר דמו לחנות פרחים: זרים, משלוחים ופרחי עונה." fonts={[{ file: "bellefair", family: "Bellefair" }, { file: "assistant", family: "Assistant", weight: "200 800" }]}>
+  <div class="page">
+    <header class="top">
+      <a class="logo" href="#top">עלי כותרת</a>
+      <nav aria-label="ניווט באתר"><a href="#pick">לבחור זר</a><a href="#seasons">מה פורח</a><a href="#care">שיחזיק</a><a href="#faq">שאלות</a></nav>
+      <button type="button" class="btn top__btn" data-demo-action="וואטסאפ">להזמין זר</button>
+    </header>
+
+    <DemoFilm cut="petals" acts={[
+      { clip: "flowers-peony", a: "בוקר", b: "ורוד.", alt: "זר אדמוניות ורודות ולבנות על שולחן עץ" },
+      { clip: "flowers-hands", a: "נקשר", b: "ביד.", alt: "ידיים מסדרות פרחים וענפי אקליפטוס באור חלון" },
+      { clip: "flowers-field", a: "בדיוק", b: "בשבילה.", alt: "ערימה צבעונית של פרחים על שולחן העבודה" },
+    ]}>
+      <p>חנות פרחים שכונתית. זרים ביד ומשלוחים בעיר.</p>
+      <button type="button" class="btn" data-demo-action="טופס הזמנה">להזמין זר</button>
+    </DemoFilm>
+
+    <section class="pick" id="pick">
+      <h2 data-rise>למה הפרחים? תלשו עלה.</h2>
+      <div class="pick__in">
+        <div class="daisy" role="group" aria-label="בחירת אירוע">
+          {petals.map(([name], i) => <button type="button" class="petal" style={`--i:${i};--n:${petals.length}`} aria-pressed={i === 0 ? "true" : "false"}><span>{name}</span></button>)}
+          <i aria-hidden="true"></i>
+        </div>
+        <div class="answers" aria-live="polite">
+          {petals.map(([name, text], i) => <article data-on={i === 0 ? "" : undefined}><h3>{name}</h3><p>{text}</p></article>)}
+          <button type="button" class="btn" data-demo-action="וואטסאפ">רוצה כזה</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="seasons" id="seasons" aria-label="מה פורח בכל עונה">
+      {seasons.map((s) => <article class={`season season--${s.tone}`}><h3>{s.name}</h3><p>{s.what}</p></article>)}
+    </section>
+
+    <section class="care" id="care">
+      <h2 data-rise>שיחזיק שבוע</h2>
+      <ol>{care.map(([t, d]) => <li><h3>{t}</h3><p>{d}</p></li>)}</ol>
+    </section>
+
+    <section class="faq" id="faq">
+      <h2 data-rise>לפני שמזמינים</h2>
+      <div>{faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</div>
+    </section>
+
+    <section class="end" id="contact">
+      <video muted loop playsinline preload="none" poster="/videos/demo/flowers-hands-wide.webp" data-src="/videos/demo/flowers-hands-wide.mp4" aria-hidden="true"></video>
+      <div>
+        <h2 data-rise>למי שולחים היום?</h2>
+        <p>שם, כתובת וכמה מילים לכרטיס.</p>
+        <button type="button" class="btn" data-demo-action="וואטסאפ">לשלוח הודעה</button>
+      </div>
+    </section>
+    <footer><p>עלי כותרת, חנות פרחים, גבעתיים</p></footer>
+  </div>
+</DemoSite>
+
+<script>
+  import { start } from "../../../scripts/demo-flowers";
+  start();
+</script>
+
+<style>
+  .page { --paper: #fff6f3; --ink: #1f4a34; --on: #fff6f3; --petal: #f6d3da; --petal-2: #e79aab; --heart: #e8b53a; --rose: #c43d5c; --leaf: #cfe0b8; --sun: #f6dc86; --focus: #1f4a34; --veil: 253 236 236; background: var(--paper); color: var(--ink); font: 400 19px/1.65 Assistant, Arial, sans-serif; }
+  :global([data-colors="2"]) .page { --paper: #fffbe9; --ink: #7a2338; --on: #fffbe9; --petal: #f3e7a9; --petal-2: #e3c95c; --heart: #b8502f; --rose: #d9573f; --leaf: #f7cfc0; --sun: #f0b8c4; --focus: #7a2338; --veil: 255 249 226; }
+  :global([data-colors="3"]) .page { --paper: #fff8ef; --ink: #5a3a1c; --on: #fff8ef; --petal: #f9d7a8; --petal-2: #eeb06a; --heart: #7a4a22; --rose: #b5562f; --leaf: #dfe0b5; --sun: #f7c6a6; --focus: #5a3a1c; --veil: 255 244 230; }
+  .page :global(.film) { --shade: 253 236 236; --film-tall: .34; --film-tall-m: .2; --film-size: clamp(5.4rem, 16vw, 16rem); --film-size-m: clamp(4.6rem, 27vw, 8rem); font-family: Bellefair, serif; font-weight: 400; }
+  .page :global(.act b) { line-height: .82; }
+  .page :global(.film__stage::after) { background: linear-gradient(270deg, rgb(var(--veil) / .95), rgb(var(--veil) / .72) 34%, transparent 62%), linear-gradient(0deg, rgb(var(--veil) / .8), transparent 34%), linear-gradient(180deg, rgb(var(--veil) / .85), transparent 22%); }
+  .page :global(.film__cta p), .page :global(.film__pause) { font-family: Assistant, sans-serif; font-weight: 600; }
+  h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+  ul, ol { padding: 0; list-style: none; }
+  a { color: inherit; }
+  a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+  .top { position: absolute; z-index: 5; inset-inline: 0; display: flex; align-items: center; gap: 36px; padding: 18px clamp(18px, 4vw, 60px); }
+  .logo { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+  .top nav { display: flex; gap: 28px; }
+  .top nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none; }
+  .top nav a:hover { text-decoration: underline; text-underline-offset: 6px; }
+  .top__btn { margin-inline-start: auto; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 28px; border: 0; cursor: pointer; transition: background-color .25s, color .25s, transform .15s; }
+  .btn:active { transform: translateY(2px); }
+  .top .top__btn { min-height: 46px; padding: 0 20px; font-size: 16px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  summary { display: flex; align-items: center; min-height: 70px; font-size: 1.2rem; font-weight: 700; cursor: pointer; }
+  details p { padding-block-end: 22px; max-width: 60ch; }
+  .end { position: relative; display: grid; align-items: end; min-height: 92vh; overflow: hidden; }
+  .end video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .end::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(0deg, rgb(var(--veil) / .92), rgb(var(--veil) / .1) 72%); }
+  .end > div { position: relative; z-index: 2; padding: clamp(28px, 6vw, 90px) clamp(18px, 6vw, 100px); }
+  .end p { margin-block: 14px 26px; font-size: 1.25rem; }
+  footer { display: flex; flex-wrap: wrap; gap: 4px 28px; padding: 24px clamp(18px, 6vw, 100px); font-size: 15px; }
+  @media (max-width: 760px) { .top nav { display: none; } }
+  h2, h3, .logo { font-family: Bellefair, serif; font-weight: 400; line-height: .95; text-wrap: balance; }
+  h2 { font-size: clamp(3.2rem, 8.4vw, 8.4rem); }
+  .logo { font-size: 38px; }
+  .btn { border-radius: 27px 27px 27px 4px; background: var(--ink); color: var(--on); font: 700 18px Assistant, sans-serif; }
+  .btn:hover { background: var(--rose); color: #fff; }
+
+  /* He loves me: pull a petal and it falls; its occasion is answered beside the flower. */
+  .pick { padding: clamp(80px, 9vw, 150px) clamp(18px, 6vw, 100px); overflow: hidden; }
+  .pick__in { display: grid; grid-template-columns: minmax(0, min(560px, 66vh)) 1fr; gap: clamp(30px, 6vw, 110px); align-items: center; margin-block-start: clamp(20px, 4vw, 50px); }
+  .daisy { container-type: inline-size; position: relative; width: 100%; aspect-ratio: 1; }
+  .daisy > i { position: absolute; inset: 37%; border-radius: 50%; background: radial-gradient(circle at 40% 35%, color-mix(in oklab, var(--heart), #fff 35%), var(--heart) 60%, color-mix(in oklab, var(--heart), #000 25%)); }
+  .petal { position: absolute; left: 34%; top: 1%; width: 32%; height: 49%; padding: 0 0 26cqw; border: 0; border-radius: 50% 50% 46% 46% / 40% 40% 60% 60%; background: radial-gradient(120% 90% at 50% 100%, var(--petal-2), var(--petal) 58%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .5), 0 6px 18px rgb(60 20 30 / .1); color: var(--ink); transform: rotate(calc(var(--i) * 360deg / var(--n))); transform-origin: 50% 100%; cursor: pointer; }
+  .petal span { display: grid; place-items: center; height: 100%; font: 700 clamp(13px, 3.4cqw, 21px)/1.1 Assistant, sans-serif; transform: rotate(calc(var(--i) * -360deg / var(--n))); }
+  .petal:hover, .petal[aria-pressed="true"] { background: radial-gradient(120% 90% at 50% 100%, var(--rose), var(--petal-2) 62%); }
+  .answers { display: grid; justify-items: start; }
+  .answers article { grid-area: 1 / 1; visibility: hidden; }
+  .answers article[data-on] { visibility: visible; }
+  .answers h3 { font-size: clamp(3rem, 6.4vw, 6.4rem); }
+  .answers p { max-width: 22ch; margin-block: 14px 28px; font-size: clamp(1.25rem, 1.9vw, 1.7rem); line-height: 1.45; }
+
+  .seasons { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .season { display: flex; flex-direction: column; justify-content: space-between; min-height: clamp(320px, 38vw, 560px); padding: clamp(22px, 3vw, 44px); transition: flex .5s; }
+  .season h3 { font-size: clamp(3rem, 6.6vw, 6.6rem); }
+  .season p { font-size: 1.25rem; font-weight: 600; }
+  .season--rose { background: var(--petal); }
+  .season--leaf { background: var(--leaf); }
+  .season--sun { background: var(--sun); }
+  .season--ink { background: var(--ink); color: var(--on); }
+  .care { padding: clamp(80px, 10vw, 160px) clamp(18px, 6vw, 100px); }
+  .care ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px clamp(24px, 5vw, 80px); margin-block-start: clamp(30px, 5vw, 70px); }
+  .care h3 { margin-block-end: 8px; font-size: 2.4rem; }
+  .faq { display: grid; grid-template-columns: 1fr 1.3fr; gap: 40px clamp(30px, 7vw, 120px); padding: clamp(80px, 9vw, 140px) clamp(18px, 6vw, 100px); background: var(--ink); color: var(--on); --focus: var(--petal); }
+  .faq h2 { font-size: clamp(3rem, 6vw, 6rem); }
+  details + details { border-top: 1px solid rgb(255 255 255 / .35); }
+  @media (max-width: 760px) {
+    .pick__in, .care ol, .faq { grid-template-columns: minmax(0, 1fr); }
+    .seasons { grid-template-columns: 1fr 1fr; }
+    .season { min-height: 240px; }
+    .page :global(.film__stage::after) { background: linear-gradient(0deg, rgb(var(--veil) / .97) 20%, rgb(var(--veil) / .82) 46%, transparent 74%), linear-gradient(180deg, rgb(var(--veil) / .8), transparent 20%); }
+  }
+</style>
