@@ -70,6 +70,9 @@ export const TASK_TIERS = {
   article_writing: "standard",
   // CV builder: three measurable rewrites of one achievement line (short input, no-invention guard in the parser).
   cv_achievement_variants: "cheap",
+  // Brochure websites (28.12.2026): reading one sentence about the business, and first texts the client edits.
+  site_order_suggest: "cheap",
+  site_order_texts: "standard",
 } as const satisfies Record<string, ModelTier>;
 
 export type AiTask = keyof typeof TASK_TIERS;

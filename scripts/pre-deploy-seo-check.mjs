@@ -31,6 +31,9 @@ function walkHtml(dir) {
 }
 
 const INTENTIONAL_NOINDEX_PREFIXES = [
+  "/services/business-website/start",
+  "/services/business-website/project",
+  "/services/business-website/terms", // noindex until Oded and a lawyer approve the text
   "/demo/", // sample sites of the business-website service (28.12.2026)
   "/ar/",
   "/account",

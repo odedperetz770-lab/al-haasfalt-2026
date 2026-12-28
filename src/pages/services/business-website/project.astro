@@ -1,0 +1,52 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { contactHref } from "../../../data/business-website";
+import "../../../styles/site-order.css";
+---
+
+<BaseLayout title="הפרויקט שלי | על האספלט" titleExact noIndex nextStep={false} quietChrome description="דף הפרויקט האישי: שלבים, חומרים, הערות ותשלומים.">
+  <script is:inline>
+    // The key leaves the address bar at once, so a copied or shared link never carries it.
+    if (/^#[0-9a-f]{64}$/.test(location.hash)) try {
+      sessionStorage.setItem("site-order-key", location.hash.slice(1));
+      history.replaceState(null, "", location.pathname + location.search);
+    } catch (e) {}
+  </script>
+  <div class="so so--private so-split" dir="rtl">
+    <div>
+      <div class="so-wrap" data-project aria-live="polite" aria-busy="true"><h1>הפרויקט שלי</h1><p class="so-lead">טוענים את הפרויקט...</p></div>
+      <div class="so-wrap p-help"><p>יש שאלה? <a href={contactHref()}>כותבים לנו בטופס</a> ומציינים את מספר ההזמנה.</p></div>
+    </div>
+    <div class="so-stage" data-stage role="img" aria-label="הדמיה: מצב האתר שלך"></div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { mountProject } from "../../../scripts/site-order-project";
+  mountProject(document.querySelector<HTMLElement>("[data-project]")!);
+</script>
+
+<style is:global>
+  .so .p-steps-now { margin-top: 26px; font-weight: 800; }
+  /* the same strip of road as in the questionnaire: done is painted, now is lit */
+  .p-steps { display: flex; gap: 5%; margin-top: 10px !important; padding: 11px 14px !important; background: #3a3935; border-radius: 3px; }
+  .p-steps li { flex: 1; height: 5px; overflow: hidden; background: rgb(255 255 255 / .16); text-indent: -999px; }
+  .p-steps li[data-done] { background: #f7f5ee; }
+  .p-steps li[aria-current] { background: #b9c795; }
+  .p-now { margin-block: clamp(30px, 5vw, 54px); }
+  .p-now > h2 { margin-bottom: 10px; }
+  .p-methods { display: grid; gap: 10px; margin-top: 18px; }
+  .p-methods .so-btn { width: 100%; }
+  .p-files li { display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: center; min-height: 52px; border-top: 1px solid var(--line); }
+  .p-files span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .p-files progress { width: 90px; accent-color: var(--olive); }
+  .p-block { margin-top: 40px; padding-top: 26px; border-top: 2px solid var(--ink); }
+  .p-stop { margin-top: 48px; border-top: 1px solid var(--line); }
+  .p-stop summary { min-height: 52px; padding-block: 12px; font-weight: 700; cursor: pointer; }
+  .so-wrap.p-help { padding-block: 0 70px; color: var(--soft); }
+  .so-wrap[data-project] { padding-bottom: 40px; }
+  .p-methods .so-btn { flex-direction: column; min-height: 84px; padding-inline: 10px; }
+  .p-methods small { font-size: .92rem; font-weight: 500; }
+  .p-safe { margin-top: 20px !important; font-weight: 700; }
+  @media (min-width: 640px) { .p-methods { grid-template-columns: 1.3fr 1fr 1fr; gap: 14px; } }
+</style>

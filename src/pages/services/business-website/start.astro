@@ -1,0 +1,360 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { ADDONS, contactHref, DEMOS, demoHref, OFFER, PULSE_LABELS, pulses } from "../../../data/business-website";
+import { FEELS, GOALS, PHOTOS, REACH } from "../../../data/site-order";
+import "../../../styles/site-order.css";
+
+const nis = (n: number) => `${n.toLocaleString("en-US")} ₪`;
+const img = (id: string) => `/images/business-website/${id}-desktop-720.webp`;
+const base = pulses(OFFER.basePrice);
+---
+
+<BaseLayout title="בוחרים אתר לעסק: 7 שאלות קצרות | על האספלט" titleExact noIndex nextStep={false} quietChrome description="7 שאלות קצרות, הצעה לסגנון שמתאים לעסק והזמנה. בלי תשלום בשלב הזה.">
+  <div class="so so--private so-split" dir="rtl">
+    <div class="so-wrap">
+      <h1 class="sr-only">בוחרים אתר לעסק</h1>
+      <noscript><p class="so-note">השאלון צריך JavaScript. אפשר גם <a href={contactHref()}>לכתוב לנו בטופס</a>, ונשאל את אותן שאלות במייל.</p></noscript>
+      <form data-quiz data-fx="off" novalidate hidden>
+        <div class="q-top">
+          <p data-count aria-live="polite"></p>
+          <div class="q-bar" aria-hidden="true">{Array.from({ length: 7 }, () => <i></i>)}</div>
+        </div>
+
+        <section data-step aria-labelledby="q1">
+          <h2 class="q-h" id="q1" tabindex="-1">מה העסק עושה?</h2>
+          <p class="so-lead">במשפט אחד, כמו שמסבירים לשכן.</p>
+          <label class="so-field"><span>מה העסק עושה</span><input type="text" name="what" maxlength="300" placeholder="למשל: אני מתקין ומתקן מזגנים לבתים פרטיים" /></label>
+          <label class="so-field"><span>שם העסק</span><input type="text" name="bizName" maxlength="60" autocomplete="organization" /></label>
+        </section>
+
+        <section data-step hidden aria-labelledby="q2">
+          <h2 class="q-h" id="q2" tabindex="-1">איפה הלקוחות פוגשים אותך?</h2>
+          <p class="so-lead">זה קובע מה יופיע ראשון באתר, ואיך ימצאו אותך בגוגל.</p>
+          <fieldset>
+            <legend class="sr-only">איפה הלקוחות פוגשים אותך</legend>
+            {REACH.map((r) => <label class="so-pick"><input type="radio" name="reach" value={r.id} data-lead={r.lead} data-ask={r.ask} data-hint={r.hint} /><span><b>{r.title}</b><small>{r.example}</small></span></label>)}
+          </fieldset>
+          <div data-reach-more hidden>
+            <p class="so-note"><b>באתר שלך:</b> <span data-lead-text></span>.</p>
+            <label class="so-field"><span data-ask-text></span><input type="text" name="place" maxlength="300" /></label>
+          </div>
+        </section>
+
+        <section data-step hidden aria-labelledby="q3">
+          <h2 class="q-h" id="q3" tabindex="-1">מה הכי חשוב שהמבקר יעשה?</h2>
+          <p class="so-lead">הפעולה הזאת תקבל את הכפתור הבולט.</p>
+          <fieldset><legend class="sr-only">הפעולה החשובה</legend>{GOALS.map((g) => <label class="so-pick"><input type="radio" name="goal" value={g.id} /><span><b>{g.title}</b></span></label>)}</fieldset>
+        </section>
+
+        <section data-step hidden aria-labelledby="q4">
+          <h2 class="q-h" id="q4" tabindex="-1">למה בוחרים דווקא בך?</h2>
+          <p class="so-lead">דברים אמיתיים בלבד: ותק, התמחות, דרך עבודה. אפשר לדלג, ונשאל בהמשך.</p>
+          <label class="so-field"><span>מה מיוחד בעסק</span><textarea name="special" maxlength="1200" placeholder="למשל: 12 שנה במקצוע, עונה לבד לטלפון, מנקה אחרי העבודה"></textarea></label>
+        </section>
+
+        <section data-step hidden aria-labelledby="q5">
+          <h2 class="q-h" id="q5" tabindex="-1">איך האתר צריך להרגיש?</h2>
+          <fieldset>
+            <legend class="sr-only">התחושה</legend>
+            {FEELS.map((f) => <label class="so-pick"><input type="radio" name="feel" value={f.id} /><span><b>{f.title}</b></span><span class="so-clip"><img src={img(f.id)} width="720" height="450" alt="" loading="lazy" /></span></label>)}
+            <label class="so-pick"><input type="radio" name="feel" value="" /><span><b>לא יודע, תציעו לי</b></span></label>
+          </fieldset>
+        </section>
+
+        <section data-step hidden aria-labelledby="q6">
+          <h2 class="q-h" id="q6" tabindex="-1">יש לך תמונות של העסק?</h2>
+          <p class="so-lead">לא מעלים עכשיו כלום. זה רק כדי לדעת איך להתכונן.</p>
+          <fieldset><legend class="sr-only">תמונות</legend>{PHOTOS.map((p) => <label class="so-pick"><input type="radio" name="photos" value={p.id} /><span><b>{p.title}</b></span></label>)}</fieldset>
+          <label class="so-check"><input type="checkbox" name="reviews" /><span>יש לי המלצות אמיתיות מלקוחות</span></label>
+        </section>
+
+        <section data-step hidden aria-labelledby="q7">
+          <h2 class="q-h" id="q7" tabindex="-1">מה תהיה הכתובת של האתר?</h2>
+          <p class="so-lead">כתובת .com. כותבים את השם באנגלית, ואנחנו בודקים מה פנוי. אפשר לדלג.</p>
+          <label class="so-field"><span>שם באנגלית</span><input type="text" name="english" dir="ltr" maxlength="40" placeholder="moshe cohen" autocapitalize="off" spellcheck="false" /></label>
+          <p style="margin-top:12px"><button class="so-btn so-btn--line" type="button" data-check>לבדוק מה פנוי</button></p>
+          <div data-domains aria-live="polite"></div>
+          <label class="so-check"><input type="checkbox" name="ownDomain" /><span>כבר יש לי כתובת</span></label>
+          <label class="so-field" data-own hidden><span>הכתובת שלי</span><input type="text" name="ownName" dir="ltr" maxlength="80" /></label>
+          <label class="so-check"><input type="checkbox" name="bizEmail" /><span>אני רוצה גם מייל עם שם העסק. תגידו לי את המחיר מראש</span></label>
+        </section>
+
+        <section data-step hidden aria-labelledby="q8">
+          <h2 class="q-h" id="q8" tabindex="-1">הסגנון שמתאים לך</h2>
+          <p class="so-lead">שתי הצעות לפי התשובות. הצבעים, הטקסטים והתמונות יהיו שלך.</p>
+          <div class="q-advice" data-advice>
+            {DEMOS.map((d) => (
+              <label class="q-style" data-style={d.id} hidden>
+                <span class="so-clip"><img src={`/images/business-website/${d.id}-desktop.webp`} width="1440" height="900" alt={`דוגמה: ${d.name}, ${d.field}`} loading="lazy" /></span>
+                <span class="q-style__row"><input type="radio" name="style" value={d.id} /><b>{d.name}</b><small data-why>{d.field}</small></span>
+                <a href={demoHref(d.id)} target="_blank" rel="noopener">לפתוח את הדוגמה</a>
+              </label>
+            ))}
+          </div>
+          <p><button type="button" class="so-text" data-all>להראות את כל הסגנונות</button></p>
+        </section>
+
+        <section data-step hidden aria-labelledby="q9">
+          <h2 class="q-h" id="q9" tabindex="-1">סיכום והזמנה</h2>
+          <p class="so-lead">שום דבר לא משולם בדף הזה.</p>
+          <fieldset>
+            <legend>תוספות, לא חובה</legend>
+            {ADDONS.map((a) => <label class="so-pick"><input type="checkbox" name="addon" value={a.id} /><span><b>{a.title}</b><small>{a.desc}</small></span><strong>{nis(a.price)}</strong></label>)}
+          </fieldset>
+          <div class="so-sum">
+            <p class="so-total" style="border:0;padding:0;margin:0"><span>סה״כ, מחיר סופי</span><strong data-total>{nis(OFFER.basePrice)}</strong></p>
+            <ol class="so-lines">{base.map((n, i) => <li><span>{PULSE_LABELS[i]}</span><b data-pulse={i}>{nis(n)}</b></li>)}</ol>
+          </div>
+          <label class="so-field"><span>שם מלא</span><input type="text" name="name" autocomplete="name" maxlength="80" /></label>
+          <label class="so-field"><span>מייל. לשם נשלח את הקישור לפרויקט</span><input type="email" name="email" dir="ltr" autocomplete="email" maxlength="120" /></label>
+          <label class="so-field"><span>טלפון</span><input type="tel" name="phone" dir="ltr" autocomplete="tel" maxlength="20" /></label>
+          <label class="so-check" style="margin-top:14px"><input type="checkbox" name="consent" /><span>קראתי ואני מאשר את <a href="/services/business-website/terms/" target="_blank" rel="noopener">תנאי התשלום, העצירה וההחזר</a> ואת <a href="/privacy/" target="_blank" rel="noopener">מדיניות הפרטיות</a>. ידוע לי שאפשר לעצור אחרי כל שלב.</span></label>
+        </section>
+
+        <p class="so-err" role="alert" data-err hidden></p>
+        <div class="so-row so-actions q-nav">
+          <button class="so-btn" type="submit" data-next>להמשיך</button>
+          <button class="so-text" type="button" data-back hidden>לשאלה הקודמת</button>
+        </div>
+      </form>
+    </div>
+    <div class="so-stage" data-stage role="img" aria-label="הדמיה: האתר שלך נבנה על מחשב וטלפון לפי התשובות"></div>
+  </div>
+</BaseLayout>
+
+<script>
+  import type { Studio, Shot } from "../../../scripts/site-studio";
+  import { isDemoId, orderTotal, pulses } from "../../../data/business-website";
+  import { cleanAnswers, cleanDomain, recommendStyles } from "../../../data/site-order";
+
+  const form = document.querySelector<HTMLFormElement>("[data-quiz]")!;
+  const $ = <T extends HTMLElement>(s: string) => form.querySelector<T>(s)!;
+  const steps = [...form.querySelectorAll<HTMLElement>("[data-step]")];
+  const KEY = "site-order-draft";
+  const nis = (n: number) => `${n.toLocaleString("en-US")} ₪`;
+  let at = 0;
+  let busy = false;
+  let aiStyle: string | null = null;
+  let suggested: string | null = null; // the "what" we already asked about
+
+  // The 3D table loads after the questions are ready, and the questionnaire never waits for it.
+  let studio: Studio | null = null;
+  const SHOT: Shot[] = ["name", "band", "phone", "band", "all", "hero", "bar", "turn", "all"];
+  const live = () => {
+    if (!studio) return;
+    const d = val("domain") || (on("ownDomain") ? val("ownName") : "") || (cleanDomain(val("english").replace(/\s+/g, "")) ?? "");
+    studio.look({ name: val("bizName"), what: val("what"), reach: val("reach") as any, place: val("place"), goal: val("goal"), special: val("special"), reviews: on("reviews"), domain: d, style: at >= 7 ? val("style") || val("feel") : val("feel") || val("style") });
+    studio.shot(SHOT[at]);
+    studio.marks(Math.min(at, 7));
+  };
+  const val = (n: string) => String(new FormData(form).get(n) ?? "").trim();
+  const on = (n: string) => new FormData(form).has(n);
+  const answers = () =>
+    cleanAnswers({
+      what: val("what"), bizName: val("bizName"), reach: val("reach"), place: val("place"), goal: val("goal"), special: val("special"), feel: val("feel"), photos: val("photos"),
+      reviews: on("reviews"), domain: on("ownDomain") ? val("ownName") : val("domain"), ownDomain: on("ownDomain"), bizEmail: on("bizEmail"),
+    });
+
+  const save = () => {
+    try {
+      const data = Object.fromEntries([...new FormData(form)].filter(([k]) => !["name", "email", "phone", "consent"].includes(k)).map(([k]) => [k, new FormData(form).getAll(k)]));
+      sessionStorage.setItem(KEY, JSON.stringify({ at, data }));
+    } catch {}
+  };
+  const error = (text = "") => {
+    $("[data-err]").textContent = text;
+    $("[data-err]").hidden = !text;
+  };
+
+  const problem = (): string => {
+    if (at === 0) return val("what").length < 3 ? "כתבו במשפט מה העסק עושה." : !val("bizName") ? "מה שם העסק?" : "";
+    if (at === 1) return !on("reach") ? "בחרו אפשרות אחת." : !val("place") ? "חסרה תשובה אחת קטנה למטה." : "";
+    if (at === 2) return on("goal") ? "" : "בחרו אפשרות אחת.";
+    if (at === 4) return on("feel") ? "" : "בחרו אפשרות אחת.";
+    if (at === 5) return on("photos") ? "" : "בחרו אפשרות אחת.";
+    if (at === 6) return on("ownDomain") && !val("ownName") ? "מה הכתובת שלך?" : "";
+    if (at === 7) return isDemoId(val("style")) ? "" : "בחרו סגנון.";
+    if (at === 8) {
+      if (val("name").length < 2) return "חסר שם מלא.";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val("email"))) return "כתובת המייל לא תקינה.";
+      if (!/^[+\d][\d\s-]{7,18}$/.test(val("phone"))) return "מספר הטלפון לא תקין.";
+      if (!on("consent")) return "צריך לאשר את התנאים.";
+    }
+    return "";
+  };
+
+  function advise() {
+    const advice = recommendStyles(answers(), aiStyle);
+    const box = $("[data-advice]");
+    advice.forEach((a, i) => {
+      const el = $(`[data-style="${a.id}"]`);
+      el.hidden = false;
+      el.style.order = String(i);
+      el.querySelector("[data-why]")!.textContent = a.why;
+    });
+    if (!box.dataset.all) box.querySelectorAll<HTMLElement>("[data-style]").forEach((el) => (el.hidden = !advice.some((a) => a.id === el.dataset.style)));
+    if (!isDemoId(val("style"))) $<HTMLInputElement>(`input[name="style"][value="${advice[0].id}"]`).checked = true;
+    else $(`[data-style="${val("style")}"]`).hidden = false;
+  }
+
+  function show(i: number, focus = true) {
+    at = i;
+    steps.forEach((s, n) => (s.hidden = n !== i));
+    $("[data-count]").textContent = i < 7 ? `שאלה ${i + 1} מתוך 7` : i === 7 ? "ההצעה שלנו" : "הזמנה";
+    form.querySelectorAll(".q-bar i").forEach((el, n) => el.toggleAttribute("data-on", n < i));
+    $("[data-back]").hidden = i === 0;
+    $("[data-next]").textContent = i === 8 ? "לשמור את ההזמנה" : i === 7 ? "לסיכום" : "להמשיך";
+    if (i === 7) advise();
+    live();
+    error();
+    if (focus) {
+      window.scrollTo({ top: 0 });
+      steps[i].querySelector<HTMLElement>("h2")!.focus({ preventScroll: true });
+    }
+  }
+
+  async function ask(): Promise<any> {
+    const res = await fetch("/api/site-orders/suggest", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...answers(), english: val("english") }) });
+    const r = await res.json();
+    if (!r.ok) throw new Error(r.error);
+    aiStyle = r.styles?.[0]?.id ?? null;
+    return r;
+  }
+  function domains(list: { name: string; status: string }[]) {
+    const box = $("[data-domains]");
+    box.replaceChildren();
+    if (!list.length) return void (box.innerHTML = `<p class="so-note">לא מצאנו כתובת פנויה. נסו שם קצת אחר, או דלגו ונמצא יחד.</p>`);
+    const set = document.createElement("fieldset");
+    set.innerHTML = `<legend>אפשרויות</legend>`;
+    for (const d of list) {
+      if (!cleanDomain(d.name)) continue;
+      const l = document.createElement("label");
+      l.className = "so-pick";
+      l.innerHTML = `<input type="radio" name="domain"><span><b dir="ltr"></b><small></small></span>`;
+      l.querySelector("input")!.value = d.name;
+      l.querySelector("b")!.textContent = d.name;
+      l.querySelector("small")!.textContent = d.status === "free" ? "פנוי ברגע הבדיקה" : "עוד לא בדקנו אם פנוי";
+      set.append(l);
+    }
+    box.append(set, Object.assign(document.createElement("p"), { className: "so-hint", textContent: "הכתובת נרשמת רק אחרי התשלום השני, ולכן היא לא שמורה עד אז." }));
+  }
+  $("[data-check]").addEventListener("click", async (e) => {
+    const b = e.currentTarget as HTMLButtonElement;
+    if (!/[a-z]/i.test(val("english"))) return error("כתבו את השם באותיות אנגליות.");
+    error();
+    b.disabled = true;
+    try {
+      domains((await ask()).domains);
+    } catch (err) {
+      error(err instanceof Error && /[א-ת]/.test(err.message) ? err.message : "הבדיקה לא זמינה כרגע. אפשר להמשיך, ונבדוק יחד.");
+    }
+    b.disabled = false;
+  });
+
+  function sync() {
+    const r = form.querySelector<HTMLInputElement>('input[name="reach"]:checked');
+    $("[data-reach-more]").hidden = !r;
+    if (r) {
+      $("[data-lead-text]").textContent = r.dataset.lead!;
+      $("[data-ask-text]").textContent = r.dataset.ask!;
+      $<HTMLInputElement>('input[name="place"]').placeholder = r.dataset.hint!;
+    }
+    $("[data-own]").hidden = !on("ownDomain");
+    const total = orderTotal(new FormData(form).getAll("addon").map(String));
+    $("[data-total]").textContent = nis(total);
+    pulses(total).forEach((n, i) => ($(`[data-pulse="${i}"]`).textContent = nis(n)));
+  }
+  let typing = 0;
+  form.addEventListener("input", () => {
+    error();
+    clearTimeout(typing);
+    typing = window.setTimeout(live, 220);
+  });
+  form.addEventListener("change", () => (sync(), save()));
+  $("[data-all]").addEventListener("click", (e) => {
+    $("[data-advice]").dataset.all = "1";
+    form.querySelectorAll<HTMLElement>("[data-style]").forEach((el) => {
+      el.hidden = false;
+      if (!el.style.order) el.style.order = "9";
+    });
+    (e.currentTarget as HTMLElement).hidden = true;
+  });
+  $("[data-back]").addEventListener("click", () => show(at - 1));
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (busy) return;
+    const p = problem();
+    if (p) return error(p);
+    if (at < 8) {
+      // Ask once, in the background, while the client answers the next questions.
+      if (at === 4 && suggested !== val("what")) {
+        suggested = val("what");
+        ask().then((r) => { if (r.english && !val("english")) $<HTMLInputElement>('input[name="english"]').value = r.english; }).catch(() => {});
+      }
+      show(at + 1);
+      return save();
+    }
+    busy = true;
+    const b = $<HTMLButtonElement>("[data-next]");
+    b.disabled = true;
+    b.textContent = "שומרים...";
+    try {
+      const res = await fetch("/api/site-orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ answers: answers(), style: val("style"), addons: new FormData(form).getAll("addon"), name: val("name"), email: val("email"), phone: val("phone"), consent: on("consent") }),
+      });
+      const r = await res.json();
+      if (!r.ok) throw new Error(r.error);
+      try { sessionStorage.removeItem(KEY); } catch {}
+      location.href = `/services/business-website/project/#${r.token}`;
+    } catch (err) {
+      error(err instanceof Error && /[א-ת]/.test(err.message) ? err.message : "ההזמנה לא נשמרה. בדקו את החיבור ונסו שוב.");
+      b.disabled = false;
+      b.textContent = "לשמור את ההזמנה";
+      busy = false;
+    }
+  });
+
+  // continue a draft, then whatever the sales page passed on
+  let start = 0;
+  try {
+    const d = JSON.parse(sessionStorage.getItem(KEY) ?? "null");
+    for (const [k, vs] of Object.entries((d?.data ?? {}) as Record<string, string[]>))
+      form.querySelectorAll<HTMLInputElement>(`[name="${CSS.escape(k)}"]`).forEach((el) => (["radio", "checkbox"].includes(el.type) ? (el.checked = vs.includes(el.value)) : (el.value = vs[0])));
+    start = Math.min(Number(d?.at) || 0, 8);
+  } catch {}
+  const q = new URLSearchParams(location.search);
+  if (isDemoId(q.get("style"))) {
+    $<HTMLInputElement>(`input[name="style"][value="${q.get("style")}"]`).checked = true;
+    if (!on("feel")) $<HTMLInputElement>(`input[name="feel"][value="${q.get("style")}"]`).checked = true;
+  }
+  q.getAll("addon").forEach((a) => form.querySelectorAll<HTMLInputElement>('input[name="addon"]').forEach((el) => el.value === a && (el.checked = true)));
+  form.hidden = false;
+  sync();
+  show(start, false);
+  import("../../../scripts/site-studio").then((m) => { studio = m.mountStudio(document.querySelector<HTMLElement>("[data-stage]")!); live(); }).catch(() => {});
+</script>
+
+<style>
+  .q-top { margin-bottom: clamp(24px, 4vw, 44px); }
+  .q-top p { font-weight: 700; color: var(--soft); }
+  /* a strip of road: every answer paints one marking */
+  .q-bar { display: flex; gap: 5%; margin-top: 12px; padding: 11px 14px; background: #3a3935; border-radius: 3px; }
+  .q-bar i { position: relative; flex: 1; height: 5px; background: rgb(255 255 255 / .16); }
+  .q-bar i::after { content: ""; position: absolute; inset: 0; background: #f7f5ee; transform: scaleX(0); transform-origin: right; transition: transform .5s; }
+  .q-bar i[data-on]::after { transform: none; }
+  .so h2.q-h { font-size: clamp(2.1rem, 5.4vw, 3.8rem); line-height: 1.04; letter-spacing: -.015em; font-weight: 900; }
+  .so h2:focus { outline: none; }
+  .q-nav { margin-top: 34px; }
+  .q-advice { display: grid; gap: 34px; margin-block: 28px 10px; }
+  .q-style { display: block; cursor: pointer; }
+  .q-style .so-clip { border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 18px 26px -16px rgb(34 33 32 / .6); }
+  .q-style__row { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; padding-block: 14px 4px; }
+  .q-style b { font-size: 1.3rem; }
+  .q-style small { flex-basis: 100%; font-size: 1rem; color: var(--soft); }
+  .q-style:has(input:checked) .so-clip { outline: 5px solid var(--olive); }
+  @media (min-width: 760px) { .q-advice { grid-template-columns: 1fr 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .q-bar i::after { transition: none; } }
+</style>

@@ -4,6 +4,13 @@
  * (that file feeds PayPal and the schema price range). Stage 2 moves them there.
  */
 export const BW_PATH = "/services/business-website/";
+export const START_PATH = `${BW_PATH}start/`;
+export const TERMS_PATH = `${BW_PATH}terms/`;
+/** The questionnaire, opened with what was already chosen on the sales page. */
+export function startHref(style?: string | null, addonIds: readonly string[] = []): string {
+  const q = new URLSearchParams([...(isDemoId(style) ? [["style", style as string]] : []), ...ADDONS.filter((a) => addonIds.includes(a.id)).map((a) => ["addon", a.id])]);
+  return `${START_PATH}${q.size ? `?${q}` : ""}`;
+}
 export const DEMO_BASE = "/demo/business-website/";
 
 export const OFFER = {

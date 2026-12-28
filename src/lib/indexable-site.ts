@@ -93,6 +93,8 @@ export function pathShouldNotBeInXmlSitemap(path: string): boolean {
   if (normalized.endsWith(".json")) return true;
   // Demo sites of the business-website service: samples only, noindex (28.12.2026).
   if (normalized === "/demo" || normalized.startsWith("/demo/")) return true;
+  // The questionnaire, the client's own project page and the terms draft are noindex too.
+  if (/^\/services\/business-website\/(start|project|terms)$/.test(normalized)) return true;
   if (normalized === "/admin" || normalized.startsWith("/admin/")) return true;
   if (!MATCH_ENABLED && isMatchHref(normalized)) return true;
   // Interview prep is off for now: its notice page stays out of the sitemap (it is noindex too).

@@ -6,7 +6,7 @@
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ServiceSchema from "../../components/ServiceSchema.astro";
-import { ADDONS, BRIEF, BW_PATH, contactHref, DEMOS, demoHref, OFFER, PULSE_LABELS, pulses } from "../../data/business-website";
+import { ADDONS, BW_PATH, contactHref, DEMOS, demoHref, OFFER, PULSE_LABELS, pulses, START_PATH, TERMS_PATH } from "../../data/business-website";
 
 const nis = (n: number) => `${n.toLocaleString("en-US")} ₪`;
 const price = nis(OFFER.basePrice);
@@ -92,7 +92,7 @@ const faq = [
   { q: "של מי האתר והדומיין?", a: "שלכם. אם תרצו לעבור למקום אחר, אתם לוקחים אותם איתכם." },
   { q: "מה צריך להכין?", a: "שם העסק, תחום, אזור פעילות, 3 עד 5 שירותים עיקריים, ותמונות או לוגו אם יש. את הטקסטים אנחנו מנסחים מתוך מה ששלחתם." },
   { q: "אפשר לראות לפני שמשלמים הכול?", a: "כן. אחרי התשלום הראשון מקבלים סקיצה חיה בקישור. את התשלום השני משלמים רק אחרי שאישרתם אותה." },
-  { q: "ומה אם ראיתי את הסקיצה ואני לא רוצה להמשיך?", a: `עוצרים, ולא משלמים את שני התשלומים הבאים. התשלום הראשון, ${base[0]} ₪, מכסה את העבודה על הסקיצה ולא מוחזר אחרי שהיא נמסרה. זה לא פוגע בזכויות הביטול שלכם לפי החוק ולפי מדיניות הביטולים באתר.` },
+  { q: "ומה אם ראיתי את הסקיצה ואני לא רוצה להמשיך?", a: `עוצרים בלחיצה אחת בדף הפרויקט, ולא משלמים את שני התשלומים הבאים. התשלום הראשון, ${base[0]} ₪, מכסה את העבודה על הסקיצה, ולכן הוא לא מוחזר אחרי שהתחלנו לעבוד עליה. כל שלב מאשרים בנפרד. זה לא פוגע בזכויות הביטול שלכם לפי החוק ולפי מדיניות הביטולים באתר.` },
   { q: "אפשר להוסיף חנות או קביעת תורים?", a: "לא בחבילה הזו. היא מיועדת לאתר תדמית: מי אתם, מה אתם עושים ואיך פונים אליכם." },
 ];
 const faqSchema = {
@@ -285,12 +285,6 @@ const faqSchema = {
               <label class="bw-style bw-style--none"><input type="radio" name="style" value="" checked /><span>עוד לא החלטתי</span></label>
             </div>
           </fieldset>
-          <fieldset>
-            <legend>כמה שאלות קצרות</legend>
-            {BRIEF.map((b) => (
-              <label class="bw-ask"><input type="checkbox" name="brief" value={b.id} /><span>{b.label}</span></label>
-            ))}
-          </fieldset>
         </form>
 
         <div class="bw-sum">
@@ -301,8 +295,8 @@ const faqSchema = {
           <ol>
             {base.map((amount, i) => <li><span>{PULSE_LABELS[i]}</span><strong data-pulse={i}>{nis(amount)}</strong></li>)}
           </ol>
-          <a class="bw-btn bw-btn--full" href={contactHref()} data-send>לשליחת פנייה</a>
-          <p class="bw-sum__small">הפנייה לא מחייבת. ממשיכים במייל, ומתחילים רק אחרי שהכול ברור לכם.</p>
+          <a class="bw-btn bw-btn--full" href={START_PATH} data-send>להתחיל, 7 שאלות קצרות</a>
+          <p class="bw-sum__small">לא משלמים בשאלון. אפשר לעצור אחרי כל שלב, <a href={TERMS_PATH}>אלה התנאים</a>. יש שאלה קודם? <a href={contactHref()}>כותבים לנו</a>.</p>
           <h3>אפס עלויות נסתרות</h3>
           <ul>{noHidden.map((t) => <li>{t}</li>)}</ul>
         </div>
@@ -329,7 +323,7 @@ const faqSchema = {
 </BaseLayout>
 
 <script>
-  import { contactHref, isDemoId, orderTotal, pulses } from "../../data/business-website";
+  import { isDemoId, orderTotal, pulses, startHref } from "../../data/business-website";
 
   const nis = (n: number) => `${n.toLocaleString("en-US")} ₪`;
   const stage = document.querySelector<HTMLElement>("[data-stage]");
@@ -366,7 +360,7 @@ const faqSchema = {
       document.querySelector<HTMLElement>("[data-none]")!.hidden = addons.length > 0;
       document.querySelector("[data-total]")!.textContent = nis(total);
       pulses(total).forEach((n, i) => (document.querySelector(`[data-pulse="${i}"]`)!.textContent = nis(n)));
-      document.querySelector<HTMLAnchorElement>("[data-send]")!.href = contactHref(String(data.get("style") ?? ""), addons, data.getAll("brief").map(String));
+      document.querySelector<HTMLAnchorElement>("[data-send]")!.href = startHref(String(data.get("style") ?? ""), addons);
     };
     const choose = (id: string | null | undefined) => {
       if (!isDemoId(id)) return;
