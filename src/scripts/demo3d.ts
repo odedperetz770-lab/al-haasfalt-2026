@@ -30,20 +30,20 @@ const seeded = (s) => () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
 /* ---------- 1. Air conditioning: the drawing comes alive ---------- */
 function contractor(g, camera) {
   camera.position.set(8.4, 5.0, 11.2);
-  const navy = "#123B6D";
+  const navy = "#262b2d";
   const line = (m) => edges(m, navy);
-  const wall = line(mesh(new THREE.BoxGeometry(0.5, 5, 4.4), mat("#cfdbe8", 0.9, 0, { transparent: true }), 0, 0.2, 0));
+  const wall = line(mesh(new THREE.BoxGeometry(0.5, 5, 4.4), mat("#d6d8d5", 0.9, 0, { transparent: true }), 0, 0.2, 0));
   g.add(wall);
-  g.add(line(mesh(new THREE.BoxGeometry(8.4, 0.2, 4.4), mat("#b9c9da", 0.9), 0, -2.4, 0)));
+  g.add(line(mesh(new THREE.BoxGeometry(8.4, 0.2, 4.4), mat("#c2c5c2", 0.9), 0, -2.4, 0)));
   const unit = mesh(new RoundedBoxGeometry(1.0, 1.05, 3.3, 5, 0.2), mat("#ffffff", 0.25), 0.78, 1.7, 0);
   g.add(unit);
   g.add(mesh(new THREE.BoxGeometry(0.5, 0.07, 2.8), mat(navy, 0.5), 1.06, 1.2, 0));
-  const flap = mesh(new THREE.BoxGeometry(0.5, 0.05, 2.8), mat("#e9eff6", 0.3), 1.25, 1.12, 0);
+  const flap = mesh(new THREE.BoxGeometry(0.5, 0.05, 2.8), mat("#eeefec", 0.3), 1.25, 1.12, 0);
   g.add(flap);
-  const led = mesh(new THREE.SphereGeometry(0.07, 16, 16), mat("#F2A31B", 0.4, 0, { emissive: "#F2A31B", emissiveIntensity: 2 }), 1.29, 1.85, 1.25);
+  const led = mesh(new THREE.SphereGeometry(0.07, 16, 16), mat("#f4c400", 0.4, 0, { emissive: "#f4c400", emissiveIntensity: 2 }), 1.29, 1.85, 1.25);
   g.add(led);
   // outdoor unit and its fan
-  g.add(line(mesh(new RoundedBoxGeometry(1.5, 2.1, 2.5, 3, 0.08), mat("#f4f7fa", 0.45), -2.3, -1.1, 0)));
+  g.add(line(mesh(new RoundedBoxGeometry(1.5, 2.1, 2.5, 3, 0.08), mat("#f5f5f2", 0.45), -2.3, -1.1, 0)));
   const fan = new THREE.Group();
   fan.position.set(-3.1, -1.05, 0);
   for (let i = 0; i < 5; i++) {
@@ -54,10 +54,10 @@ function contractor(g, camera) {
     arm.rotation.x = (i / 5) * Math.PI * 2;
     fan.add(arm);
   }
-  fan.add(mesh(new THREE.SphereGeometry(0.16, 20, 20), mat("#F2A31B", 0.4)));
+  fan.add(mesh(new THREE.SphereGeometry(0.16, 20, 20), mat("#f4c400", 0.4)));
   g.add(fan);
   for (const r of [0.9, 0.62, 0.34]) {
-    const ring = mesh(new THREE.TorusGeometry(r, 0.025, 8, 48), mat("#33506f", 0.4, 0.5), -3.22, -1.05, 0);
+    const ring = mesh(new THREE.TorusGeometry(r, 0.025, 8, 48), mat("#4d5352", 0.4, 0.5), -3.22, -1.05, 0);
     ring.rotation.y = Math.PI / 2;
     g.add(ring);
   }
@@ -70,14 +70,14 @@ function contractor(g, camera) {
   paths.forEach(([curve, color], n) => {
     g.add(mesh(new THREE.TubeGeometry(curve, 80, 0.1, 12), mat(color, 0.3, 0.55)));
     for (let i = 0; i < 9; i++) {
-      const b = mesh(new THREE.SphereGeometry(0.145, 12, 12), mat(n ? "#9ed4ff" : "#F2A31B", 0.3, 0, { emissive: n ? "#4aa8f0" : "#F2A31B", emissiveIntensity: 0.7 }));
+      const b = mesh(new THREE.SphereGeometry(0.145, 12, 12), mat(n ? "#9ed4ff" : "#f4c400", 0.3, 0, { emissive: n ? "#4aa8f0" : "#f4c400", emissiveIntensity: 0.7 }));
       g.add(b);
       beads.push({ b, curve, o: i / 9, dir: n ? 1 : -1 });
     }
   });
   // breaker panel
   g.add(line(mesh(new RoundedBoxGeometry(0.3, 1.7, 1.9, 3, 0.05), mat("#ffffff", 0.4), 0.42, -1.05, -0.9)));
-  for (let r = 0; r < 2; r++) for (let c = 0; c < 6; c++) g.add(mesh(new THREE.BoxGeometry(0.16, 0.46, 0.2), mat(r === 0 && c === 5 ? "#F2A31B" : navy, 0.45), 0.6, -0.72 - r * 0.68, -1.6 + c * 0.28));
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 6; c++) g.add(mesh(new THREE.BoxGeometry(0.16, 0.46, 0.2), mat(r === 0 && c === 5 ? "#f4c400" : navy, 0.45), 0.6, -0.72 - r * 0.68, -1.6 + c * 0.28));
   // cold air
   const air = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.028, 0.3, 3, 8), new THREE.MeshBasicMaterial({ color: "#4aa8f0", transparent: true, opacity: 0.75 }), 70);
   const rnd = seeded(7);
@@ -181,7 +181,7 @@ function clinic(g, camera) {
 function advisor(g, camera) {
   camera.position.set(7.4, 6.0, 9.9);
   const gold = mat("#d0a65c", 0.24, 1);
-  const dark = mat("#26231b", 0.5, 0.25);
+  const dark = mat("#17464a", 0.5, 0.25);
   const G = "#d9b46c";
   g.add(edges(mesh(new THREE.BoxGeometry(6, 0.16, 4.8), dark, 0, -1.4, 0), G));
   const walls = [
@@ -229,8 +229,8 @@ function advisor(g, camera) {
 /* ---------- 4. Fitness: a kettlebell on the beat ---------- */
 function fitness(g, camera) {
   camera.position.set(0, 0.5, 9);
-  const iron = mat("#1d1d1d", 0.34, 0.55);
-  const lime = mat("#C8F31D", 0.35, 0, { emissive: "#8fb000", emissiveIntensity: 0.45 });
+  const iron = mat("#242322", 0.34, 0.55);
+  const lime = mat("#c81f2b", 0.35, 0, { emissive: "#8f2414", emissiveIntensity: 0.45 });
   const bell = new THREE.Group();
   const ball = mesh(new THREE.SphereGeometry(1.55, 64, 48), iron, 0, -0.7, 0);
   ball.scale.set(1, 0.94, 1);
@@ -262,7 +262,7 @@ function fitness(g, camera) {
   }
   const ring = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ringPts, true), 720, 0.05, 10, true), lime, 0, -0.45, 0);
   g.add(ring);
-  const plates = ["#C8F31D", "#ffffff", "#ff9d2e"].map((c) => new THREE.Color(c));
+  const plates = ["#f1efe9", "#c81f2b", "#3f8562"].map((c) => new THREE.Color(c));
   const sizes = [0.8, 0.95, 1.12];
   let size = 0.95, spin = 0, was = 1;
   return (t, scroll, intro, mode) => {
@@ -273,7 +273,7 @@ function fitness(g, camera) {
     spin *= 0.95;
     size += (sizes[mode] - size) * 0.1;
     lime.color.lerp(plates[mode], 0.09);
-    lime.emissive.copy(lime.color).multiplyScalar(0.5);
+    lime.emissive.copy(lime.color).multiplyScalar(0.25);
     const b = (t * 1.15) % 1;
     const hit = Math.exp(-b * 9) + 0.5 * Math.exp(-Math.max(0, b - 0.22) * 12) * (b > 0.22 ? 1 : 0);
     bell.scale.setScalar(size * (1 + hit * 0.045));

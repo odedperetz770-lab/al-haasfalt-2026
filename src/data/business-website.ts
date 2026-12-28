@@ -48,10 +48,10 @@ export function orderTotal(addonIds: readonly string[]): number {
 }
 
 export const DEMOS = [
-  { id: "contractor", name: "קור וזרם", field: "מיזוג אוויר וחשמל", mood: "תעשייתי וישיר", swatch: ["#123B6D", "#F2A31B", "#EEF3F8"] },
-  { id: "clinic", name: "קליניקת מרווה", field: "פיזיותרפיה ושיקום", mood: "בהיר ורגוע", swatch: ["#5E7F6B", "#DCE7DD", "#FBFAF6"] },
-  { id: "advisor", name: "מפתח משכנתאות", field: "ייעוץ משכנתאות", mood: "כהה ויוקרתי", swatch: ["#14130F", "#C6A15B", "#EFE8DA"] },
-  { id: "fitness", name: "סטודיו דופק", field: "אימונים אישיים ותזונה", mood: "אנרגטי ונועז", swatch: ["#0B0B0B", "#C8F31D", "#FFFFFF"] },
+  { id: "contractor", name: "קור וזרם", field: "מיזוג אוויר וחשמל", mood: "תעשייתי וישיר", swatch: ["#262b2d", "#f4c400", "#eceeec"] },
+  { id: "clinic", name: "קליניקת מרווה", field: "פיזיותרפיה ושיקום", mood: "בהיר ורגוע", swatch: ["#5E7F6B", "#DCE7DD", "#F6F7F4"] },
+  { id: "advisor", name: "מפתח משכנתאות", field: "ייעוץ משכנתאות", mood: "שקט ומכובד", swatch: ["#12393b", "#e0d3b3", "#efe8da"] },
+  { id: "fitness", name: "סטודיו דופק", field: "אימונים אישיים ותזונה", mood: "אנרגטי ונועז", swatch: ["#1b1a19", "#c81f2b", "#f1efe9"] },
   { id: "catering", name: "שולחן פתוח", field: "קייטרינג בוטיק", mood: "חם ומזמין", swatch: ["#5A1426", "#C79A4B", "#FAF1E4"] },
 ] as const;
 export type DemoId = (typeof DEMOS)[number]["id"];
