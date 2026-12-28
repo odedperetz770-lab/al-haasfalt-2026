@@ -48,6 +48,7 @@ const faces = fonts
       </div>
     </div>
     <div class="demo-phone" data-demo-phone hidden></div>
+    <div class="demo-intro" data-motion={id} aria-hidden="true" style={`--a:${demo.swatch[0]};--b:${demo.swatch[1]};--c:${demo.swatch[2]}`}><span>{demo.name}</span></div>
     <div data-demo-page data-motion={id}><slot /></div>
     <p class="demo-toast" role="status" aria-live="polite" data-demo-toast></p>
     <nav class="demo-more" aria-label="עוד אתרי דמו">
@@ -66,6 +67,24 @@ const faces = fonts
         // Inside the phone frame / sales page preview the demo shows without its own bar.
         if (window.self !== window.top) root.classList.add("is-framed");
         const page = document.querySelector("[data-demo-page]");
+        // Headline arrives word by word.
+        const h1 = page.querySelector("h1");
+        let n = 0;
+        const split = (node) => [...node.childNodes].forEach((c) => {
+          if (c.nodeType === 1) return split(c);
+          if (c.nodeType !== 3 || !c.textContent.trim()) return;
+          const f = document.createDocumentFragment();
+          c.textContent.split(/(\s+)/).forEach((w) => {
+            if (!w.trim()) return f.append(w);
+            const s = document.createElement("span");
+            s.className = "demo-word";
+            s.style.setProperty("--n", n++);
+            s.textContent = w;
+            f.append(s);
+          });
+          c.replaceWith(f);
+        });
+        if (h1 && matchMedia("(prefers-reduced-motion: no-preference)").matches) split(h1);
         const more = document.querySelector(".demo-more");
         const phone = document.querySelector("[data-demo-phone]");
         const buttons = document.querySelectorAll("[data-view]");
@@ -138,10 +157,50 @@ const faces = fonts
       [data-motion="fitness"] section :is(h2, li, details) { --from: translateX(-90px) skewX(-9deg); }
       [data-motion="catering"] section :is(h2, li, figure, details) { --from: translateY(60px) rotate(1.6deg) scale(.93); }
     }
-    [data-demo-page] #top h1 { animation: hero-in .9s cubic-bezier(.2, .8, .2, 1) both; }
+    .demo-word { display: inline-block; animation: word-in .8s cubic-bezier(.2, .8, .2, 1) calc(.75s + var(--n) * .13s) both; }
+    [data-motion="fitness"] .demo-word { --w: translateX(-60%) skewX(-18deg); }
+    [data-motion="clinic"] .demo-word { --w: translateY(28px); animation-duration: 1.3s; }
+    [data-motion="contractor"] .demo-word { --w: translateY(-60px) rotate(-5deg); }
   }
   @keyframes demo-in { from { opacity: 0; transform: var(--from, translateY(40px)); } }
-  @keyframes hero-in { from { opacity: 0; transform: translateY(36px); } }
+  @keyframes word-in { from { opacity: 0; transform: var(--w, translateY(60px)); } }
+
+  /* A one-second opening in the colours of each business. It never blocks a click and is gone by itself. */
+  .demo-intro { display: grid; position: fixed; inset: 0; z-index: 70; place-items: center; pointer-events: none; animation: intro-end 0s 1.35s forwards; }
+  .is-framed .demo-intro { display: none; }
+  @media (prefers-reduced-motion: reduce) { .demo-intro { display: none; } }
+  .demo-intro::before, .demo-intro::after { content: ""; position: absolute; inset-block: 0; width: 50.2%; background: var(--a); animation: intro-open .6s .72s cubic-bezier(.7, 0, .2, 1) forwards; }
+  .demo-intro::before { right: 0; --go: translateX(101%); }
+  .demo-intro::after { left: 0; --go: translateX(-101%); }
+  .demo-intro span { position: relative; z-index: 1; font-size: clamp(38px, 8vw, 104px); font-weight: 800; color: var(--c); animation: intro-name .85s both; }
+  .demo-intro[data-motion="clinic"]::before, .demo-intro[data-motion="clinic"]::after { background: #dce7dd; }
+  .demo-intro[data-motion="clinic"] span { color: #38513f; font-weight: 300; font-family: Assistant, sans-serif; }
+  .demo-intro[data-motion="advisor"]::before { border-inline-end: 1px solid var(--b); }
+  .demo-intro[data-motion="advisor"] span { color: var(--b); font-weight: 400; font-family: "Frank Ruhl Libre", serif; }
+  .demo-intro[data-motion="contractor"] span { font-family: Rubik, sans-serif; }
+  .demo-intro[data-motion="fitness"]::before { --go: translateY(-101%); }
+  .demo-intro[data-motion="fitness"]::after { --go: translateY(101%); }
+  .demo-intro[data-motion="fitness"] span { color: var(--b); font-family: Karantina, sans-serif; font-size: clamp(80px, 18vw, 240px); }
+  .demo-intro[data-motion="catering"]::before, .demo-intro[data-motion="catering"]::after { --go: translateY(-101%); }
+  .demo-intro[data-motion="catering"] span { font-family: "Suez One", serif; font-weight: 400; }
+  @keyframes intro-open { to { transform: var(--go); } }
+  @keyframes intro-end { to { visibility: hidden; } }
+  @keyframes intro-name { 0% { opacity: 0; transform: scale(.92); } 35%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(1.04); } }
+
+  .scene-modes { position: absolute; inset-inline: 8px; bottom: 10px; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; }
+  @media (max-width: 639px) { .scene-modes { flex-wrap: nowrap; } .scene-modes button, [data-scene="clinic"] .scene-modes button { padding: 0 10px; font-size: 15px; white-space: nowrap; } }
+  .scene-modes button { min-height: 44px; padding: 0 16px; border: 1px solid currentColor; border-radius: 6px; background: var(--mode-bg, #fff); color: var(--mode-ink, #222120); font: inherit; font-size: 15.5px; font-weight: 700; cursor: pointer; transition: background-color .2s, color .2s; }
+  .scene-modes button[aria-pressed="true"] { background: var(--mode-on, #222120); color: var(--mode-on-ink, #fff); }
+  .scene-modes button:focus-visible { outline: 3px solid #f6a800; outline-offset: 2px; }
+  [data-scene="contractor"] { --mode-ink: #123B6D; --mode-on: #123B6D; color: #123B6D; }
+  [data-scene="clinic"] { --mode-bg: #FBFAF6; --mode-ink: #38513f; --mode-on: #3f5b4a; color: #2f4637; }
+  [data-scene="clinic"] .scene-modes button { border-radius: 99px; }
+  [data-scene="advisor"] { --mode-bg: #14130F; --mode-ink: #dcb976; --mode-on: #C6A15B; --mode-on-ink: #14130F; color: #dcb976; }
+  [data-scene="advisor"] .scene-modes button { border-radius: 0; }
+  [data-scene="fitness"] { --mode-bg: #0B0B0B; --mode-ink: #C8F31D; --mode-on: #C8F31D; --mode-on-ink: #0B0B0B; color: #fff; }
+  [data-scene="fitness"] .scene-modes button { border-radius: 99px; }
+  @media (max-width: 639px) { [data-scene="fitness"] .scene-modes { bottom: 76px; } }
+  [data-scene="catering"] { --mode-bg: #2B1710; --mode-ink: #FAF1E4; --mode-on: #C79A4B; --mode-on-ink: #2B1710; color: #FAF1E4; }
 
   @media (max-width: 560px) {
     .demo-bar { padding: 6px 12px; font-size: 12.5px; }

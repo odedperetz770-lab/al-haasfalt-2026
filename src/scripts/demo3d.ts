@@ -32,7 +32,8 @@ function contractor(g, camera) {
   camera.position.set(8.4, 5.0, 11.2);
   const navy = "#123B6D";
   const line = (m) => edges(m, navy);
-  g.add(line(mesh(new THREE.BoxGeometry(0.5, 5, 4.4), mat("#cfdbe8", 0.9), 0, 0.2, 0)));
+  const wall = line(mesh(new THREE.BoxGeometry(0.5, 5, 4.4), mat("#cfdbe8", 0.9, 0, { transparent: true }), 0, 0.2, 0));
+  g.add(wall);
   g.add(line(mesh(new THREE.BoxGeometry(8.4, 0.2, 4.4), mat("#b9c9da", 0.9), 0, -2.4, 0)));
   const unit = mesh(new RoundedBoxGeometry(1.0, 1.05, 3.3, 5, 0.2), mat("#ffffff", 0.25), 0.78, 1.7, 0);
   g.add(unit);
@@ -84,13 +85,19 @@ function contractor(g, camera) {
   const dummy = new THREE.Object3D();
   g.add(air);
   g.position.set(0.5, 0.2, 0);
-  return (t) => {
+  const cold = new THREE.Color("#4aa8f0"), hot = new THREE.Color("#ef7a1a");
+  let heat = 0;
+  return (t, scroll, intro, mode) => {
+    heat += ((mode === 1 ? 1 : 0) - heat) * 0.06;
+    air.material.color.lerpColors(cold, hot, heat);
+    wall.material.opacity += ((mode === 2 ? 0.16 : 1) - wall.material.opacity) * 0.08;
+    wall.castShadow = mode !== 2;
     fan.rotation.x = t * 5;
     flap.rotation.z = -0.35 + Math.sin(t * 0.9) * 0.22;
     beads.forEach((q) => q.b.position.copy(q.curve.getPointAt((((q.o + t * 0.09 * q.dir) % 1) + 1) % 1)));
     seeds.forEach(([o, z, j], i) => {
       const k = (o + t * 0.28) % 1;
-      dummy.position.set(1.4 + k * 2.6 + j * 0.3, 1.0 - k * k * 2.5 + Math.sin(t * 2 + o * 20) * 0.05, z * (1 + k * 0.35));
+      dummy.position.set(1.4 + k * 2.6 + j * 0.3, 1.0 - k * k * (2.5 - heat * 1.7) + Math.sin(t * 2 + o * 20) * 0.05, z * (1 + k * 0.35));
       dummy.rotation.z = Math.PI / 2 - 0.35 - k * 0.9;
       dummy.scale.setScalar(Math.sin(k * Math.PI));
       dummy.updateMatrix();
@@ -111,17 +118,18 @@ function clinic(g, camera) {
     const k = i / (N - 1);
     const s = 1.12 - k * 0.52;
     const p = new THREE.Group();
-    const body = mesh(lathe([[0, -0.2], [0.44, -0.2], [0.5, -0.15], [0.41, 0], [0.5, 0.15], [0.44, 0.2], [0, 0.2]], 40), bone);
+    const tone = bone.clone();
+    const body = mesh(lathe([[0, -0.2], [0.44, -0.2], [0.5, -0.15], [0.41, 0], [0.5, 0.15], [0.44, 0.2], [0, 0.2]], 40), tone);
     body.scale.set(1.08, 1, 0.82);
     p.add(body);
-    const arch = mesh(new THREE.TorusGeometry(0.27, 0.085, 12, 28), bone, 0, 0, -0.5);
+    const arch = mesh(new THREE.TorusGeometry(0.27, 0.085, 12, 28), tone, 0, 0, -0.5);
     arch.rotation.x = Math.PI / 2;
     p.add(arch);
-    const back = mesh(new THREE.CapsuleGeometry(0.085, 0.46, 6, 14), bone, 0, -0.13, -0.98);
+    const back = mesh(new THREE.CapsuleGeometry(0.085, 0.46, 6, 14), tone, 0, -0.13, -0.98);
     back.rotation.x = Math.PI / 2 - 0.42;
     p.add(back);
     for (const side of [-1, 1]) {
-      const wing = mesh(new THREE.CapsuleGeometry(0.075, 0.44, 6, 14), bone, side * 0.58, 0.02, -0.5);
+      const wing = mesh(new THREE.CapsuleGeometry(0.075, 0.44, 6, 14), tone, side * 0.58, 0.02, -0.5);
       wing.rotation.z = Math.PI / 2 + side * 0.22;
       p.add(wing);
     }
@@ -132,7 +140,7 @@ function clinic(g, camera) {
     }
     p.scale.setScalar(s);
     g.add(p);
-    parts.push({ p, k, s });
+    parts.push({ p, k, s, tone });
   }
   const leaves = [];
   const shape = new THREE.Shape();
@@ -146,10 +154,15 @@ function clinic(g, camera) {
     g.add(l);
     leaves.push({ l, a: rnd() * 6.28, r: 1.6 + rnd() * 0.9, y: rnd() * 6 - 3, s: 0.12 + rnd() * 0.12 });
   }
-  return (t, scroll, intro) => {
+  const calm = new THREE.Color("#fbf6ea"), focus = new THREE.Color("#7fa88e");
+  const zones = [null, [0.72, 1.01], [0.34, 0.72], [-0.01, 0.34]];
+  return (t, scroll, intro, mode) => {
     let y = -3.05;
-    parts.forEach(({ p, k, s }, i) => {
-      const bend = Math.sin(t * 0.7 + k * 1.6) * 0.34 * k;
+    parts.forEach(({ p, k, s, tone }) => {
+      const zone = zones[mode];
+      const on = zone && k >= zone[0] && k < zone[1];
+      tone.color.lerp(on ? focus : calm, 0.07);
+      const bend = Math.sin(t * 0.7 + k * 1.6) * 0.34 * k + (on ? Math.sin(t * 2.2 + k * 5) * 0.05 : 0);
       const inn = ease(intro * 2.2 - k * 1.1);
       p.position.set(bend, y + (1 - inn) * 2.2, Math.sin(k * Math.PI * 2 + 0.5) * 0.38);
       p.rotation.set(Math.cos(k * Math.PI * 2 + 0.5) * -0.26, bend * 0.5, -Math.cos(t * 0.7 + k * 1.6) * 0.16 * k);
@@ -198,11 +211,15 @@ function advisor(g, camera) {
   [[-0.95, 0.5], [-0.68, 0.34], [-1.14, 0.3]].forEach(([y, w]) => key.add(mesh(new RoundedBoxGeometry(w, 0.15, 0.13, 3, 0.03), gold, w / 2, y, 0)));
   g.add(key);
   g.position.y = -0.35;
-  return (t, scroll, intro) => {
-    walls.forEach(({ pivot, i }) => (pivot.scale.y = Math.max(0.01, ease(intro * 2.4 - i * 0.16))));
-    const up = ease(intro * 1.8 - 0.8);
+  let high = 1, lid = 1;
+  return (t, scroll, intro, mode) => {
+    high += ((mode === 1 ? 0.05 : 1) - high) * 0.07;
+    lid += ((mode === 0 ? 1 : 0) - lid) * 0.07;
+    walls.forEach(({ pivot, i }) => (pivot.scale.y = Math.max(0.01, ease(intro * 2.4 - i * 0.16) * high)));
+    const up = ease(intro * 1.8 - 0.8) * lid;
     roof.position.y = 0.42 + (1 - up) * 3 + 0.14 + Math.sin(t * 0.8) * 0.12 + scroll * 1.6;
-    roof.visible = up > 0.01;
+    roof.visible = up > 0.03;
+    roof.children[0].material.opacity = 0.13 * up;
     key.position.set(2.7, 0.75 + Math.sin(t * 1.1) * 0.16, 3.1);
     key.rotation.set(0.12, t * 0.9, -0.32);
     lamp.intensity = 12 + Math.sin(t * 2.3) * 2;
@@ -245,11 +262,22 @@ function fitness(g, camera) {
   }
   const ring = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ringPts, true), 720, 0.05, 10, true), lime, 0, -0.45, 0);
   g.add(ring);
-  return (t, scroll, intro) => {
+  const plates = ["#C8F31D", "#ffffff", "#ff9d2e"].map((c) => new THREE.Color(c));
+  const sizes = [0.8, 0.95, 1.12];
+  let size = 0.95, spin = 0, was = 1;
+  return (t, scroll, intro, mode) => {
+    if (mode !== was) {
+      was = mode;
+      spin = 1;
+    }
+    spin *= 0.95;
+    size += (sizes[mode] - size) * 0.1;
+    lime.color.lerp(plates[mode], 0.09);
+    lime.emissive.copy(lime.color).multiplyScalar(0.5);
     const b = (t * 1.15) % 1;
     const hit = Math.exp(-b * 9) + 0.5 * Math.exp(-Math.max(0, b - 0.22) * 12) * (b > 0.22 ? 1 : 0);
-    bell.scale.setScalar(1 + hit * 0.045);
-    bell.rotation.y = t * 0.55;
+    bell.scale.setScalar(size * (1 + hit * 0.045));
+    bell.rotation.y = t * 0.55 + (1 - spin) * Math.PI * 2;
     bell.rotation.z = Math.sin(t * 0.9) * 0.1;
     bell.position.y = (1 - bounce(intro * 1.1)) * 6;
     ring.rotation.y = -t * 0.9;
@@ -374,7 +402,15 @@ function catering(g, camera, aspect) {
     s.rotation.y = rnd() * 6;
     put(s, -6.8 + i * 1.65, (rnd() - 0.5) * 1.5, 0.75 + rnd() * 0.2);
   }
-  return (t, scroll, intro) => {
+  let night = 0, relay = -1;
+  let prev = 0;
+  return (t, scroll, intro, mode, stage) => {
+    if (mode === 2 && prev !== 2) relay = t;
+    prev = mode;
+    night += ((mode === 1 ? 1 : 0) - night) * 0.05;
+    stage.key.intensity = 2.6 - night * 2.25;
+    stage.scene.environmentIntensity = 0.45 - night * 0.36;
+    if (relay >= 0 && !stage.still) intro = Math.min(1.6, (t - relay) / 1.6);
     items.forEach(({ obj, delay, spin }) => {
       const k = bounce((intro - delay * 0.75) * 2.2);
       obj.visible = k > 0;
@@ -384,17 +420,17 @@ function catering(g, camera, aspect) {
     flames.forEach(({ f, li, o }) => {
       const n = Math.sin(t * 9 + o) * 0.5 + Math.sin(t * 13.7 + o * 3) * 0.5;
       f.scale.set(1 - n * 0.08, 2 + n * 0.25, 1);
-      li.intensity = 5 + n * 1.1;
+      li.intensity = (5 + n * 1.1) * (1 + night * 2.4);
     });
   };
 }
 
 const SCENES = {
-  contractor: { build: contractor, sway: 0.42, key: 1.7, env: 0.42, look: [0.3, -0.5, 0] },
-  clinic: { build: clinic, sway: 0.75, start: 0.75, key: 1.9, env: 0.42, look: [0, 0.1, 0] },
-  advisor: { build: advisor, sway: 0.4, key: 2.2, env: 0.55, look: [0, -0.1, 0] },
-  fitness: { build: fitness, sway: 0.25, key: 3.4, env: 0.6, look: [0, -0.1, 0] },
-  catering: { build: catering, sway: 0.13, key: 2.6, env: 0.45, look: [0, 0, 0.1] },
+  contractor: { modes: ["קירור", "חימום", "מבט דרך הקיר"], ask: "מה להראות?", build: contractor, sway: 0.42, key: 1.7, env: 0.42, look: [0.3, -0.5, 0] },
+  clinic: { modes: ["הכול", "צוואר", "גב אמצעי", "גב תחתון"], ask: "איפה כואב?", build: clinic, sway: 0.75, start: 0.75, key: 1.9, env: 0.42, look: [0, 0.1, 0] },
+  advisor: { modes: ["הבית", "התוכנית", "הקירות"], ask: "באיזה שלב אתם?", build: advisor, sway: 0.4, key: 2.2, env: 0.55, look: [0, -0.1, 0] },
+  fitness: { modes: ["8 ק״ג", "16 ק״ג", "24 ק״ג"], initial: 1, ask: "כמה מרימים היום?", build: fitness, sway: 0.25, key: 3.4, env: 0.6, look: [0, -0.1, 0] },
+  catering: { modes: ["אור יום", "לאור נרות", "לערוך שוב"], ask: "איך נראה הערב?", build: catering, sway: 0.13, key: 2.6, env: 0.45, look: [0, 0, 0.1] },
 };
 
 export function start(host) {
@@ -435,12 +471,13 @@ export function start(host) {
   const home = camera.position.clone();
   const target = new THREE.Vector3(...conf.look);
 
-  let drag = 0, vel = 0, px = 0, held = false, visible = true, raf = 0, last = 0, time = 0, intro = still ? 1 : 0;
+  let drag = 0, vel = 0, px = 0, held = false, visible = true, raf = 0, last = 0, time = 0, intro = still ? 1.6 : 0, mode = conf.initial ?? 0;
+  const stage = { key, scene, still };
   const draw = () => {
     const r = host.getBoundingClientRect();
     const scroll = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height)));
     root.rotation.y = (conf.start ?? 0) + drag + (still ? 0 : Math.sin(time * 0.45) * conf.sway) + scroll * 0.5;
-    tick(time, scroll, intro);
+    tick(time, scroll, intro, mode, stage);
     camera.lookAt(target);
     renderer.render(scene, camera);
   };
@@ -473,6 +510,8 @@ export function start(host) {
     // A narrow frame moves the camera back so the subject still fits its width.
     const wide = host.dataset.scene === "catering" ? 0 : Math.max(1, 1.0 / camera.aspect);
     camera.position.copy(home).multiplyScalar(wide || 1);
+    // Lifts the model above the row of choices.
+    if (wide) camera.setViewOffset(w, h, 0, Math.min(34, h * 0.07), w, h);
     camera.updateProjectionMatrix();
     draw();
   };
@@ -490,6 +529,26 @@ export function start(host) {
   });
   for (const n of ["pointerup", "pointercancel"]) canvas.addEventListener(n, () => (held = false));
   host.append(canvas);
+  // The visitor chooses and the model changes, as in the client site this service is measured against.
+  const bar = document.createElement("div");
+  bar.className = "scene-modes";
+  bar.setAttribute("role", "group");
+  bar.setAttribute("aria-label", conf.ask);
+  conf.modes.forEach((label, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.setAttribute("aria-pressed", String(i === mode));
+    b.addEventListener("click", () => {
+      mode = i;
+      bar.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      if (conf.modes[i] === "לערוך שוב") setTimeout(() => bar.children[0].click(), 3400);
+      // Reduced motion: jump to the end of the change instead of animating it.
+      if (still) for (let n = 0; n < 90; n++) draw();
+    });
+    bar.append(b);
+  });
+  host.append(bar);
   host.classList.add("is-3d");
   new ResizeObserver(size).observe(host);
   new IntersectionObserver(([e]) => {
