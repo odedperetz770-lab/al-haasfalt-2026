@@ -37,7 +37,6 @@ export const INDEX_ALIASES_TO_DROP = [
   "/database/technical-supplies",
   "/services/legal-tech/goready",
   "/ar/privacy",
-  "/ar/services/cv-polish",
   "/404",
   "/match/portal",
   // Alias pages: noindex + canonical to the real service page (Search Console 2026-09-25)
