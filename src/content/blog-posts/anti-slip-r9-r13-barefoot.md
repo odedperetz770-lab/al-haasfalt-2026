@@ -72,3 +72,4 @@ R9=6–10°, R10 מעל 10–19°, R11 מעל 19–27°, R12 מעל 27–35°, R
 - **קריאה משלימה:** [גימורי אריחים: Rustic, מט, מבריק, סאטן ולפאטו](/blog/finishes-rustic-matt-gloss-satin-lappato/)
 - **קריאה משלימה:** [אריחים לבריכה: פנים, שפה, סביב ורובה אפוקסי](/blog/pool-tiles/)
 
+לקריאה נוספת: [אריחי פורצלן לחוץ: המדריך לבחירת Anti-Slip נכון](/blog/2026-06-25-ceramics-anti-slip-outdoor-porcelain-tiles/)
