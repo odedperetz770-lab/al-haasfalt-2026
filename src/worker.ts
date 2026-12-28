@@ -332,6 +332,7 @@ import { accessState, documentPathFor, portalDownloadAllowed, renderOrderPage, r
 import { guideFor, submissionGuideHtml } from "./data/submission-guides";
 import { RETENTION_ENFORCE, DELIVERED_RETENTION_DAYS, UNPAID_RETENTION_DAYS, PENDING_APPROVAL } from "./lib/retention";
 import { findDueCases, planCasePurge, purgeCase, retryPendingFileDeletes, scanUncoveredTables } from "./lib/retention-purge";
+import { deliveryPromise } from "./lib/delivery-promise";
 import { signQuickApprovePath, verifyQuickApprove, isQuickApprovable, signToken, verifyToken, signExpiringToken, verifyExpiringToken, LT_APPROVE_TTL_MS, LT_DOWNLOAD_TTL_MS } from "./lib/quick-approve";
 import {
   buildFeedbackEmail,
@@ -7030,11 +7031,15 @@ async function finishEmployerClaimJob(env: Env, sr: ServiceRequestRow, p: Record
   return updatedPayload;
 }
 
+/** Another request is writing this report right now: look again next minute, without using up an attempt. */
+class ReportBusyError extends Error {}
+
 /** Right timing after payment: generate and auto-deliver to the customer immediately. */
 async function finishRightTimingJob(env: Env, sr: ServiceRequestRow, p: Record<string, any>, job: DeferredAiJob): Promise<void> {
   const row = await getRightTimingByServiceRequestId(env.DB, sr.id);
   if (!row) throw new Error("right timing row missing");
   const { out } = await autoDeliverRightTiming(env, job.origin || PUBLIC_SITE_ORIGIN, row);
+  if (out.reportStatus === "processing") throw new ReportBusyError("right-timing report is being written by another run");
   // Keep the job alive until the report is ready: a temporary fallback / unverified astrology text is retried
   // (the runner stops after DEFERRED_JOB_MAX_ATTEMPTS and alerts Oded).
   if (out.reportStatus !== "ready") throw new Error(`right-timing report not ready (${out.reportStatus ?? "unknown"})`);
@@ -7140,6 +7145,12 @@ async function runDeferredAiJobs(env: Env): Promise<void> {
         }).catch(() => undefined);
       }
     } catch (e) {
+      if (e instanceof ReportBusyError) {
+        // Without this the order waited DEFERRED_JOB_STALE_MS for nothing (first real purchase, 28.12.2026).
+        await env.DB.prepare("UPDATE service_requests SET payload_json = json_set(json_remove(payload_json, '$.aiJob.startedAt'), '$.aiJob.attempts', ?) WHERE id = ? AND json_extract(payload_json, '$.aiJob.startedAt') = ?")
+          .bind(attempts - 1, sr.id, claimed.aiJob.startedAt).run().catch((err) => console.warn("[deferred-ai] release failed", sr.id, err));
+        continue;
+      }
       console.error(`[deferred-ai] ${job.kind} ${sr.id} failed (attempt ${attempts})`, e);
       if (attempts >= DEFERRED_JOB_MAX_ATTEMPTS) await failDeferredAiJob(env, sr, p, job, attempts, String(e));
     }
@@ -10005,7 +10016,10 @@ async function handleRightTimingAnalyze(request: Request, env: Env): Promise<Res
   let emailStatus: "not_sent" | "accepted_by_provider" | "failed" | "no_email" =
     (out.emailStatus as "not_sent" | "accepted_by_provider" | "failed" | "no_email") || "not_sent";
 
-  if (isPaid) {
+  // The cron writes it (two minutes and more). The page only looks, so a closed tab never cuts a report in the middle.
+  const cronWritesIt = isPaid && out.reportStatus !== "failed" && (reportStatus === "pending" || reportStatus === "processing") && !isShabbatInIsrael(new Date());
+  if (cronWritesIt) reportStatus = "processing";
+  else if (isPaid) {
     const delivered = await autoDeliverRightTiming(env, new URL(request.url).origin, row, request);
     out = delivered.out;
     reportStatus = delivered.reportStatus;
@@ -10024,6 +10038,7 @@ async function handleRightTimingAnalyze(request: Request, env: Env): Promise<Res
     isTemporaryFallback: reportStatus === "temporary_fallback",
     emailStatus,
     pending: !isPaid || reportStatus === "pending" || reportStatus === "processing",
+    deliveryNote: deliveryPromise("right_timing"),
     reportUrl: reportStatus === "ready" && ready ? reportUrl : "",
     hasAppendix: Boolean(out.natal && out.natal.sunSign),
     goReadyUpsellRecommended: ready ? Boolean(out.aiDiagnosis?.goReadyUpsellRecommended) : false,
@@ -11664,12 +11679,13 @@ async function activatePaidServiceRequest(
     if (rightTiming && rightTiming.status === "AWAITING_PAYMENT") {
       await markRightTimingPaid(env.DB, rightTiming.id);
       const freshRow = (await getRightTimingByServiceRequestId(env.DB, serviceRequestId)) || { ...rightTiming, status: "PAID" as const };
-      // Trigger non-blocking immediate generation via ctx.waitUntil so work continues after HTTP response; Cron remains backup.
-      const deliveryTask = autoDeliverRightTiming(env, new URL(request.url).origin, freshRow, request).catch((e) =>
-        console.warn("[RightTiming] non-blocking auto-delivery failed (cron will retry)", e),
-      );
-      if (ctx) ctx.waitUntil(deliveryTask);
-      else void deliveryTask;
+      // The every-minute cron writes the report. Work left to ctx.waitUntil is cut about 30 seconds after the response:
+      // it died in the middle and kept the order locked. On Shabbat the cron rests, so there the old way stays.
+      if (ctx && isShabbatInIsrael(new Date())) {
+        ctx.waitUntil(autoDeliverRightTiming(env, new URL(request.url).origin, freshRow, request).catch((e) =>
+          console.warn("[RightTiming] immediate auto-delivery failed (cron will retry)", e),
+        ));
+      }
       const adminUrl = new URL(`/admin/right-timing/${rightTiming.id}`, request.url).toString();
       const rightTimingPaidSubject = `תשלום התקבל - בצומת החלטות - ${rightTiming.customer_full_name}`;
       const rightTimingPaidResult = await notifyOpsRecipients(env, {
@@ -11691,7 +11707,8 @@ async function activatePaidServiceRequest(
     // The document is available right after payment, so the order page can show it at once.
     await markServiceRequestDelivered(env.DB, serviceRequestId).catch((e) => console.warn(`[${sr.service_type}] mark delivered failed`, e));
   }
-  if (sr.service_type === "cv_polish" || sr.service_type === "cv_executive") {
+  // On weekdays the every-minute cron runs it: a run started here is cut 30 seconds after the response and then blocks the order for ten minutes.
+  if ((sr.service_type === "cv_polish" || sr.service_type === "cv_executive") && isShabbatInIsrael(new Date())) {
     const jobTask = runDeferredAiJobs(env).catch((e) => console.warn("[cv_polish] immediate run failed (cron will retry)", e));
     if (ctx) ctx.waitUntil(jobTask);
     else await jobTask;
@@ -11970,6 +11987,11 @@ async function issueInvoiceForCapturedOrder(
   if (!env.DB || order.status !== "COMPLETED") return "manual";
   const amount = Number(order.amount?.value);
   if (!Number.isFinite(amount) || amount <= 0) return "manual";
+  // Paid by card or Bit: Invoice4U issues the document itself, so nobody may issue a second one.
+  if (order.captureId?.startsWith("I4U-")) {
+    const row = await env.DB.prepare("SELECT note FROM clearing_orders WHERE id = ?").bind(order.id).first<{ note: string | null }>().catch(() => null);
+    return (env as { I4U_DOCS?: string }).I4U_DOCS === "on" && row && !(row.note ?? "").includes("לא הופקה קבלה") ? "invoice4u" : "manual";
+  }
   try {
     const sr = serviceRequestId ? await getServiceRequest(env.DB, serviceRequestId) : null;
     const serviceId = (order.customId ?? "").split(":")[0] ?? "";
@@ -12329,15 +12351,22 @@ async function handleOrderReturn(request: Request, env: Env, ctx?: ExecutionCont
        <div class="pt-4"><a href="/contact/" class="inline-block bg-[#0A192F] text-white font-bold px-6 py-3 rounded-xl text-sm">טופס יצירת קשר &larr;</a></div>`,
     );
 
-  const successPage = (orderRef: string) =>
-    page(
+  const successPage = async (orderRef: string) => {
+    const paid = env.DB
+      ? await env.DB.prepare("SELECT sr.service_type AS t, p.paypal_capture_id AS c FROM payments p LEFT JOIN service_requests sr ON sr.id = p.service_request_id WHERE p.paypal_order_id = ?")
+        .bind(orderRef).first<{ t: string | null; c: string | null }>().catch(() => null)
+      : null;
+    const promise = deliveryPromise(paid?.t ?? "");
+    const from = paid?.c?.startsWith("I4U-") ? "אישור ההזמנה נשלח למייל שלך." : "אישור התשלום נשלח למייל שלך מ-PayPal.";
+    return page(
       "תשלום הושלם בהצלחה",
       `<div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-2xl font-bold">✓</div>
      <h1 class="text-2xl font-black text-slate-900">התשלום התקבל בהצלחה!</h1>
-     <p class="text-slate-600 text-sm leading-relaxed">אישור התשלום נשלח למייל שלך מ-PayPal. נחזור אליך בהקדם, ואפשר גם לכתוב לנו בטופס יצירת קשר.</p>
+     <p class="text-slate-600 text-sm leading-relaxed">${from} ${promise ?? "נחזור אליך בהקדם, ואפשר גם לכתוב לנו בטופס יצירת קשר."}</p>
      <p class="text-slate-500 text-xs">מספר אסמכתא: ${escapeHtml(orderRef)}</p>
      <div class="pt-4"><a href="/contact/" class="inline-block bg-[#0A192F] text-white font-bold px-6 py-3 rounded-xl text-sm">טופס יצירת קשר &larr;</a></div>`,
     );
+  };
 
   const orderId = (new URL(request.url).searchParams.get("token") ?? "").trim();
   if (!/^[A-Z0-9]{8,40}$/.test(orderId)) return failed("לא נמצא תשלום לאישור.");

@@ -272,7 +272,7 @@ import { DIGITAL_PRODUCT_CANCELLATION_NOTICE } from "../content/disclaimers";
         {serviceId === "database_access"
           ? "התשלום התקבל בהצלחה! הגישה למאגר נפתחת בדפדפן זה, ואישור נשלח במייל."
           : serviceId === "right_timing"
-            ? "התשלום אומת בהצלחה! התוצר של בצומת החלטות בהפקה אוטומטית ויוצג כאן, ולאחר מסירתו לספק הדיוור מומלץ לבדוק גם בתיקיית הספאם / דואר זבל."
+            ? "התשלום התקבל בהצלחה! הדוח יישלח אליך למייל."
             : "התשלום התקבל בהצלחה! אישור נשלח למייל, והתוצר יישלח אליך למייל בסיום העיבוד."}
       </p>
       {serviceId !== "database_access" && (
@@ -375,6 +375,7 @@ import { DIGITAL_PRODUCT_CANCELLATION_NOTICE } from "../content/disclaimers";
 
 <script>
   import { mountClearing } from "../scripts/clearing-box";
+  import { deliveryPromise } from "../lib/delivery-promise";
   document.querySelectorAll<HTMLElement>("[data-payment-widget]").forEach(mountClearing);
 </script>
 
@@ -608,22 +609,11 @@ import { DIGITAL_PRODUCT_CANCELLATION_NOTICE } from "../content/disclaimers";
           detail: { serviceId, paymentRef, result },
         }),
       );
-      if (
-        serviceId === "right_timing" &&
-        result &&
-        typeof result.emailSent === "boolean" &&
-        successMsg &&
-        !successMsg.querySelector("[data-email-status-line]")
-      ) {
-        const emailLine = document.createElement("span");
-        emailLine.setAttribute("data-email-status-line", "");
-        emailLine.style.display = "block";
-        emailLine.style.marginTop = "0.4rem";
-        emailLine.style.fontSize = "0.85rem";
-        emailLine.textContent = result.emailSent
-          ? "בקשת שליחת המייל נמסרה לספק הדיוור. אם אינה מופיעה בתיבה הראשית, בדקו גם בתיקיית הספאם / דואר זבל."
-          : "התשלום אומת, אך שליחת המייל האוטומטית מתעכבת כרגע — ניתן להמשיך לצפות בתוצר כאן או באזור האישי.";
-        successMsg.appendChild(emailLine);
+      // When it arrives, and that there is no need to wait here.
+      const lang = ["en", "ar"].includes(document.documentElement.lang) ? document.documentElement.lang : "he";
+      const promise = deliveryPromise(serviceId, new Date(), lang);
+      if (promise && successMsg) {
+        successMsg.textContent = { he: "התשלום התקבל. ", en: "Payment received. ", ar: "تم استلام الدفع. " }[lang] + promise;
       }
       // Order number + personal page on the confirmation screen.
       if (

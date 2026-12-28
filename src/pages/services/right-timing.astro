@@ -819,7 +819,7 @@ const ex = CROSSROADS_EXAMPLES[0];
                 </h2>
               </div>
               <a
-                id="rt-live-view-link"
+                id="rt-live-view-link" style="display:none"
                 href="#"
                 target="_blank"
                 rel="noopener"
@@ -1808,7 +1808,7 @@ const ex = CROSSROADS_EXAMPLES[0];
     if (forceShow && pollAttempt === 0) {
       panel.classList.remove("hidden");
       bodyEl.innerHTML =
-        '<p class="text-sm font-bold text-[#0F766E]">מפיקים כעת את השוואת האפשרויות, ההמלצה וצעדי הביצוע…</p>';
+        '<p class="text-base font-bold text-[#0F766E]">בודקים את מצב הדוח…</p>';
     }
     if (errEl) errEl.classList.add("hidden");
 
@@ -1828,11 +1828,12 @@ const ex = CROSSROADS_EXAMPLES[0];
       ) {
         panel.classList.remove("hidden");
         bodyEl.innerHTML =
-          '<p class="text-sm font-bold text-[#0F766E]">התשלום אומת! הדוח נמצא בעיבוד ויוצג כאן בעוד רגעים…</p>';
-        if (pollAttempt < 4) {
+          `<p class="text-base font-bold text-[#0F766E]">התשלום התקבל והדוח נכתב. ${escRt(data.deliveryNote)}</p>`;
+        // About eight minutes; the report is written within a few, and is emailed in any case.
+        if (pollAttempt < 95) {
           rtPollTimer = window.setTimeout(
             () => loadRightTimingResult(forceShow, pollAttempt + 1),
-            2500,
+            5000,
           );
         }
         return;
@@ -1848,7 +1849,7 @@ const ex = CROSSROADS_EXAMPLES[0];
       panel.classList.remove("hidden");
       if (linkEl && data.reportUrl) {
         linkEl.setAttribute("href", data.reportUrl);
-        linkEl.classList.remove("hidden");
+        linkEl.style.display = ""; linkEl.classList.remove("hidden");
       }
       if (emailEl && data.emailStatus && data.emailStatus !== "no_email") {
         emailEl.classList.remove(

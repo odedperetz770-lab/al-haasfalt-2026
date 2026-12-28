@@ -3,6 +3,7 @@
  * otherwise the box stays exactly as it was. The buyer pays on the clearing company's page and comes back here.
  * Card details are never typed on this site.
  */
+import { deliveryPromise } from "../lib/delivery-promise";
 interface Box {
   boxId: string;
   serviceId: string;
@@ -116,7 +117,7 @@ async function returned(box: Box, id: string) {
   // The confirmation the box already knows, plus a line on top: the box itself may sit in a closed step of the page.
   document.addEventListener("payment:success", (e) => {
     const r = (e as CustomEvent).detail?.result;
-    const text = `התשלום התקבל.${r?.orderNo ? ` מספר ההזמנה: ${r.orderNo}.` : ""} פרטים נשלחים למייל.`;
+    const text = `התשלום התקבל.${r?.orderNo ? ` מספר ההזמנה: ${r.orderNo}.` : ""} ${deliveryPromise(box.serviceId) ?? "פרטים נשלחים למייל."}`;
     const href = /^https:\/\/al-haasfalt\.com\/order\/[a-f0-9]{64}$/.test(r?.orderUrl ?? "") ? (r.orderUrl as string) : undefined;
     say(text, true, href);
     // Some services reload the page to show what was opened; the message survives that.

@@ -1,5 +1,6 @@
 import { guideFor, submissionGuideHtml } from "../data/submission-guides";
 import { SLA_DELIVERY_LINE } from "./sla";
+import { deliveryTime } from "./delivery-promise";
 
 /**
  * Official "על האספלט" case-opening letters.
@@ -115,6 +116,8 @@ export function brandedCaseBodyParagraph(vars: BrandedCaseVars): string {
   const caseNo = displayCaseNo(vars.caseId, vars.orderNo);
   const subject = vars.subject?.trim() || "הפנייה";
   const phone = vars.phone?.trim() || "הנייד שמסרת";
+  // The hour when one can be promised, otherwise the general line.
+  const delivery = deliveryTime(vars.serviceType) ?? SLA_DELIVERY_LINE;
 
   if (key === "driver_shield") {
     return `שלום ${name}, הדוח שלך (דוח מס' ${ticket}) נקלט בהצלחה במערכת. ${SLA_DELIVERY_LINE}`;
@@ -123,10 +126,10 @@ export function brandedCaseBodyParagraph(vars: BrandedCaseVars): string {
     return `שלום ${name}, קבצי הראיות והעובדות שהזנת נקלטו בהזמנה ${caseNo}. ${SLA_DELIVERY_LINE}`;
   }
   if (key === "cv_polish" || key === "cv_executive") {
-    return `שלום ${name}, תודה שבחרת ב'על האספלט'. קורות החיים שלך נקלטו בהצלחה בהזמנה ${caseNo}. ${SLA_DELIVERY_LINE}`;
+    return `שלום ${name}, תודה שבחרת ב'על האספלט'. קורות החיים שלך נקלטו בהצלחה בהזמנה ${caseNo}. ${delivery}`;
   }
   if (key === "right_timing") {
-    return `שלום ${name}, תודה שבחרת ב'על האספלט'. ההזמנה שלך לדוח 'בצומת החלטות' התקבלה בהזמנה ${caseNo}, ואנחנו כבר מטפלים בה. ${SLA_DELIVERY_LINE}`;
+    return `שלום ${name}, תודה שבחרת ב'על האספלט'. ההזמנה שלך לדוח 'בצומת החלטות' התקבלה בהזמנה ${caseNo}, ואנחנו כבר מטפלים בה. ${delivery}`;
   }
   if (key === "contact" || key === "home_lead") {
     return `שלום ${name}, פנייתך בנושא ${subject} התקבלה במוקד 'על האספלט'. נציג מקצועי יחזור אליך טלפונית לנייד ${phone} בהקדם האפשרי.`;
@@ -140,7 +143,7 @@ export function brandedCaseBodyParagraph(vars: BrandedCaseVars): string {
   if (key === "match_employer") {
     return `שלום ${name}, המשרה נקלטה במאגר MATCH (הזמנה ${caseNo}). ההתאמות נעשות מול פרופילים במערכת; שמות לא נחשפים אוטומטית.`;
   }
-  return `שלום ${name}, תודה שבחרת ב'על האספלט'. ההזמנה שלך לשירות ${SERVICE_DISPLAY_NAMES[key]} התקבלה בהזמנה ${caseNo}, ואנחנו כבר מטפלים בה. ${SLA_DELIVERY_LINE}`;
+  return `שלום ${name}, תודה שבחרת ב'על האספלט'. ההזמנה שלך לשירות ${SERVICE_DISPLAY_NAMES[key]} התקבלה בהזמנה ${caseNo}, ואנחנו כבר מטפלים בה. ${delivery}`;
 }
 
 /** "איך נטפל בבקשה שלך" - what happens on our side, in order, per service. */
