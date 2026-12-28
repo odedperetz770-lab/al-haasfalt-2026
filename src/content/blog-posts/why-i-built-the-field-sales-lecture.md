@@ -71,3 +71,5 @@ permalink: "https://al-haasfalt.com/blog/why-i-built-the-field-sales-lecture"
 
 **רוצים לראות מה בדיוק יש בהרצאה?**
 בעמוד [על האספלט — הרצאה על מכירות שטח B2B](/services/lectures/) תמצאו את ארבעת הסיפורים, הכלים שהצוות לוקח איתו לשטח, ואפשרות לבקש שיחת היכרות ישירה איתי.
+
+לקריאה נוספת: [שירותי על האספלט: הרצאה, מגן נהג, תביעה קטנה, NDA ומאגר](/blog/al-haasfalt-services-complete-guide/)
