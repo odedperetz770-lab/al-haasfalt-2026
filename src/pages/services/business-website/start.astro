@@ -93,8 +93,10 @@ const base = pulses(OFFER.basePrice);
           <label class="so-field"><span>שם באנגלית</span><input type="text" name="english" dir="ltr" maxlength="40" placeholder="moshe cohen" autocapitalize="off" spellcheck="false" /></label>
           <p style="margin-top:12px"><button class="so-btn so-btn--line" type="button" data-check>לבדוק מה פנוי</button></p>
           <div data-domains aria-live="polite"></div>
-          <label class="so-check"><input type="checkbox" name="ownDomain" /><span>כבר יש לי כתובת</span></label>
-          <label class="so-field" data-own hidden><span>הכתובת שלי</span><input type="text" name="ownName" dir="ltr" maxlength="80" /></label>
+          <label class="so-check"><input type="checkbox" name="ownDomain" /><span>כבר יש לי דומיין, ואני רוצה להשתמש בו. החיבור עולה {nis(ADDONS.find((a) => a.id === "domain")!.price)}</span></label>
+          <input type="checkbox" name="addon" value="domain" hidden />
+          <label class="so-field" data-own hidden><span>הדומיין שלי</span><input type="text" name="ownName" dir="ltr" maxlength="80" /></label>
+          <p class="so-hint" data-own hidden>צריך שתהיה לך גישה לחשבון שבו הוא רשום. אין גישה, או שזה מסתבך? עדיף שם חדש, והוא כלול במחיר.</p>
           <label class="so-check"><input type="checkbox" name="bizEmail" /><span>אני רוצה גם כתובת מייל עם שם העסק. כלול במחיר, והמיילים יגיעו לתיבה הרגילה שלי</span></label>
           <label class="so-field"><span>לאיזה מייל יגיעו הפניות מהאתר? אם זה המייל שלך, אפשר לדלג</span><input type="email" name="inbox" dir="ltr" maxlength="120" /></label>
           <fieldset>
@@ -125,10 +127,11 @@ const base = pulses(OFFER.basePrice);
           <p class="so-lead">שום דבר לא משולם בדף הזה.</p>
           <fieldset>
             <legend>רוצה להוסיף? לא חייבים, האתר שלם גם בלי זה</legend>
-            {ADDONS.map((a) => <label class="so-pick"><input type="checkbox" name="addon" value={a.id} /><span><b>{a.title}</b><small>{a.desc}</small></span><strong>{nis(a.price)}</strong></label>)}
+            {ADDONS.filter((a) => a.id !== "domain").map((a) => <label class="so-pick"><input type="checkbox" name="addon" value={a.id} /><span><b>{a.title}</b><small>{a.desc}</small></span><strong>{nis(a.price)}</strong></label>)}
           </fieldset>
           <div class="so-sum">
             <p class="so-total" style="border:0;padding:0;margin:0"><span>סה״כ, מחיר סופי</span><strong data-total>{nis(OFFER.basePrice)}</strong></p>
+            <p class="so-hint" data-own-price hidden>כולל חיבור הדומיין שלך, {nis(ADDONS.find((a) => a.id === "domain")!.price)}.</p>
             <p class="so-hint">בלי תוספת מע״מ, ובלי שום תשלום אחר בדרך.</p>
             <fieldset class="so-plan">
               <legend>איך נוח לשלם?</legend>
@@ -140,7 +143,7 @@ const base = pulses(OFFER.basePrice);
           <label class="so-field"><span>שם מלא</span><input type="text" name="name" autocomplete="name" maxlength="80" /></label>
           <label class="so-field"><span>מייל. לשם נשלח את הקישור לפרויקט</span><input type="email" name="email" dir="ltr" autocomplete="email" maxlength="120" /></label>
           <label class="so-field"><span>טלפון</span><input type="tel" name="phone" dir="ltr" autocomplete="tel" maxlength="20" /></label>
-          <label class="so-check" style="margin-top:14px"><input type="checkbox" name="consent" /><span>קראתי ואני מאשר את <a href="/services/business-website/terms/" target="_blank" rel="noopener">תנאי התשלום, העצירה וההחזר</a> ואת <a href="/privacy/" target="_blank" rel="noopener">מדיניות הפרטיות</a>. ידוע לי שאפשר לעצור אחרי כל שלב.</span></label>
+          <label class="so-check" style="margin-top:14px"><input type="checkbox" name="consent" /><span>קראתי והבנתי את <a href="/services/business-website/terms/" target="_blank" rel="noopener">תנאי התשלום, העצירה וההחזר</a> ואת <a href="/privacy/" target="_blank" rel="noopener">מדיניות הפרטיות</a>. אני מאשר אותם, וידוע לי שאפשר לעצור אחרי כל שלב.</span></label>
         </section>
 
         <p class="so-err" role="alert" data-err hidden></p>
@@ -210,7 +213,7 @@ const base = pulses(OFFER.basePrice);
       if (val("name").length < 2) return "חסר שם מלא.";
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val("email"))) return "כתובת המייל לא תקינה.";
       if (!/^[+\d][\d\s-]{7,18}$/.test(val("phone"))) return "מספר הטלפון לא תקין.";
-      if (!on("consent")) return "צריך לאשר את התנאים.";
+      if (!on("consent")) return "לפני שמזמינים צריך לקרוא את התנאים ולסמן שהבנתם אותם.";
     }
     return "";
   };
@@ -268,7 +271,7 @@ const base = pulses(OFFER.basePrice);
       l.querySelector("small")!.textContent = d.status === "free" ? "פנוי ברגע הבדיקה" : "עוד לא בדקנו אם פנוי";
       set.append(l);
     }
-    box.append(set, Object.assign(document.createElement("p"), { className: "so-hint", textContent: "הכתובת נרשמת רק אחרי התשלום השני, ולכן היא לא שמורה עד אז." }));
+    box.append(set, Object.assign(document.createElement("p"), { className: "so-hint", textContent: "בוחרים את השם שהכי אוהבים, וננסה לרשום אותו אחרי התשלום השני. עד אז הוא לא שמור, ולכן זו לא התחייבות. נתפס? נבחר שם קרוב ונשלח לאישורך לפני הרישום." }));
   }
   $("[data-check]").addEventListener("click", async (e) => {
     const b = e.currentTarget as HTMLButtonElement;
@@ -292,7 +295,9 @@ const base = pulses(OFFER.basePrice);
       $<HTMLInputElement>('input[name="place"]').placeholder = r.dataset.hint!;
     }
     $("[data-access]").hidden = !r || !comesToBusiness(r.value);
-    $("[data-own]").hidden = !on("ownDomain");
+    form.querySelectorAll<HTMLElement>("[data-own]").forEach((el) => (el.hidden = !on("ownDomain")));
+    $<HTMLInputElement>('input[name="addon"][value="domain"]').checked = on("ownDomain");
+    $("[data-own-price]").hidden = !on("ownDomain");
     const total = orderTotal(new FormData(form).getAll("addon").map(String));
     const full = val("plan") === "full";
     $("[data-total]").textContent = nis(full ? prepaid(total) : total);
@@ -377,6 +382,7 @@ const base = pulses(OFFER.basePrice);
     if (!on("feel")) $<HTMLInputElement>(`input[name="feel"][value="${q.get("style")}"]`).checked = true;
   }
   q.getAll("addon").forEach((a) => form.querySelectorAll<HTMLInputElement>('input[name="addon"]').forEach((el) => el.value === a && (el.checked = true)));
+  if (q.getAll("addon").includes("domain")) $<HTMLInputElement>('input[name="ownDomain"]').checked = true;
   form.hidden = false;
   sync();
   show(start, false);

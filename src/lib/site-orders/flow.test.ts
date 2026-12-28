@@ -259,6 +259,12 @@ for (const [ip, started, refund] of [["3.3.3.3", false, 449], ["3.3.3.4", true, 
   assert.equal((await stop(k)).refund, 0, "nothing was paid yet");
 }
 
+// a domain he already has: 65 more, charged by his answer and never by the browser's list
+for (const [own, addons, total] of [[true, [], 1264], [false, ["domain"], 1199]] as const) {
+  const r = await handleSiteOrders(new Request(`${HOST}/api/site-orders`, { method: "POST", headers: { Origin: HOST, "CF-Connecting-IP": `7.7.8.${total % 9}` }, body: JSON.stringify({ ...order, answers: { ...order.answers, ownDomain: own, domain: "dani.co.il" }, addons }) }), env, deps);
+  assert.equal((await call("GET", "/project", { token: ((await r!.json()) as any).token })).project.total, total);
+}
+
 // the real provider: fake Invoice4U, real flow
 {
   const log: any[] = [];

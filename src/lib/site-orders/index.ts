@@ -107,7 +107,7 @@ async function finishPayment(c: Ctx, order: OrderRow, paymentId: string): Promis
 const PAID_MAIL: ClientMail[] = ["paid1", "paid2", "paid3"];
 async function afterPayment(c: Ctx, order: OrderRow, pulse: number): Promise<void> {
   await mailClient(c, order, PAID_MAIL[pulse]);
-  await mailOded(c, order, isPrepaid(order) ? "תשלום מלא מראש התקבל" : `תשלום ${pulse + 1} מתוך 3 התקבל`, [`${amountOf(order, pulse)} ₪`, `עכשיו: ${STAGES[order.stage].title}`]);
+  await mailOded(c, order, isPrepaid(order) ? "תשלום מלא מראש התקבל" : `תשלום ${pulse + 1} מתוך 3 התקבל`, [`${amountOf(order, pulse)} ₪`, ...(pulse === 0 ? [`להתקשר לשיחת היכרות: ${order.phone}`] : []), `עכשיו: ${STAGES[order.stage].title}`]);
 }
 
 /* ---------- client ---------- */
@@ -140,7 +140,7 @@ async function clientRoute(request: Request, url: URL, c: Ctx): Promise<Response
     if (!/^[+\d][\d\s-]{7,18}$/.test(phone)) return fail("מספר הטלפון לא תקין.");
     if (!isDemoId(b.style as string)) return fail("בחרו סגנון.");
     if (b.consent !== true) return fail("צריך לאשר את תנאי ההזמנה.");
-    const addons = ADDONS.map((a) => a.id).filter((id) => Array.isArray(b.addons) && b.addons.includes(id));
+    const addons = ADDONS.map((a) => a.id).filter((id) => (id === "domain" ? answers.ownDomain : Array.isArray(b.addons) && b.addons.includes(id)));
     const full = b.plan === "full";
     const total = full ? prepaid(orderTotal(addons)) : orderTotal(addons);
     const order = await createOrder(c.db, { name, email, phone, answers, style: b.style as string, addons, total, payAmounts: full ? [total, 0, 0] : pulses(total), consent: `${CONSENT_VERSION} ${c.now}` }, c.now);

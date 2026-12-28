@@ -71,7 +71,7 @@ export function mountProject(root: HTMLElement) {
     const { pulse, amount } = p.due;
     return `<h2>${p.prepaid ? "תשלום מלא מראש" : `תשלום ${pulse + 1} מתוך 3`}: ${nis(amount)}</h2>
       <p><b>מה מקבלים:</b> ${p.prepaid ? PAYMENT_FOR.map((x) => x.buys).join(" ") : PAYMENT_FOR[pulse as 0].buys}</p>
-      <label class="so-check"><input type="checkbox" data-agree><span>${p.prepaid ? "אני מאשר את ההזמנה ואת" : "אני מאשר את השלב הזה ואת"} <a href="/services/business-website/terms/" target="_blank" rel="noopener">תנאי התשלום, העצירה וההחזר</a>. ${p.prepaid ? "ידוע לי שאם אעצור, יוחזר לי החלק של השלבים שהעבודה עליהם עוד לא התחילה." : "האישור הוא לשלב הזה בלבד."}</span></label>
+      <label class="so-check"><input type="checkbox" data-agree><span>${p.prepaid ? "אני מאשר את ההזמנה. קראתי והבנתי את" : "אני מאשר את השלב הזה. קראתי והבנתי את"} <a href="/services/business-website/terms/" target="_blank" rel="noopener">תנאי התשלום, העצירה וההחזר</a>. ${p.prepaid ? "ידוע לי שאם אעצור, יוחזר לי החלק של השלבים שהעבודה עליהם עוד לא התחילה." : "האישור הוא לשלב הזה בלבד."}</span></label>
       <div class="p-methods">${p.methods.map((m: string) => `<button class="so-btn${m === "paypal" ? " so-btn--line" : ""}" data-pay="${m}">${{ card: "כרטיס אשראי", bit: "ביט", paypal: "PayPal" }[m]}</button>`).join("")}</div>
       <p class="p-safe">פרטי הכרטיס לא נשמרים אצלנו. מקלידים אותם רק בעמוד המאובטח של חברת הסליקה.</p>
       ${p.payments === "simulation" ? `<p class="so-note"><b>הדמיה.</b> הכפתורים מעבירים לשלב הבא בלי לחייב.</p>` : ""}
@@ -84,6 +84,7 @@ export function mountProject(root: HTMLElement) {
     const area = (name: string, label: string, value: string, hint = "") => `<label class="so-field"><span>${label}</span><textarea name="${name}" maxlength="6000" placeholder="${esc(hint)}">${esc(value)}</textarea></label>`;
     return `<h2>עכשיו צריך את החומרים שלך</h2>
       <p>הכול נשמר תוך כדי. אפשר לעצור ולהמשיך אחר כך מהקישור שבמייל. חסר משהו? כותבים למטה, ולא נתקעים.</p>
+      <p><b>נתקשר אליך לשיחת היכרות קצרה,</b> לטלפון שהשארת בהזמנה, כדי לתאם מה יהיה באתר לפני שמתחילים.</p>
       <div class="p-block"><h3>1. תמונות, לוגו ומסמכים</h3>
         <p class="so-hint">עד ${FILE_RULES.image.count} תמונות, סרטון אחד עד ${FILE_RULES.video.max / 1048576}MB, ו-${FILE_RULES.doc.count} מסמכים. אם ההעלאה נקטעת, בוחרים שוב את אותו קובץ והיא ממשיכה.</p>
         <p style="margin-block:14px"><label class="so-btn so-btn--line" style="cursor:pointer">לבחור קבצים<input type="file" data-file-ui="native" data-file-preview="off" data-upload-privacy="off" multiple accept="${ACCEPT}" data-files class="sr-only"></label></p>
@@ -160,7 +161,7 @@ export function mountProject(root: HTMLElement) {
 
   function wire() {
     act("[data-pay]", async (b) => {
-      if (!$<HTMLInputElement>("[data-agree]").checked) throw new Error("קודם מסמנים שמאשרים את השלב.");
+      if (!$<HTMLInputElement>("[data-agree]").checked) throw new Error("לפני התשלום קוראים את התנאים ומסמנים שהבנתם אותם.");
       const r = await call("POST", "/pay", { method: b.dataset.pay, agree: true });
       if (r.closed) return say("התשלום המקוון עוד לא נפתח, ולא חויבת. ההזמנה והאישור שלך שמורים, ונשלח מייל כשאפשר לשלם.", "so-note");
       location.href = r.redirect;

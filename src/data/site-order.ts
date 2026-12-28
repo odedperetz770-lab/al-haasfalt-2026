@@ -263,5 +263,5 @@ export function fileProblem(f: { type: string; size: number }, already: Record<F
 export const partCount = (size: number) => Math.max(1, Math.ceil(size / PART_BYTES));
 
 /** What the client agrees to before the first payment. The version is stored with the order. */
-export const CONSENT_VERSION = "2026-12-28";
+export const CONSENT_VERSION = "2026-12-29";
 export const isStyle = isDemoId;
