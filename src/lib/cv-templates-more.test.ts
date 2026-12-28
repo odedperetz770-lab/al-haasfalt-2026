@@ -17,7 +17,7 @@ for (const id of NEW) {
 
   for (const cv of [SAMPLE_CV, SAMPLE_CV_EN, SAMPLE_CV_AR]) {
     const html = renderCvHtml(cv, { template: id });
-    assert.ok(html.includes(`<h1>${cv.basics.name}</h1>`), `${id}/${cv.lang}: sample name`);
+    assert.ok(html.includes(`<p class="cv-name">${cv.basics.name}</p>`), `${id}/${cv.lang}: sample name`);
     // Real text for ATS: every job, the summary and each language are in the page, not in an image.
     for (const w of cv.work) assert.ok(html.includes(w.position), `${id}/${cv.lang}: job ${w.position}`);
     assert.ok(html.includes(cv.basics.summary), `${id}/${cv.lang}: summary`);

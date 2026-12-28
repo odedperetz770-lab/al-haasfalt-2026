@@ -10,7 +10,7 @@ assert(!pathShouldNotBeInXmlSitemap("/ar/goready"), "Arabic GoReady is indexable
 assert(!pathShouldNotBeInXmlSitemap("/ar/services"), "Arabic services hub is indexable");
 assert(!pathShouldNotBeInXmlSitemap("/ar/cv"), "Arabic CV page is indexable");
 assert(!pathShouldNotBeInXmlSitemap("/ar/services/small-claim-filing"), "Arabic small claim page is indexable");
-assert(pathShouldNotBeInXmlSitemap("/ar/services/cv-polish"), "Arabic cv-polish alias stays noindex");
+assert(!pathShouldNotBeInXmlSitemap("/ar/services/cv-polish"), "Arabic cv-polish is indexable in sitemap");
 assert(pathShouldNotBeInXmlSitemap("/ar/account"), "Arabic account stays noindex");
 assert(pathShouldNotBeInXmlSitemap("/blog/2026-08-06-blog-post_80"), "Blogger duplicate stays out");
 assert(pathShouldNotBeInXmlSitemap("/search-index.json"), "json assets stay out");

@@ -848,7 +848,7 @@ export function renderCvHtml(cv: CvData, opts: CvRenderOptions): string {
         item.extras?.length ? `<h2>${it.extras}</h2><p>${item.extras.map(esc).join(", ")}</p>` : "",
       ].join("");
       return `<div class="page"${attrs}>
-<h1>${esc(item.basics.name)}</h1><p class="label">${esc(item.basics.label)}</p><p class="contact-line">${contacts}</p>
+<p class="cv-name">${esc(item.basics.name)}</p><p class="label">${esc(item.basics.label)}</p><p class="contact-line">${contacts}</p>
 <h2>${it.profile}</h2><p>${esc(item.basics.summary)}</p>
 ${item.achievements?.length ? `<h2>${it.achievements}</h2><ul>${item.achievements.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>` : ""}
 <h2>${it.work}</h2>${workBlock(item)}${extra}
@@ -857,7 +857,8 @@ ${item.achievements?.length ? `<h2>${it.achievements}</h2><ul>${item.achievement
     const partner = cv.bilingualPartner
       ? `<div style="page-break-before:always;break-before:page"></div>${atsPage(cv.bilingualPartner, ` lang="${cv.bilingualPartner.lang}" dir="${isRtlLang(cv.bilingualPartner.lang) ? "rtl" : "ltr"}"`)}`
       : "";
-    return `${head}<style>${opts.fontCss ?? ""}${BASE_CSS}${ATS_CSS}${cvFitCss(opts.fit)}</style></head><body>${atsPage(cv, "")}${partner}</body></html>`;
+    const atsCss = `${opts.fontCss ?? ""}${BASE_CSS}${ATS_CSS}${cvFitCss(opts.fit)}`.replace(/\bh1\b/g, ".cv-name");
+    return `${head}<style>${atsCss}</style></head><body>${atsPage(cv, "")}${partner}</body></html>`;
   }
 
   const renderDesignedPage = (item: CvData) => {
@@ -879,7 +880,7 @@ ${item.achievements?.length ? `<h2>${it.achievements}</h2><ul>${item.achievement
         : "";
     const iIntro = opts.template === "scorecard" ? `${iAchv}${iSummary}` : `${iFacts}${iSummary}${iAchv}`;
     return `<div class="page" lang="${item.lang}" dir="${iDir}">
-<header class="hero"><div class="who"><h1>${esc(item.basics.name)}</h1><p class="label">${esc(item.basics.label)}</p><div class="contact">${iContacts}</div></div>${iPhoto}</header>
+<header class="hero"><div class="who"><p class="cv-name">${esc(item.basics.name)}</p><p class="label">${esc(item.basics.label)}</p><div class="contact">${iContacts}</div></div>${iPhoto}</header>
 ${iIntro}
 <div class="body"><main><h2>${it.work}</h2>${workBlock(item)}</main><aside class="side">${sideBlocks(item, { tags: true, keyed: flow, skipExtras: opts.template === "route" })}</aside></div>
 </div>`;
@@ -893,7 +894,8 @@ ${iIntro}
   const partnerHtml = cv.bilingualPartner
     ? `<div style="page-break-before:always;break-before:page"></div>${renderDesignedPage(cv.bilingualPartner)}`
     : "";
-  const designed = `${head}<style>${opts.fontCss ?? ""}${BASE_CSS}${themeCss}${accentCss}${PAGE_FLOW_CSS}${flow ? FLOW_CSS : ""}${cvFitCss(opts.fit)}</style></head><body>${renderDesignedPage(cv)}${partnerHtml}<script>${flow ? FLOW_SCRIPT : FIT_SCRIPT}</script></body></html>`;
+  const fullCss = `${opts.fontCss ?? ""}${BASE_CSS}${themeCss}${accentCss}${PAGE_FLOW_CSS}${flow ? FLOW_CSS : ""}${cvFitCss(opts.fit)}`.replace(/\bh1\b/g, ".cv-name");
+  const designed = `${head}<style>${fullCss}</style></head><body>${renderDesignedPage(cv)}${partnerHtml}<script>${flow ? FLOW_SCRIPT : FIT_SCRIPT}</script></body></html>`;
   if (opts.template !== "hybrid" || cv.lang !== "he") return designed;
   // Hybrid mirror: the Hebrew heading plus the English one (T.en) as a small subtitle.
   let mirrored = designed;

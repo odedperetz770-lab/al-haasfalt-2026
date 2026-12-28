@@ -240,7 +240,7 @@ export function processSmallClaimOrDefense(
       text-align: center;
       margin-bottom: 25px;
     }
-    .court-header h1 {
+    .court-header .court-title {
       font-size: 16pt;
       font-weight: bold;
       margin: 0 0 6px 0;
@@ -275,7 +275,7 @@ export function processSmallClaimOrDefense(
   </div>
 
   <div class="court-header">
-    <h1>${threatType === "demand_letter" || threatType === "collection_notice" ? docTitle : `ב${courtName}`}</h1>
+    <p class="court-title">${threatType === "demand_letter" || threatType === "collection_notice" ? docTitle : `ב${courtName}`}</p>
     <div style="font-size: 14pt; font-weight: bold; text-decoration: underline; margin-top: 10px;">${docTitle}</div>
     ${amount > 0 ? `<div style="font-size: 10pt; color: #475569; margin-top: 4px;">סכום: ${amount.toLocaleString("he-IL")} ₪</div>` : ""}
   </div>
@@ -378,7 +378,7 @@ export function buildPartialSmallClaimPreview(input: DualClaimProcessInput, full
   <style>
     .sc-partial-doc { font-family: "David", "Frank Ruehl", "Times New Roman", serif; font-size: 11pt; line-height: 1.6; color: #2E2118; direction: rtl; margin: 0; padding: 24px; position: relative; overflow: hidden; }
     .sc-partial-doc .court-header { text-align: center; margin-bottom: 25px; }
-    .sc-partial-doc .court-header h1 { font-size: 16pt; font-weight: bold; margin: 0 0 6px 0; }
+    .sc-partial-doc .court-header .court-title { font-size: 16pt; font-weight: bold; margin: 0 0 6px 0; }
     .sc-partial-doc .parties-table { width: 100%; border-collapse: collapse; margin-bottom: 25px; font-size: 11pt; }
     .sc-partial-doc .parties-table td { padding: 6px 10px; vertical-align: top; }
     .sc-partial-doc .partial-watermark { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; font-size: 40pt; font-weight: bold; color: rgba(46, 33, 24, 0.12); transform: rotate(-30deg); white-space: nowrap; font-family: sans-serif; }
@@ -389,7 +389,7 @@ export function buildPartialSmallClaimPreview(input: DualClaimProcessInput, full
 <div class="sc-partial-doc">
   <div class="partial-watermark" aria-hidden="true">${PARTIAL_PREVIEW_WATERMARK}</div>
   <div class="court-header">
-    <h1>${headLine}</h1>
+    <p class="court-title">${headLine}</p>
     <div style="font-size: 14pt; font-weight: bold; margin-top: 10px;">${docTitle}</div>
     ${amountLine}
   </div>
