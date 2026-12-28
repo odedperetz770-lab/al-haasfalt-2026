@@ -4,6 +4,7 @@
  * Offer and prices: src/data/business-website.ts. No checkout yet: every CTA opens the site's contact form.
  * Reference for quality and display: zikaronbaeven.com. Photography leads, no card grids, no cream and terracotta.
  */
+import SiteWalk from "../../components/SiteWalk.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ServiceSchema from "../../components/ServiceSchema.astro";
 import { ADDONS, BW_LISTED, BW_PATH, contactHref, DEMOS, demoHref, OFFER, PULSE_LABELS, pulses, START_PATH, TERMS_PATH } from "../../data/business-website";
@@ -278,14 +279,18 @@ const faqSchema = {
           <fieldset>
             <legend>איזה סגנון קרוב אליך?</legend>
             <div class="bw-styles">
-              {DEMOS.map((d) => (
-                <label class="bw-style">
-                  <input type="radio" name="style" value={d.id} />
-                  <span><img src={`${IMG}${d.id}-desktop-720.webp`} width="720" height="450" loading="lazy" alt="" />{d.name}</span>
-                </label>
+              {DEMOS.map((d, i) => (
+                <div class="bw-style">
+                  <label>
+                    <input type="radio" name="style" value={d.id} />
+                    <span><SiteWalk id={d.id} order={i} />{d.name}</span>
+                  </label>
+                  <a href={demoHref(d.id)} aria-label={`לכניסה לאתר הדמו ${d.name}`}>להיכנס לאתר</a>
+                </div>
               ))}
               <label class="bw-style bw-style--none"><input type="radio" name="style" value="" checked /><span>עוד לא החלטתי</span></label>
             </div>
+            <button type="button" class="bw-walk-stop" data-walk-stop hidden>לעצור</button>
           </fieldset>
         </form>
 
@@ -524,12 +529,15 @@ const faqSchema = {
   .bw-check > strong { display: grid; text-align: end; }
   .bw-check > strong small { font-weight: 500; font-size: 13.5px; }
   .bw-styles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .bw-style { position: relative; cursor: pointer; }
+  .bw-style { position: relative; }
+  .bw-style label, .bw-style--none { position: relative; display: block; cursor: pointer; }
   .bw-style input { position: absolute; opacity: 0; inset: 0; }
-  .bw-style > span { display: block; min-height: 44px; padding-bottom: 8px; font-weight: 700; }
-  .bw .bw-style img { margin-bottom: 8px; }
+  .bw-style input + span { display: block; min-height: 44px; padding-bottom: 8px; font-weight: 700; }
+  .bw .bw-style :global(.walk) { margin-bottom: 10px; }
+  .bw-style a { display: inline-flex; align-items: center; min-height: 44px; color: var(--olive); font-weight: 700; text-decoration: none; }
+  .bw-walk-stop { min-height: 44px; margin-top: 12px; padding: 0; border: 0; background: none; font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
   .bw-style input:checked + span { box-shadow: inset 0 -4px var(--olive); }
-  .bw-style input:checked + span img { outline: 4px solid var(--olive); }
+  .bw-style input:checked + span :global(.walk) { outline: 4px solid var(--olive); }
   .bw-style--none { align-self: end; }
   .bw-sum { padding: clamp(22px, 3vw, 32px); border-top: 4px solid var(--ink); background: #fff; }
   .bw-sum__line { display: flex; justify-content: space-between; gap: 12px; padding-block: 9px; border-bottom: 1px solid var(--line); }

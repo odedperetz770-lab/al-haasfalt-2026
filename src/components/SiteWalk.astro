@@ -1,0 +1,40 @@
+---
+/**
+ * A window onto one demo site: five real screens of it (opening, signature section, more sections, closing), moving
+ * down like a visitor who scrolls. The strips are photographed from the demos: public/images/business-website/<id>-walk.webp.
+ * Moves only while on screen, stands still with reduced motion, and [data-walk-stop] on the page stops all of them.
+ */
+interface Props { id: string; alt?: string; order?: number }
+const { id, alt = "", order = 0 } = Astro.props;
+---
+
+<span class="walk" data-walk style={`--late:${order * -2.3}s`}><img src={`/images/business-website/${id}-walk.webp`} width="480" height="3815" loading="lazy" decoding="async" alt={alt} /></span>
+
+<style>
+  .walk { display: block; position: relative; overflow: hidden; aspect-ratio: 390 / 620; background: #e4e2dd; }
+  .walk img { position: absolute; inset: 0 0 auto; display: block; width: 100%; height: auto; max-width: none; margin: 0; animation: walk 17s var(--late) infinite paused; }
+  .walk.is-on img { animation-play-state: running; }
+  @media (prefers-reduced-motion: reduce) { .walk img { animation: none; } }
+  @keyframes walk {
+    0%, 13% { transform: none; animation-timing-function: cubic-bezier(.6, 0, .2, 1); }
+    20%, 33% { transform: translateY(-20%); animation-timing-function: cubic-bezier(.6, 0, .2, 1); }
+    40%, 53% { transform: translateY(-40%); animation-timing-function: cubic-bezier(.6, 0, .2, 1); }
+    60%, 73% { transform: translateY(-60%); animation-timing-function: cubic-bezier(.6, 0, .2, 1); }
+    80%, 92% { transform: translateY(-80%); animation-timing-function: cubic-bezier(.6, 0, .2, 1); }
+    100% { transform: none; }
+  }
+</style>
+
+<script>
+  const stop = document.querySelector<HTMLButtonElement>("[data-walk-stop]");
+  const seen = new Set<Element>();
+  let run = matchMedia("(prefers-reduced-motion: no-preference)").matches;
+  const walks = document.querySelectorAll("[data-walk]");
+  const sync = () => walks.forEach((w) => w.classList.toggle("is-on", run && seen.has(w)));
+  const io = new IntersectionObserver((list) => { list.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target))); sync(); }, { threshold: 0.15 });
+  walks.forEach((w) => io.observe(w));
+  if (stop && run) {
+    stop.hidden = false;
+    stop.addEventListener("click", () => { run = !run; stop.textContent = run ? "לעצור" : "להפעיל"; sync(); });
+  }
+</script>

@@ -1,4 +1,5 @@
 ---
+import SiteWalk from "../../../components/SiteWalk.astro";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { ADDONS, contactHref, DEMOS, demoHref, OFFER, PULSE_LABELS, pulses } from "../../../data/business-website";
 import { FEELS, GOALS, PHOTOS, REACH } from "../../../data/site-order";
@@ -83,15 +84,16 @@ const base = pulses(OFFER.basePrice);
           <h2 class="q-h" id="q8" tabindex="-1">הסגנון שמתאים לך</h2>
           <p class="so-lead">שתי הצעות לפי התשובות. הצבעים, הטקסטים והתמונות יהיו שלך.</p>
           <div class="q-advice" data-advice>
-            {DEMOS.map((d) => (
+            {DEMOS.map((d, i) => (
               <label class="q-style" data-style={d.id} hidden>
-                <span class="so-clip"><img src={`/images/business-website/${d.id}-desktop.webp`} width="1440" height="900" alt={`דוגמה: ${d.name}, ${d.field}`} loading="lazy" /></span>
+                <span class="so-clip"><SiteWalk id={d.id} order={i} alt={`חלקים מאתר הדוגמה ${d.name}, ${d.field}`} /></span>
                 <span class="q-style__row"><input type="radio" name="style" value={d.id} /><b>{d.name}</b><small data-why>{d.field}</small></span>
                 <a href={demoHref(d.id)} target="_blank" rel="noopener">לפתוח את הדוגמה</a>
               </label>
             ))}
           </div>
           <p><button type="button" class="so-text" data-all>להראות את כל הסגנונות</button></p>
+          <p><button type="button" class="so-text" data-walk-stop hidden>לעצור</button></p>
         </section>
 
         <section data-step hidden aria-labelledby="q9">
@@ -350,7 +352,7 @@ const base = pulses(OFFER.basePrice);
   .q-nav { margin-top: 34px; }
   .q-advice { display: grid; gap: 34px; margin-block: 28px 10px; }
   .q-style { display: block; cursor: pointer; }
-  .q-style .so-clip { border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 18px 26px -16px rgb(34 33 32 / .6); }
+  .q-style .so-clip { max-width: 320px; border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 18px 26px -16px rgb(34 33 32 / .6); }
   .q-style__row { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; padding-block: 14px 4px; }
   .q-style b { font-size: 1.3rem; }
   .q-style small { flex-basis: 100%; font-size: 1rem; color: var(--soft); }
