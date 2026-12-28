@@ -45,7 +45,7 @@ const body = buildMorningDocumentBody({
   paidOn: new Date("2026-10-01T09:00:00Z"),
 }) as { type: number; income: { price: number; vatType: number }[]; payment: { price: number; date: string }[]; client: { emails: string[] } };
 assert(body.type === 320, "חשבונית מס קבלה");
-assert(body.income[0].price === 5 && body.income[0].vatType === 1, "5 ILS incl. VAT");
+assert(body.income[0].price === 5 && body.income[0].vatType === 1, "5 ILS, final price");
 assert(body.payment[0].price === 5 && body.payment[0].date === "2026-10-01", "payment line");
 assert(body.client.emails[0] === "y@example.com", "emailed to customer");
 assert(!morningConfigured({}), "off without keys");

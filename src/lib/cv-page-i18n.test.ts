@@ -14,7 +14,7 @@ const HEB = /[\u05d0-\u05ea]/;
 test("step buttons, step titles and the pay button are translated", () => {
   const titles = [...page.matchAll(/"[123]": "(חלק [^"]+)"/g)].map((m) => m[1]);
   assert.equal(titles.length, 3);
-  for (const t of [...titles, "חזרה", "מסך מלא", "חזרה לבחירת מסלול", "הבא: ניסיון תעסוקתי", "הבא: השכלה וכישורים", "המשך לתשלום מאובטח (49 ₪ כולל מע״מ) ←", "6 בנובמבר 2026"])
+  for (const t of [...titles, "חזרה", "מסך מלא", "חזרה לבחירת מסלול", "הבא: ניסיון תעסוקתי", "הבא: השכלה וכישורים", "המשך לתשלום מאובטח (49 ₪ מחיר סופי) ←", "6 בנובמבר 2026"])
     for (const ui of ["en", "ar"] as const) {
       const out = cvPageText(t, ui);
       assert.ok(out && !HEB.test(out), `${ui}: ${t}`);

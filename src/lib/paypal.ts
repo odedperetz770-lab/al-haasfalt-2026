@@ -9,6 +9,8 @@
 // The browser SDK reads the same client ID + resolved mode from
 // GET /api/paypal/config, so both sides always talk to one environment.
 
+import { chargedOrder, rememberOrder } from "./clearing.ts";
+
 export interface PayPalEnv {
   PAYPAL_CLIENT_ID?: string;
   PAYPAL_SECRET?: string;
@@ -170,6 +172,7 @@ export async function createCheckoutOrder(
   const data = (await response.json()) as { id?: string; links?: Array<{ rel: string; href: string }> };
   if (!data.id) throw new Error("PayPal create order returned no id");
   const approveUrl = data.links?.find((l) => l.rel === "approve")?.href || `https://www.paypal.com/checkoutnow?token=${data.id}`;
+  await rememberOrder(env, { id: data.id, customId: unit.custom_id, amount: Number(formattedAmount), currency: currencyCode, description: args.description });
   return { id: data.id, branded, approveUrl };
 }
 
@@ -179,6 +182,9 @@ export async function createCheckoutOrder(
  * approved is just read back, so the caller always decides by the order's real status.
  */
 export async function capturePayPalOrder(env: PayPalEnv, orderId: string): Promise<PayPalOrderDetails> {
+  // Paid by card or Bit through Invoice4U: the money is already in, there is nothing to capture at PayPal.
+  const cleared = await chargedOrder(env, orderId);
+  if (cleared) return cleared;
   const { base, token: accessToken } = await getAccessToken(env);
   const response = await fetch(`${base}/v2/checkout/orders/${encodeURIComponent(orderId)}/capture`, {
     method: "POST",
@@ -191,6 +197,8 @@ export async function capturePayPalOrder(env: PayPalEnv, orderId: string): Promi
 }
 
 export async function fetchOrderDetails(env: PayPalEnv, orderId: string): Promise<PayPalOrderDetails> {
+  const cleared = await chargedOrder(env, orderId);
+  if (cleared) return cleared;
   const { base, token: accessToken } = await getAccessToken(env);
   const response = await fetch(`${base}/v2/checkout/orders/${encodeURIComponent(orderId)}`, {
     headers: { Authorization: `Bearer ${accessToken}` },

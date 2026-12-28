@@ -31,10 +31,10 @@ assert.equal(Object.values(PRICES).includes(5 as never), false, "no 5 ILS price 
 assert.equal(PRICES.interview_prep, 250);
 assert.equal(PRICES.candidate_screening, 199);
 assert.equal(PRICES.evidence_transcript, 25);
-assert.equal(priceLabel("cv_executive"), "54 ₪ כולל מע״מ");
-assert.equal(priceLabel("doc_agreement"), "35 ₪ כולל מע״מ");
-assert.equal(priceLabel("doc_document"), "25 ₪ כולל מע״מ");
-assert.equal(priceLabel("doc_proofread"), "25 ₪ כולל מע״מ");
+assert.equal(priceLabel("cv_executive"), "54 ₪ מחיר סופי");
+assert.equal(priceLabel("doc_agreement"), "35 ₪ מחיר סופי");
+assert.equal(priceLabel("doc_document"), "25 ₪ מחיר סופי");
+assert.equal(priceLabel("doc_proofread"), "25 ₪ מחיר סופי");
 assert.equal(PRICE_LIST_EFFECTIVE, "2026-12-03");
 
 // 2. The trial flat price cannot come back through the env var.

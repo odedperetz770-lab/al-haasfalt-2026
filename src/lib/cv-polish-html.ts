@@ -701,7 +701,7 @@ export function renderAdminPricesPage(args: {
         </fieldset>
         <p><strong>2. מחיר לכל שירות</strong> — שירות שהסימון «לפי המחיר האחיד» כבוי אצלו נגבה תמיד לפי המחיר שלו, גם כשהמחיר האחיד פעיל. כך אפשר לשלב: רוב השירותים במחיר אחיד, ושירות מסוים במחיר אחר.</p>`}
         <table>
-          <thead><tr><th>שירות</th><th>מחיר משלו (₪ כולל מע״מ)</th>${args.flatRetired ? "" : "<th>מחיר אחיד</th>"}<th>נגבה עכשיו</th></tr></thead>
+          <thead><tr><th>שירות</th><th>מחיר משלו (₪ מחיר סופי)</th>${args.flatRetired ? "" : "<th>מחיר אחיד</th>"}<th>נגבה עכשיו</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>
         <button type="submit">שמירת מחירים</button>

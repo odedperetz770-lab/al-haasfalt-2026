@@ -75,8 +75,8 @@ export const CV_PAGE_TEXTS: Record<string, [string, string]> = {
 };
 
 const RULES: Array<[RegExp, string, string]> = [
-  [/^המשך לתשלום מאובטח \((\d+) ₪(?: כולל מע״מ)?\) ←$/, "Continue to secure payment ($1 ILS, VAT included) →", "المتابعة للدفع الآمن ($1 ش.ج، يشمل ض.ق.م) ←"],
-  [/^(\d+) ₪ כולל מע״מ$/, "$1 ILS, VAT included", "$1 ش.ج، يشمل ض.ق.م"],
+  [/^המשך לתשלום מאובטח \((\d+) ₪(?: מחיר סופי)?\) ←$/, "Continue to secure payment ($1 ILS, final price) →", "المتابعة للدفع الآمن ($1 ش.ج، سعر نهائي) ←"],
+  [/^(\d+) ₪ מחיר סופי$/, "$1 ILS, final price", "$1 ش.ج، سعر نهائي"],
   [/^דירוג (\d) מתוך 5$/, "Rating $1 of 5", "تقييم $1 من 5"],
   [/^([\d,]+) עסקים ונקודות מכירה בישראל — טלפון, כתובת ו-Waze מוכנים מהיום הראשון$/, "$1 businesses and points of sale in Israel, with phone, address and Waze", "$1 مصلحة ونقطة بيع في إسرائيل، مع الهاتف والعنوان وWaze"],
 ];

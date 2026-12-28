@@ -9,7 +9,7 @@ import { PRICE_LIST_EFFECTIVE, PRICES } from "../config/prices";
  */
 export const FLAT_PRICE_RETIRED = true;
 
-/** Default list prices (ILS, VAT included). Admin overrides live in D1. */
+/** Default list prices (ILS, final price). Admin overrides live in D1. */
 export interface PricedService {
   serviceId: string;
   labelHe: string;

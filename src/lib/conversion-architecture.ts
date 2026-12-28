@@ -227,7 +227,7 @@ export const CONVERSION_OFFERS: Record<string, { audience: Audience; offers: Cro
         description: "החלטתם לפתוח טריטוריה או ענף חדש? מאגר אסטרטגי של עסקים ומפעלים לתכנון סבב השטח הראשון.",
         ctaLabel: "למאגר",
         ctaHref: "/database/",
-        priceNote: `${PRICES.database_access} ₪ כולל מע״מ לקטגוריה`,
+        priceNote: `${PRICES.database_access} ₪ מחיר סופי לקטגוריה`,
         priceServiceId: "database_access",
       },
       {

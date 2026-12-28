@@ -149,8 +149,9 @@ import { DIGITAL_PRODUCT_CANCELLATION_NOTICE } from "../content/disclaimers";
         )}
       </div>
       <p class="text-sm font-bold text-slate-900 mb-2.5">
-        משלמים בכרטיס אשראי רגיל או ב-PayPal — לא חייבים חשבון PayPal.
+        <span data-pay-intro>משלמים בכרטיס אשראי רגיל או ב-PayPal — לא חייבים חשבון PayPal.</span>
       </p>
+      <div data-clearing hidden></div>
       <div
         id={boxId}
         class="card-pay-slot paypal-buttons-slot"
@@ -370,6 +371,11 @@ import { DIGITAL_PRODUCT_CANCELLATION_NOTICE } from "../content/disclaimers";
       /* the box still shows the launch price */
     }
   })();
+</script>
+
+<script>
+  import { mountClearing } from "../scripts/clearing-box";
+  document.querySelectorAll<HTMLElement>("[data-payment-widget]").forEach(mountClearing);
 </script>
 
 <script
@@ -723,6 +729,128 @@ import { DIGITAL_PRODUCT_CANCELLATION_NOTICE } from "../content/disclaimers";
       }
     }
 
+    // Opens the order on the server: product, price and coupon are decided there.
+    function openSiteOrder() {
+              try {
+                return fetch("/api/paypal/create-order", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    serviceId: serviceId,
+                    quantity: liveQuantity(),
+                    region:
+                      serviceId === "database_access"
+                        ? sessionStorage.getItem("db-unlock-region") || ""
+                        : undefined,
+                    category:
+                      serviceId === "database_access"
+                        ? sessionStorage.getItem("db-unlock-category") || ""
+                        : undefined,
+                    coupon: activeCoupon || undefined,
+                    selfHelpAck: !!(ackBox() && ackBox().checked),
+                    ackVersion:
+                      (ackBox() && ackBox().getAttribute("data-ack-version")) ||
+                      undefined,
+                    requestId:
+                      (sessionKey
+                        ? sessionStorage.getItem(sessionKey)
+                        : null) || undefined,
+                  }),
+                })
+                  .then(function (res) {
+                    return res.json().then(function (data) {
+                      if (!res.ok || !data || !data.id) {
+                        var userErr =
+                          (data && (data.userMessage || data.error)) ||
+                          "חלה שגיאה ביצירת ההזמנה בפייפל.";
+                        showError(userErr);
+                        throw new Error(userErr);
+                      }
+                      return data.id;
+                    });
+                  })
+                  .catch(function (err) {
+                    showError(
+                      err && err.message
+                        ? err.message
+                        : "חלה תקלה זמנית. אנא נסו שוב או פנו אלינו.",
+                    );
+                    throw err;
+                  });
+              } catch (e) {
+                showError(
+                  "שגיאה מקומית ביצירת הזמנה. אנא רעננו את העמוד או פנו אלינו.",
+                );
+                return Promise.reject(e);
+              }
+    }
+
+    // Tells the server the order was paid; the server checks that itself and opens the service.
+    function confirmSiteOrder(orderId) {
+                    const serviceRequestId = sessionKey
+                      ? sessionStorage.getItem(sessionKey)
+                      : null;
+                    return fetch("/api/paypal/confirm-capture", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        orderId: orderId,
+                        itemName: itemName,
+                        serviceRequestId: serviceRequestId || undefined,
+                        region:
+                          serviceId === "database_access"
+                            ? sessionStorage.getItem("db-unlock-region") || ""
+                            : undefined,
+                        category:
+                          serviceId === "database_access"
+                            ? sessionStorage.getItem("db-unlock-category") || ""
+                            : undefined,
+                      }),
+                    })
+                      .then(function (res) {
+                        return res.json();
+                      })
+                      .then(function (result) {
+                        if (!result || !result.verified) {
+                          showError(
+                            result && result.error
+                              ? result.error
+                              : "התשלום עבר אך דורש אימות נוסף. נציג יבדוק זאת ידנית.",
+                          );
+                          return;
+                        }
+                        showPaidSuccess(result.paymentRef, result);
+                      })
+                      .catch(function () {
+                        showError(
+                          "התשלום עבר אך התעכב באימות השרת. פנו אלינו בטופס יצירת קשר ונשלים את ההזמנה.",
+                        );
+                      });
+    }
+
+    // For scripts/clearing-box.ts (card and Bit through Invoice4U), when Oded turned it on for this service.
+    widget.__clearing = {
+      boxId: boxId,
+      serviceId: serviceId,
+      needsRequest: !!sessionKey,
+      hasRequest: function () {
+        return !!linkedRequestId();
+      },
+      preflight: preflightOk,
+      open: openSiteOrder,
+      confirm: confirmSiteOrder,
+      error: showError,
+      clearError: function () {
+        hideEl(errorMsg);
+      },
+      // The box works even if PayPal's buttons never load.
+      ready: function () {
+        paymentState = "ready";
+        hideEl(errorMsg);
+        if (fallbackCta) fallbackCta.style.display = "none";
+      },
+    };
+
     function showFallback() {
       if (fallbackCta) {
         fallbackCta.style.display = "flex";
@@ -890,103 +1018,14 @@ import { DIGITAL_PRODUCT_CANCELLATION_NOTICE } from "../content/disclaimers";
                   }),
                 );
               } catch (_) {}
-              try {
-                return fetch("/api/paypal/create-order", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({
-                    serviceId: serviceId,
-                    quantity: liveQuantity(),
-                    region:
-                      serviceId === "database_access"
-                        ? sessionStorage.getItem("db-unlock-region") || ""
-                        : undefined,
-                    category:
-                      serviceId === "database_access"
-                        ? sessionStorage.getItem("db-unlock-category") || ""
-                        : undefined,
-                    coupon: activeCoupon || undefined,
-                    selfHelpAck: !!(ackBox() && ackBox().checked),
-                    ackVersion:
-                      (ackBox() && ackBox().getAttribute("data-ack-version")) ||
-                      undefined,
-                    requestId:
-                      (sessionKey
-                        ? sessionStorage.getItem(sessionKey)
-                        : null) || undefined,
-                  }),
-                })
-                  .then(function (res) {
-                    return res.json().then(function (data) {
-                      if (!res.ok || !data || !data.id) {
-                        var userErr =
-                          (data && (data.userMessage || data.error)) ||
-                          "חלה שגיאה ביצירת ההזמנה בפייפל.";
-                        showError(userErr);
-                        throw new Error(userErr);
-                      }
-                      return data.id;
-                    });
-                  })
-                  .catch(function (err) {
-                    showError(
-                      err && err.message
-                        ? err.message
-                        : "חלה תקלה זמנית. אנא נסו שוב או פנו אלינו.",
-                    );
-                    throw err;
-                  });
-              } catch (e) {
-                showError(
-                  "שגיאה מקומית ביצירת הזמנה. אנא רעננו את העמוד או פנו אלינו.",
-                );
-                return Promise.reject(e);
-              }
+              return openSiteOrder();
             },
             onApprove: function (data, actions) {
               try {
                 return actions.order
                   .capture()
                   .then(function () {
-                    const serviceRequestId = sessionKey
-                      ? sessionStorage.getItem(sessionKey)
-                      : null;
-                    return fetch("/api/paypal/confirm-capture", {
-                      method: "POST",
-                      headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify({
-                        orderId: data.orderID,
-                        itemName: itemName,
-                        serviceRequestId: serviceRequestId || undefined,
-                        region:
-                          serviceId === "database_access"
-                            ? sessionStorage.getItem("db-unlock-region") || ""
-                            : undefined,
-                        category:
-                          serviceId === "database_access"
-                            ? sessionStorage.getItem("db-unlock-category") || ""
-                            : undefined,
-                      }),
-                    })
-                      .then(function (res) {
-                        return res.json();
-                      })
-                      .then(function (result) {
-                        if (!result || !result.verified) {
-                          showError(
-                            result && result.error
-                              ? result.error
-                              : "התשלום עבר אך דורש אימות נוסף. נציג יבדוק זאת ידנית.",
-                          );
-                          return;
-                        }
-                        showPaidSuccess(result.paymentRef, result);
-                      })
-                      .catch(function () {
-                        showError(
-                          "התשלום עבר אך התעכב באימות השרת. פנו אלינו בטופס יצירת קשר ונשלים את ההזמנה.",
-                        );
-                      });
+                    return confirmSiteOrder(data.orderID);
                   })
                   .catch(function (captureErr) {
                     console.error("[PayPal] capture rejected:", captureErr);
@@ -1298,4 +1337,24 @@ import { DIGITAL_PRODUCT_CANCELLATION_NOTICE } from "../content/disclaimers";
     padding: 0 !important;
     box-shadow: none !important;
   }
+</style>
+
+<style is:global>
+  /* card goes through the clearing company: PayPal keeps only its own account button, and Amex is not accepted there */
+  [data-clearing-on] .payment-card-slot, [data-clearing-on] .payment-paypal-slot > div:first-child, [data-clearing-on] .trust-badge[title^="American"] { display: none !important; }
+  .clr { display: grid; gap: 12px; margin-bottom: 14px; }
+  .clr label { display: block; font-size: 0.95rem; font-weight: 700; color: #222120; }
+  .clr input { display: block; width: 100%; min-height: 50px; margin-top: 4px; padding: 10px 14px; border: 2px solid #85837a; border-radius: 6px; background: #fff; color: #222120; font: inherit; font-size: 16px; font-weight: 400; }
+  .clr input[dir="ltr"] { text-align: left; }
+  .clr input:focus-visible, .clr button:focus-visible, .clr-panel :focus-visible { outline: 3px solid #222120; outline-offset: 2px; }
+  .clr-pay { display: grid; gap: 14px; margin-top: 4px; }
+  .clr-pay button { min-height: 60px; border: 0; border-radius: 8px; background: #3f4a28; color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 6px 0 #2a321a, 0 14px 18px -8px rgb(34 33 32 / 0.5); font: inherit; font-size: 1.15rem; font-weight: 800; cursor: pointer; transition: transform 0.12s, box-shadow 0.12s; }
+  .clr-pay button:active { transform: translateY(5px); box-shadow: 0 1px 0 #2a321a; }
+  .clr p { margin: 0; }
+  .clr-safe { margin-top: 6px !important; font-size: 0.95rem; font-weight: 700; color: #222120; }
+  .clr-or { font-size: 0.9rem; color: #54524c; }
+  .clr-panel { position: fixed; z-index: 9999; inset: auto 16px 24px; max-width: 560px; margin-inline: auto; padding: 20px 24px; border-top: 5px solid #3f4a28; background: #fff; color: #222120; box-shadow: 0 20px 50px -10px rgb(34 33 32 / 0.55); font-size: 1.05rem; line-height: 1.55; }
+  .clr-panel p { margin: 0 0 10px; font-weight: 700; }
+  .clr-panel a, .clr-panel button { display: inline-flex; align-items: center; min-height: 44px; margin-inline-end: 18px; border: 0; padding: 0; background: none; color: #3f4a28; font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) { .clr-pay button { transition: none; } }
 </style>

@@ -65,9 +65,9 @@ export const PRICES = {
 
 export type PriceId = keyof typeof PRICES;
 
-/** "49 ₪ כולל מע״מ" for a catalog id, for static page text (the live amount may differ only by a newer admin override). */
+/** "49 ₪ מחיר סופי" for a catalog id, for static page text (the live amount may differ only by a newer admin override). */
 export function priceLabel(id: PriceId): string {
-  return `${PRICES[id]} ₪ כולל מע״מ`;
+  return `${PRICES[id]} ₪ מחיר סופי`;
 }
 
 /** Catalog ids that are not sold on the site (see the comments above): left out of the schema price range. */

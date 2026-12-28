@@ -285,7 +285,7 @@ export class EmailService {
           <p style="font-size: 14px;"><strong>לכבוד:</strong> ${payload.customerName} (${payload.customerEmail})</p>
           <p style="font-size: 14px;"><strong>מזהה תשלום:</strong> ${payload.paymentId}</p>
           <p style="font-size: 14px;"><strong>תיאור השירות/פריט:</strong> ${payload.itemName}</p>
-          <p style="font-size: 16px; font-weight: bold; color: #f4a236;"><strong>סכום ששולם (כולל מע"מ כחוק):</strong> ${payload.amountPaid}</p>
+          <p style="font-size: 16px; font-weight: bold; color: #f4a236;"><strong>סכום ששולם:</strong> ${payload.amountPaid}</p>
           <p style="font-size: 12px; color: #6b7280;">אמצעי תשלום: ${payload.paymentMethod}</p>
 
           <div style="background-color: #f5f4f0; border-right: 4px solid #f4a236; padding: 15px; margin: 20px 0; font-size: 13px; border-radius: 8px;">
