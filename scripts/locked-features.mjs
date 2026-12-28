@@ -86,6 +86,7 @@ for (const f of ["src/lib/service-prices.ts", "src/lib/marketing/facebook-make-q
     ["src/content/lecture-page.ts", "מה אתם הייתם עושים?", "the lecture page gives answers again instead of the six questions (27.12.2026)"],
     ["src/content/lecture-page.ts", "כמה צלצולים עד שהמכירה מתה?", "the six lecture questions were changed (27.12.2026)"],
     ["src/components/OdedAssistantWidget.astro", "onHome", "the assistant no longer opens on the home page"],
+    ["src/components/ArabicServiceStub.astro", "<FillNote", "the fill-carefully note is gone from the Arabic service pages"],
     ["src/components/ServiceStartShell.astro", "<FillNote", "the \"not an ordinary form, prefer a computer\" note is gone from the document services (28.12.2026)"],
     ["src/components/CvServicePage.astro", "<FillNote", "the fill-carefully note is gone from the CV form"],
     ["src/components/CvServicePage.astro", "translateRest(ui)", "the CV page leaves Hebrew buttons in Arabic and English again"],
