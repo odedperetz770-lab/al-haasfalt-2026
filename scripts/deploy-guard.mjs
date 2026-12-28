@@ -31,6 +31,12 @@ if (!paymentGateHasSlot(read("src/components/PaymentGate.astro"))) {
   fail('src/components/PaymentGate.astro must contain "<slot" or the wrapped ServicePaymentBox disappears');
 }
 
+// 28.12.2026: an edit deleted a function header in worker.ts. The build passed and the endpoint answered 500 on the
+// live site. Type errors in the worker stop the deploy.
+const tsc = spawnSync(process.execPath, [join(root, "node_modules/typescript/bin/tsc"), "--noEmit", "-p", root, "--pretty", "false"], { encoding: "utf8" });
+const typeErrors = `${tsc.stdout || ""}`.split("\n").filter((l) => /^src[\\/]worker\.ts.*error TS/.test(l));
+if (tsc.error || typeErrors.length) fail(`worker.ts has type errors:\n${tsc.error ? tsc.error.message : typeErrors.join("\n")}`);
+
 const header = read("src/components/Header.astro");
 if (/ניהול CRM|Backoffice/.test(header)) fail("public Header still links CRM Backoffice");
 if (/NASA/.test(header)) fail("NASA must not appear in public Header");

@@ -9147,6 +9147,18 @@ async function handleMatchStatusSubmit(token: string, request: Request, env: Env
     else await touchMatchEmployerJob(env.DB, record.id);
   }
 
+  const message = action === "close" ? "הוסר מהמאגר. תודה שעדכנת." : "תודה, הפרופיל ממשיך להיות פעיל.";
+  return new Response(
+    `<!doctype html><html dir="rtl" lang="he"><head><meta charset="utf-8"><title>עודכן - MATCH</title></head>
+    <body style="font-family:sans-serif;max-width:480px;margin:60px auto;padding:0 20px;text-align:center;">
+      <h2>${message}</h2>
+    </body></html>`,
+    { headers: HTML_HEADERS },
+  );
+}
+
+async function handleSubmitMatchCandidate(request: Request, env: Env): Promise<Response> {
+  const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
   if (isRateLimited(ip)) return Response.json({ error: "יותר מדי בקשות. נסו שוב בעוד כמה דקות." }, { status: 429 });
   if (!env.DB) return Response.json({ error: "המערכת לא זמינה כרגע." }, { status: 503 });
 
@@ -11596,9 +11608,11 @@ async function activatePaidServiceRequest(
         jobHighlights: p.jobHighlights || "",
       });
       const mail = renderInterviewPackEmailHtml({ contactName: sr.contact_name || "", pack });
-      if (sr.contact_email) {
-        await sendEmail(env, { to: sr.contact_email, subject: mail.subject, html: mail.html }).catch(() => null);
-      }
+      const sent = sr.contact_email
+        ? await sendEmail(env, { to: sr.contact_email, subject: mail.subject, html: mail.html }).catch(() => null)
+        : null;
+      // Paid but not delivered: never marked as completed, and Oded is told (28.12.2026).
+      if (!sent?.ok) throw new Error("the email with the pack was not sent");
       const nowIso = new Date().toISOString();
       await env.DB.prepare("UPDATE service_requests SET status = 'COMPLETED', delivered_at = ?, updated_at = ? WHERE id = ?")
         .bind(nowIso, nowIso, sr.id).run();
@@ -11608,6 +11622,10 @@ async function activatePaidServiceRequest(
       }).catch(() => null);
     } catch (e) {
       console.error("[cv_interview_pack] auto-delivery failed", e);
+      await notifyOpsRecipients(env, {
+        subject: `שולם ולא נמסר: ערכת הכנה לראיון — ${sr.contact_name}`,
+        html: `<div dir="rtl">הלקוח/ה ${escapeHtml(sr.contact_name || "")} (${escapeHtml(sr.contact_email || "")}) שילם/ה והערכה לא נשלחה. מספר בקשה: ${escapeHtml(sr.id)}. צריך לשלוח ידנית.</div>`,
+      }).catch(() => null);
     }
     return;
   }
@@ -14392,7 +14410,6 @@ const worker = {
       }
       const id = await createServiceRequest(env.DB, {
         serviceType: "cv_interview_pack",
-        status: "AWAITING_PAYMENT",
         contactName: fullName,
         contactEmail,
         contactPhone: "",

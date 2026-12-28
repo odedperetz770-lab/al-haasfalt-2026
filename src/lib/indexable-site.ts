@@ -9,6 +9,11 @@ import { SMALL_CLAIM_GUIDES } from "../data/small-claim-guides.ts";
 export type IndexableLink = { href: string; title: string };
 
 export const INDEX_ALIASES_TO_DROP = [
+  // Order feedback (noindex) and three old template addresses that redirect (28.12.2026).
+  "/feedback",
+  "/templates/b2b-sales-nda-agreement",
+  "/templates/memorandum-of-understanding",
+  "/templates/residential-lease-agreement",
   "/match",
   // Private order-lookup area (noindex since 27.11.2026: it was showing in Search Console).
   "/account",
