@@ -85,6 +85,11 @@ for (const f of ["src/lib/service-prices.ts", "src/lib/marketing/facebook-make-q
     ["src/lib/right-timing-ai-analysis.ts", "timeReading", "the crossroads report lost its timing section"],
     ["src/content/lecture-page.ts", "מה אתם הייתם עושים?", "the lecture page gives answers again instead of the six questions (27.12.2026)"],
     ["src/content/lecture-page.ts", "כמה צלצולים עד שהמכירה מתה?", "the six lecture questions were changed (27.12.2026)"],
+    ["src/components/ServiceStartShell.astro", "<FillNote", "the \"not an ordinary form, prefer a computer\" note is gone from the document services (28.12.2026)"],
+    ["src/components/CvServicePage.astro", "<FillNote", "the fill-carefully note is gone from the CV form"],
+    ["src/components/CvServicePage.astro", "translateRest(ui)", "the CV page leaves Hebrew buttons in Arabic and English again"],
+    ["src/components/CvTemplatePicker.astro", "data-thumb={tmpl.id}", "the CV gallery shows drawings instead of the real designs"],
+    ["src/components/CvFullPreview.astro", "cv.photo = paid ? undefined : SAMPLE_CV.photo", "choosing a photo no longer shows its place in the CV preview"],
     ["src/pages/index.astro", "hv-fill", "the last row of the services grid can have an empty square again"],
   ];
   for (const [f, s, msg] of need) if (!src(f).includes(s)) bad(msg);

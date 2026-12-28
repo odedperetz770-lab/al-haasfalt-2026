@@ -196,13 +196,13 @@ li { margin-block: 0.12em }
 const THEMES: Record<CvTemplate, string> = {
   /* Dark header band, amber role, sidebar tinted. */
   classic: `
-:root { --ink:#18181B; --muted:#5b6476; --accent:#2563EB; --band:#18181B; --bandInk:#F8FAFC; --side:#f3f5f8; --chip:#e4e8ef; --rule:#E2E8F0 }
+:root { --ink:#18181B; --muted:#5b6476; --accent:#2563EB; --band:#33445C; --bandInk:#F8FAFC; --side:#f3f5f8; --chip:#e4e8ef; --rule:#E2E8F0 }
 .hero { background: var(--band); color: var(--bandInk); padding: 11mm 13mm 9mm; display: flex; gap: 8mm; align-items: center }
 .hero .who { flex: 1; min-width: 0; display: grid; gap: 1.6mm }
 .hero h1 { font-size: 25pt; font-weight: 800; letter-spacing: -0.01em; line-height: 1.05; color: var(--bandInk) }
-.hero .label { color: #2563EB; font-weight: 700; font-size: 12pt }
+.hero .label { color: #CFE0FF; font-weight: 700; font-size: 12pt }
 .hero .contact { color: #F8FAFC; font-size: 0.92em }
-.hero .photo { width: 30mm; height: 30mm; border: 1mm solid #2563EB }
+.hero .photo { width: 30mm; height: 30mm; border: 1mm solid #CFE0FF }
 .summary { padding: 6mm 13mm 0; color: var(--ink) }
 .body { display: grid; grid-template-columns: 1fr 58mm; gap: 8mm; padding: 6mm 13mm 10mm }
 .body .side { background: var(--side); border-radius: 3mm; padding: 5mm; display: grid; gap: 5mm; align-content: start }
@@ -250,7 +250,7 @@ h2 { font-family: "Frank Ruhl Libre", "Noto Sans Arabic", "David", Georgia, seri
 .hero::after { content: ""; position: absolute; inset-inline: 13mm; bottom: 4.5mm; height: 0.9mm; background: repeating-linear-gradient(to left, var(--gold) 0 7mm, transparent 7mm 12mm) }
 .hero .who { flex: 1; min-width: 0; display: grid; gap: 1.6mm }
 .hero h1 { font-size: 25pt; font-weight: 900; line-height: 1.05; letter-spacing: -0.01em; color: #F8FAFC }
-.hero .label { color: var(--gold); font-weight: 700; font-size: 12pt }
+.hero .label { color: #9DBDFF; font-weight: 700; font-size: 12pt }
 .hero .contact { color: #F8FAFC; font-size: 0.92em }
 .hero .photo { width: 29mm; height: 29mm; border: 0.8mm solid #F8FAFC }
 .summary { padding: 6mm 13mm 0 }
@@ -369,13 +369,13 @@ h2 { font-size: 10.5pt; font-weight: 900; color: var(--band); margin-bottom: 2mm
 `,
   /* Senior track: full warm dark band with the name, gold/amber rule, key numbers in a 2px gold-framed dark box before experience. */
   boardroom: `
-:root { --ink:#2E2118; --muted:#55617a; --accent:#B5533C; --band:#2E2118; --gold:#B5533C; --amber-gold:#B5533C; --card-bg:#2E2118; --chip:#eef1f6; --rule:#E2D6C2; --soft:#faf7ee }
+:root { --ink:#2E2118; --muted:#55617a; --accent:#B5533C; --band:#4B372A; --gold:#B5533C; --amber-gold:#E8A48F; --card-bg:#4B372A; --chip:#eef1f6; --rule:#E2D6C2; --soft:#faf7ee }
 .hero { background: var(--band); color: #F3EBDD; padding: 12mm 14mm 9mm; display: flex; gap: 7mm; align-items: center; border-bottom: 1.4mm solid var(--gold) }
 .hero .who { flex: 1; min-width: 0; display: grid; gap: 1.8mm }
 .hero h1 { font-size: 26pt; font-weight: 900; line-height: 1.05; letter-spacing: -0.01em; color: #F3EBDD }
-.hero .label { color: var(--gold); font-weight: 700; font-size: 12pt }
+.hero .label { color: #F0B79F; font-weight: 700; font-size: 12pt }
 .hero .contact { color: #F3EBDD; font-size: 0.9em }
-.hero .contact .ic { color: var(--gold) }
+.hero .contact .ic { color: #F0B79F }
 .hero .photo { width: 27mm; height: 27mm; border: 0.8mm solid var(--gold) }
 .summary { padding: 5mm 14mm 0; font-size: 1.03em }
 .achv { margin: 4mm 14mm 0; border: 2px solid var(--amber-gold); background: var(--band); color: #F3EBDD; border-radius: 4px; padding: 3.5mm 5mm; display: grid; gap: 1.5mm }
@@ -391,7 +391,7 @@ h2 { font-size: 10.5pt; font-weight: 900; color: var(--band); margin-bottom: 2mm
 `,
   /* Senior, single column (ATS-friendly order): warm name, gold/amber rule, full-width dark strip with gold figures. */
   summit: `
-:root { --ink:#2E2118; --muted:#55617a; --accent:#B5533C; --navy:#2E2118; --gold:#B5533C; --amber-gold:#B5533C; --card-bg:#2E2118; --chip:#eef1f6; --rule:#E2D6C2; --soft:#faf7ee }
+:root { --ink:#2E2118; --muted:#55617a; --accent:#B5533C; --navy:#2E2118; --gold:#B5533C; --amber-gold:#E8A48F; --card-bg:#4B372A; --chip:#eef1f6; --rule:#E2D6C2; --soft:#faf7ee }
 .hero { padding: 13mm 14mm 4mm; display: flex; gap: 7mm; align-items: center; border-bottom: 0.9mm solid var(--gold) }
 .hero .who { flex: 1; min-width: 0; display: grid; gap: 1.6mm }
 .hero h1 { font-size: 26pt; font-weight: 900; line-height: 1.05; color: var(--navy) }
@@ -502,7 +502,7 @@ h2 { font-size: 10.5pt; font-weight: 800; color: var(--band); text-transform: up
 `,
   /* Hybrid: two columns; each heading shows a small English mirror line when the CV is Hebrew. */
   hybrid: `
-:root { --ink:#2E2118; --muted:#6B5A4C; --accent:#5B6B3A; --band:#2E2118; --bandInk:#F3EBDD; --side:#F3EBDD; --chip:#FFFBF4; --rule:#E2D6C2 }
+:root { --ink:#2E2118; --muted:#6B5A4C; --accent:#5B6B3A; --band:#4A5730; --bandInk:#F3EBDD; --side:#F3EBDD; --chip:#FFFBF4; --rule:#E2D6C2 }
 .hero { background: var(--band); color: var(--bandInk); padding: 10mm 13mm 8mm; display: flex; gap: 7mm; align-items: center }
 .hero .who { flex: 1; min-width: 0; display: grid; gap: 1.4mm }
 .hero h1 { font-size: 24pt; font-weight: 800; line-height: 1.05; color: var(--bandInk) }

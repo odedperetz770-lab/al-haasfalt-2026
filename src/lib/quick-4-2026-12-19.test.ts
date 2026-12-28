@@ -38,7 +38,8 @@ test("blog: one lecture card at the end of field-sales posts, no lecture upsell 
   assert.ok(!blog.includes("<LectureBanner"), "the compact LectureBanner is gone from posts");
   assert.equal((blog.match(/<LectureEndCard \/>/g) || []).length, 1);
   assert.ok(blog.includes('pillar === "sales" && <LectureEndCard />'));
-  assert.ok(blog.includes('articleBanners.inline !== "lectures"'));
+  // The box inside the article is ContextualCtaBox since 28.12.2026; field-sales posts already end with the lecture card.
+  assert.ok(blog.includes('hideLectureBanner={hideLectureBanner || pillar === "sales"}'));
   assert.ok(blog.includes('articleBanners.bottom !== "lectures"'));
   const card = read("src/components/lecture/LectureEndCard.astro");
   assert.ok(card.includes("להזמנת הרצאה"));

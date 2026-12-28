@@ -20,6 +20,9 @@ export const SMALL_CLAIMS_STATUTORY_CAP_ILS = SMALL_CLAIMS_CEILING_ILS;
 export const MANDATORY_SELF_HELP_FOOTER =
   "מסמך זה הופק אוטומטית באמצעות מערכת טכנולוגית (Self-Help) באתר 'על האספלט'. המסמך מהווה טיוטה להמחשה בלבד, אינו בגדר ייעוץ משפטי, והאחריות על הגשתו ודיוקו חלה על המשתמש בלבד.";
 
+/** Title of the facts section; the free preview finds the section by it. */
+const FACTS_HEADING = "מה קרה";
+
 export interface PartyDetails {
   name: string;
   id_number?: string;
@@ -181,7 +184,7 @@ export function processSmallClaimOrDefense(
   }
 
   sections.push({
-    heading: isDefendant ? "מה קרה, לפי הגרסה שלי" : "מה קרה",
+    heading: isDefendant ? `${FACTS_HEADING}, לפי הגרסה שלי` : FACTS_HEADING,
     items: factsList.length > 0 ? factsList : ["[כאן כותבים במילים שלכם מה קרה, לפי סדר הזמנים]"],
   });
 
@@ -309,6 +312,10 @@ export function processSmallClaimOrDefense(
   </style>
 </head>
 <body>
+  <div class="watermark-banner">
+    ⚠️ ${MANDATORY_SELF_HELP_FOOTER}
+  </div>
+
   <div class="court-header">
     <p class="court-title">${threatType === "demand_letter" || threatType === "collection_notice" ? docTitle : `ב${courtName}`}</p>
     <div style="font-size: 14pt; font-weight: bold; text-decoration: underline; margin-top: 10px;">${docTitle}</div>
@@ -338,7 +345,7 @@ export function processSmallClaimOrDefense(
     isCourtClaim
       ? `<div style="margin: 22px 0; padding: 12px 14px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; font-size: 10.5pt;">
     <strong>הצהרה לפי סעיף 60(ב) לחוק בתי המשפט [נוסח משולב], התשמ״ד-1984:</strong>
-    אני מצהיר/ה כי לא הגשתי יותר מחמש (5) תביעות קטנות בבית משפט זה במהלך השנה האחרונה.
+    אני מצהיר/ה כי הגשתי / לא הגשתי (מוחקים את המיותר) בשנה האחרונה יותר מחמש תביעות קטנות בבית משפט זה.
   </div>`
       : ""
   }
@@ -423,7 +430,8 @@ export function cutOnWordBoundary(text: string, share: number): string {
  * is produced only after payment. `structured_sections` keeps the titles with empty bodies.
  */
 export function buildPartialSmallClaimPreview(input: DualClaimProcessInput, full: DualClaimProcessOutput) {
-  const factsSection = full.structured_sections[1];
+  // By title, not by position: a section added before the facts (28.12.2026) emptied the free preview.
+  const factsSection = full.structured_sections.find((sec) => sec.heading.includes(FACTS_HEADING));
   const factsText = (factsSection?.items ?? []).join(" ");
   const factsHead = escHtml(cutOnWordBoundary(factsText, PARTIAL_PREVIEW_FACTS_SHARE));
   const isDefendant = input.role === "defendant";

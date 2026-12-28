@@ -2,6 +2,7 @@
 import FileUpload from "./FileUpload.astro";
 import AnswerFirst from "./AnswerFirst.astro";
 import ServicePhoto from "./ServicePhoto.astro";
+import FillNote from "./FillNote.astro";
 import { PRICES, priceLabel } from "../config/prices";
 import ServiceFaqShort from "./ServiceFaqShort.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -341,6 +342,8 @@ import LineIcon from "./LineIcon.astro";
               class="mb-4 rounded-[10px] border-2 border-[#3F4A28] bg-[#e8f0fb] px-4 py-3 text-sm font-extrabold text-[#333C20]"
               role="status"
             ></div>
+
+            <FillNote kind="cv" />
 
             <!-- The chosen path, with a way to switch it (the radios in the form stay the one state) -->
             <div
@@ -1347,9 +1350,9 @@ import LineIcon from "./LineIcon.astro";
               <div class="mb-2.5 flex flex-wrap gap-1.5" role="group" aria-label="החלפת תבנית מהירה" data-cv-quick-templates>
                 {[
                   { id: "classic", label: "קלאסי" },
-                  { id: "modern", label: "מודרני" },
-                  { id: "executive", label: "בכירים" },
-                  { id: "minimal", label: "נקי" },
+                  { id: "clean", label: "מודרני" },
+                  { id: "boardroom", label: "בכירים" },
+                  { id: "monochrome", label: "נקי" },
                 ].map((t) => (
                   <button
                     type="button"
@@ -1360,6 +1363,7 @@ import LineIcon from "./LineIcon.astro";
                   </button>
                 ))}
               </div>
+              <p id="cv-live-photo-note" class="mb-2 text-xs font-bold text-[#8F3F2C]" hidden></p>
               <div
                 id="cv-live-stage"
                 dir="ltr"
@@ -1393,6 +1397,10 @@ import LineIcon from "./LineIcon.astro";
                 }
                 var inp = document.getElementById("cv-selected-template");
                 if (inp && inp.value) syncActive(inp.value);
+                // Chosen in the gallery: the buttons follow (none is marked when the design is not one of them).
+                document.addEventListener("cv-template-change", function (e) {
+                  if (e.detail && e.detail.id) syncActive(e.detail.id);
+                });
                 bar.addEventListener("click", function (e) {
                   var btn = e.target && e.target.closest ? e.target.closest("[data-quick-tmpl]") : null;
                   if (!btn) return;
@@ -1790,6 +1798,11 @@ import LineIcon from "./LineIcon.astro";
     line-height: 1.2 !important;
     margin: 0 !important;
   }
+  /* The sticky preview stops below the progress bar (it slid under it and lost its title). */
+  @media (min-width: 1024px) {
+    #cv-main:has(.cvf-bar:not([hidden])) #cv-live,
+    body:has(.cvf-bar:not([hidden])) #cv-live { top: calc(var(--cvf-top, 5rem) + 6rem); }
+  }
   .cvf-bar {
     position: sticky;
     top: var(--cvf-top, 0px);
@@ -2016,6 +2029,7 @@ import LineIcon from "./LineIcon.astro";
 </style>
 
 <script>
+  import { cvPageText } from "../data/cv-page-i18n";
   import { extractResumeText } from "../lib/resume-extract-client";
   import { extractCvIntakeFields } from "../lib/cv-intake-extract";
   import { parseJobAd, matchCvToJob } from "../lib/cv-job-match";
@@ -2555,6 +2569,49 @@ import LineIcon from "./LineIcon.astro";
     });
   }
 
+  /**
+   * Everything else on the page that still shows Hebrew (src/data/cv-page-i18n.ts), by exact text. The payment step has its
+   * own table above and the template picker its own texts. An observer covers text that scripts write later (step titles, price).
+   */
+  const restText = new WeakMap<Text, { he: string; out: string }>();
+  const REST_SKIP = "#cv-payment-step, #cv-template-picker, script, style, textarea, [data-cfp-dialog]";
+  function translateRest(ui: Ui) {
+    const root = document.querySelector("main");
+    if (!root) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
+      const now = n.nodeValue ?? "";
+      const kept = restText.get(n);
+      const he = kept && kept.out === now ? kept.he : now;
+      if (!/[\u05d0-\u05ea]/.test(he) || n.parentElement?.closest(REST_SKIP)) continue;
+      const tr = ui === "he" ? null : cvPageText(he, ui);
+      const out = tr === null ? he : (he.match(/^\s*/)?.[0] ?? "") + tr + (he.match(/\s*$/)?.[0] ?? "");
+      if (out !== now) n.nodeValue = out;
+      if (tr === null) restText.delete(n);
+      else restText.set(n, { he, out });
+    }
+    for (const attr of ["aria-label", "placeholder"])
+      root.querySelectorAll<HTMLElement>(`[${attr}]`).forEach((el) => {
+        if (el.closest(REST_SKIP)) return;
+        const store = attr === "placeholder" ? "restPh" : "restAria";
+        const now = el.getAttribute(attr) ?? "";
+        const he = el.dataset[store] ?? now;
+        const tr = ui === "he" ? he : cvPageText(he, ui);
+        if (tr === null || tr === now) return;
+        el.dataset[store] = he;
+        el.setAttribute(attr, tr);
+      });
+  }
+  let restQueued = false;
+  new MutationObserver(() => {
+    if (curUi === "he" || restQueued) return;
+    restQueued = true;
+    requestAnimationFrame(() => {
+      restQueued = false;
+      translateRest(curUi);
+    });
+  }).observe(document.querySelector("main") ?? document.body, { childList: true, characterData: true, subtree: true });
+
   const form = document.getElementById("cv-unified-form") as HTMLFormElement;
   const text = document.getElementById("cv-text") as HTMLTextAreaElement;
   const ad = document.getElementById("cv-job-ad") as HTMLTextAreaElement;
@@ -2614,6 +2671,18 @@ import LineIcon from "./LineIcon.astro";
     try {
       liveFrame.srcdoc = w.cvLivePreviewHtml(tpl);
     } catch {}
+    // "With a photo" was chosen, but this document has no place for one: say so instead of showing nothing.
+    const photoNote = document.getElementById("cv-live-photo-note");
+    if (photoNote) {
+      const wants = form?.querySelector<HTMLInputElement>('input[name="photoChoice"]:checked')?.value === "upload";
+      const noSlot = tpl === "ats" || tpl === "compact";
+      photoNote.hidden = !wants || !(noSlot || curUi === "en");
+      photoNote.textContent = curUi === "en"
+        ? "English CVs are produced without a photo."
+        : curUi === "ar"
+          ? "لا مكان لصورة في هذا القالب. اختر قالبًا آخر لإظهارها."
+          : "בתבנית הזו אין מקום לתמונה. בחרו תבנית אחרת כדי שהיא תופיע.";
+    }
   }
   function scheduleLive() {
     window.clearTimeout(liveTimer);
@@ -3237,6 +3306,7 @@ import LineIcon from "./LineIcon.astro";
         el.textContent = dict?.[id] ?? hebrewDefaults[id] ?? el.textContent;
     }
     applyI18n();
+    translateRest(ui);
     paintJobTitles();
     // The text-box hint depends on the mode as well as the language.
     setMode(
@@ -3644,6 +3714,8 @@ import LineIcon from "./LineIcon.astro";
       prev.src = photoData;
       prev.hidden = false;
     }
+    // The live preview, the full preview and the gallery wait for this event.
+    document.dispatchEvent(new CustomEvent("cv-photo-uploaded"));
     if (status) status.textContent = T("m_photo_ready");
   });
 

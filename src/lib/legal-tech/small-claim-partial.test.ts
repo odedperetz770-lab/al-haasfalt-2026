@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import {
+  MANDATORY_SELF_HELP_FOOTER,
+  processSmallClaimOrDefense,
   handleSmallClaimProcessEndpoint,
   PARTIAL_PREVIEW_LOCK_TEXT,
   PARTIAL_PREVIEW_WATERMARK,
@@ -47,5 +49,12 @@ for (const role of ["plaintiff", "defendant"] as const) {
 
 assert.equal(cutOnWordBoundary("אחד שתיים שלוש ארבע חמש שש", 0.5).endsWith("…"), true);
 assert.ok(!cutOnWordBoundary("אחד שתיים שלוש ארבע חמש שש", 0.5).includes("שש"));
+
+// 28.12.2026: the document never declares for the customer, and the self-help notice stands at its top.
+{
+  const doc = processSmallClaimOrDefense({ role: "plaintiff", plaintiff: { name: "א", address: "ב" }, defendant: { name: "ג", address: "ד" }, claim_amount_ils: 1000 }).document_html;
+  assert.ok(doc.includes("הגשתי / לא הגשתי"), "both options, the customer strikes one");
+  assert.ok(doc.indexOf(MANDATORY_SELF_HELP_FOOTER, doc.indexOf("<body>")) < doc.indexOf('<div class="court-header">'), "notice before the court header");
+}
 
 console.log("small-claim-partial tests passed");

@@ -52,6 +52,8 @@ const hebrewNameOf = (tmpl: CvTemplateCard) => HEBREW_TEMPLATE_NAMES[tmpl.id] ||
 const PRIMARY_IDS = new Set(["classic", "clean", "sidebar"]);
 const PRIMARY_TEMPLATES = TEMPLATES.filter((t) => PRIMARY_IDS.has(t.id));
 const EXTRA_TEMPLATES = TEMPLATES.filter((t) => !PRIMARY_IDS.has(t.id));
+// The "executive" design is hidden outside the senior track, so it is not counted there.
+const EXTRA_COUNT = EXTRA_TEMPLATES.length - (selectedTemplate === "executive" ? 0 : 1);
 ---
 
 <div
@@ -164,7 +166,7 @@ const EXTRA_TEMPLATES = TEMPLATES.filter((t) => !PRIMARY_IDS.has(t.id));
 
   <!-- 3 RECOMMENDED TEMPLATES (Hebrew names) -->
   <div
-    class="cv-tmpl-row flex gap-3 overflow-x-auto snap-x snap-mandatory -mx-2 px-2 pb-2 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible text-right"
+    class="cv-tmpl-row cv-tmpl-main flex gap-3 overflow-x-auto snap-x snap-mandatory -mx-2 px-2 pb-2 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible text-right"
     role="radiogroup"
     aria-label="תבניות קורות חיים מומלצות"
     data-pi-aria="tmpl_aria"
@@ -201,19 +203,7 @@ const EXTRA_TEMPLATES = TEMPLATES.filter((t) => !PRIMARY_IDS.has(t.id));
             </span>
           </div>
 
-          <div class="cv-thumb cv-thumb-static" aria-hidden="true" style={`--t-main:${tmpl.themeColor};--t-acc:${tmpl.accentColor};`}>
-            <div class="cv-mock-hdr" style={`background:${tmpl.themeColor};`}>
-              <span class="cv-mock-bar w-2/3 bg-white/90"></span>
-              <span class="cv-mock-bar w-1/2" style={`background:${tmpl.accentColor};`}></span>
-            </div>
-            <div class="cv-mock-body">
-              <div class="cv-mock-line w-5/6"></div>
-              <div class="cv-mock-line w-3/4"></div>
-              <div class="cv-mock-line w-4/5 mt-2"></div>
-              <div class="cv-mock-line w-2/3"></div>
-              <div class="cv-mock-line w-3/4 mt-2"></div>
-            </div>
-          </div>
+          <img class="cv-thumb-img" data-thumb={tmpl.id} src={`/images/cv-thumbs/${tmpl.id}-none.webp`} alt="" width="360" height="450" loading="lazy" decoding="async" />
           <a
             data-pv={tmpl.id}
             href={`${cvPreviewUrl(tmpl.id)}?photo=none`}
@@ -277,13 +267,14 @@ const EXTRA_TEMPLATES = TEMPLATES.filter((t) => !PRIMARY_IDS.has(t.id));
   <!-- EXTRA TEMPLATES INSIDE COLLAPSED "עוד עיצובים" -->
   <details class="mt-4 rounded-[9px] border border-[#E2E5E9] bg-[var(--color-ground)]/50 p-4" open={!PRIMARY_IDS.has(selectedTemplate) ? true : undefined}>
     <summary class="cursor-pointer list-none flex items-center justify-between min-h-[44px] text-sm font-extrabold text-[var(--color-ink)]">
-      <span>עוד עיצובים ({EXTRA_TEMPLATES.length})</span>
+      <span data-pi="more" data-pi-n={EXTRA_COUNT}>עוד עיצובים ({EXTRA_COUNT})</span>
       <span aria-hidden="true" class="text-base">+</span>
     </summary>
     <div
-      class="mt-3 cv-tmpl-row flex gap-3 overflow-x-auto snap-x snap-mandatory -mx-2 px-2 pb-2 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-4 sm:overflow-visible text-right"
+      class="mt-3 cv-tmpl-row cv-tmpl-more flex gap-3 overflow-x-auto snap-x snap-mandatory -mx-2 px-2 pb-2 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible text-right"
       role="radiogroup"
       aria-label="עוד עיצובים לקורות חיים"
+      data-pi-aria="more_aria"
     >
       {EXTRA_TEMPLATES.map((tmpl) => (
         <label
@@ -319,18 +310,7 @@ const EXTRA_TEMPLATES = TEMPLATES.filter((t) => !PRIMARY_IDS.has(t.id));
               </span>
             </div>
 
-            <div class="cv-thumb cv-thumb-static" aria-hidden="true" style={`--t-main:${tmpl.themeColor};--t-acc:${tmpl.accentColor};`}>
-              <div class="cv-mock-hdr" style={`background:${tmpl.themeColor};`}>
-                <span class="cv-mock-bar w-2/3 bg-white/90"></span>
-                <span class="cv-mock-bar w-1/2" style={`background:${tmpl.accentColor};`}></span>
-              </div>
-              <div class="cv-mock-body">
-                <div class="cv-mock-line w-5/6"></div>
-                <div class="cv-mock-line w-3/4"></div>
-                <div class="cv-mock-line w-4/5 mt-2"></div>
-                <div class="cv-mock-line w-2/3"></div>
-              </div>
-            </div>
+            <img class="cv-thumb-img" data-thumb={tmpl.id} src={`/images/cv-thumbs/${tmpl.id}-none.webp`} alt="" width="360" height="450" loading="lazy" decoding="async" />
             <a
               data-pv={tmpl.id}
               href={`${cvPreviewUrl(tmpl.id)}?photo=none`}
@@ -593,6 +573,8 @@ const EXTRA_TEMPLATES = TEMPLATES.filter((t) => !PRIMARY_IDS.has(t.id));
         "في قوالب ATS والأسود والأبيض والمضغوط يبقى التصميم بدون صورة.",
       ],
       tmpl_aria: ["תבניות קורות חיים", "CV templates", "قوالب السيرة الذاتية"],
+      more: ["עוד עיצובים ({n})", "More designs ({n})", "تصاميم أخرى ({n})"],
+      more_aria: ["עוד עיצובים לקורות חיים", "More CV designs", "تصاميم أخرى للسيرة الذاتية"],
       open: [
         "🔍 לצפייה בדוגמה מלאה",
         "🔍 View full example",
@@ -757,6 +739,7 @@ const EXTRA_TEMPLATES = TEMPLATES.filter((t) => !PRIMARY_IDS.has(t.id));
             (h40 && h40.textContent.trim()) || el.getAttribute("data-pi-name"),
           );
         }
+        if (el.hasAttribute("data-pi-n")) t = t.replace("{n}", el.getAttribute("data-pi-n"));
         el.textContent = t;
       });
       picker.querySelectorAll("[data-pi-aria]").forEach(function (el) {
@@ -890,6 +873,14 @@ const EXTRA_TEMPLATES = TEMPLATES.filter((t) => !PRIMARY_IDS.has(t.id));
               );
             }
           } catch (e) {}
+        });
+
+      // The thumbnails are real renders of each design, with and without a photo.
+      document
+        .querySelectorAll("#cv-template-picker img[data-thumb]")
+        .forEach(function (im) {
+          var next = "/images/cv-thumbs/" + im.getAttribute("data-thumb") + (isNone ? "-none" : "-upload") + ".webp";
+          if (im.getAttribute("src") !== next) im.setAttribute("src", next);
         });
 
       // Sync links in picker
@@ -1309,37 +1300,69 @@ const EXTRA_TEMPLATES = TEMPLATES.filter((t) => !PRIMARY_IDS.has(t.id));
   })();
 </script>
 
-<style>
-  .cv-thumb-static {
-    height: 120px;
-    border-radius: 6px;
-    border: 1px solid #e2e5e9;
-    background: #ffffff;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    margin-bottom: 0.5rem;
+<style is:global>
+  /* 28.12.2026: real page thumbnails and readable text at one size. From 640px the cards are wide, not thin and long:
+     the three recommended ones lie across the row (page beside text), the others stand two in a row. */
+  @media (min-width: 640px) {
+    #cv-template-picker .cv-tmpl-main { grid-template-columns: 1fr !important; gap: 0.75rem !important; }
+    #cv-template-picker .cv-tmpl-main .cv-tmpl-card { display: grid; grid-template-columns: 170px 1fr; column-gap: 1.1rem; align-content: start; }
+    #cv-template-picker .cv-tmpl-main .cv-tmpl-card > div:first-of-type { display: contents; }
+    #cv-template-picker .cv-tmpl-main .cv-tmpl-card > div > *,
+    #cv-template-picker .cv-tmpl-main .cv-tmpl-card > .cv-tmpl-for,
+    #cv-template-picker .cv-tmpl-main .cv-tmpl-card > .cv-selected-badge { grid-column: 2; }
+    #cv-template-picker .cv-tmpl-main .cv-tmpl-card .cv-thumb-img { grid-column: 1; grid-row: 1 / span 7; margin: 0; }
+    #cv-template-picker .cv-tmpl-main .cv-tmpl-card .cv-thumb-open { order: 0; justify-self: start; }
+    #cv-template-picker .cv-tmpl-more { grid-template-columns: 1fr 1fr !important; }
+    #cv-template-picker .cv-tmpl-more .cv-thumb-img { aspect-ratio: 1 / 1; }
   }
-  .cv-mock-hdr {
-    padding: 10px 10px 8px;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-  .cv-mock-bar {
+  #cv-template-picker .cv-thumb-img {
     display: block;
-    height: 5px;
-    border-radius: 3px;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: top;
+    border: 1px solid #e2d6c2;
+    border-radius: 6px;
+    background: #fff;
+    margin-bottom: 0.35rem;
   }
-  .cv-mock-body {
-    padding: 8px 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+  #cv-template-picker .cv-tmpl-card {
+    border-color: #e2d6c2;
+    padding: 0.75rem !important;
   }
-  .cv-mock-line {
-    height: 4px;
-    border-radius: 2px;
-    background: #cbd5e1;
+  #cv-template-picker .cv-tmpl-card:hover {
+    border-color: #5b6b3a;
+  }
+  #cv-template-picker .cv-tmpl-card:has(.cv-tmpl-input:checked),
+  #cv-template-picker .cv-tmpl-card.is-selected {
+    background-color: #eef0e6 !important;
+  }
+  #cv-template-picker .cv-check-indicator {
+    flex: 0 0 1.25rem;
+    height: 1.25rem;
+  }
+  #cv-template-picker .cv-tmpl-card h3 {
+    font-size: 16px !important;
+    line-height: 1.25 !important;
+    margin: 0 0 0.15rem !important;
+  }
+  #cv-template-picker .cv-tmpl-card [data-pk="tagline"] {
+    display: none;
+  }
+  #cv-template-picker .cv-tmpl-card [data-pk="description"],
+  #cv-template-picker .cv-tmpl-card .cv-tmpl-for,
+  #cv-template-picker .cv-tmpl-card .cv-tmpl-for * {
+    font-size: 14px !important;
+    line-height: 1.45 !important;
+    color: #4a4038 !important;
+  }
+  #cv-template-picker .cv-tmpl-card .cv-tmpl-for strong {
+    display: inline;
+    margin-inline-end: 0.25rem;
+  }
+  #cv-template-picker .cv-tmpl-card .cv-thumb-open {
+    font-size: 13px;
+    margin-bottom: 0;
   }
 </style>

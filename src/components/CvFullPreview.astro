@@ -139,7 +139,7 @@ const ordered = [
   import { formToCvData, previewGaps, type WorkRowInput } from "../lib/cv-form-to-model";
   import { renderCvHtml, normalizeCvFit, type CvFit, type CvTemplate } from "../lib/cv-templates";
   import { cvFontCss } from "../lib/cv-fonts";
-  import { SAMPLE_CV_EN, SAMPLE_CV_AR } from "../data/cv-sample";
+  import { SAMPLE_CV, SAMPLE_CV_EN, SAMPLE_CV_AR } from "../data/cv-sample";
 
   type Ui = "he" | "en" | "ar";
   const IDX: Record<Ui, number> = { he: 0, en: 1, ar: 2 };
@@ -184,15 +184,10 @@ const ordered = [
     "לפחות מקום עבודה אחד": ["At least one workplace", "مكان عمل واحد على الأقل"],
   };
   const SAMPLE_BY_LANG = { en: SAMPLE_CV_EN, ar: SAMPLE_CV_AR };
-  /** Light grey look of the sample text (shown while the form is still empty), shared by the dialog and the live preview. */
+  /** Lighter look of the sample document (shown while the form is still empty), shared by the dialog and the live preview. */
   const SAMPLE_CSS = `
-            body { color: #5E5C57 !important; }
-            p, li, .job-sum, .when, .tags span, .edu span, .plain li { color: #706E68 !important; opacity: 0.9 !important; }
-            h2, h3, .pos, .org, b, strong { color: #4A4844 !important; }
-            h1 { color: inherit !important; }
-            .hero h1 { color: var(--bandInk, #F2F1EE) !important; }
-            .hero .contact, .hero .contact * { color: inherit !important; }
-            .tags span { border-color: #D3D1CB !important; background: #FCFCFA !important; }
+            /* Lighter as a whole: recolouring the text hid the name on dark headers (it is a <p>). */
+            .page { opacity: 0.82; }
           `;
 
   function setup() {
@@ -394,21 +389,26 @@ const ordered = [
       stage.style.height = `${Math.round(pageH * scale + 12)}px`;
     };
 
+    /** Set once payment is verified: from then on nothing illustrative may enter the document. */
+    let paid = false;
+
     /** Builds the CV document of the form in the given template (the dialog and the live preview beside the form both use it). */
     const build = (tplId: string = current): string => {
       const cv = formToCvData(field, rows(), track());
       // Attach photo ONLY IF photoChoice is upload and an image was provided
       let photoChoice = "none";
       try {
-        photoChoice = sessionStorage.getItem("al_haasfalt_cv_photo_choice") ||
-          (document.querySelector<HTMLInputElement>('input[name="photoChoice"]:checked')?.value) || "none";
+        // The form's own choice first; the remembered one only where the page has no such field.
+        photoChoice = document.querySelector<HTMLInputElement>('input[name="photoChoice"]:checked')?.value ||
+          sessionStorage.getItem("al_haasfalt_cv_photo_choice") || "none";
       } catch {}
       if (photoChoice === "upload") {
         const photoImg = (document.getElementById("cvp-photo-preview-img") || document.getElementById("cv-photo-preview")) as HTMLImageElement | null;
         if (photoImg && !photoImg.hidden && !photoImg.classList.contains("hidden") && photoImg.src) {
           cv.photo = photoImg.src;
         } else {
-          cv.photo = undefined;
+          // No file yet: a neutral silhouette shows where the photo goes. Preview only, never in the paid document.
+          cv.photo = paid ? undefined : SAMPLE_CV.photo;
         }
       } else {
         cv.photo = undefined;
@@ -436,12 +436,12 @@ const ordered = [
       // Zero Hallucination: once the user starts typing, never invent metrics or achievements.
       if (isUsingSample && ui !== "he") {
         // English and Arabic previews use the same fictional person as /cv-preview/en and /cv-preview/ar.
-        Object.assign(cv, structuredClone(SAMPLE_BY_LANG[ui]), { photo: undefined, lang: ui });
+        Object.assign(cv, structuredClone(SAMPLE_BY_LANG[ui]), { photo: cv.photo, lang: ui });
         if (jobTitle) cv.targetJob = { title: jobTitle, company: jobCo || undefined };
       } else if (isUsingSample) {
         cv.basics.name = track() === "executive" ? "יובל אדלר (דוגמה)" : "אלון כרמלי (דוגמה)";
         cv.basics.label = track() === "executive" ? "מנהל פעילות ופיתוח עסקי (דוגמה)" : "סוכן מכירות שטח ופיתוח עסקי B2B (דוגמה)";
-        cv.basics.summary = "איש שטח ומכירות בעל ניסיון מוכח בהובלת קווי חלוקה, גיוס לקוחות חדשים, ניהול מו\"מ מסחרי ועמידה ביעדי מכירות שנתיים. (טקסט לדוגמה להמחשת העיצוב)";
+        cv.basics.summary = "סוכן שטח שמנהל קו חלוקה, פותח לקוחות וסוגר איתם תנאי סחר. (טקסט לדוגמה)";
         cv.basics.phone = "הטלפון שלכם";
         cv.basics.email = "המייל שלכם";
         cv.basics.location = "מרכז והשפלה (ניידות ארצית)";
@@ -451,11 +451,11 @@ const ordered = [
             position: track() === "executive" ? "סמנכ\"ל מכירות וסחר" : "מנהל תיקי לקוחות שטח B2B",
             startDate: "2021",
             endDate: undefined,
-            summary: "הובלת יעדי מכירות ארציים, ניהול קשר ישיר מול רשתות שיווק והרחבת פריסת השטח.",
+            summary: "אחראי על תיקי הלקוחות באזור המרכז ועל הקשר עם הרשתות.",
             highlights: [
-              "שיפור ביצועי המכירות השנתיים בטריטוריה ועמידה ביעדי רווחיות (נתוני דוגמה להמחשה בלבד)",
-              "פתיחת לקוחות מפתח B2B חדשים באזור הפעילות (נתוני דוגמה להמחשה בלבד)",
-              "הטמעת שגרות ביקור וניהול מסלול יעיל שקיצר זמני נסיעה"
+              "העלה את המכירות באזור ועמד ביעד הרווח (נתון לדוגמה)",
+              "פתח 12 לקוחות עסקיים חדשים בשנה (נתון לדוגמה)",
+              "סידר מחדש את מסלול הביקורים וקיצר את זמני הנסיעה"
             ]
           },
           {
@@ -463,10 +463,10 @@ const ordered = [
             position: "סוכן שטח ופיתוח שווקים",
             startDate: "2018",
             endDate: "2021",
-            summary: "פיתוח קווי מכירה, סדרנות ושימור לקוחות קיימים בפריסה רחבה.",
+            summary: "מכירה וסדרנות בחנויות, וטיפול בלקוחות קיימים.",
             highlights: [
-              "עמידה עקבית ביעדי חודש של 112% בממוצע",
-              "צמצום חובות אבודים ושיפור מוסר תשלומים בשטח"
+              "הגיע בממוצע ל-112% מהיעד החודשי (נתון לדוגמה)",
+              "גבה חובות ישנים והקטין את האיחורים בתשלום"
             ]
           }
         ];
@@ -571,6 +571,7 @@ const ordered = [
       if (id !== "cv_executive" && id !== "cv_polish" && id !== "cv_custom") return;
       if (document.getElementById("cfp-paid")) return;
       current = chosen();
+      paid = true;
       render();
       const box = document.createElement("section");
       box.id = "cfp-paid";

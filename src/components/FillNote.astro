@@ -1,0 +1,93 @@
+---
+/**
+ * Before the form: this is not an ordinary form, fill it in carefully and preferably on a computer (Oded, 28.12.2026).
+ * On the opening screen of every document service (ServiceStartShell) and on the CV pages. Follows the page's
+ * language, also when a script switches it (<html data-ui-lang> / <html lang>).
+ */
+interface Props {
+  kind?: "cv" | "doc";
+  lang?: string;
+}
+const { kind = "doc", lang } = Astro.props;
+const TEXT = {
+  he: {
+    title: "זה לא טופס רגיל. כדאי להתרכז.",
+    cv: "קורות החיים נבנים בדיוק ממה שתכתבו: תפקידים, תאריכים, מספרים והישגים. ככל שתפרטו ותדייקו, התוצאה תהיה טובה יותר.",
+    doc: "המסמך נבנה בדיוק ממה שתכתבו: שמות, תאריכים, סכומים ומה שקרה. ככל שתפרטו ותדייקו, הוא יהיה חזק יותר.",
+    pc: "עדיף למלא במחשב ולא בטלפון.",
+    send: "שלחו לעצמכם קישור והמשיכו במחשב",
+  },
+  en: {
+    title: "This is not an ordinary form. It deserves your attention.",
+    cv: "Your CV is built from exactly what you write: roles, dates, figures and achievements. The more precise you are, the better the result.",
+    doc: "The document is built from exactly what you write: names, dates, amounts and what happened. The more precise you are, the stronger it is.",
+    pc: "Better filled in on a computer than on a phone.",
+    send: "Send yourself a link and continue on a computer",
+  },
+  ar: {
+    title: "هذا ليس نموذجًا عاديًا. يستحق تركيزكم.",
+    cv: "تُبنى السيرة الذاتية مما تكتبونه بالضبط: وظائف وتواريخ وأرقام وإنجازات. كلما كنتم أدق كانت النتيجة أفضل.",
+    doc: "يُبنى المستند مما تكتبونه بالضبط: أسماء وتواريخ ومبالغ وما حدث. كلما كنتم أدق كان المستند أقوى.",
+    pc: "من الأفضل التعبئة على الحاسوب وليس على الهاتف.",
+    send: "أرسلوا لأنفسكم رابطًا وتابعوا على الحاسوب",
+  },
+};
+const start = lang === "ar" ? "ar" : lang === "en" ? "en" : "he";
+const t = TEXT[start];
+const all = Object.fromEntries(Object.entries(TEXT).map(([l, v]) => [l, { title: v.title, body: v[kind], pc: v.pc, send: v.send }]));
+---
+
+<div class="fill-note" role="note" data-fill-note data-ui-keep data-validate-skip data-texts={JSON.stringify(all)} data-base={start}>
+  <svg class="fill-note__i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4.5" width="16" height="11" rx="1.5" /><path d="M2 19h20" /></svg>
+  <div>
+    <p class="fill-note__t" data-fn="title">{t.title}</p>
+    <p class="fill-note__p"><span data-fn="body">{t[kind]}</span> <strong data-fn="pc">{t.pc}</strong></p>
+    <a class="fill-note__a" data-fn="send" href={`https://wa.me/?text=${encodeURIComponent(Astro.url.href)}`} target="_blank" rel="noopener noreferrer">{t.send}</a>
+  </div>
+</div>
+
+<style is:global>
+  .fill-note {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    margin: 0.9rem 0;
+    padding: 0.8rem 1rem;
+    background: #fffbf4;
+    border: 1px solid #e2d6c2;
+    border-inline-start: 5px solid #b5533c;
+    border-radius: 8px;
+    text-align: start;
+  }
+  .fill-note__i { flex: none; width: 2rem; height: 2rem; color: #b5533c; }
+  .fill-note p { margin: 0 !important; color: #2e2118 !important; }
+  .fill-note .fill-note__t { font-size: 17px !important; font-weight: 800; line-height: 1.35; }
+  .fill-note .fill-note__p { margin-top: 0.2rem !important; font-size: 15px !important; line-height: 1.55 !important; }
+  .fill-note .fill-note__a { display: none; }
+  @media (max-width: 768px) {
+    .fill-note .fill-note__a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 700; color: #8f3f2c; text-decoration: underline; text-underline-offset: 3px; }
+  }
+</style>
+
+<script>
+  function paintFillNotes() {
+    const html = document.documentElement;
+    document.querySelectorAll<HTMLElement>("[data-fill-note]").forEach((el) => {
+      const base = el.dataset.base || "he";
+      const want = base !== "he" ? base : html.dataset.uiLang || html.lang || "he";
+      const texts = JSON.parse(el.dataset.texts || "{}");
+      const l = texts[want] ? want : "he";
+      el.dir = l === "en" ? "ltr" : "rtl";
+      el.lang = l;
+      el.querySelectorAll<HTMLElement>("[data-fn]").forEach((n) => {
+        const v = texts[l][n.dataset.fn as string];
+        if (n.textContent !== v) n.textContent = v;
+      });
+      const a = el.querySelector<HTMLAnchorElement>("a[data-fn]");
+      if (a) a.href = `https://wa.me/?text=${encodeURIComponent(location.href)}`;
+    });
+  }
+  paintFillNotes();
+  document.addEventListener("astro:page-load", paintFillNotes);
+  new MutationObserver(paintFillNotes).observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "data-ui-lang"] });
+</script>
