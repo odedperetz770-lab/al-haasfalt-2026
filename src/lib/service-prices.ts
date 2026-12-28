@@ -29,6 +29,7 @@ export const DEFAULT_SERVICE_PRICES: readonly PricedService[] = [
   { serviceId: "cv_executive", labelHe: "קורות חיים לבכירים", amountIls: PRICES.cv_executive },
   { serviceId: "cv_custom", labelHe: "קורות חיים מותאמים למשרה", amountIls: PRICES.cv_custom },
   { serviceId: "cv_custom_bilingual", labelHe: "קורות חיים מותאמים למשרה — עברית + English", amountIls: PRICES.cv_custom_bilingual },
+  { serviceId: "cv_interview_pack", labelHe: "ערכת הכנה לראיון + הודעת פנייה למגייס", amountIls: PRICES.cv_interview_pack },
   { serviceId: "interview_prep", labelHe: "הכנה לראיון", amountIls: PRICES.interview_prep },
   { serviceId: "right_timing", labelHe: "בצומת החלטות", amountIls: PRICES.right_timing },
   { serviceId: "before_you_sign", labelHe: "לפני שחותמים", amountIls: PRICES.before_you_sign },

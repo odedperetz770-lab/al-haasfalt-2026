@@ -344,6 +344,7 @@ import {
   unsubscribeOrderFeedback,
   verifyFeedbackToken,
 } from "./lib/order-feedback";
+import { buildInterviewPack, renderInterviewPackEmailHtml } from "./lib/interview-pack";
 import { shell as renderQuickApproveShellBase, formatScalarPayloadRows } from "./lib/admin-shell";
 import { backupCrm, countCrmTables, countsDiffer, deleteCrm, latestBackupId, readManifest, renderCrmResetBody } from "./lib/crm-reset";
 import type { ServiceRequestRow } from "./lib/cv-polish-db";
@@ -4763,6 +4764,7 @@ async function handleCvCustomDecision(request: Request, env: Env): Promise<Respo
         subject: "קורות החיים שלך מוכנים להורדה | על האספלט",
         html: `<div dir="rtl" style="font-family:Arial,sans-serif;max-width:600px"><p>שלום ${escapeHtml(sr.contact_name)},</p><p>הקבצים מוכנים: PDF מעוצב, גרסת ATS לאתרי משרות, וקובץ Word לעריכה.</p>
 <p style="margin:20px 0"><a href="${PUBLIC_SITE_ORIGIN}/cv-custom/view/${token}" style="background:#1e3a8a;color:#fff;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:800">להורדת הקבצים</a></p>
+<p style="margin:16px 0;padding:12px 14px;background:#FFFBF4;border:1px solid #D7DDC8;border-radius:10px;font-size:14px;"><strong>השלב הבא (אופציונלי):</strong> רוצים להגיע לראיון חדים עם 9 שאלות ממוקדות למשרה והודעת וואטסאפ + מייל מוכנים למגייס? <a href="${PUBLIC_SITE_ORIGIN}/services/interview-pack/?token=${encodeURIComponent(token)}" style="color:#3F4A28;font-weight:800;">לתצוגה מקדימה של ערכת ההכנה (29 ₪ חד-פעמי) ←</a></p>
 <p>הקבצים פתוחים להורדה 30 יום. כל ההזמנות שלך: <a href="${orderUrl ?? PUBLIC_SITE_ORIGIN + "/account/"}">האזור האישי</a></p></div>`,
       }).catch(() => null);
     }
@@ -9145,18 +9147,6 @@ async function handleMatchStatusSubmit(token: string, request: Request, env: Env
     else await touchMatchEmployerJob(env.DB, record.id);
   }
 
-  const message = action === "close" ? "הוסר מהמאגר. תודה שעדכנת." : "תודה, הפרופיל ממשיך להיות פעיל.";
-  return new Response(
-    `<!doctype html><html dir="rtl" lang="he"><head><meta charset="utf-8"><title>עודכן - MATCH</title></head>
-    <body style="font-family:sans-serif;max-width:480px;margin:60px auto;padding:0 20px;text-align:center;">
-      <h2>${message}</h2>
-    </body></html>`,
-    { headers: HTML_HEADERS },
-  );
-}
-
-async function handleSubmitMatchCandidate(request: Request, env: Env): Promise<Response> {
-  const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
   if (isRateLimited(ip)) return Response.json({ error: "יותר מדי בקשות. נסו שוב בעוד כמה דקות." }, { status: 429 });
   if (!env.DB) return Response.json({ error: "המערכת לא זמינה כרגע." }, { status: 503 });
 
@@ -11594,6 +11584,33 @@ async function activatePaidServiceRequest(
   }
   const sr = await getServiceRequest(env.DB, serviceRequestId);
   if (!sr) return;
+
+  if (sr.service_type === "cv_interview_pack" && sr.status !== "COMPLETED") {
+    try {
+      const p = JSON.parse(sr.payload_json || "{}") as Record<string, any>;
+      const pack = buildInterviewPack({
+        fullName: sr.contact_name || p.fullName,
+        targetRole: p.targetRole || "",
+        companyName: p.companyName || "",
+        experienceSummary: p.experienceSummary || "",
+        jobHighlights: p.jobHighlights || "",
+      });
+      const mail = renderInterviewPackEmailHtml({ contactName: sr.contact_name || "", pack });
+      if (sr.contact_email) {
+        await sendEmail(env, { to: sr.contact_email, subject: mail.subject, html: mail.html }).catch(() => null);
+      }
+      const nowIso = new Date().toISOString();
+      await env.DB.prepare("UPDATE service_requests SET status = 'COMPLETED', delivered_at = ?, updated_at = ? WHERE id = ?")
+        .bind(nowIso, nowIso, sr.id).run();
+      await notifyOpsRecipients(env, {
+        subject: `ערכת הכנה לראיון והפנייה למגייס — הופקה ונשלחה — ${sr.contact_name}`,
+        html: `<div dir="rtl">הערכה עבור <strong>${escapeHtml(pack.roleLabel)}</strong> נשלחה אל ${escapeHtml(sr.contact_email)}.</div>`,
+      }).catch(() => null);
+    } catch (e) {
+      console.error("[cv_interview_pack] auto-delivery failed", e);
+    }
+    return;
+  }
 
   try {
     const agent = await getMatchAgentByServiceRequestId(env.DB, serviceRequestId);
@@ -14336,6 +14353,58 @@ const worker = {
     // Contract generation - real wizard replacing the old redirect stub.
     if (path === "/api/submit-lecture-inquiry" && method === "POST") {
       return handleSubmitLectureInquiry(request, env);
+    }
+    if (path === "/api/cv-interview-pack/context" && method === "GET") {
+      if (!env.DB) return Response.json({ ok: false, error: "no_db" }, { status: 503 });
+      const token = (url.searchParams.get("token") || "").trim();
+      if (!token) return Response.json({ ok: false, error: "missing_token" }, { status: 400 });
+      const reqId = await resolveSecureLink(env.DB, token);
+      const sr = reqId ? await getServiceRequest(env.DB, reqId) : null;
+      if (!sr || !sr.service_type.startsWith("cv_custom")) {
+        return Response.json({ ok: false, error: "not_found" }, { status: 404 });
+      }
+      const p = JSON.parse(sr.payload_json || "{}") as Record<string, any>;
+      const targetRole = String(p.cvTailored?.targetJob?.title || p.jobTitle || p.targetRole || "").slice(0, 120);
+      const companyName = String(p.cvTailored?.targetJob?.company || p.companyName || "").slice(0, 100);
+      const experienceSummary = String(p.cvTailored?.summary || p.cvBase?.summary || "").slice(0, 500);
+      return Response.json({
+        ok: true,
+        fullName: sr.contact_name || "",
+        contactEmail: sr.contact_email || "",
+        targetRole,
+        companyName,
+        experienceSummary,
+      });
+    }
+    if (path === "/api/submit-interview-pack" && method === "POST") {
+      if (!env.DB) return Response.json({ ok: false, error: "המערכת לא זמינה כרגע." }, { status: 503 });
+      const body = (await request.json().catch(() => null)) as Record<string, any> | null;
+      const targetRole = String(body?.targetRole || "").trim().slice(0, 120);
+      const companyName = String(body?.companyName || "").trim().slice(0, 100);
+      const experienceSummary = String(body?.experienceSummary || "").trim().slice(0, 500);
+      const fullName = String(body?.fullName || "").trim().slice(0, 80);
+      const contactEmail = String(body?.contactEmail || "").trim().slice(0, 150);
+      if (!targetRole || !fullName || !contactEmail || !contactEmail.includes("@")) {
+        return Response.json({ ok: false, error: "נא למלא תפקיד, שם מלא וכתובת מייל תקינה." }, { status: 400 });
+      }
+      if (!body?.selfHelpAck) {
+        return Response.json({ ok: false, error: "יש לאשר את תנאי השימוש לפני המשך לתשלום." }, { status: 400 });
+      }
+      const id = await createServiceRequest(env.DB, {
+        serviceType: "cv_interview_pack",
+        status: "AWAITING_PAYMENT",
+        contactName: fullName,
+        contactEmail,
+        contactPhone: "",
+        payload: {
+          cvToken: body?.cvToken ? String(body.cvToken).slice(0, 120) : undefined,
+          targetRole,
+          companyName,
+          experienceSummary,
+          selfHelpAck: true,
+        },
+      });
+      return Response.json({ ok: true, id });
     }
     if (path === "/api/feedback/status" && method === "GET") {
       if (!env.DB || !linkSigningKey(env)) return Response.json({ ok: false, error: "unavailable" }, { status: 503 });

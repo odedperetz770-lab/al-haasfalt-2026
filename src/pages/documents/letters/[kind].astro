@@ -17,6 +17,7 @@ import { AGREEMENT_DOC_CSS, DOC_SERVICE_TYPE } from "../../../lib/documents-agre
 import { LETTERS, LETTER_KINDS, letterFormFields, type LetterKind } from "../../../lib/documents-letters";
 import { advanceNoticeTable } from "../../../lib/advance-notice";
 import { DOCS_SECTION_LABEL, DOCS_STRIP } from "../../../lib/documents-hub";
+import SchemaOrg from "../../../components/SchemaOrg.astro";
 
 export function getStaticPaths() {
   return LETTER_KINDS.map((kind) => ({ params: { kind: LETTERS[kind].slug }, props: { kind } }));
@@ -26,12 +27,57 @@ const spec = LETTERS[kind];
 const sessionKey = `doc-${kind}-service-request-id`;
 // Shown only when the legal-facts "advance-notice-table" is verified:true (null otherwise: nothing is rendered).
 const noticeTable = kind === "termination" ? advanceNoticeTable() : null;
+const isDemand = kind === "demand";
+const demandFaqSchema = isDemand
+  ? {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: [
+        {
+          "@type": "Question",
+          name: "האם חובה לשלוח מכתב התראה לפני הגשת תביעה קטנה?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "ברוב המקרים אין חובה פורמלית בחוק, אבל בתי משפט לתביעות קטנות מצפים לראות שפניתם לצד השני בכתב ונתתם לו הזדמנות סבירה לשלם או לתקן לפני פתיחת התיק. במקרים רבים מכתב התראה מסודר מביא לפתרון בלי להגיע לדיון.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "איך מומלץ לשלוח את מכתב ההתראה?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "מומלץ לשלוח במייל (או בוואטסאפ העסקי) וגם בדואר רשום עם אישור מסירה, ולשמור את הקבלה ואישור השליחה כנספח למקרה שתוגש תביעה קטנה.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "מה עושים אם לא מתקבל מענה תוך 14 יום?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "אם המועד שקבעתם חלף ללא תשלום או מענה ענייני, ניתן לעבור להכנת טיוטת כתב תביעה קטנה באתר ולצרף את מכתב ההתראה ואת אישור המשלוח כנספחים.",
+          },
+        },
+      ],
+    }
+  : null;
 ---
 
 <BaseLayout
-  title={`${spec.label} | על האספלט`}
-  description={`${spec.short} קובצי Word + PDF למייל.`}
+  title={isDemand ? "מכתב התראה לפני תביעה קטנה — ניסוח והפקה עצמאית | על האספלט" : `${spec.label} | על האספלט`}
+  description={isDemand ? "כלי שירות עצמי להכנת מכתב התראה לפני תביעה קטנה עם דרישת תשלום, מועד של 14 ימים, תצוגה מקדימה חיה וקובצי Word ו-PDF מוכנים לשליחה." : `${spec.short} קובצי Word + PDF למייל.`}
 >
+  {isDemand && (
+    <SchemaOrg
+      slot="head"
+      type="Service"
+      title="מכתב התראה לפני תביעה קטנה"
+      description="כלי עזר בשירות עצמי להפקת מכתב התראה לפני תביעה קטנה בקובצי Word ו-PDF, כולל תצוגה מקדימה חיה והנחיית שליחה."
+      price={PRICES.doc_document}
+      priceCurrency="ILS"
+      url="https://al-haasfalt.com/documents/letters/demand/"
+    />
+  )}
+  {demandFaqSchema && <script type="application/ld+json" slot="head" set:html={JSON.stringify(demandFaqSchema)} />}
   <Fragment set:html={`<style>${AGREEMENT_DOC_CSS}</style>`} />
   <div data-pilot-family="documents" class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 text-[#222120]" dir="rtl" data-letter-kind={kind}>
     <ServiceStartShell
@@ -46,6 +92,18 @@ const noticeTable = kind === "termination" ? advanceNoticeTable() : null;
       storageKey={`svc-doc-letter-${kind}`}
     >
       <div slot="intro-extra" class="mt-3 space-y-3">
+        {isDemand && (
+          <dl class="rounded-[9px] border border-[#D7DDC8] bg-[#FFFBF4] p-3.5 text-xs sm:text-sm space-y-2 m-0" aria-label="מה כלול ומה לא">
+            <div class="grid grid-cols-1 sm:grid-cols-[88px_1fr] gap-1 sm:gap-3 border-b border-[#E5DEC9] pb-2">
+              <dt class="font-black text-[#3F4A28]">כלול</dt>
+              <dd class="m-0 text-[#222120]">מכתב התראה מסודר עם דרישת תשלום (ברירת מחדל 14 ימים), תצוגה מקדימה חיה לפני תשלום, קובצי <bdi dir="ltr">Word</bdi> ו-<bdi dir="ltr">PDF</bdi> למייל והנחיית שליחה.</dd>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-[88px_1fr] gap-1 sm:gap-3">
+              <dt class="font-black text-[#7A271A]">לא כלול</dt>
+              <dd class="m-0 text-[#3F3832]">משלוח פיזי בדואר (אתם שולחים), ייעוץ או ייצוג עורך דין.</dd>
+            </div>
+          </dl>
+        )}
         <p class="m-0 text-sm"><a href="/documents/#letters" class="font-bold text-[#3F4A28]">→ {DOCS_SECTION_LABEL}</a></p>
         <AnswerFirst />
       </div>
@@ -94,7 +152,7 @@ const noticeTable = kind === "termination" ? advanceNoticeTable() : null;
                     {f.options?.map((o) => <option value={o.value}>{o.label}</option>)}
                   </select>
                 ) : (
-                  <input id={`ag-${f.name}`} name={f.name} type={f.type === "date" ? "date" : f.type === "number" ? "number" : "text"} maxlength="200" placeholder={f.placeholder} class="ag-input" />
+                  <input id={`ag-${f.name}`} name={f.name} type={f.type === "date" ? "date" : f.type === "number" ? "number" : "text"} value={isDemand && f.name === "paymentDays" ? "14" : undefined} maxlength="200" placeholder={f.placeholder} class="ag-input" />
                 )}
                 {f.quick?.length ? (
                   <div class="ag-quick" role="group" aria-label={`בחירה מהירה: ${f.label}`}>
@@ -187,6 +245,21 @@ const noticeTable = kind === "termination" ? advanceNoticeTable() : null;
           ]}
         />
       </PaymentGate>
+      {isDemand && (
+        <section class="mt-6 rounded-[10px] border border-[#D7DDC8] bg-[#FFFBF4] p-5 text-right space-y-3" aria-label="איך שולחים ומה עושים אם אין מענה">
+          <p class="text-base font-black text-[#222120] m-0">איך שולחים את מכתב ההתראה כדי שיישאר תיעוד מסודר?</p>
+          <ul class="m-0 pr-5 list-disc text-sm text-[#3F3832] space-y-1.5 leading-relaxed">
+            <li><strong>במייל (או בוואטסאפ העסקי):</strong> שלחו את קובץ ה-<bdi dir="ltr">PDF</bdi> ושמרו צילום מסך של השליחה והתאריך.</li>
+            <li><strong>בדואר רשום עם אישור מסירה:</strong> הדפיסו, חתמו ושלחו לכתובת הצד השני — שמרו את הקבלה ואת מספר המעקב כנספח.</li>
+          </ul>
+          <div class="pt-3 border-t border-[#E5DEC9] flex flex-wrap items-center justify-between gap-3">
+            <p class="m-0 text-sm font-bold text-[#222120]">לא התקבל מענה תוך 14 יום?</p>
+            <a href="/services/small-claim-filing/" class="inline-flex items-center min-h-[44px] px-4 py-2 rounded-[8px] bg-[#3F4A28] hover:bg-[#2B331B] text-white font-extrabold text-sm no-underline transition-colors">
+              עוברים להכנת כתב תביעה קטנה ({priceLabel("small_claim_filing")}) ←
+            </a>
+          </div>
+        </section>
+      )}
       <DocUpsells kind={kind} />
     </div>
     </ServiceStartShell>

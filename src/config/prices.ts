@@ -16,6 +16,7 @@ export const PRICES = {
   cv_executive: 54,
   cv_custom: 49,
   cv_custom_bilingual: 49,
+  cv_interview_pack: 29,
   interview_prep: 250, // not live (INTERVIEW_PREP_LIVE=false); not in the 19.11 list
   right_timing: 29,
   before_you_sign: 37,

@@ -98,5 +98,11 @@ export function renderCvCustomDelivered(args: { orderNo: string; token: string; 
     : `<p>תקופת ההורדה (30 יום) הסתיימה. אם צריך עותק — כתבו לנו בטופס יצירת הקשר עם מספר ההזמנה.</p>`;
   return shell("קורות החיים שלך מוכנים", `<header><p class="small">הזמנה ${esc(args.orderNo)}</p><h1>קורות החיים שלך מוכנים</h1></header>
 <div class="card"><h2>הקבצים</h2>${files}</div>
-<div class="card"><h2>איזה קובץ לשלוח?</h2><ul><li><b>PDF מעוצב</b> — כששולחים לאדם (מייל למגייס, וואטסאפ).</li><li><b>גרסת ATS</b> — כשמעלים לאתר משרות או למערכת גיוס. טקסט נקי שמערכות קוראות טוב.</li><li><b>Word</b> — אם רוצים לערוך בעצמכם, וגם הכי בטוח למערכות גיוס בעברית.</li></ul></div>`);
+<div class="card"><h2>איזה קובץ לשלוח?</h2><ul><li><b>PDF מעוצב</b> — כששולחים לאדם (מייל למגייס, וואטסאפ).</li><li><b>גרסת ATS</b> — כשמעלים לאתר משרות או למערכת גיוס. טקסט נקי שמערכות קוראות טוב.</li><li><b>Word</b> — אם רוצים לערוך בעצמכם, וגם הכי בטוח למערכות גיוס בעברית.</li></ul></div>
+<div class="card" style="border:2px solid #3F4A28;background:#FFFBF4">
+  <p class="small" style="color:#3F4A28;font-weight:800;margin:0 0 6px">השלב הבא אחרי קורות החיים · 29 ₪ חד-פעמי (ללא מנוי)</p>
+  <h2 style="margin:0 0 8px">ערכת הכנה לראיון + הודעת וואטסאפ ומייל למגייס</h2>
+  <p style="margin:0 0 12px">בלי למלא פרטים מחדש — מבוסס על קורות החיים והמשרה שכבר יצרת: 9 שאלות ראיון ממוקדות עם נקודות תשובה מהשטח, 3 נקודות תורפה אפשריות ואיך לענות עליהן, והודעת וואטסאפ + מייל מוכנים לשליחה ישירה למגייס.</p>
+  <a class="btn" style="background:#3F4A28;color:#fff;border-color:#3F4A28;justify-content:center" href="/services/interview-pack/?token=${esc(args.token)}"><span>לתצוגה מקדימה של ערכת ההכנה (29 ₪) ←</span></a>
+</div>`);
 }

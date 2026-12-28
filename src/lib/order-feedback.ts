@@ -34,6 +34,7 @@ export interface EligibleOrderRow {
 export const SERVICE_LABELS_HE: Record<string, string> = {
   cv_polish: "שדרוג קורות החיים",
   cv_custom: "קורות החיים המותאמים למשרה",
+  cv_interview_pack: "ערכת ההכנה לראיון והפנייה למגייס",
   cv_executive: "קורות החיים לבכירים",
   small_claim_filing: "טיוטת כתב התביעה הקטנה",
   statement_of_defense: "טיוטת כתב ההגנה",
