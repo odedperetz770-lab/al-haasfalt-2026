@@ -26,6 +26,7 @@ const base = pulses(OFFER.basePrice);
           <p class="so-lead">במשפט אחד, כמו שמסבירים לשכן.</p>
           <label class="so-field"><span>מה העסק עושה</span><input type="text" name="what" maxlength="300" placeholder="למשל: אני מתקין ומתקן מזגנים לבתים פרטיים" /></label>
           <label class="so-field"><span>שם העסק</span><input type="text" name="bizName" maxlength="60" autocomplete="organization" /></label>
+          <label class="so-field"><span>איזה אתר בא לך? לא חובה</span><textarea name="wish" maxlength="2000" placeholder="כותבים חופשי, כמו הודעה לחבר: אווירה, צבעים, אתר שאהבת, או מה ממש לא"></textarea></label>
         </section>
 
         <section data-step hidden aria-labelledby="q2">
@@ -64,7 +65,7 @@ const base = pulses(OFFER.basePrice);
 
         <section data-step hidden aria-labelledby="q6">
           <h2 class="q-h" id="q6" tabindex="-1">יש לך תמונות של העסק?</h2>
-          <p class="so-lead">לא מעלים עכשיו כלום. זה רק כדי לדעת איך להתכונן.</p>
+          <p class="so-lead">עכשיו רק מסמנים. מעלים אותן בדף הפרויקט שלך, שנפתח אחרי ההזמנה והתשלום הראשון.</p>
           <fieldset><legend class="sr-only">תמונות</legend>{PHOTOS.map((p) => <label class="so-pick"><input type="radio" name="photos" value={p.id} /><span><b>{p.title}</b></span></label>)}</fieldset>
           <label class="so-check"><input type="checkbox" name="reviews" /><span>יש לי המלצות אמיתיות מלקוחות</span></label>
         </section>
@@ -153,7 +154,7 @@ const base = pulses(OFFER.basePrice);
   const on = (n: string) => new FormData(form).has(n);
   const answers = () =>
     cleanAnswers({
-      what: val("what"), bizName: val("bizName"), reach: val("reach"), place: val("place"), goal: val("goal"), special: val("special"), feel: val("feel"), photos: val("photos"),
+      what: val("what"), bizName: val("bizName"), reach: val("reach"), place: val("place"), goal: val("goal"), special: val("special"), wish: val("wish"), feel: val("feel"), photos: val("photos"),
       reviews: on("reviews"), domain: on("ownDomain") ? val("ownName") : val("domain"), ownDomain: on("ownDomain"), bizEmail: on("bizEmail"),
     });
 
@@ -326,6 +327,11 @@ const base = pulses(OFFER.basePrice);
     for (const [k, vs] of Object.entries((d?.data ?? {}) as Record<string, string[]>))
       form.querySelectorAll<HTMLInputElement>(`[name="${CSS.escape(k)}"]`).forEach((el) => (["radio", "checkbox"].includes(el.type) ? (el.checked = vs.includes(el.value)) : (el.value = vs[0])));
     start = Math.min(Number(d?.at) || 0, 8);
+  } catch {}
+  try {
+    const wish = sessionStorage.getItem("site-order-wish"); // written on the sales page
+    if (wish) $<HTMLTextAreaElement>('textarea[name="wish"]').value = wish.slice(0, 2000);
+    sessionStorage.removeItem("site-order-wish");
   } catch {}
   const q = new URLSearchParams(location.search);
   if (isDemoId(q.get("style"))) {

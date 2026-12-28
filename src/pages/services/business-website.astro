@@ -157,7 +157,7 @@ const faqSchema = {
       <div class="bw-wrap">
         <div class="bw-real__head">
           <h2 id="bw-demos-title">חמישה עסקים, חמישה אתרים אחרים לגמרי</h2>
-          <p>לכל עסק סרט פתיחה משלו, מעבר משלו וצבעים משלו, והכול כלול במחיר. אלה אתרי דמו: העסקים והצילומים להמחשה. אפשר להיכנס, לגלול וללחוץ.</p>
+          <p>אלה נקודות פתיחה, לא קטלוג: לכל עסק בונים סרט פתיחה, צבעים ותוכן משלו, והכול כלול במחיר. נכנסים, גוללים, ובסרגל העליון מחליפים צבעים. העסקים והצילומים להמחשה.</p>
         </div>
         <div class="bw-stage" data-stage data-device="desktop">
           <div class="bw-stage__view">
@@ -183,6 +183,22 @@ const faqSchema = {
             ))}
           </ul>
         </div>
+      </div>
+    </section>
+
+    <section class="compact-block bw-tell" id="tell" aria-labelledby="bw-tell-title">
+      <div class="bw-wrap bw-tell__grid">
+        <form data-tell action="/services/business-website/start/">
+          <h2 id="bw-tell-title">לא בטוחים איזה אתר אתם רוצים? פשוט תכתבו.</h2>
+          <p id="bw-tell-how">כמו הודעה לחבר, בלי מונחים. אנחנו נהפוך את זה לעיצוב.</p>
+          <label class="sr-only" for="bw-wish">האתר שאני רוצה, במילים שלי</label>
+          <textarea id="bw-wish" maxlength="2000" rows="6" aria-describedby="bw-tell-how" placeholder="למשל: יש לי מספרה קטנה בחיפה. רוצה משהו בהיר ונקי, לא צעקני, עם הרבה תמונות של תספורות. ראיתי אתר עם רקע ירוק ואהבתי."></textarea>
+          <button class="bw-btn" type="submit">להמשיך עם מה שכתבתי</button>
+        </form>
+        <figure>
+          <img src={`${IMG}upload-page.webp`} width="780" height="1000" loading="lazy" decoding="async" alt="דף הפרויקט האישי: כפתור לבחירת קבצים ורשימת התמונות שעלו" />
+          <figcaption><h3>ואיפה מעלים תמונות?</h3>בדף הפרויקט האישי, שנפתח אחרי ההזמנה והתשלום הראשון. בוחרים ישר מהטלפון: עד 40 תמונות, סרטון ומסמכים. הכול נשמר, ואפשר להמשיך ביום אחר. אין תמונות? נבחר בשבילכם תמונות מורשות.</figcaption>
+        </figure>
       </div>
     </section>
 
@@ -380,6 +396,14 @@ const faqSchema = {
     );
   }
 
+  document.querySelector<HTMLFormElement>("[data-tell]")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const wish = document.querySelector<HTMLTextAreaElement>("#bw-wish")!.value.trim();
+    try { if (wish) sessionStorage.setItem("site-order-wish", wish); } catch {}   // never in the address
+    const send = document.querySelector<HTMLAnchorElement>("[data-send]");
+    location.href = send?.href ?? startHref();
+  });
+
   const form = document.querySelector<HTMLFormElement>("[data-order]");
   if (form) {
     const update = () => {
@@ -485,6 +509,16 @@ const faqSchema = {
   .bw-steps__pay { margin-top: 8px !important; color: #dddbd3; }
   .bw-steps__pay strong { display: block; color: #fff; font-size: 2.2rem; font-weight: 900; line-height: 1.1; }
 
+  .bw-tell { background: #dfe3d3; }
+  .bw-tell__grid { display: grid; gap: 48px; align-items: end; }
+  .bw-tell p { margin-block: 14px 20px; font-size: 1.2rem; }
+  .bw-tell textarea { display: block; width: 100%; padding: 20px; border: 0; border-bottom: 4px solid var(--olive); border-radius: 0; background: #fff; color: var(--ink); font: inherit; font-size: 1.15rem; line-height: 1.7; resize: vertical; }
+  .bw-tell textarea::placeholder { color: #68675f; opacity: 1; }
+  .bw-tell textarea:focus-visible { outline: 3px solid var(--olive); outline-offset: 3px; }
+  .bw-tell .bw-btn { margin-top: 20px; }
+  .bw-tell figure { display: grid; gap: 20px; margin: 0; }
+  .bw-tell figure img { width: 100%; max-width: 340px; height: auto; }
+  .bw-tell h3 { margin-bottom: 6px; }
   .bw-brief__grid { display: grid; gap: 28px; }
   .bw-brief dl > div { padding-block: 18px; border-top: 1px solid var(--line); }
   .bw-brief dt { font-weight: 800; font-size: 1.15rem; }
@@ -568,6 +602,7 @@ const faqSchema = {
     .bw-real__details { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 56px; }
     .bw-stage { grid-template-columns: minmax(0, 9fr) minmax(0, 3fr); gap: 40px; align-items: start; }
     .bw-brief__grid { grid-template-columns: 4fr 7fr; gap: 64px; }
+    .bw-tell__grid { grid-template-columns: 7fr 5fr; gap: 72px; }
     .bw-col { grid-template-columns: 3fr 4fr 5fr; gap: 32px; align-items: baseline; }
     .bw-steps { grid-template-columns: 1.1fr 1.15fr 1fr .9fr; grid-template-rows: auto 7px auto; gap: 26px 40px; padding: 0 !important; margin-top: 52px !important; }
     .bw-steps::before { inset: auto; grid-row: 2; grid-column: 1 / -1; position: static; width: 100vw; margin-inline: calc(50% - 50vw); height: 7px; background: repeating-linear-gradient(90deg, #fff 0 64px, transparent 64px 108px); }

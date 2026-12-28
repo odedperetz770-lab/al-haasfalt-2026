@@ -59,12 +59,13 @@ export function orderTotal(addonIds: readonly string[]): number {
   return OFFER.basePrice + ADDONS.filter((a) => addonIds.includes(a.id)).reduce((sum, a) => sum + a.price, 0);
 }
 
+/** colors: three palettes of the same site, [base, accent]. The demo switches between them with [data-colors]. */
 export const DEMOS = [
-  { id: "contractor", name: "קור וזרם", field: "מיזוג אוויר וחשמל", mood: "תעשייתי וישיר", swatch: ["#1d1a17", "#f4c400", "#f0ebe2"] },
-  { id: "clinic", name: "קליניקת מרווה", field: "פיזיותרפיה ושיקום", mood: "חם ורגוע", swatch: ["#46604f", "#e6d3ba", "#f1e6d6"] },
-  { id: "advisor", name: "מפתח משכנתאות", field: "ייעוץ משכנתאות", mood: "שקט ומכובד", swatch: ["#0f3032", "#f2e7d3", "#f2e7d3"] },
-  { id: "fitness", name: "סטודיו דופק", field: "אימונים אישיים ותזונה", mood: "אנרגטי ונועז", swatch: ["#191412", "#c81f2b", "#efe6da"] },
-  { id: "catering", name: "שולחן פתוח", field: "קייטרינג בוטיק", mood: "חם ומזמין", swatch: ["#21110b", "#5a1426", "#f8ead6"] },
+  { id: "contractor", name: "קור וזרם", field: "מיזוג אוויר וחשמל", mood: "תעשייתי וישיר", swatch: ["#1d1a17", "#f4c400", "#f0ebe2"], colors: [["#1d1a17", "#f4c400"], ["#171b17", "#7fd18b"], ["#1f1716", "#f0785a"]] },
+  { id: "clinic", name: "קליניקת מרווה", field: "פיזיותרפיה ושיקום", mood: "חם ורגוע", swatch: ["#46604f", "#e6d3ba", "#f1e6d6"], colors: [["#46604f", "#f1e6d6"], ["#8d4650", "#f7e8e1"], ["#33342f", "#eceae2"]] },
+  { id: "advisor", name: "מפתח משכנתאות", field: "ייעוץ משכנתאות", mood: "שקט ומכובד", swatch: ["#0f3032", "#f2e7d3", "#f2e7d3"], colors: [["#0f3032", "#f2e7d3"], ["#3c1722", "#f6e8dc"], ["#2f3620", "#f0ecd8"]] },
+  { id: "fitness", name: "סטודיו דופק", field: "אימונים אישיים ותזונה", mood: "אנרגטי ונועז", swatch: ["#191412", "#c81f2b", "#efe6da"], colors: [["#191412", "#c81f2b"], ["#14180f", "#c3e03c"], ["#1a1420", "#f3b6c0"]] },
+  { id: "catering", name: "שולחן פתוח", field: "קייטרינג בוטיק", mood: "חם ומזמין", swatch: ["#21110b", "#5a1426", "#f8ead6"], colors: [["#5a1426", "#f8ead6"], ["#3f4f1e", "#f3f0d9"], ["#a8331f", "#ffeadb"]] },
 ] as const;
 export type DemoId = (typeof DEMOS)[number]["id"];
 

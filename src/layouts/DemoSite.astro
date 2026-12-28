@@ -40,6 +40,10 @@ const faces = fonts
     <div class="demo-bar" data-demo-bar>
       <p><strong>אתר דמו.</strong> העסק והצילומים להמחשה. סרט הפתיחה כלול במחיר.</p>
       <div class="demo-bar__tools">
+        <div class="demo-bar__colors" role="group" aria-label="צבעים אחרים לאותו אתר">
+          <span>צבעים:</span>
+          {demo.colors.map(([a, b], i) => <button type="button" data-colors-btn={i + 1} aria-pressed={i === 0 ? "true" : "false"} aria-label={`צבעים ${i + 1}`}><i style={`background:linear-gradient(135deg, ${a} 50%, ${b} 50%)`}></i></button>)}
+        </div>
         <div class="demo-bar__view" role="group" aria-label="תצוגה">
           <button type="button" data-view="desktop" aria-pressed="true">מחשב</button>
           <button type="button" data-view="mobile" aria-pressed="false">נייד</button>
@@ -60,6 +64,15 @@ const faces = fonts
         const root = document.documentElement;
         // Inside the phone frame / sales page preview the demo shows without its own bar.
         if (window.self !== window.top) root.classList.add("is-framed");
+        const paints = document.querySelectorAll("[data-colors-btn]");
+        const paint = (n) => {
+          root.dataset.colors = n;
+          paints.forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.colorsBtn === n)));
+          document.querySelectorAll("[data-demo-phone] iframe").forEach((f) => { f.contentDocument.documentElement.dataset.colors = n; });
+        };
+        paints.forEach((b) => b.addEventListener("click", () => paint(b.dataset.colorsBtn)));
+        const asked = new URLSearchParams(location.search).get("colors");
+        if (/^[123]$/.test(asked || "")) paint(asked);
         const page = document.querySelector("[data-demo-page]");
         const bar = document.querySelector("[data-demo-bar]");
         new ResizeObserver(() => root.style.setProperty("--bar", bar.offsetHeight + "px")).observe(bar);
@@ -71,7 +84,7 @@ const faces = fonts
           buttons.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
           if (mobile && !phone.firstChild) {
             const f = document.createElement("iframe");
-            f.src = location.pathname;
+            f.src = location.pathname + "?colors=" + (root.dataset.colors || "1");
             f.title = "תצוגת נייד של אתר הדמו";
             phone.append(f);
           }
@@ -108,6 +121,10 @@ const faces = fonts
   .demo-bar__view { display: flex; border: 1px solid #6d6b66; border-radius: 6px; overflow: hidden; }
   .demo-bar button { min-height: 44px; min-width: 56px; padding: 0 12px; border: 0; background: transparent; color: #fff; font: inherit; cursor: pointer; }
   .demo-bar button[aria-pressed="true"] { background: #fff; color: #222120; }
+  .demo-bar__colors { display: flex; align-items: center; }
+  .demo-bar .demo-bar__colors button { display: grid; place-items: center; min-width: 40px; padding: 0; background: none; }
+  .demo-bar__colors i { width: 26px; height: 26px; border: 2px solid #8a877f; border-radius: 50%; }
+  .demo-bar__colors button[aria-pressed="true"] i { border-color: #fff; box-shadow: 0 0 0 2px #fff; }
   .demo-bar__back { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 6px; background: #fffbf4; color: #222120; font-weight: 700; text-decoration: none; }
   .demo-bar a:focus-visible, .demo-bar button:focus-visible, .demo-more a:focus-visible { outline: 3px solid #f6a800; outline-offset: 2px; }
   .is-framed .demo-bar, .is-framed .demo-more { display: none; }
@@ -145,7 +162,11 @@ const faces = fonts
     .demo-bar { padding: 6px 12px; font-size: 12.5px; }
     .demo-bar__view { display: none; }
     .demo-bar__tools { width: 100%; }
-    .demo-bar__back { flex: 1; justify-content: center; }
+    .demo-bar__colors { display: flex; align-items: center; }
+  .demo-bar .demo-bar__colors button { display: grid; place-items: center; min-width: 40px; padding: 0; background: none; }
+  .demo-bar__colors i { width: 26px; height: 26px; border: 2px solid #8a877f; border-radius: 50%; }
+  .demo-bar__colors button[aria-pressed="true"] i { border-color: #fff; box-shadow: 0 0 0 2px #fff; }
+  .demo-bar__back { flex: 1; justify-content: center; }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }

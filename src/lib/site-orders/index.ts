@@ -144,7 +144,7 @@ async function clientRoute(request: Request, url: URL, c: Ctx): Promise<Response
     const total = orderTotal(addons);
     const order = await createOrder(c.db, { name, email, phone, answers, style: b.style as string, addons, total, payAmounts: pulses(total), consent: `${CONSENT_VERSION} ${c.now}` }, c.now);
     await mailClient(c, order, "order");
-    await mailOded(c, order, "הזמנת אתר חדשה", [answers.what, `סה״כ ${total} ₪`]);
+    await mailOded(c, order, "הזמנת אתר חדשה", [answers.what, ...(answers.wish ? [`במילים שלו: ${answers.wish}`] : []), `סה״כ ${total} ₪`]);
     return json({ ok: true, token: order.token });
   }
 

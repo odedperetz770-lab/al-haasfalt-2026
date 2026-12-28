@@ -113,7 +113,9 @@ const dishes = [
 </script>
 
 <style>
-  .page { --espresso: #21110b; --cream: #f8ead6; --wine: #5a1426; background: var(--espresso); color: var(--cream); font: 400 18px/1.65 Assistant, Arial, sans-serif; }
+  .page { --espresso: #21110b; --cream: #f8ead6; --wine: #5a1426; --wine-2: #8e2433; --light: #f3e2ca; --mute: #d0b69d; background: var(--espresso); color: var(--cream); font: 400 18px/1.65 Assistant, Arial, sans-serif; }
+  :global([data-colors="2"]) .page { --espresso: #171b0e; --cream: #f3f0d9; --wine: #3f4f1e; --wine-2: #66792f; --light: #e9e6c8; --mute: #bcbd98; --keep: 24%; }
+  :global([data-colors="3"]) .page { --espresso: #2a100c; --cream: #ffeadb; --wine: #a8331f; --wine-2: #c9492f; --light: #fbdcc6; --mute: #f0c9b8; --keep: 24%; }
   h1, h2, h3, p, i { margin: 0; }
   i { font-style: normal; }
   h1, h2, h3, .logo { font-family: "Suez One", Georgia, serif; font-weight: 400; line-height: 1.04; text-wrap: balance; }
@@ -122,7 +124,7 @@ const dishes = [
   a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--cream); outline-offset: 4px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 30px; border: 0; border-radius: 3px; background: var(--cream); color: var(--espresso); font: 800 18px Assistant, sans-serif; cursor: pointer; transition: background-color .25s, color .25s; }
-  .btn:hover { background: #8e2433; color: var(--cream); }
+  .btn:hover { background: var(--wine-2); color: var(--cream); }
 
   .top { position: absolute; z-index: 5; inset-inline: 0; display: flex; align-items: center; gap: 36px; padding: 18px clamp(18px, 4vw, 60px); }
   .logo { display: inline-flex; align-items: center; min-height: 44px; font-size: 30px; text-decoration: none; }
@@ -132,7 +134,7 @@ const dishes = [
   .top__btn { margin-inline-start: auto; min-height: 46px; padding: 0 22px; font-size: 16px; }
 
   /* Dishes: a plate rolls off the table, the next one is served and its colour spreads from under it. */
-  .dishes { position: relative; overflow: hidden; padding-block: 40px; background: var(--tone); touch-action: pan-y; }
+  .dishes { position: relative; overflow: hidden; padding-block: 40px; background: color-mix(in oklab, var(--tone) var(--keep, 100%), var(--wine)); touch-action: pan-y; }
   .dish { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 30px; padding: 30px clamp(18px, 6vw, 100px); }
   .plate { width: min(52vw, 76vh); aspect-ratio: 1; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 clamp(8px, 1.1vw, 16px) #efe0c9, 0 0 0 clamp(10px, 1.3vw, 19px) #cdb799, 0 50px 90px 10px rgb(0 0 0 / .45); }
   .plate img { width: 100%; height: 100%; object-fit: cover; }
@@ -141,7 +143,7 @@ const dishes = [
   .dish i > span { display: block; }
   .dish p { margin-block-start: 14px; font-size: clamp(1.2rem, 1.8vw, 1.6rem); }
   .dishes__nav { display: none; }
-  .dishes.is-live { height: calc(100vh - var(--bar, 0px)); height: calc(100svh - var(--bar, 0px)); min-height: 600px; padding: 0; background: radial-gradient(circle at 26% 50%, var(--next) var(--r, 0%), var(--tone) calc(var(--r, 0%) + .15%)); cursor: grab; user-select: none; }
+  .dishes.is-live { height: calc(100vh - var(--bar, 0px)); height: calc(100svh - var(--bar, 0px)); min-height: 600px; padding: 0; background: radial-gradient(circle at 26% 50%, color-mix(in oklab, var(--next) var(--keep, 100%), var(--wine)) var(--r, 0%), color-mix(in oklab, var(--tone) var(--keep, 100%), var(--wine)) calc(var(--r, 0%) + .15%)); cursor: grab; user-select: none; }
   .dishes.is-live .dish { position: absolute; inset: 0; }
   .dishes.is-live .dishes__nav { position: absolute; z-index: 3; bottom: 34px; inset-inline-end: clamp(18px, 6vw, 100px); display: flex; align-items: center; gap: 20px; }
   .dishes__nav button { min-height: 52px; padding: 0 24px; border: 2px solid var(--cream); border-radius: 3px; background: transparent; color: var(--cream); font: 800 17px Assistant, sans-serif; cursor: pointer; }
@@ -151,25 +153,25 @@ const dishes = [
   fieldset { display: flex; flex-wrap: wrap; gap: 4px 40px; margin: clamp(28px, 4vw, 56px) 0 0; padding: 0; border: 0; min-width: 0; }
   fieldset label { position: relative; cursor: pointer; }
   fieldset input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-  fieldset span { display: flex; align-items: center; min-height: 52px; font-size: clamp(1.1rem, 1.7vw, 1.45rem); font-weight: 700; color: #cbb199; background: linear-gradient(var(--cream), var(--cream)) 100% 100% / 0 3px no-repeat; transition: background-size .45s cubic-bezier(.2, .8, .2, 1), color .2s; }
+  fieldset span { display: flex; align-items: center; min-height: 52px; font-size: clamp(1.1rem, 1.7vw, 1.45rem); font-weight: 700; color: var(--mute); background: linear-gradient(var(--cream), var(--cream)) 100% 100% / 0 3px no-repeat; transition: background-size .45s cubic-bezier(.2, .8, .2, 1), color .2s; }
   fieldset input:checked + span { color: var(--cream); background-size: 100% 3px; }
   fieldset input:focus-visible + span { outline: 3px solid var(--cream); outline-offset: 4px; }
   .card { display: none; margin-block-start: clamp(28px, 4vw, 56px); }
   .tabs:has(input[value="home"]:checked) .card--home,
   .tabs:has(input[value="family"]:checked) .card--family,
   .tabs:has(input[value="work"]:checked) .card--work { display: block; }
-  .line { font-size: 1.3rem; color: #dcc3a6; }
+  .line { font-size: 1.3rem; color: var(--mute); }
   .courses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 5vw, 80px); margin-block-start: 34px; }
   .courses h3 { font-size: clamp(1.8rem, 3vw, 2.8rem); margin-block-end: 14px; }
   .courses ul { list-style: none; margin: 0; padding: 0; font-size: 1.2rem; }
   .courses li { padding-block: 9px; }
-  .note { margin-block-start: 34px; color: #cbb199; }
+  .note { margin-block-start: 34px; color: var(--mute); }
   @media (prefers-reduced-motion: no-preference) {
     .courses li, .courses h3 { animation: served .6s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(sibling-index() * 70ms); }
   }
   @keyframes served { from { opacity: 0; transform: translateY(24px); } }
 
-  .faq { display: grid; grid-template-columns: 1fr 1.2fr; gap: 40px clamp(30px, 7vw, 120px); padding: clamp(80px, 9vw, 140px) clamp(18px, 6vw, 100px); background: #f3e2ca; color: var(--espresso); }
+  .faq { display: grid; grid-template-columns: 1fr 1.2fr; gap: 40px clamp(30px, 7vw, 120px); padding: clamp(80px, 9vw, 140px) clamp(18px, 6vw, 100px); background: var(--light); color: var(--espresso); }
   .faq h2 { font-size: clamp(2.6rem, 5.4vw, 5rem); }
   details + details { border-top: 1px solid #b79c7c; }
   summary { display: flex; align-items: center; min-height: 70px; font-weight: 800; font-size: 1.25rem; cursor: pointer; }
@@ -194,4 +196,5 @@ const dishes = [
     .courses, .faq { grid-template-columns: minmax(0, 1fr); }
     fieldset { gap: 0 26px; }
   }
+  @media (max-width: 760px) and (max-height: 720px) { .dishes.is-live .plate { width: min(62vw, 34vh); } .dishes.is-live .dish h3 { font-size: 2.9rem; } }
 </style>

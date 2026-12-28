@@ -41,6 +41,8 @@ export interface SiteAnswers {
   place: string;
   goal: string;
   special: string;
+  /** The site they want, in their own words (Oded, 28.12.2026). */
+  wish: string;
   feel: string;
   photos: string;
   reviews: boolean;
@@ -62,6 +64,7 @@ export function cleanAnswers(raw: Record<string, unknown> | null | undefined): S
     place: text(r.place, 300),
     goal: oneOf(GOALS, r.goal, "call"),
     special: text(r.special, 1200),
+    wish: text(r.wish, 2000),
     feel: r.feel === "" || r.feel == null ? "" : oneOf(FEELS, r.feel, "contractor"),
     photos: oneOf(PHOTOS, r.photos, "some"),
     reviews: r.reviews === true,
@@ -105,8 +108,8 @@ export interface StyleAdvice {
 }
 
 /** Two styles, best first. Rules only: it works with no AI, and the AI's guess is one more vote. */
-export function recommendStyles(a: Pick<SiteAnswers, "what" | "special" | "feel" | "photos">, aiGuess?: string | null): [StyleAdvice, StyleAdvice] {
-  const said = `${a.what} ${a.special}`;
+export function recommendStyles(a: Pick<SiteAnswers, "what" | "special" | "feel" | "photos"> & { wish?: string }, aiGuess?: string | null): [StyleAdvice, StyleAdvice] {
+  const said = `${a.what} ${a.special} ${a.wish ?? ""}`;
   const scored = DEMOS.map((d) => {
     const trade = TRADE_WORDS[d.id].some((w) => a.what.includes(w)) ? 3 : TRADE_WORDS[d.id].some((w) => said.includes(w)) ? 1 : 0;
     const feel = a.feel === d.id ? 4 : 0;
