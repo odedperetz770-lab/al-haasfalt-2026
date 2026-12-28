@@ -21,8 +21,8 @@ const IMG = "/images/business-website/";
         <a class="rf-btn" href="#order">אני רוצה אתר כזה</a>
         <a class="rf-btn rf-btn--line" href="#demos">לדלג לדוגמאות</a>
       </div>
-      <p class="rf__go" aria-hidden="true">גוללים ונוסעים</p>
     </div>
+    <p class="rf__go"><span>תגללו ותהנו</span><svg viewBox="0 0 24 40" width="24" height="40" aria-hidden="true"><path d="M12 2v34M2 26l10 11 10-11" fill="none" stroke="currentColor" stroke-width="3.4" /></svg></p>
 
     <p class="rf__now" data-now hidden>
       <b data-now-kind></b>
@@ -36,24 +36,19 @@ const IMG = "/images/business-website/";
     <div class="rf__flat" data-flat></div>
     <form class="rf__form" data-own-form>
       <h2>נקודת פתיחה. <br />מכאן זה שלך.</h2>
-      <p>ראית דוגמאות. האתר שלך לא יהיה העתק של אף אחת מהן. כותבים את שם העסק, ורואים.</p>
+      <p>כותבים שם ותחום, ורואים את העסק על המסך. כל תחום מתאים.</p>
       <label class="rf__name"><span>שם העסק</span><input type="text" name="own" maxlength="28" autocomplete="organization" enterkeyhint="done" /></label>
-      <fieldset class="rf__kinds">
-        <legend>איזה סרט?</legend>
-        <div>{DEMOS.map((d, i) => <label><input type="radio" name="film" value={d.id} checked={i === 0} /><span>{d.kind}</span></label>)}</div>
-      </fieldset>
-      <fieldset class="rf__tones">
-        <legend>אילו צבעים?</legend>
-        <div>{[0, 1, 2].map((n) => <label><input type="radio" name="tone" value={n} checked={n === 0} /><span class="sr-only">צבעים {n + 1}</span><i aria-hidden="true"></i></label>)}</div>
-      </fieldset>
-      <a class="rf-btn" data-own-go href={startHref(DEMOS[0].id)}>להמשיך עם זה</a>
-      <small>זו המחשה מהירה. את האתר עצמו בונים לך מאפס.</small>
+      <label class="rf__name"><span>מה אתם עושים?</span><input type="text" name="what" maxlength="40" placeholder="כל תחום. למשל: קרמיקה ושיש" enterkeyhint="done" /></label>
+      <button class="rf__swap" type="button" data-swap>להראות לי סרט אחר</button>
+      <a class="rf-btn" data-own-go href={startHref(DEMOS[0].id)}>למלא שאלון קצר לאתר שלי</a>
+      <small>זו רק המחשה. את הסרט, הצבעים והמילים של האתר שלך בוחרים יחד.</small>
     </form>
   </div>
 </section>
 
 <script>
   import { DEMOS, demoHref, startHref } from "../data/business-website";
+  import { tradeOf } from "../data/site-order";
   import type { OwnScreen as Own } from "../scripts/road-film";
 
   const root = document.querySelector<HTMLElement>("[data-road-film]")!;
@@ -72,38 +67,35 @@ const IMG = "/images/business-website/";
     if (!own || road) return;
     if (own.draw(performance.now())) requestAnimationFrame(flat);
   };
-  const site = () => DEMOS.find((d) => d.id === new FormData(form).get("film")) ?? DEMOS[0];
-  const tones = () => {
-    form.querySelectorAll<HTMLElement>(".rf__tones i").forEach((el, i) => {
-      const [a, b] = site().colors[i];
-      el.style.background = `linear-gradient(135deg, ${a} 50%, ${b} 50%)`;
-    });
-  };
+  // typing the trade finds the closest film; the button walks through the rest
+  let film: string = DEMOS[0].id, asked = "";
+  const site = () => DEMOS.find((d) => d.id === film)!;
+  const val = (n: string) => String(new FormData(form).get(n) ?? "").trim();
   const change = () => {
-    const name = String(new FormData(form).get("own") ?? "").trim();
-    tones();
+    const name = val("own"), what = val("what");
+    if (what !== asked) { asked = what; film = tradeOf(what) ?? film; }
     $<HTMLAnchorElement>("[data-own-go]").href = startHref(site().id);
     if (!own) return;
     if (own.site.id !== site().id) own.set(site());
     if (own.name !== name && !own.name) own.born = performance.now();
     own.name = name;
-    own.tone = Number(new FormData(form).get("tone"));
+    own.trade = what;
     road ? road.wake() : flat();
   };
   form.addEventListener("input", change);
+  $("[data-swap]").addEventListener("click", () => { film = DEMOS[(DEMOS.findIndex((d) => d.id === film) + 1) % DEMOS.length].id; change(); });
   form.addEventListener("submit", (e) => { e.preventDefault(); (document.activeElement as HTMLElement)?.blur(); });
   // the name goes on to the questionnaire, unless one was already written there
   $("[data-own-go]").addEventListener("click", () => {
-    const name = String(new FormData(form).get("own") ?? "").trim();
-    if (!name) return;
+    const name = val("own"), what = val("what");
+    if (!name && !what) return;
     try {
       const d = JSON.parse(sessionStorage.getItem("site-order-draft") ?? "null") ?? { at: 0, data: {} };
-      d.data.bizName = [name];
+      if (name) d.data.bizName = [name];
+      if (what) d.data.what = [what];
       sessionStorage.setItem("site-order-draft", JSON.stringify(d));
     } catch {}
   });
-  tones();
-
   const start = async () => {
     const { mountRoad, OwnScreen } = await import("../scripts/road-film");
     own = new OwnScreen(site(), (id) => `/videos/demo/${id}-${FILM[id]}-wide.mp4`);
@@ -149,7 +141,9 @@ const IMG = "/images/business-website/";
 <style>
   @font-face { font-family: "Heebo Site"; font-weight: 100 900; font-display: swap; src: url("/fonts/heebo/heebo-hebrew.woff2") format("woff2"); unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
   @font-face { font-family: "Heebo Site"; font-weight: 100 900; font-display: swap; src: url("/fonts/heebo/heebo-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
-  .rf { --head: 72px; --view: calc(100svh - var(--head)); --top: 20px; --bottom: 34px; position: relative; height: 680vh; background: #12110e; color: #f6f1e8; font-family: "Heebo Site", "Assistant", Arial, sans-serif; }
+  @font-face { font-family: "Karantina"; font-weight: 700; font-display: swap; src: url("/fonts/demo/karantina-hebrew.woff2") format("woff2"); unicode-range: U+0590-05FF, U+200C-2010, U+20AA; }
+  @font-face { font-family: "Karantina"; font-weight: 700; font-display: swap; src: url("/fonts/demo/karantina-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+  .rf { --head: 72px; --crumbs: 104px; --view: calc(100svh - var(--head)); --top: 20px; --bottom: 34px; position: relative; height: 680vh; background: #12110e; color: #f6f1e8; font-family: "Heebo Site", "Assistant", Arial, sans-serif; }
   .rf :is(h1, h2, p) { margin: 0; color: #f6f1e8 !important; }
   .rf__stage { position: sticky; top: var(--head); height: var(--view); overflow: hidden; }
   .rf__still, .rf__canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
@@ -158,24 +152,29 @@ const IMG = "/images/business-website/";
   .rf__canvas[data-on] { opacity: .999; } /* not 1: Chromium cuts the bottom of an opaque canvas that slides under the menu */
   .rf__stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 95% at 50% 48%, transparent 55%, rgb(9 9 7 / .62)); }
 
-  .rf__title { position: absolute; z-index: 2; inset-block: var(--top) var(--bottom); inset-inline-start: max(16px, calc((100% - 1320px) / 2)); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; width: min(560px, 44%); transition: opacity .45s, visibility .45s; }
+  .rf__title { position: absolute; z-index: 2; inset-block: var(--top) calc(var(--bottom) + var(--crumbs)); inset-inline-start: max(16px, calc((100% - 1320px) / 2)); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; width: min(700px, 50%); transition: opacity .45s, visibility .45s; }
   .rf__title::before { content: ""; position: absolute; z-index: -1; inset: -30% -60vw -30% -14%; background: linear-gradient(270deg, rgb(14 13 10 / .9) 52%, transparent); }
   .rf__title[data-off] { opacity: 0; visibility: hidden; }
-  .rf h1 { font-size: clamp(3rem, 6.6vw, 6.6rem); font-weight: 900; line-height: .96; letter-spacing: -.025em; text-wrap: balance; }
+  .rf :is(h1, h2, .rf__now b, .rf__price strong) { font-family: Karantina, "Heebo Site", sans-serif; font-weight: 700; letter-spacing: 0; }
+  .rf h1 { font-size: min(12vw, 12.4rem, 23vh); line-height: .84 !important; text-wrap: balance; }
   .rf__price { margin-top: 26px !important; font-size: 1.25rem; }
-  .rf__price strong { margin-inline-end: 8px; font-size: 2.3rem; font-weight: 900; }
+  .rf__price strong { margin-inline-end: 8px; font-size: 3.7rem; line-height: .8; }
   .rf__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
   .rf-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 26px; border: 2px solid #f6f1e8; border-radius: 3px; background: #f6f1e8; color: #222120; font-size: 1.08rem; font-weight: 800; text-decoration: none; }
   .rf-btn--line { background: rgb(18 17 14 / .5); color: #f6f1e8; }
   .rf :is(a, button, input):focus-visible { outline: 3px solid #f6f1e8; outline-offset: 3px; }
-  .rf__go { margin-top: 34px !important; font-weight: 700; }
+  .rf__title[data-off] ~ .rf__go { opacity: 0; }
+  .rf__go { position: absolute; z-index: 2; left: 37%; bottom: calc(var(--crumbs) + 20px); translate: -50% 0; display: flex; align-items: center; gap: 14px; padding: 8px 16px; background: rgb(18 17 14 / .55); pointer-events: none; transition: opacity .45s; font-size: 1.45rem; font-weight: 800; }
+  .rf__go svg { animation: rf-go 1.8s ease-in-out infinite; }
+  @keyframes rf-go { 50% { transform: translateY(9px); } }
+  @media (prefers-reduced-motion: reduce) { .rf__go svg { animation: none; } }
 
   .rf__now { position: absolute; z-index: 2; bottom: calc(var(--bottom) + 6px); display: grid; gap: 2px; max-width: 430px; }
   .rf__now[hidden] { display: none; }
   .rf__now[data-side="left"] { right: max(16px, calc((100% - 1320px) / 2)); }
   .rf__now[data-side="right"] { left: max(16px, calc((100% - 1320px) / 2)); text-align: left; }
   .rf__now::before { content: ""; position: absolute; z-index: -1; inset: -40px -70px -60px; background: radial-gradient(closest-side, rgb(14 13 10 / .82), transparent); }
-  .rf__now b { font-size: clamp(1.9rem, 3.6vw, 3.5rem); font-weight: 900; line-height: 1; letter-spacing: -.02em; }
+  .rf__now b { font-size: clamp(3.2rem, 6.4vw, 6.2rem); line-height: .84; }
   .rf__now span { font-size: 1.08rem; }
   .rf__now a { min-height: 44px; padding-block: 9px; color: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 5px; }
   .rf__pause { position: absolute; z-index: 3; bottom: 14px; left: 50%; translate: -50% 0; min-height: 44px; padding: 0 14px; border: 0; background: rgb(18 17 14 / .55); color: #f6f1e8; font: inherit; font-size: 15px; cursor: pointer; }
@@ -184,43 +183,33 @@ const IMG = "/images/business-website/";
   .rf__own:not([inert]) .rf__form { pointer-events: auto; }
   .rf__flat { display: none; }
   .rf__form { display: grid; gap: 14px; width: min(390px, 31vw); }
-  .rf__form h2 { font-size: clamp(2rem, 3.5vw, 3.3rem); font-weight: 900; line-height: 1; letter-spacing: -.02em; }
+  .rf__form h2 { font-size: clamp(3.6rem, 6.4vw, 6rem); line-height: .86 !important; }
+  .rf__swap { justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: #f6f1e8; font: 700 1.05rem "Heebo Site", sans-serif; text-decoration: underline; text-underline-offset: 6px; cursor: pointer; }
   .rf__form p { font-size: 1.08rem; line-height: 1.5; }
   .rf__form small { font-size: 15px; }
-  .rf__name span, .rf fieldset legend { display: block; padding: 0; margin-bottom: 6px; font-weight: 700; }
+  .rf__name span { display: block; padding: 0; margin-bottom: 6px; font-weight: 700; }
+  .rf__name input::placeholder { color: #c9c3b6; font-weight: 500; font-size: 1.1rem; opacity: 1; }
   .rf__name input { width: 100%; min-height: 58px; padding: 0 16px; border: 2px solid #f6f1e8; border-radius: 3px; background: rgb(18 17 14 / .72); color: #fff !important; font: 800 1.4rem "Heebo Site", sans-serif; }
-  .rf fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
-  .rf__kinds div { display: flex; flex-wrap: wrap; gap: 6px; }
-  .rf__kinds label { position: relative; }
-  .rf__kinds input, .rf__tones input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; }
-  .rf__kinds span { display: grid; place-items: center; min-height: 44px; padding: 0 12px; border: 1px solid rgb(246 241 232 / .5); border-radius: 3px; background: rgb(18 17 14 / .6); font-size: 15px; font-weight: 700; white-space: nowrap; }
-  .rf__kinds input:checked + span { background: #f6f1e8; color: #222120; }
-  .rf__tones div { display: flex; gap: 10px; }
-  .rf__tones label { position: relative; width: 60px; height: 46px; }
-  .rf__tones i { display: block; height: 100%; border: 2px solid rgb(246 241 232 / .45); border-radius: 3px; }
-  .rf__tones input:checked ~ i { border-color: #fff; box-shadow: 0 0 0 3px #12110e, 0 0 0 5px #fff; }
-  .rf__kinds input:focus-visible + span, .rf__tones input:focus-visible ~ i { outline: 3px solid #fff; outline-offset: 4px; }
 
   @media (max-height: 880px) and (min-aspect-ratio: 9/10) {
     .rf__form { gap: 9px; }
-    .rf__form p, .rf__form small { display: none; }
-    .rf__kinds span { min-height: 38px; }
+    .rf__form p { display: none; }
   }
   @media (max-height: 740px) and (min-aspect-ratio: 9/10) {
-    .rf__form h2 { font-size: 1.9rem; }
+    .rf__form small { display: none; }
+    .rf__form h2 { font-size: 3.2rem; }
     .rf__form h2 br { display: none; }
-    .rf__kinds div { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
     .rf__name input { min-height: 48px; }
   }
   @media (max-aspect-ratio: 9/10) {
-    .rf { --head: 61px; --top: 14px; --bottom: 78px; height: 620vh; }
+    .rf { --head: 61px; --crumbs: 0px; --top: 14px; --bottom: 78px; height: 620vh; }
     .rf__title { justify-content: flex-end; width: auto; inset-inline: 16px; }
+    .rf__go { left: auto; right: 16px; bottom: auto; top: 10px; translate: none; padding-inline: 10px; font-size: 1.2rem; }
     .rf__title::before { inset: auto -16px -78px; height: 480px; background: linear-gradient(0deg, rgb(14 13 10 / .95) 62%, transparent); }
-    .rf h1 { font-size: clamp(2.8rem, 13.5vw, 5.6rem); }
+    .rf h1 { font-size: min(21vw, 9rem); }
     .rf__price { margin-top: 14px !important; }
     .rf__cta { width: 100%; margin-top: 16px; }
     .rf__cta .rf-btn { flex: 1; padding-inline: 10px; }
-    .rf__go { margin-top: 12px !important; }
     .rf__now { bottom: var(--bottom); right: 16px !important; left: 16px !important; max-width: none; padding-top: 60px; text-align: start !important; }
     .rf__now::before { content: ""; position: absolute; z-index: -1; inset: 0 -16px calc(var(--bottom) * -1); background: linear-gradient(0deg, rgb(14 13 10 / .92) 40%, transparent); }
     .rf__pause { bottom: auto; top: var(--top); left: 10px; translate: none; }
@@ -229,8 +218,7 @@ const IMG = "/images/business-website/";
     .rf__form::before { content: ""; position: absolute; z-index: -1; inset: -40px -16px calc(var(--bottom) * -1); background: linear-gradient(0deg, rgb(14 13 10 / .94) 70%, transparent); }
     .rf__form p, .rf__form small { display: none; }
     .rf__form h2 br { display: none; }
-    .rf__form h2 { font-size: 1.75rem; }
-    .rf__kinds div { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding-inline: 16px; scrollbar-width: none; }
+    .rf__form h2 { font-size: 3rem; }
   }
 
   :global([data-on-road] #back-to-top) { display: none !important; }

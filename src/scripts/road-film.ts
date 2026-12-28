@@ -17,6 +17,7 @@ export class OwnScreen {
   video = Object.assign(document.createElement("video"), { muted: true, loop: true, playsInline: true, preload: "none" });
   photo = new Image();
   name = "";
+  trade = "";
   tone = 0;
   born = 0;
   site: Site;
@@ -66,7 +67,7 @@ export class OwnScreen {
     lines.rows.forEach((l, i) => c.fillText(l, W - 70 + (1 - e) * 46, 470 - (lines.rows.length - 1) * lines.size * 0.5 + i * lines.size * 1.02));
     c.globalAlpha = 1;
     c.font = `400 27px "${s.font}"`;
-    c.fillText(this.site.kind, W - 70, 470 + (lines.rows.length - 1) * lines.size * 0.52 + 58);
+    c.fillText(this.trade || "מה שאתם עושים", W - 70, 470 + (lines.rows.length - 1) * lines.size * 0.52 + 58);
     const bw = 232, y = 610 + (lines.rows.length > 1 ? 14 : 0);
     c.fillStyle = lum(light) > 150 ? light : ink;
     if (this.site.id === "barber" || this.site.id === "fitness") c.fillStyle = light;
@@ -216,12 +217,12 @@ void main(){vec3 c=texture2D(t,v).rgb;
 
   /* the words painted on the road */
   const words = Object.assign(document.createElement("canvas"), { width: 1024, height: 512 });
-  document.fonts.load(`900 40px "Heebo Site"`, "אתר").then(() => {
+  document.fonts.load(`700 40px "Karantina"`, "אתר").then(() => {
     const c = words.getContext("2d");
     c.fillStyle = "#fff"; c.textAlign = "center"; c.direction = "rtl";
-    c.font = `900 250px "Heebo Site"`;
-    c.fillText("נקודת", 512, 226, 980);
-    c.fillText("פתיחה", 512, 470, 980);
+    c.font = `700 300px "Karantina"`;
+    c.fillText("נקודת", 512, 232, 1000);
+    c.fillText("פתיחה", 512, 478, 1000);
     wordTex.needsUpdate = true;
     wake();
   });

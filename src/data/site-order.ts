@@ -67,6 +67,8 @@ export interface SiteAnswers {
   /** "" = not asked yet (orders from before 28.12.2026). */
   logo: "yes" | "no" | "";
   feel: string;
+  /** Colours in his own words, with the ones he tapped first. Never asked as a must. */
+  colors: string;
   photos: string;
   reviews: boolean;
   domain: string;
@@ -94,6 +96,7 @@ export function cleanAnswers(raw: Record<string, unknown> | null | undefined): S
     access: Array.isArray(r.access) && comesToBusiness(String(r.reach)) ? ACCESS.map((a) => a.id as string).filter((id) => (r.access as unknown[]).includes(id)) : [],
     logo: r.logo === "yes" || r.logo === "no" ? r.logo : "",
     feel: r.feel === "" || r.feel == null ? "" : oneOf(FEELS, r.feel, "contractor"),
+    colors: text(r.colors, 300),
     photos: oneOf(PHOTOS, r.photos, "some"),
     reviews: r.reviews === true,
     domain: cleanDomain(r.domain) ?? "",
@@ -123,16 +126,24 @@ export function domainIdeas(name: string, extra: string[] = []): string[] {
 
 /* ---------- which style to recommend ---------- */
 const TRADE_WORDS: Record<DemoId, string[]> = {
-  contractor: ["חשמל", "מיזוג", "מזגנ", "אינסטל", "שיפוצ", "קבלן", "מסגר", "גינ", "איטום", "אלומיניום", "מנעול", "הובל", "ניקיון", "קרמיקה", "אריח", "בנייה", "בניה", "רכב", "מוסך", "צבע"],
+  contractor: ["חשמל", "מיזוג", "מזגנ", "אינסטל", "שיפוצ", "קבלן", "מסגר", "גינ", "איטום", "אלומיניום", "מנעול", "הובל", "ניקיון", "בנייה", "בניה", "רכב", "מוסך", "צבע"],
   clinic: ["קליניק", "פיזיו", "טיפול", "מטפל", "רופא", "שיניים", "קוסמט", "פסיכו", "דיאט", "תזונ", "מניקור", "יופי", "עיסוי", "רפלקס", "גן ילדים", "וטרינר"],
   advisor: ["משכנת", "יועץ", "ייעוץ", "יעוץ", "עורך דין", "עורכת דין", "רואה חשבון", "ביטוח", "פיננס", "נדלן", "נדל", "תיווך", "אדריכל", "הנהלת חשבונות", "גיוס", "מצבות"],
   fitness: ["כושר", "אימון", "מאמן", "ספורט", "ריקוד", "לחימה", "יוגה", "פילאטיס", "די ג'יי", "מוזיק", "צילום", "אירוע"],
   catering: ["קייטרינג", "מסעד", "אוכל", "אפי", "עוג", "קפה", "בית קפה", "מאפ", "שף", "יין", "צימר", "אירוח"],
   flowers: ["פרח", "זר", "משתל", "עציצ", "מתנות", "בלונ", "עיצוב אירועים", "חתונ", "בגדי ילדים", "סטודיו ליצירה"],
-  wood: ["נגר", "רהיט", "עץ", "מטבחים", "פרקט", "ריפוד", "קרמיקאי", "עבודת יד", "קדר"],
+  wood: ["נגר", "רהיט", "עץ", "מטבחים", "פרקט", "ריפוד", "קרמיק", "אריח", "שיש", "עבודת יד", "קדר"],
   barber: ["ספר ", "מספר", "ברבר", "תספור", "זקן", "קעקוע", "אופנה", "אופטיק"],
   stage: ["מרצה", "הרצא", "זמר", "שחקן", "שחקנית", "סופר ", "סופרת", "אומן", "אמנית", "מנחה", "סטנדאפ", "קוסם", "איש ציבור", "אנשי ציבור", "משפיע", "פודקאסט", "ידוענ", "מוזיקא", "דוגמנ"],
 };
+
+/** The sample closest to what he typed, or null when nothing fits. */
+export const tradeOf = (what: string): DemoId | null => DEMOS.find((d) => what.trim().length > 1 && TRADE_WORDS[d.id].some((w) => `${what} `.includes(w)))?.id ?? null;
+
+export const COLORS = [
+  { id: "white", title: "לבן", hex: "#ffffff" }, { id: "cream", title: "שמנת", hex: "#efe3cc" }, { id: "black", title: "שחור", hex: "#1b1a18" }, { id: "gray", title: "אפור", hex: "#8b8c88" }, { id: "brown", title: "חום", hex: "#6d4426" },
+  { id: "green", title: "ירוק", hex: "#3d6b45" }, { id: "blue", title: "כחול", hex: "#2c5f94" }, { id: "red", title: "אדום", hex: "#b5272f" }, { id: "yellow", title: "צהוב", hex: "#e9b51f" }, { id: "pink", title: "ורוד", hex: "#e6a0ae" },
+] as const;
 
 export interface StyleAdvice {
   id: DemoId;

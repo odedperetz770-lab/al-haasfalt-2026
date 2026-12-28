@@ -111,7 +111,7 @@ const steps = [
   { t: "עולים לאוויר", when: "סיום", d: "האתר בכתובת שלכם, מחובר ל-Google Search Console.", pay: base[2] },
 ];
 
-const shareText = `אתר לעסק ב-${OFFER.basePrice.toLocaleString("en-US")} ₪, תשלום אחד לשנתיים. אפשר להיכנס לאתרי הדוגמה ולראות איך זה נראה: ${SITE_URL}${BW_PATH}`;
+const shareText = `בונים אתר תדמית לעסק, עם סרט פתיחה משלו, דומיין ואחסון לשנתיים. ${OFFER.basePrice.toLocaleString("en-US")} ₪, מחיר סופי. נכנסים, כותבים את שם העסק ורואים אותו על המסך: ${SITE_URL}${BW_PATH}`;
 const faq = [
   { q: "מה קורה אחרי שנתיים?", a: `אתם מחליטים אם להמשיך. חידוש לשנתיים נוספות, דומיין ואחסון יחד, עולה ${OFFER.renewal} ₪. אפשר גם להוסיף אותן כבר בהזמנה ב-150 ₪. אין חידוש אוטומטי.` },
   { q: "כמה זמן זה לוקח?", a: "עד שבועיים לסקיצה ראשונה, מהרגע שהחומרים אצלנו. משם הקצב תלוי בעיקר במהירות שבה אתם עונים עם הערות." },
@@ -138,7 +138,9 @@ const faqSchema = {
 ---
 
 <BaseLayout title="אתר תדמית לעסק, כולל דומיין ואחסון | על האספלט"
-  image="/images/business-website/og.jpg"
+  image="/images/business-website/og-road.jpg"
+  ogTitle="בונים לך אתר לעסק, עם סרט פתיחה משלו"
+  ogDescription="1,199 ₪, מחיר סופי: עד 5 עמודים, דומיין ואחסון לשנתיים. נכנסים, כותבים את שם העסק ורואים אותו על המסך."
   ogImageWidth={1200}
   ogImageHeight={630} description={description} titleExact nextStep={false} quietChrome noIndex={!BW_LISTED}>
   <ServiceSchema name="אתר תדמית לעסק" description={description} url={BW_PATH} price={String(OFFER.basePrice)} extra={{ serviceType: "בניית אתר תדמית", inLanguage: "he-IL" }} />
@@ -178,7 +180,7 @@ const faqSchema = {
       <div class="bw-wrap">
         <div class="bw-real__head">
           <h2 id="bw-demos-title">נקודת פתיחה. לא קטלוג.</h2>
-          <p><b>אלה אתרים להמחשה בלבד, והעסקים בדויים.</b> אתר שלך לא יהיה העתק של אף אחד מהם. לכל עסק בונים סרט פתיחה משלו, צבעים משלו ומילים משלו, והכול כלול במחיר.</p>
+          <p><b>אלה אתרים להמחשה בלבד, והעסקים בדויים.</b> אתר שלך לא יהיה העתק של אף אחד מהם. לכל עסק בונים סרט פתיחה משלו, את הצבעים והמילים אתם בוחרים, והכול כלול במחיר.</p>
         </div>
         <div class="bw-stage" data-stage data-device="desktop">
           <div class="bw-stage__view">
@@ -194,14 +196,15 @@ const faqSchema = {
             </div>
           </div>
           <div class="bw-sites">
-            <h3>בוחרים סוג עסק</h3>
+            <h3>בוחרים דוגמה, והסרט מתחלף</h3>
             <ul>
               {DEMOS.map((d, i) => <li><button type="button" data-site={d.id} data-name={d.name} data-kind={d.kind} data-href={demoHref(d.id)} aria-pressed={i === 0 ? "true" : "false"}><b>{d.kind}</b><span>דוגמה: {d.name}</span></button></li>)}
+              <li class="bw-sites__any"><a href="#tell"><b>העסק שלך לא כאן?</b><span>בונים לכל תחום: קרמיקה ושיש, צלמים, תיקונים בבית, מורים ועוד. כותבים לנו מה אתם עושים</span></a></li>
             </ul>
-            <div class="bw-sites__go">
-              <a class="bw-btn" href={demoHref(DEMOS[0].id)} data-go>להיכנס לאתר הדוגמה</a>
-              <a class="bw-btn bw-btn--line" href={`?style=${DEMOS[0].id}#order`} data-pick={DEMOS[0].id}>רוצה בסגנון הזה</a>
-            </div>
+          </div>
+          <div class="bw-stage__go">
+            <a class="bw-btn" href={demoHref(DEMOS[0].id)} data-go>להיכנס לאתר הדוגמה: {DEMOS[0].kind}</a>
+            <a class="bw-btn bw-btn--line" href={`?style=${DEMOS[0].id}#order`} data-pick={DEMOS[0].id}>רוצה בסגנון הזה</a>
           </div>
         </div>
       </div>
@@ -214,7 +217,7 @@ const faqSchema = {
           <p id="bw-tell-how">כמו הודעה לחבר, בלי מונחים. אנחנו נהפוך את זה לעיצוב.</p>
           <label class="sr-only" for="bw-wish">האתר שאני רוצה, במילים שלי</label>
           <textarea id="bw-wish" maxlength="2000" rows="6" aria-describedby="bw-tell-how" placeholder="למשל: יש לי מספרה קטנה בחיפה. רוצה משהו בהיר ונקי, לא צעקני, עם הרבה תמונות של תספורות. ראיתי אתר עם רקע ירוק ואהבתי."></textarea>
-          <button class="bw-btn" type="submit">להמשיך עם מה שכתבתי</button>
+          <button class="bw-btn" type="submit">לעבור לשאלון עם מה שכתבתי</button>
         </form>
         <figure>
           <img src={`${IMG}upload-page.webp`} width="780" height="1000" loading="lazy" decoding="async" alt="דף הפרויקט האישי: כפתור לבחירת קבצים ורשימת התמונות שעלו" />
@@ -384,6 +387,8 @@ const faqSchema = {
         </div>
         <div class="bw-cta">
           <a class="bw-btn bw-btn--wa" href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noopener noreferrer">לשלוח בוואטסאפ</a>
+          <a class="bw-btn bw-btn--line" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(SITE_URL + BW_PATH)}`} target="_blank" rel="noopener noreferrer">לשתף בפייסבוק</a>
+          <a class="bw-btn bw-btn--line" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(SITE_URL + BW_PATH)}`} target="_blank" rel="noopener noreferrer">לשתף בלינקדאין</a>
           <button class="bw-btn bw-btn--line" type="button" data-copy={`${SITE_URL}${BW_PATH}`}>להעתיק את הקישור</button>
         </div>
       </div>
@@ -441,6 +446,7 @@ const faqSchema = {
         site = b.dataset.site!;
         pick("[data-stage-kind]").textContent = trade!;
         go.href = b.dataset.href!;
+        go.textContent = `להיכנס לאתר הדוגמה: ${trade}`;
         want.dataset.pick = site;
         want.href = `?style=${site}#order`;
         for (const [v, kind, where] of [[desktop, "desktop", "במחשב"], [mobile, "mobile", "בנייד"]] as const) {
@@ -499,10 +505,10 @@ const faqSchema = {
 <style>
   .bw { --olive: #3f4a28; --stone: #e4e3de; --ink: #222120; --line: #cfcdc6; color: var(--ink); background: #fff; font-size: 17px; line-height: 1.6; }
   .bw-wrap { width: min(1200px, 100% - 32px); margin-inline: auto; }
-  .bw section { padding-block: clamp(44px, 7vw, 96px) !important; }
+  .bw section { padding-block: clamp(38px, 4.2vw, 60px) !important; }
   .bw h1, .bw h2, .bw h3 { color: var(--ink); margin: 0; text-wrap: balance; }
   .bw h1 { font-size: clamp(2.9rem, 7vw, 6.4rem); line-height: .96; letter-spacing: -.02em; font-weight: 900; }
-  .bw h2 { font-size: clamp(2rem, 4.2vw, 3.6rem); line-height: 1.04; letter-spacing: -.01em; font-weight: 850; }
+  .bw h2 { font-size: clamp(3.1rem, 5.6vw, 5.2rem); line-height: .94 !important; letter-spacing: 0; font-weight: 700; font-family: Karantina, "Heebo Site", sans-serif; }
   .bw h3 { font-size: 1.25rem; line-height: 1.3; }
   .bw p { margin: 0; }
   .bw ul, .bw ol, .bw dl, .bw dd { margin: 0; padding: 0; list-style: none; }
@@ -549,7 +555,9 @@ const faqSchema = {
   .bw-sites button:hover { background: #f1f0ec; }
   .bw-sites button[aria-pressed="true"] { background: var(--olive); color: #fff; }
   .bw-sites button[aria-pressed="true"] span { color: #e6ead9; }
-  .bw-sites__go { display: grid; gap: 10px; }
+  .bw-sites__any a { display: block; padding: 13px 18px; background: #dfe3d3; color: var(--ink); }
+  .bw-sites__any span { display: block; font-size: 16px; line-height: 1.45; }
+  .bw-stage__go { display: grid; gap: 10px; }
 
   .bw .bw-what { background: #fff; }
   .bw .bw-what__say { font-size: clamp(1.2rem, 2vw, 1.5rem); max-width: 48ch; }
@@ -557,7 +565,7 @@ const faqSchema = {
   .bw .bw-reasons h3 { margin-bottom: 8px; font-size: 1.5rem; }
   .bw .bw-get { background: var(--olive); color: #fff; }
   .bw .bw-get :is(h2, h3) { color: #fff !important; }
-  .bw .bw-get h2 { font-size: clamp(2.5rem, 6.4vw, 5.6rem); }
+  .bw .bw-get h2 { font-size: clamp(3.6rem, 8vw, 7.6rem); }
   .bw-promises { display: grid; gap: 22px 40px; margin-block: clamp(26px, 4vw, 48px) !important; }
   .bw-promises li { padding: 22px 24px; background: #fff; color: var(--ink); }
   .bw-promises b { display: block; font-size: clamp(1.5rem, 2.5vw, 2.05rem); font-weight: 900; line-height: 1.15; }
@@ -580,7 +588,7 @@ const faqSchema = {
   .bw-steps__pay strong { display: block; color: #fff; font-size: 2.2rem; font-weight: 900; line-height: 1.1; }
 
   .bw-tell { background: #dfe3d3; }
-  .bw-tell__grid { display: grid; gap: 48px; align-items: end; }
+  .bw-tell__grid { display: grid; gap: 40px; align-items: start; }
   .bw-tell p { margin-block: 14px 20px; font-size: 1.2rem; }
   .bw-tell textarea { display: block; width: 100%; padding: 20px; border: 0; border-bottom: 4px solid var(--olive); border-radius: 0; background: #fff; color: var(--ink); font: inherit; font-size: 1.15rem; line-height: 1.7; resize: vertical; }
   .bw-tell textarea::placeholder { color: #68675f; opacity: 1; }
@@ -672,10 +680,12 @@ const faqSchema = {
     .bw-scope > :first-child dl { grid-template-columns: 1fr 1fr; }
   }
   @media (min-width: 960px) {
-    .bw .bw-real { padding-top: 88px !important; }
+    .bw .bw-real { padding-top: 64px !important; }
     .bw-real__head { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 56px; align-items: start; }
     .bw-real__details { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 56px; }
-    .bw-stage { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 36px; align-items: start; }
+    .bw-stage { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 14px 36px; grid-template-rows: auto 1fr; align-items: start; }
+    .bw-sites { grid-column: 2; grid-row: 1 / span 2; }
+    .bw-stage__go { grid-template-columns: 1fr auto; }
     .bw-share__row { grid-template-columns: 1fr auto; gap: 56px; }
     .bw-reasons, .bw-promises { grid-template-columns: repeat(3, 1fr); }
     .bw-brief__grid { grid-template-columns: 4fr 7fr; gap: 64px; }
@@ -695,12 +705,14 @@ const faqSchema = {
   }
   @media (max-width: 639px) {
     .bw-cta .bw-btn { flex: 1; padding-inline: 14px; }
+    .bw-share .bw-cta { display: grid; grid-template-columns: 1fr 1fr; }
+    .bw-share .bw-btn { padding-inline: 6px; }
     .bw .bw-real__hero { aspect-ratio: 1 / 1; }
     .bw .bw-real__phone { width: 30%; }
     .bw-stage__view { margin-inline: -16px; }
     .bw-sites ul { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); }
     .bw-sites li, .bw-sites li + li { border: 0; background: #fff; }
-    .bw-sites li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .bw-sites li:nth-last-child(2):nth-child(odd), .bw-sites .bw-sites__any { grid-column: 1 / -1; }
     .bw-sites button { height: 100%; padding: 11px 12px; align-content: center; }
     .bw-sites b { font-size: 1.08rem; }
     .bw-sites button span { flex-basis: 100%; }

@@ -2,7 +2,7 @@
 import SiteWalk from "../../../components/SiteWalk.astro";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { ADDONS, contactHref, DEMOS, demoHref, OFFER, PULSE_LABELS, pulses, prepaid, PREPAY_OFF } from "../../../data/business-website";
-import { ACCESS, FEELS, GOALS, PHOTOS, REACH } from "../../../data/site-order";
+import { ACCESS, COLORS, FEELS, GOALS, PHOTOS, REACH } from "../../../data/site-order";
 import "../../../styles/site-order.css";
 
 const nis = (n: number) => `${n.toLocaleString("en-US")} ₪`;
@@ -68,6 +68,11 @@ const base = pulses(OFFER.basePrice);
             {FEELS.map((f) => <label class="so-pick"><input type="radio" name="feel" value={f.id} /><span><b>{f.title}</b></span><span class="so-clip"><img src={img(f.id)} width="720" height="450" alt="" loading="lazy" /></span></label>)}
             <label class="so-pick"><input type="radio" name="feel" value="" /><span><b>לא יודע, תציעו לי</b></span></label>
           </fieldset>
+          <fieldset class="so-colors">
+            <legend>יש צבעים שאתם אוהבים? <small>לא חובה, אפשר כמה</small></legend>
+            {COLORS.map((c) => <label><input type="checkbox" name="color" value={c.title} /><i style={`background:${c.hex}`}></i><span>{c.title}</span></label>)}
+          </fieldset>
+          <label class="so-field"><span>או במילים שלכם</span><input type="text" name="colors" maxlength="200" placeholder="למשל: הצבעים של הלוגו שלי, בלי ורוד" /></label>
         </section>
 
         <section data-step hidden aria-labelledby="q6">
@@ -178,7 +183,7 @@ const base = pulses(OFFER.basePrice);
   const on = (n: string) => new FormData(form).has(n);
   const answers = () =>
     cleanAnswers({
-      what: val("what"), bizName: val("bizName"), reach: val("reach"), place: val("place"), goal: val("goal"), special: val("special"), wish: val("wish"), search: val("search"), inbox: val("inbox"), whatsapp: val("whatsapp"), access: new FormData(form).getAll("access").map(String), logo: val("logo"), feel: val("feel"), photos: val("photos"),
+      what: val("what"), bizName: val("bizName"), reach: val("reach"), place: val("place"), goal: val("goal"), special: val("special"), wish: val("wish"), search: val("search"), inbox: val("inbox"), whatsapp: val("whatsapp"), access: new FormData(form).getAll("access").map(String), logo: val("logo"), feel: val("feel"), colors: [new FormData(form).getAll("color").join(", "), val("colors")].filter(Boolean).join(". "), photos: val("photos"),
       reviews: on("reviews"), domain: on("ownDomain") ? val("ownName") : val("domain"), ownDomain: on("ownDomain"), bizEmail: on("bizEmail"),
     });
 
@@ -379,6 +384,15 @@ const base = pulses(OFFER.basePrice);
 </script>
 
 <style>
+  .so-colors { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 36px 0 18px; padding: 0; border: 0; }
+  .so-colors legend { margin-bottom: 14px; padding: 0; font-size: 1.28rem; font-weight: 800; }
+  .so-colors legend small { font-size: 1rem; font-weight: 400; }
+  .so-colors label { position: relative; display: grid; justify-items: center; gap: 4px; width: 52px; cursor: pointer; }
+  .so-colors input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .so-colors i { width: 48px; height: 48px; border: 1px solid #8f8d86; border-radius: 3px; }
+  .so-colors input:checked + i { outline: 3px solid #222120; outline-offset: 3px; }
+  .so-colors input:focus-visible + i { outline: 3px dashed #222120; outline-offset: 3px; }
+  .so-colors input:checked ~ span { font-weight: 800; }
   .q-top { margin-bottom: clamp(24px, 4vw, 44px); }
   .q-top p { font-weight: 700; color: var(--soft); }
   /* a strip of road: every answer paints one marking */
