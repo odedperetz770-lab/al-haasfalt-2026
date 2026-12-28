@@ -470,6 +470,12 @@ import {
   type SiteOrdersEnv,
   type Deps as SiteOrdersDeps,
 } from "./lib/site-orders/index";
+import {
+  handleClearing,
+  runClearingSweep,
+  type ClearingEnv,
+  type ClearingDeps,
+} from "./lib/clearing";
 
 export interface Env {
   ASSETS: { fetch: typeof fetch };
@@ -9479,7 +9485,7 @@ async function handleAdminApproveDatabaseOrder(serviceRequestId: string, request
       <p>שלום ${escapeHtml(sr.contact_name)},</p>
       <p>ההזמנה אושרה. הגישה למאגר פתוחה עד ${escapeHtml(formatDueDateHe(expiresAt))} לטריטוריות: ${escapeHtml(territoryLabels.join(", "))}.</p>${payload.orderDetails ? `<p>פירוט (אזור: קטגוריות): ${escapeHtml(payload.orderDetails)}</p>` : ""}
       <p>הגישה פתוחה בדפדפן שממנו בוצעה ההזמנה. <a href="${databaseUrl}">כניסה למאגר</a></p>
-      <p>חשבונית מס על ${amount} ₪ כולל מע״מ תישלח בנפרד, לתשלום בשוטף + 30.</p>
+      <p>חשבונית מס על ${amount} ₪ (מחיר סופי) תישלח בנפרד, לתשלום בשוטף + 30.</p>
     </div>`,
   }).catch(() => null);
 
@@ -12309,7 +12315,7 @@ async function alertPaymentMismatch(
  * record it, invoice it and email ops, and only then tell the buyer it went through. Before this,
  * the page only showed "paid" and nothing captured the order, so the money was never taken.
  */
-async function handleOrderReturn(request: Request, env: Env): Promise<Response> {
+async function handleOrderReturn(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
   const page = (title: string, body: string) =>
     new Response(renderQuickApproveShellBase(title, `<div class="max-w-xl mx-auto text-center space-y-4 py-8">${body}</div>`, "על האספלט — אישור תשלום"), {
       headers: HTML_HEADERS,
@@ -12356,6 +12362,20 @@ async function handleOrderReturn(request: Request, env: Env): Promise<Response> 
     return failed("לא הצלחנו לאשר את התשלום מול PayPal.");
   }
   if (order.status !== "COMPLETED") return failed("PayPal לא אישר את התשלום.");
+
+  // If this order is linked to a form request in checkout_quotes (e.g. clearing sweep or redirect return), activate it via confirm-capture.
+  if (env.DB) {
+    const linkedQuote = await getCheckoutQuote(env.DB, order.id).catch(() => null);
+    if (linkedQuote?.requestId) {
+      const confirmReq = new Request(new URL("/api/payments/confirm-capture", request.url), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId: order.id, serviceRequestId: linkedQuote.requestId }),
+      });
+      const confirmRes = await handleConfirmPayPalCapture(confirmReq, env, ctx);
+      if (confirmRes.ok) return successPage(order.id);
+    }
+  }
 
   const existing = env.DB ? await findPaymentByOrderId(env.DB, order.id) : null;
   if (env.DB && existing?.status !== "COMPLETED") {
@@ -13120,6 +13140,13 @@ function siteOrderDeps(env: Env): SiteOrdersDeps {
   };
 }
 
+function clearingDeps(env: Env, ctx?: ExecutionContext): ClearingDeps {
+  return {
+    send: siteOrderDeps(env).send,
+    next: (req) => worker.fetch(req, env, ctx),
+  };
+}
+
 /** The Facebook and TikTok posting agents are switched off (Oded, 18.10.2026). Set to true to bring them back. */
 const MARKETING_AGENTS_ENABLED: boolean = false;
 
@@ -13142,6 +13169,13 @@ const worker = {
         ctx.waitUntil(maybeSendMakeSchemaTest(env).catch((e) => console.error("[facebook-make] schema test failed", e)));
       }
       ctx.waitUntil(ensurePayPalWebhookRegistered(env).catch((e) => console.error("[PayPal] webhook setup failed", e)));
+      if (env.DB) {
+        ctx.waitUntil(
+          runClearingSweep(env as unknown as ClearingEnv, clearingDeps(env, ctx)).catch((e) =>
+            console.warn("[clearing] sweep failed", e),
+          ),
+        );
+      }
       return;
     }
     if (event.cron === "0 8 * * *") {
@@ -13305,6 +13339,10 @@ const worker = {
     // Website orders (business-website, stage 2): /api/site-orders* and /admin/site-orders*
     const siteOrderRes = await handleSiteOrders(request, env as unknown as SiteOrdersEnv, siteOrderDeps(env));
     if (siteOrderRes) return siteOrderRes;
+
+    // Card & Bit clearing (stage 3): /api/clearing/* and /admin/clearing
+    const clearingRes = await handleClearing(request, env as unknown as ClearingEnv, clearingDeps(env, ctx));
+    if (clearingRes) return clearingRes;
 
     // Stage 4.5 (22.12.2026): Public health check — reports ok/missing/error per service without exposing any secret values.
     if ((path === "/api/health" || path === "/api/health/") && method === "GET") {
@@ -14139,7 +14177,7 @@ const worker = {
     if (path === "/admin/find" && method === "GET") return handleAdminFind(request, env);
     if (path === "/admin/flow" && method === "GET") return handleAdminFlow(request, env);
     if (path === "/order/success" && method === "GET") {
-      return handleOrderReturn(request, env);
+      return handleOrderReturn(request, env, ctx);
     }
     if (path === "/order/cancel" && method === "GET") {
       return new Response(
