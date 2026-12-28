@@ -28,6 +28,7 @@ const DOC_PATHS: Record<string, string> = {
   cv_custom_bilingual: "/cv-custom/view/",
   // Served by the paywall gate (paid requests only); the secure order token is resolved server-side.
   flight_compensation: "/api/services/flight-compensation/download?token=",
+  demand_letter_response: "/api/services/demand-letter-response/download?token=",
 };
 
 export function documentPathFor(serviceType: string, token: string): string | null {

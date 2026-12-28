@@ -7,6 +7,7 @@
  * - Strict honesty rule: NEVER invents facts, numbers, dates, amounts, or employers.
  */
 import { generateText, unwrapJson, type GenerateEnv } from "./ai-generate";
+import { isAnswerNotRewrite } from "./konus-guard";
 
 export interface KonusPolishRequest {
   text: string;
@@ -50,6 +51,7 @@ export async function polishKonusDraft(
 3. ${styleGuide}
 4. ${req.alt ? "הגולש ביקש הצעת נוסח חלופית — הצע זווית ניסוח שונה ורעננה מאותן העובדות." : "הצע את הניסוח הטבעי, המדויק והחזק ביותר לאותן העובדות."}
 5. הוסף "tip" קצר (משפט אחד בלבד, עד 16 מילים) שמסביר לגולש מה עוד כדאי לו להוסיף בעצמו כדי לחזק את השדה (למשל תאריך, מספר, היקף או אסמכתא).
+6. "suggestion" הוא תמיד הטקסט של הגולש עצמו, בגוף שלו. אסור לכתוב בו פנייה, בקשה או הערה לגולש. אם הטיוטה לא מובנת, החזר suggestion ריק.
 
 החזר JSON תקין בלבד:
 {"suggestion":"הנוסח המשופר בעברית","tip":"טיפ קצר לחיזוק"}`;
@@ -71,5 +73,6 @@ export async function polishKonusDraft(
   const suggestion = String(parsed.suggestion || "").trim();
   const tip = String(parsed.tip || "").trim().slice(0, 180);
   if (!suggestion) throw new Error("empty_suggestion");
+  if (isAnswerNotRewrite(suggestion)) throw new Error("answer_instead_of_rewrite");
   return { suggestion, tip };
 }

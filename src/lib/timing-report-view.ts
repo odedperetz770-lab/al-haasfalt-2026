@@ -97,6 +97,9 @@ export function timingReportForPrompt(r: TimingReport | Stored): string {
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
+/** The title says how many windows there really are. */
+export const windowsTitle = (n: number): string => (n === 1 ? "חלון זמן מומלץ" : n > 1 ? `${n} חלונות זמן מומלצים` : "חלונות זמן מומלצים");
+
 /** The windows and the periods to avoid for the delivery email: inline styles only, mail clients drop classes. */
 export function timingReportEmailHtml(r: TimingReport | Stored): string {
   const s = JSON.parse(JSON.stringify(r)) as Stored;
@@ -114,7 +117,7 @@ export function timingReportEmailHtml(r: TimingReport | Stored): string {
     : "";
   return [
     narrowNote,
-    title(`3 חלונות זמן מומלצים ל${s.decisionHe}`),
+    title(`${windowsTitle(s.windows.length)} ל${s.decisionHe}`),
     windows,
     title("תקופות שעדיף להימנע מהן"),
     avoid,
@@ -142,7 +145,7 @@ export function renderTimingReportBlock(r: TimingReport | Stored): string {
     : "";
   return `<div class="rt-card rt-timing">
     ${narrowBanner}
-    <h3 style="margin-top:0">3 חלונות זמן מומלצים ל${esc(s.decisionHe)}</h3>
+    <h3 style="margin-top:0">${windowsTitle(s.windows.length)} ל${esc(s.decisionHe)}</h3>
     ${windows}
     <h4>תקופות שעדיף להימנע מהן</h4>
     ${avoid}

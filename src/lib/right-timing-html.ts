@@ -117,7 +117,7 @@ export function renderOnePageSummary(output: RightTimingReportOutput, customerQu
     <h2 style="margin:0 0 12px;font-size:1.25rem;font-weight:900;color:#1F2415;">ההחלטה שלך בעמוד אחד</h2>
     ${q ? `<p style="margin:0 0 8px;font-size:0.95rem;"><strong>השאלה שלך:</strong> ${escapeHtml(q.slice(0, 260))}</p>` : ""}
     ${verdict ? `<p style="margin:0 0 10px;padding:10px 12px;background:#FFFFFF;border-right:4px solid #5B6B3A;border-radius:8px;font-size:0.98rem;"><strong>הכיוון המומלץ:</strong> ${escapeHtml(verdict)}</p>` : ""}
-    ${top3.length ? `<div style="margin:0 0 10px;"><strong>3 חלונות הזמן הראשונים:</strong><ol style="margin:4px 0 0;padding-right:20px;line-height:1.6;">${top3.map((w) => `<li>${escapeHtml(fmtHeDate(w.start))}</li>`).join("")}</ol></div>` : ""}
+    ${top3.length ? `<div style="margin:0 0 10px;"><strong>${top3.length === 1 ? "חלון הזמן הראשון" : `${top3.length} חלונות הזמן הראשונים`}:</strong><ol style="margin:4px 0 0;padding-right:20px;line-height:1.6;">${top3.map((w) => `<li>${escapeHtml(fmtHeDate(w.start))}</li>`).join("")}</ol></div>` : ""}
     ${firstAvoid ? `<p style="margin:0 0 10px;font-size:0.9rem;color:#3F4A28;"><strong>תקופה ראשונה להימנע ממנה:</strong> ${escapeHtml(fmtShort(firstAvoid.start))}–${escapeHtml(fmtShort(firstAvoid.end))} (${escapeHtml(firstAvoid.text)})</p>` : ""}
     ${firstStep ? `<p style="margin:0;padding:10px 12px;background:#3F4A28;color:#FFFFFF;border-radius:8px;font-size:0.95rem;"><strong>הצעד הראשון למחר בבוקר:</strong> ${escapeHtml(firstStep)}</p>` : ""}
   </section>`;

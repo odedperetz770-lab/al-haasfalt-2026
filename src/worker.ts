@@ -333,7 +333,8 @@ import { guideFor, submissionGuideHtml } from "./data/submission-guides";
 import { RETENTION_ENFORCE, DELIVERED_RETENTION_DAYS, UNPAID_RETENTION_DAYS, PENDING_APPROVAL } from "./lib/retention";
 import { findDueCases, planCasePurge, purgeCase, retryPendingFileDeletes, scanUncoveredTables } from "./lib/retention-purge";
 import { deliveryPromise } from "./lib/delivery-promise";
-import { signQuickApprovePath, verifyQuickApprove, isQuickApprovable, signToken, verifyToken, signExpiringToken, verifyExpiringToken, LT_APPROVE_TTL_MS, LT_DOWNLOAD_TTL_MS } from "./lib/quick-approve";
+import { cleanLetterHtml, laborLetterRefusal, maskEmail, validEmail, wordDocument, MAX_SENDS as MAX_LABOR_SENDS, type LaborPaymentRow } from "./lib/labor-letter";
+import { QUICK_APPROVABLE_TYPES, signQuickApprovePath, verifyQuickApprove, isQuickApprovable, signToken, verifyToken, signExpiringToken, verifyExpiringToken, LT_APPROVE_TTL_MS, LT_DOWNLOAD_TTL_MS } from "./lib/quick-approve";
 import {
   buildFeedbackEmail,
   buildFeedbackUrls,
@@ -1769,7 +1770,7 @@ async function runWeeklyDatabaseAgent(env: Env): Promise<void> {
 
 async function sendEmail(
   env: Env,
-  args: { to: string; subject: string; html: string; replyTo?: string },
+  args: { to: string; subject: string; html: string; replyTo?: string; attachments?: Array<{ filename: string; content: string }> },
 ): Promise<SendEmailResult> {
   if (!env.RESEND_API_KEY) {
     const error = "RESEND_API_KEY not configured";
@@ -1789,6 +1790,7 @@ async function sendEmail(
         reply_to: args.replyTo || undefined,
         subject: args.subject,
         html: withUtf8Meta(withBusinessFooter(args.html, args.to)),
+        attachments: args.attachments,
       }),
     });
     if (!resendResponse.ok) {
@@ -1958,7 +1960,9 @@ async function notifyOpsRecipients(
   let id: string | null = null;
   let error: string | null = null;
   for (const to of recipients) {
-    const result = await sendEmail(env, { to, subject: args.subject, html: args.html, replyTo: args.replyTo });
+    // Oded is also a customer in his own tests: his management mails say so in the subject.
+    const subject = OPS_ALERT_RECIPIENTS.includes(to) && !args.subject.startsWith("[") ? `[ניהול] ${args.subject}` : args.subject;
+    const result = await sendEmail(env, { to, subject, html: args.html, replyTo: args.replyTo });
     if (result.ok) {
       anyOk = true;
       id = result.id;
@@ -6424,11 +6428,12 @@ async function handleAdminSmallClaimsApprove(id: string, request: Request, env: 
       selectedChannel: "small_claim",
       revision: await issueRevisionLink(env, request, id, "delivery"),
     });
-    await sendEmail(env, {
+    const sent = await sendEmail(env, {
       to: sr.contact_email,
       subject: deliveryMail.subject,
       html: deliveryMail.html,
-    }).catch(() => null);
+    });
+    if (!sent.ok) return new Response("שליחת המייל ללקוח נכשלה, וההזמנה נשארה פתוחה. אפשר ללחוץ שוב על אישור.", { status: 502 });
   }
 
   await env.DB.prepare("UPDATE service_requests SET status = 'COMPLETED', updated_at = ?1, delivered_at = COALESCE(delivered_at, ?1) WHERE id = ?2")
@@ -8138,11 +8143,12 @@ async function handleAdminDriverShieldApprove(id: string, request: Request, env:
       selectedChannel: track,
       revision: await issueRevisionLink(env, request, id, "delivery"),
     });
-    await sendEmail(env, {
+    const sent = await sendEmail(env, {
       to: sr.contact_email,
       subject: deliveryMail.subject,
       html: deliveryMail.html,
-    }).catch(() => null);
+    });
+    if (!sent.ok) return new Response("שליחת המייל ללקוח נכשלה, וההזמנה נשארה פתוחה. אפשר ללחוץ שוב על אישור.", { status: 502 });
   }
 
   await env.DB.prepare("UPDATE service_requests SET status = 'COMPLETED', updated_at = ?1, delivered_at = COALESCE(delivered_at, ?1) WHERE id = ?2")
@@ -9933,7 +9939,6 @@ async function autoDeliverRightTiming(
       para("נקודת בדיקה", ai.checkpoint),
       out.timingReport ? timingReportEmailHtml(out.timingReport) : "",
       renderHebrewLayerSection(rtOut),
-      ai.astrologicalAnalysis ? para("מפת הלידה והמעברים שלכם", ai.astrologicalAnalysis) : "",
     ].join("");
     const delivery = buildBrandedDeliveryEmail({
       clientName: row.customer_full_name,
@@ -10265,9 +10270,6 @@ async function handleAdminRightTimingApprove(id: string, request: Request, env: 
   if (!row) return new Response("לא נמצא.", { status: 404 });
   if (row.status !== "PAID") return new Response("לא ניתן לאשר לפני תשלום.", { status: 400 });
 
-  await markRightTimingDelivered(env.DB, id);
-  if (row.service_request_id) await updateServiceRequestStatus(env.DB, row.service_request_id, "COMPLETED");
-
   let token = await getPortalTokenForRequest(env.DB, row.service_request_id);
   if (!token) {
     token = generateSecureToken();
@@ -10306,8 +10308,11 @@ async function handleAdminRightTimingApprove(id: string, request: Request, env: 
       contentHtml: contentHtml || undefined,
       revisionBlockHtml: row.service_request_id ? (await issueRevisionLink(env, request, row.service_request_id, "delivery"))?.html : undefined,
     });
-    await sendEmail(env, { to: row.contact_email, subject: delivery.subject, html: delivery.html });
+    const sent = await sendEmail(env, { to: row.contact_email, subject: delivery.subject, html: delivery.html });
+    if (!sent.ok) return new Response("שליחת המייל ללקוח נכשלה, וההזמנה נשארה פתוחה. אפשר ללחוץ שוב על אישור.", { status: 502 });
   }
+  await markRightTimingDelivered(env.DB, id);
+  if (row.service_request_id) await updateServiceRequestStatus(env.DB, row.service_request_id, "COMPLETED");
 
   return Response.redirect(new URL(`/admin/right-timing/${id}`, request.url).toString(), 302);
 }
@@ -10481,16 +10486,17 @@ async function handleAdminContractGenerationApprove(id: string, request: Request
     token = generateSecureToken();
     await insertSecureLink(env.DB, row.service_request_id, token);
   }
-  await markContractGenerationDelivered(env.DB, id);
 
   const contractUrl = new URL(`/contract-generation/view/${token}`, request.url).toString();
   if (row.contact_email) {
-    await sendEmail(env, {
+    const sent = await sendEmail(env, {
       to: row.contact_email,
       subject: "הטיוטה שלך מוכנה - הכנת חוזה עבודה | על האספלט",
       html: `<div dir="rtl" style="font-family: sans-serif;"><h2>הטיוטה שלך מוכנה</h2><p><a href="${contractUrl}">צפייה בטיוטה</a></p></div>`,
     });
+    if (!sent.ok) return new Response("שליחת המייל ללקוח נכשלה, וההזמנה נשארה פתוחה. אפשר ללחוץ שוב על אישור.", { status: 502 });
   }
+  await markContractGenerationDelivered(env.DB, id);
   await logEvent(env.DB, {
     requestId: row.service_request_id,
     serviceType: "contract_generation",
@@ -11435,9 +11441,10 @@ async function handleAdminGoReadyApprove(id: string, request: Request, env: Env)
   }
   const reportUrl = new URL(`/goready/report/${token}`, request.url).toString();
 
+  let sent: SendEmailResult | null = null;
   if (sr.contact_email && isEmployerClaim) {
     const revision = await issueRevisionLink(env, request, id, "delivery");
-    await sendEmail(env, {
+    sent = await sendEmail(env, {
       to: sr.contact_email,
       subject: `כתב התביעה שלך מוכן — תביעה נגד מעסיק | על האספלט`,
       html: `<div dir="rtl" style="font-family:sans-serif;line-height:1.6;color:#1e293b;max-width:600px">
@@ -11450,7 +11457,7 @@ async function handleAdminGoReadyApprove(id: string, request: Request, env: Env)
       </div>`,
     });
   } else if (sr.contact_email) {
-    await sendEmail(env, {
+    sent = await sendEmail(env, {
       to: sr.contact_email,
       subject: `ריכוז הראיות והתחשיב שלך מוכן - מגיעים מוכנים | על האספלט`,
       html: `
@@ -11467,6 +11474,7 @@ async function handleAdminGoReadyApprove(id: string, request: Request, env: Env)
         </div>`,
     });
   }
+  if (sent && !sent.ok) return new Response("שליחת המייל ללקוח נכשלה, וההזמנה נשארה פתוחה. אפשר ללחוץ שוב על אישור.", { status: 502 });
 
   await env.DB.prepare("UPDATE service_requests SET status = 'COMPLETED', updated_at = ?1, delivered_at = COALESCE(delivered_at, ?1) WHERE id = ?2")
     .bind(new Date().toISOString(), id)
@@ -11553,7 +11561,7 @@ async function handleLegalTechApprove(caseId: string, token: string, request: Re
     const dl = await signExpiringToken(linkSigningKey(env), "lt-download", caseId, LT_DOWNLOAD_TTL_MS);
     const downloadUrl = `${PUBLIC_SITE_ORIGIN}/api/legal-tech/download?case_id=${encodeURIComponent(caseId)}&t=${encodeURIComponent(dl)}`;
     if (c.customer_email) {
-      await sendEmail(env, {
+      const sent = await sendEmail(env, {
         to: String(c.customer_email),
         subject: `על האספלט | המסמך המשפטי שלך מוכן להורדה (הזמנה ${(await ensureOrderNo(env.DB, caseId, "lt_cases")) ?? caseId.slice(-6)})`,
         html: `<div dir="rtl" style="font-family:sans-serif;max-width:600px">
@@ -11565,6 +11573,11 @@ async function handleLegalTechApprove(caseId: string, token: string, request: Re
           <p style="font-size:12px;color:#64748b">המסמך נכתב בעזרת מערכת אוטומטית ואינו ייעוץ משפטי. לא מרוצים? <a href="${PUBLIC_SITE_ORIGIN}/refund-policy">מדיניות ההחזרים</a>. על האספלט · <a href="${PUBLIC_SITE_ORIGIN}/contact/">al-haasfalt.com/contact/</a></p>
         </div>`,
       });
+      if (!sent.ok) {
+        await env.DB.prepare(`UPDATE lt_documents SET is_final = 0 WHERE id = ?`).bind(doc.id).run();
+        await env.DB.prepare(`UPDATE lt_cases SET status = 'AWAITING_APPROVAL', updated_at = datetime('now') WHERE id = ?`).bind(caseId).run();
+        return new Response("שליחת המייל ללקוח נכשלה, וההזמנה נשארה פתוחה. אפשר ללחוץ שוב על אישור.", { status: 502 });
+      }
     }
     return new Response(`<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><body style="font-family:sans-serif;max-width:640px;margin:40px auto"><h2>נשלח ללקוח ✓</h2></body></html>`, { headers: HTML_HEADERS });
   }
@@ -11614,6 +11627,121 @@ async function runPaidLegalTechDrafts(env: Env): Promise<void> {
       }).catch(() => null);
     }
   }
+}
+
+/** Paid orders whose document waits for Oded's approval: one reminder a day for each, 08:00-21:00 Israel time. */
+async function runApprovalReminders(env: Env, now = new Date()): Promise<void> {
+  if (!env.DB) return;
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jerusalem", hour: "2-digit", hour12: false }).format(now));
+  if (hour < 8 || hour >= 21) return;
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS app_flags (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL)").run();
+  const types = [...QUICK_APPROVABLE_TYPES, "before_sign"];
+  const waiting = await env.DB.prepare(
+    `SELECT sr.id, sr.service_type AS type, sr.contact_name AS name FROM service_requests sr
+      WHERE sr.status = 'PAID' AND sr.delivered_at IS NULL AND sr.service_type IN (${types.map(() => "?").join(",")})
+        AND json_extract(sr.payload_json, '$.aiJob.kind') IS NULL
+        AND datetime(sr.updated_at) < datetime('now', '-2 hours')
+        AND NOT EXISTS (SELECT 1 FROM before_sign_requests b WHERE b.service_request_id = sr.id AND b.status = 'REPORT_READY')
+      ORDER BY sr.updated_at LIMIT 20`,
+  ).bind(...types).all<{ id: string; type: string; name: string | null }>();
+  const cases = await env.DB.prepare("SELECT id, 'legal_tech' AS type, customer_name AS name FROM lt_cases WHERE status = 'AWAITING_APPROVAL' AND datetime(updated_at) < datetime('now', '-2 hours') LIMIT 20")
+    .all<{ id: string; type: string; name: string | null }>().catch(() => ({ results: [] as Array<{ id: string; type: string; name: string | null }> }));
+  const lines: string[] = [];
+  const claimed: string[] = [];
+  for (const o of [...(waiting.results ?? []), ...(cases.results ?? [])]) {
+    const key = `approve_reminder:${o.id}`;
+    const claim = await env.DB.prepare("INSERT INTO app_flags (key, value, updated_at) VALUES (?, 'sent', ?) ON CONFLICT(key) DO UPDATE SET updated_at = excluded.updated_at WHERE datetime(app_flags.updated_at) < datetime('now', '-1 day')")
+      .bind(key, now.toISOString()).run();
+    if (!claim.meta?.changes) continue;
+    claimed.push(key);
+    const link = o.type === "legal_tech"
+      ? `${PUBLIC_SITE_ORIGIN}/admin/legal-tech/approve/${encodeURIComponent(o.id)}/${await signExpiringToken(linkSigningKey(env), "lt-approve", o.id, LT_APPROVE_TTL_MS)}`
+      : linkSigningKey(env) && isQuickApprovable(o.type)
+        ? `${PUBLIC_SITE_ORIGIN}${await signQuickApprovePath(linkSigningKey(env), o.id)}`
+        : crmRequestUrl(PUBLIC_SITE_ORIGIN, o.id);
+    const service = o.type === "legal_tech" ? "מסמך משפטי" : SERVICE_DISPLAY_NAMES[serviceKeyFromType(o.type)];
+    lines.push(`<li style="margin:0 0 10px"><strong>${escapeHtml(service)}</strong> · ${escapeHtml(o.name ?? "")} · <a href="${escapeHtml(link)}">פתיחה ואישור</a></li>`);
+  }
+  if (!lines.length) return;
+  const sent = await notifyOpsRecipients(env, {
+    subject: `${lines.length === 1 ? "הזמנה ששולמה מחכה" : `${lines.length} הזמנות ששולמו מחכות`} לאישור שלך`,
+    html: `<div dir="rtl" style="font-family:Arial,sans-serif"><p>הלקוח שילם, והמסמך יישלח אליו רק אחרי שתאשר:</p><ul style="padding-right:20px">${lines.join("")}</ul></div>`,
+  });
+  if (!sent.ok) for (const key of claimed) await env.DB.prepare("DELETE FROM app_flags WHERE key = ?").bind(key).run().catch(() => null);
+}
+
+/** The paid labor letter, from the buyer's browser to the buyer's email (see lib/labor-letter.ts). */
+async function handleLaborLetterEmail(request: Request, env: Env): Promise<Response> {
+  const no = (error: string, status = 400) => Response.json({ ok: false, error }, { status });
+  if (!env.DB) return no("השליחה למייל לא זמינה כרגע.", 503);
+  const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
+  if ((await checkRateLimit(env.DB, `labor-letter:${ip}`, 12, 3600, () => isRateLimited(ip))).limited) return no("יותר מדי בקשות. נסו שוב בעוד כמה דקות.", 429);
+  const b = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+  const orderId = typeof b?.orderId === "string" ? b.orderId.trim() : "";
+  if (!b || !/^[A-Z0-9]{8,40}$/.test(orderId)) return no("בקשה לא תקינה.");
+  const serviceId = String(b.serviceId ?? "");
+  const clean = cleanLetterHtml(typeof b.html === "string" ? b.html : "");
+  const title = escapeHtml(String(b.title ?? "").replace(/\s+/g, " ").trim().slice(0, 120)) || "המכתב שלך";
+  const row = await env.DB.prepare("SELECT status, raw_event_json, created_at FROM payments WHERE paypal_order_id = ?").bind(orderId).first<LaborPaymentRow>();
+  const refusal = laborLetterRefusal(row, serviceId, clean);
+  if (refusal) return no(refusal);
+  let to = validEmail(b.email);
+  if (!to) {
+    const cleared = await env.DB.prepare("SELECT email FROM clearing_orders WHERE id = ? AND charged_at IS NOT NULL").bind(orderId).first<{ email: string | null }>().catch(() => null);
+    let payer = "";
+    try { payer = String(JSON.parse(row?.raw_event_json || "{}").payerEmail ?? ""); } catch { }
+    to = validEmail(cleared?.email) || validEmail(payer);
+  }
+  if (!to) return no("כתבו כאן את כתובת המייל שלכם, ונשלח את המכתב.");
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS app_flags (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL)").run();
+  let key = "";
+  for (let n = 1; n <= MAX_LABOR_SENDS && !key; n++) {
+    const k = `labor_letter:${orderId}:${n}`;
+    const claim = await env.DB.prepare("INSERT OR IGNORE INTO app_flags (key, value, updated_at) VALUES (?, 'sent', ?)").bind(k, new Date().toISOString()).run();
+    if (claim.meta?.changes) key = k;
+  }
+  if (!key) return no("המכתב כבר נשלח שלוש פעמים. אפשר להוריד אותו כאן, או לכתוב לנו בטופס יצירת הקשר.", 429);
+  const sent = await sendEmail(env, {
+    to,
+    subject: `${serviceLabelHe(serviceId) ?? "המכתב שלך"} — המכתב מוכן | על האספלט`,
+    html: `<div dir="rtl" style="font-family:Arial,sans-serif;max-width:640px"><p>שלום,</p><p>המכתב מצורף כקובץ Word, וגם מופיע כאן למטה. כדאי לקרוא אותו ולבדוק את הפרטים לפני החתימה והמסירה.</p><hr/><h2>${title}</h2>${clean}<hr/><p style="font-size:13px;color:#64748b">המכתב הופק לפי הפרטים שמילאתם. זהו כלי לשירות עצמי ואינו ייעוץ משפטי.</p></div>`,
+    attachments: [wordAttachment("letter.doc", wordDocument(title, clean))],
+  });
+  if (!sent.ok) {
+    await env.DB.prepare("DELETE FROM app_flags WHERE key = ?").bind(key).run().catch(() => null);
+    return no("השליחה למייל נכשלה. אפשר להוריד את המכתב כאן, או לנסות שוב.", 502);
+  }
+  return Response.json({ ok: true, to: maskEmail(to) });
+}
+
+const wordAttachment = (filename: string, html: string) => ({ filename, content: base64FromBuffer(new TextEncoder().encode(html).buffer as ArrayBuffer) });
+
+/** Documents that are ready the moment they are paid for: the page shows them, and they are emailed as well. */
+async function emailInstantDocument(env: Env, sr: ServiceRequestRow): Promise<void> {
+  let docHtml = "";
+  try { docHtml = String(JSON.parse(sr.payload_json || "{}").docHtml ?? ""); } catch { }
+  if (!docHtml || !sr.contact_email) {
+    await notifyOpsRecipients(env, {
+      subject: `שולם, והמסמך לא נשלח במייל — ${sr.contact_name ?? sr.id}`,
+      html: `<div dir="rtl">הזמנה ${escapeHtml(sr.id)}: ${sr.contact_email ? "תוכן המסמך חסר" : "אין כתובת מייל"}. המסמך פתוח ללקוח בעמוד.</div>`,
+    });
+    return;
+  }
+  let token = await getPortalTokenForRequest(env.DB, sr.id);
+  if (!token) {
+    token = generateSecureToken();
+    await insertSecureLink(env.DB, sr.id, token);
+  }
+  const name = SERVICE_DISPLAY_NAMES[serviceKeyFromType(sr.service_type)];
+  const orderNo = await ensureOrderNo(env.DB, sr.id);
+  await sendEmail(env, {
+    to: sr.contact_email,
+    subject: `המסמך שלך מוכן — ${name}${orderNo ? ` (הזמנה ${orderNo})` : ""} | על האספלט`,
+    html: `<div dir="rtl" style="font-family:Arial,sans-serif;max-width:600px"><p>שלום ${escapeHtml(sr.contact_name ?? "")},</p><p>המסמך מוכן, והוא מצורף למייל הזה כקובץ Word.</p>
+      <p style="margin:20px 0"><a href="${PUBLIC_SITE_ORIGIN}${documentPathFor(sr.service_type, token)}" style="background:#1F5FBF;color:#ffffff;padding:12px 24px;border-radius:10px;text-decoration:none;font-weight:800">לפתיחת המסמך</a></p>
+      <p>הקישור אישי. כדאי לקרוא את המסמך ולבדוק את הפרטים לפני השליחה.</p></div>`,
+    attachments: [wordAttachment("document.doc", `\ufeff${docHtml}`)],
+  });
 }
 
 async function activatePaidServiceRequest(
@@ -11779,6 +11907,9 @@ async function activatePaidServiceRequest(
               : "התשלום אומת. זה מכתב רשמי ממותג «על האספלט».",
       });
       await sendEmail(env, { to: sr.contact_email, subject: branded.subject, html: branded.html });
+    }
+    if (sr.service_type === "flight_compensation" || sr.service_type === "demand_letter_response") {
+      await emailInstantDocument(env, sr).catch((e) => console.error("[instant-doc] email failed", sr.id, e));
     }
     await applyServiceGmailLabel(env, sr.service_type, alert.subject);
   }
@@ -13188,6 +13319,7 @@ const worker = {
       ctx.waitUntil(runDeferredAiJobs(env).catch((e) => console.error("[deferred-ai] run failed", e)));
       ctx.waitUntil(processGmailLabelQueue(env).catch((e) => console.error("[gmail-label] queue run failed", e)));
       ctx.waitUntil(runContactNotifyRetries(env).catch((e) => console.error("[contact] notify retry failed", e)));
+      if (new Date(event.scheduledTime).getUTCMinutes() % 10 === 5) ctx.waitUntil(runApprovalReminders(env).catch((e) => console.error("[approve-reminder] failed", e)));
       ctx.waitUntil(runPaidLegalTechDrafts(env).catch((e) => console.error("[legal-tech] draft run failed", e)));
       if (MARKETING_AGENTS_ENABLED) {
         ctx.waitUntil(
@@ -13972,6 +14104,8 @@ const worker = {
     if (path === "/templates/b2b-sales-nda-agreement" || path === "/templates/b2b-sales-nda-agreement/") {
       return Response.redirect(new URL("/documents/agreements/nda/", request.url).toString(), 301);
     }
+
+    if (path === "/api/labor-letter/email" && method === "POST") return handleLaborLetterEmail(request, env);
 
     if (path === "/api/konus/polish" && method === "POST") {
       try {
@@ -15811,7 +15945,8 @@ const worker = {
     }
 
     if (path === "/api/services/demand-letter-response/download" && method === "GET") {
-      const id = url.searchParams.get("id") || url.searchParams.get("requestId") || "";
+      const linkToken = url.searchParams.get("token");
+      const id = linkToken && env.DB ? (await resolveSecureLink(env.DB, linkToken)) || "" : url.searchParams.get("id") || url.searchParams.get("requestId") || "";
       if (!id || !isServiceRequestId(id) || !env.DB) {
         return Response.json({ error: "המסמך לא נמצא במערכת" }, { status: 404 });
       }

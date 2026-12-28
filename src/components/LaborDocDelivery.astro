@@ -21,6 +21,11 @@ const { serviceId, fileName } = Astro.props;
     <button type="button" data-labor-word class="min-h-[48px] px-5 rounded-xl bg-[#222120] hover:bg-[var(--color-sign-blue-dark)] text-white font-black text-sm cursor-pointer">הורדה כקובץ Word</button>
     <button type="button" data-labor-pdf class="min-h-[48px] px-5 rounded-xl border-2 border-[#222120] bg-white text-[#222120] font-black text-sm cursor-pointer">שמירה כ-PDF / הדפסה</button>
   </div>
+  <p class="m-0 mt-3 text-sm font-bold text-[#222120]" data-labor-mail-status role="status"></p>
+  <div class="mt-2 flex flex-col sm:flex-row gap-2">
+    <input type="email" data-labor-email data-autosave-skip dir="ltr" autocomplete="email" aria-label="כתובת מייל לשליחת המכתב" placeholder="name@example.com" class="min-h-[48px] flex-1 rounded-xl border border-[#5B6B3A] bg-white px-3 text-base text-[#222120]" />
+    <button type="button" data-labor-mail class="min-h-[48px] px-5 rounded-xl border-2 border-[#5B6B3A] bg-white text-[#3F4A28] font-black text-sm cursor-pointer">שליחה למייל</button>
+  </div>
   <p class="m-0 mt-3 text-xs text-[#4A4844]">ב-PDF: בחלון ההדפסה בוחרים "שמירה כ-PDF".</p>
 </div>
 
@@ -29,24 +34,88 @@ const { serviceId, fileName } = Astro.props;
     const serviceId = box.dataset.serviceId || "";
     const fileName = box.dataset.fileName || "letter";
 
+    // The letter as it was when the buyer went to pay: a card payment leaves the page and comes back.
+    const KEPT = "labor-letter:" + serviceId;
+    type Letter = { title: string; sub: string; body: string };
+    const live = (): Letter => ({
+      title: document.getElementById("preview-doc-title")?.textContent?.trim() || "",
+      sub: document.getElementById("preview-doc-subtitle")?.textContent?.trim() || "",
+      body: document.getElementById("live-doc-preview-body")?.innerHTML || "",
+    });
+    const filled = (l: Letter) => l.body.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim().length >= 80;
+    const letter = (): Letter => {
+      const now = live();
+      if (filled(now)) return now;
+      try {
+        const kept = JSON.parse(sessionStorage.getItem(KEPT) || "null") as Letter | null;
+        if (kept && filled(kept)) return kept;
+      } catch { /* private mode */ }
+      return now;
+    };
+    window.addEventListener("checkout:begin", (e) => {
+      if ((e as CustomEvent<{ serviceId?: string }>).detail?.serviceId !== serviceId) return;
+      try { sessionStorage.setItem(KEPT, JSON.stringify(live())); } catch { /* private mode */ }
+    });
+
+    const mailStatus = box.querySelector<HTMLElement>("[data-labor-mail-status]");
+    const mailInput = box.querySelector<HTMLInputElement>("[data-labor-email]");
+    const mailButton = box.querySelector<HTMLButtonElement>("[data-labor-mail]");
+    const say = (t: string) => { if (mailStatus) mailStatus.textContent = t; };
+    const mail = async (orderId: string, email: string) => {
+      if (!orderId) return say("לא מצאנו את מספר התשלום. הורידו את המכתב בכפתורים שלמעלה.");
+      if (mailButton) mailButton.disabled = true;
+      say("שולחים את המכתב למייל...");
+      try {
+        const { title, body } = letter();
+        const r = await fetch("/api/labor-letter/email", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ orderId, serviceId, title, html: body, email }) });
+        const d = (await r.json()) as { ok?: boolean; to?: string; error?: string };
+        say(d.ok ? `המכתב נשלח למייל ${d.to}. לא הגיע? בדקו בספאם, או כתבו כאן כתובת אחרת.` : d.error || "השליחה למייל נכשלה. אפשר להוריד את המכתב כאן.");
+      } catch {
+        say("השליחה למייל נכשלה. אפשר להוריד את המכתב כאן, או לנסות שוב.");
+      } finally {
+        if (mailButton) mailButton.disabled = false;
+      }
+    };
+    const paidRef = () => { try { return sessionStorage.getItem("paid-ref:" + serviceId) || ""; } catch { return ""; } };
+    mailButton?.addEventListener("click", () => {
+      const to = mailInput?.value.trim() || "";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(to)) { say("כתבו כתובת מייל תקינה."); mailInput?.focus(); return; }
+      void mail(paidRef(), to);
+    });
+
     const letterHtml = (): string => {
-      const title = document.getElementById("preview-doc-title")?.textContent?.trim() || "";
-      const sub = document.getElementById("preview-doc-subtitle")?.textContent?.trim() || "";
-      const body = document.getElementById("live-doc-preview-body")?.innerHTML || "";
+      const { title, sub, body } = letter();
       const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
       return `<!doctype html><html lang="he" dir="rtl" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${esc(title)}</title>
 <style>@page{size:A4;margin:2cm}body{direction:rtl;font-family:Arial,"David",sans-serif;font-size:12pt;line-height:1.6;color:#111}h2{font-size:16pt;margin:0 0 4pt}h4{font-size:12pt;margin:12pt 0 4pt}.sub{color:#444;margin:0 0 14pt}p{margin:0 0 8pt}</style></head>
 <body><h2>${esc(title)}</h2>${sub ? `<p class="sub">${esc(sub)}</p>` : ""}${body}</body></html>`;
     };
 
-    const show = () => box.classList.remove("hidden");
+    const show = () => {
+      box.classList.remove("hidden");
+      // Back from the card company the page opens on its first step, and the box sits in a closed one: bring it out.
+      let closed: HTMLElement | null = null;
+      for (let e = box.parentElement; e; e = e.parentElement) if (getComputedStyle(e).display === "none") closed = e;
+      if (closed) {
+        closed.before(box);
+        box.scrollIntoView({ block: "center" });
+      }
+    };
     try {
       if (sessionStorage.getItem("paid-ref:" + serviceId)) show();
     } catch { /* private mode */ }
-    window.addEventListener("payment:success", (e) => {
-      const id = (e as CustomEvent<{ serviceId?: string }>).detail?.serviceId;
-      if (id === serviceId) show();
-    });
+    // The pay box tells both document and window; one email is enough.
+    let mailed = false;
+    const paid = (e: Event) => {
+      const d = (e as CustomEvent<{ serviceId?: string; paymentRef?: string }>).detail;
+      if (d?.serviceId !== serviceId) return;
+      show();
+      if (mailed) return;
+      mailed = true;
+      void mail(d.paymentRef || paidRef(), "");
+    };
+    window.addEventListener("payment:success", paid);
+    document.addEventListener("payment:success", paid);
 
     box.querySelector("[data-labor-word]")?.addEventListener("click", () => {
       const blob = new Blob(["﻿", letterHtml()], { type: "application/msword" });
