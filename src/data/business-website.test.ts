@@ -1,0 +1,27 @@
+import assert from "node:assert/strict";
+import { ADDONS, contactHref, DEMOS, demoHref, isDemoId, orderTotal, pulses } from "./business-website.ts";
+import { pathShouldNotBeInXmlSitemap } from "../lib/indexable-site.ts";
+
+assert.deepEqual(pulses(orderTotal([])), [400, 400, 399]);
+assert.deepEqual(pulses(orderTotal(["images"])), [450, 449, 449]);
+assert.deepEqual(pulses(orderTotal(["brand"])), [500, 499, 499]);
+assert.deepEqual(pulses(orderTotal(["brand", "images"])), [549, 549, 549]);
+assert.deepEqual(pulses(orderTotal(["years4"])), [450, 450, 449]);
+assert.deepEqual(pulses(orderTotal(["brand", "images", "years4"])), [599, 599, 599]);
+for (let t = 1; t < 3000; t++) assert.equal(pulses(t).reduce((a, b) => a + b, 0), t);
+
+assert.equal(orderTotal(["nope"]), 1199, "an unknown add-on is ignored");
+assert.equal(ADDONS.length, 3);
+assert.equal(DEMOS.length, 5);
+assert.ok(!isDemoId("<script>") && !isDemoId(null) && isDemoId("clinic"));
+
+const msg = new URL(contactHref("clinic", ["brand"]), "https://x.test").searchParams.get("message")!;
+assert.match(msg, /קליניקת מרווה/);
+assert.match(msg, /מיתוג לפייסבוק/);
+assert.match(msg, /1,498 ₪/);
+assert.doesNotMatch(contactHref("bad"), /undefined/);
+assert.match(decodeURIComponent(contactHref(null, [], ["email", "nope"])), /מייל עם שם העסק/);
+
+// Demos never compete with the real pages in search.
+for (const d of DEMOS) assert.ok(pathShouldNotBeInXmlSitemap(demoHref(d.id)), `${d.id} is out of the sitemap`);
+assert.ok(!pathShouldNotBeInXmlSitemap("/services/business-website/"));

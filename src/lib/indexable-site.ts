@@ -91,6 +91,8 @@ export function pathShouldNotBeInXmlSitemap(path: string): boolean {
   // points its canonical there, so it is not listed on its own.
   if (normalized === "/services/cv-custom") return true;
   if (normalized.endsWith(".json")) return true;
+  // Demo sites of the business-website service: samples only, noindex (28.12.2026).
+  if (normalized === "/demo" || normalized.startsWith("/demo/")) return true;
   if (normalized === "/admin" || normalized.startsWith("/admin/")) return true;
   if (!MATCH_ENABLED && isMatchHref(normalized)) return true;
   // Interview prep is off for now: its notice page stays out of the sitemap (it is noindex too).
@@ -138,6 +140,7 @@ export const SERVICE_SECTION: IndexableLink[] = uniqueByHref([
   { href: "/services/driver-shield/", title: "מגן נהג" },
   { href: "/appeal/", title: "ערעור על דוח עירוני (חינם)" },
   { href: "/services/labor/", title: "מסמכי עבודה וזכויות עובדים" },
+  { href: "/services/business-website/", title: "אתר תדמית לעסק" },
   { href: "/services/field-agent-calculator/", title: "מחשבון שכר לסוכן שטח" },
   { href: "/services/labor/resignation-standard/", title: "מכתב התפטרות רגיל (חישוב הודעה מוקדמת)" },
   { href: "/services/labor/resignation-section-11a/", title: "התפטרות בדין מפוטר — הרעת תנאים (סעיף 11א)" },

@@ -1,0 +1,589 @@
+---
+/**
+ * /services/business-website/: brochure websites for small businesses (stage 1, 28.12.2026).
+ * Offer and prices: src/data/business-website.ts. No checkout yet: every CTA opens the site's contact form.
+ * Colours are the site's own (olive, cream, ink, terracotta). Dark and gold appear only inside the screenshots.
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ServiceSchema from "../../components/ServiceSchema.astro";
+import { ADDONS, BRIEF, BW_PATH, contactHref, DEMOS, demoHref, OFFER, PULSE_LABELS, pulses } from "../../data/business-website";
+
+const nis = (n: number) => `${n.toLocaleString("en-US")} ₪`;
+const price = nis(OFFER.basePrice);
+const base = pulses(OFFER.basePrice);
+const IMG = "/images/business-website/";
+const description = "אתר תדמית לעסק קטן: עד 5 עמודים, שנתיים דומיין ואחסון, חיבור ל-Google ותשלום ב-3 פעימות. בלי מנוי ובלי עלויות נסתרות. האתר והדומיין שלך.";
+
+const stage = [
+  { id: "zikaron", name: "זיכרון באבן", tag: "אתר אמיתי", href: "https://zikaronbaeven.com/", url: "zikaronbaeven.com" },
+  ...DEMOS.map((d) => ({ id: d.id, name: d.name, tag: "דמו", href: demoHref(d.id), url: "אתר דמו" })),
+];
+
+const included = [
+  ["עד 5 עמודים או סקציות", "ראשי, אודות, שירותים, גלריה וצור קשר עם וואטסאפ"],
+  ["ניסוח הטקסטים", "מתוך החומרים שתשלחו"],
+  ["שנתיים דומיין ואחסון", "דומיין ‎.com‎ לבחירתך, כולל תעודת אבטחה (SSL)"],
+  ["תשתית לגוגל", "SEO טכני, מפת אתר וחיבור ל-Google Search Console"],
+  ["נגישות, פרטיות ותקנון", "הצהרת נגישות, מדיניות פרטיות ותנאי שימוש, מותאמים לעסק"],
+  ["2 סבבי תיקונים", "אחד על הסקיצה ואחד לפני העלייה לאוויר, בתשובה למייל"],
+];
+const excluded = ["חנות אונליין או סליקה", "מערכת תורים", "קידום אורגני חודשי", "הדמיית תלת-ממד"];
+
+const kinds = [
+  { title: "אתר תדמית", what: "מציג מי אתם, מה אתם עושים ואיך פונים אליכם.", fit: "לבעלי מקצוע, קליניקות, יועצים ונותני שירות.", ours: true },
+  { title: "חנות אונליין", what: "מוכרת מוצרים: עגלה, תשלום, מלאי ומשלוחים.", fit: "למי שהלקוח קונה אצלו בלי לדבר איתו." },
+  { title: "דף נחיתה", what: "עמוד אחד לקמפיין אחד, עם טופס אחד.", fit: "למי שמפרסם מבצע מסוים." },
+];
+
+const brief = [
+  { t: "תמונות של העבודות שלך", d: "יש לך תמונות? נסדר אותן בגלריה לפי נושא, למשל מטבחים, חדרי רחצה וחוץ. אין לך? נשלים בתמונות עם רישיון שימוש בלבד, ולא נציג אותן כעבודות שלך." },
+  { t: "שם האתר", d: "נציע כמה כתובות פנויות שמסתיימות ב-‎.com‎, ואתם בוחרים. הכתובת נרשמת על שמכם." },
+  { t: "מייל עם שם העסק", d: "\u200Eoffice@yourname.com\u200E נראה מקצועי יותר מ-Gmail. רוצים? נתאים ספק ונאמר לכם את העלות לפני שמחליטים." },
+  { t: "נגישות, פרטיות ותקנון", d: "נבנה את האתר כך שיהיה נוח גם לגולשים עם מוגבלות, ונכין הצהרת נגישות, מדיניות פרטיות ותנאי שימוש לפי הפרטים שלכם. אתם עוברים ומאשרים לפני שעולים לאוויר." },
+];
+
+const compare = [
+  {
+    title: "סוכנות או מעצב",
+    price: "3,500 עד 5,000 ₪",
+    note: "טווח מחירים לפי מדריך המחירים של מידרג, דצמבר 2026",
+    rows: ["לרוב נוסף תשלום על אחסון ותחזוקה", "מתאים לאתר גדול או לדרישות מיוחדות"],
+  },
+  {
+    title: "אתר ב״שכירות חודשית״",
+    price: "כ-1,670 ₪ לשנתיים",
+    note: "חישוב לדוגמה: 59 ₪ + מע״מ לחודש, 24 חודשים",
+    rows: ["התשלום ממשיך כל עוד האתר באוויר", "בדרך כלל האתר לא שלך, וכשמפסיקים לשלם הוא יורד"],
+  },
+  {
+    title: "על האספלט",
+    price: `${price} כולל מע״מ`,
+    note: "פחות מ-50 ₪ לחודש בשנתיים הראשונות",
+    rows: ["האתר והדומיין בבעלותך המלאה", "תשלום ב-3 פעימות, לפי ההתקדמות", "חיבור ל-Google Search Console כלול"],
+    ours: true,
+  },
+];
+
+const priceList = [
+  { t: "אתר תדמית מלא, עם שנתיים דומיין ואחסון", p: price, must: "המחיר" },
+  ...ADDONS.map((a) => ({ t: `${a.title}: ${a.desc}`, p: nis(a.price), must: "לבחירתך" })),
+  { t: "חידוש אחרי שנתיים: עוד שנתיים דומיין ואחסון", p: nis(OFFER.renewal), must: "לבחירתך" },
+];
+
+const noHidden = [
+  "המחיר כולל מע״מ, בלי הפתעות בסוף.",
+  "בלי תשלום חודשי במשך שנתיים ובלי חידוש אוטומטי.",
+  "האתר והדומיין שלך, לא בשכירות.",
+  "בלי התחייבות להמשך: אחרי שנתיים אתם מחליטים.",
+  "את השליש השני משלמים רק אחרי שרואים סקיצה חיה ואוהבים.",
+];
+
+const steps = [
+  { t: "שולחים חומרים", when: "מתחילים", d: "פרטי העסק, תמונות ולוגו אם יש. בוחרים כתובת ‎.com‎ מתוך כמה שנציע.", pay: base[0] },
+  { t: "מקבלים סקיצה חיה", when: "עד שבועיים", d: "קישור לאתר שאפשר לגלול וללחוץ. עונים לנו במייל עם הערות ובקשות, ואנחנו מתקנים.", pay: base[1], payNote: "רק אחרי שאישרתם את הסקיצה" },
+  { t: "עוברים על האתר המלא", when: "סבב שני", d: "האתר מוכן עם כל התוכן. שוב עונים במייל עם הערות, ואנחנו מתקנים לפני שעולים." },
+  { t: "עולים לאוויר", when: "סיום", d: "האתר בכתובת שלכם, מחובר ל-Google Search Console.", pay: base[2] },
+];
+
+const faq = [
+  { q: "מה קורה אחרי שנתיים?", a: `אתם מחליטים אם להמשיך. חידוש לשנתיים נוספות, דומיין ואחסון יחד, עולה ${OFFER.renewal} ₪ כולל מע״מ. אפשר גם להוסיף אותן כבר בהזמנה ב-150 ₪. אין חידוש אוטומטי.` },
+  { q: "כמה זמן זה לוקח?", a: "עד שבועיים לסקיצה ראשונה, מהרגע שהחומרים אצלנו. משם הקצב תלוי בעיקר במהירות שבה אתם עונים עם הערות." },
+  { q: "של מי האתר והדומיין?", a: "שלכם. אם תרצו לעבור למקום אחר, אתם לוקחים אותם איתכם." },
+  { q: "מה צריך להכין?", a: "שם העסק, תחום, אזור פעילות, 3 עד 5 שירותים עיקריים, ותמונות או לוגו אם יש. את הטקסטים אנחנו מנסחים מתוך מה ששלחתם." },
+  { q: "אפשר לראות לפני שמשלמים הכול?", a: "כן. אחרי התשלום הראשון מקבלים סקיצה חיה בקישור. את התשלום השני משלמים רק אחרי שאישרתם אותה." },
+  { q: "אפשר להוסיף חנות או קביעת תורים?", a: "לא בחבילה הזו. היא מיועדת לאתר תדמית: מי אתם, מה אתם עושים ואיך פונים אליכם." },
+];
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+};
+---
+
+<BaseLayout title="אתר תדמית לעסק, כולל דומיין ואחסון | על האספלט"
+  image="/images/business-website/og.jpg"
+  ogImageWidth={1200}
+  ogImageHeight={630} description={description} titleExact nextStep={false} quietChrome>
+  <ServiceSchema name="אתר תדמית לעסק" description={description} url={BW_PATH} price={String(OFFER.basePrice)} extra={{ serviceType: "בניית אתר תדמית", inLanguage: "he-IL" }} />
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+
+  <div class="bw" dir="rtl">
+    <section class="compact-block bw-hero" aria-labelledby="bw-title">
+      <div class="bw-wrap bw-hero__grid">
+        <div class="bw-hero__text">
+          <h1 id="bw-title">אתר תדמית שמוכר בשבילך</h1>
+          <p class="bw-price"><strong>{price}</strong> <span>כולל מע״מ, לשנתיים</span></p>
+          <p class="bw-punch">פחות מ-50 ₪ לחודש. בלי מנוי, בלי עלויות נסתרות ובלי התחייבות.</p>
+          <div class="bw-cta">
+            <a class="bw-btn" href="#order">אני רוצה אתר כזה</a>
+            <a class="bw-btn bw-btn--line" href="#demos">לראות דוגמאות</a>
+          </div>
+        </div>
+
+        <div class="bw-stage" data-stage data-device="desktop">
+          <div class="bw-stage__top">
+            <div class="bw-seg" role="group" aria-label="תצוגה">
+              <button type="button" data-device-btn="desktop" aria-pressed="true">מחשב</button>
+              <button type="button" data-device-btn="mobile" aria-pressed="false">נייד</button>
+            </div>
+            <a class="bw-stage__open" href={stage[0].href} target="_blank" rel="noopener noreferrer" data-stage-link>לפתיחת האתר ←</a>
+          </div>
+          <div class="bw-stage__floor">
+            <div class="bw-screen">
+              <div class="bw-screen__bar" aria-hidden="true"><i></i><i></i><i></i><span data-stage-url dir="auto">{stage[0].url}</span></div>
+              <img data-stage-desktop src={`${IMG}zikaron-desktop.webp`} width="1280" height="800" alt="האתר של זיכרון באבן במחשב" fetchpriority="high" />
+            </div>
+            <div class="bw-phone"><img data-stage-mobile src={`${IMG}zikaron-mobile.webp`} width="468" height="1012" alt="האתר של זיכרון באבן בנייד" /></div>
+          </div>
+          <div class="bw-tabs" role="group" aria-label="בחירת אתר לתצוגה">
+            {stage.map((s, i) => (
+              <button type="button" data-site={s.id} data-name={s.name} data-href={s.href} data-url={s.url} aria-pressed={i === 0 ? "true" : "false"}>
+                <b>{s.name}</b><span>{s.tag}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <ol class="bw-wrap bw-pulses" aria-label="תשלום ב-3 פעימות">
+        {base.map((amount, i) => (
+          <li><strong>{nis(amount)}</strong><span>{["היום, ומתחילים", "כשאישרת את הסקיצה", "כשהאתר עולה לאוויר"][i]}</span></li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="compact-block bw-what" aria-labelledby="bw-what-title">
+      <div class="bw-wrap">
+        <h2 id="bw-what-title">מה זה בעצם אתר תדמית?</h2>
+        <p class="bw-lead">זה כרטיס הביקור של העסק ברשת. מי ששמע עליכם נכנס, רואה עבודות, מבין מה אתם עושים ופונה. לא קונים בו ולא משלמים בו.</p>
+        <ul class="bw-kinds">
+          {kinds.map((k) => (
+            <li class:list={[k.ours && "is-ours"]}>
+              <h3>{k.title}</h3>
+              <p>{k.what}</p>
+              <p>{k.fit}</p>
+              {k.ours && <p class="bw-kinds__tag">זה מה שאנחנו בונים כאן</p>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="compact-block bw-real" aria-labelledby="bw-real-title">
+      <div class="bw-wrap bw-real__grid">
+        <a class="bw-real__shot" href="https://zikaronbaeven.com/" target="_blank" rel="noopener noreferrer" aria-label="לפתיחת האתר של זיכרון באבן בחלון חדש">
+          <img src={`${IMG}zikaron-mobile.webp`} width="468" height="1012" loading="lazy" alt="" />
+        </a>
+        <div>
+          <h2 id="bw-real-title">זיכרון באבן, אתר אמיתי שבנינו</h2>
+          <p>מפעל מצבות ואנדרטאות בקריית שמונה. עיצוב שיצא מהאבן עצמה, גלריית עבודות עם סינון לפי סוג אבן, וואטסאפ וחיוג בלחיצה.</p>
+          <p class="bw-note"><strong>שקיפות מלאה:</strong> באתר הזה יש גם הדמיית תלת-ממד אינטראקטיבית. היא תוספת מותאמת, ואינה חלק מחבילת התדמית.</p>
+          <a class="bw-btn bw-btn--line" href="https://zikaronbaeven.com/" target="_blank" rel="noopener noreferrer">לביקור באתר</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="compact-block bw-demos" id="demos" aria-labelledby="bw-demos-title">
+      <div class="bw-wrap">
+        <h2 id="bw-demos-title">חמישה עסקים, חמישה אתרים אחרים לגמרי</h2>
+        <p class="bw-lead">אתרי דמו שבנינו להמחשה. העסקים אינם אמיתיים, אבל אפשר להיכנס, לגלול וללחוץ. התנועה בגלילה כלולה בחבילה. הדמיית התלת-ממד היא תוספת מותאמת, ומחירה נקבע מראש לפי הבקשה.</p>
+        <ul class="bw-gallery">
+          {DEMOS.map((d) => (
+            <li>
+              <a class="bw-gallery__shot" href={demoHref(d.id)} aria-label={`לצפייה באתר הדמו ${d.name}`}>
+                <img src={`${IMG}${d.id}-desktop-720.webp`} width="720" height="450" loading="lazy" alt="" />
+              </a>
+              <div class="bw-gallery__text">
+                <h3>{d.name}</h3>
+                <p>{d.field}. {d.mood}.</p>
+                <div class="bw-gallery__links">
+                  <a href={demoHref(d.id)}>לצפייה באתר</a>
+                  <a href={`?style=${d.id}#order`} data-pick={d.id}>רוצה בסגנון הזה</a>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="compact-block bw-why" aria-labelledby="bw-why-title">
+      <div class="bw-wrap">
+        <h2 id="bw-why-title">למה {price} אצלנו?</h2>
+        <div class="bw-compare">
+          {compare.map((c) => (
+            <div class:list={["bw-col", c.ours && "bw-col--ours"]}>
+              <h3>{c.title}</h3>
+              <p class="bw-col__price">{c.price}</p>
+              <p class="bw-col__note">{c.note}</p>
+              <ul>{c.rows.map((r) => <li>{r}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+
+        <div class="bw-scope">
+          <div>
+            <h3>מה כלול</h3>
+            <dl>{included.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+          </div>
+          <div class="bw-scope__out">
+            <h3>מה לא כלול</h3>
+            <ul>{excluded.map((x) => <li>{x}</li>)}</ul>
+            <p><strong>אחרי השנתיים הראשונות:</strong> {OFFER.renewal} ₪ כולל מע״מ לשנתיים נוספות, דומיין ואחסון יחד. רק אם תבחרו להמשיך.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="compact-block bw-how" aria-labelledby="bw-how-title">
+      <div class="bw-wrap">
+        <h2 id="bw-how-title">מהפנייה ועד שהאתר באוויר</h2>
+        <ol class="bw-steps">
+          {steps.map((s) => (
+            <li>
+              <span class="bw-steps__when">{s.when}</span>
+              <h3>{s.t}</h3>
+              <p>{s.d}</p>
+              {s.pay && <p class="bw-steps__pay"><strong>{nis(s.pay)}</strong> {s.payNote}</p>}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section class="compact-block bw-brief" aria-labelledby="bw-brief-title">
+      <div class="bw-wrap bw-brief__grid">
+        <div>
+          <h2 id="bw-brief-title">מה נברר איתך לפני שמתחילים</h2>
+          <p class="bw-lead">ארבעה דברים שכדאי לחשוב עליהם מראש. לא צריך להגיע עם תשובות, נעבור עליהם יחד.</p>
+        </div>
+        <dl>{brief.map((b) => <div><dt>{b.t}</dt><dd>{b.d}</dd></div>)}</dl>
+      </div>
+    </section>
+
+    <section class="compact-block bw-order" id="order" aria-labelledby="bw-order-title">
+      <div class="bw-wrap bw-order__grid">
+        <form class="bw-form" data-order>
+          <h2 id="bw-order-title">המחיר הוא {price}. זהו.</h2>
+          <p class="bw-form__base">אתר תדמית מלא, עם שנתיים דומיין ואחסון. כל מה שמופיע כאן למטה הוא בחירה שלך, ולא חובה.</p>
+          <fieldset>
+            <legend>רוצים להוסיף משהו? לא חובה</legend>
+            {ADDONS.map((a) => (
+              <label class="bw-check">
+                <input type="checkbox" name="addon" value={a.id} />
+                <span><b>{a.title}</b><small>{a.desc}</small></span>
+                <strong><small>תוספת של</small>{nis(a.price)}</strong>
+              </label>
+            ))}
+          </fieldset>
+          <fieldset>
+            <legend>איזה סגנון קרוב אליך?</legend>
+            <div class="bw-styles">
+              {DEMOS.map((d) => (
+                <label class="bw-style">
+                  <input type="radio" name="style" value={d.id} />
+                  <span><i aria-hidden="true">{d.swatch.map((c) => <em style={`background:${c}`}></em>)}</i>{d.name}</span>
+                </label>
+              ))}
+              <label class="bw-style"><input type="radio" name="style" value="" checked /><span>עוד לא החלטתי</span></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>כמה שאלות קצרות</legend>
+            {BRIEF.map((b) => (
+              <label class="bw-ask"><input type="checkbox" name="brief" value={b.id} /><span>{b.label}</span></label>
+            ))}
+          </fieldset>
+        </form>
+
+        <div class="bw-sum">
+          <p class="bw-sum__line"><span>אתר תדמית</span><strong>{price}</strong></p>
+          {ADDONS.map((a) => <p class="bw-sum__line" data-line={a.id} hidden><span>{a.title}</span><strong>+ {nis(a.price)}</strong></p>)}
+          <p class="bw-sum__line bw-sum__none" data-none><span>בלי תוספות</span></p>
+          <p class="bw-sum__total" aria-live="polite">סה״כ לתשלום <strong data-total>{price}</strong> <span>כולל מע״מ, ב-3 פעימות:</span></p>
+          <ol>
+            {base.map((amount, i) => <li><span>{PULSE_LABELS[i]}</span><strong data-pulse={i}>{nis(amount)}</strong></li>)}
+          </ol>
+          <a class="bw-btn bw-btn--full" href={contactHref()} data-send>לשליחת פנייה</a>
+          <p class="bw-sum__small">הפנייה לא מחייבת. קודם מדברים, ורק אחר כך מתחילים.</p>
+          <h3>אפס עלויות נסתרות</h3>
+          <ul>{noHidden.map((t) => <li>{t}</li>)}</ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="compact-block bw-list" aria-labelledby="bw-list-title">
+      <div class="bw-wrap bw-brief__grid">
+        <div>
+          <h2 id="bw-list-title">המחירון המלא</h2>
+          <p class="bw-lead">אלה כל המחירים שיש, כולם כוללים מע״מ. אם זה לא כתוב כאן, לא נגבה עליו כסף בלי שאישרתם אותו מראש ובכתב.</p>
+        </div>
+        <ul>{priceList.map((r) => <li><span>{r.t}<small>{r.must}</small></span><strong>{r.p}</strong></li>)}</ul>
+      </div>
+    </section>
+
+    <section class="compact-block bw-faq" aria-labelledby="bw-faq-title">
+      <div class="bw-wrap bw-faq__grid">
+        <h2 id="bw-faq-title">שאלות לפני שמתחילים</h2>
+        <div>{faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  import { contactHref, isDemoId, orderTotal, pulses } from "../../data/business-website";
+
+  const nis = (n: number) => `${n.toLocaleString("en-US")} ₪`;
+  const stage = document.querySelector<HTMLElement>("[data-stage]");
+  if (stage) {
+    const pick = <T extends Element>(s: string) => stage.querySelector<T>(s)!;
+    const desktop = pick<HTMLImageElement>("[data-stage-desktop]");
+    const mobile = pick<HTMLImageElement>("[data-stage-mobile]");
+    const link = pick<HTMLAnchorElement>("[data-stage-link]");
+    stage.querySelectorAll<HTMLButtonElement>("[data-device-btn]").forEach((b, _i, all) =>
+      b.addEventListener("click", () => {
+        stage.dataset.device = b.dataset.deviceBtn;
+        all.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      }),
+    );
+    stage.querySelectorAll<HTMLButtonElement>("[data-site]").forEach((b, _i, all) =>
+      b.addEventListener("click", () => {
+        const { site, name, href, url } = b.dataset;
+        desktop.src = `/images/business-website/${site}-desktop.webp`;
+        mobile.src = `/images/business-website/${site}-mobile.webp`;
+        desktop.alt = `האתר של ${name} במחשב`;
+        mobile.alt = `האתר של ${name} בנייד`;
+        pick("[data-stage-url]").textContent = url ?? "";
+        link.href = href ?? "#";
+        all.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      }),
+    );
+  }
+
+  const form = document.querySelector<HTMLFormElement>("[data-order]");
+  if (form) {
+    const update = () => {
+      const data = new FormData(form);
+      const addons = data.getAll("addon").map(String);
+      const total = orderTotal(addons);
+      document.querySelectorAll<HTMLElement>("[data-line]").forEach((l) => (l.hidden = !addons.includes(l.dataset.line!)));
+      document.querySelector<HTMLElement>("[data-none]")!.hidden = addons.length > 0;
+      document.querySelector("[data-total]")!.textContent = nis(total);
+      pulses(total).forEach((n, i) => (document.querySelector(`[data-pulse="${i}"]`)!.textContent = nis(n)));
+      document.querySelector<HTMLAnchorElement>("[data-send]")!.href = contactHref(String(data.get("style") ?? ""), addons, data.getAll("brief").map(String));
+    };
+    const choose = (id: string | null | undefined) => {
+      if (!isDemoId(id)) return;
+      form.querySelector<HTMLInputElement>(`input[name="style"][value="${id}"]`)!.checked = true;
+      update();
+    };
+    form.addEventListener("change", update);
+    form.addEventListener("submit", (e) => e.preventDefault());
+    document.querySelectorAll<HTMLAnchorElement>("[data-pick]").forEach((a) =>
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        choose(a.dataset.pick);
+        document.getElementById("order")!.scrollIntoView();
+      }),
+    );
+    choose(new URLSearchParams(location.search).get("style"));
+    update();
+  }
+</script>
+
+<style>
+  .bw { --olive: #3f4a28; --olive-soft: #eef0e6; --cream: #fffbf4; --ink: #222120; --line: #d9d4c8; --terra: #9c4330; color: var(--ink); background: var(--cream); font-size: 17px; line-height: 1.6; }
+  .bw-wrap { width: min(1200px, 100% - 32px); margin-inline: auto; }
+  .bw section { padding-block: clamp(44px, 7vw, 96px) !important; }
+  .bw h1, .bw h2, .bw h3 { color: var(--ink); margin: 0; text-wrap: balance; }
+  .bw h1 { font-size: clamp(2.5rem, 5.2vw, 4.25rem); line-height: 1.02; font-weight: 900; }
+  .bw h2 { font-size: clamp(1.75rem, 3.2vw, 2.6rem); line-height: 1.12; font-weight: 850; }
+  .bw h3 { font-size: 1.25rem; line-height: 1.3; }
+  .bw p { margin: 0; }
+  .bw ul, .bw ol, .bw dl, .bw dd { margin: 0; padding: 0; list-style: none; }
+  .bw img { display: block; width: 100%; height: auto; }
+  .bw a:focus-visible, .bw button:focus-visible, .bw summary:focus-visible, .bw input:focus-visible, .bw input:focus-visible + span { outline: 3px solid var(--terra); outline-offset: 3px; }
+
+  .bw-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 26px; border: 2px solid var(--olive); border-radius: 6px; background: var(--olive); color: #fff; font-weight: 800; }
+  .bw-btn:hover { background: #2b331b; border-color: #2b331b; color: #fff; }
+  .bw-btn--line { background: transparent; color: var(--olive); }
+  .bw-btn--full { width: 100%; }
+
+  .bw .bw-hero { padding-block: clamp(28px, 4vw, 56px) 0 !important; }
+  .bw-hero__grid { display: grid; gap: 36px; align-items: center; }
+  .bw-price { margin-top: 22px !important; font-size: 1.15rem; }
+  .bw-price strong { font-size: clamp(2rem, 3.6vw, 2.9rem); font-weight: 900; color: var(--terra); line-height: 1; margin-inline-end: 6px; }
+  .bw-punch { margin-top: 10px !important; font-size: 1.15rem; max-width: 30ch; }
+  .bw-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+
+  .bw-stage { min-width: 0; }
+  .bw-stage__top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .bw-stage__open { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--olive); }
+  .bw-seg { display: inline-flex; padding: 3px; border-radius: 8px; background: #e9e4d8; }
+  .bw-seg button { min-height: 44px; min-width: 72px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); font-weight: 700; cursor: pointer; }
+  .bw-seg button[aria-pressed="true"] { background: #fff; box-shadow: 0 1px 3px rgb(34 33 32 / .2); }
+  .bw-stage__floor { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 11; border-radius: 14px; background: var(--olive); overflow: hidden; }
+  .bw-screen { width: 92%; border-radius: 8px; overflow: hidden; background: #fff; box-shadow: 0 18px 40px rgb(0 0 0 / .35); }
+  .bw-screen__bar { display: flex; align-items: center; gap: 6px; height: 30px; padding-inline: 12px; background: #ece9e1; font-size: 12px; color: #54524c; }
+  .bw-screen__bar i { width: 9px; height: 9px; border-radius: 50%; background: #b9b4a7; }
+  .bw-screen__bar span { margin-inline: auto; }
+  .bw-phone { display: none; height: 92%; aspect-ratio: 390 / 844; border: 7px solid #171614; border-radius: 26px; overflow: hidden; background: #171614; box-shadow: 0 18px 40px rgb(0 0 0 / .4); }
+  .bw-phone img { height: 100%; object-fit: cover; object-position: top; }
+  .bw-stage[data-device="mobile"] .bw-screen { display: none; }
+  .bw-stage[data-device="mobile"] .bw-phone { display: block; }
+  .bw-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  .bw-tabs button { display: grid; align-content: center; min-height: 56px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); line-height: 1.25; cursor: pointer; }
+  .bw-tabs b { font-size: 14.5px; }
+  .bw-tabs span { font-size: 13px; color: #5c5a53; }
+  .bw-tabs button[aria-pressed="true"] { border-color: var(--olive); background: var(--olive-soft); box-shadow: inset 0 0 0 1px var(--olive); }
+
+  .bw-pulses { display: grid; grid-template-columns: repeat(3, 1fr); margin: clamp(32px, 4vw, 52px) auto 0 !important; border-top: 2px solid var(--ink); }
+  .bw-pulses li { display: grid; gap: 2px; padding: 16px 14px 22px; border-inline-start: 1px solid var(--line); }
+  .bw-pulses li:first-child { border-inline-start: 0; padding-inline-start: 0; }
+  .bw-pulses strong { font-size: clamp(1.35rem, 2.6vw, 2rem); font-weight: 900; line-height: 1.1; }
+  .bw-pulses span { font-size: 15px; line-height: 1.35; }
+
+  .bw .bw-what { background: #fff; }
+  .bw-kinds { display: grid; margin-top: 32px !important; border-top: 2px solid var(--ink); }
+  .bw-kinds li { display: grid; gap: 6px; align-content: start; padding: 22px 0; border-bottom: 1px solid var(--line); }
+  .bw-kinds .is-ours { padding-inline: 20px; background: var(--olive-soft); }
+  .bw-kinds__tag { font-weight: 800; color: var(--olive); }
+  .bw .bw-how { background: #fff; }
+  .bw .bw-why { border-bottom: 1px solid var(--line); }
+  .bw-steps { display: grid; margin-top: 28px !important; }
+  .bw-steps li { padding: 18px 0; border-top: 2px solid var(--olive); }
+  .bw-steps__when { font-weight: 800; color: var(--terra); }
+  .bw-steps h3 { margin-block: 2px 6px; }
+  .bw-steps__pay { margin-top: 10px !important; font-size: 16px; }
+  .bw-steps__pay strong { font-size: 1.2rem; }
+  .bw-brief__grid { display: grid; gap: 28px; }
+  .bw-brief dl > div { padding-block: 18px; border-top: 1px solid var(--line); }
+  .bw-brief dt { font-weight: 800; font-size: 1.15rem; }
+  .bw-brief dd { max-width: 62ch; }
+  .bw .bw-list { background: #fff; }
+  .bw-list li { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-block: 14px; border-top: 1px solid var(--line); }
+  .bw-list li:first-child { border-top: 2px solid var(--ink); font-weight: 800; }
+  .bw-list small { display: block; font-size: 14.5px; font-weight: 600; color: #54524c; }
+  .bw-list strong { white-space: nowrap; font-size: 1.25rem; }
+  .bw-ask { display: flex; align-items: center; gap: 12px; min-height: 48px; font-weight: 600; cursor: pointer; }
+  .bw-ask input { width: 24px; height: 24px; accent-color: var(--olive); }
+
+  .bw .bw-real { background: #efebe0; }
+  .bw-real__grid { display: grid; gap: 40px; align-items: center; }
+  .bw-real__shot { display: grid; place-items: center; padding: clamp(28px, 4vw, 56px); border-radius: 14px; background: var(--olive); overflow: hidden; }
+  .bw .bw-real__shot img { width: min(300px, 74%); border: 8px solid #171614; border-radius: 34px; box-shadow: 0 24px 50px rgb(0 0 0 / .45); }
+  .bw-real h2 + p { margin-top: 16px; }
+  .bw-note { margin-block: 18px 24px !important; padding-top: 16px; border-top: 1px solid #c9c2b1; font-size: 16px; }
+
+  .bw-lead { margin-top: 12px !important; max-width: 60ch; }
+  .bw-gallery { display: grid; gap: 28px; margin-top: 36px !important; }
+  .bw-gallery li { min-width: 0; }
+  .bw-gallery__shot { display: block; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; }
+  .bw-gallery__shot img { transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+  .bw-gallery li:hover .bw-gallery__shot img { transform: scale(1.03); }
+  .bw-gallery__text { padding-top: 12px; }
+  .bw-gallery__links { display: flex; flex-wrap: wrap; gap: 0 22px; }
+  .bw-gallery__links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 800; color: var(--olive); }
+  .bw-gallery__links a:last-child { color: var(--terra); }
+
+  .bw .bw-why { background: #fff; }
+  .bw-compare { display: grid; gap: 16px; margin-top: 32px; align-items: stretch; }
+  .bw-col { padding: 24px; border: 1px solid var(--line); border-radius: 10px; }
+  .bw .bw-col__price { margin-top: 10px !important; font-size: 1.6rem !important; font-weight: 900; line-height: 1.15; }
+  .bw-col__note { margin-top: 6px !important; font-size: 14.5px; color: #54524c; }
+  .bw-col li { padding-block: 10px; border-top: 1px solid var(--line); }
+  .bw-col ul { margin-top: 16px; }
+  .bw-col--ours { background: var(--olive); border-color: var(--olive); color: #fff; }
+  .bw .bw-col--ours h3 { color: #fff !important; }
+  .bw-col--ours .bw-col__note { color: #e6e9d8; }
+  .bw-col--ours li { border-color: rgb(255 255 255 / .28); }
+  .bw-scope { display: grid; gap: 36px; margin-top: clamp(40px, 5vw, 64px); }
+  .bw-scope dl { display: grid; gap: 0 32px; margin-top: 12px; }
+  .bw-scope dl > div { padding-block: 12px; border-top: 1px solid var(--line); }
+  .bw-scope dt { font-weight: 800; }
+  .bw-scope__out li { padding-block: 12px; border-top: 1px solid var(--line); }
+  .bw-scope__out ul { margin-top: 12px; }
+  .bw-scope__out p { margin-top: 8px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 16px; }
+
+  .bw .bw-order { background: #efebe0; scroll-margin-top: 70px; }
+  .bw-order__grid { display: grid; gap: 28px; align-items: start; }
+  .bw-form__base { margin-top: 14px !important; font-size: 1.1rem; max-width: 52ch; }
+  .bw-form fieldset { margin: 26px 0 0; padding: 0; border: 0; min-width: 0; }
+  .bw-form legend { margin-bottom: 10px; padding: 0; font-weight: 800; font-size: 1.1rem; }
+  .bw-check { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; min-height: 68px; padding: 10px 16px; border: 1px solid #c9c2b1; background: #fff; cursor: pointer; }
+  .bw-check + .bw-check { border-top: 0; }
+  .bw-check input { width: 24px; height: 24px; accent-color: var(--olive); }
+  .bw-check span { display: grid; }
+  .bw-check small { font-size: 15px; color: #54524c; }
+  .bw-check > strong { display: grid; text-align: end; }
+  .bw-check > strong small { font-weight: 500; font-size: 13.5px; }
+  .bw-styles { display: flex; flex-wrap: wrap; gap: 8px; }
+  .bw-style { position: relative; cursor: pointer; }
+  .bw-style input { position: absolute; opacity: 0; inset: 0; }
+  .bw-style > span { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; border: 1px solid #c9c2b1; border-radius: 6px; background: #fff; font-weight: 700; }
+  .bw-style input:checked + span { border-color: var(--olive); box-shadow: inset 0 0 0 2px var(--olive); }
+  .bw-style i { display: inline-flex; border: 1px solid #c9c2b1; }
+  .bw-style em { width: 12px; height: 22px; }
+  .bw-sum { padding: clamp(22px, 3vw, 32px); border-radius: 10px; background: #fff; }
+  .bw-sum__line { display: flex; justify-content: space-between; gap: 12px; padding-block: 9px; border-bottom: 1px solid var(--line); }
+  .bw-sum__line[hidden] { display: none; }
+  .bw-sum__none { color: #54524c; }
+  .bw-sum__total { padding-top: 18px; }
+  .bw-sum__total strong { display: block; font-size: 2.8rem; font-weight: 900; line-height: 1.05; color: var(--terra); }
+  .bw-sum ol { margin-block: 18px 22px; }
+  .bw-sum ol li { display: flex; justify-content: space-between; padding-block: 11px; border-top: 1px solid var(--line); }
+  .bw-sum__small { margin-top: 12px !important; font-size: 15px; }
+  .bw-sum h3 { margin-top: 26px; }
+  .bw-sum ul { margin-top: 8px; }
+  .bw-sum ul li { position: relative; padding: 7px 28px 7px 0; }
+  .bw-sum ul li::before { content: ""; position: absolute; inset-inline-start: 4px; top: 13px; width: 7px; height: 13px; border: solid var(--olive); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+
+  .bw-faq__grid { display: grid; gap: 24px; }
+  .bw-faq details { border-top: 1px solid var(--line); }
+  .bw-faq details:last-child { border-bottom: 1px solid var(--line); }
+  .bw-faq summary { min-height: 60px; padding-block: 16px; font-size: 1.12rem; font-weight: 800; cursor: pointer; }
+  .bw-faq details p { padding-bottom: 20px; max-width: 65ch; }
+
+  @media (min-width: 640px) {
+    .bw-scope dl { grid-template-columns: 1fr 1fr; }
+    .bw-gallery { grid-template-columns: 1fr 1fr; }
+    .bw-tabs { grid-template-columns: repeat(6, 1fr); }
+  }
+  @media (min-width: 960px) {
+    .bw-kinds { grid-template-columns: 1.2fr 1fr 1fr; }
+    .bw-kinds li { padding: 28px; border-bottom: 0; border-inline-start: 1px solid var(--line); }
+    .bw-kinds li:first-child { border-inline-start: 0; }
+    .bw-kinds .is-ours { padding-inline: 28px; }
+    .bw-brief__grid { grid-template-columns: 4fr 7fr; gap: 64px; }
+    .bw-steps { grid-template-columns: repeat(4, 1fr); gap: 28px; }
+    .bw-hero__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; }
+    .bw-real__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 72px; }
+    .bw-gallery { grid-template-columns: repeat(6, 1fr); gap: 36px 28px; }
+    .bw-gallery li { grid-column: span 2; }
+    .bw-gallery li:nth-child(-n + 2) { grid-column: span 3; }
+    .bw-compare { grid-template-columns: 1fr 1fr 1.15fr; }
+    .bw-scope { grid-template-columns: 2fr 1fr; gap: 64px; }
+    .bw-order__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 56px; }
+    .bw-sum { position: sticky; top: 88px; }
+    .bw-faq__grid { grid-template-columns: 4fr 7fr; gap: 64px; }
+  }
+  @media (max-width: 639px) {
+    .bw-kinds li { padding-block: 14px; gap: 2px; }
+    .bw .bw-kinds p { margin-top: 0 !important; }
+    .bw-real__grid { grid-template-columns: 34% 1fr; gap: 18px; align-items: start; }
+    .bw-real__shot { padding: 0; background: none; border-radius: 0; overflow: visible; }
+    .bw-real__grid h2 { font-size: 1.45rem !important; }
+    .bw-real__grid p { font-size: 16px; line-height: 1.5; }
+    .bw .bw-real__shot img { width: 100%; border-width: 5px; border-radius: 18px; }
+    .bw-gallery { gap: 0; margin-top: 20px !important; }
+    .bw-gallery li { display: grid; grid-template-columns: 44% 1fr; gap: 14px; align-items: center; padding-block: 14px; border-top: 1px solid var(--line); }
+    .bw-gallery__shot img { aspect-ratio: 1; object-fit: cover; object-position: 100% 0; }
+    .bw-gallery__text { padding-top: 0; font-size: 16px; line-height: 1.4; }
+    .bw-gallery__links { flex-direction: column; margin-top: 4px; }
+    .bw-cta .bw-btn { flex: 1; padding-inline: 14px; }
+    .bw-stage__floor { aspect-ratio: 16 / 12; }
+    .bw-stage[data-device="mobile"] .bw-stage__floor { aspect-ratio: 1 / 1.25; }
+  }
+  @media (prefers-reduced-motion: reduce) { .bw-gallery__shot img { transition: none; } }
+</style>

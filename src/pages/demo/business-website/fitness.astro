@@ -1,0 +1,172 @@
+---
+import DemoSite from "../../../layouts/DemoSite.astro";
+
+const days = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי"];
+const board = [
+  { time: "06:30", slots: ["כוח", "", "אינטרוולים", "", "כוח", ""] },
+  { time: "08:30", slots: ["", "תנועה", "", "כוח", "", "אימון זוגי"] },
+  { time: "17:30", slots: ["אישי", "כוח", "אישי", "תנועה", "אישי", ""] },
+  { time: "19:00", slots: ["אינטרוולים", "אישי", "כוח", "אישי", "", ""] },
+];
+const faq = [
+  ["לא התאמנתי אף פעם. זה מתאים?", "כן. מתחילים מתנועות בסיס ומשקל שנוח לך, ומתקדמים משם."],
+  ["מה צריך להביא?", "בגדים נוחים, נעלי ספורט, מגבת ובקבוק מים."],
+  ["מה זה ליווי תזונה כאן?", "שיחה על השגרה שלך ושינויים קטנים שאפשר להחזיק. לא תפריט מודפס זהה לכולם."],
+  ["יש כאב או מגבלה רפואית.", "ספרו לפני האימון הראשון. כשצריך, מבקשים אישור מרופא."],
+];
+---
+
+<DemoSite id="fitness" description="אתר דמו לסטודיו לאימונים אישיים ותזונה." fonts={[{ file: "karantina", family: "Karantina", weight: "700" }, { file: "rubik", family: "Rubik", weight: "300 900" }]}>
+  <div class="page">
+    <header class="top">
+      <a class="logo" href="#top"><svg viewBox="0 0 44 24" width="40" height="22" aria-hidden="true"><path d="M0 13h11l5-11 8 20 6-13 3 4h11" fill="none" stroke="#C8F31D" stroke-width="3.5" /></svg>סטודיו דופק</a>
+      <nav aria-label="ניווט באתר"><a href="#train">אימונים</a><a href="#week">השבוע</a><a href="#start">מתחילים</a><a href="#faq">שאלות</a></nav>
+      <button type="button" class="btn" data-demo-action="וואטסאפ">אימון ניסיון</button>
+    </header>
+
+    <section class="hero" id="top">
+      <h1><span class="h1a">להתאמן</span><span class="h1b">בקצב</span><span class="h1c">שלך</span></h1>
+      <svg class="pulse" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M1440 170H1130l-26-40-30 40h-70l-40 90-66-250-62 280-44-120H700l-30-36-34 36H420l-34-80-48 130-30-50H0" fill="none" stroke="#C8F31D" stroke-width="7" vector-effect="non-scaling-stroke" stroke-linejoin="round" />
+      </svg>
+      <div class="bell scene" data-scene="fitness" data-label="קטלבל מסתובב בקצב הלב"></div>
+      <div class="hero__foot">
+        <p>אימונים אישיים, קבוצות קטנות וליווי תזונה. סטודיו שכונתי באזור המרכז.</p>
+        <button type="button" class="btn btn--big" data-demo-action="טופס פנייה">לקבוע אימון ניסיון</button>
+      </div>
+    </section>
+
+    <section class="train" id="train">
+      <h2>שלוש דרכים להתאמן</h2>
+      <div class="train__grid">
+        <article class="t1"><p class="num" aria-hidden="true">1:1</p><h3>אישי</h3><p>תוכנית שלך, תיקון טכניקה בזמן אמת, שעה שקבועה ביומן.</p></article>
+        <article class="t2"><p class="num" aria-hidden="true">4</p><h3>קבוצה קטנה</h3><p>עד ארבעה. מתאמנים יחד, כל אחד במשקל שלו.</p></article>
+        <article class="t3">
+          <svg viewBox="0 0 160 160" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="7"><circle cx="80" cy="84" r="58" /><circle cx="80" cy="84" r="36" /><path d="M80 26V8M62 8h36M80 84V56M126 38l12-12" /></g></svg>
+          <h3>תזונה</h3><p>אוכלים רגיל, מסדרים את השבוע: מה קונים, מה מכינים, מה עושים בערב עמוס.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="week" id="week">
+      <h2>השבוע בסטודיו</h2>
+      <p class="hint">לוח לדוגמה. בנייד אפשר לגלול את הטבלה לצד.</p>
+      <div class="board" role="region" aria-label="לוח אימונים שבועי, ניתן לגלילה" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">שעה</th>{days.map((d) => <th scope="col">{d}</th>)}</tr></thead>
+          <tbody>
+            {board.map((row) => (
+              <tr><th scope="row"><bdi>{row.time}</bdi></th>{row.slots.map((s) => (<td>{s ? <span class={s === "אישי" ? "solo" : s === "כוח" ? "hard" : "other"}>{s}</span> : <i aria-label="אין אימון">·</i>}</td>))}</tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="start" id="start">
+      <h2>ככה<br />מתחילים</h2>
+      <ol>
+        <li><h3>הודעה</h3><p>כותבים מה רוצים: להתחזק, לחזור לזוז, להתכונן לריצה.</p></li>
+        <li><h3>אימון ניסיון</h3><p>בודקים תנועה בסיסית ומדברים על השגרה.</p></li>
+        <li><h3>שעה קבועה</h3><p>בוחרים ימים מהלוח ומתחילים.</p></li>
+      </ol>
+    </section>
+
+    <section class="faq" id="faq">
+      <h2>לפני שבאים</h2>
+      {faq.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}
+    </section>
+
+    <section class="end" id="contact">
+      <h2>בוא או בואי לאימון אחד.</h2>
+      <p>אחר כך מחליטים.</p>
+      <div class="cta">
+        <button type="button" class="btn btn--dark" data-demo-action="וואטסאפ">לשלוח הודעה</button>
+        <button type="button" class="btn btn--line" data-demo-action="חיוג">להתקשר</button>
+      </div>
+    </section>
+    <footer><p>סטודיו דופק · אימונים אישיים ותזונה · אזור המרכז</p></footer>
+  </div>
+</DemoSite>
+
+<style>
+  .page { --black: #0b0b0b; --lime: #c8f31d; background: var(--black); color: #fff; font: 400 17px/1.55 Rubik, Arial, sans-serif; }
+  h1, h2, h3, p { margin: 0; }
+  h1, h2, h3, .num { font-family: Karantina, Rubik, sans-serif; font-weight: 700; line-height: 0.82; }
+  h2 { font-size: clamp(4rem, 10vw, 8.5rem); }
+  h3 { font-size: 3.2rem; }
+  a { color: inherit; }
+  a:focus-visible, button:focus-visible, summary:focus-visible, .board:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
+  .train a:focus-visible, .end button:focus-visible, .start summary:focus-visible { outline-color: var(--black); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border: 2px solid var(--lime); border-radius: 999px; background: var(--lime); color: var(--black); font: 800 16px Rubik, sans-serif; cursor: pointer; }
+  .btn--big { min-height: 64px; padding: 0 36px; font-size: 19px; }
+  .btn--dark { background: var(--black); border-color: var(--black); color: #fff; }
+  .btn--line { background: transparent; border-color: var(--black); }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px clamp(14px, 3vw, 40px); }
+  .logo { display: flex; align-items: center; gap: 10px; min-height: 44px; font: 700 34px/1 Karantina, sans-serif; text-decoration: none; white-space: nowrap; }
+  nav { display: flex; gap: 8px; }
+  nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; font-weight: 500; text-decoration: none; }
+  nav a:hover { background: #fff; color: var(--black); }
+  .hero { position: relative; padding: 24px clamp(14px, 3vw, 40px) 56px; overflow: hidden; }
+  h1 { display: grid; font-size: clamp(8.4rem, 25vw, 22rem); line-height: 0.74; text-transform: uppercase; }
+  h1 span { display: block; position: relative; }
+  .h1a { font-size: 0.62em; color: #fff; }
+  .h1b { color: var(--lime); z-index: 2; }
+  .h1c { justify-self: end; -webkit-text-stroke: 2px #fff; color: transparent; }
+  .pulse { position: absolute; z-index: 1; inset-inline: 0; top: 30%; width: 100%; height: 36%; }
+  .bell { position: absolute !important; z-index: 3; inset-inline-end: 12%; top: 0; width: min(46vw, 640px); height: 78%; }
+  .hero__foot { position: relative; z-index: 4; display: flex; flex-wrap: wrap; gap: 20px 40px; align-items: center; margin-block-start: 40px; }
+  .hero__foot p { max-width: 30ch; font-size: 1.2rem; }
+  .train { padding: clamp(56px, 8vw, 104px) clamp(14px, 3vw, 40px); background: var(--lime); color: var(--black); }
+  .train__grid { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 0; margin-block-start: 40px; border-block: 4px solid var(--black); }
+  .train article { padding: 28px 24px 36px; border-inline-start: 4px solid var(--black); display: flex; flex-direction: column; gap: 12px; }
+  .train article:first-child { border: 0; }
+  .num { font-size: clamp(9rem, 17vw, 15rem); margin-block-end: 8px; direction: ltr; text-align: end; }
+  .train .t2 { background: var(--black); color: #fff; }
+  .train .t2 .num { color: var(--lime); }
+  .train svg { width: clamp(120px, 13vw, 176px); height: auto; margin-block: 8px 20px; }
+  .train h3 { margin-block-start: auto; }
+  .week { padding: clamp(64px, 8vw, 112px) clamp(14px, 3vw, 40px); }
+  .hint { color: #c4c4c4; margin-block: 12px 28px; }
+  .board { overflow-x: auto; border: 2px solid #3a3a3a; border-radius: 18px; }
+  table { width: 100%; min-width: 760px; border-collapse: collapse; table-layout: fixed; }
+  th, td { padding: 8px; border-bottom: 1px solid #333; text-align: center; }
+  thead th { font: 700 34px/1 Karantina, sans-serif; padding-block: 18px; color: var(--lime); }
+  tbody th { font-weight: 800; }
+  tbody tr:last-child > * { border-bottom: 0; }
+  td span { display: grid; place-items: center; min-height: 64px; border-radius: 10px; font-weight: 700; }
+  td .hard { background: var(--lime); color: var(--black); }
+  td .solo { background: #fff; color: var(--black); }
+  td .other { border: 2px solid var(--lime); }
+  td i { font-style: normal; color: #777; }
+  .start { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px; padding: clamp(56px, 8vw, 104px) clamp(14px, 3vw, 40px); background: #fff; color: var(--black); }
+  .start h2 { font-size: clamp(5.4rem, 14vw, 13rem); line-height: 0.74; }
+  .start ol { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+  .start li { counter-increment: s; position: relative; padding: 22px 0; padding-inline-start: 90px; border-top: 4px solid var(--black); }
+  .start li::before { content: counter(s); position: absolute; inset-inline-start: 0; top: 16px; font: 700 6rem/0.9 Karantina, sans-serif; }
+  .start h3 { font-size: 2.8rem; margin-block-end: 6px; }
+  .faq { max-width: 880px; margin: 0 auto; padding: clamp(64px, 8vw, 112px) 16px; }
+  .faq h2 { margin-block-end: 28px; }
+  details { border-bottom: 2px solid #3a3a3a; }
+  summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 68px; font-weight: 700; font-size: 1.15rem; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font: 700 48px/1 Karantina, sans-serif; color: var(--lime); }
+  details[open] summary::after { content: "−"; }
+  details p { padding-block-end: 22px; color: #e4e4e4; }
+  .end { padding: clamp(72px, 10vw, 140px) clamp(14px, 3vw, 40px); background: var(--lime); color: var(--black); text-align: center; }
+  .end h2 { font-size: clamp(5rem, 14vw, 13rem); line-height: 0.78; margin-block-end: 20px; }
+  .end p { font-size: 1.3rem; font-weight: 700; }
+  .cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-block-start: 28px; }
+  footer { padding: 24px 16px; text-align: center; font-size: 14px; }
+  @media (max-width: 960px) {
+    .train__grid, .start { grid-template-columns: minmax(0, 1fr); }
+    .train article { border-inline-start: 0; border-top: 4px solid var(--black); }
+    .num { text-align: start; direction: rtl; }
+  }
+  @media (max-width: 760px) {
+    nav { display: none; }
+    .logo { font-size: 30px; }
+    .btn--big { width: 100%; }
+    h1 { font-size: 40vw; }
+  }
+</style>

@@ -1,0 +1,222 @@
+---
+import DemoSite from "../../../layouts/DemoSite.astro";
+
+const services = [
+  ["פיזיותרפיה אורתופדית", "כאבי גב, צוואר ומפרקים, ועומס מעבודה או מספורט."],
+  ["שיקום אחרי ניתוח", "חזרה הדרגתית לתנועה, בתיאום עם ההנחיות של הרופא המנתח."],
+  ["תרגול אישי", "תוכנית קצרה לבית, עם הסבר ובדיקה שהתנועה נעשית נכון."],
+  ["חזרה לפעילות", "להליכה, לריצה, לגינה או להרמת הנכדים."],
+];
+const areas = [
+  { id: "back", name: "גב", ask: "מתי זה כואב: בישיבה, בעמידה או כשמתכופפים.", check: "איך הגב והאגן זזים, וכוח ברגליים ובבטן.", leave: "שניים או שלושה תרגילים ודרך נוחה יותר לשבת." },
+  { id: "neck", name: "צוואר", ask: "כמה שעות מול מסך, איך ישנים, והאם יש כאב ראש.", check: "טווח תנועה של הצוואר והכתפיים ותנוחת עבודה.", leave: "תרגילים קצרים להפסקות והצעות לסידור עמדת העבודה." },
+  { id: "knee", name: "ברך", ask: "האם היה סיבוב או נפילה, ומה קורה במדרגות.", check: "הליכה, כריעה, יציבות וכוח בשריר הירך.", leave: "תרגילי חיזוק ראשונים והנחיה ממה כדאי להימנע בינתיים." },
+  { id: "shoulder", name: "כתף", ask: "אילו תנועות מפריעות: להתלבש, להרים, לשכב על הצד.", check: "טווח תנועה, כוח ותנועת השכמה.", leave: "תרגילים בטווח שנוח לך ומעקב אחרי השינוי." },
+];
+const visit = [
+  ["שיחה", "מה מפריע, ממתי, ומה רוצים לחזור לעשות. אם יש הפניה או צילום, להביא."],
+  ["בדיקה", "מסתכלים על התנועה. מסבירים כל שלב לפני שעושים אותו."],
+  ["התחלה", "טיפול ראשון ותרגול, בקצב שמתאים לך."],
+  ["תוכנית", "מה עושים בבית, מתי נפגשים שוב, ומתי כדאי לפנות לרופא."],
+];
+const faq = [
+  ["צריך הפניה מרופא?", "אפשר להגיע גם בלי. אם יש הפניה, צילום או סיכום ניתוח, כדאי להביא."],
+  ["מה ללבוש?", "בגדים נוחים שמאפשרים לראות ולהזיז את האזור שכואב."],
+  ["כמה זמן נמשך ביקור ראשון?", "כדאי לפנות כשעה, כדי שלא למהר בשיחה ובבדיקה."],
+  ["כמה טיפולים צריך?", "זה משתנה מאדם לאדם. מדברים על זה אחרי הבדיקה ובודקים שוב בדרך."],
+];
+// Line drawings for the service arches: back, healing joint, mat, walking path.
+const marks = [
+  "M24 6q-12 9 0 18t0 18M16 10h12M20 18h12M20 30h12M16 38h12",
+  "M14 5l9 16M25 31l-6 13h9M24 26m-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0",
+  "M13 16h22c7 0 7 16 0 16H13M13 16c-7 0-7 16 0 16s7-16 0-16M13 22c-2 0-2 5 0 5M8 40h32",
+  "M10 42q22-6 8-16t14-20M32 6h-9M32 6v9",
+];
+const leaves = [[58, 0], [46, 1], [70, 0], [62, 1], [82, 0], [74, 1], [94, 0]];
+---
+
+<DemoSite id="clinic" description="אתר דמו לקליניקה לפיזיותרפיה ושיקום." fonts={[{ file: "assistant", family: "Assistant", weight: "200 800" }]}>
+  <div class="page">
+    <header class="top">
+      <nav aria-label="ניווט באתר"><a href="#services">טיפולים</a><a href="#where">מה כואב</a><a href="#visit">ביקור ראשון</a><a href="#faq">שאלות</a></nav>
+      <a class="logo" href="#top">
+        <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M6 38V19a14 14 0 0 1 28 0v19" fill="none" stroke="#4A6655" stroke-width="2" /><path d="M20 38V17M20 27q-9-1-9-9 9 1 9 9M20 22q8-1 8-8-8 1-8 8" fill="none" stroke="#4A6655" stroke-width="2" /></svg>
+        <span>קליניקת מרווה</span>
+      </a>
+      <button type="button" class="btn" data-demo-action="וואטסאפ">לקביעת תור</button>
+    </header>
+
+    <section class="hero" id="top">
+      <div>
+        <p class="over">פיזיותרפיה ושיקום · אזור השרון</p>
+        <h1>לחזור לזוז,<br />בקצב שלך.</h1>
+        <p class="lead">טיפול אחד על אחד בחדר שקט. מקשיבים, בודקים ומסבירים לפני שמתחילים.</p>
+        <div class="cta">
+          <button type="button" class="btn" data-demo-action="טופס פנייה">להשאיר פרטים</button>
+          <a class="btn btn--soft" href="#visit">איך נראה ביקור ראשון</a>
+        </div>
+      </div>
+      <div class="window scene" data-scene="clinic" data-label="עמוד שדרה שנע בעדינות">
+      <svg viewBox="0 0 440 540" role="img" aria-label="איור: חלון מקושת עם אור בוקר וענפי מרווה">
+        <defs>
+          <clipPath id="arch"><path d="M50 500V220a170 170 0 0 1 340 0v280z" /></clipPath>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdf6e6" /><stop offset="1" stop-color="#e4eee4" /></linearGradient>
+        </defs>
+        <path d="M30 500V220a190 190 0 0 1 380 0v280" fill="#DCE7DD" />
+        <g clip-path="url(#arch)">
+          <rect width="440" height="540" fill="url(#sky)" />
+          <circle cx="160" cy="170" r="52" fill="#f7e2ae" />
+          <path d="M40 390q90-80 190-30t180-30v180H40z" fill="#c3d6c5" />
+          <path d="M40 440q120-60 220-10t150-20v100H40z" fill="#9fbba6" />
+          <path d="M220 40v470M50 270h340" stroke="#fff" stroke-width="9" />
+          <path d="M250 500 390 60h70L320 500z" fill="#fff" opacity=".35" />
+        </g>
+        <path d="M50 500V220a170 170 0 0 1 340 0v280z" fill="none" stroke="#fff" stroke-width="12" />
+        <rect x="18" y="494" width="404" height="16" rx="8" fill="#c9b79a" />
+        
+        {[[-28, 190], [-4, 250], [22, 200], [44, 140]].map(([rot, len]) => (
+          <g transform={`translate(304 416) rotate(${rot})`}>
+            <path d={`M0 0Q8 ${-len / 2} 0 ${-len}`} fill="none" stroke="#4A6655" stroke-width="3" />
+            {leaves.filter(([y]) => y < len).concat([[len - 30, 0], [len - 52, 1], [len - 8, 0], [len - 86, 0]]).map(([y, s]) => (
+              <ellipse cx={s ? -14 : 17} cy={-y} rx="17" ry="7" fill={s ? "#5E7F6B" : "#87A691"} transform={`rotate(${s ? 34 : -34} ${s ? -2 : 4} ${-y})`} />
+            ))}
+          </g>
+        ))}
+        <path d="M264 420h80l-10 74h-60z" fill="#d9c3a3" /><path d="M258 410h92v14h-92z" fill="#cbb18c" />
+        <path d="M92 448h66v26q0 20-20 20h-26q-20 0-20-20z" fill="#fff" stroke="#c9b79a" stroke-width="3" /><path d="M158 456h6q14 0 14 12t-18 14" fill="none" stroke="#c9b79a" stroke-width="5" />
+        <path d="M112 434q-10-12 0-24t0-24M136 434q-10-12 0-24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" />
+      </svg>
+      </div>
+    </section>
+
+    <section class="services" id="services">
+      <h2>במה מטפלים</h2>
+      <ul>
+        {services.map(([t, d], i) => (<li><svg viewBox="0 0 48 48" width="56" height="56" aria-hidden="true"><path d={marks[i]} fill="none" stroke="#5E7F6B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg><h3>{t}</h3><p>{d}</p></li>))}
+      </ul>
+    </section>
+
+    <section class="where" id="where">
+      <h2>מה כואב?</h2>
+      <p class="sub">בחרו אזור ותראו מה קורה בביקור הראשון. זה תיאור כללי ולא אבחנה.</p>
+      <div class="chooser">
+        <fieldset>
+          <legend class="sr">בחירת אזור בגוף</legend>
+          {areas.map((a, i) => (<label><input type="radio" name="area" value={a.id} checked={i === 0} /><span>{a.name}</span></label>))}
+        </fieldset>
+        <div class="answers">
+          {areas.map((a) => (
+            <article class={`answer answer--${a.id}`}>
+              <h3>ביקור ראשון: {a.name}</h3>
+              <dl><dt>נשאל</dt><dd>{a.ask}</dd><dt>נבדוק</dt><dd>{a.check}</dd><dt>תצאו עם</dt><dd>{a.leave}</dd></dl>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="visit" id="visit">
+      <h2>הביקור הראשון</h2>
+      <ol>{visit.map(([t, d]) => (<li><h3>{t}</h3><p>{d}</p></li>))}</ol>
+    </section>
+
+    <section class="faq" id="faq">
+      <h2>שאלות שחוזרות</h2>
+      {faq.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}
+    </section>
+
+    <section class="end" id="contact">
+      <h2>אפשר להתחיל בשיחה קצרה</h2>
+      <p>ספרו מה מפריע ומה נוח לכם, בוקר או ערב.</p>
+      <div class="cta">
+        <button type="button" class="btn" data-demo-action="וואטסאפ">לשלוח הודעה</button>
+        <button type="button" class="btn btn--soft" data-demo-action="חיוג">להתקשר</button>
+      </div>
+    </section>
+    <footer><p>קליניקת מרווה · פיזיותרפיה ושיקום · אזור השרון</p><p>המידע באתר כללי ואינו מחליף בדיקה.</p></footer>
+  </div>
+</DemoSite>
+
+<style>
+  .page { --deep: #3f5a4a; --sage: #5e7f6b; --mist: #dce7dd; --paper: #fbfaf6; --ink: #25332b; background: var(--paper); color: var(--ink); font: 400 18px/1.7 Assistant, Arial, sans-serif; }
+  h1, h2, h3, p { margin: 0; }
+  h1, h2 { font-weight: 300; color: var(--deep); line-height: 1.12; }
+  h2 { font-size: clamp(2rem, 4vw, 3.1rem); text-align: center; }
+  h3 { font-size: 1.2rem; font-weight: 700; line-height: 1.35; }
+  a { color: inherit; }
+  a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible { outline: 3px solid var(--deep); outline-offset: 3px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 28px; border: 1px solid var(--deep); border-radius: 999px; background: var(--deep); color: #fff; font: 600 17px Assistant, Arial, sans-serif; text-decoration: none; cursor: pointer; }
+  .btn--soft { background: transparent; color: var(--deep); }
+  .top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 18px clamp(16px, 4vw, 56px); }
+  nav { display: flex; gap: 24px; }
+  nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; font-size: 16px; }
+  nav a:hover { color: var(--sage); }
+  .logo { min-height: 44px; display: flex; flex-direction: column; align-items: center; text-decoration: none; color: var(--deep); font-size: 20px; font-weight: 600; letter-spacing: 0.04em; line-height: 1.4; }
+  .top > .btn { justify-self: end; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); align-items: center; gap: clamp(32px, 7vw, 120px); max-width: 1180px; margin: 0 auto; padding: clamp(32px, 6vw, 80px) 24px clamp(64px, 8vw, 112px); }
+  .over { font-size: 16px; font-weight: 700; color: var(--deep); }
+  h1 { font-size: clamp(3rem, 6.4vw, 5.6rem); margin-block: 20px 24px; }
+  .lead { font-size: 1.25rem; max-width: 32ch; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-block-start: 36px; }
+  .window { width: 100%; max-width: 470px; aspect-ratio: 440 / 540; justify-self: center; }
+  .window:global(.is-3d) { border-radius: 999px 999px 20px 20px; background: linear-gradient(#f7ecd0, #DCE7DD 62%, #c3d6c7); }
+  .services { max-width: 1180px; margin: 0 auto; padding: 0 24px clamp(72px, 9vw, 128px); }
+  .services ul { list-style: none; margin: 48px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+  .services li svg { margin: 0 auto 18px; }
+  .services li { padding: 40px 22px 32px; text-align: center; background: #fff; border: 1px solid var(--mist); border-radius: 160px 160px 16px 16px; }
+  .services li:nth-child(even) { background: var(--mist); }
+  .services h3 { color: var(--deep); margin-block-end: 10px; min-height: 2.7em; display: grid; place-items: center; }
+  .where { background: var(--mist); padding: clamp(64px, 8vw, 112px) 24px; border-radius: 50% 50% 0 0 / 70px 70px 0 0; }
+  .sub { text-align: center; max-width: 46ch; margin: 14px auto 44px; }
+  .chooser { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; max-width: 900px; margin: 0 auto; }
+  fieldset { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  fieldset label { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 0 22px; background: var(--paper); border: 1px solid transparent; border-radius: 999px; font-weight: 700; cursor: pointer; }
+  fieldset label:has(:checked) { background: var(--deep); color: #fff; }
+  fieldset input { width: 20px; height: 20px; margin: 0; accent-color: var(--deep); }
+  fieldset label:has(:checked) input { accent-color: #fff; }
+  .answers { background: var(--paper); border-radius: 28px; padding: clamp(24px, 4vw, 44px); }
+  .answer { display: none; }
+  .chooser:has(input[value="back"]:checked) .answer--back,
+  .chooser:has(input[value="neck"]:checked) .answer--neck,
+  .chooser:has(input[value="knee"]:checked) .answer--knee,
+  .chooser:has(input[value="shoulder"]:checked) .answer--shoulder { display: block; }
+  .answer h3 { font-size: 1.5rem; font-weight: 600; color: var(--deep); margin-block-end: 8px; }
+  dl { display: grid; grid-template-columns: 90px minmax(0, 1fr); margin: 0; }
+  dt, dd { margin: 0; padding-block: 14px; border-top: 1px solid var(--mist); }
+  dt { font-weight: 700; color: var(--deep); }
+  .visit { max-width: 720px; margin: 0 auto; padding: clamp(72px, 9vw, 128px) 24px; }
+  .visit ol { list-style: none; margin: 52px 0 0; padding: 0; counter-reset: v; }
+  .visit li { counter-increment: v; position: relative; padding-inline-start: 84px; padding-block-end: 40px; }
+  .visit li::before { content: counter(v); position: absolute; inset-inline-start: 0; top: -6px; display: grid; place-items: center; width: 52px; height: 52px; border: 1px solid var(--sage); border-radius: 50%; color: var(--deep); font-size: 22px; font-weight: 300; }
+  .visit li:not(:last-child)::after { content: ""; position: absolute; inset-inline-start: 26px; top: 50px; bottom: 10px; width: 1px; background: var(--mist); }
+  .visit li:last-child { padding-block-end: 0; }
+  .faq { max-width: 720px; margin: 0 auto; padding: 0 24px clamp(72px, 9vw, 128px); }
+  .faq h2 { margin-block-end: 36px; }
+  details { border: 1px solid var(--mist); border-radius: 24px; margin-block-end: 12px; padding-inline: 24px; background: #fff; }
+  summary { display: flex; align-items: center; min-height: 62px; font-weight: 700; cursor: pointer; }
+  details p { padding-block-end: 20px; }
+  .end { max-width: 960px; margin: 0 auto; padding: 120px 24px 72px; text-align: center; background: var(--mist); border-radius: 480px 480px 0 0; }
+  .end h2 { max-width: 14ch; margin: 0 auto 12px; }
+  .end .cta { justify-content: center; }
+  footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; padding: 28px clamp(16px, 4vw, 56px); border-top: 1px solid var(--sage); font-size: 15px; }
+  @media (max-width: 960px) {
+    .services ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  }
+  @media (max-width: 760px) {
+    nav { display: none; }
+    .top { display: flex; justify-content: space-between; }
+    .logo { flex-direction: row; gap: 8px; font-size: 18px; }
+    .logo svg { width: 32px; height: 32px; }
+    .top > .btn { min-height: 44px; padding: 0 16px; font-size: 15px; }
+    .hero, .chooser { grid-template-columns: minmax(0, 1fr); }
+    .window { max-width: 320px; }
+    .services li { padding: 32px 12px 24px; font-size: 16px; }
+    fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .where { border-radius: 50% 50% 0 0 / 36px 36px 0 0; }
+    dl { grid-template-columns: minmax(0, 1fr); }
+    dd { border-top: 0; padding-block-start: 0; }
+    dt { padding-block-end: 2px; }
+    .end { border-radius: 240px 240px 0 0; }
+  }
+</style>

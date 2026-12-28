@@ -1,0 +1,156 @@
+---
+/**
+ * Frame of one demo site (/demo/business-website/<id>/). Standalone on purpose: no site header, menu, chat or
+ * global.css, so every demo has its own look. noindex, no contact details, no invented reviews or clients.
+ * Contact buttons inside a demo carry data-demo-action and only say that this is a sample.
+ */
+import { BW_PATH, DEMOS, demoHref, type DemoId } from "../data/business-website";
+
+interface Props {
+  id: DemoId;
+  description: string;
+  /** Font file prefixes in /public/fonts/demo, with the CSS family name. */
+  fonts: { file: string; family: string; weight?: string }[];
+}
+const { id, description, fonts } = Astro.props;
+const demo = DEMOS.find((d) => d.id === id)!;
+const HEBREW = "U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F";
+const LATIN = "U+0000-00FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026";
+const faces = fonts
+  .flatMap((f) => [["hebrew", HEBREW], ["latin", LATIN]].map(([s, range]) =>
+    `@font-face{font-family:"${f.family}";src:url("/fonts/demo/${f.file}-${s}.woff2") format("woff2");font-weight:${f.weight ?? "400"};font-display:swap;unicode-range:${range}}`))
+  .join("");
+---
+
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, follow" />
+    <title>{`${demo.name}, ${demo.field} | אתר דמו`}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={`https://al-haasfalt.com${demoHref(id)}`} />
+    <meta property="og:title" content={`${demo.name} | אתר דמו`} />
+    <meta property="og:image" content={`https://al-haasfalt.com/images/business-website/${id}-desktop.webp`} />
+    <link rel="icon" href="/favicon.svg" />
+    <style is:inline set:html={faces}></style>
+  </head>
+  <body>
+    <div class="demo-bar" data-demo-bar>
+      <p><strong>אתר דמו.</strong> העסק אינו אמיתי. התלת-ממד הוא תוספת, לא חלק מחבילת הבסיס.</p>
+      <div class="demo-bar__tools">
+        <div class="demo-bar__view" role="group" aria-label="תצוגה">
+          <button type="button" data-view="desktop" aria-pressed="true">מחשב</button>
+          <button type="button" data-view="mobile" aria-pressed="false">נייד</button>
+        </div>
+        <a class="demo-bar__back" href={`${BW_PATH}?style=${id}#order`}>רוצה אתר בסגנון הזה ←</a>
+      </div>
+    </div>
+    <div class="demo-phone" data-demo-phone hidden></div>
+    <div data-demo-page data-motion={id}><slot /></div>
+    <p class="demo-toast" role="status" aria-live="polite" data-demo-toast></p>
+    <nav class="demo-more" aria-label="עוד אתרי דמו">
+      <span>עוד סגנונות:</span>
+      {DEMOS.filter((d) => d.id !== id).map((d) => <a href={demoHref(d.id)}>{d.name}</a>)}
+    </nav>
+    <script>
+      // The 3D code loads after the page is readable, and only where there is a scene.
+      const host = document.querySelector<HTMLElement>("[data-scene]");
+      const load = () => host && import("../scripts/demo3d").then((m) => m.start(host)).catch(() => {});
+      if (host) "requestIdleCallback" in window ? requestIdleCallback(load, { timeout: 1200 }) : setTimeout(load, 300);
+    </script>
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        // Inside the phone frame / sales page preview the demo shows without its own bar.
+        if (window.self !== window.top) root.classList.add("is-framed");
+        const page = document.querySelector("[data-demo-page]");
+        const more = document.querySelector(".demo-more");
+        const phone = document.querySelector("[data-demo-phone]");
+        const buttons = document.querySelectorAll("[data-view]");
+        buttons.forEach((b) => b.addEventListener("click", () => {
+          const mobile = b.dataset.view === "mobile";
+          buttons.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+          if (mobile && !phone.firstChild) {
+            const f = document.createElement("iframe");
+            f.src = location.pathname;
+            f.title = "תצוגת נייד של אתר הדמו";
+            phone.append(f);
+          }
+          phone.hidden = !mobile;
+          page.hidden = mobile;
+          more.hidden = mobile;
+          scrollTo(0, 0);
+        }));
+        const toast = document.querySelector("[data-demo-toast]");
+        let timer;
+        document.addEventListener("click", (e) => {
+          const el = e.target.closest("[data-demo-action]");
+          if (!el) return;
+          e.preventDefault();
+          toast.textContent = "באתר האמיתי שלך הכפתור הזה יפתח " + el.dataset.demoAction + ".";
+          toast.classList.add("is-on");
+          clearTimeout(timer);
+          timer = setTimeout(() => toast.classList.remove("is-on"), 3500);
+        });
+      })();
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 76px; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; overflow-x: clip; }
+  img, svg { display: block; max-width: 100%; }
+  [hidden] { display: none !important; }
+  .demo-bar { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; justify-content: space-between; padding: 8px 16px; background: #222120; color: #fff; font: 500 14px/1.4 Arial, sans-serif; }
+  .demo-bar p { margin: 0; }
+  .demo-bar__tools { display: flex; gap: 10px; align-items: center; }
+  .demo-bar__view { display: flex; border: 1px solid #6d6b66; border-radius: 6px; overflow: hidden; }
+  .demo-bar button { min-height: 44px; min-width: 56px; padding: 0 12px; border: 0; background: transparent; color: #fff; font: inherit; cursor: pointer; }
+  .demo-bar button[aria-pressed="true"] { background: #fff; color: #222120; }
+  .demo-bar__back { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 6px; background: #fffbf4; color: #222120; font-weight: 700; text-decoration: none; }
+  .demo-bar a:focus-visible, .demo-bar button:focus-visible, .demo-more a:focus-visible { outline: 3px solid #f6a800; outline-offset: 2px; }
+  .is-framed .demo-bar, .is-framed .demo-more { display: none; }
+  .demo-phone { display: grid; place-items: center; min-height: calc(100vh - 60px); padding: 24px 12px; background: #e9e7e1; }
+  .demo-phone iframe { width: min(390px, 100%); height: min(780px, calc(100vh - 120px)); border: 10px solid #222120; border-radius: 36px; background: #fff; }
+  .demo-more { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; justify-content: center; padding: 14px 16px; background: #222120; color: #fff; font: 500 14px/1.4 Arial, sans-serif; }
+  .demo-more a { display: inline-flex; align-items: center; min-height: 44px; color: #fff; }
+  .demo-toast { position: fixed; inset-inline: 16px; bottom: 16px; z-index: 60; width: fit-content; max-width: 420px; margin: 0 auto; padding: 14px 20px; border-radius: 8px; background: #222120; color: #fff; font: 600 15px/1.4 Arial, sans-serif; opacity: 0; transform: translateY(16px); transition: opacity .2s, transform .2s; pointer-events: none; }
+  .demo-toast.is-on { opacity: 1; transform: none; }
+  [data-demo-page] { overflow-x: clip; }
+  .scene { position: relative; }
+  .scene > svg { width: 100%; height: 100%; transition: opacity .6s; }
+  .scene > canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; animation: scene-in .8s both; }
+  .scene > canvas:active { cursor: grabbing; }
+  .scene.is-3d > svg { opacity: 0; }
+  @keyframes scene-in { from { opacity: 0; } }
+
+  /* Scroll motion, a different one for each business. Browsers without view() timelines show everything as is. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      [data-demo-page] section:not(#top) :is(h2, li, tr, figure, details, .card, dl > div) { animation: demo-in linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+      [data-motion="contractor"] section :is(h2, li, tr, details) { --from: translateX(70px); }
+      [data-motion="clinic"] section :is(h2, li, details) { --from: translateY(46px) scale(.97); }
+      [data-motion="advisor"] section :is(h2, li, details) { --from: translateY(60px); }
+      [data-motion="fitness"] section :is(h2, li, details) { --from: translateX(-90px) skewX(-9deg); }
+      [data-motion="catering"] section :is(h2, li, figure, details) { --from: translateY(60px) rotate(1.6deg) scale(.93); }
+    }
+    [data-demo-page] #top h1 { animation: hero-in .9s cubic-bezier(.2, .8, .2, 1) both; }
+  }
+  @keyframes demo-in { from { opacity: 0; transform: var(--from, translateY(40px)); } }
+  @keyframes hero-in { from { opacity: 0; transform: translateY(36px); } }
+
+  @media (max-width: 560px) {
+    .demo-bar { padding: 6px 12px; font-size: 12.5px; }
+    .demo-bar__view { display: none; }
+    .demo-bar__tools { width: 100%; }
+    .demo-bar__back { flex: 1; justify-content: center; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>

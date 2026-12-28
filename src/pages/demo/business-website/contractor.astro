@@ -1,0 +1,301 @@
+---
+import DemoSite from "../../../layouts/DemoSite.astro";
+
+const services = [
+  { name: "התקנת מזגן", what: "מזגן עילי או מיני מרכזי: צנרת, ניקוז, קו חשמל ובדיקת קירור.", when: "בתיאום מראש" },
+  { name: "תיקון מזגן", what: "לא מקרר, מטפטף, מרעיש או מקפיץ את הפחת.", when: "גם בקריאה דחופה" },
+  { name: "ניקוי ותחזוקה", what: "מסננים, מאייד, ניקוז ובדיקת לחצים.", when: "לפני הקיץ והחורף" },
+  { name: "לוח חשמל", what: "החלפה, הרחבה, סימון מעגלים וסידור חיווט.", when: "שיפוץ או תוספת עומס" },
+  { name: "איתור תקלות", what: "קצר, פחת שקופץ, שקע שמתחמם.", when: "גם בקריאה דחופה" },
+];
+const steps = [
+  ["מתארים את התקלה", "כמה משפטים ותמונה של המזגן או של הלוח."],
+  ["מקבלים מחיר", "לפני שמגיעים או בבדיקה במקום, לפני שמתחילים לעבוד."],
+  ["עובדים מסודר", "מכסים, קודחים, מחברים ומנקים אחרינו."],
+  ["בודקים יחד", "מפעילים, מודדים ומסמנים את המעגלים בלוח."],
+];
+const faq = [
+  ["המזגן מטפטף לתוך הבית. מה לעשות?", "לכבות את המזגן ולקבוע בדיקה. לרוב מדובר בניקוז סתום או בשיפוע לא נכון."],
+  ["הפחת קופץ כשמדליקים את המזגן. זה מסוכן?", "זה סימן לתקלה. לא מרימים אותו שוב ושוב. מנתקים את המזגן וקוראים לחשמלאי."],
+  ["אפשר להתקין מזגן בלי לשבור קירות?", "ברוב המקרים אפשר להעביר צנרת בתעלה חיצונית. בודקים את זה בביקור."],
+];
+// Breakers of the drawn electrical panel.
+const rows = [0, 1, 2];
+const cols = [0, 1, 2, 3, 4, 5, 6];
+const wires = [
+  "M70 120 C 10 200, 260 150, 150 300", "M112 120 C 200 230, 20 250, 320 330", "M154 210 C 420 120, 90 340, 260 360",
+  "M196 120 C 300 280, 380 90, 90 355", "M238 210 C 40 160, 450 300, 420 345", "M280 300 C 120 420, 300 40, 40 250",
+  "M322 120 C 460 240, 200 200, 210 372", "M364 210 C 250 390, 480 150, 380 368", "M112 300 C 300 180, 60 100, 450 200",
+  "M322 300 C 420 380, 30 320, 30 160",
+];
+const wireColors = ["#8a4b2a", "#1f6fb2", "#2f7d4a", "#1b1b1b", "#b8322a"];
+---
+
+<DemoSite id="contractor" description="אתר דמו לעסק מיזוג אוויר וחשמל: התקנה, תיקון ולוחות חשמל." fonts={[{ file: "rubik", family: "Rubik", weight: "300 900" }]}>
+  <div class="page">
+    <div class="alarm">
+      <p><strong>קריאת חירום</strong> ריח שרוף, ניצוצות או בית בלי חשמל</p>
+      <button type="button" data-demo-action="חיוג">להתקשר עכשיו</button>
+    </div>
+    <div class="hazard" aria-hidden="true"></div>
+    <header class="top">
+      <a class="logo" href="#top">
+        <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><rect width="48" height="48" fill="#123B6D" /><path d="M27 6 12 27h10l-3 15 17-23H25z" fill="#F2A31B" /></svg>
+        <span><b>קור וזרם</b><small>מיזוג אוויר וחשמל</small></span>
+      </a>
+      <nav aria-label="ניווט באתר">
+        <a href="#services">שירותים</a><a href="#panel">לפני ואחרי</a><a href="#steps">איך עובדים</a><a href="#faq">שאלות</a>
+      </nav>
+      <button type="button" class="btn btn--navy" data-demo-action="וואטסאפ">שלחו תמונה</button>
+    </header>
+
+    <section class="hero" id="top">
+      <div class="hero__text">
+        <p class="tag">אזור השרון · בתים, משרדים וחנויות</p>
+        <h1>מזגן שמקרר.<br />חשמל שמסודר.</h1>
+        <p class="lead">התקנה, תיקון ולוחות חשמל אצל אותו קבלן. מתאמים פעם אחת ולא מחכים לשני בעלי מקצוע.</p>
+        <div class="cta">
+          <button type="button" class="btn btn--amber" data-demo-action="טופס פנייה">לתאם ביקור</button>
+          <a class="btn btn--line" href="#services">מה אנחנו עושים</a>
+        </div>
+      </div>
+      <figure class="sheet">
+        <div class="scene" data-scene="contractor" data-label="מזגן, צנרת, יחידה חיצונית ולוח חשמל">
+        <svg viewBox="0 0 560 520" role="img" aria-label="שרטוט חתך של קיר: מזגן פנימי, צנרת, ניקוז, יחידה חיצונית ולוח חשמל">
+          <defs>
+            <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#c9d6e6" stroke-width="1" /></pattern>
+            <pattern id="brick" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="12" stroke="#123B6D" stroke-width="2" /></pattern>
+          </defs>
+          <rect width="560" height="520" fill="#fff" /><rect width="560" height="520" fill="url(#grid)" />
+          <rect x="150" y="30" width="44" height="450" fill="url(#brick)" stroke="#123B6D" stroke-width="3" />
+          <path d="M194 480H545M20 480H150" stroke="#123B6D" stroke-width="5" />
+          <!-- indoor unit -->
+          <path d="M194 74H420q14 0 14 14v52q0 20-26 24H194z" fill="#EEF3F8" stroke="#123B6D" stroke-width="4" />
+          <path d="M214 94H414M214 106H414M214 118H414" stroke="#123B6D" stroke-width="2" />
+          <path d="M230 150H406" stroke="#123B6D" stroke-width="7" />
+          <circle cx="404" cy="134" r="5" fill="#F2A31B" stroke="#123B6D" stroke-width="2" />
+          <path d="M260 180q-6 26 14 46M320 182q-4 30 22 52M378 180q0 24 26 42" fill="none" stroke="#1f6fb2" stroke-width="3" stroke-dasharray="7 6" />
+          <!-- refrigerant pipes and drain -->
+          <path d="M194 112H172q-12 0-12 12V350q0 14-14 14H118" fill="none" stroke="#b4640c" stroke-width="7" />
+          <path d="M194 130h-6q-8 0-8 8V386q0 12-14 12h-48" fill="none" stroke="#1f6fb2" stroke-width="7" />
+          <path d="M194 152h-4V470" fill="none" stroke="#123B6D" stroke-width="4" stroke-dasharray="10 6" />
+          <!-- outdoor unit -->
+          <rect x="18" y="330" width="100" height="100" fill="#fff" stroke="#123B6D" stroke-width="4" />
+          <circle cx="64" cy="380" r="34" fill="none" stroke="#123B6D" stroke-width="3" />
+          <path d="M64 380c0-26 24-30 26-12-8 10-18 12-26 12 26 0 30 24 12 26-10-8-12-18-12-26 0 26-24 30-26 12 8-10 18-12 26-12-26 0-30-24-12-26 10 8 12 18 12 26" fill="#123B6D" />
+          <path d="M24 430v14M112 430v14M10 446h116" stroke="#123B6D" stroke-width="5" />
+          <!-- electrical panel -->
+          <rect x="300" y="274" width="200" height="170" fill="#fff" stroke="#123B6D" stroke-width="4" />
+          {[0, 1].map((r) => (
+            <g>
+              <rect x="316" y={292 + r * 70} width="168" height="52" fill="#EEF3F8" stroke="#123B6D" stroke-width="2" />
+              {cols.map((c) => (
+                <g>
+                  <rect x={322 + c * 23} y={298 + r * 70} width="18" height="40" fill="#fff" stroke="#123B6D" stroke-width="2" />
+                  <rect x={326 + c * 23} y={304 + r * 70} width="10" height="13" fill={r === 0 && c === 6 ? "#F2A31B" : "#123B6D"} />
+                </g>
+              ))}
+            </g>
+          ))}
+          <path d="M300 300H262V128q0-10-10-10h-58" fill="none" stroke="#123B6D" stroke-width="4" />
+          <!-- dimension lines -->
+          <g stroke="#123B6D" stroke-width="1.5" fill="none">
+            <path d="M194 46H434M194 36v22M434 36v22M194 46l10-4v8zM434 46l-10-4v8z" />
+            <path d="M530 164V480M520 164h20M520 480h20" />
+          </g>
+          <g fill="#123B6D" font-family="Rubik, sans-serif" font-size="18" font-weight="600" text-anchor="middle">
+            <text x="314" y="34" direction="ltr">90 cm</text>
+            <text x="512" y="228" direction="ltr" transform="rotate(-90 512 228)">220 cm</text>
+            <text x="330" y="262">קו ייעודי למזגן</text>
+            <text x="400" y="468">לוח חשמל</text>
+            <text x="68" y="312">יחידה חיצונית</text>
+            <text x="78" y="110">צנרת גז</text>
+            <text x="78" y="180">ניקוז בשיפוע</text>
+          </g>
+          <path d="M112 116l48 34M128 186l60 30M350 268l0 6" stroke="#123B6D" stroke-width="1.5" />
+          <circle cx="160" cy="150" r="4" fill="#123B6D" /><circle cx="188" cy="216" r="4" fill="#123B6D" />
+        </svg></div>
+        <figcaption><span>שרטוט: סלון, קיר חוץ</span><span>המחשה</span></figcaption>
+      </figure>
+    </section>
+
+    <section class="block" id="services">
+      <h2><i aria-hidden="true"></i>מה אנחנו עושים</h2>
+      <table>
+        <thead><tr><th scope="col">עבודה</th><th scope="col">מה נכנס בה</th><th scope="col">מתי</th></tr></thead>
+        <tbody>
+          {services.map((s) => (<tr><th scope="row">{s.name}</th><td>{s.what}</td><td><span>{s.when}</span></td></tr>))}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel" id="panel">
+      <div class="panel__text">
+        <h2><i aria-hidden="true"></i>אותו לוח, אחרי סידור</h2>
+        <p>גררו את הסרגל. לוח מסודר הוא לוח שאפשר למצוא בו מעגל בחושך: כל מפסק מסומן וכל חוט במקומו.</p>
+      </div>
+      <div class="compare" dir="ltr" data-compare>
+        <div class="compare__frame">
+          <svg viewBox="0 0 480 400" role="img" aria-label="המחשה: לוח חשמל אחרי סידור, חוטים ישרים ומפסקים מסומנים">
+            <rect width="480" height="400" fill="#dfe7f0" /><rect x="24" y="20" width="432" height="360" fill="#fff" stroke="#123B6D" stroke-width="6" />
+            {rows.map((r) => (
+              <g>
+                <rect x="44" y={66 + r * 100} width="392" height="10" fill="#9fb0c4" />
+                {cols.map((c) => (
+                  <g>
+                    <path d={`M${74 + c * 55} ${92 + r * 100}V${118 + r * 100}H444`} fill="none" stroke={wireColors[r]} stroke-width="3" />
+                    <rect x={54 + c * 55} y={44 + r * 100} width="40" height="52" fill="#EEF3F8" stroke="#123B6D" stroke-width="3" />
+                    <rect x={66 + c * 55} y={52 + r * 100} width="16" height="18" fill="#123B6D" />
+                    <rect x={58 + c * 55} y={78 + r * 100} width="32" height="12" fill="#F2A31B" />
+                    <text x={74 + c * 55} y={88 + r * 100} text-anchor="middle" font-size="11" font-family="Rubik" fill="#111">{r * 7 + c + 1}</text>
+                  </g>
+                ))}
+              </g>
+            ))}
+          </svg>
+          <svg class="compare__before" viewBox="0 0 480 400" role="img" aria-label="המחשה: לוח חשמל לפני סידור, חוטים מסובכים ומפסקים בלי סימון">
+            <rect width="480" height="400" fill="#cfcabf" /><rect x="24" y="20" width="432" height="360" fill="#e9e4d8" stroke="#5b564c" stroke-width="6" />
+            {rows.map((r) => cols.map((c) => (
+              <g transform={`rotate(${((r * 3 + c * 5) % 7) - 3} ${74 + c * 55} ${70 + r * 100})`}>
+                <rect x={54 + c * 55} y={44 + r * 90 + ((c * 7 + r) % 4) * 6} width="38" height="50" fill="#d8d2c4" stroke="#5b564c" stroke-width="3" />
+                <rect x={65 + c * 55} y={54 + r * 90 + ((c * 7 + r) % 4) * 6} width="14" height="16" fill="#4c483f" />
+              </g>
+            )))}
+            {wires.map((d, i) => (<path d={d} fill="none" stroke={wireColors[i % 5]} stroke-width="5" stroke-linecap="round" />))}
+            <g transform="rotate(-8 140 260)"><rect x="96" y="240" width="92" height="30" fill="#c9b37a" /><text x="142" y="261" text-anchor="middle" font-family="Rubik" font-size="17" fill="#2b2b2b" direction="rtl">מה זה?</text></g>
+          </svg>
+          <span class="chip chip--after" aria-hidden="true">אחרי</span><span class="chip chip--before" aria-hidden="true">לפני</span>
+          <span class="divider" aria-hidden="true"></span>
+        </div>
+        <label for="split" dir="rtl">הזזת קו ההשוואה בין לפני לאחרי <small>(המחשה)</small></label>
+        <input id="split" type="range" min="0" max="100" value="50" />
+      </div>
+    </section>
+
+    <section class="block" id="steps">
+      <h2><i aria-hidden="true"></i>איך עובדים</h2>
+      <ol class="steps">
+        {steps.map(([t, d]) => (<li><h3>{t}</h3><p>{d}</p></li>))}
+      </ol>
+    </section>
+
+    <section class="block faq" id="faq">
+      <h2><i aria-hidden="true"></i>שאלות נפוצות</h2>
+      <div>
+        {faq.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}
+      </div>
+    </section>
+
+    <section class="end" id="contact">
+      <div class="hazard" aria-hidden="true"></div>
+      <div class="end__in">
+        <h2>יש תקלה? תארו אותה.</h2>
+        <p>תמונה של המזגן או של הלוח חוסכת ביקור מיותר.</p>
+        <div class="cta">
+          <button type="button" class="btn btn--amber" data-demo-action="וואטסאפ">לשלוח תמונה</button>
+          <button type="button" class="btn btn--ghost" data-demo-action="חיוג">להתקשר</button>
+        </div>
+      </div>
+    </section>
+    <footer><p>קור וזרם · מיזוג אוויר וחשמל · אזור השרון</p></footer>
+  </div>
+</DemoSite>
+
+<script is:inline>
+  (() => {
+    const box = document.querySelector("[data-compare]");
+    box.querySelector("input").addEventListener("input", (e) => box.style.setProperty("--p", e.target.value + "%"));
+  })();
+</script>
+
+<style>
+  .page { --navy: #123b6d; --amber: #f2a31b; --pale: #eef3f8; --ink: #0d1b2e; background: var(--pale); color: var(--ink); font: 400 17px/1.6 Rubik, Arial, sans-serif; }
+  h1, h2, h3 { font-weight: 800; line-height: 1.08; margin: 0; }
+  p { margin: 0; }
+  a { color: inherit; }
+  button, input { font: inherit; }
+  a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 6px var(--amber); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 24px; border: 3px solid var(--navy); border-radius: 0; font-weight: 700; text-decoration: none; cursor: pointer; }
+  .btn--navy { background: var(--navy); color: #fff; }
+  .btn--amber { background: var(--amber); border-color: var(--amber); color: var(--ink); }
+  .btn--line { background: transparent; color: var(--navy); }
+  .btn--ghost { background: transparent; border-color: #fff; color: #fff; }
+  .alarm { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 6px clamp(16px, 4vw, 48px); background: var(--navy); color: #fff; font-size: 15px; }
+  .alarm strong { color: var(--amber); font-weight: 800; margin-inline-end: 10px; }
+  .alarm button { min-height: 44px; padding: 0 18px; border: 0; background: var(--amber); color: var(--ink); font-weight: 700; cursor: pointer; }
+  .alarm button:focus-visible { outline-color: #fff; }
+  .hazard { height: 14px; background: repeating-linear-gradient(-45deg, var(--amber) 0 18px, var(--navy) 18px 36px); }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px clamp(16px, 4vw, 48px); background: #fff; border-bottom: 3px solid var(--navy); }
+  .logo { display: flex; gap: 12px; align-items: center; min-height: 48px; text-decoration: none; color: var(--navy); }
+  .logo b { display: block; font-size: 23px; font-weight: 900; line-height: 1.1; }
+  .logo small { display: block; font-size: 13px; }
+  nav { display: flex; gap: 26px; }
+  nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none; }
+  nav a:hover { box-shadow: inset 0 -4px var(--amber); }
+  .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(24px, 4vw, 64px); align-items: center; padding: clamp(32px, 5vw, 72px) clamp(16px, 4vw, 48px); max-width: 1440px; margin: 0 auto; }
+  .tag { display: inline-block; padding: 4px 12px; border: 2px solid var(--navy); font-size: 14px; font-weight: 600; color: var(--navy); }
+  h1 { font-size: clamp(2.7rem, 5.6vw, 5.2rem); color: var(--navy); margin-block: 18px; letter-spacing: -0.02em; }
+  .lead { font-size: 1.15rem; max-width: 34ch; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-block-start: 28px; }
+  .sheet { margin: 0; background: #fff; border: 3px solid var(--navy); box-shadow: -12px 12px 0 var(--navy); min-width: 0; }
+  .sheet svg { width: 100%; height: auto; }
+  .sheet .scene { background: linear-gradient(#dce6f0 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(90deg, #dce6f0 1px, #fff 1px) 0 0 / 28px 28px; }
+  .sheet figcaption { display: flex; justify-content: space-between; border-top: 3px solid var(--navy); font-size: 14px; font-weight: 600; }
+  .sheet figcaption span { padding: 8px 14px; }
+  .sheet figcaption span + span { background: var(--navy); color: #fff; }
+  .block { max-width: 1240px; margin: 0 auto; padding: clamp(48px, 6vw, 88px) clamp(16px, 4vw, 48px); }
+  h2 { font-size: clamp(1.9rem, 3.6vw, 3rem); color: var(--navy); margin-block-end: 28px; }
+  h2 i { display: block; width: 72px; height: 10px; background: var(--amber); margin-block-end: 14px; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border: 3px solid var(--navy); }
+  th, td { text-align: start; padding: 18px 20px; border-bottom: 1px solid #b8c7da; vertical-align: top; }
+  thead th { background: var(--navy); color: #fff; font-size: 14px; padding-block: 10px; }
+  tbody th { color: var(--navy); font-size: 1.25rem; font-weight: 800; white-space: nowrap; }
+  td span { display: inline-block; padding: 2px 10px; background: var(--pale); border-inline-start: 5px solid var(--amber); font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .panel { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: clamp(24px, 4vw, 56px); align-items: center; padding: clamp(48px, 6vw, 88px) clamp(16px, 5vw, 80px); background: var(--navy); color: #fff; }
+  .panel h2 { color: #fff; }
+  .panel__text p { max-width: 36ch; font-size: 1.1rem; }
+  .compare { --p: 50%; width: 100%; max-width: 720px; justify-self: center; min-width: 0; }
+  .compare__frame { position: relative; border: 4px solid var(--amber); }
+  .compare__frame svg { width: 100%; height: auto; }
+  .compare__before { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--p)); }
+  .divider { position: absolute; top: 0; bottom: 0; left: var(--p); width: 6px; margin-left: -3px; background: var(--amber); }
+  .chip { position: absolute; bottom: 8px; z-index: 1; padding: 2px 12px; background: var(--ink); color: #fff; font-weight: 700; font-size: 14px; }
+  .chip--after { left: 8px; }
+  .chip--before { right: 8px; }
+  .compare label { display: block; margin-block-start: 14px; font-weight: 600; text-align: center; }
+  .compare input { width: 100%; height: 44px; accent-color: var(--amber); cursor: ew-resize; }
+  .compare input:focus-visible { outline-color: #fff; }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 3px solid var(--navy); counter-reset: s; }
+  .steps li { counter-increment: s; padding: 20px 18px 0; border-inline-start: 1px solid #8fa5c2; }
+  .steps li::before { content: "0" counter(s); display: block; font-size: 3rem; font-weight: 900; color: var(--navy); line-height: 1; margin-block-end: 14px; }
+  .steps h3 { font-size: 1.2rem; margin-block-end: 6px; }
+  .faq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 24px; }
+  details { border-bottom: 3px solid var(--navy); }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; font-weight: 700; font-size: 1.1rem; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; flex: none; display: grid; place-items: center; width: 32px; height: 32px; background: var(--navy); color: #fff; font-size: 22px; }
+  details[open] summary::after { content: "−"; background: var(--amber); color: var(--ink); }
+  details p { padding-block-end: 18px; }
+  .end { background: var(--ink); color: #fff; }
+  .end__in { max-width: 1240px; margin: 0 auto; padding: clamp(48px, 6vw, 88px) clamp(16px, 4vw, 48px); }
+  .end h2 { color: #fff; margin-block-end: 12px; font-size: clamp(2.2rem, 5vw, 4rem); }
+  .end button:focus-visible { outline-color: #fff; }
+  footer { padding: 18px clamp(16px, 4vw, 48px); background: var(--navy); color: #fff; font-size: 14px; }
+  @media (max-width: 960px) {
+    .hero, .panel, .faq { grid-template-columns: minmax(0, 1fr); }
+    .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 28px; }
+  }
+  @media (max-width: 760px) {
+    nav { display: none; }
+    .logo b { font-size: 20px; }
+    .top .btn { padding: 0 14px; min-height: 46px; font-size: 15px; }
+    .sheet { box-shadow: -7px 7px 0 var(--navy); margin-inline-start: 0; margin-inline-end: 7px; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    table, tbody, tr, tbody th, td { display: block; }
+    tbody tr { padding: 16px; border-bottom: 3px solid var(--navy); }
+    tbody tr:last-child { border-bottom: 0; }
+    tbody th, td { padding: 0; border: 0; }
+    td { margin-block-start: 8px; }
+  }
+  @media (max-width: 480px) { .steps { grid-template-columns: minmax(0, 1fr); } .steps { row-gap: 0; } .steps li { display: grid; grid-template-columns: 62px minmax(0, 1fr); column-gap: 12px; border-inline-start: 0; border-bottom: 1px solid #8fa5c2; padding: 16px 0; } .steps li::before { grid-row: span 2; font-size: 2.2rem; margin: 0; } }
+</style>

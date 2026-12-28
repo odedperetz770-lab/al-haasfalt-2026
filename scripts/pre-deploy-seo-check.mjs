@@ -31,6 +31,7 @@ function walkHtml(dir) {
 }
 
 const INTENTIONAL_NOINDEX_PREFIXES = [
+  "/demo/", // sample sites of the business-website service (28.12.2026)
   "/ar/",
   "/account",
   "/feedback",
