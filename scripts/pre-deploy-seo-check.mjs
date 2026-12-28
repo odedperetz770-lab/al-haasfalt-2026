@@ -33,6 +33,7 @@ function walkHtml(dir) {
 const INTENTIONAL_NOINDEX_PREFIXES = [
   "/ar/",
   "/account",
+  "/feedback",
   "/404",
   "/cv-preview",
   "/services/evidence-transcript",

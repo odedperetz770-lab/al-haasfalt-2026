@@ -333,6 +333,17 @@ import { guideFor, submissionGuideHtml } from "./data/submission-guides";
 import { RETENTION_ENFORCE, DELIVERED_RETENTION_DAYS, UNPAID_RETENTION_DAYS, PENDING_APPROVAL } from "./lib/retention";
 import { findDueCases, planCasePurge, purgeCase, retryPendingFileDeletes, scanUncoveredTables } from "./lib/retention-purge";
 import { signQuickApprovePath, verifyQuickApprove, isQuickApprovable, signToken, verifyToken, signExpiringToken, verifyExpiringToken, LT_APPROVE_TTL_MS, LT_DOWNLOAD_TTL_MS } from "./lib/quick-approve";
+import {
+  buildFeedbackEmail,
+  buildFeedbackUrls,
+  ensureOrderFeedbackTable,
+  getFeedbackStatus,
+  runOrderFeedbackSweep,
+  signFeedbackToken,
+  submitOrderFeedback,
+  unsubscribeOrderFeedback,
+  verifyFeedbackToken,
+} from "./lib/order-feedback";
 import { shell as renderQuickApproveShellBase, formatScalarPayloadRows } from "./lib/admin-shell";
 import { backupCrm, countCrmTables, countsDiffer, deleteCrm, latestBackupId, readManifest, renderCrmResetBody } from "./lib/crm-reset";
 import type { ServiceRequestRow } from "./lib/cv-polish-db";
@@ -481,6 +492,8 @@ export interface Env {
   LINK_SIGNING_KEY?: string;
   /** Optional ops mailbox override. */
   OPS_EMAIL?: string;
+  /** Set to "on" in Cloudflare dashboard to enable live 48h post-order feedback emails in daily cron. Default is dormant/dry-run. */
+  FEEDBACK_EMAIL_LIVE?: string;
   /** READY FOR PROVISIONING - PayPal REST app client ID (sandbox). Never invent a value for this. */
   PAYPAL_CLIENT_ID?: string;
   /** READY FOR PROVISIONING - PayPal REST app secret. */
@@ -13074,6 +13087,18 @@ const worker = {
       if (MARKETING_AGENTS_ENABLED) ctx.waitUntil(runDailyTikTokPack(env).catch((e) => console.error("[tiktok] daily pack failed", e)));
       ctx.waitUntil(runNet30ReminderSweep(env).catch((e) => console.error("[net30] reminder sweep failed", e)));
       ctx.waitUntil(runAccessEndingReminders(env).catch((e) => console.warn("[order-access] reminders", e)));
+      if (env.DB && linkSigningKey(env)) {
+        ctx.waitUntil(
+          runOrderFeedbackSweep(env.DB, {
+            signingKey: linkSigningKey(env),
+            baseUrl: "https://al-haasfalt.com",
+            dryRun: env.FEEDBACK_EMAIL_LIVE !== "on",
+            sendEmail: (args) => sendEmail(env, args),
+          }).then((res) => {
+            console.log("[order-feedback] daily sweep", JSON.stringify({ dryRun: res.dryRun, eligibleCount: res.eligibleCount, sentCount: res.sentCount }));
+          }).catch((e) => console.warn("[order-feedback] daily sweep failed", e)),
+        );
+      }
       ctx.waitUntil(
         runDatabaseExpiryReminderSweep(env).catch((e) => {
           console.warn("[database-access] expiry reminders", e);
@@ -14311,6 +14336,91 @@ const worker = {
     // Contract generation - real wizard replacing the old redirect stub.
     if (path === "/api/submit-lecture-inquiry" && method === "POST") {
       return handleSubmitLectureInquiry(request, env);
+    }
+    if (path === "/api/feedback/status" && method === "GET") {
+      if (!env.DB || !linkSigningKey(env)) return Response.json({ ok: false, error: "unavailable" }, { status: 503 });
+      const orderId = (url.searchParams.get("order") || "").trim();
+      const token = (url.searchParams.get("token") || "").trim();
+      const valid = await verifyFeedbackToken(linkSigningKey(env), orderId, token);
+      if (!valid) return Response.json({ ok: false, error: "invalid_token" }, { status: 403 });
+      const st = await getFeedbackStatus(env.DB, orderId);
+      if (!st.found) return Response.json({ ok: false, error: "not_found" }, { status: 404 });
+      return Response.json({ ok: true, ...st });
+    }
+    if (path === "/api/feedback/submit" && method === "POST") {
+      if (!env.DB || !linkSigningKey(env)) return Response.json({ ok: false, error: "unavailable" }, { status: 503 });
+      const body = (await request.json().catch(() => null)) as {
+        orderId?: string;
+        token?: string;
+        rating?: number;
+        comment?: string;
+        canPublish?: boolean;
+        displayMode?: "first_name" | "anonymous";
+      } | null;
+      const orderId = String(body?.orderId || "").trim();
+      const token = String(body?.token || "").trim();
+      const valid = await verifyFeedbackToken(linkSigningKey(env), orderId, token);
+      if (!valid) return Response.json({ ok: false, error: "invalid_token" }, { status: 403 });
+      const result = await submitOrderFeedback(env.DB, {
+        orderId,
+        rating: Number(body?.rating ?? 0),
+        comment: body?.comment,
+        canPublish: body?.canPublish === true,
+        displayMode: body?.displayMode === "first_name" ? "first_name" : "anonymous",
+      });
+      if (!result.ok) {
+        const status = result.error === "already_submitted" ? 409 : result.error === "order_not_found" ? 404 : 400;
+        return Response.json(result, { status });
+      }
+      return Response.json({ ok: true });
+    }
+    if (path === "/api/feedback/unsubscribe" && method === "POST") {
+      if (!env.DB || !linkSigningKey(env)) return Response.json({ ok: false, error: "unavailable" }, { status: 503 });
+      const body = (await request.json().catch(() => null)) as { orderId?: string; token?: string } | null;
+      const orderId = String(body?.orderId || "").trim();
+      const token = String(body?.token || "").trim();
+      const valid = await verifyFeedbackToken(linkSigningKey(env), orderId, token);
+      if (!valid) return Response.json({ ok: false, error: "invalid_token" }, { status: 403 });
+      const res = await unsubscribeOrderFeedback(env.DB, orderId);
+      return Response.json({ ok: res.ok });
+    }
+    if (path === "/api/admin/feedback" && method === "GET") {
+      const auth = await requireAdmin(request, env);
+      if (auth) return auth;
+      if (!env.DB) return Response.json({ ok: false, error: "no_db" }, { status: 503 });
+      await ensureOrderFeedbackTable(env.DB);
+      const { results } = await env.DB.prepare(
+        `SELECT id, service_request_id, service_type, first_name, rating, comment, can_publish, display_mode, approved, unsubscribed, email_sent_at, submitted_at
+         FROM order_feedback ORDER BY COALESCE(submitted_at, created_at) DESC LIMIT 100`,
+      ).all();
+      return Response.json({ ok: true, items: results ?? [] });
+    }
+    if (path === "/api/admin/feedback-sweep" && method === "POST") {
+      const auth = await requireAdmin(request, env);
+      if (auth) return auth;
+      if (!env.DB || !linkSigningKey(env)) return Response.json({ ok: false, error: "unavailable" }, { status: 503 });
+      const testEmail = (url.searchParams.get("testEmail") || "").trim();
+      if (testEmail) {
+        const demoOrderId = "TEST-ORDER-PREVIEW";
+        const token = await signFeedbackToken(linkSigningKey(env), demoOrderId);
+        const urls = buildFeedbackUrls(url.origin, demoOrderId, token);
+        const mail = buildFeedbackEmail({
+          firstName: "עודד",
+          serviceType: "cv_polish",
+          feedbackUrl: `${url.origin}/feedback/?demo=1`,
+          unsubscribeUrl: `${url.origin}/feedback/?demo=1&action=unsubscribe`,
+        });
+        await sendEmail(env, { to: testEmail, subject: `[בדיקה] ${mail.subject}`, html: mail.html });
+        return Response.json({ ok: true, mode: "test_email", to: testEmail, demoUrl: `${url.origin}/feedback/?demo=1`, signedExampleUrl: urls.feedbackUrl });
+      }
+      const dryRun = url.searchParams.get("live") !== "1";
+      const res = await runOrderFeedbackSweep(env.DB, {
+        signingKey: linkSigningKey(env),
+        baseUrl: url.origin,
+        dryRun,
+        sendEmail: (args) => sendEmail(env, args),
+      });
+      return Response.json({ ok: true, ...res });
     }
     if (path === "/api/service-feedback" && method === "POST") {
       try {

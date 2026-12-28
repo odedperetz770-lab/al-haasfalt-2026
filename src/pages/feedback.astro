@@ -1,0 +1,372 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import OdedTrustStrip from "../components/OdedTrustStrip.astro";
+---
+
+<BaseLayout
+  title="משוב מהיר על השירות | על האספלט"
+  description="דירוג מהיר ומשוב קצר על הכלי הדיגיטלי שהפקת באתר על האספלט."
+  noIndex={true}
+>
+  <div class="min-h-screen bg-[#FAF6F0] py-6 sm:py-10 text-[#222120]" dir="rtl">
+    <div class="mx-auto max-w-2xl px-4 sm:px-6">
+      <OdedTrustStrip subtitle="משוב אמיתי עוזר לשפר את הכלים באתר" />
+
+      <section
+        id="fb-card"
+        class="rounded-[12px] border border-[#D7DDC8] border-t-4 border-t-[#3F4A28] bg-[#FFFBF4] p-5 sm:p-8 shadow-xs text-right"
+        aria-labelledby="fb-title"
+      >
+        <div id="fb-demo-badge" class="hidden mb-4 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-bold text-amber-950">
+          מצב בדיקה (Dry-Run): הטופס פועל מקומית בלבד — לא נשלחים מיילים ולא נשמרים נתונים בייצור.
+        </div>
+
+        <h1 id="fb-title" class="text-2xl sm:text-3xl font-black text-[#222120] m-0 mb-2 leading-tight">
+          הכלי עזר לך? נשמח לדירוג מהיר
+        </h1>
+        <p id="fb-subtitle" class="text-sm sm:text-base text-[#3F3832] leading-relaxed m-0 mb-6">
+          לוקח כ-20 שניות. המשוב נשמר פנימית אצל עודד, ומתפרסם באתר רק אם תסמנו אישור מפורש למטה.
+        </p>
+
+        <!-- Loading / Invalid / Already Submitted / Unsubscribed / Thank You State Box -->
+        <div
+          id="fb-state-box"
+          class="hidden rounded-[10px] border border-[#C5CEB0] bg-[#EEF0E6] p-4 sm:p-5 text-sm sm:text-base text-[#222120] leading-relaxed"
+          role="status"
+          aria-live="polite"
+        ></div>
+
+        <!-- Feedback Form -->
+        <form id="fb-form" class="space-y-6" novalidate>
+          <!-- 1-5 Star Rating -->
+          <fieldset class="border-0 p-0 m-0">
+            <legend class="block text-sm sm:text-base font-extrabold text-[#222120] mb-2.5">
+              1. איך היה הכלי? (1 = לא עזר, 5 = עזר מאוד)
+            </legend>
+            <div
+              id="fb-stars"
+              class="grid grid-cols-5 gap-2 max-w-sm"
+              role="radiogroup"
+              aria-label="דירוג בין 1 ל-5 כוכבים"
+            >
+              {[1, 2, 3, 4, 5].map((n) => (
+                <button
+                  type="button"
+                  class="fb-star-btn inline-flex items-center justify-center min-h-[48px] px-2 rounded-[10px] border-2 border-[#C5CEB0] bg-white text-[#3F4A28] font-black text-base cursor-pointer transition-colors"
+                  role="radio"
+                  aria-checked="false"
+                  data-star={String(n)}
+                  aria-label={`${n} מתוך 5 כוכבים`}
+                >
+                  <span aria-hidden="true" class="ml-1 text-base">★</span>
+                  <span>{n}</span>
+                </button>
+              ))}
+            </div>
+            <p id="fb-rating-hint" class="text-xs font-bold text-[#4B4F57] mt-2 m-0" aria-live="polite"></p>
+          </fieldset>
+
+          <!-- Optional Short Text -->
+          <div>
+            <label for="fb-comment" class="block text-sm sm:text-base font-extrabold text-[#222120] mb-1.5">
+              2. משפט קצר (אופציונלי)
+            </label>
+            <textarea
+              id="fb-comment"
+              name="comment"
+              rows="3"
+              maxlength="500"
+              placeholder="מה עבד טוב, או מה אפשר לשפר?"
+              class="w-full rounded-[10px] border border-[#C5CEB0] bg-white p-3 text-sm sm:text-base text-[#222120] placeholder:text-[#6B6E75] focus:border-[#3F4A28] focus:outline-none"
+            ></textarea>
+            <p class="text-xs text-[#6B6E75] mt-1 m-0">עד 500 תווים.</p>
+          </div>
+
+          <!-- Explicit Opt-In Checkbox (Unchecked by default) -->
+          <div class="rounded-[10px] border border-[#D7DDC8] bg-white p-4 space-y-3">
+            <label for="fb-can-publish" class="flex items-start gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                id="fb-can-publish"
+                name="canPublish"
+                class="mt-1 h-5 w-5 shrink-0 accent-[#3F4A28] cursor-pointer"
+              />
+              <span class="text-sm font-bold text-[#222120] leading-snug">
+                אפשר לפרסם את המשוב באתר (שם פרטי בלבד או אנונימי)
+              </span>
+            </label>
+
+            <div id="fb-display-wrap" class="hidden pr-8 pt-1 space-y-2 border-t border-[#EEE8DC]">
+              <p class="text-xs font-extrabold text-[#3F4A28] m-0">איך להציג את השם לצד המשוב?</p>
+              <div class="flex flex-wrap gap-4">
+                <label class="inline-flex items-center gap-2 min-h-[44px] cursor-pointer text-sm font-semibold text-[#222120]">
+                  <input type="radio" name="displayMode" value="first_name" class="h-4 w-4 accent-[#3F4A28]" />
+                  <span id="fb-first-name-label">שם פרטי בלבד</span>
+                </label>
+                <label class="inline-flex items-center gap-2 min-h-[44px] cursor-pointer text-sm font-semibold text-[#222120]">
+                  <input type="radio" name="displayMode" value="anonymous" checked class="h-4 w-4 accent-[#3F4A28]" />
+                  <span>אנונימי</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <p id="fb-error" class="hidden rounded-lg border border-red-300 bg-red-50 px-3.5 py-2.5 text-sm font-bold text-red-800 m-0" role="alert"></p>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <button
+              type="submit"
+              id="fb-submit-btn"
+              class="inline-flex items-center justify-center min-h-[48px] px-6 py-2.5 rounded-[10px] bg-[#3F4A28] hover:bg-[#2B331B] text-white font-extrabold text-base cursor-pointer transition-colors disabled:opacity-60"
+            >
+              שליחת משוב
+            </button>
+            <button
+              type="button"
+              id="fb-unsub-btn"
+              class="inline-flex items-center justify-center min-h-[44px] px-3 py-2 text-xs sm:text-sm font-bold text-[#4B4F57] hover:text-[#222120] underline underline-offset-4 bg-transparent border-0 cursor-pointer"
+            >
+              לא לשלוח לי בקשות משוב נוספות
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <script is:inline>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var orderId = (params.get("order") || "").trim();
+      var token = (params.get("token") || "").trim();
+      var action = (params.get("action") || "").trim();
+      var isDemo = params.get("demo") === "1";
+
+      var form = document.getElementById("fb-form");
+      var stateBox = document.getElementById("fb-state-box");
+      var demoBadge = document.getElementById("fb-demo-badge");
+      var subtitle = document.getElementById("fb-subtitle");
+      var errorBox = document.getElementById("fb-error");
+      var submitBtn = document.getElementById("fb-submit-btn");
+      var unsubBtn = document.getElementById("fb-unsub-btn");
+      var canPublishEl = document.getElementById("fb-can-publish");
+      var displayWrap = document.getElementById("fb-display-wrap");
+      var firstNameLabel = document.getElementById("fb-first-name-label");
+      var ratingHint = document.getElementById("fb-rating-hint");
+      var starBtns = Array.prototype.slice.call(document.querySelectorAll(".fb-star-btn"));
+
+      var selectedRating = 0;
+      var demoSubmitted = false;
+
+      var HINTS = {
+        1: "1 מתוך 5 — לא עזר",
+        2: "2 מתוך 5 — עזר חלקית",
+        3: "3 מתוך 5 — בסדר",
+        4: "4 מתוך 5 — עזר מאוד",
+        5: "5 מתוך 5 — מעולה!",
+      };
+
+      function showState(msg) {
+        if (form) form.classList.add("hidden");
+        if (stateBox) {
+          stateBox.textContent = msg;
+          stateBox.classList.remove("hidden");
+        }
+      }
+
+      function showError(msg) {
+        if (!errorBox) return;
+        if (!msg) {
+          errorBox.classList.add("hidden");
+          errorBox.textContent = "";
+          return;
+        }
+        errorBox.textContent = msg;
+        errorBox.classList.remove("hidden");
+      }
+
+      function paintStars(val) {
+        selectedRating = val;
+        starBtns.forEach(function (btn) {
+          var n = Number(btn.getAttribute("data-star"));
+          var active = n <= val;
+          btn.setAttribute("aria-checked", n === val ? "true" : "false");
+          btn.classList.toggle("is-active", active);
+        });
+        if (ratingHint) ratingHint.textContent = HINTS[val] || "";
+        showError("");
+      }
+
+      starBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          paintStars(Number(btn.getAttribute("data-star")));
+        });
+      });
+
+      if (canPublishEl && displayWrap) {
+        canPublishEl.checked = false;
+        canPublishEl.addEventListener("change", function () {
+          displayWrap.classList.toggle("hidden", !canPublishEl.checked);
+        });
+      }
+
+      async function doUnsubscribe() {
+        if (isDemo) {
+          showState("הוסרת בהצלחה מרשימת בקשות המשוב (מצב בדיקה — לא נשלחו נתונים לשרת).");
+          return;
+        }
+        try {
+          var res = await fetch("/api/feedback/unsubscribe", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ orderId: orderId, token: token }),
+          });
+          if (res.ok) {
+            showState("הבקשה נקלטה — לא נשלח אליך בקשות משוב נוספות.");
+          } else {
+            showError("לא הצלחנו לעדכן את ההסרה. אפשר לנסות שוב או לפנות דרך צור קשר.");
+          }
+        } catch (e) {
+          showError("שגיאת תקשורת. נסו שוב בעוד רגע.");
+        }
+      }
+
+      if (unsubBtn) {
+        unsubBtn.addEventListener("click", doUnsubscribe);
+      }
+
+      if (form) {
+        form.addEventListener("submit", async function (e) {
+          e.preventDefault();
+          showError("");
+          if (!selectedRating || selectedRating < 1 || selectedRating > 5) {
+            showError("נא לבחור דירוג בין 1 ל-5 כוכבים.");
+            return;
+          }
+          var commentEl = document.getElementById("fb-comment");
+          var comment = commentEl ? String(commentEl.value || "").trim() : "";
+          var canPublish = Boolean(canPublishEl && canPublishEl.checked);
+          var modeInput = document.querySelector('input[name="displayMode"]:checked');
+          var displayMode = canPublish && modeInput ? modeInput.value : "anonymous";
+
+          if (isDemo) {
+            if (demoSubmitted) {
+              showState("כבר התקבל משוב עבור הזמנה זו (בדיקת מניעת כפילות).");
+              return;
+            }
+            demoSubmitted = true;
+            var pubNote = canPublish
+              ? "אושר לפרסום (" + (displayMode === "first_name" ? "שם פרטי בלבד" : "אנונימי") + ", ממתין לאישור ידני)"
+              : "נשמר פנימית בלבד (לא לפרסום)";
+            showState("תודה רבה על המשוב! (מצב בדיקה: דירוג " + selectedRating + "/5 · " + pubNote + ")");
+            return;
+          }
+
+          if (submitBtn) submitBtn.disabled = true;
+          try {
+            var res = await fetch("/api/feedback/submit", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                orderId: orderId,
+                token: token,
+                rating: selectedRating,
+                comment: comment,
+                canPublish: canPublish,
+                displayMode: displayMode,
+              }),
+            });
+            var data = await res.json().catch(function () { return {}; });
+            if (res.status === 409 || data.error === "already_submitted") {
+              showState("תודה! כבר התקבל משוב עבור הזמנה זו.");
+              return;
+            }
+            if (!res.ok || !data.ok) {
+              showError("לא הצלחנו לשמור את המשוב. ודאו שהקישור תקין ונסו שוב.");
+              if (submitBtn) submitBtn.disabled = false;
+              return;
+            }
+            showState("תודה רבה! המשוב שלך התקבל ונשמר. הוא יעזור לנו להמשיך לשפר את הכלים באתר.");
+          } catch (err) {
+            showError("שגיאת תקשורת. נסו שוב בעוד רגע.");
+            if (submitBtn) submitBtn.disabled = false;
+          }
+        });
+      }
+
+      async function init() {
+        if (isDemo) {
+          if (demoBadge) demoBadge.classList.remove("hidden");
+          if (firstNameLabel) firstNameLabel.textContent = "שם פרטי בלבד (דוגמה)";
+          if (action === "unsubscribe") {
+            doUnsubscribe();
+          }
+          return;
+        }
+        if (!orderId || !token) {
+          showState("הקישור לדף המשוב אינו מלא. ניתן להיכנס דרך הקישור שנשלח במייל לאחר השלמת ההזמנה.");
+          return;
+        }
+        if (action === "unsubscribe") {
+          await doUnsubscribe();
+          return;
+        }
+        try {
+          var res = await fetch(
+            "/api/feedback/status?order=" + encodeURIComponent(orderId) + "&token=" + encodeURIComponent(token)
+          );
+          var data = await res.json().catch(function () { return {}; });
+          if (!res.ok || !data.ok) {
+            showState("הקישור אינו תקף או שפג תוקפו.");
+            return;
+          }
+          if (data.alreadySubmitted) {
+            showState("תודה! כבר התקבל משוב עבור הזמנה זו.");
+            return;
+          }
+          if (data.unsubscribed) {
+            showState("כתובתך הוסרה מרשימת בקשות המשוב.");
+            return;
+          }
+          if (data.serviceLabel && subtitle) {
+            subtitle.textContent = "משוב קצר על " + data.serviceLabel + " — לוקח כ-20 שניות. המשוב נשמר פנימית בלבד אלא אם תסמנו אישור פרסום למטה.";
+          }
+          if (data.firstName && firstNameLabel) {
+            firstNameLabel.textContent = "שם פרטי בלבד (" + data.firstName + ")";
+          }
+        } catch (e) {
+          showError("לא הצלחנו לטעון את פרטי ההזמנה כרגע.");
+        }
+      }
+
+      init();
+    })();
+  </script>
+
+  <style>
+    #fb-stars {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+    #fb-stars .fb-star-btn {
+      width: 100% !important;
+      min-width: 0 !important;
+      background-color: #ffffff !important;
+      color: #3f4a28 !important;
+      border-color: #c5ceb0 !important;
+    }
+    #fb-stars .fb-star-btn:hover {
+      background-color: #eef0e6 !important;
+    }
+    #fb-stars .fb-star-btn.is-active {
+      background-color: #3f4a28 !important;
+      color: #ffffff !important;
+      border-color: #3f4a28 !important;
+    }
+    #fb-stars .fb-star-btn:focus-visible {
+      outline: 3px solid #3f4a28;
+      outline-offset: 2px;
+    }
+  </style>
+</BaseLayout>
