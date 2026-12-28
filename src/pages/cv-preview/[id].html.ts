@@ -268,7 +268,14 @@ export function renderPreview(id: string, cv: CvData): string {
   const template: CvTemplate = id === "ats" ? "classic" : (id as CvTemplate);
   const variant: CvVariant = id === "ats" ? "ats" : "designed";
 
-  // Tailor sample name per template if rendering Hebrew sample CV
+  // Tailor sample name & matching email per template if rendering Hebrew sample CV
+  const SAMPLE_EMAIL_BY_NAME: Record<string, string> = {
+    "אלון כרמלי": "alon.sample@example.com",
+    "דניאל ברק": "daniel.sample@example.com",
+    "יובל אדלר": "yuval.sample@example.com",
+    "רועי שגב": "roi.sample@example.com",
+    "ישראל ישראלי": "israel.sample@example.com",
+  };
   let customizedCv = cv;
   if (cv.lang === "he") {
     const tailoredName = TEMPLATE_SAMPLE_NAMES_HE[id] || "אלון כרמלי";
@@ -277,6 +284,7 @@ export function renderPreview(id: string, cv: CvData): string {
       basics: {
         ...cv.basics,
         name: tailoredName,
+        email: SAMPLE_EMAIL_BY_NAME[tailoredName] || cv.basics.email,
       },
     };
   }

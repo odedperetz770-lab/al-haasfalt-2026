@@ -137,11 +137,45 @@ export function processSmallClaimOrDefense(
     ],
   });
 
-  // Section 2: Chronology / Factual Grounding
-  const factsList = (input.factual_chronology || []).map(
-    (item) =>
-      `${item.date ? `[${item.date}] ` : ""}${item.event}${item.doc_ref ? ` (נספח: ${item.doc_ref})` : ""}`
-  );
+  // Helper: format YYYY-MM-DD into Israeli DD.MM.YYYY
+  const fmtIlDate = (raw?: string): string => {
+    const s = String(raw || "").trim();
+    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? `${m[3]}.${m[2]}.${m[1]}` : s;
+  };
+  const fmtExhibitRef = (raw?: string): string => {
+    const s = String(raw || "").trim().replace(/^נספח\s*[:：]\s*/, "");
+    if (!s) return "";
+    return /^נספח\b/.test(s) ? ` (${s})` : ` (נספח ${s})`;
+  };
+
+  // Section 2: Local Jurisdiction (Claimant in court claim)
+  const isCourtClaim = !isDefendant && threatType !== "demand_letter" && threatType !== "collection_notice";
+  if (isCourtClaim) {
+    const courtCity = input.court_city || "תל אביב - יפו";
+    sections.push({
+      heading: "סמכות מקומית",
+      items: [
+        `לבית משפט נכבד זה (${courtCity}) הסמכות המקומית לדון בתביעה לפי תקנה 2 לתקנות שיפוט בתביעות קטנות (סדרי דין), התשל״ז-1976 — על פי מען הנתבע / מקום ביצוע העסקה או האירוע.`,
+      ],
+    });
+  }
+
+  // Section 3: Chronology / Factual Grounding
+  const exhibitRows: Array<{ ref: string; date: string; desc: string }> = [];
+  const factsList = (input.factual_chronology || []).map((item) => {
+    const ilDate = fmtIlDate(item.date);
+    const refTag = fmtExhibitRef(item.doc_ref);
+    if (item.doc_ref && item.doc_ref.trim()) {
+      const cleanRef = item.doc_ref.trim().replace(/^נספח\s*[:：]\s*/, "");
+      exhibitRows.push({
+        ref: /^נספח\b/.test(cleanRef) ? cleanRef : `נספח ${cleanRef}`,
+        date: ilDate || "—",
+        desc: item.event,
+      });
+    }
+    return `${ilDate ? `${ilDate} — ` : ""}${item.event}${refTag}`;
+  });
   if (input.defense_narrative && input.defense_narrative.trim()) {
     factsList.push(input.defense_narrative.trim());
   }
@@ -151,7 +185,7 @@ export function processSmallClaimOrDefense(
     items: factsList.length > 0 ? factsList : ["[כאן כותבים במילים שלכם מה קרה, לפי סדר הזמנים]"],
   });
 
-  // Section 3 (defense): the customer's own answer to each paragraph of the claim — nothing added.
+  // Section 4 (defense): the customer's own answer to each paragraph of the claim — nothing added.
   if (isDefendant) {
     const answers = (input.allegations_denial ?? [])
       .filter((d) => d.denial_reason && d.denial_reason.trim())
@@ -162,9 +196,14 @@ export function processSmallClaimOrDefense(
     });
   }
 
-  // Section 4: what the customer asks for — only what they wrote.
+  // Section 5: what the customer asks for — only what they wrote + standard statutory linkage & court fee line.
   const remedies: string[] = [];
-  if (!isDefendant && amount > 0) remedies.push(`הסכום שאני מבקש/ת: ${amount.toLocaleString("he-IL")} ₪.`);
+  if (!isDefendant && amount > 0) {
+    remedies.push(
+      `חיוב הנתבע בתשלום סך של ${amount.toLocaleString("he-IL")} ₪, בתוספת הפרשי הצמדה וריבית כחוק מיום הגשת התביעה ועד למועד התשלום המלא בפועל.`,
+    );
+    remedies.push("החזר אגרת בית משפט והוצאות משפט כפי שייקבע בית המשפט הנכבד.");
+  }
   (input.requested_remedies ?? []).map((r) => r.trim()).filter(Boolean).forEach((r) => remedies.push(r));
   if (remedies.length > 0) {
     sections.push({
@@ -270,10 +309,6 @@ export function processSmallClaimOrDefense(
   </style>
 </head>
 <body>
-  <div class="watermark-banner">
-    ⚠️ ${MANDATORY_SELF_HELP_FOOTER}
-  </div>
-
   <div class="court-header">
     <p class="court-title">${threatType === "demand_letter" || threatType === "collection_notice" ? docTitle : `ב${courtName}`}</p>
     <div style="font-size: 14pt; font-weight: bold; text-decoration: underline; margin-top: 10px;">${docTitle}</div>
@@ -299,8 +334,42 @@ export function processSmallClaimOrDefense(
 
   ${sectionsHtml}
 
-  <div style="margin-top: 40px; display: flex; justify-content: space-between; align-items: flex-end;">
-    <div>תאריך: ${new Date().toLocaleDateString("he-IL")}</div>
+  ${
+    isCourtClaim
+      ? `<div style="margin: 22px 0; padding: 12px 14px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; font-size: 10.5pt;">
+    <strong>הצהרה לפי סעיף 60(ב) לחוק בתי המשפט [נוסח משולב], התשמ״ד-1984:</strong>
+    אני מצהיר/ה כי לא הגשתי יותר מחמש (5) תביעות קטנות בבית משפט זה במהלך השנה האחרונה.
+  </div>`
+      : ""
+  }
+
+  ${
+    exhibitRows.length > 0
+      ? `<div style="margin: 22px 0;">
+    <h3 style="font-size: 12pt; font-weight: bold; color: #1e293b; border-bottom: 1.5px solid #cbd5e1; padding-bottom: 4px; margin-bottom: 8px;">רשימת נספחים</h3>
+    <table style="width: 100%; border-collapse: collapse; font-size: 10pt;">
+      <thead>
+        <tr style="background: #f1f5f9;">
+          <th style="border: 1px solid #cbd5e1; padding: 6px 8px; text-align: right;">סימון</th>
+          <th style="border: 1px solid #cbd5e1; padding: 6px 8px; text-align: right;">תאריך</th>
+          <th style="border: 1px solid #cbd5e1; padding: 6px 8px; text-align: right;">תיאור המסמך / האירוע</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${exhibitRows
+          .map(
+            (r) =>
+              `<tr><td style="border: 1px solid #cbd5e1; padding: 6px 8px; font-weight: bold;">${r.ref}</td><td style="border: 1px solid #cbd5e1; padding: 6px 8px;">${r.date}</td><td style="border: 1px solid #cbd5e1; padding: 6px 8px;">${r.desc}</td></tr>`,
+          )
+          .join("")}
+      </tbody>
+    </table>
+  </div>`
+      : ""
+  }
+
+  <div style="margin-top: 36px; display: flex; justify-content: space-between; align-items: flex-end;">
+    <div>תאריך: ${(() => { const d = new Date(); return `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`; })()}</div>
     <div style="border-top: 1px solid #000; width: 180px; text-align: center; padding-top: 4px;">
       חתימת ${isDefendant ? "הנתבע" : "התובע"}
     </div>
