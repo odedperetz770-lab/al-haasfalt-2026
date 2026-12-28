@@ -8,8 +8,10 @@ import { SMALL_CLAIM_RULES } from "../lib/small-claim-rules";
 interface Props {
   mode: "claim" | "defense";
   startHref: string;
+  headingTag?: "h2" | "p";
 }
-const { mode, startHref } = Astro.props;
+const { mode, startHref, headingTag = "h2" } = Astro.props;
+const HeadingTag = headingTag;
 const R = SMALL_CLAIM_RULES;
 ---
 
@@ -17,7 +19,7 @@ const R = SMALL_CLAIM_RULES;
   {mode === "claim" ? (
     <>
       <p class="scc-step">לפני שמתחילים · בדיקה 1 מתוך 2</p>
-      <h2 class="scc-title">האם זו תביעה קטנה, וכמה אגרה?</h2>
+      <HeadingTag class="scc-title">האם זו תביעה קטנה, וכמה אגרה?</HeadingTag>
       <p class="scc-sub">ענו על 4 שאלות לבדיקת התאמה טכנית. אחר כך בודקים את רמת התיעוד הקיים, ורק אז מנסחים. לא נשלח ולא נשמר דבר.</p>
       <div class="scc-grid">
         <label>סכום התביעה (₪)<input type="number" inputmode="numeric" min="0" step="1" data-f="amount" placeholder="למשל 8000" /></label>
@@ -34,7 +36,7 @@ const R = SMALL_CLAIM_RULES;
     </>
   ) : (
     <>
-      <h2 class="scc-title">בדיקה חינם: עד מתי להגיש כתב הגנה?</h2>
+      <HeadingTag class="scc-title">בדיקה חינם: עד מתי להגיש כתב הגנה?</HeadingTag>
       <p class="scc-sub">מה שקובע הוא היום שבו קיבלתם את כתב התביעה והזימון לדיון (הם נשלחים יחד). הזינו אותו ותראו את התאריך האחרון. לא נשלח ולא נשמר דבר.</p>
       <div class="scc-grid">
         <label class="scc-wide">באיזה תאריך קיבלתם את כתב התביעה והזימון לדיון?<input type="date" data-f="received" /></label>

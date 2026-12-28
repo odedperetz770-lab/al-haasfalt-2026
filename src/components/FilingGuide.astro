@@ -4,9 +4,11 @@ import { guideFor, submissionGuideHtml } from "../data/submission-guides";
 
 interface Props {
   guide: FilingGuideId;
+  headingTag?: "h2" | "p";
 }
 
-const { guide } = Astro.props;
+const { guide, headingTag = "h2" } = Astro.props;
+const HeadingTag = headingTag;
 const item = FILING_GUIDES[guide];
 /** The same detailed guide the customer gets with the finished document. */
 const SERVICE_OF: Record<FilingGuideId, string> = {
@@ -21,7 +23,7 @@ const full = guideFor(SERVICE_OF[guide]);
 ---
 
 <section class="mt-8 rounded-[9px] border border-primary-dark/15 bg-[#f8f9fa] p-5 text-right" dir="rtl">
-  <h2 class="text-lg font-bold text-primary-dark">{item.title}</h2>
+  <HeadingTag class="text-lg font-bold text-primary-dark m-0">{item.title}</HeadingTag>
   <p class="mt-2 text-sm text-text-dark/80">{item.where}</p>
   {item.durationNote && (
     <p class="mt-2 rounded-lg border border-blue-200 bg-blue-50/70 px-3 py-2 text-xs font-bold text-blue-950">{item.durationNote}</p>

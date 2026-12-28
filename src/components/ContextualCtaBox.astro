@@ -1,38 +1,91 @@
 ---
 import { priceLabel } from "../config/prices";
+import databaseCounts from "../data/database_counts.json";
 
-export type CtaCategory = "field-sales" | "cv" | "executive-cv" | "small-claims" | "contracts";
+export type CtaOverride =
+  | "cv"
+  | "lectures"
+  | "database"
+  | "small-claim"
+  | "driver-shield"
+  | "employer-claim"
+  | "before-you-sign"
+  | "none";
+
+export type ResolvedCtaCategory =
+  | "lectures"
+  | "database"
+  | "cv"
+  | "executive-cv"
+  | "small-claim"
+  | "driver-shield"
+  | "employer-claim"
+  | "before-you-sign";
 
 interface Props {
   labels?: string[];
   title?: string;
-  category?: CtaCategory;
+  cta?: CtaOverride;
+  hideLectureBanner?: boolean;
+  articleBody?: string;
 }
 
-const { labels = [], title = "", category } = Astro.props;
+const {
+  labels = [],
+  title = "",
+  cta,
+  hideLectureBanner = false,
+  articleBody = "",
+} = Astro.props;
 
-function detectCategory(): CtaCategory {
-  if (category) return category;
+const totalBusinesses = Number(databaseCounts.total || 8942).toLocaleString("he-IL");
+
+function detectCategory(): ResolvedCtaCategory | null {
+  if (cta === "none") return null;
+  if (cta) return cta;
+
   const hay = `${title} ${labels.join(" ")}`.toLowerCase();
-  if (/בכירים|מנכ״ל|מנכ"ל|סמנכ״ל|סמנכ"ל|מנהלי מכירות|מנהלי אזור|p&l/.test(hay) && /קורות חיים|קו"ח|קו״ח|ראיון|cv/.test(hay)) {
+
+  // 1. CV / Career / Hiring / Interviews
+  if (/בכירים|מנכ״ל|מנכ"ל|סמנכ״ל|סמנכ"ל|מנהלי מכירות|מנהלי אזור|p&l/.test(hay) && /קורות חיים|קו"ח|קו״ח|ראיון|קריירה|cv/.test(hay)) {
     return "executive-cv";
   }
-  if (/קורות חיים|קו"ח|קו״ח|\bats\b|ראיון עבודה|מועמדות/.test(hay)) {
+  if (/קורות חיים|קו"ח|קו״ח|\bats\b|ראיון עבודה|ראיונות עבודה|קריירה|גיוס עובדים|חיפוש עבודה|מועמדות/.test(hay)) {
     return "cv";
   }
-  if (/תביעה קטנה|תביעות קטנות|כתב הגנה|מכתב התראה|בית משפט לתביעות/.test(hay)) {
-    return "small-claims";
+
+  // 2. Traffic / Parking fines -> Driver Shield
+  if (/דוח\s*(תנועה|חניה)|דוחות\s*(רכב|תנועה|חניה)|מגן נהג|מפנ״א|רמזור|מהירות|נקודות תעבורה|ערעור על דוח/.test(hay)) {
+    return "driver-shield";
   }
-  if (/חוזה|חוזים|הסכם|שכירות|לפני שחותמים|אי[- ]תחרות/.test(hay)) {
-    return "contracts";
+
+  // 3. Employment / Labor relations -> Employer Claim
+  if (/יחסי עבודה|הלנת שכר|פיטורים|שימוע|התפטרות|זכויות עובדים|פיצויי פיטורים|תביעה נגד מעסיק|הרעת תנאים|זכויות סוכן/.test(hay)) {
+    return "employer-claim";
   }
-  return "field-sales";
+
+  // 4. Contracts / Rent / Agreements -> Before You Sign
+  if (/חוזה|חוזים|הסכם|שכירות|לפני שחותמים|אי[- ]תחרות|פיקדון/.test(hay)) {
+    return "before-you-sign";
+  }
+
+  // 5. Small Claims / Consumer / Refunds -> Small Claim Filing
+  if (/תביעה קטנה|תביעות קטנות|כתב הגנה|מכתב התראה|בית משפט לתביעות|צרכנות|צרכנים|ביטול עסקה|ספאם|טכנאי|פיצוי טיסה/.test(hay)) {
+    return "small-claim";
+  }
+
+  // 6. Field sales / Team management / B2B / WhatsApp sales -> Lectures or B2B Database
+  if (!hideLectureBanner && /הרצא|סדנ|ניהול צוות|מנהלי מכירות|שיחת מכירה|סגירת עסקה|התנגדויות|וואטסאפ|פולואפ|follow[- ]?up|אימון מכירות/.test(hay)) {
+    return "lectures";
+  }
+
+  return "database";
 }
 
 const resolved = detectCategory();
 
 const CONFIG: Record<
-  CtaCategory,
+  ResolvedCtaCategory,
   {
     eyebrow: string;
     heading: string;
@@ -41,107 +94,119 @@ const CONFIG: Record<
     primaryHref: string;
     secondaryLabel: string;
     secondaryHref: string;
-    hue: string;
-    tint: string;
-    line: string;
   }
 > = {
-  "field-sales": {
-    eyebrow: "כלים למכירות שטח",
-    heading: "יוצאים לשטח? חוסכים שבועות של חיפוש לקוחות",
-    body: "מאגר B2B מפולח לפי טריטוריה וענף עם שמות קניינים, טלפונים מאומתים וניווט ישיר — או בדיקת מודל עמלות והוצאות רכב.",
-    primaryLabel: `למאגר העסקים B2B (${priceLabel("database_access")})`,
+  lectures: {
+    eyebrow: "אספלט שטח · הרצאות לצוותי מכירות",
+    heading: "רוצים שהצוות שלכם יסגור יותר עסקאות בשטח?",
+    body: "הרצאה מעשית מניסיון של 25+ שנה בשטח — בלי תאוריות באוויר, עם כלים פרקטיים לשיחות מכירה, וואטסאפ ופולואפ.",
+    primaryLabel: "לפרטים על ההרצאה לצוות",
+    primaryHref: "/services/lectures/",
+    secondaryLabel: `למאגר ${totalBusinesses} העסקים`,
+    secondaryHref: "/database/",
+  },
+  database: {
+    eyebrow: "אספלט שטח · מאגר עסקים B2B",
+    heading: `יוצאים לשטח? חוסכים שבועות עם מאגר ${totalBusinesses} עסקים`,
+    body: "עסקים ונקודות מכירה בישראל מפולחים לפי אזור וענף, עם כתובת, טלפון ישיר וניווט Waze — מוכן לעבודה מהיום הראשון.",
+    primaryLabel: `למאגר העסקים (${priceLabel("database_access")})`,
     primaryHref: "/database/",
-    secondaryLabel: "מחשבון עמלות ורכב (חינם)",
-    secondaryHref: "/services/field-agent-calculator/",
-    hue: "#3F4A28",
-    tint: "#EEF0E6",
-    line: "#C5CEB0",
+    secondaryLabel: "לכל כלי אספלט שטח",
+    secondaryHref: "/shetach/",
   },
   cv: {
-    eyebrow: "קורות חיים וסינון ATS",
-    heading: "מועמדים לתפקיד שטח? בדקו שקורות החיים עוברים סינון",
-    body: "התאמת קורות חיים לשפת המגייסים בישראל, הדגשת הישגים מסחריים והכנת מסמך נקי וברור להורדה מיידית.",
+    eyebrow: "אספלט שטח · קורות חיים וסינון ATS",
+    heading: "שולחים קורות חיים ולא חוזרים אליכם? בדקו איך המערכת קוראת אותם",
+    body: "בדיקת ATS חינמית בדפדפן או שדרוג קורות חיים ממוקד תוצאות והישגים בשפת המגייסים בישראל, עם קבצי Word ו-PDF.",
     primaryLabel: `לשדרוג קורות חיים (${priceLabel("cv_polish")})`,
     primaryHref: "/services/cv/",
-    secondaryLabel: "בדיקת ATS מהירה (חינם)",
+    secondaryLabel: "בדיקת ATS חינם",
     secondaryHref: "/tools/ats-check/",
-    hue: "#2E7D4F",
-    tint: "#EDF7F0",
-    line: "#A7D7B8",
   },
   "executive-cv": {
-    eyebrow: "קורות חיים לבכירים ומנהלים",
-    heading: "מכוונים לתפקיד ניהול בכיר? הבליטו P&L, הובלת צוותים ותוצאות",
-    body: "בנייה ועריכה של קורות חיים לבכירים ומנהלים בישראל בשפה עסקית מדויקת, מותאמת למערכות ATS ולהנהלות בכירות.",
+    eyebrow: "אספלט שטח · קורות חיים למנהלים ובכירים",
+    heading: "מכוונים לתפקיד ניהול? הבליטו תוצאות, צוותים ויעדים עסקיים",
+    body: "בנייה ושדרוג קורות חיים למנהלים ובכירים בשפה עסקית מדויקת, מותאמת למערכות סינון (ATS) ולמנהלי גיוס.",
     primaryLabel: `לקורות חיים לבכירים (${priceLabel("cv_executive")})`,
     primaryHref: "/services/executive-resume/",
-    secondaryLabel: "בדיקת ATS מהירה (חינם)",
+    secondaryLabel: "בדיקת ATS חינם",
     secondaryHref: "/tools/ats-check/",
-    hue: "#0F766E",
-    tint: "#ECFDF5",
-    line: "#99F6E4",
   },
-  "small-claims": {
-    eyebrow: "תביעות קטנות והתראה מוקדמת",
-    heading: "מגיעים לבית משפט לתביעות קטנות מסודרים ומוכנים",
-    body: "הכנת טיוטת כתב תביעה או כתב הגנה מובנה לפי סדרי הדין, או שליחת מכתב התראה מסודר לפני פתיחת תיק.",
+  "small-claim": {
+    eyebrow: "אספלט ליגל · כלי שירות עצמי",
+    heading: "חייבים לכם כסף או שנפגעתם כצרכנים? מנסחים כתב תביעה מסודר לבד",
+    body: "ממלאים את הפרטים במילים שלכם ומקבלים טיוטת כתב תביעה ממוספרת עם נספחים והסבר להגשה עצמאית בנט המשפט.",
     primaryLabel: `להכנת כתב תביעה (${priceLabel("small_claim_filing")})`,
     primaryHref: "/services/small-claim-filing/",
-    secondaryLabel: `מכתב התראה לפני תביעה (${priceLabel("doc_document")})`,
+    secondaryLabel: "מכתב התראה לפני תביעה",
     secondaryHref: "/documents/letters/demand/",
-    hue: "var(--color-sign-blue)",
-    tint: "#F3F4EC",
-    line: "#B5CCF0",
   },
-  contracts: {
-    eyebrow: "בדיקת חוזים והסכמים",
-    heading: "לפני שחותמים על הסכם עבודה, עמלות או שכירות",
-    body: "איתור סעיפים בעייתיים בעמלות, רכב, אי-תחרות ובטוחות — או יצירת הסכם מסודר ומאוזן להורדה.",
+  "driver-shield": {
+    eyebrow: "אספלט ליגל · מגן נהג וערעורים",
+    heading: "קיבלתם דוח תנועה או חניה? בדקו אם יש עילה לבקשת ביטול",
+    body: "כלי שירות עצמי להכנת מכתב ערעור או בקשת ביטול מסודרת לדוח משטרה או עירייה, עם הנחיות הגשה ברורות.",
+    primaryLabel: `למגן נהג וערעורים (${priceLabel("driver_shield")})`,
+    primaryHref: "/services/driver-shield/",
+    secondaryLabel: "לכל סוגי הערעורים",
+    secondaryHref: "/appeal/",
+  },
+  "employer-claim": {
+    eyebrow: "אספלט ליגל · זכויות עובדים",
+    heading: "פגיעה בשכר, עמלות או זכויות עבודה? סדרו את הנתונים והדרישה",
+    body: "כלי עזר לארגון העובדות, החישובים וטיוטת דרישה או תביעה מול מעסיק בצורה מסודרת וברורה.",
+    primaryLabel: `לכלי תביעה מול מעסיק (${priceLabel("employer_claim")})`,
+    primaryHref: "/services/employer-claim/",
+    secondaryLabel: "בדיקת חוזה לפני חתימה",
+    secondaryHref: "/services/before-you-sign/",
+  },
+  "before-you-sign": {
+    eyebrow: "אספלט ליגל · בדיקת הסכמים",
+    heading: "לפני שחותמים על חוזה עבודה, עמלות או שכירות — בודקים את הסעיפים",
+    body: "איתור סעיפים שכדאי לשים לב אליהם בהסכם לפני החתימה, בשפה פשוטה וברורה לשימוש עצמי.",
     primaryLabel: `לבדיקת חוזה לפני חתימה (${priceLabel("before_you_sign")})`,
     primaryHref: "/services/before-you-sign/",
-    secondaryLabel: `הסכמים מוכנים להורדה (${priceLabel("doc_document")})`,
-    secondaryHref: "/documents/#agreements/",
-    hue: "#1D6B73",
-    tint: "#EAF4F5",
-    line: "#BFDDE0",
+    secondaryLabel: "כתיבת כתב תביעה קטנה",
+    secondaryHref: "/services/small-claim-filing/",
   },
 };
 
-const item = CONFIG[resolved];
+const item = resolved ? CONFIG[resolved] : null;
+// Avoid duplicating a manual CTA if the article body already links directly to the same primary service
+const hasDuplicateManualCta = Boolean(
+  !cta && item && articleBody && articleBody.includes(item.primaryHref),
+);
 ---
 
-<aside
-  class="my-8 rounded-[9px] border p-5 sm:p-6 shadow-xs text-right"
-  dir="rtl"
-  data-contextual-cta={resolved}
-  style={`border-color:${item.line}; border-top:4px solid ${item.hue}; background:linear-gradient(180deg, ${item.tint} 0%, #FFFFFF 65%);`}
-  aria-label={item.heading}
->
-  <p class="text-xs font-extrabold tracking-wide m-0 mb-1.5" style={`color:${item.hue};`}>
-    {item.eyebrow}
-  </p>
-  <h2 class="text-lg sm:text-xl font-black text-slate-900 m-0 mb-2">
-    {item.heading}
-  </h2>
-  <p class="text-sm text-slate-700 leading-relaxed m-0 mb-4">
-    {item.body}
-  </p>
-  <div class="flex flex-wrap items-center gap-3">
-    <a
-      href={item.primaryHref}
-      class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold text-white no-underline shadow-xs transition-transform hover:-translate-y-0.5"
-      style={`background-color:${item.hue};`}
-    >
-      <span>{item.primaryLabel}</span>
-      <span aria-hidden="true">←</span>
-    </a>
-    <a
-      href={item.secondaryHref}
-      class="inline-flex min-h-11 items-center justify-center rounded-xl border bg-white px-4 py-2.5 text-sm font-bold no-underline transition-colors hover:bg-slate-50"
-      style={`border-color:${item.line}; color:${item.hue};`}
-    >
-      {item.secondaryLabel}
-    </a>
-  </div>
-</aside>
+{item && !hasDuplicateManualCta && (
+  <aside
+    class="not-prose my-7 rounded-[10px] border border-[#C5CEB0] border-r-4 border-r-[#3F4A28] bg-[#FFFBF4] p-4 sm:p-5 shadow-2xs text-right max-w-full overflow-hidden"
+    dir="rtl"
+    data-contextual-cta={resolved}
+    aria-label={item.heading}
+  >
+    <p class="text-xs font-extrabold tracking-wide text-[#3F4A28] m-0 mb-1">
+      {item.eyebrow}
+    </p>
+    <p class="text-base sm:text-lg font-black text-[#222120] m-0 mb-1.5 leading-snug">
+      {item.heading}
+    </p>
+    <p class="text-sm text-[#3F3832] leading-relaxed m-0 mb-4">
+      {item.body}
+    </p>
+    <div class="flex flex-wrap items-center gap-2.5">
+      <a
+        href={item.primaryHref}
+        class="inline-flex min-h-11 items-center justify-center gap-2 rounded-[8px] bg-[#3F4A28] hover:bg-[#2B331B] px-4 py-2 text-sm font-extrabold text-white no-underline shadow-2xs transition-colors"
+      >
+        <span>{item.primaryLabel}</span>
+        <span aria-hidden="true">←</span>
+      </a>
+      <a
+        href={item.secondaryHref}
+        class="inline-flex min-h-11 items-center justify-center rounded-[8px] border border-[#3F4A28]/40 bg-[#EEF0E6] hover:bg-[#E2E7D5] px-4 py-2 text-sm font-bold text-[#2B331B] no-underline transition-colors"
+      >
+        {item.secondaryLabel}
+      </a>
+    </div>
+  </aside>
+)}

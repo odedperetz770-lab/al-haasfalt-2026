@@ -41,6 +41,10 @@ interface Props {
   faq?: Array<{ q: string; a: string }>;
   /** 17.12.2026: hides the lecture promo blocks (LectureBanner and the lectures upsell) on this article only. */
   hideLectureBanner?: boolean;
+  /** Optional frontmatter override for the in-article contextual CTA box. */
+  cta?: "cv" | "lectures" | "database" | "small-claim" | "driver-shield" | "employer-claim" | "before-you-sign" | "none";
+  /** Raw markdown body used to avoid duplicating a manual CTA already present in the post. */
+  articleBody?: string;
   noIndex?: boolean;
 }
 
@@ -62,6 +66,8 @@ const {
   pilotArticle = true,
   faq = [],
   hideLectureBanner = false,
+  cta,
+  articleBody = "",
   noIndex = false,
 } = Astro.props;
 
@@ -299,27 +305,35 @@ const faqSchema =
         <slot />
       </div>
 
-      <div id="article-inline-banner" class="not-prose my-7">
-        {articleBanners.inline !== "lectures" && <UpsaleBanner service={articleBanners.inline} eager={false} />}
+      <div id="article-inline-cta" class="not-prose my-7">
+        <ContextualCtaBox
+          labels={labels}
+          title={title}
+          cta={cta}
+          hideLectureBanner={hideLectureBanner}
+          articleBody={articleBody}
+        />
       </div>
       <script is:inline>
-        (() => {
-          const prose = document.querySelector("[data-article-prose]");
-          const banner = document.getElementById("article-inline-banner");
-          if (!prose || !banner || prose.children.length < 4) return;
-          const h2s = prose.querySelectorAll(":scope > h2");
-          if (h2s.length >= 2) {
-            prose.insertBefore(banner, h2s[1]);
-            return;
+        (function () {
+          var prose = document.querySelector("[data-article-prose]");
+          var box = document.getElementById("article-inline-cta");
+          if (!prose || !box || !box.querySelector("[data-contextual-cta]")) return;
+          var blocks = Array.prototype.slice.call(prose.children).filter(function (el) {
+            return el.tagName !== "SCRIPT" && el.tagName !== "STYLE";
+          });
+          if (blocks.length < 4) return;
+          var targetIdx = Math.max(2, Math.floor(blocks.length * 0.45));
+          // Prefer inserting cleanly right before a nearby H2 when one sits around 35%-60% of the article
+          for (var i = Math.max(1, Math.floor(blocks.length * 0.35)); i <= Math.min(blocks.length - 1, Math.ceil(blocks.length * 0.6)); i++) {
+            if (blocks[i].tagName === "H2") {
+              prose.insertBefore(box, blocks[i]);
+              return;
+            }
           }
-          const ps = prose.querySelectorAll(":scope > p");
-          if (ps.length >= 3) {
-            ps[2].after(banner);
-          }
+          prose.insertBefore(box, blocks[targetIdx]);
         })();
       </script>
-
-      <ContextualCtaBox labels={labels} title={title} />
 
       {faq.length > 0 && (
         <section class="my-8 rounded-2xl border border-slate-200 bg-slate-50/70 p-5 sm:p-6 text-right" dir="rtl" aria-labelledby="article-faq-heading">

@@ -33,6 +33,8 @@ const blogPosts = defineCollection({
     draft: z.boolean().optional().default(false),
     /** 17.12.2026: hides the lecture promo blocks (LectureBanner and the lectures upsell) on this article only. */
     hideLectureBanner: z.boolean().optional().default(false),
+    /** Optional override for the automatic in-article contextual CTA box. */
+    cta: z.enum(["cv", "lectures", "database", "small-claim", "driver-shield", "employer-claim", "before-you-sign", "none"]).optional(),
     /** Manual "related articles": entry ids (file names without .md). Shown first, before computed matches. */
     related: z.array(z.string()).optional().default([]),
     /** Up to 3 topics from the closed list in src/lib/blog-topics.ts. */
