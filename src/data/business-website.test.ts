@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { ADDONS, contactHref, DEMOS, demoHref, isDemoId, OFFER, orderTotal, pulses } from "./business-website.ts";
+import { BW_LISTED, ADDONS, contactHref, DEMOS, demoHref, isDemoId, OFFER, orderTotal, pulses } from "./business-website.ts";
 import { pathShouldNotBeInXmlSitemap } from "../lib/indexable-site.ts";
 
 assert.deepEqual(pulses(orderTotal([])), [400, 400, 399]);
@@ -25,4 +25,4 @@ assert.match(decodeURIComponent(contactHref(null, [], ["email", "nope"])), /מי
 
 // Demos never compete with the real pages in search.
 for (const d of DEMOS) assert.ok(pathShouldNotBeInXmlSitemap(demoHref(d.id)), `${d.id} is out of the sitemap`);
-assert.ok(!pathShouldNotBeInXmlSitemap("/services/business-website/"));
+assert.equal(pathShouldNotBeInXmlSitemap("/services/business-website/"), !BW_LISTED);

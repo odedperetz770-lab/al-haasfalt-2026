@@ -89,8 +89,8 @@ assert.equal((await call("POST", "/approve", { token: T })).status, 409);
 // closed payments: a button that charges nobody and says so; simulation can never run on the real domain
 const closed = await call("POST", "/pay", { token: T, body: { method: "bit", agree: true }, env: { ...env, SITE_ORDERS_PAYMENTS: undefined } });
 assert.equal(closed.closed, true);
-assert.equal(activeProvider({ SITE_ORDERS_PAYMENTS: "simulation" }, "al-haasfalt.com"), null);
-assert.equal(activeProvider({ SITE_ORDERS_PAYMENTS: "simulation" }, "www.al-haasfalt.com"), null);
+assert.equal(activeProvider({ SITE_ORDERS_PAYMENTS: "simulation" }, "al-haasfalt.com", true), null);
+assert.equal(activeProvider({ SITE_ORDERS_PAYMENTS: "simulation" }, "www.al-haasfalt.com", true), null);
 assert.equal((await call("GET", "/project", { token: T })).project.stage, "pay1");
 
 assert.equal((await call("POST", "/pay", { token: T, body: { method: "card" } })).status, 400, "no payment without approving the stage");
@@ -99,7 +99,7 @@ const pay = async () => {
   const id = new URL(r.redirect).searchParams.get("paid")!;
   return { id, r: await call("POST", "/paid", { token: T, body: { id } }) };
 };
-assert.equal((await call("POST", "/paid", { token: T, body: { id: "made-up" } })).status, 402);
+assert.equal((await call("POST", "/paid", { token: T, body: { id: "made-up" } })).status, 404);
 // the provider says a different amount arrived → the order stays put
 {
   const r = await call("POST", "/pay", { token: T, body: { method: "card", agree: true } });
@@ -226,6 +226,49 @@ for (const [ip, started, refund] of [["3.3.3.3", false, 449], ["3.3.3.4", true, 
   await payAs(t);
   if (started) await admin({ act: "start" }, p.id);
   assert.equal((await stop(t)).refund, refund);
+}
+
+// the real provider: fake Invoice4U, real flow
+{
+  const log: any[] = [];
+  let trace = 0;
+  const before = globalThis.fetch;
+  globalThis.fetch = (async (url: any, init: any) => {
+    if (String(url).endsWith("ProcessApiRequestV2")) return new Response(JSON.stringify({ d: { Errors: null, ClearingRedirectUrl: "https://pay.test/", OpenInfo: [{ Key: "ClearingTraceId", Value: `T${++trace}` }] } }));
+    return new Response(JSON.stringify({ d: log }));
+  }) as any;
+  const live = { ...env, SITE_ORDERS_PAYMENTS: undefined, I4U_API_KEY: "00000000-0000-0000-0000-000000000000", I4U_DOCS: "on" };
+  const P = "https://al-haasfalt.com";
+  t = await fresh("4.4.4.4");
+  const go = () => call("POST", "/pay", { token: t, body: { method: "card", agree: true }, env: live, host: P });
+  assert.equal((await go()).closed, true, "a key alone opens nothing; the switch does");
+  const flip = (to: string) => handleSiteOrders(new Request(`${P}/admin/site-orders`, { method: "POST", headers: { Origin: P, Cookie: "admin_session=adm" }, body: new URLSearchParams({ act: "switch", to, sure: "1" }) }), live, deps);
+  await flip("on");
+  assert.equal((await go()).redirect, "https://pay.test/");
+  assert.equal((await go()).redirect, "https://pay.test/");
+  assert.equal((await call("POST", "/pay", { token: t, body: { method: "bit", agree: true }, env: live, host: P })).status, 409, "bit stays shut until confirmed");
+  const rows = sqlite.prepare("SELECT id, ref FROM site_order_payments WHERE provider = 'invoice4u:card' ORDER BY rowid").all() as any[];
+  const notice = (id: string) => handleSiteOrders(new Request(`${P}/api/site-orders/callback`, { method: "POST", body: new URLSearchParams({ Data: JSON.stringify({ Success: "True", Amount: "1", OrderIdClientUsage: id }) }) }), live, deps);
+  const at = async () => (await call("GET", "/project", { token: t, env: live, host: P })).project.stage;
+  await notice(rows[0].id);
+  assert.equal(await at(), "pay1", "a notice that lies opens nothing");
+  assert.equal((await call("POST", "/paid", { token: t, body: { id: rows[0].id }, env: live, host: P })).waiting, true);
+  const charge = (ref: string, doc: number) => log.push({ IsSuccess: true, Amount: 450, Currency: 1, ClearingTraceId: ref, IsDocumentCreated: true, CreateDocumentType: doc });
+  charge(rows[0].ref, 3);
+  n = mails.length;
+  await notice(rows[0].id);
+  assert.equal(await at(), "materials");
+  assert.equal(mails.length, n + 3, "client, Oded, and a warning that the document was not a receipt");
+  await notice(rows[0].id);
+  assert.equal(mails.length, n + 3);
+  charge(rows[1].ref, 2);
+  await runSiteOrdersDaily(live, deps, P);
+  assert.ok(last("oded").subject.includes("תשלום כפול"));
+  assert.equal(await at(), "materials");
+  assert.equal((await notice("nope"))!.status, 404);
+  await flip("off");
+  assert.equal(activeProvider(live, "al-haasfalt.com", false), null);
+  globalThis.fetch = before;
 }
 
 // a mail server that is down does not lose an order

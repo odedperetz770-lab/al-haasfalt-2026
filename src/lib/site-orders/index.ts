@@ -10,12 +10,13 @@ import { isAdminAuthorized } from "../admin-session.ts";
 import { checkRateLimit, clientIp, RATE_LIMIT_MESSAGE } from "../rate-limit-d1.ts";
 import { ADDONS, isDemoId, orderTotal, pulses } from "../../data/business-website.ts";
 import { cleanAnswers, CONSENT_VERSION, domainIdeas, dueNudge, pulseOf, PAYMENT_FOR, recommendStyles, refundablePulse, STAGES, waitsForClient, type StageEvent } from "../../data/site-order.ts";
+import { invoice4uReady, invoice4uReference } from "../invoice4u.ts";
 import type { GenerateEnv } from "../ai-generate.ts";
 import { cleanTexts, domainStatus, draftTexts, suggest } from "./ai.ts";
 import { advance, byId, byToken, createOrder, ensureTables, fileById, listFiles, listOrders, listPayments, logEvent, savePatch, spendAi, type Db, type OrderRow } from "./db.ts";
 import { clientMail, odedMail, type ClientMail } from "./emails.ts";
 import { finishFile, putPart, removeAllFiles, removeFile, startFile, type Bucket, type Out } from "./files.ts";
-import { activeProvider, amountOf, METHODS, openPayment, settle, settleByHand, type Method, type PaymentEnv } from "./payments.ts";
+import { activeProvider, amountOf, METHODS, openPayment, paymentsOn, setPayments, settle, settleByHand, type Method, type PaymentEnv } from "./payments.ts";
 import { adminDetail, adminList } from "./admin.ts";
 
 export interface SiteOrdersEnv extends GenerateEnv, PaymentEnv {
@@ -48,11 +49,11 @@ export async function handleSiteOrders(request: Request, env: SiteOrdersEnv, dep
   const admin = url.pathname === "/admin/site-orders" || url.pathname.startsWith("/admin/site-orders/");
   if (!admin && url.pathname !== API && !url.pathname.startsWith(`${API}/`)) return null;
   if (!env.DB) return fail("השירות לא זמין כרגע.", 503);
-  // Every change comes from our own pages.
-  if (request.method !== "GET" && request.headers.get("Origin") !== url.origin) return fail("בקשה לא מורשית.", 403);
+  // Every change comes from our own pages, except the clearing company's notice, whose content is never trusted.
+  if (request.method !== "GET" && url.pathname !== `${API}/callback` && request.headers.get("Origin") !== url.origin) return fail("בקשה לא מורשית.", 403);
   await ensureTables(env.DB);
   const now = (deps.now?.() ?? new Date()).toISOString();
-  const ctx: Ctx = { env, deps, db: env.DB, origin: url.origin, host: url.hostname, now };
+  const ctx: Ctx = { env, deps, db: env.DB, origin: url.origin, host: url.hostname, now, on: await paymentsOn(env.DB) };
   try {
     return admin ? await adminRoute(request, url, ctx) : await clientRoute(request, url, ctx);
   } catch (e) {
@@ -68,12 +69,14 @@ interface Ctx {
   origin: string;
   host: string;
   now: string;
+  /** The payment switch, as it stood when this request came in. */
+  on: boolean;
 }
 
 /** A mail that fails must never undo a payment or a stage: it is logged on the order, where Oded sees it. */
 async function mailClient(c: Ctx, order: OrderRow, kind: ClientMail): Promise<void> {
   try {
-    await c.deps.send({ to: order.email, ...clientMail(kind, order, c.origin, { paymentsOpen: !!activeProvider(c.env, c.host) }) });
+    await c.deps.send({ to: order.email, ...clientMail(kind, order, c.origin, { paymentsOpen: !!activeProvider(c.env, c.host, c.on) }) });
   } catch (e) {
     await logEvent(c.db, order.id, "system", "מייל ללקוח לא נשלח", `${kind}: ${e instanceof Error ? e.message : e}`, c.now);
   }
@@ -84,6 +87,21 @@ async function mailOded(c: Ctx, order: OrderRow, title: string, lines: string[] 
   } catch (e) {
     await logEvent(c.db, order.id, "system", "התראה לעודד לא נשלחה", `${title}: ${e instanceof Error ? e.message : e}`, c.now);
   }
+}
+
+/** One road for the return page, the clearing company's notice and the daily check. Safe to call again and again. */
+async function finishPayment(c: Ctx, order: OrderRow, paymentId: string): Promise<"ok" | "unknown" | "not_paid" | "mismatch" | "already" | "twice"> {
+  const provider = activeProvider(c.env, c.host, true);
+  if (!provider) return "not_paid";
+  const r = await settle(c.db, provider, order, paymentId, c.now);
+  if (r.ok) {
+    await afterPayment(c, r.order, r.payment.pulse);
+    if (r.warning) await mailOded(c, r.order, "צריך לבדוק את המסמך", [r.warning]);
+    return "ok";
+  }
+  if (r.reason === "mismatch") await mailOded(c, order, "סכום ששולם לא תואם, צריך לבדוק");
+  if (r.reason === "twice") await mailOded(c, order, "התקבל תשלום כפול, צריך להחזיר אותו");
+  return r.reason;
 }
 
 const PAID_MAIL: ClientMail[] = ["paid1", "paid2", "paid3"];
@@ -130,11 +148,19 @@ async function clientRoute(request: Request, url: URL, c: Ctx): Promise<Response
     return json({ ok: true, token: order.token });
   }
 
+  if (request.method === "POST" && path === "/callback") {
+    const id = await invoice4uReference(request);
+    const row = /^[0-9a-f-]{36}$/.test(id) ? await c.db.prepare(`SELECT order_id FROM site_order_payments WHERE id = ?`).bind(id).first<{ order_id: string }>() : null;
+    if (!row) return fail("לא נמצא.", 404);
+    await finishPayment(c, (await byId(c.db, row.order_id))!, id);
+    return json({ ok: true });
+  }
+
   const token = (request.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
   const order = /^[0-9a-f]{64}$/.test(token) ? await byToken(c.db, token) : null;
   if (!order) return fail("הקישור לא תקין. כדאי לפתוח אותו שוב מהמייל האחרון שקיבלת.", 404);
   const stage = STAGES[order.stage];
-  const provider = activeProvider(c.env, c.host);
+  const provider = activeProvider(c.env, c.host, c.on);
 
   if (request.method === "GET" && path === "/project") return json({ ok: true, project: await projectView(c, order) });
 
@@ -148,15 +174,15 @@ async function clientRoute(request: Request, url: URL, c: Ctx): Promise<Response
     const pulse = pulseOf(order.stage)!;
     await logEvent(c.db, order.id, "client", `אישר את שלב ${pulse + 1} ואת תנאיו`, `${PAYMENT_FOR[pulse].buys} ${amountOf(order, pulse)} ₪. תנאים מיום ${CONSENT_VERSION}`, c.now);
     if (!provider) return json({ ok: true, closed: true });
-    const redirect = await openPayment(c.db, provider, order, method, (id) => `${c.origin}/services/business-website/project/?paid=${id}#${order.token}`, c.now);
+    const redirect = await openPayment(c.db, provider, order, method, { back: (id) => `${c.origin}/services/business-website/project/?paid=${id}`, callback: `${c.origin}${API}/callback` }, c.now);
     return redirect ? json({ ok: true, redirect }) : fail("אמצעי התשלום הזה לא זמין כרגע.", 409);
   }
   if (path === "/paid" && request.method === "POST") {
     if (!provider) return fail("אין כרגע תשלום פתוח.", 409);
-    const r = await settle(c.db, provider, order, line((await body()).id, 40), c.now);
-    if (r.ok) await afterPayment(c, r.order, r.payment.pulse);
-    else if (r.reason === "mismatch") await mailOded(c, order, "סכום ששולם לא תואם, צריך לבדוק");
-    else if (r.reason === "not_paid" || r.reason === "unknown") return fail("התשלום לא הושלם, ולא חויבת. אפשר לנסות שוב.", 402);
+    const why = await finishPayment(c, order, line((await body()).id, 40));
+    if (why === "unknown") return fail("התשלום לא נמצא.", 404);
+    // The clearing company may confirm a few seconds late, so nobody is told "you were not charged" as a fact.
+    if (why === "not_paid") return json({ ok: true, waiting: true, project: await projectView(c, order) });
     return json({ ok: true, project: await projectView(c, (await byId(c.db, order.id))!) });
   }
 
@@ -255,7 +281,7 @@ async function textsFrom(b: Record<string, unknown>) {
 }
 
 async function projectView(c: Ctx, o: OrderRow) {
-  const provider = activeProvider(c.env, c.host);
+  const provider = activeProvider(c.env, c.host, c.on);
   const files = await listFiles(c.db, o.id);
   const pays = await listPayments(c.db, o.id);
   const pulse = pulseOf(o.stage);
@@ -272,6 +298,7 @@ async function projectView(c: Ctx, o: OrderRow) {
     paid: pays.filter((p) => p.status === "PAID").map((p) => p.pulse),
     due: pulse === null ? null : { pulse, amount: amountOf(o, pulse) },
     payments: provider ? (provider.id === "simulation" ? "simulation" : "open") : "closed",
+    methods: provider ? provider.methods : METHODS.map((m) => m.id),
     texts: o.texts ? JSON.parse(o.texts) : null,
     files: files.map((f) => ({ id: f.id, name: f.name, kind: f.kind, size: f.size, done: !!f.done })),
     url: o.stage.startsWith("full") || o.stage === "pay3" || o.stage === "launch" ? o.full_url : o.sketch_url,
@@ -297,11 +324,15 @@ async function adminRoute(request: Request, url: URL, c: Ctx): Promise<Response>
     return new Response(obj.body, { headers: { "Content-Type": "application/octet-stream", "Content-Length": String(obj.size), "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(f.name)}`, "Cache-Control": "no-store" } });
   }
   if (request.method === "GET") {
-    if (!id) return html(adminList(await listOrders(c.db)));
+    if (!id) return html(adminList(await listOrders(c.db), { on: c.on, ready: invoice4uReady(c.env), live: c.env.I4U_ENV === "live" }));
     const order = await byId(c.db, id);
     return order ? html(await adminDetail(c.db, order, c.origin, url.searchParams.get("msg"))) : html("לא נמצא", 404);
   }
   const form = await request.formData();
+  if (form.get("act") === "switch") {
+    await setPayments(c.db, form.get("to") === "on" && form.get("sure") === "1");
+    return Response.redirect(`${c.origin}/admin/site-orders`, 303);
+  }
   const order = await byId(c.db, id);
   if (!order) return html("לא נמצא", 404);
   const back = (msg: string) => Response.redirect(`${c.origin}/admin/site-orders?id=${order.id}&msg=${encodeURIComponent(msg)}`, 303);
@@ -356,9 +387,12 @@ const DAY = 86_400_000;
 export async function runSiteOrdersDaily(env: SiteOrdersEnv, deps: Deps, origin = "https://al-haasfalt.com"): Promise<{ reminded: number; held: number; purged: number }> {
   await ensureTables(env.DB);
   const at = deps.now?.() ?? new Date();
-  const c: Ctx = { env, deps, db: env.DB, origin, host: new URL(origin).hostname, now: at.toISOString() };
+  const c: Ctx = { env, deps, db: env.DB, origin, host: new URL(origin).hostname, now: at.toISOString(), on: await paymentsOn(env.DB) };
   const done = { reminded: 0, held: 0, purged: 0 };
-  const open = !!activeProvider(env, c.host);
+  const open = !!activeProvider(env, c.host, c.on);
+  // Paid, but the notice never came and the tab was closed: found here.
+  const lost = await c.db.prepare(`SELECT id, order_id FROM site_order_payments WHERE status = 'OPEN' AND provider LIKE 'invoice4u:%' AND created_at > ?`).bind(new Date(at.getTime() - 3 * DAY).toISOString()).all<{ id: string; order_id: string }>();
+  for (const p of lost.results) await finishPayment(c, (await byId(c.db, p.order_id))!, p.id).catch((e) => console.error("[site-orders] check", e instanceof Error ? e.message : e));
   const { results } = await c.db.prepare(`SELECT * FROM site_orders WHERE files_purged_at IS NULL ORDER BY created_at LIMIT 500`).bind().all<OrderRow>();
   for (const o of results) {
     // Nobody is reminded to pay while there is no way to pay.

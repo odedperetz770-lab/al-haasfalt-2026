@@ -1,16 +1,14 @@
 /**
- * Payments for website orders, behind one small interface.
- *
- * Today no provider is connected: the buttons are shown, an order is saved, and nobody is charged.
- * When the Israeli card + Bit provider arrives, write one PaymentProvider for it and return it from
- * activeProvider(). Nothing else in the flow changes.
+ * Payments for website orders, behind one small interface. Invoice4U is the provider; it is used only when its
+ * key is set AND the switch on the admin screen is on. Otherwise the buttons are shown and nobody is charged.
  *
  * Rules a provider must keep:
  *  - `start` gets the amount from the stored order. The browser never sends an amount.
  *  - `confirm` asks the PROVIDER'S server whether the money arrived (never trusts the return URL),
  *    and gives back the amount that was really paid. settle() compares it with the order.
  */
-import { pulseOf } from "../../data/site-order.ts";
+import { PAYMENT_FOR, pulseOf } from "../../data/site-order.ts";
+import { createInvoice4uCheckout, findInvoice4uCharge, invoice4uMethods, invoice4uReady, RECEIPT, type Invoice4uEnv } from "../invoice4u.ts";
 import { advance, logEvent, type Db, type OrderRow, type PaymentRow } from "./db.ts";
 
 export const METHODS = [
@@ -24,11 +22,12 @@ export interface PaymentProvider {
   id: string;
   methods: readonly Method[];
   /** Opens a payment page at the provider. `ref` is the provider's own number for it. */
-  start(a: { order: OrderRow; pulse: number; amount: number; method: Method; paymentId: string; returnUrl: string }): Promise<{ ref: string; redirectUrl: string }>;
-  confirm(payment: PaymentRow): Promise<{ paid: boolean; amount: number; currency: string }>;
+  /** Takes money for real. False only for the simulation. */
+  start(a: { order: OrderRow; pulse: number; amount: number; method: Method; paymentId: string; returnUrl: string; callbackUrl: string }): Promise<{ ref: string; redirectUrl: string }>;
+  confirm(payment: PaymentRow, now: string): Promise<{ paid: boolean; amount: number; currency: string; warning?: string }>;
 }
 
-export interface PaymentEnv {
+export interface PaymentEnv extends Invoice4uEnv {
   /** "simulation" walks the whole flow with no money, for previews only. Anything else = closed. */
   SITE_ORDERS_PAYMENTS?: string;
 }
@@ -45,20 +44,56 @@ const simulation: PaymentProvider = {
   },
 };
 
-export function activeProvider(env: PaymentEnv, host: string): PaymentProvider | null {
-  // >>> the card + Bit provider goes here <<<
+const invoice4u = (env: PaymentEnv): PaymentProvider => ({
+  id: "invoice4u",
+  methods: invoice4uMethods(env),
+  async start({ order, pulse, amount, method, paymentId, returnUrl, callbackUrl }) {
+    const { url, traceId } = await createInvoice4uCheckout(env, {
+      amount,
+      description: `אתר לעסק, תשלום ${pulse + 1} מתוך 3: ${PAYMENT_FOR[pulse as 0].title}`,
+      reference: paymentId,
+      name: order.name,
+      phone: order.phone,
+      email: order.email,
+      returnUrl,
+      callbackUrl,
+      method: method === "bit" ? "bit" : "card",
+    });
+    return { ref: traceId, redirectUrl: url };
+  },
+  async confirm(payment, now) {
+    const c = await findInvoice4uCharge(env, { traceId: payment.ref ?? "", openedAt: payment.created_at, now: Date.parse(now) });
+    if (!c) return { paid: false, amount: 0, currency: "ILS" };
+    const warning =
+      env.I4U_DOCS === "on" && c.documentType !== RECEIPT
+        ? c.documentType === null ? "התשלום עבר, אבל לא הופקה קבלה" : `הופק מסמך מסוג ${c.documentType} במקום קבלה. עוסק פטור לא מוציא חשבונית מס`
+        : undefined;
+    return { paid: true, amount: c.amount, currency: c.currency, warning };
+  },
+});
+
+/** The switch lives in the database, so Oded stops payments from his screen without a deploy. Off until he turns it on. */
+export async function paymentsOn(db: Db): Promise<boolean> {
+  return (await db.prepare(`SELECT value FROM site_order_settings WHERE name = 'payments'`).bind().first<{ value: string }>())?.value === "on";
+}
+export async function setPayments(db: Db, on: boolean): Promise<void> {
+  await db.prepare(`INSERT INTO site_order_settings (name, value) VALUES ('payments', ?) ON CONFLICT(name) DO UPDATE SET value = excluded.value`).bind(on ? "on" : "off").run();
+}
+
+export function activeProvider(env: PaymentEnv, host: string, on: boolean): PaymentProvider | null {
+  if (on && invoice4uReady(env)) return invoice4u(env);
   if (env.SITE_ORDERS_PAYMENTS === "simulation" && !/(^|\.)al-haasfalt\.com$/i.test(host)) return simulation;
   return null;
 }
 
 export const amountOf = (order: OrderRow, pulse: number): number => (JSON.parse(order.pay_amounts) as number[])[pulse];
 
-export async function openPayment(db: Db, provider: PaymentProvider, order: OrderRow, method: Method, returnUrl: (paymentId: string) => string, now: string): Promise<string | null> {
+export async function openPayment(db: Db, provider: PaymentProvider, order: OrderRow, method: Method, urls: { back: (paymentId: string) => string; callback: string }, now: string): Promise<string | null> {
   const pulse = pulseOf(order.stage);
   if (pulse === null || !provider.methods.includes(method)) return null;
   const amount = amountOf(order, pulse);
   const paymentId = crypto.randomUUID();
-  const { ref, redirectUrl } = await provider.start({ order, pulse, amount, method, paymentId, returnUrl: returnUrl(paymentId) });
+  const { ref, redirectUrl } = await provider.start({ order, pulse, amount, method, paymentId, returnUrl: urls.back(paymentId), callbackUrl: urls.callback });
   await db
     .prepare(`INSERT INTO site_order_payments (id, order_id, pulse, amount, provider, ref, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 'OPEN', ?)`)
     .bind(paymentId, order.id, pulse, amount, `${provider.id}:${method}`, ref, now)
@@ -66,20 +101,33 @@ export async function openPayment(db: Db, provider: PaymentProvider, order: Orde
   return redirectUrl;
 }
 
-export type Settled = { ok: true; order: OrderRow; payment: PaymentRow } | { ok: false; reason: "unknown" | "not_paid" | "mismatch" | "already" };
+export type Settled = { ok: true; order: OrderRow; payment: PaymentRow; warning?: string } | { ok: false; reason: "unknown" | "not_paid" | "mismatch" | "already" | "twice" };
 
 /** Money → next stage. Called from the return page and from the provider's notice; whichever comes first wins. */
 export async function settle(db: Db, provider: PaymentProvider, order: OrderRow, paymentId: string, now: string): Promise<Settled> {
   const payment = await db.prepare(`SELECT * FROM site_order_payments WHERE id = ? AND order_id = ?`).bind(paymentId, order.id).first<PaymentRow>();
   if (!payment) return { ok: false, reason: "unknown" };
-  if (payment.status === "PAID" || pulseOf(order.stage) !== payment.pulse) return { ok: false, reason: "already" };
-  const fact = await provider.confirm(payment);
+  if (payment.status !== "OPEN") return { ok: false, reason: "already" };
+  const fact = await provider.confirm(payment, now);
+  if (pulseOf(order.stage) !== payment.pulse) {
+    // Two payment pages were opened and both were paid: nothing moves, and Oded returns the second one.
+    if (!fact.paid) return { ok: false, reason: "already" };
+    const first = await db.prepare(`UPDATE site_order_payments SET status = 'EXTRA', paid_at = ? WHERE id = ? AND status = 'OPEN'`).bind(now, payment.id).run();
+    if (!first.meta?.changes) return { ok: false, reason: "already" };
+    await logEvent(db, order.id, "system", "התקבל תשלום מיותר, צריך להחזיר", `${fact.amount} ₪ על תשלום ${payment.pulse + 1}`, now);
+    return { ok: false, reason: "twice" };
+  }
   if (!fact.paid) return { ok: false, reason: "not_paid" };
   if (fact.currency !== "ILS" || Math.abs(fact.amount - payment.amount) > 0.05) {
     await logEvent(db, order.id, "system", "סכום ששולם לא תואם להזמנה", `${fact.amount} ${fact.currency} במקום ${payment.amount} ILS`, now);
     return { ok: false, reason: "mismatch" };
   }
-  return record(db, order, payment, now);
+  const done = await record(db, order, payment, now);
+  if (done.ok && fact.warning) {
+    await logEvent(db, order.id, "system", "צריך לבדוק את המסמך", fact.warning, now);
+    return { ...done, warning: fact.warning };
+  }
+  return done;
 }
 
 async function record(db: Db, order: OrderRow, payment: PaymentRow, now: string): Promise<Settled> {

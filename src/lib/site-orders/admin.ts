@@ -20,7 +20,7 @@ button{min-height:50px;margin-top:14px;padding:0 24px;border:2px solid #3f4a28;b
 @media(max-width:640px){dl{grid-template-columns:1fr}dd{border:0;padding-top:0}th{display:none}td{display:block;padding:4px 0;border:0}tr{display:block;padding:14px 0;border-top:1px solid #cfcdc6}}
 </style></head><body><main>${body}</main></body></html>`;
 
-export function adminList(orders: OrderRow[]): string {
+export function adminList(orders: OrderRow[], pay: { on: boolean; ready: boolean; live: boolean }): string {
   const group = (title: string, rows: OrderRow[]) =>
     rows.length
       ? `<h2>${title} (${rows.length})</h2><table><tr><th>לקוח</th><th>שלב</th><th>עודכן</th><th></th></tr>${rows
@@ -33,7 +33,10 @@ export function adminList(orders: OrderRow[]): string {
     group("מחכים לך", orders.filter((o) => owes(o) || (!ended(o) && !waitsForClient(o.stage)))) +
     group("מחכים ללקוח", orders.filter((o) => waitsForClient(o.stage))) +
     group("הסתיימו", orders.filter((o) => ended(o) && !owes(o)));
-  return frame("הזמנות אתרים", `<h1>הזמנות אתרים</h1>${body || "<p>עוד אין הזמנות.</p>"}`);
+  const sw = !pay.ready
+    ? "<p>התשלום המקוון עוד לא מחובר. לחצני התשלום מוצגים, ואף אחד לא מחויב.</p>"
+    : `<p>התשלום המקוון <strong>${pay.on ? "פתוח" : "סגור"}</strong>, ${pay.live ? "מסוף אמיתי" : "סביבת בדיקה, בלי כסף אמיתי"}.</p><form method="post" action="/admin/site-orders"><input type="hidden" name="act" value="switch"><input type="hidden" name="to" value="${pay.on ? "off" : "on"}">${pay.on ? "" : `<label class="check"><input type="checkbox" name="sure" value="1"> לפתוח תשלומים ללקוחות</label>`}<button class="line">${pay.on ? "לסגור תשלומים עכשיו" : "לפתוח תשלומים"}</button></form>`;
+  return frame("הזמנות אתרים", `<h1>הזמנות אתרים</h1><div class="now">${sw}</div>${body || "<p>עוד אין הזמנות.</p>"}`);
 }
 
 /** Everything needed to build the site, as plain text to paste into Claude. */

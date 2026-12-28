@@ -6,7 +6,7 @@
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ServiceSchema from "../../components/ServiceSchema.astro";
-import { ADDONS, BW_PATH, contactHref, DEMOS, demoHref, OFFER, PULSE_LABELS, pulses, START_PATH, TERMS_PATH } from "../../data/business-website";
+import { ADDONS, BW_LISTED, BW_PATH, contactHref, DEMOS, demoHref, OFFER, PULSE_LABELS, pulses, START_PATH, TERMS_PATH } from "../../data/business-website";
 
 const nis = (n: number) => `${n.toLocaleString("en-US")} ₪`;
 const price = nis(OFFER.basePrice);
@@ -54,7 +54,7 @@ const compare = [
   },
   {
     title: "על האספלט",
-    price: `${price} כולל מע״מ`,
+    price: `${price}, מחיר סופי`,
     note: "פחות מ-50 ₪ לחודש בשנתיים הראשונות",
     rows: ["האתר והדומיין בבעלותך המלאה", "תשלום ב-3 פעימות, לפי ההתקדמות", "חיבור ל-Google Search Console כלול"],
     ours: true,
@@ -69,7 +69,7 @@ const priceList = [
 ];
 
 const noHidden = [
-  "המחיר כולל מע״מ, בלי הפתעות בסוף.",
+  "המחיר סופי, בלי הפתעות בסוף.",
   "בלי תשלום חודשי במשך שנתיים ובלי חידוש אוטומטי.",
   "האתר והדומיין שלך, לא בשכירות.",
   "בלי התחייבות להמשך: אפשר לעצור אחרי הסקיצה, ואז משלמים רק את התשלום הראשון.",
@@ -84,9 +84,9 @@ const steps = [
 ];
 
 const faq = [
-  { q: "מה קורה אחרי שנתיים?", a: `אתם מחליטים אם להמשיך. חידוש לשנתיים נוספות, דומיין ואחסון יחד, עולה ${OFFER.renewal} ₪ כולל מע״מ. אפשר גם להוסיף אותן כבר בהזמנה ב-150 ₪. אין חידוש אוטומטי.` },
+  { q: "מה קורה אחרי שנתיים?", a: `אתם מחליטים אם להמשיך. חידוש לשנתיים נוספות, דומיין ואחסון יחד, עולה ${OFFER.renewal} ₪. אפשר גם להוסיף אותן כבר בהזמנה ב-150 ₪. אין חידוש אוטומטי.` },
   { q: "כמה זמן זה לוקח?", a: "עד שבועיים לסקיצה ראשונה, מהרגע שהחומרים אצלנו. משם הקצב תלוי בעיקר במהירות שבה אתם עונים עם הערות." },
-  { q: "אפשר לעדכן פרטים אחרי שהאתר עלה?", a: `כן. עד ${OFFER.freeUpdatesPerYear} עדכונים קטנים בשנה כלולים במחיר: טלפון, כתובת, מייל, שעות פעילות, תיקון משפט או מחיר קיים, והחלפה של עד 3 תמונות. כל מייל עם בקשות נספר כעדכון אחד, גם אם יש בו כמה תיקונים. עדכון קטן נוסף עולה ${OFFER.extraUpdate} ₪ כולל מע״מ. עמוד חדש, שינוי עיצוב או כתיבת טקסטים חדשים הם עבודה נפרדת, במחיר שמאשרים מראש. טעות שלנו מתוקנת תמיד בחינם.` },
+  { q: "אפשר לעדכן פרטים אחרי שהאתר עלה?", a: `כן. עד ${OFFER.freeUpdatesPerYear} עדכונים קטנים בשנה כלולים במחיר: טלפון, כתובת, מייל, שעות פעילות, תיקון משפט או מחיר קיים, והחלפה של עד 3 תמונות. כל מייל עם בקשות נספר כעדכון אחד, גם אם יש בו כמה תיקונים. עדכון קטן נוסף עולה ${OFFER.extraUpdate} ₪. עמוד חדש, שינוי עיצוב או כתיבת טקסטים חדשים הם עבודה נפרדת, במחיר שמאשרים מראש. טעות שלנו מתוקנת תמיד בחינם.` },
   { q: "על איזו פלטפורמה האתר נבנה?", a: "האתר נבנה בקוד, במיוחד לעסק שלכם, ולא על וורדפרס או Wix. לכן אין תוספים שצריך לעדכן, אין מנוי לפלטפורמה, והאתר נטען מהר. הקבצים שלכם, ואפשר להעביר אותם לכל חברת אחסון." },
   { q: "האתר מאובטח?", a: "האתר יושב על הרשת של Cloudflare, מחברות התשתית והאבטחה הגדולות בעולם. זה כולל חיבור מוצפן (SSL) והגנה מפני מתקפות עומס. באתר תדמית גם אין סליקה ואין פרטי אשראי, ולכן יש פחות מה לתקוף." },
   { q: "של מי האתר והדומיין?", a: "שלכם. אם תרצו לעבור למקום אחר, אתם לוקחים אותם איתכם." },
@@ -105,7 +105,7 @@ const faqSchema = {
 <BaseLayout title="אתר תדמית לעסק, כולל דומיין ואחסון | על האספלט"
   image="/images/business-website/og.jpg"
   ogImageWidth={1200}
-  ogImageHeight={630} description={description} titleExact nextStep={false} quietChrome>
+  ogImageHeight={630} description={description} titleExact nextStep={false} quietChrome noIndex={!BW_LISTED}>
   <ServiceSchema name="אתר תדמית לעסק" description={description} url={BW_PATH} price={String(OFFER.basePrice)} extra={{ serviceType: "בניית אתר תדמית", inLanguage: "he-IL" }} />
   <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
 
@@ -114,7 +114,7 @@ const faqSchema = {
       <div class="bw-wrap bw-hero__grid">
         <h1 id="bw-title">אתר תדמית שמוכר בשבילך</h1>
         <div>
-          <p class="bw-price"><strong>{price}</strong> <span>כולל מע״מ, לשנתיים</span></p>
+          <p class="bw-price"><strong>{price}</strong> <span>מחיר סופי, לשנתיים</span></p>
           <p class="bw-punch">פחות מ-50 ₪ לחודש. בלי מנוי, בלי עלויות נסתרות ובלי התחייבות.</p>
           <div class="bw-cta">
             <a class="bw-btn" href="#order">אני רוצה אתר כזה</a>
@@ -224,7 +224,7 @@ const faqSchema = {
           <div class="bw-scope__out">
             <h3>מה לא כלול</h3>
             <ul>{excluded.map((x) => <li>{x}</li>)}</ul>
-            <p><strong>אחרי השנתיים הראשונות:</strong> {OFFER.renewal} ₪ כולל מע״מ לשנתיים נוספות, דומיין ואחסון יחד. רק אם תבחרו להמשיך.</p>
+            <p><strong>אחרי השנתיים הראשונות:</strong> {OFFER.renewal} ₪ לשנתיים נוספות, דומיין ואחסון יחד. רק אם תבחרו להמשיך.</p>
           </div>
         </div>
       </div>
@@ -291,7 +291,7 @@ const faqSchema = {
           <p class="bw-sum__line"><span>אתר תדמית</span><strong>{price}</strong></p>
           {ADDONS.map((a) => <p class="bw-sum__line" data-line={a.id} hidden><span>{a.title}</span><strong>+ {nis(a.price)}</strong></p>)}
           <p class="bw-sum__line bw-sum__none" data-none><span>בלי תוספות</span></p>
-          <p class="bw-sum__total" aria-live="polite">סה״כ לתשלום <strong data-total>{price}</strong> <span>כולל מע״מ, ב-3 פעימות:</span></p>
+          <p class="bw-sum__total" aria-live="polite">סה״כ לתשלום <strong data-total>{price}</strong> <span>מחיר סופי, ב-3 פעימות:</span></p>
           <ol>
             {base.map((amount, i) => <li><span>{PULSE_LABELS[i]}</span><strong data-pulse={i}>{nis(amount)}</strong></li>)}
           </ol>
@@ -307,7 +307,7 @@ const faqSchema = {
       <div class="bw-wrap bw-brief__grid">
         <div>
           <h2 id="bw-list-title">המחירון המלא</h2>
-          <p class="bw-lead">אלה כל המחירים שיש, כולם כוללים מע״מ. אם זה לא כתוב כאן, לא נגבה עליו כסף בלי שאישרתם אותו מראש ובכתב.</p>
+          <p class="bw-lead">אלה כל המחירים שיש, וכולם סופיים. אם זה לא כתוב כאן, לא נגבה עליו כסף בלי שאישרתם אותו מראש ובכתב.</p>
         </div>
         <ul>{priceList.map((r) => <li><span>{r.t}<small>{r.must}</small></span><strong>{r.p}</strong></li>)}</ul>
       </div>

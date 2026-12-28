@@ -72,7 +72,7 @@ export function mountProject(root: HTMLElement) {
     return `<h2>תשלום ${pulse + 1} מתוך 3: ${nis(amount)}</h2>
       <p><b>מה מקבלים:</b> ${PAYMENT_FOR[pulse as 0].buys}</p>
       <label class="so-check"><input type="checkbox" data-agree><span>אני מאשר את השלב הזה ואת <a href="/services/business-website/terms/" target="_blank" rel="noopener">תנאי התשלום, העצירה וההחזר</a>. האישור הוא לשלב הזה בלבד.</span></label>
-      <div class="p-methods"><button class="so-btn" data-pay="card">כרטיס אשראי<small>כל הכרטיסים</small></button><button class="so-btn" data-pay="bit">ביט<small>מהטלפון</small></button><button class="so-btn so-btn--line" data-pay="paypal">PayPal</button></div>
+      <div class="p-methods">${p.methods.map((m: string) => `<button class="so-btn${m === "paypal" ? " so-btn--line" : ""}" data-pay="${m}">${{ card: "כרטיס אשראי", bit: "ביט", paypal: "PayPal" }[m]}</button>`).join("")}</div>
       <p class="p-safe">פרטי הכרטיס לא נשמרים אצלנו. מקלידים אותם רק בעמוד המאובטח של חברת הסליקה.</p>
       ${p.payments === "simulation" ? `<p class="so-note"><b>הדמיה.</b> הכפתורים מעבירים לשלב הבא בלי לחייב.</p>` : ""}
       <p class="so-hint" style="margin-top:14px">לא רוצים להמשיך? לא משלמים, וזהו. ${pulse ? "מה שכבר שולם מכסה עבודה שכבר נעשתה." : ""}</p>`;
@@ -297,7 +297,14 @@ export function mountProject(root: HTMLElement) {
       if (paid) {
         history.replaceState(null, "", location.pathname + location.hash);
         try {
-          return show((await call("POST", "/paid", { id: paid })).project);
+          let r = await call("POST", "/paid", { id: paid });
+          for (let n = 0; r.waiting && n < 5; n++) {
+            await new Promise((ok) => setTimeout(ok, 3000));
+            r = await call("POST", "/paid", { id: paid });
+          }
+          show(r.project);
+          if (r.waiting) say("עוד לא קיבלנו אישור מחברת הסליקה. אם שילמת, לא משלמים שוב: האישור יגיע במייל. אם יצאת לפני התשלום, אפשר לנסות עכשיו.", "so-note");
+          return;
         } catch (e) {
           show((await call("GET", "/project")).project);
           return say((e as Error).message);

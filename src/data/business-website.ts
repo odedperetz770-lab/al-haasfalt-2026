@@ -4,6 +4,11 @@
  * (that file feeds PayPal and the schema price range). Stage 2 moves them there.
  */
 export const BW_PATH = "/services/business-website/";
+/**
+ * false = live at its address for Oded to test, but not in the menus, the service lists or the sitemap, and noindex.
+ * Turn to true to open the service to the public (28.12.2026).
+ */
+export const BW_LISTED: boolean = false;
 export const START_PATH = `${BW_PATH}start/`;
 export const TERMS_PATH = `${BW_PATH}terms/`;
 /** The questionnaire, opened with what was already chosen on the sales page. */
@@ -75,7 +80,7 @@ export function contactHref(style?: string | null, addonIds: readonly string[] =
     ...(demo ? [`סגנון שאהבתי: ${demo.name} (${demo.field})`] : []),
     ...(extras.length ? [`תוספות: ${extras.map((a) => a.title).join(", ")}`] : []),
     ...BRIEF.filter((b) => briefIds.includes(b.id)).map((b) => b.label),
-    `מחיר שהוצג: ${orderTotal(addonIds).toLocaleString("en-US")} ₪ כולל מע״מ`,
+    `מחיר שהוצג: ${orderTotal(addonIds).toLocaleString("en-US")} ₪, מחיר סופי`,
     "תחום העסק ואזור הפעילות: ",
   ];
   return `/contact/?service=business-website&message=${encodeURIComponent(lines.join("\n"))}`;

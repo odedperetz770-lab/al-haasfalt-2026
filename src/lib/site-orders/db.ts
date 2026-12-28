@@ -70,7 +70,7 @@ export interface PaymentRow {
   amount: number;
   provider: string;
   ref: string | null;
-  status: "OPEN" | "PAID";
+  status: "OPEN" | "PAID" | "EXTRA";
   created_at: string;
   paid_at: string | null;
 }
@@ -82,7 +82,7 @@ const TABLES = [
     waiting_since TEXT NOT NULL, nudges INTEGER NOT NULL DEFAULT 0, on_hold INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, live_at TEXT, build_started_at TEXT, refund_due INTEGER NOT NULL DEFAULT 0, refunded_at TEXT, files_purged_at TEXT)`,
   `CREATE TABLE IF NOT EXISTS site_order_files (id TEXT PRIMARY KEY, order_id TEXT NOT NULL, kind TEXT NOT NULL, name TEXT NOT NULL, type TEXT NOT NULL, size INTEGER NOT NULL, r2_key TEXT NOT NULL, upload_id TEXT, parts TEXT NOT NULL DEFAULT '{}', done INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS site_order_events (order_id TEXT NOT NULL, at TEXT NOT NULL, who TEXT NOT NULL, what TEXT NOT NULL, detail TEXT)`,
-  // One PAID row per payment of an order: the primary key is what stops a double charge from counting twice.
+  `CREATE TABLE IF NOT EXISTS site_order_settings (name TEXT PRIMARY KEY, value TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS site_order_payments (id TEXT PRIMARY KEY, order_id TEXT NOT NULL, pulse INTEGER NOT NULL, amount INTEGER NOT NULL, provider TEXT NOT NULL, ref TEXT, status TEXT NOT NULL, created_at TEXT NOT NULL, paid_at TEXT)`,
 ];
 const ready = new WeakSet<object>();
