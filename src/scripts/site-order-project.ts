@@ -69,9 +69,9 @@ export function mountProject(root: HTMLElement) {
   /* ---------- the one thing to do now ---------- */
   const pay = () => {
     const { pulse, amount } = p.due;
-    return `<h2>תשלום ${pulse + 1} מתוך 3: ${nis(amount)}</h2>
-      <p><b>מה מקבלים:</b> ${PAYMENT_FOR[pulse as 0].buys}</p>
-      <label class="so-check"><input type="checkbox" data-agree><span>אני מאשר את השלב הזה ואת <a href="/services/business-website/terms/" target="_blank" rel="noopener">תנאי התשלום, העצירה וההחזר</a>. האישור הוא לשלב הזה בלבד.</span></label>
+    return `<h2>${p.prepaid ? "תשלום מלא מראש" : `תשלום ${pulse + 1} מתוך 3`}: ${nis(amount)}</h2>
+      <p><b>מה מקבלים:</b> ${p.prepaid ? PAYMENT_FOR.map((x) => x.buys).join(" ") : PAYMENT_FOR[pulse as 0].buys}</p>
+      <label class="so-check"><input type="checkbox" data-agree><span>${p.prepaid ? "אני מאשר את ההזמנה ואת" : "אני מאשר את השלב הזה ואת"} <a href="/services/business-website/terms/" target="_blank" rel="noopener">תנאי התשלום, העצירה וההחזר</a>. ${p.prepaid ? "ידוע לי שאם אעצור, יוחזר לי החלק של השלבים שהעבודה עליהם עוד לא התחילה." : "האישור הוא לשלב הזה בלבד."}</span></label>
       <div class="p-methods">${p.methods.map((m: string) => `<button class="so-btn${m === "paypal" ? " so-btn--line" : ""}" data-pay="${m}">${{ card: "כרטיס אשראי", bit: "ביט", paypal: "PayPal" }[m]}</button>`).join("")}</div>
       <p class="p-safe">פרטי הכרטיס לא נשמרים אצלנו. מקלידים אותם רק בעמוד המאובטח של חברת הסליקה.</p>
       ${p.payments === "simulation" ? `<p class="so-note"><b>הדמיה.</b> הכפתורים מעבירים לשלב הבא בלי לחייב.</p>` : ""}
@@ -113,7 +113,7 @@ export function mountProject(root: HTMLElement) {
       ${p.note ? `<p class="so-note">${esc(p.note).replace(/\n/g, "<br>")}</p>` : ""}
       <p style="margin-block:18px"><a class="so-btn" href="${esc(p.url)}" target="_blank" rel="noopener">${sketch ? "לפתוח את הסקיצה" : "לפתוח את האתר"}</a></p>
       <p>${sketch ? "כדאי לראות גם בטלפון וגם במחשב." : "כדאי לבדוק טלפון, שעות, כתובת וכל שם."}</p>
-      <div class="p-block"><h3>הכול טוב?</h3><p>האישור לא מחייב תשלום. התשלום הבא, ${nis(p.amounts[sketch ? 1 : 2])}, נפתח אחריו, ורק אם רוצים להמשיך.</p><p style="margin-top:14px"><button class="so-btn" data-approve>${sketch ? "לאשר את הסקיצה" : "לאשר את האתר"}</button></p></div>
+      <div class="p-block"><h3>הכול טוב?</h3><p>${p.prepaid ? "הכול כבר שולם. אחרי האישור ממשיכים ישר לשלב הבא." : `האישור לא מחייב תשלום. התשלום הבא, ${nis(p.amounts[sketch ? 1 : 2])}, נפתח אחריו, ורק אם רוצים להמשיך.`}</p><p style="margin-top:14px"><button class="so-btn" data-approve>${sketch ? "לאשר את הסקיצה" : "לאשר את האתר"}</button></p></div>
       <div class="p-block"><h3>יש הערות?</h3>
         <p class="so-hint">${p.round ? "סבב התיקונים שכלול במחיר כבר נוצל. כתבו מה חסר, ונגיד מראש אם יש לזה מחיר. טעות שלנו מתקנים תמיד בחינם." : "סבב תיקונים אחד כלול. כדאי לרכז הכול יחד."}</p>
         <label class="so-field"><span>מה לתקן</span><textarea data-notes maxlength="4000" placeholder="למשל: להגדיל את הטלפון, להחליף את התמונה הראשונה"></textarea></label>
@@ -138,7 +138,7 @@ export function mountProject(root: HTMLElement) {
     !p.canStop
       ? ""
       : `<details class="p-stop"><summary>רוצים לעצור כאן?</summary>
-        <p>אפשר לעצור בכל שלב, בלי להסביר. לא משלמים יותר כלום. ${!p.paid.length ? "עוד לא שילמת, אז אין מה להחזיר." : p.refund ? `<b>יוחזרו לך ${nis(p.refund)}</b>, כי העבודה על השלב הזה עוד לא התחילה.${p.paid.length > 1 ? " התשלומים שלפניו כיסו עבודה שכבר נעשתה." : ""}` : "מה ששולם עד עכשיו מכסה עבודה שכבר התחילה, ולא מוחזר."}</p>
+        <p>אפשר לעצור בכל שלב, בלי להסביר. לא משלמים יותר כלום. ${!p.paid.length ? "עוד לא שילמת, אז אין מה להחזיר." : p.refund ? p.prepaid ? `<b>יוחזרו לך ${nis(p.refund)}</b>, החלק של השלבים שהעבודה עליהם עוד לא התחילה.` : `<b>יוחזרו לך ${nis(p.refund)}</b>, כי העבודה על השלב הזה עוד לא התחילה.${p.paid.length > 1 ? " התשלומים שלפניו כיסו עבודה שכבר נעשתה." : ""}` : "מה ששולם עד עכשיו מכסה עבודה שכבר התחילה, ולא מוחזר."}</p>
         <label class="so-check"><input type="checkbox" data-sure><span>אני רוצה לעצור את הפרויקט. אי אפשר לבטל את העצירה</span></label>
         <p style="padding-bottom:14px"><button class="so-btn so-btn--line" data-stop>לעצור את הפרויקט</button></p></details>`;
 
@@ -152,7 +152,7 @@ export function mountProject(root: HTMLElement) {
       ${p.stage === "stopped" ? "" : `<p class="p-steps-now">שלב ${step} מתוך 7: ${STEPS[step - 1]}</p><ol class="p-steps">${STEPS.map((s, i) => `<li ${i + 1 < step || p.stage === "live" ? "data-done" : ""} ${i + 1 === step ? 'aria-current="step"' : ""}><span>${s}</span></li>`).join("")}</ol>`}
       <p data-msg role="alert" hidden></p>
       <section class="p-now">${body}</section>
-      <section class="so-sum"><h3>התשלומים שלך</h3><ul class="so-lines">${p.amounts.map((n: number, i: number) => `<li><span>${PAYMENT_FOR[i].title}</span><b>${nis(n)}${p.paid.includes(i) ? ", שולם" : ""}</b></li>`).join("")}</ul><p class="so-total"><span>סה״כ, מחיר סופי</span><strong>${nis(p.total)}</strong></p></section>
+      <section class="so-sum"><h3>התשלומים שלך</h3><ul class="so-lines">${p.amounts.filter((n: number, i: number) => !p.prepaid || !i).map((n: number, i: number) => `<li><span>${p.prepaid ? "תשלום מלא מראש, אחרי 7% הנחה" : PAYMENT_FOR[i].title}</span><b>${nis(n)}${p.paid.includes(i) ? ", שולם" : ""}</b></li>`).join("")}</ul><p class="so-total"><span>סה״כ, מחיר סופי</span><strong>${nis(p.total)}</strong></p></section>
       ${stop()}`;
     wire();
     live();

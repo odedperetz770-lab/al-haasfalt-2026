@@ -8,15 +8,15 @@
  */
 import { isAdminAuthorized } from "../admin-session.ts";
 import { checkRateLimit, clientIp, RATE_LIMIT_MESSAGE } from "../rate-limit-d1.ts";
-import { ADDONS, isDemoId, orderTotal, pulses } from "../../data/business-website.ts";
-import { cleanAnswers, CONSENT_VERSION, domainIdeas, dueNudge, pulseOf, PAYMENT_FOR, recommendStyles, refundablePulse, STAGES, waitsForClient, type StageEvent } from "../../data/site-order.ts";
+import { ADDONS, isDemoId, orderTotal, prepaid, pulses } from "../../data/business-website.ts";
+import { cleanAnswers, CONSENT_VERSION, domainIdeas, dueNudge, pulseOf, PAYMENT_FOR, recommendStyles, STAGES, waitsForClient, type StageEvent } from "../../data/site-order.ts";
 import { invoice4uReady, invoice4uReference } from "../invoice4u.ts";
 import type { GenerateEnv } from "../ai-generate.ts";
 import { cleanTexts, domainStatus, draftTexts, suggest } from "./ai.ts";
 import { advance, byId, byToken, createOrder, ensureTables, fileById, listFiles, listOrders, listPayments, logEvent, savePatch, spendAi, type Db, type OrderRow } from "./db.ts";
 import { clientMail, odedMail, type ClientMail } from "./emails.ts";
 import { finishFile, putPart, removeAllFiles, removeFile, startFile, type Bucket, type Out } from "./files.ts";
-import { activeProvider, amountOf, METHODS, openPayment, paymentsOn, setPayments, settle, settleByHand, type Method, type PaymentEnv } from "./payments.ts";
+import { activeProvider, amountOf, isPrepaid, METHODS, openPayment, paymentsOn, refundOf, setPayments, settle, settleByHand, type Method, type PaymentEnv } from "./payments.ts";
 import { adminDetail, adminList } from "./admin.ts";
 
 export interface SiteOrdersEnv extends GenerateEnv, PaymentEnv {
@@ -107,7 +107,7 @@ async function finishPayment(c: Ctx, order: OrderRow, paymentId: string): Promis
 const PAID_MAIL: ClientMail[] = ["paid1", "paid2", "paid3"];
 async function afterPayment(c: Ctx, order: OrderRow, pulse: number): Promise<void> {
   await mailClient(c, order, PAID_MAIL[pulse]);
-  await mailOded(c, order, `תשלום ${pulse + 1} מתוך 3 התקבל`, [`${amountOf(order, pulse)} ₪`, `עכשיו: ${STAGES[order.stage].title}`]);
+  await mailOded(c, order, isPrepaid(order) ? "תשלום מלא מראש התקבל" : `תשלום ${pulse + 1} מתוך 3 התקבל`, [`${amountOf(order, pulse)} ₪`, `עכשיו: ${STAGES[order.stage].title}`]);
 }
 
 /* ---------- client ---------- */
@@ -141,10 +141,11 @@ async function clientRoute(request: Request, url: URL, c: Ctx): Promise<Response
     if (!isDemoId(b.style as string)) return fail("בחרו סגנון.");
     if (b.consent !== true) return fail("צריך לאשר את תנאי ההזמנה.");
     const addons = ADDONS.map((a) => a.id).filter((id) => Array.isArray(b.addons) && b.addons.includes(id));
-    const total = orderTotal(addons);
-    const order = await createOrder(c.db, { name, email, phone, answers, style: b.style as string, addons, total, payAmounts: pulses(total), consent: `${CONSENT_VERSION} ${c.now}` }, c.now);
+    const full = b.plan === "full";
+    const total = full ? prepaid(orderTotal(addons)) : orderTotal(addons);
+    const order = await createOrder(c.db, { name, email, phone, answers, style: b.style as string, addons, total, payAmounts: full ? [total, 0, 0] : pulses(total), consent: `${CONSENT_VERSION} ${c.now}` }, c.now);
     await mailClient(c, order, "order");
-    await mailOded(c, order, "הזמנת אתר חדשה", [answers.what, ...(answers.wish ? [`במילים שלו: ${answers.wish}`] : []), `סה״כ ${total} ₪`]);
+    await mailOded(c, order, "הזמנת אתר חדשה", [answers.what, ...(answers.wish ? [`במילים שלו: ${answers.wish}`] : []), `סה״כ ${total} ₪${full ? ", תשלום מלא מראש בהנחה" : ""}`]);
     return json({ ok: true, token: order.token });
   }
 
@@ -172,7 +173,7 @@ async function clientRoute(request: Request, url: URL, c: Ctx): Promise<Response
     // Every stage is approved separately, in the client's own click, before its payment.
     if (b.agree !== true) return fail("צריך לאשר את השלב לפני התשלום.");
     const pulse = pulseOf(order.stage)!;
-    await logEvent(c.db, order.id, "client", `אישר את שלב ${pulse + 1} ואת תנאיו`, `${PAYMENT_FOR[pulse].buys} ${amountOf(order, pulse)} ₪. תנאים מיום ${CONSENT_VERSION}`, c.now);
+    await logEvent(c.db, order.id, "client", `אישר את שלב ${pulse + 1} ואת תנאיו`, `${isPrepaid(order) ? `תשלום מלא מראש. ${PAYMENT_FOR.map((x) => x.buys).join(" ")}` : PAYMENT_FOR[pulse].buys} ${amountOf(order, pulse)} ₪. תנאים מיום ${CONSENT_VERSION}`, c.now);
     if (!provider) return json({ ok: true, closed: true });
     const redirect = await openPayment(c.db, provider, order, method, { back: (id) => `${c.origin}/services/business-website/project/?paid=${id}`, callback: `${c.origin}${API}/callback` }, c.now);
     return redirect ? json({ ok: true, redirect }) : fail("אמצעי התשלום הזה לא זמין כרגע.", 409);
@@ -247,6 +248,13 @@ async function clientRoute(request: Request, url: URL, c: Ctx): Promise<Response
       const moved = await advance(c.db, order, "approve", c.now, { note: null });
       if (moved) {
         await logEvent(c.db, order.id, "client", isSketch ? "הסקיצה אושרה" : "האתר המלא אושר", null, c.now);
+        // Paid in advance: the approval itself opens the next stage.
+        const on = isPrepaid(moved) ? await advance(c.db, moved, "paid", c.now) : null;
+        if (on) {
+          await mailClient(c, on, isSketch ? "paid2" : "paid3");
+          await mailOded(c, on, isSketch ? "הסקיצה אושרה, אפשר לבנות" : "האתר אושר, אפשר להעלות", ["הכול שולם מראש."]);
+          return json({ ok: true, project: await projectView(c, on) });
+        }
         await mailClient(c, moved, isSketch ? "pay2" : "pay3");
         await mailOded(c, moved, isSketch ? "הסקיצה אושרה" : "האתר המלא אושר", provider ? [] : ["התשלום המקוון סגור. צריך לשלוח ללקוח דרך לשלם."]);
       }
@@ -257,8 +265,7 @@ async function clientRoute(request: Request, url: URL, c: Ctx): Promise<Response
 }
 
 async function stopOrder(c: Ctx, order: OrderRow, who: "client" | "oded"): Promise<OrderRow | null> {
-  const back = refundablePulse(order.stage, !!order.build_started_at);
-  const due = back === null ? 0 : amountOf(order, back);
+  const due = refundOf(order);
   const moved = await advance(c.db, order, "stop", c.now, { refund_due: due });
   if (!moved) return null;
   await logEvent(c.db, order.id, who, "הפרויקט נעצר", due ? `להחזיר ללקוח ${due} ₪` : "בלי החזר, ובלי תשלום נוסף", c.now);
@@ -302,7 +309,8 @@ async function projectView(c: Ctx, o: OrderRow) {
     texts: o.texts ? JSON.parse(o.texts) : null,
     files: files.map((f) => ({ id: f.id, name: f.name, kind: f.kind, size: f.size, done: !!f.done })),
     url: o.stage.startsWith("full") || o.stage === "pay3" || o.stage === "launch" ? o.full_url : o.sketch_url,
-    refund: STAGES[o.stage].client === "done" ? o.refund_due : amountOf(o, refundablePulse(o.stage, !!o.build_started_at) ?? 0) * Number(refundablePulse(o.stage, !!o.build_started_at) !== null),
+    refund: STAGES[o.stage].client === "done" ? o.refund_due : refundOf(o),
+    prepaid: isPrepaid(o),
     refunded: !!o.refunded_at,
     canStop: STAGES[o.stage].client !== "done",
     liveUrl: o.live_url,

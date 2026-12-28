@@ -4,7 +4,7 @@
  * TODO: ממתין לאישור עודד ולבדיקת עורך דין. noIndex until then.
  */
 import BaseLayout from "../../../layouts/BaseLayout.astro";
-import { OFFER, pulses } from "../../../data/business-website";
+import { OFFER, pulses, prepaid, PREPAY_OFF } from "../../../data/business-website";
 import { CONSENT_VERSION, PAYMENT_FOR } from "../../../data/site-order";
 import "../../../styles/site-order.css";
 
@@ -25,7 +25,7 @@ const date = CONSENT_VERSION.split("-").reverse().join(".");
       <p class="so-lead">אף שלב לא מתחיל בלי אישור שלך באתר, ואישור של שלב אחד לא מחייב לשלב הבא.</p>
 
       <h2 class="t-h">על מה משלמים, ומה חוזר</h2>
-      <p>הסכומים כאן הם למחיר הבסיס, {nis(OFFER.basePrice)}. עם תוספות, הסכום הכולל מתחלק לשלושה באותה דרך.</p>
+      <p>הסכומים כאן הם למחיר הבסיס, {nis(OFFER.basePrice)}. אלה סכומים סופיים, בלי תוספת מע״מ. עם תוספות, הסכום הכולל מתחלק לשלושה באותה דרך.</p>
       <ol class="t-pay">
         {PAYMENT_FOR.map((x, i) => (
           <li>
@@ -36,6 +36,13 @@ const date = CONSENT_VERSION.split("-").reverse().join(".");
           </li>
         ))}
       </ol>
+
+      <h2 class="t-h">משלמים הכול מראש</h2>
+      <ul class="t-list">
+        <li>תשלום אחד במקום שלושה, ב-{PREPAY_OFF}% הנחה: {nis(prepaid(OFFER.basePrice))} למחיר הבסיס.</li>
+        <li>עדיין מאשרים את הסקיצה ואת האתר המלא, כל אחד בנפרד, לפני שממשיכים.</li>
+        <li>עצרת באמצע? הסכום ששילמת מתחלק לשלושת השלבים, ומוחזר החלק של כל שלב שהעבודה עליו עוד לא התחילה.</li>
+      </ul>
 
       <h2 class="t-h">איך עוצרים</h2>
       <ul class="t-list">

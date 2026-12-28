@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { BW_LISTED, ADDONS, contactHref, DEMOS, demoHref, isDemoId, OFFER, orderTotal, pulses } from "./business-website.ts";
+import { BW_LISTED, ADDONS, contactHref, DEMOS, demoHref, isDemoId, OFFER, orderTotal, prepaid, pulses } from "./business-website.ts";
 import { pathShouldNotBeInXmlSitemap } from "../lib/indexable-site.ts";
 
 assert.deepEqual(pulses(orderTotal([])), [400, 400, 399]);
@@ -12,6 +12,7 @@ for (let t = 1; t < 3000; t++) assert.equal(pulses(t).reduce((a, b) => a + b, 0)
 
 assert.equal(orderTotal(["nope"]), 1199, "an unknown add-on is ignored");
 assert.equal(ADDONS.length, 3);
+assert.deepEqual([prepaid(1199), prepaid(1498)], [1115, 1393]);
 assert.equal(DEMOS.length, 8);
 assert.deepEqual([OFFER.freeUpdatesPerYear, OFFER.extraUpdate, OFFER.renewal], [4, 49, 169]);
 assert.ok(!isDemoId("<script>") && !isDemoId(null) && isDemoId("clinic"));

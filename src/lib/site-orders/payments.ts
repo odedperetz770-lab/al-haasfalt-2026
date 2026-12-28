@@ -7,7 +7,8 @@
  *  - `confirm` asks the PROVIDER'S server whether the money arrived (never trusts the return URL),
  *    and gives back the amount that was really paid. settle() compares it with the order.
  */
-import { PAYMENT_FOR, pulseOf } from "../../data/site-order.ts";
+import { pulses } from "../../data/business-website.ts";
+import { PAYMENT_FOR, pulseOf, refundablePulse, STAGES } from "../../data/site-order.ts";
 import { createInvoice4uCheckout, findInvoice4uCharge, invoice4uMethods, invoice4uReady, RECEIPT, type Invoice4uEnv } from "../invoice4u.ts";
 import { advance, logEvent, type Db, type OrderRow, type PaymentRow } from "./db.ts";
 
@@ -50,7 +51,7 @@ const invoice4u = (env: PaymentEnv): PaymentProvider => ({
   async start({ order, pulse, amount, method, paymentId, returnUrl, callbackUrl }) {
     const { url, traceId } = await createInvoice4uCheckout(env, {
       amount,
-      description: `אתר לעסק, תשלום ${pulse + 1} מתוך 3: ${PAYMENT_FOR[pulse as 0].title}`,
+      description: `אתר לעסק, ${payName(order, pulse)}`,
       reference: paymentId,
       name: order.name,
       phone: order.phone,
@@ -87,6 +88,20 @@ export function activeProvider(env: PaymentEnv, host: string, on: boolean): Paym
 }
 
 export const amountOf = (order: OrderRow, pulse: number): number => (JSON.parse(order.pay_amounts) as number[])[pulse];
+/** Paid the whole package in advance: the first payment holds everything, the other two are 0. */
+export const isPrepaid = (order: OrderRow): boolean => amountOf(order, 1) === 0 && amountOf(order, 2) === 0;
+export const payName = (order: OrderRow, pulse: number): string => (isPrepaid(order) ? "תשלום מלא מראש" : `תשלום ${pulse + 1} מתוך 3: ${PAYMENT_FOR[pulse as 0].title}`);
+/**
+ * What goes back if the project stops now. In stages: the last payment, if its work has not begun.
+ * Paid in advance: the share of every stage whose work has not begun, out of what was really paid.
+ */
+export function refundOf(order: OrderRow): number {
+  if (order.stage === "pay1" || STAGES[order.stage].client === "done") return 0;
+  const back = refundablePulse(order.stage, !!order.build_started_at);
+  if (!isPrepaid(order)) return back === null ? 0 : amountOf(order, back);
+  const from = back ?? (/^(sketch|pay2)/.test(order.stage) ? 1 : 2);
+  return pulses(order.total).slice(from).reduce((a, b) => a + b, 0);
+}
 
 export async function openPayment(db: Db, provider: PaymentProvider, order: OrderRow, method: Method, urls: { back: (paymentId: string) => string; callback: string }, now: string): Promise<string | null> {
   const pulse = pulseOf(order.stage);
@@ -134,7 +149,7 @@ async function record(db: Db, order: OrderRow, payment: PaymentRow, now: string)
   const moved = await advance(db, order, "paid", now);
   if (!moved) return { ok: false, reason: "already" };
   await db.prepare(`UPDATE site_order_payments SET status = 'PAID', paid_at = ? WHERE id = ?`).bind(now, payment.id).run();
-  await logEvent(db, order.id, "system", `תשלום ${payment.pulse + 1} מתוך 3 התקבל`, `${payment.amount} ₪, ${payment.provider}`, now);
+  await logEvent(db, order.id, "system", `${isPrepaid(order) ? "תשלום מלא מראש" : `תשלום ${payment.pulse + 1} מתוך 3`} התקבל`, `${payment.amount} ₪, ${payment.provider}`, now);
   return { ok: true, order: moved, payment: { ...payment, status: "PAID", paid_at: now } };
 }
 

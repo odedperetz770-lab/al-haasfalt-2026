@@ -228,6 +228,37 @@ for (const [ip, started, refund] of [["3.3.3.3", false, 449], ["3.3.3.4", true, 
   assert.equal((await stop(t)).refund, refund);
 }
 
+// everything in advance: 7% off, one payment, approvals open the next stage, and a fair refund at every point
+{
+  const full = async (ip: string) => {
+    const r = await handleSiteOrders(new Request(`${HOST}/api/site-orders`, { method: "POST", headers: { Origin: HOST, "CF-Connecting-IP": ip }, body: JSON.stringify({ ...order, addons: [], plan: "full" }) }), env, deps);
+    return ((await r!.json()) as any).token as string;
+  };
+  const view = async (k: string) => (await call("GET", "/project", { token: k })).project;
+  let k = await full("7.7.7.1");
+  let v = await view(k);
+  assert.deepEqual([v.total, v.amounts, v.refund, v.prepaid], [1115, [1115, 0, 0], 0, true]);
+  await payAs(k);
+  v = await view(k);
+  assert.deepEqual([v.stage, v.refund], ["materials", 1115], "nothing begun: all of it goes back");
+  await call("POST", "/materials", { token: k, body: mats });
+  assert.equal((await view(k)).refund, 743);
+  await admin({ act: "show", url: "https://s.test/" }, v.id);
+  n = mails.length;
+  v = (await call("POST", "/approve", { token: k })).project;
+  assert.deepEqual([v.stage, v.refund, v.due], ["full_work", 743, null], "no second payment is asked for");
+  assert.equal(mails.length, n + 2);
+  await admin({ act: "start" }, v.id);
+  assert.equal((await view(k)).refund, 371);
+  await admin({ act: "show", url: "https://f.test/" }, v.id);
+  v = (await call("POST", "/approve", { token: k })).project;
+  assert.deepEqual([v.stage, v.refund], ["launch", 371]);
+  await admin({ act: "live", url: "https://k.com/" }, v.id);
+  assert.deepEqual([(await view(k)).stage, (await view(k)).refund], ["live", 0]);
+  k = await full("7.7.7.2");
+  assert.equal((await stop(k)).refund, 0, "nothing was paid yet");
+}
+
 // the real provider: fake Invoice4U, real flow
 {
   const log: any[] = [];

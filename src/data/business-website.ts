@@ -55,6 +55,10 @@ export function pulses(total: number): [number, number, number] {
   return [base + (rest > 0 ? 1 : 0), base + (rest > 1 ? 1 : 0), base];
 }
 
+/** The whole package in one payment, before the work begins: 7% less (Oded, 28.12.2026). */
+export const PREPAY_OFF = 7;
+export const prepaid = (total: number): number => Math.round((total * (100 - PREPAY_OFF)) / 100);
+
 export function orderTotal(addonIds: readonly string[]): number {
   return OFFER.basePrice + ADDONS.filter((a) => addonIds.includes(a.id)).reduce((sum, a) => sum + a.price, 0);
 }

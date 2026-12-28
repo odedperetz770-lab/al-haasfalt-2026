@@ -1,7 +1,7 @@
 ---
 import SiteWalk from "../../../components/SiteWalk.astro";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
-import { ADDONS, contactHref, DEMOS, demoHref, OFFER, PULSE_LABELS, pulses } from "../../../data/business-website";
+import { ADDONS, contactHref, DEMOS, demoHref, OFFER, PULSE_LABELS, pulses, prepaid, PREPAY_OFF } from "../../../data/business-website";
 import { ACCESS, FEELS, GOALS, PHOTOS, REACH } from "../../../data/site-order";
 import "../../../styles/site-order.css";
 
@@ -124,7 +124,13 @@ const base = pulses(OFFER.basePrice);
           </fieldset>
           <div class="so-sum">
             <p class="so-total" style="border:0;padding:0;margin:0"><span>סה״כ, מחיר סופי</span><strong data-total>{nis(OFFER.basePrice)}</strong></p>
-            <ol class="so-lines">{base.map((n, i) => <li><span>{PULSE_LABELS[i]}</span><b data-pulse={i}>{nis(n)}</b></li>)}</ol>
+            <p class="so-hint">בלי תוספת מע״מ, ובלי שום תשלום אחר בדרך.</p>
+            <fieldset class="so-plan">
+              <legend>איך נוח לשלם?</legend>
+              <label class="so-pick"><input type="radio" name="plan" value="stages" checked /><span><b>ב-3 תשלומים, לפי ההתקדמות</b><small>משלמים על כל שלב רק כשמגיעים אליו</small></span></label>
+              <label class="so-pick"><input type="radio" name="plan" value="full" /><span><b>הכול מראש, {PREPAY_OFF}% הנחה</b><small>תשלום אחד של <span data-full>{nis(prepaid(OFFER.basePrice))}</span>. עוצרים באמצע? מוחזר החלק של השלבים שעוד לא התחילו</small></span></label>
+            </fieldset>
+            <ol class="so-lines" data-pulses>{base.map((n, i) => <li><span>{PULSE_LABELS[i]}</span><b data-pulse={i}>{nis(n)}</b></li>)}</ol>
           </div>
           <label class="so-field"><span>שם מלא</span><input type="text" name="name" autocomplete="name" maxlength="80" /></label>
           <label class="so-field"><span>מייל. לשם נשלח את הקישור לפרויקט</span><input type="email" name="email" dir="ltr" autocomplete="email" maxlength="120" /></label>
@@ -145,7 +151,7 @@ const base = pulses(OFFER.basePrice);
 
 <script>
   import type { Studio, Shot } from "../../../scripts/site-studio";
-  import { isDemoId, orderTotal, pulses } from "../../../data/business-website";
+  import { isDemoId, orderTotal, prepaid, pulses } from "../../../data/business-website";
   import { cleanAnswers, cleanDomain, comesToBusiness, recommendStyles } from "../../../data/site-order";
 
   const form = document.querySelector<HTMLFormElement>("[data-quiz]")!;
@@ -283,7 +289,10 @@ const base = pulses(OFFER.basePrice);
     $("[data-access]").hidden = !r || !comesToBusiness(r.value);
     $("[data-own]").hidden = !on("ownDomain");
     const total = orderTotal(new FormData(form).getAll("addon").map(String));
-    $("[data-total]").textContent = nis(total);
+    const full = val("plan") === "full";
+    $("[data-total]").textContent = nis(full ? prepaid(total) : total);
+    $("[data-full]").textContent = nis(prepaid(total));
+    $("[data-pulses]").hidden = full;
     pulses(total).forEach((n, i) => ($(`[data-pulse="${i}"]`).textContent = nis(n)));
   }
   let typing = 0;
@@ -330,7 +339,7 @@ const base = pulses(OFFER.basePrice);
       const res = await fetch("/api/site-orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ answers: answers(), style: val("style"), addons: new FormData(form).getAll("addon"), name: val("name"), email: val("email"), phone: val("phone"), consent: on("consent") }),
+        body: JSON.stringify({ answers: answers(), style: val("style"), addons: new FormData(form).getAll("addon"), plan: val("plan"), name: val("name"), email: val("email"), phone: val("phone"), consent: on("consent") }),
       });
       const r = await res.json();
       if (!r.ok) throw new Error(r.error);
