@@ -720,8 +720,37 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
       if (e.key === "Escape" && drawer?.classList.contains("is-open")) setOpen(false);
     });
 
-    // A1 (Oded, 27.12.2026 final closure, Q4): chat NEVER auto-opens on any page or viewport (desktop or mobile,
-    // first visit or return visit). Only opens on explicit user click on the launcher or greeting bubble.
+    // LOCKED (Oded, 27.12.2026, replaces Q4 of 26.12; confirmed again by Oded 28.12.2026 13:46 after it was removed by mistake): on a computer the assistant opens large as soon as the
+    // visitor arrives and offers both worlds. It opens (a) on every arrival from outside (typed address, search,
+    // social), on whatever page they land, (b) on the home page, until the visitor closes it, (c) on the first page that
+    // has it, if they landed on a form page. Phones get the bubble only.
+    // scripts/locked-features.mjs stops a deploy that removes this.
+    const flag = (k: string) => { try { return sessionStorage.getItem(k) === "1"; } catch { return false; } };
+    const nav = performance.getEntriesByType?.("navigation")[0] as PerformanceNavigationTiming | undefined;
+    let sameSite = false;
+    try { sameSite = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch {}
+    const arrived = !sameSite && (!nav || nav.type === "navigate");
+    const onHome = location.pathname === "/";
+    const wantOpen = arrived || !flag("oded_auto_opened") || (onHome && !flag("oded_closed"));
+    if (wantOpen && window.matchMedia("(min-width: 1024px) and (min-height: 560px)").matches) {
+      window.setTimeout(() => {
+        if (drawer?.classList.contains("is-open")) return;
+        try { sessionStorage.setItem("oded_auto_opened", "1"); } catch {}
+        setOpen(true, false, true);
+        // Opened by itself and nobody touched it: after a full screen of scrolling it folds back to the round
+        // button, so it never sits on top of the page the visitor is reading.
+        const from = window.scrollY;
+        let touched = false;
+        drawer?.addEventListener("pointerdown", () => { touched = true; }, { once: true });
+        drawer?.addEventListener("focusin", () => { touched = true; }, { once: true });
+        const onScroll = () => {
+          if (Math.abs(window.scrollY - from) < window.innerHeight) return;
+          window.removeEventListener("scroll", onScroll);
+          if (!touched && drawer?.classList.contains("is-open")) setOpen(false, false, true);
+        };
+        window.addEventListener("scroll", onScroll, { passive: true });
+      }, 500);
+    }
     // The small dismissible greeting bubble, once per session.
     let seenGreeting = false;
     try { seenGreeting = sessionStorage.getItem("oded_greeting_seen") === "1"; } catch {}

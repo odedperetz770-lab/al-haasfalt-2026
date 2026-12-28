@@ -56,9 +56,9 @@ for (const p of ["ar/services", "ar/cv", "ar/goready", "ar/documents", "ar/servi
   if (!mainOf(page(p)).includes("<img")) bad(`Arabic page without any photo: /${p}/`);
 }
 
-// 6. A1 (Oded, 27.12.2026 final closure, Q4): the assistant NEVER auto-opens on any page or viewport.
+// 6. The assistant opens large on a computer (Oded, 27.12.2026; confirmed 28.12.2026 13:46). Older notes that forbid it are void.
 const js = files(dist, ".js").map((f) => readFileSync(f, "utf8")).join("\n") + home;
-if (js.includes("oded_auto_opened")) bad("the assistant still auto-opens (A1 forbids auto-open)");
+if (!js.includes("oded_auto_opened")) bad("the assistant no longer opens by itself on desktop");
 
 // 7. Lecture page: no "חמש תחנות" (24.12.2026). Ceramics series: no Blogger/supplier-logo images.
 if (/חמש תחנות/.test(mainOf(page("services/lectures")))) bad('lecture page says "חמש תחנות" again');
@@ -85,6 +85,7 @@ for (const f of ["src/lib/service-prices.ts", "src/lib/marketing/facebook-make-q
     ["src/lib/right-timing-ai-analysis.ts", "timeReading", "the crossroads report lost its timing section"],
     ["src/content/lecture-page.ts", "מה אתם הייתם עושים?", "the lecture page gives answers again instead of the six questions (27.12.2026)"],
     ["src/content/lecture-page.ts", "כמה צלצולים עד שהמכירה מתה?", "the six lecture questions were changed (27.12.2026)"],
+    ["src/components/OdedAssistantWidget.astro", "onHome", "the assistant no longer opens on the home page"],
     ["src/components/ServiceStartShell.astro", "<FillNote", "the \"not an ordinary form, prefer a computer\" note is gone from the document services (28.12.2026)"],
     ["src/components/CvServicePage.astro", "<FillNote", "the fill-carefully note is gone from the CV form"],
     ["src/components/CvServicePage.astro", "translateRest(ui)", "the CV page leaves Hebrew buttons in Arabic and English again"],
