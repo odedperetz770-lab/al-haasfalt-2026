@@ -464,6 +464,12 @@ import {
   scanAndDiscoverMarketingGroups,
   getNextMarketingGroup,
 } from "./lib/marketing/group-scanner";
+import {
+  handleSiteOrders,
+  runSiteOrdersDaily,
+  type SiteOrdersEnv,
+  type Deps as SiteOrdersDeps,
+} from "./lib/site-orders/index";
 
 export interface Env {
   ASSETS: { fetch: typeof fetch };
@@ -575,6 +581,12 @@ export interface Env {
   TURNSTILE_SECRET_KEY?: string;
   /** Optional admin API key used for signing employer job approval links. */
   ADMIN_API_KEY?: string;
+  /** Website orders payment keys (Invoice4U) — left unset until Oded opens payments. */
+  I4U_API_KEY?: string;
+  I4U_ENV?: string;
+  I4U_METHODS?: string;
+  I4U_DOCS?: string;
+  SITE_ORDERS_PAYMENTS?: string;
 }
 
 const TO_EMAIL = "odedperetz770@gmail.com";
@@ -2667,8 +2679,20 @@ async function handlePortalRevision(token: string, request: Request, env: Env): 
   );
 }
 
-function handleAdminLoginPage(errorMessage?: string): Response {
-  return new Response(renderAdminLoginPage(errorMessage), { headers: HTML_HEADERS });
+function safeSiteOrdersNext(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!/^\/admin\/site-orders(?:\/?(?:\?[A-Za-z0-9_=&%-]*)?)?$/.test(trimmed)) return null;
+  return trimmed;
+}
+
+function handleAdminLoginPage(errorMessage?: string, nextParam?: string | null): Response {
+  const headers = new Headers(HTML_HEADERS);
+  const safeNext = safeSiteOrdersNext(nextParam);
+  if (safeNext) {
+    headers.append("Set-Cookie", `ah_next=${encodeURIComponent(safeNext)}; Path=/; Max-Age=900; HttpOnly; Secure; SameSite=Lax`);
+  }
+  return new Response(renderAdminLoginPage(errorMessage), { headers });
 }
 
 async function handleAdminLoginSubmit(request: Request, env: Env): Promise<Response> {
@@ -2706,11 +2730,16 @@ async function handleAdminLoginSubmit(request: Request, env: Env): Promise<Respo
     return new Response(renderAdminLoginPage("קוד גישה שגוי."), { status: 401, headers: HTML_HEADERS });
   }
   const sessionToken = await createAdminSession(env.DB);
-  // 28.11.2026: back to the lecture deck when the login started there (one fixed path, never a free redirect).
-  const backToDeck = /(?:^|;\s*)ah_next=lecture-deck(?:;|$)/.test(request.headers.get("Cookie") || "");
-  const headers = new Headers({ Location: backToDeck ? LECTURE_DECK_PATH : "/admin" });
+  // 28.11.2026: back to the lecture deck or /admin/site-orders when the login started there (never a free redirect).
+  const cookieHeader = request.headers.get("Cookie") || "";
+  const nextCookieMatch = cookieHeader.match(/(?:^|;\s*)ah_next=([^;]+)/);
+  const nextCookieVal = nextCookieMatch ? decodeURIComponent(nextCookieMatch[1]) : null;
+  const backToDeck = nextCookieVal === "lecture-deck";
+  const backToSiteOrders = safeSiteOrdersNext(nextCookieVal);
+  const location = backToDeck ? LECTURE_DECK_PATH : backToSiteOrders ?? "/admin";
+  const headers = new Headers({ Location: location });
   headers.append("Set-Cookie", adminSessionCookieHeader(sessionToken));
-  if (backToDeck) headers.append("Set-Cookie", "ah_next=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
+  if (backToDeck || backToSiteOrders) headers.append("Set-Cookie", "ah_next=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
   return new Response(null, { status: 302, headers });
 }
 
@@ -13093,6 +13122,21 @@ const PERMANENT_ROUTER_REDIRECTS: Record<string, string> = {
   "/trainings/ceramics/": "/blog/",
 };
 
+function siteOrderDeps(env: Env): SiteOrdersDeps {
+  return {
+    send: async ({ to, subject, html }) => {
+      const res =
+        to === "oded"
+          ? env.OPS_EMAIL?.trim()
+            ? await sendEmail(env, { to: env.OPS_EMAIL.trim(), subject, html })
+            : await notifyOpsRecipients(env, { subject, html })
+          : await sendEmail(env, { to, subject, html });
+      if (!res.ok) throw new Error(res.error || "email send failed");
+      return res;
+    },
+  };
+}
+
 /** The Facebook and TikTok posting agents are switched off (Oded, 18.10.2026). Set to true to bring them back. */
 const MARKETING_AGENTS_ENABLED: boolean = false;
 
@@ -13122,6 +13166,13 @@ const worker = {
       if (MARKETING_AGENTS_ENABLED) ctx.waitUntil(runDailyTikTokPack(env).catch((e) => console.error("[tiktok] daily pack failed", e)));
       ctx.waitUntil(runNet30ReminderSweep(env).catch((e) => console.error("[net30] reminder sweep failed", e)));
       ctx.waitUntil(runAccessEndingReminders(env).catch((e) => console.warn("[order-access] reminders", e)));
+      if (env.DB && env.EVIDENCE_FILES) {
+        ctx.waitUntil(
+          runSiteOrdersDaily(env as unknown as SiteOrdersEnv, siteOrderDeps(env)).catch((e) =>
+            console.warn("[site-orders] daily job failed", e),
+          ),
+        );
+      }
       if (env.DB && linkSigningKey(env)) {
         ctx.waitUntil(
           runOrderFeedbackSweep(env.DB, {
@@ -13267,6 +13318,10 @@ const worker = {
         }
       }
     }
+
+    // Website orders (business-website, stage 2): /api/site-orders* and /admin/site-orders*
+    const siteOrderRes = await handleSiteOrders(request, env as unknown as SiteOrdersEnv, siteOrderDeps(env));
+    if (siteOrderRes) return siteOrderRes;
 
     // Stage 4.5 (22.12.2026): Public health check — reports ok/missing/error per service without exposing any secret values.
     if ((path === "/api/health" || path === "/api/health/") && method === "GET") {
@@ -14020,7 +14075,7 @@ const worker = {
       norm = norm.replace(/\/{2,}/g, "/").toLowerCase();
       if (norm === "/lecture-deck" || norm.startsWith("/lecture-deck/") || norm.startsWith("/lecture-deck%")) return handleLectureDeck(request, env);
     }
-    if ((path === "/admin/login" || path === "/admin/login/") && method === "GET") return handleAdminLoginPage();
+    if ((path === "/admin/login" || path === "/admin/login/") && method === "GET") return handleAdminLoginPage(undefined, url.searchParams.get("next"));
     if ((path === "/admin/login" || path === "/admin/login/") && method === "POST") return handleAdminLoginSubmit(request, env);
     if (path === "/admin/logout" && method === "POST") return handleAdminLogout(request, env);
     if (path === "/admin/change-password" && method === "GET") return handleAdminChangePasswordPage(request, env);
