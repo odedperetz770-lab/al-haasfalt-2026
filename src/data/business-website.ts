@@ -11,6 +11,9 @@ export const OFFER = {
   /** Two more years (domain + hosting) after the first two. Oded, 28.12.2026: was 105, he suggested 169. */
   renewal: 169,
   renewalYears: 2,
+  /** Small updates after launch (Oded, 28.12.2026): free per year, then a fixed price each. */
+  freeUpdatesPerYear: 4,
+  extraUpdate: 49,
   /** From the moment we have the client's material. */
   sketchDays: 14,
 } as const;
