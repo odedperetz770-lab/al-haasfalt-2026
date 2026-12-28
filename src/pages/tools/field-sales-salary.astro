@@ -1,0 +1,271 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import OdedTrustStrip from "../../components/OdedTrustStrip.astro";
+
+const appSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "מחשבון שכר, עמלות ורכב צמוד לסוכן שטח",
+  applicationCategory: "FinanceApplication",
+  operatingSystem: "All",
+  inLanguage: "he-IL",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "ILS" },
+  url: "https://al-haasfalt.com/tools/field-sales-salary/",
+};
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: [
+    {
+      "@type": "Question",
+      name: "איך מחשבים שכר כולל של סוכן מכירות שטח?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "השכר הכולל מורכב משכר בסיס חודשי, רכיב עמלות (לפי אחוז ממחזור המכירות בפועל או בונוס קבוע בעמידה ביעד), ותוספת הערכת ערך של רכב צמוד או החזר הוצאות נסיעה.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "האם המחשבון מהווה ייעוץ מס או חישוב נטו סופי?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "לא. המחשבון מציג הערכת ברוטו וסימולציית השוואה בין תרחישי ביצוע (80%, 100%, 120%) בלבד, ואינו מחליף תלוש שכר או ייעוץ מס אישי.",
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="מחשבון שכר, עמלות ורכב צמוד לסוכן שטח (חינם) | על האספלט"
+  description="מחשבון חינמי ומהיר לסוכני מכירות שטח: חישוב שכר בסיס מול עמלות, תרחישי עמידה ביעד (80% / 100% / 120%) והערכת שווי רכב צמוד — ללא הרשמה."
+>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(appSchema)} />
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(faqSchema)} />
+
+  <div class="min-h-screen bg-[#FAF6F0] py-6 sm:py-10 text-[#222120]" dir="rtl">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6">
+      <OdedTrustStrip />
+
+      <header class="mb-6 rounded-[12px] border border-[#D7DDC8] border-t-4 border-t-[#3F4A28] bg-[#FFFBF4] p-5 sm:p-7 shadow-2xs text-right">
+        <p class="text-xs sm:text-sm font-extrabold text-[#3F4A28] m-0 mb-1.5">
+          אספלט שטח · כלי חינמי ללא הרשמה
+        </p>
+        <h1 class="text-2xl sm:text-4xl font-black text-[#222120] m-0 mb-2 leading-tight">
+          מחשבון שכר, עמלות ורכב צמוד לסוכן שטח
+        </h1>
+        <p class="text-sm sm:text-base text-[#3F3832] leading-relaxed m-0 max-w-3xl">
+          בודקים הצעת עבודה חדשה או רוצים להשוות תנאים בשטח? הזינו בסיס, יעד, עמלה ורכב — וקבלו מיד השוואה חודשית ושנתית בתרחישי <bdi dir="ltr">80% / 100% / 120%</bdi>.
+        </p>
+      </header>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        <!-- Inputs -->
+        <section class="rounded-[12px] border border-[#D7DDC8] bg-white p-5 sm:p-6 shadow-2xs space-y-4 text-right" aria-label="נתוני שכר ועמלות">
+          <h2 class="text-lg sm:text-xl font-black text-[#222120] m-0">הנתונים שלך (ברוטו חודשי)</h2>
+
+          <div>
+            <label for="fs-base" class="block text-sm font-bold text-[#222120] mb-1">שכר בסיס חודשי (₪)</label>
+            <input id="fs-base" type="number" inputmode="numeric" min="0" step="500" value="11000" class="w-full min-h-[44px] rounded-[9px] border border-[#C5CEB0] px-3 py-2 text-base text-[#222120]" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="fs-target" class="block text-sm font-bold text-[#222120] mb-1">יעד מכירות חודשי (₪)</label>
+              <input id="fs-target" type="number" inputmode="numeric" min="0" step="10000" value="250000" class="w-full min-h-[44px] rounded-[9px] border border-[#C5CEB0] px-3 py-2 text-base text-[#222120]" />
+            </div>
+            <div>
+              <label for="fs-actual" class="block text-sm font-bold text-[#222120] mb-1">ביצוע חודשי בפועל (₪)</label>
+              <input id="fs-actual" type="number" inputmode="numeric" min="0" step="10000" value="250000" class="w-full min-h-[44px] rounded-[9px] border border-[#C5CEB0] px-3 py-2 text-base text-[#222120]" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="fs-pct" class="block text-sm font-bold text-[#222120] mb-1">אחוז עמלה ממכירות (%)</label>
+              <input id="fs-pct" type="number" inputmode="decimal" min="0" max="50" step="0.25" value="2" class="w-full min-h-[44px] rounded-[9px] border border-[#C5CEB0] px-3 py-2 text-base text-[#222120]" />
+            </div>
+            <div>
+              <label for="fs-bonus" class="block text-sm font-bold text-[#222120] mb-1">בונוס קבוע בעמידה ביעד (₪)</label>
+              <input id="fs-bonus" type="number" inputmode="numeric" min="0" step="250" value="1500" class="w-full min-h-[44px] rounded-[9px] border border-[#C5CEB0] px-3 py-2 text-base text-[#222120]" />
+            </div>
+          </div>
+
+          <div>
+            <label for="fs-car" class="block text-sm font-bold text-[#222120] mb-1">
+              הערכת שווי שימוש רכב צמוד / החזר נסיעות חודשי (₪, אופציונלי)
+            </label>
+            <input id="fs-car" type="number" inputmode="numeric" min="0" step="250" value="3500" class="w-full min-h-[44px] rounded-[9px] border border-[#C5CEB0] px-3 py-2 text-base text-[#222120]" />
+            <p class="text-xs text-[#6B6E75] mt-1 m-0">
+              לצורכי השוואת חבילת תגמול בלבד (שווי שימוש בפועל נקבע לפי קבוצת הרכב ורשות המסים).
+            </p>
+          </div>
+        </section>
+
+        <!-- Output -->
+        <section class="rounded-[12px] border border-[#D7DDC8] bg-[#FFFBF4] p-5 sm:p-6 shadow-2xs space-y-5 text-right" aria-label="תוצאות הסימולציה" aria-live="polite">
+          <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E5DEC9] pb-3">
+            <h2 class="text-lg sm:text-xl font-black text-[#222120] m-0">סיכום השכר החודשי והשנתי</h2>
+            <span id="fs-att-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-[#EEF0E6] text-[#2B331B] border border-[#C5CEB0]">
+              עמידה ביעד: 100%
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="rounded-[10px] border border-[#C5CEB0] bg-white p-4">
+              <p class="text-xs font-bold text-[#4B4F57] m-0">ברוטו חודשי משוער (בסיס + עמלות)</p>
+              <p id="fs-out-monthly" class="text-2xl sm:text-3xl font-black text-[#3F4A28] m-0 mt-1">17,500 ₪</p>
+              <p id="fs-out-annual" class="text-xs font-bold text-[#4B4F57] m-0 mt-1">שנתי: 210,000 ₪</p>
+            </div>
+            <div class="rounded-[10px] border border-[#C5CEB0] bg-[#EEF0E6]/75 p-4">
+              <p class="text-xs font-bold text-[#2B331B] m-0">חבילת תגמול כוללת (כולל הערכת רכב)</p>
+              <p id="fs-out-package" class="text-2xl sm:text-3xl font-black text-[#222120] m-0 mt-1">21,000 ₪</p>
+              <p id="fs-out-split" class="text-xs font-bold text-[#3F4A28] m-0 mt-1">בסיס 63% · עמלות ובונוס 37%</p>
+            </div>
+          </div>
+
+          <!-- Visual Split Bar -->
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-bold text-[#3F3832]">
+              <span id="fs-bar-base-lbl">שכר בסיס</span>
+              <span id="fs-bar-comm-lbl">עמלות ובונוס</span>
+            </div>
+            <div class="w-full h-4 rounded-full bg-[#E5DEC9] overflow-hidden flex" aria-hidden="true">
+              <div id="fs-bar-base" class="h-full bg-[#3F4A28] transition-all" style="width: 63%;"></div>
+              <div id="fs-bar-comm" class="h-full bg-[#8A9A5B] transition-all" style="width: 37%;"></div>
+            </div>
+          </div>
+
+          <!-- 80% / 100% / 120% Scenarios -->
+          <div class="space-y-2">
+            <p class="text-sm font-black text-[#222120] m-0">השוואת תרחישי עמידה ביעד (ברוטו חודשי)</p>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="rounded-[9px] border border-[#D7DDC8] bg-white p-3">
+                <p class="text-xs font-bold text-[#4B4F57] m-0">חודש חלש (<bdi dir="ltr">80%</bdi>)</p>
+                <p id="fs-sc-80" class="text-base sm:text-lg font-black text-[#222120] m-0 mt-1">15,000 ₪</p>
+              </div>
+              <div class="rounded-[9px] border-2 border-[#3F4A28] bg-[#EEF0E6] p-3">
+                <p class="text-xs font-extrabold text-[#2B331B] m-0">עמידה ביעד (<bdi dir="ltr">100%</bdi>)</p>
+                <p id="fs-sc-100" class="text-base sm:text-lg font-black text-[#3F4A28] m-0 mt-1">17,500 ₪</p>
+              </div>
+              <div class="rounded-[9px] border border-[#D7DDC8] bg-white p-3">
+                <p class="text-xs font-bold text-[#4B4F57] m-0">חודש חזק (<bdi dir="ltr">120%</bdi>)</p>
+                <p id="fs-sc-120" class="text-base sm:text-lg font-black text-[#222120] m-0 mt-1">18,500 ₪</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- WhatsApp Share (No personal numbers exposed) -->
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a
+              id="fs-wa-share"
+              href="https://wa.me/?text=%D7%9E%D7%97%D7%A9%D7%91%D7%95%D7%9F%20%D7%A9%D7%9B%D7%A8%2C%20%D7%A2%D7%9E%D7%9C%D7%95%D7%AA%20%D7%95%D7%A8%D7%9B%D7%91%20%D7%A6%D7%9E%D7%95%D7%93%20%D7%9C%D7%A1%D7%95%D7%9B%D7%9F%20%D7%A9%D7%98%D7%97%20(%D7%97%D7%99%D7%A0%D7%9D)%20%E2%80%94%20https%3A%2F%2Fal-haasfalt.com%2Ftools%2Ffield-sales-salary%2F"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-[8px] bg-[#3F4A28] hover:bg-[#2B331B] text-white font-extrabold text-sm no-underline transition-colors"
+            >
+              שתף את המחשבון בוואטסאפ ←
+            </a>
+            <span class="text-xs text-[#6B6E75]">השיתוף מעביר קישור למחשבון בלבד — בלי לחשוף את הנתונים שלך.</span>
+          </div>
+
+          <p class="text-xs text-[#4B4F57] leading-relaxed m-0 pt-2 border-t border-[#E5DEC9]">
+            הבהרה: זוהי הערכת ברוטו וסימולציה להשוואה בלבד, ואינה מהווה ייעוץ מס, ייעוץ פנסיוני או תחליף לתלוש שכר.
+          </p>
+        </section>
+      </div>
+
+      <!-- Contextual CTA below result -->
+      <aside class="mt-8 rounded-[12px] border border-[#C5CEB0] border-r-4 border-r-[#3F4A28] bg-[#FFFBF4] p-5 sm:p-6 shadow-2xs text-right" aria-label="הצעד הבא לקריירה בשטח">
+        <p class="text-base sm:text-lg font-black text-[#222120] m-0 mb-1.5">
+          מחפש לשדרג תנאים או לעבור לחברה הבאה?
+        </p>
+        <p class="text-sm text-[#3F3832] m-0 mb-4 leading-relaxed">
+          בדקו שקורות החיים שלכם עוברים סינון <bdi dir="ltr">ATS</bdi>, או צאו לשטח עם מאגר עסקים מוכן לטריטוריה שלכם.
+        </p>
+        <div class="flex flex-wrap gap-2.5">
+          <a href="/services/cv/" class="inline-flex items-center min-h-[44px] px-4 py-2 rounded-[8px] bg-[#3F4A28] hover:bg-[#2B331B] text-white font-extrabold text-sm no-underline transition-colors">
+            בדוק את קורות החיים שלך חינם ב-ATS ←
+          </a>
+          <a href="/database/" class="inline-flex items-center min-h-[44px] px-4 py-2 rounded-[8px] border border-[#3F4A28]/40 bg-[#EEF0E6] hover:bg-[#E2E7D5] text-[#2B331B] font-bold text-sm no-underline transition-colors">
+            למאגר העסקים B2B
+          </a>
+          <a href="/services/lectures/" class="inline-flex items-center min-h-[44px] px-4 py-2 rounded-[8px] border border-[#3F4A28]/40 bg-white hover:bg-[#EEF0E6] text-[#2B331B] font-bold text-sm no-underline transition-colors">
+            להרצאה לצוות המכירות
+          </a>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script is:inline>
+    (function () {
+      var baseEl = document.getElementById("fs-base");
+      var targetEl = document.getElementById("fs-target");
+      var actualEl = document.getElementById("fs-actual");
+      var pctEl = document.getElementById("fs-pct");
+      var bonusEl = document.getElementById("fs-bonus");
+      var carEl = document.getElementById("fs-car");
+
+      function num(el) {
+        var v = Number(el && el.value ? el.value : 0);
+        return Number.isFinite(v) && v >= 0 ? v : 0;
+      }
+      function fmt(n) {
+        return Math.round(n).toLocaleString("he-IL") + " ₪";
+      }
+
+      function calcScenario(base, target, sales, pct, bonus) {
+        var comm = sales * (pct / 100);
+        var earnedBonus = target > 0 && sales >= target ? bonus : 0;
+        return base + comm + earnedBonus;
+      }
+
+      function recalc() {
+        var base = num(baseEl);
+        var target = num(targetEl);
+        var actual = num(actualEl);
+        var pct = num(pctEl);
+        var bonus = num(bonusEl);
+        var car = num(carEl);
+
+        var comm = actual * (pct / 100) + (target > 0 && actual >= target ? bonus : 0);
+        var monthly = base + comm;
+        var annual = monthly * 12;
+        var pkg = monthly + car;
+        var att = target > 0 ? Math.round((actual / target) * 100) : 0;
+        var basePct = monthly > 0 ? Math.round((base / monthly) * 100) : 100;
+        var commPct = 100 - basePct;
+
+        var set = function (id, txt) {
+          var el = document.getElementById(id);
+          if (el) el.textContent = txt;
+        };
+
+        set("fs-att-badge", target > 0 ? "עמידה ביעד: " + att + "%" : "ללא יעד מוגדר");
+        set("fs-out-monthly", fmt(monthly));
+        set("fs-out-annual", "שנתי משוער: " + fmt(annual));
+        set("fs-out-package", fmt(pkg));
+        set("fs-out-split", "בסיס " + basePct + "% · עמלות ובונוס " + commPct + "%");
+        set("fs-bar-base-lbl", "שכר בסיס (" + fmt(base) + ")");
+        set("fs-bar-comm-lbl", "עמלות ובונוס (" + fmt(comm) + ")");
+
+        var bBase = document.getElementById("fs-bar-base");
+        var bComm = document.getElementById("fs-bar-comm");
+        if (bBase) bBase.style.width = basePct + "%";
+        if (bComm) bComm.style.width = commPct + "%";
+
+        var refTarget = target > 0 ? target : actual;
+        set("fs-sc-80", fmt(calcScenario(base, target, refTarget * 0.8, pct, bonus)));
+        set("fs-sc-100", fmt(calcScenario(base, target, refTarget * 1.0, pct, bonus)));
+        set("fs-sc-120", fmt(calcScenario(base, target, refTarget * 1.2, pct, bonus)));
+      }
+
+      [baseEl, targetEl, actualEl, pctEl, bonusEl, carEl].forEach(function (el) {
+        if (el) el.addEventListener("input", recalc);
+      });
+      recalc();
+    })();
+  </script>
+</BaseLayout>

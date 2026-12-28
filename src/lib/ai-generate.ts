@@ -7,7 +7,7 @@
 // scripts/verify-stack.mjs blocks that package from the production bundle
 // (docs/TOOLING_VERDICT.md), and the Messages API is a single POST.
 
-import { modelForTask, type AiTask, type ModelEnv } from "./ai-models";
+import { modelForTask, modelForTier, TASK_TIERS, type AiTask, type ModelEnv } from "./ai-models";
 import { docxToText } from "./docx-text";
 import { transcribeWithWhisper, type WorkersAi } from "./whisper";
 
@@ -426,7 +426,22 @@ export async function generateText(
     throw new AiGenerationError(`לא מוגדר ANTHROPIC_API_KEY (המשימה מוגדרת ל-${model})`, "anthropic", null, "auth");
   }
   const prepared = await prepareAttachmentsForClaude(env, effectiveArgs);
-  const result = await generateWithClaude(env.ANTHROPIC_API_KEY, model, prepared);
+  let result: GenerateResult;
+  try {
+    result = await generateWithClaude(env.ANTHROPIC_API_KEY, model, prepared);
+  } catch (err) {
+    const isTransient =
+      err instanceof AiGenerationError &&
+      (err.kind === "quota" || err.status === 529 || err.status === 503 || err.status === 502 || err.status === null);
+    const fallbackModel = TASK_TIERS[task] === "heavy" ? modelForTier(env, "standard") : null;
+    if (isTransient && fallbackModel && fallbackModel !== model) {
+      console.warn(`[ai-generate] transient error on ${model} (${err.status ?? "net"}), falling back to ${fallbackModel}`);
+      const fb = await generateWithClaude(env.ANTHROPIC_API_KEY, fallbackModel, prepared);
+      result = { ...fb, fallbackReason: `fallback:${model}->${fallbackModel}` };
+    } else {
+      throw err;
+    }
+  }
   return finalizeLegalResult(result, isLegalTask, effectiveArgs.json);
 }
 

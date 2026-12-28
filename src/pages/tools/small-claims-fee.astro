@@ -1,0 +1,243 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import OdedTrustStrip from "../../components/OdedTrustStrip.astro";
+import { SMALL_CLAIMS_CEILING_ILS, SMALL_CLAIMS_CEILING_AS_OF_YEAR } from "../../lib/court-venues";
+import { SMALL_CLAIM_RULES } from "../../lib/small-claim-rules";
+import { PRICES, priceLabel } from "../../config/prices";
+
+const ceiling = SMALL_CLAIMS_CEILING_ILS;
+const ceilingFmt = ceiling.toLocaleString("he-IL");
+const feeMin = SMALL_CLAIM_RULES.feeMinIls;
+const feePct = SMALL_CLAIM_RULES.feePercent;
+
+const appSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "מחשבון אגרת תביעה קטנה ובדיקת כשירות מהירה",
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "All",
+  inLanguage: "he-IL",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "ILS" },
+  url: "https://al-haasfalt.com/tools/small-claims-fee/",
+};
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: [
+    {
+      "@type": "Question",
+      name: "כמה עולה אגרת בית משפט בתביעה קטנה?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: `אגרת בית המשפט בתביעות קטנות היא ${feePct}% מסכום התביעה, עם מינימום של ${feeMin} ₪.`,
+      },
+    },
+    {
+      "@type": "Question",
+      name: `מהי תקרת הסכום להגשת תביעה קטנה ב-${SMALL_CLAIMS_CEILING_AS_OF_YEAR}?`,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: `תקרת הסכום בתביעות קטנות עומדת על ${ceilingFmt} ₪ (נכון לשנת ${SMALL_CLAIMS_CEILING_AS_OF_YEAR}). סכומים גבוהים יותר אינם נדונים בהליך תביעות קטנות.`,
+      },
+    },
+    {
+      "@type": "Question",
+      name: "מי רשאי להגיש תביעה קטנה?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "אדם פרטי (כולל עוסק פטור/מורשה כיחיד) רשאי להגיש עד 5 תביעות קטנות בשנה באותו בית משפט. חברות בע״מ ותאגידים אינם רשאים לתבוע בהליך זה.",
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="מחשבון אגרת תביעה קטנה ובדיקת כשירות מהירה (חינם) | על האספלט"
+  description="חישוב מיידי של אגרת בית המשפט לתביעה קטנה (1% ובמינימום הקבוע בחוק) ובדיקת כשירות טכנית מול התקרה העדכנית — ללא הרשמה וללא עלות."
+>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(appSchema)} />
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(faqSchema)} />
+
+  <div
+    class="min-h-screen bg-[#FAF6F0] py-6 sm:py-10 text-[#222120]"
+    dir="rtl"
+    id="scf-root"
+    data-ceiling={String(ceiling)}
+    data-fee-min={String(feeMin)}
+    data-fee-pct={String(feePct)}
+    data-demand-price={priceLabel("doc_document")}
+    data-claim-price={priceLabel("small_claim_filing")}
+  >
+    <div class="mx-auto max-w-4xl px-4 sm:px-6">
+      <OdedTrustStrip subtitle="כלי עזר חינמי בשירות עצמי (אינו ייעוץ משפטי)" />
+
+      <header class="mb-6 rounded-[12px] border border-[#D7DDC8] border-t-4 border-t-[#3F4A28] bg-[#FFFBF4] p-5 sm:p-7 shadow-2xs text-right">
+        <p class="text-xs sm:text-sm font-extrabold text-[#3F4A28] m-0 mb-1.5">
+          אספלט ליגל · מחשבון חינמי · תקרה עדכנית {SMALL_CLAIMS_CEILING_AS_OF_YEAR}: {ceilingFmt} ₪
+        </p>
+        <h1 class="text-2xl sm:text-4xl font-black text-[#222120] m-0 mb-2 leading-tight">
+          מחשבון אגרת תביעה קטנה ובדיקת כשירות מהירה
+        </h1>
+        <p class="text-sm sm:text-base text-[#3F3832] leading-relaxed m-0 max-w-3xl">
+          הזינו את סכום התביעה וענו על 3 שאלות קצרות — תקבלו מיד את סכום האגרה המשוער (<bdi dir="ltr">{feePct}%</bdi>, מינימום {feeMin} ₪) והמלצה לצעד הבא.
+        </p>
+      </header>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        <!-- Form -->
+        <section class="rounded-[12px] border border-[#D7DDC8] bg-white p-5 sm:p-6 shadow-2xs space-y-4 text-right" aria-label="נתוני התביעה לבדיקה">
+          <h2 class="text-lg sm:text-xl font-black text-[#222120] m-0">פרטי הבדיקה</h2>
+
+          <div>
+            <label for="scf-amount" class="block text-sm font-bold text-[#222120] mb-1">
+              סכום התביעה המבוקש (₪)
+            </label>
+            <input id="scf-amount" type="number" inputmode="numeric" min="1" step="100" value="8500" class="w-full min-h-[44px] rounded-[9px] border border-[#C5CEB0] px-3 py-2 text-base text-[#222120]" />
+            <p class="text-xs text-[#6B6E75] mt-1 m-0">תקרת תביעות קטנות: {ceilingFmt} ₪.</p>
+          </div>
+
+          <div>
+            <label for="scf-who" class="block text-sm font-bold text-[#222120] mb-1">1. מי מגיש את התביעה?</label>
+            <select id="scf-who" class="w-full min-h-[44px] rounded-[9px] border border-[#C5CEB0] bg-white px-3 py-2 text-sm sm:text-base text-[#222120]">
+              <option value="person">אדם פרטי או עוסק פטור / מורשה (יחיד)</option>
+              <option value="company">חברה בע״מ / עמותה / תאגיד</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="scf-count" class="block text-sm font-bold text-[#222120] mb-1">2. כמה תביעות קטנות הגשתם השנה?</label>
+            <select id="scf-count" class="w-full min-h-[44px] rounded-[9px] border border-[#C5CEB0] bg-white px-3 py-2 text-sm sm:text-base text-[#222120]">
+              <option value="0">0–4 תביעות השנה</option>
+              <option value="5">5 תביעות או יותר השנה</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="scf-demand" class="block text-sm font-bold text-[#222120] mb-1">3. האם כבר שלחתם מכתב התראה בכתב לצד השני?</label>
+            <select id="scf-demand" class="w-full min-h-[44px] rounded-[9px] border border-[#C5CEB0] bg-white px-3 py-2 text-sm sm:text-base text-[#222120]">
+              <option value="no">עדיין לא שלחתי מכתב התראה</option>
+              <option value="yes">כן, שלחתי ולא קיבלתי מענה / תשלום</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- Result -->
+        <section class="rounded-[12px] border border-[#D7DDC8] bg-[#FFFBF4] p-5 sm:p-6 shadow-2xs space-y-4 text-right" aria-label="תוצאת החישוב והכשירות" aria-live="polite">
+          <h2 class="text-lg sm:text-xl font-black text-[#222120] m-0">תוצאת החישוב</h2>
+
+          <div class="rounded-[10px] border border-[#C5CEB0] bg-white p-4">
+            <p class="text-xs font-bold text-[#4B4F57] m-0">אגרת בית משפט משוערת</p>
+            <p id="scf-fee-out" class="text-3xl font-black text-[#3F4A28] m-0 mt-1">85 ₪</p>
+            <p class="text-xs text-[#6B6E75] m-0 mt-1">לפי <bdi dir="ltr">{feePct}%</bdi> מסכום התביעה (מינימום {feeMin} ₪). משולם ישירות לנט המשפט בעת ההגשה.</p>
+          </div>
+
+          <div id="scf-status-box" class="rounded-[10px] border border-[#C5CEB0] bg-[#EEF0E6] p-4 space-y-1.5">
+            <p id="scf-status-title" class="text-sm sm:text-base font-black text-[#2B331B] m-0"></p>
+            <p id="scf-status-desc" class="text-xs sm:text-sm text-[#222120] m-0 leading-relaxed"></p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row flex-wrap gap-2.5 pt-1">
+            <a id="scf-primary-cta" href="/documents/letters/demand/" class="inline-flex items-center justify-center min-h-[48px] px-5 py-2.5 rounded-[10px] bg-[#3F4A28] hover:bg-[#2B331B] text-white font-extrabold text-sm no-underline transition-colors">
+              התחילו ממכתב התראה ({priceLabel("doc_document")}) ←
+            </a>
+            <a id="scf-secondary-cta" href="/services/small-claim-filing/" class="inline-flex items-center justify-center min-h-[48px] px-4 py-2.5 rounded-[10px] border border-[#3F4A28]/40 bg-white hover:bg-[#EEF0E6] text-[#2B331B] font-bold text-sm no-underline transition-colors">
+              להכנת כתב תביעה קטנה ({priceLabel("small_claim_filing")})
+            </a>
+          </div>
+
+          <p class="text-xs text-[#4B4F57] leading-relaxed m-0 pt-2 border-t border-[#E5DEC9]">
+            הבהרה: בדיקה זו היא הערכה טכנית כללית ואינה מהווה ייעוץ משפטי. לפני הגשה מומלץ לאמת את סכום האגרה העדכני באתר הרשות השופטת.
+          </p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script is:inline>
+    (function () {
+      var root = document.getElementById("scf-root");
+      if (!root) return;
+      var ceiling = Number(root.getAttribute("data-ceiling") || "39900");
+      var feeMin = Number(root.getAttribute("data-fee-min") || "50");
+      var feePct = Number(root.getAttribute("data-fee-pct") || "1");
+      var demandPrice = root.getAttribute("data-demand-price") || "25 ₪ כולל מע״מ";
+      var claimPrice = root.getAttribute("data-claim-price") || "49 ₪ כולל מע״מ";
+
+      var amountEl = document.getElementById("scf-amount");
+      var whoEl = document.getElementById("scf-who");
+      var countEl = document.getElementById("scf-count");
+      var demandEl = document.getElementById("scf-demand");
+
+      var feeOut = document.getElementById("scf-fee-out");
+      var statusBox = document.getElementById("scf-status-box");
+      var statusTitle = document.getElementById("scf-status-title");
+      var statusDesc = document.getElementById("scf-status-desc");
+      var primaryCta = document.getElementById("scf-primary-cta");
+      var secondaryCta = document.getElementById("scf-secondary-cta");
+
+      function recalc() {
+        var amount = Number(amountEl && amountEl.value ? amountEl.value : 0);
+        if (!Number.isFinite(amount) || amount < 0) amount = 0;
+        var fee = amount > 0 ? Math.max(feeMin, Math.ceil((amount * feePct) / 100)) : feeMin;
+        if (feeOut) feeOut.textContent = fee.toLocaleString("he-IL") + " ₪";
+
+        var who = whoEl ? whoEl.value : "person";
+        var count = countEl ? countEl.value : "0";
+        var sentDemand = demandEl ? demandEl.value === "yes" : false;
+
+        var issues = [];
+        if (amount > ceiling) {
+          issues.push("הסכום (" + amount.toLocaleString("he-IL") + " ₪) חורג מתקרת תביעות קטנות (" + ceiling.toLocaleString("he-IL") + " ₪). ניתן להפחית את הסכום לתקרה או לפנות לבית משפט שלום.");
+        }
+        if (who === "company") {
+          issues.push("חברה בע״מ או תאגיד אינם רשאים להגיש תביעה קטנה (ההליך פתוח ליחידים בלבד).");
+        }
+        if (count === "5") {
+          issues.push("הגשת יותר מ-5 תביעות קטנות בשנה באותו בית משפט עלולה להביא להעברת התיק לבית משפט שלום.");
+        }
+
+        if (issues.length > 0) {
+          if (statusBox) {
+            statusBox.className = "rounded-[10px] border border-[#E2C6C0] bg-[#FBECE8] p-4 space-y-1.5";
+          }
+          if (statusTitle) statusTitle.textContent = "שימו לב — ייתכן שמגבלה טכנית מונעת הגשה כתביעה קטנה";
+          if (statusDesc) statusDesc.textContent = issues.join(" ");
+        } else {
+          if (statusBox) {
+            statusBox.className = "rounded-[10px] border border-[#C5CEB0] bg-[#EEF0E6] p-4 space-y-1.5";
+          }
+          if (statusTitle) statusTitle.textContent = "נראה מתאים טכנית להליך תביעה קטנה";
+          if (statusDesc) {
+            statusDesc.textContent = sentDemand
+              ? "כבר שלחתם מכתב התראה והתביעה בתוך התקרה — אפשר לעבור להכנת טיוטת כתב התביעה."
+              : "מומלץ לשלוח קודם מכתב התראה מסודר עם מועד של 14 ימים — במקרים רבים הצד השני משלם בלי להגיע לבית המשפט.";
+          }
+        }
+
+        if (primaryCta && secondaryCta) {
+          if (sentDemand) {
+            primaryCta.setAttribute("href", "/services/small-claim-filing/");
+            primaryCta.textContent = "להכנת כתב תביעה קטנה (" + claimPrice + ") ←";
+            secondaryCta.setAttribute("href", "/documents/letters/demand/");
+            secondaryCta.textContent = "או מכתב התראה לפני תביעה (" + demandPrice + ")";
+          } else {
+            primaryCta.setAttribute("href", "/documents/letters/demand/");
+            primaryCta.textContent = "התחילו ממכתב התראה (" + demandPrice + ") ←";
+            secondaryCta.setAttribute("href", "/services/small-claim-filing/");
+            secondaryCta.textContent = "או ישר לכתב תביעה קטנה (" + claimPrice + ")";
+          }
+        }
+      }
+
+      [amountEl, whoEl, countEl, demandEl].forEach(function (el) {
+        if (el) {
+          el.addEventListener("input", recalc);
+          el.addEventListener("change", recalc);
+        }
+      });
+      recalc();
+    })();
+  </script>
+</BaseLayout>
