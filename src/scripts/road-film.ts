@@ -103,7 +103,7 @@ float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n(p);p=p*2.03+7.1;a*
 
 export function mountRoad(section: HTMLElement, sites: Site[], own: OwnScreen, cb: { at(i: number, end: number): void }) {
   const host = section.querySelector<HTMLCanvasElement>("canvas[data-road]")!;
-  const renderer = new THREE.WebGLRenderer({ canvas: host, antialias: true, powerPreference: "high-performance" });
+  const renderer = new THREE.WebGLRenderer({ canvas: host, antialias: true, alpha: true, powerPreference: "high-performance" });
   let W = host.clientWidth, H = host.clientHeight;
   const tall = W / H < 0.9;
   const cap = Math.min(devicePixelRatio || 1, 1.5);
@@ -114,7 +114,10 @@ export function mountRoad(section: HTMLElement, sites: Site[], own: OwnScreen, c
   const scene = new THREE.Scene();
   const fogColor = new THREE.Color("#1a1814");
   scene.background = fogColor;
-  const camera = new THREE.PerspectiveCamera(tall ? 60 : 44, W / H, 0.1, 260);
+  const camera = new THREE.PerspectiveCamera(60, W / H, 0.1, 260);
+  // on a squarer window the view opens upwards, so the screens beside the road are never cut
+  const lens = () => { camera.fov = tall ? 60 : (Math.atan(Math.tan((22 * Math.PI) / 180) * Math.max(1, 1.78 / (W / H))) * 360) / Math.PI; };
+  lens();
 
   const GAP = 15, FIRST = 15, N = sites.length, END = FIRST + N * GAP + 14;
   const sw = tall ? 4.1 : 9.6, sh = tall ? 8.87 : 6, sx = tall ? 3.25 : 7.7, lift = tall ? 1.0 : 1.35, turn = tall ? 0.42 : 0.5, half = tall ? 1.45 : 3.1;
@@ -244,7 +247,7 @@ void main(){
  vec3 base=mix(vec3(.040,.039,.030)*(.6+.8*fbm(g*1.7)),vec3(.052,.050,.046)*(.45+1.1*stone),onroad);
  // paint
  float wear=smoothstep(.16,.44,stone*.6+.4*fbm(g*3.1));
- float dash=smoothstep(.085,.065,ax)*step(fract(w.z/5.),.56)*step(${(wordZ + wordL / 2 + 1).toFixed(1)},w.z);
+ float dash=smoothstep(.085,.065,ax)*step(fract(w.z/5.),.56)*step(${(wordZ + wordL / 2 + 5).toFixed(1)},w.z);
  float edge=smoothstep(.06,.045,abs(ax-H));
  vec2 tw=vec2(w.x/${wordW.toFixed(2)}+.5,.5-(w.z-(${wordZ.toFixed(2)}))/${wordL.toFixed(2)});
  float txt=(tw.x>0.&&tw.x<1.&&tw.y>0.&&tw.y<1.)?texture2D(words,tw).r:0.;
@@ -362,6 +365,7 @@ void main(){
   function size() {
     W = host.clientWidth; H = host.clientHeight;
     camera.aspect = W / H;
+    lens();
     renderer.setPixelRatio(ratio);
     renderer.setSize(W, H, false);
     road.getRenderTarget().setSize(Math.round(W * ratio * 0.5), Math.round(H * ratio * 0.5));

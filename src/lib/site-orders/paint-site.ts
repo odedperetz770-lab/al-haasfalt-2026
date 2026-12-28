@@ -30,8 +30,9 @@ export const SKINS: Record<string, Skin> = {
   flowers: { bg: "#fff6f3", ink: "#1f4a34", accent: "#1f4a34", on: "#fff6f3", band: "#f6d3da", bandInk: "#1f4a34", photo: "film-flowers", font: "D Bellefair", weight: 400, split: false },
   wood: { bg: "#2b1d13", ink: "#ecdcc2", accent: "#ecdcc2", on: "#2b1d13", band: "#ecdcc2", bandInk: "#2b1d13", photo: "film-wood", font: "D David", weight: 700, split: false },
   barber: { bg: "#17181a", ink: "#f3f1ec", accent: "#c5282f", on: "#ffffff", band: "#f3f1ec", bandInk: "#17181a", photo: "film-barber", font: "D Secular", weight: 400, split: false },
+  stage: { bg: "#131112", ink: "#f4ece9", accent: "#eab0b9", on: "#1b1315", band: "#f4ece9", bandInk: "#131112", photo: "film-stage", font: "D Karantina", weight: 700, split: false },
 };
-const FILES: Record<string, string> = { "D Assistant": "assistant", "D Frank": "frank-ruhl-libre", "D Secular": "secular-one", "D Suez": "suez-one", "D Bellefair": "bellefair", "D David": "david-libre" };
+const FILES: Record<string, string> = { "D Assistant": "assistant", "D Frank": "frank-ruhl-libre", "D Secular": "secular-one", "D Suez": "suez-one", "D Bellefair": "bellefair", "D David": "david-libre", "D Karantina": "karantina" };
 const GOAL: Record<string, string> = { call: "להתקשר עכשיו", message: "לשלוח הודעה", come: "איך מגיעים", form: "להשאיר פרטים" };
 
 const photos = new Map<string, HTMLImageElement>();

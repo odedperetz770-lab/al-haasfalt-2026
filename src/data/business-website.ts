@@ -74,6 +74,7 @@ export const DEMOS = [
   { id: "flowers", kind: "חנות פרחים", name: "עלי כותרת", field: "חנות פרחים", mood: "בהיר וצבעוני", swatch: ["#1f4a34", "#f6d3da", "#fff6f3"], colors: [["#1f4a34", "#f6d3da"], ["#7a2338", "#f3e7a9"], ["#5a3a1c", "#f9d7a8"]] },
   { id: "wood", kind: "נגרייה", name: "שבבים", field: "נגרייה ורהיטים בהזמנה", mood: "טבעי ושורשי", swatch: ["#2b1d13", "#ecdcc2", "#ecdcc2"], colors: [["#2b1d13", "#ecdcc2"], ["#24392d", "#e6dcc0"], ["#a8432a", "#efe8dc"]] },
   { id: "barber", kind: "מספרה", name: "קו ישר", field: "מספרה לגברים", mood: "נקי ומודרני", swatch: ["#17181a", "#c5282f", "#f3f1ec"], colors: [["#17181a", "#c5282f"], ["#17352a", "#cfe3d4"], ["#3a1c2a", "#f0b9a8"]] },
+  { id: "stage", kind: "אנשי ציבור ויוצרים", name: "ישראל ישראלי", field: "מרצים, אמנים ואנשי ציבור", mood: "דרמטי ומרשים", swatch: ["#131112", "#eab0b9", "#f4ece9"], colors: [["#131112", "#eab0b9"], ["#13241f", "#e9e2b8"], ["#4a1420", "#f6e3d6"]] },
 ] as const;
 export type DemoId = (typeof DEMOS)[number]["id"];
 

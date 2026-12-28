@@ -59,7 +59,7 @@ const IMG = "/images/business-website/";
   const root = document.querySelector<HTMLElement>("[data-road-film]")!;
   const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const form = $<HTMLFormElement>("[data-own-form]");
-  const FILM: Record<string, string> = { contractor: "bulb", clinic: "room", advisor: "sign", fitness: "lift", catering: "table", flowers: "peony", wood: "shave", barber: "shop" };
+  const FILM: Record<string, string> = { contractor: "bulb", clinic: "room", advisor: "sign", fitness: "lift", catering: "table", flowers: "peony", wood: "shave", barber: "shop", stage: "crowd" };
   const bar = [...document.querySelectorAll<HTMLElement>("header")].find((h) => ["sticky", "fixed"].includes(getComputedStyle(h).position));
   if (bar) root.style.setProperty("--head", `${Math.round(bar.getBoundingClientRect().height)}px`);
   // the round "up" button of the site would sit on the scene's own buttons
@@ -153,6 +153,7 @@ const IMG = "/images/business-website/";
   .rf :is(h1, h2, p) { margin: 0; color: #f6f1e8 !important; }
   .rf__stage { position: sticky; top: var(--head); height: var(--view); overflow: hidden; }
   .rf__still, .rf__canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+  .rf[data-live] .rf__still { visibility: hidden; }
   .rf__canvas { opacity: 0; transition: opacity .6s; }
   .rf__canvas[data-on] { opacity: .999; } /* not 1: Chromium cuts the bottom of an opaque canvas that slides under the menu */
   .rf__stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 95% at 50% 48%, transparent 55%, rgb(9 9 7 / .62)); }
@@ -200,10 +201,16 @@ const IMG = "/images/business-website/";
   .rf__tones input:checked ~ i { border-color: #fff; box-shadow: 0 0 0 3px #12110e, 0 0 0 5px #fff; }
   .rf__kinds input:focus-visible + span, .rf__tones input:focus-visible ~ i { outline: 3px solid #fff; outline-offset: 4px; }
 
-  @media (max-height: 760px) and (min-aspect-ratio: 9/10) {
+  @media (max-height: 880px) and (min-aspect-ratio: 9/10) {
     .rf__form { gap: 9px; }
     .rf__form p, .rf__form small { display: none; }
     .rf__kinds span { min-height: 38px; }
+  }
+  @media (max-height: 740px) and (min-aspect-ratio: 9/10) {
+    .rf__form h2 { font-size: 1.9rem; }
+    .rf__form h2 br { display: none; }
+    .rf__kinds div { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+    .rf__name input { min-height: 48px; }
   }
   @media (max-aspect-ratio: 9/10) {
     .rf { --head: 61px; --top: 14px; --bottom: 78px; height: 620vh; }

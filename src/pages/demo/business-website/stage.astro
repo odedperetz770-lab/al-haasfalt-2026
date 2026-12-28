@@ -1,0 +1,165 @@
+---
+import DemoFilm from "../../../components/DemoFilm.astro";
+import DemoSite from "../../../layouts/DemoSite.astro";
+
+const talks = [
+  ["מהספסל האחורי לבמה", "איך הופכים פחד קהל לכוח. הרצאה אישית, 60 דקות."],
+  ["להגיד את זה פשוט", "סדנה למנהלים: רעיון אחד, משפט אחד, קהל אחד."],
+  ["ערב שיחה", "מנחה, שני אורחים והקהל שואל. בלי מצגת."],
+];
+const dates = [
+  ["12.3", "תל אביב", "ערב שיחה, אולם קטן"],
+  ["19.3", "חיפה", "הרצאה פתוחה לקהל"],
+  ["2.4", "באר שבע", "מהספסל האחורי לבמה"],
+  ["16.4", "ירושלים", "סדנה למנהלים"],
+];
+const press = [
+  ["תמונות להורדה", "באיכות דפוס, עם קרדיט לצלם."],
+  ["כמה מילים עליי", "שלושה אורכים: שורה, פסקה ועמוד."],
+  ["ראיונות", "כותבים לנו ומקבלים תשובה תוך יום עבודה."],
+];
+const faq = [
+  ["כמה זמן מראש מזמינים?", "כדאי חודשיים. לפעמים מתפנה תאריך קרוב, שווה לשאול."],
+  ["מה צריך באולם?", "מיקרופון, אור על הבמה וכיסאות. מסך רק אם יש סדנה."],
+  ["מגיעים גם לאירועים פרטיים?", "כן. כתבו מי הקהל ומה המטרה של הערב."],
+];
+---
+
+<DemoSite id="stage" description="אתר דמו למרצים, אמנים ואנשי ציבור: הופעות, הרצאות, חומרים לתקשורת והזמנת אירוע." fonts={[{ file: "karantina", family: "Karantina", weight: "700" }, { file: "assistant", family: "Assistant", weight: "200 800" }]}>
+  <div class="page">
+    <header class="top">
+      <a class="logo" href="#top">ישראל ישראלי</a>
+      <nav aria-label="ניווט באתר"><a href="#talks">על מה אני מדבר</a><a href="#dates">איפה</a><a href="#press">לתקשורת</a><a href="#faq">שאלות</a></nav>
+      <button type="button" class="btn top__btn" data-demo-action="טופס הזמנת אירוע">להזמין אותי</button>
+    </header>
+
+    <DemoFilm cut="spot" acts={[
+      { clip: "stage-mic", a: "רגע", b: "לפני.", alt: "מיקרופון על רקע אורות במה" },
+      { clip: "stage-light", a: "האור", b: "נדלק.", alt: "צללית נכנסת אל אלומת אור" },
+      { clip: "stage-crowd", a: "והם", b: "מקשיבים.", alt: "נואם מהגב מול אולם מלא אורות" },
+    ]}>
+      <p>הרצאות, סדנאות וערבי שיחה, מול עשרה אנשים או אלף.</p>
+      <button type="button" class="btn" data-demo-action="טופס הזמנת אירוע">להזמין אותי</button>
+    </DemoFilm>
+
+    <section class="hall" data-hall aria-labelledby="hall-title">
+      <canvas aria-hidden="true"></canvas>
+      <div>
+        <h2 id="hall-title" data-hall-title>תדליקו לי את האולם</h2>
+        <p data-hall-say>מעבירים עכבר או אצבע מעל הכיסאות.</p>
+        <button type="button" class="btn" data-hall-all hidden>להדליק הכול</button>
+      </div>
+    </section>
+
+    <section class="talks" id="talks">
+      <h2 class="sr">על מה אני מדבר</h2>
+      <ol>{talks.map(([t, d]) => <li><h3>{t}</h3><p>{d}</p></li>)}</ol>
+    </section>
+
+    <section class="dates" id="dates">
+      <h2 data-rise>איפה נפגשים</h2>
+      <ul>{dates.map(([d, c, w]) => <li><bdi>{d}</bdi><b>{c}</b><span>{w}</span><button type="button" data-demo-action="רכישת כרטיסים">לכרטיסים</button></li>)}</ul>
+    </section>
+
+    <section class="press" id="press">
+      <h2 data-rise>לתקשורת</h2>
+      <dl>{press.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+    </section>
+
+    <section class="faq" id="faq">
+      <h2 data-rise>לפני שמזמינים</h2>
+      <div>{faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</div>
+    </section>
+
+    <section class="end" id="contact">
+      <video muted loop playsinline preload="none" poster="/videos/demo/stage-crowd-wide.webp" data-src="/videos/demo/stage-crowd-wide.mp4" aria-hidden="true"></video>
+      <div>
+        <h2 data-rise>מתי עולים?</h2>
+        <p>שולחים תאריך, מקום ומי הקהל.</p>
+        <button type="button" class="btn" data-demo-action="טופס הזמנת אירוע">להזמין אותי</button>
+      </div>
+    </section>
+    <footer><p>ישראל ישראלי, הרצאות ואירועים</p></footer>
+  </div>
+</DemoSite>
+
+<script>
+  import { start } from "../../../scripts/demo-stage";
+  start();
+</script>
+
+<style>
+  .page { --night: #131112; --paper: #f4ece9; --gel: #eab0b9; --on: #1b1315; --deep: #9b3b50; --focus: #131112; --veil: 14 12 13; background: var(--paper); color: var(--night); font: 500 18px/1.6 Assistant, Arial, sans-serif; }
+  :global([data-colors="2"]) .page { --night: #13241f; --paper: #f5f2e2; --gel: #e9e2b8; --on: #13241f; --deep: #2d6552; --focus: #13241f; --veil: 10 24 20; }
+  :global([data-colors="3"]) .page { --night: #3b0f1a; --paper: #fbefe6; --gel: #f6cdb9; --on: #3b0f1a; --deep: #a5384a; --focus: #3b0f1a; --veil: 38 9 17; }
+  .page :global(.film) { --shade: 10 9 10; --film-tall: .33; --film-tall-m: .24; --film-size: clamp(6.6rem, 21vw, 22rem); --film-size-m: clamp(6rem, 33vw, 10rem); color: var(--paper); font-family: Karantina, sans-serif; font-weight: 700; }
+  .page :global(.film__cta p), .page :global(.film__pause) { font-family: Assistant, sans-serif; font-weight: 500; }
+  h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+  ul, ol { padding: 0; list-style: none; }
+  a { color: inherit; }
+  a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+  .top { position: absolute; z-index: 5; inset-inline: 0; display: flex; align-items: center; gap: 36px; padding: 18px clamp(18px, 4vw, 60px); }
+  .logo { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+  .top nav { display: flex; gap: 28px; }
+  .top nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none; }
+  .top nav a:hover { text-decoration: underline; text-underline-offset: 6px; }
+  .top__btn { margin-inline-start: auto; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 28px; border: 0; cursor: pointer; transition: background-color .25s, color .25s, transform .15s; }
+  .btn:active { transform: translateY(2px); }
+  .top .top__btn { min-height: 46px; padding: 0 20px; font-size: 16px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  summary { display: flex; align-items: center; min-height: 70px; font-size: 1.2rem; font-weight: 700; cursor: pointer; }
+  details p { padding-block-end: 22px; max-width: 60ch; }
+  .end { position: relative; display: grid; align-items: end; min-height: 92vh; overflow: hidden; }
+  .end video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .end::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(0deg, rgb(var(--veil) / .92), rgb(var(--veil) / .1) 72%); }
+  .end > div { position: relative; z-index: 2; padding: clamp(28px, 6vw, 90px) clamp(18px, 6vw, 100px); }
+  .end p { margin-block: 14px 26px; font-size: 1.25rem; }
+  footer { display: flex; flex-wrap: wrap; gap: 4px 28px; padding: 24px clamp(18px, 6vw, 100px); font-size: 15px; }
+  @media (max-width: 760px) { .top nav { display: none; } }
+  .top { color: var(--paper); --focus: var(--paper); }
+  h2, h3, .logo { font-family: Karantina, sans-serif; font-weight: 700; line-height: .84; text-wrap: balance; }
+  h2 { font-size: clamp(4.4rem, 12vw, 12rem); }
+  .logo { font-size: 38px; }
+  .btn { border-radius: 40px; background: var(--gel); color: var(--on); font: 800 18px Assistant, sans-serif; }
+  .btn:hover { background: var(--paper); color: var(--night); }
+
+  /* The dark hall: every seat holds a small light, and the visitor turns them on. */
+  .hall { position: relative; min-height: 100vh; overflow: hidden; background: var(--night); color: var(--paper); --focus: var(--paper); touch-action: pan-y; }
+  .hall canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hall > div { position: relative; z-index: 1; display: grid; justify-items: start; gap: 18px; width: fit-content; padding: clamp(60px, 9vw, 130px) clamp(18px, 6vw, 100px); pointer-events: none; }
+  .hall h2 { max-width: 9ch; font-size: clamp(4.6rem, 13vw, 13rem); }
+  .hall p { font-size: 1.3rem; }
+  .hall .btn { pointer-events: auto; }
+
+  .talks li { padding: clamp(34px, 5vw, 76px) clamp(18px, 6vw, 100px); display: grid; grid-template-columns: 1.7fr 1fr; gap: 10px clamp(24px, 6vw, 100px); align-items: end; }
+  .talks li + li { border-top: 2px solid var(--night); }
+  .talks h3 { font-size: clamp(3.6rem, 9vw, 9rem); }
+  .talks p { max-width: 34ch; font-size: clamp(1.15rem, 1.7vw, 1.5rem); }
+
+  .dates { padding: clamp(80px, 9vw, 150px) clamp(18px, 6vw, 100px); background: var(--gel); color: var(--on); }
+  .dates ul { margin-block-start: clamp(26px, 4vw, 60px); }
+  .dates li { display: grid; grid-template-columns: 1.1fr 2fr 2fr auto; align-items: center; gap: 6px 30px; min-height: 104px; border-top: 2px solid currentColor; }
+  .dates bdi, .dates b { font: 700 clamp(3rem, 5.4vw, 5.2rem)/.9 Karantina, sans-serif; }
+  .dates bdi { text-align: start; direction: rtl; }
+  .dates span { font-size: 1.15rem; }
+  .dates li button { min-height: 50px; padding: 0 22px; border: 2px solid currentColor; border-radius: 40px; background: none; color: inherit; font: 800 17px Assistant, sans-serif; cursor: pointer; }
+  .dates li button:hover { background: var(--night); color: var(--paper); }
+
+  .press { display: grid; grid-template-columns: 1fr 1.3fr; gap: 40px clamp(30px, 7vw, 120px); padding: clamp(80px, 9vw, 150px) clamp(18px, 6vw, 100px); }
+  .press dl > div { padding-block: 22px; border-top: 2px solid var(--night); }
+  .press dt { font: 700 clamp(2.4rem, 4vw, 3.8rem)/.9 Karantina, sans-serif; }
+  .press dd { margin-block-start: 8px; font-size: 1.15rem; }
+  .faq { display: grid; grid-template-columns: 1fr 1.3fr; gap: 40px clamp(30px, 7vw, 120px); padding: clamp(80px, 9vw, 140px) clamp(18px, 6vw, 100px); background: var(--night); color: var(--paper); --focus: var(--paper); }
+  .faq h2, .press h2 { font-size: clamp(4.2rem, 9vw, 9rem); }
+  details + details { border-top: 1px solid color-mix(in oklab, var(--paper) 40%, transparent); }
+  .end { color: var(--paper); --focus: var(--paper); }
+  footer { background: var(--night); color: var(--paper); }
+  @media (max-width: 760px) {
+    .talks li, .press, .faq { grid-template-columns: minmax(0, 1fr); }
+    .dates li { grid-template-columns: auto 1fr auto; padding-block: 18px; gap: 4px 18px; }
+    .dates span { grid-column: 1 / 3; }
+    .dates li button { grid-area: 1 / 3 / 3 / 4; }
+    .hall { min-height: 92vh; }
+  }
+</style>

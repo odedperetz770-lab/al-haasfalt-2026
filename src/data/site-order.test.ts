@@ -22,6 +22,7 @@ assert.deepEqual(domainIdeas("משה"), []);
 const rec = (what: string, feel = "") => recommendStyles({ what, special: "", feel, photos: "yes" }).map((r) => r.id);
 assert.equal(rec("אני חשמלאי מוסמך")[0], "contractor");
 assert.equal(rec("מספרה בחיפה, ספר גברים")[0], "barber");
+assert.equal(rec("מרצה ומנחה")[0], "stage");
 assert.equal(rec("נגרייה, מטבחים ורהיטים")[0], "wood");
 assert.equal(rec("חנות פרחים ועציצים")[0], "flowers");
 assert.equal(rec("אני חשמלאי", "fitness")[0], "fitness");

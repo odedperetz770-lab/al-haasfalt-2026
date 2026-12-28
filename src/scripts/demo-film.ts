@@ -95,6 +95,20 @@ const CUTS: Record<string, string> = {
  }
  return c;
 }`,
+  // The house goes dark and a follow spot walks across the stage; the next shot is what it finds, until it fills the hall.
+  spot: `vec3 cut(){
+ float asp=r.x/r.y,k=smoothstep(0.,1.,p),w=smoothstep(.12,.72,p);
+ vec2 c=vec2(mix(1.02,.36,w)+.05*sin(p*9.)*(1.-w),mix(.30,.52,w)),q=(v-c)*vec2(asp,1.);
+ float R=mix(.17,.30,w)+pow(smoothstep(.58,1.,p),2.)*(asp+1.),d=length(q*vec2(1.,1.25));
+ float inside=smoothstep(R,R*.86,d)*smoothstep(.04,.16,p);
+ vec3 dark=mix(pa(v)*mix(1.,.05,smoothstep(0.,.24,p)),pb(v)*.05,smoothstep(.3,.7,p));
+ vec2 s=vec2(.5*asp,1.25),e=c*vec2(asp,1.),x=v*vec2(asp,1.),ax=e-s;
+ float along=clamp(dot(x-s,ax)/dot(ax,ax),0.,1.),off=length(x-s-ax*along);
+ float beam=smoothstep(R*along+.012,R*along*.25,off)*smoothstep(1.,.55,dot(x-s,ax)/dot(ax,ax))*(1.-inside)*(1.-smoothstep(.55,.85,p))*smoothstep(.04,.2,p);
+ float dust=.55+.75*fbm(x*4.+vec2(t*.12,-t*.07));
+ vec3 lamp=vec3(1.,.90,.89);
+ return mix(dark,pb(v)*mix(1.18,1.,k),inside)+lamp*(beam*.17*dust+smoothstep(R*1.16,R,d)*(1.-inside)*.10*(1.-smoothstep(.6,.9,p))*smoothstep(.04,.2,p));
+}`,
   // The pole of a barber shop turns across the frame.
   stripes: `vec3 cut(){
  float asp=r.x/r.y,K=((1.-v.x)*asp+v.y*.55)/(asp+.55),F=p*1.62-.02,z=F-K;
