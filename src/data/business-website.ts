@@ -25,6 +25,8 @@ export type AddonId = (typeof ADDONS)[number]["id"];
 /** Short questions asked up front (Oded, 28.12.2026). They change what we prepare, not the price shown. */
 export const BRIEF = [
   { id: "photos", label: "יש לי תמונות של עבודות" },
+  { id: "nophotos", label: "אין לי תמונות, תבחרו עבורי תמונות מורשות" },
+  { id: "reviews", label: "יש לי המלצות אמיתיות מלקוחות" },
   { id: "email", label: "אני רוצה מייל עם שם העסק, לא Gmail" },
   { id: "domain", label: "כבר יש לי דומיין" },
 ] as const;
