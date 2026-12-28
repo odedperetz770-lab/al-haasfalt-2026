@@ -2679,20 +2679,8 @@ async function handlePortalRevision(token: string, request: Request, env: Env): 
   );
 }
 
-function safeSiteOrdersNext(raw: string | null | undefined): string | null {
-  if (!raw) return null;
-  const trimmed = raw.trim();
-  if (!/^\/admin\/site-orders(?:\/?(?:\?[A-Za-z0-9_=&%-]*)?)?$/.test(trimmed)) return null;
-  return trimmed;
-}
-
-function handleAdminLoginPage(errorMessage?: string, nextParam?: string | null): Response {
-  const headers = new Headers(HTML_HEADERS);
-  const safeNext = safeSiteOrdersNext(nextParam);
-  if (safeNext) {
-    headers.append("Set-Cookie", `ah_next=${encodeURIComponent(safeNext)}; Path=/; Max-Age=900; HttpOnly; Secure; SameSite=Lax`);
-  }
-  return new Response(renderAdminLoginPage(errorMessage), { headers });
+function handleAdminLoginPage(errorMessage?: string): Response {
+  return new Response(renderAdminLoginPage(errorMessage), { headers: HTML_HEADERS });
 }
 
 async function handleAdminLoginSubmit(request: Request, env: Env): Promise<Response> {
@@ -2730,16 +2718,11 @@ async function handleAdminLoginSubmit(request: Request, env: Env): Promise<Respo
     return new Response(renderAdminLoginPage("קוד גישה שגוי."), { status: 401, headers: HTML_HEADERS });
   }
   const sessionToken = await createAdminSession(env.DB);
-  // 28.11.2026: back to the lecture deck or /admin/site-orders when the login started there (never a free redirect).
-  const cookieHeader = request.headers.get("Cookie") || "";
-  const nextCookieMatch = cookieHeader.match(/(?:^|;\s*)ah_next=([^;]+)/);
-  const nextCookieVal = nextCookieMatch ? decodeURIComponent(nextCookieMatch[1]) : null;
-  const backToDeck = nextCookieVal === "lecture-deck";
-  const backToSiteOrders = safeSiteOrdersNext(nextCookieVal);
-  const location = backToDeck ? LECTURE_DECK_PATH : backToSiteOrders ?? "/admin";
-  const headers = new Headers({ Location: location });
+  // 28.11.2026: back to the lecture deck when the login started there (one fixed path, never a free redirect).
+  const backToDeck = /(?:^|;\s*)ah_next=lecture-deck(?:;|$)/.test(request.headers.get("Cookie") || "");
+  const headers = new Headers({ Location: backToDeck ? LECTURE_DECK_PATH : "/admin" });
   headers.append("Set-Cookie", adminSessionCookieHeader(sessionToken));
-  if (backToDeck || backToSiteOrders) headers.append("Set-Cookie", "ah_next=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
+  if (backToDeck) headers.append("Set-Cookie", "ah_next=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
   return new Response(null, { status: 302, headers });
 }
 
@@ -14075,7 +14058,7 @@ const worker = {
       norm = norm.replace(/\/{2,}/g, "/").toLowerCase();
       if (norm === "/lecture-deck" || norm.startsWith("/lecture-deck/") || norm.startsWith("/lecture-deck%")) return handleLectureDeck(request, env);
     }
-    if ((path === "/admin/login" || path === "/admin/login/") && method === "GET") return handleAdminLoginPage(undefined, url.searchParams.get("next"));
+    if ((path === "/admin/login" || path === "/admin/login/") && method === "GET") return handleAdminLoginPage();
     if ((path === "/admin/login" || path === "/admin/login/") && method === "POST") return handleAdminLoginSubmit(request, env);
     if (path === "/admin/logout" && method === "POST") return handleAdminLogout(request, env);
     if (path === "/admin/change-password" && method === "GET") return handleAdminChangePasswordPage(request, env);
