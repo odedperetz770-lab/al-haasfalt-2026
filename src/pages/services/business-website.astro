@@ -326,6 +326,7 @@ const faqSchema = {
 
 <script>
   import { isDemoId, orderTotal, pulses, startHref } from "../../data/business-website";
+  import { setVideo } from "../../scripts/video-source";
 
   const nis = (n: number) => `${n.toLocaleString("en-US")} ₪`;
   const stage = document.querySelector<HTMLElement>("[data-stage]");
@@ -342,8 +343,7 @@ const faqSchema = {
       for (const v of [desktop, mobile]) {
         const url = `/videos/business-website/${site}-${v === mobile ? "mobile" : "desktop"}.mp4`;
         if (v !== on || !run || !seen) { v.pause(); continue; }
-        if (v.getAttribute("src") !== url) v.src = url;
-        v.play().catch(() => {});
+        void setVideo(v, url).then(() => { if (run && seen && v.dataset.file === url) return v.play(); }).catch(() => {});
       }
       pause.hidden = false;
       pause.textContent = run ? "לעצור" : "להפעיל";
@@ -364,6 +364,7 @@ const faqSchema = {
         site = b.dataset.site!;
         for (const [v, kind, where] of [[desktop, "desktop", "במחשב"], [mobile, "mobile", "בנייד"]] as const) {
           v.removeAttribute("src");
+          delete v.dataset.file;
           v.load();
           v.poster = `/images/business-website/${site}-${kind}.webp`;
           v.setAttribute("aria-label", `האתר של ${name} ${where}`);

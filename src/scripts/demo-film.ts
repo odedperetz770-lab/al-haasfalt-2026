@@ -5,6 +5,7 @@
  */
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { setVideo } from "./video-source";
 
 const VERT = "attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}";
 
@@ -106,7 +107,8 @@ function film(root: HTMLElement) {
 
   const shots = clips.map((name) => {
     const base = `/videos/demo/${name}-${kind}`;
-    const video = Object.assign(document.createElement("video"), { muted: true, loop: true, playsInline: true, preload: "auto", src: `${base}.mp4` });
+    const video = Object.assign(document.createElement("video"), { muted: true, loop: true, playsInline: true, preload: "auto" });
+    void setVideo(video, `${base}.mp4`);
     const still = Object.assign(new Image(), { src: `${base}.webp` });
     const tex = gl.createTexture()!;
     gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -161,7 +163,7 @@ function film(root: HTMLElement) {
     const p = first ? ramp(st.at, 0.26, 0.44) : ramp(st.at, 0.62, 0.8);
     shots.forEach((s, i) => {
       const need = !paused && (i === a ? p < 1 : i === b && p > 0);
-      if (need && s.video.paused) s.video.play().catch(() => {});
+      if (need && s.video.paused && s.video.src) s.video.play().catch(() => {});
       if (!need && !s.video.paused) s.video.pause();
     });
     if (p < 1) upload(shots[a]); if (p > 0) upload(shots[b]);
@@ -185,7 +187,7 @@ export function cinema(): boolean {
   if (root) film(root);
   gsap.utils.toArray<HTMLElement>("[data-rise]").forEach((el) => gsap.from(el, { yPercent: 40, autoAlpha: 0, duration: 1, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%" } }));
   document.querySelectorAll<HTMLVideoElement>("video[data-src]").forEach((v) =>
-    new IntersectionObserver(([e]) => { if (e.isIntersecting) { v.src ||= v.dataset.src!; v.play().catch(() => {}); } else v.pause(); }).observe(v));
+    new IntersectionObserver(([e]) => { if (e.isIntersecting) setVideo(v, v.dataset.src!).then(() => v.play()).catch(() => {}); else v.pause(); }).observe(v));
   return true;
 }
 

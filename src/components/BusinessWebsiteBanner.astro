@@ -21,9 +21,10 @@ const { headingTag: H = "h2" } = Astro.props;
 )}
 
 <script>
+  import { setVideo } from "../scripts/video-source";
   if (matchMedia("(prefers-reduced-motion: no-preference)").matches)
     document.querySelectorAll<HTMLVideoElement>("[data-bwb]").forEach((v) => {
-      const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); v.src = v.dataset.src!; v.play().catch(() => {}); } }, { threshold: 0.45 });
+      const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); setVideo(v, v.dataset.src!).then(() => v.play()).catch(() => {}); } }, { threshold: 0.45 });
       io.observe(v);
     });
 </script>
