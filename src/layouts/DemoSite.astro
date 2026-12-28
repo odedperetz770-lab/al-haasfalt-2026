@@ -38,7 +38,7 @@ const faces = fonts
   </head>
   <body>
     <div class="demo-bar" data-demo-bar>
-      <p><strong>אתר דמו.</strong> העסק אינו אמיתי והצילומים להמחשה. התלת-ממד הוא תוספת, לא חלק מחבילת הבסיס.</p>
+      <p><strong>אתר דמו.</strong> העסק והצילומים להמחשה. סרט הפתיחה כלול במחיר.</p>
       <div class="demo-bar__tools">
         <div class="demo-bar__view" role="group" aria-label="תצוגה">
           <button type="button" data-view="desktop" aria-pressed="true">מחשב</button>
@@ -49,42 +49,20 @@ const faces = fonts
     </div>
     <div class="demo-phone" data-demo-phone hidden></div>
     <div class="demo-intro" data-motion={id} aria-hidden="true" style={`--a:${demo.swatch[0]};--b:${demo.swatch[1]};--c:${demo.swatch[2]}`}><span>{demo.name}</span></div>
-    <div data-demo-page data-motion={id}><slot /></div>
+    <div data-demo-page><slot /></div>
     <p class="demo-toast" role="status" aria-live="polite" data-demo-toast></p>
     <nav class="demo-more" aria-label="עוד אתרי דמו">
       <span>עוד סגנונות:</span>
       {DEMOS.filter((d) => d.id !== id).map((d) => <a href={demoHref(d.id)}>{d.name}</a>)}
     </nav>
-    <script>
-      // The 3D code loads after the page is readable, and only where there is a scene.
-      const host = document.querySelector<HTMLElement>("[data-scene]");
-      const load = () => host && import("../scripts/demo3d").then((m) => m.start(host)).catch(() => {});
-      if (host) "requestIdleCallback" in window ? requestIdleCallback(load, { timeout: 1200 }) : setTimeout(load, 300);
-    </script>
     <script is:inline>
       (() => {
         const root = document.documentElement;
         // Inside the phone frame / sales page preview the demo shows without its own bar.
         if (window.self !== window.top) root.classList.add("is-framed");
         const page = document.querySelector("[data-demo-page]");
-        // Headline arrives word by word.
-        const h1 = page.querySelector("h1");
-        let n = 0;
-        const split = (node) => [...node.childNodes].forEach((c) => {
-          if (c.nodeType === 1) return split(c);
-          if (c.nodeType !== 3 || !c.textContent.trim()) return;
-          const f = document.createDocumentFragment();
-          c.textContent.split(/(\s+)/).forEach((w) => {
-            if (!w.trim()) return f.append(w);
-            const s = document.createElement("span");
-            s.className = "demo-word";
-            s.style.setProperty("--n", n++);
-            s.textContent = w;
-            f.append(s);
-          });
-          c.replaceWith(f);
-        });
-        if (h1 && matchMedia("(prefers-reduced-motion: no-preference)").matches) split(h1);
+        const bar = document.querySelector("[data-demo-bar]");
+        new ResizeObserver(() => root.style.setProperty("--bar", bar.offsetHeight + "px")).observe(bar);
         const more = document.querySelector(".demo-more");
         const phone = document.querySelector("[data-demo-phone]");
         const buttons = document.querySelectorAll("[data-view]");
@@ -120,7 +98,7 @@ const faces = fonts
 
 <style is:global>
   *, *::before, *::after { box-sizing: border-box; }
-  html { scroll-behavior: smooth; scroll-padding-top: 76px; -webkit-text-size-adjust: 100%; }
+  html { scroll-behavior: smooth; scroll-padding-top: var(--bar, 60px); -webkit-text-size-adjust: 100%; }
   body { margin: 0; overflow-x: clip; }
   img, svg { display: block; max-width: 100%; }
   [hidden] { display: none !important; }
@@ -140,35 +118,6 @@ const faces = fonts
   .demo-toast { position: fixed; inset-inline: 16px; bottom: 16px; z-index: 60; width: fit-content; max-width: 420px; margin: 0 auto; padding: 14px 20px; border-radius: 8px; background: #222120; color: #fff; font: 600 15px/1.4 Arial, sans-serif; opacity: 0; transform: translateY(16px); transition: opacity .2s, transform .2s; pointer-events: none; }
   .demo-toast.is-on { opacity: 1; transform: none; }
   [data-demo-page] { overflow-x: clip; }
-  .scene { position: relative; }
-  .scene > svg { width: 100%; height: 100%; transition: opacity .6s; }
-  .scene > canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; animation: scene-in .8s both; }
-  .scene > canvas:active { cursor: grabbing; }
-  .scene.is-3d > svg { opacity: 0; }
-  @keyframes scene-in { from { opacity: 0; } }
-
-  /* Scroll motion, a different one for each business. Browsers without view() timelines show everything as is. */
-  @keyframes photo-drift { from { transform: none; clip-path: inset(0); } to { transform: scale(1.12); clip-path: inset(4.29% 4.29% 6.43% 6.43%); } }
-  @media (prefers-reduced-motion: no-preference) {
-    /* The photo moves inside its own frame: the clip shrinks exactly as much as the picture grows. */
-    [data-demo-page] :is(.hero__photo, img.wide, .panel__photo) { transform-origin: 60% 40%; animation: photo-drift 18s ease-in-out 8 alternate; }
-    @supports (animation-timeline: view()) {
-      [data-demo-page] section:not(#top) :is(h2, li, tr, figure, details, .card, dl > div) { animation: demo-in linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
-      [data-motion="contractor"] section :is(h2, li, tr, details) { --from: translateX(70px); }
-      [data-motion="clinic"] section :is(h2, li, details) { --from: translateY(46px) scale(.97); }
-      [data-motion="advisor"] section :is(h2, li, details) { --from: translateY(60px); }
-      [data-motion="fitness"] section :is(h2, li, details) { --from: translateX(-90px) skewX(-9deg); }
-      [data-motion="catering"] section :is(h2, li, figure, details) { --from: translateY(60px) rotate(1.6deg) scale(.93); }
-    }
-    .hero__photo { animation: photo-in 9s cubic-bezier(.2, .6, .2, 1) both; }
-    .demo-word { display: inline-block; animation: word-in .8s cubic-bezier(.2, .8, .2, 1) calc(.75s + var(--n) * .13s) both; }
-    [data-motion="fitness"] .demo-word { --w: translateX(-60%) skewX(-18deg); }
-    [data-motion="clinic"] .demo-word { --w: translateY(28px); animation-duration: 1.3s; }
-    [data-motion="contractor"] .demo-word { --w: translateY(-60px) rotate(-5deg); }
-  }
-  @keyframes photo-in { from { transform: scale(1.09); } }
-  @keyframes demo-in { from { opacity: 0; transform: var(--from, translateY(40px)); } }
-  @keyframes word-in { from { opacity: 0; transform: var(--w, translateY(60px)); } }
 
   /* A one-second opening in the colours of each business. It never blocks a click and is gone by itself. */
   .demo-intro { display: grid; position: fixed; inset: 0; z-index: 70; place-items: center; pointer-events: none; animation: intro-end 0s 1.35s forwards; }
@@ -178,8 +127,8 @@ const faces = fonts
   .demo-intro::before { right: 0; --go: translateX(101%); }
   .demo-intro::after { left: 0; --go: translateX(-101%); }
   .demo-intro span { position: relative; z-index: 1; font-size: clamp(38px, 8vw, 104px); font-weight: 800; color: var(--c); animation: intro-name .85s both; }
-  .demo-intro[data-motion="clinic"]::before, .demo-intro[data-motion="clinic"]::after { background: #dce7dd; }
-  .demo-intro[data-motion="clinic"] span { color: #38513f; font-weight: 300; font-family: Assistant, sans-serif; }
+  .demo-intro[data-motion="clinic"]::before, .demo-intro[data-motion="clinic"]::after { background: #f1e6d6; }
+  .demo-intro[data-motion="clinic"] span { color: #2a3a30; font-weight: 300; font-family: Assistant, sans-serif; }
   .demo-intro[data-motion="advisor"]::before { border-inline-end: 1px solid var(--b); }
   .demo-intro[data-motion="advisor"] span { color: var(--b); font-weight: 400; font-family: "Frank Ruhl Libre", serif; }
   .demo-intro[data-motion="contractor"] span { font-family: Rubik, sans-serif; }
@@ -191,20 +140,6 @@ const faces = fonts
   @keyframes intro-open { to { transform: var(--go); } }
   @keyframes intro-end { to { visibility: hidden; } }
   @keyframes intro-name { 0% { opacity: 0; transform: scale(.92); } 35%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(1.04); } }
-
-  .scene-modes { position: absolute; inset-inline: 8px; bottom: 10px; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; }
-  @media (max-width: 639px) { .scene-modes { flex-wrap: nowrap; } .scene-modes button, [data-scene="clinic"] .scene-modes button { padding: 0 10px; font-size: 15px; white-space: nowrap; } }
-  .scene-modes button { min-height: 44px; padding: 0 16px; border: 1px solid currentColor; border-radius: 6px; background: var(--mode-bg, #fff); color: var(--mode-ink, #222120); font: inherit; font-size: 15.5px; font-weight: 700; cursor: pointer; transition: background-color .2s, color .2s; }
-  .scene-modes button[aria-pressed="true"] { background: var(--mode-on, #222120); color: var(--mode-on-ink, #fff); }
-  .scene-modes button:focus-visible { outline: 3px solid #f6a800; outline-offset: 2px; }
-  [data-scene="contractor"] { --mode-ink: #262b2d; --mode-on: #262b2d; color: #262b2d; }
-  [data-scene="clinic"] { --mode-bg: #FBFAF6; --mode-ink: #38513f; --mode-on: #3f5b4a; color: #2f4637; }
-  [data-scene="clinic"] .scene-modes button { border-radius: 99px; }
-  [data-scene="advisor"] { --mode-bg: #12393b; --mode-ink: #e0d3b3; --mode-on: #e0d3b3; --mode-on-ink: #12393b; color: #e0d3b3; }
-  [data-scene="advisor"] .scene-modes button { border-radius: 0; }
-  [data-scene="fitness"] { --mode-bg: #1b1a19; --mode-ink: #f1efe9; --mode-on: #c81f2b; --mode-on-ink: #fff; color: #fff; }
-  [data-scene="fitness"] .scene-modes button { border-radius: 99px; }
-  [data-scene="catering"] { --mode-bg: #2B1710; --mode-ink: #FAF1E4; --mode-on: #C79A4B; --mode-on-ink: #2B1710; color: #FAF1E4; }
 
   @media (max-width: 560px) {
     .demo-bar { padding: 6px 12px; font-size: 12.5px; }

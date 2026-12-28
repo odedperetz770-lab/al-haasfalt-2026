@@ -1,0 +1,197 @@
+/**
+ * The scroll-driven film that opens every demo site: three real shots, and a cut between them that belongs to the
+ * business (fire burns the frame, vent slats turn, a door swings open, light spreads, chalk dust covers the lens).
+ * Without WebGL, scripts or with reduced motion the page shows the three stills one under the other.
+ */
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+const VERT = "attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}";
+
+const COMMON = `precision highp float;varying vec2 v;uniform sampler2D A,B;uniform vec4 fa,fb;uniform float p,t,za,zb;uniform vec2 r;
+float h(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 q){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(q);q=q*2.03+7.1;a*=.5;}return s;}
+vec3 shot(sampler2D s,vec2 u,vec4 f,float z){u=(u-.5)/z+.5;return texture2D(s,u*f.xy+f.zw).rgb;}
+vec3 pa(vec2 u){return shot(A,u,fa,za);}
+vec3 pb(vec2 u){return shot(B,u,fb,zb);}
+`;
+/** One cut per business. Each gets p from 0 (old shot) to 1 (new shot). */
+const CUTS: Record<string, string> = {
+  burn: `vec3 cut(){
+ vec2 q=v*vec2(r.x/r.y,1.);
+ float k=fbm(q*3.2+vec2(0.,-t*.22))*.62+fbm(q*11.+vec2(t*.1,-t*.7))*.16+v.y*.42;
+ float d=k-mix(-.12,1.32,p);              // below 0: already burnt through to the next shot
+ float heat=smoothstep(.22,0.,abs(d));
+ vec2 w=v+vec2(fbm(q*9.+t*.9)-.48,fbm(q*9.-t*1.1)-.48)*.035*heat;
+ vec3 a=pa(w),b=pb(w);
+ a*=smoothstep(.0,.16,d);                 // the old frame chars before it goes
+ vec3 c=mix(b,a,smoothstep(-.004,.006,d));
+ float e=smoothstep(.05,0.,abs(d+.008)),core=smoothstep(.016,0.,abs(d+.004));
+ c+=vec3(1.,.36,.07)*e*e*.95+vec3(1.,.82,.45)*core;
+ float sp=n(vec2(q.x*70.,q.y*70.-t*9.));  // sparks just above the front
+ return c+vec3(1.,.55,.16)*smoothstep(.93,1.,sp)*smoothstep(.2,.02,d)*step(0.,d)*1.6;
+}`,
+  // Air-conditioner vent: every slat turns on its own axis, lit from behind.
+  slats: `vec3 cut(){
+ float N=r.x>r.y?13.:17.,y=v.y*N,row=floor(y),f=fract(y);
+ float th=clamp(p*1.75-(1.-row/N)*.75,0.,1.);th=th*th*(3.-2.*th)*3.14159;
+ float c=abs(cos(th)),yy=(f-.5)/max(c,.001)+.5;
+ vec2 u=vec2((v.x-.5)*(1.+.05*sin(th))+.5,(row+yy)/N);
+ float g=exp(-pow((v.x-.36)*2.1,2.));
+ vec3 back=vec3(1.,.74,.2)*(.12+.95*g)*sin(th)*(.75+.25*n(vec2(t*14.,row)));
+ if(yy<0.||yy>1.)return back;
+ vec3 k=th<1.5708?pa(u):pb(u);
+ float edge=smoothstep(.12,0.,min(yy,1.-yy))*sin(th);
+ return k*(.25+.75*c)+vec3(1.,.8,.4)*edge*.5*(.3+g);
+}`,
+  // The old frame is a door. It swings away and the light of the next room comes in.
+  door: `vec3 cut(){
+ float th=p*p*(3.-2.*p)*1.62,s=1.-v.x,c=cos(th),g=sin(th)*.75;
+ float d=s/max(c-s*g,.0001),yy=(v.y-.5)*(1.+d*g)+.5;
+ float open=smoothstep(0.,.9,p);
+ vec3 room=pb((v-.5)*(1.06-.06*open)+.5)*mix(.35,1.,open);
+ float free=c/(1.+g);
+ room+=vec3(1.,.86,.62)*exp(-abs(s-free)*9.)*.55*(1.-open)*step(free,s);
+ if(c-s*g<=0.||d>1.||yy<0.||yy>1.)return room;
+ vec3 leaf=pa(vec2(1.-d,yy))*mix(1.,.28,sin(th));
+ return leaf+vec3(1.,.86,.62)*smoothstep(.985,1.,d)*sin(th)*.9;
+}`,
+  // Morning light spreads through still water.
+  light: `vec3 cut(){
+ vec2 o=(v-vec2(.36,.56))*vec2(r.x/r.y,1.);
+ float d=length(o),R=p*(length(vec2(r.x/r.y,1.))+.35)-.18,x=d-R;
+ vec2 w=v+normalize(o+.0001)*sin(x*34.-t*2.)*exp(-abs(x)*6.)*.022*sin(p*3.14159);
+ float m=smoothstep(.2,-.2,x+(fbm(o*3.+t*.12)-.48)*.22);
+ return mix(pa(w),pb(w),m)+vec3(1.,.9,.74)*exp(-abs(x)*5.)*.42*sin(p*3.14159);
+}`,
+  // A clap of chalk: the lens is hit, covered in dust, and the next shot is there when it settles.
+  dust: `vec3 cut(){
+ vec2 q=(v-vec2(.4,.5))*vec2(r.x/r.y,1.);
+ float hit=exp(-p*16.)*step(.001,p)+exp(-abs(p-.55)*20.)*.5;
+ vec2 w=(v-.5)*(1.-.07*hit)+.5+vec2(sin(t*71.),cos(t*83.))*.012*hit;
+ float cover=smoothstep(0.,.42,p)*(1.-smoothstep(.55,1.,p));
+ float cl=fbm(q*(2.6-1.1*p)+vec2(t*.05,-t*.1))*1.1+fbm(q*7.-t*.2)*.28;
+ float k=clamp(cover*2.6-(1.15-cl)*1.5-length(q)*(1.-cover)*.9,0.,1.);
+ vec3 c=p<.5?pa(w):pb(w);
+ float gr=smoothstep(.965,1.,h(floor(v*r/2.)+floor(t*20.)))*cover;
+ return mix(c,vec3(.93,.89,.84)*(.38+.72*cl),k)+gr*.5;
+}`,
+};
+const MAIN = `
+void main(){
+ vec3 c=p<=.001?pa(v):p>=.999?pb(v):cut();
+ c+=(h(v*r+fract(t)*91.)-.5)*.035;
+ gl_FragColor=vec4(c,1.);
+}`;
+
+function film(root: HTMLElement) {
+  const clips = root.dataset.film!.split(",");
+  const canvas = root.querySelector("canvas")!;
+  const gl = canvas.getContext("webgl", { antialias: false, alpha: false });
+  if (!gl) return;
+  const tall = innerWidth / innerHeight < 0.9;
+  const kind = tall ? "tall" : "wide";
+  const [vw, vh] = tall ? [608, 1080] : [1280, 720];
+  const compile = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const prog = gl.createProgram()!;
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT)); gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, COMMON + CUTS[root.dataset.cut!] + MAIN)); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.error("demo film", gl.getProgramInfoLog(prog)); return; }
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.bindAttribLocation(prog, 0, "a"); gl.vertexAttribPointer(gl.getAttribLocation(prog, "a"), 2, gl.FLOAT, false, 0, 0);
+  const u = (n: string) => gl.getUniformLocation(prog, n);
+  const U = { A: u("A"), B: u("B"), fa: u("fa"), fb: u("fb"), p: u("p"), t: u("t"), za: u("za"), zb: u("zb"), r: u("r") };
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+
+  const shots = clips.map((name) => {
+    const base = `/videos/demo/${name}-${kind}`;
+    const video = Object.assign(document.createElement("video"), { muted: true, loop: true, playsInline: true, preload: "auto", src: `${base}.mp4` });
+    const still = Object.assign(new Image(), { src: `${base}.webp` });
+    const tex = gl.createTexture()!;
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([33, 17, 11]));
+    for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    return { video, still, tex, painted: "" };
+  });
+  const upload = (s: (typeof shots)[number]) => {
+    const live = s.video.readyState >= 2;
+    const key = live ? `v${s.video.currentTime}` : s.still.complete && s.still.naturalWidth ? "still" : "";
+    if (!key || key === s.painted) return;
+    s.painted = key;
+    gl.bindTexture(gl.TEXTURE_2D, s.tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, live ? s.video : s.still);
+  };
+  const size = () => {
+    const d = Math.min(devicePixelRatio || 1, 1.5);
+    canvas.width = Math.round(canvas.clientWidth * d); canvas.height = Math.round(canvas.clientHeight * d);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+  };
+  root.classList.add("is-live");                          // the canvas has no size before this
+  addEventListener("resize", size); size();
+
+  const st = { at: 0 };                                   // 0..1 along the film
+  const lines = gsap.utils.toArray<HTMLElement>(".act", root);
+  const cta = root.querySelector(".film__cta");
+  const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: root, start: "top top", end: "bottom bottom", scrub: 0.6 } });
+  tl.to(st, { at: 1, duration: 1 }, 0);
+  lines.forEach((l, i) => {
+    const words = l.querySelectorAll("span");
+    if (i) tl.fromTo(words, { yPercent: 170 }, { yPercent: 0, duration: 0.07, stagger: 0.02, ease: "power3.out" }, [0, 0.4, 0.76][i]);
+    if (i < 2) tl.to(words, { yPercent: -170, duration: 0.06, stagger: 0.015, ease: "power2.in" }, [0.24, 0.6][i]);
+  });
+  tl.fromTo(cta, { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.07 }, 0.86);
+  gsap.from(lines[0].querySelectorAll("span"), { yPercent: 170, duration: 1.1, stagger: 0.12, delay: window.self === window.top ? 1.1 : 0.1, ease: "power4.out" });
+
+  let paused = false, seen = true;
+  const btn = root.querySelector<HTMLButtonElement>(".film__pause")!;
+  btn.hidden = false;
+  btn.addEventListener("click", () => { paused = !paused; btn.textContent = paused ? "להפעיל את הסרט" : "לעצור את הסרט"; });
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (!seen) shots.forEach((s) => s.video.pause()); }).observe(root);
+  const ramp = (x: number, a: number, b: number) => Math.min(1, Math.max(0, (x - a) / (b - a)));
+  const fit = (z: WebGLUniformLocation | null) => {
+    const c = canvas.width / canvas.height, i = vw / vh;
+    const sx = c < i ? c / i : 1, sy = c < i ? 1 : i / c;
+    gl.uniform4f(z, sx, sy, (1 - sx) * 0.42, (1 - sy) / 2);
+  };
+  gsap.ticker.add((time) => {
+    if (!seen) return;
+    const first = st.at < 0.5;
+    const [a, b] = first ? [0, 1] : [1, 2];
+    const p = first ? ramp(st.at, 0.26, 0.44) : ramp(st.at, 0.62, 0.8);
+    shots.forEach((s, i) => {
+      const need = !paused && (i === a ? p < 1 : i === b && p > 0);
+      if (need && s.video.paused) s.video.play().catch(() => {});
+      if (!need && !s.video.paused) s.video.pause();
+    });
+    if (p < 1) upload(shots[a]); if (p > 0) upload(shots[b]);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, shots[a].tex); gl.uniform1i(U.A, 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, shots[b].tex); gl.uniform1i(U.B, 1);
+    gl.activeTexture(gl.TEXTURE0);
+    fit(U.fa); fit(U.fb);
+    const zoom = (i: number) => 1.02 + 0.1 * ramp(st.at, [0, 0.26, 0.62][i], [0.44, 0.8, 1][i]);
+    gl.uniform1f(U.za, zoom(a)); gl.uniform1f(U.zb, zoom(b));
+    gl.uniform1f(U.p, p); gl.uniform1f(U.t, paused ? 0 : time % 1000); gl.uniform2f(U.r, canvas.width, canvas.height);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  });
+}
+
+
+/** Starts the film and the small shared motions. Returns false when the visitor asked for no motion. */
+export function cinema(): boolean {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  gsap.registerPlugin(ScrollTrigger);
+  const root = document.querySelector<HTMLElement>(".film");
+  if (root) film(root);
+  gsap.utils.toArray<HTMLElement>("[data-rise]").forEach((el) => gsap.from(el, { yPercent: 40, autoAlpha: 0, duration: 1, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%" } }));
+  document.querySelectorAll<HTMLVideoElement>("video[data-src]").forEach((v) =>
+    new IntersectionObserver(([e]) => { if (e.isIntersecting) { v.src ||= v.dataset.src!; v.play().catch(() => {}); } else v.pause(); }).observe(v));
+  return true;
+}
+
+/** Swipe sideways inside a carousel. */
+export function swipe(root: HTMLElement, go: (step: number) => void) {
+  let x0 = 0;
+  root.addEventListener("pointerdown", (e) => { x0 = e.clientX; });
+  root.addEventListener("pointerup", (e) => { const d = e.clientX - x0; if (Math.abs(d) > 60) go(d > 0 ? 1 : -1); });
+}

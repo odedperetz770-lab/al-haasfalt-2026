@@ -15,6 +15,7 @@ const IMG = "/images/business-website/";
 const description = "אתר תדמית לעסק קטן: עד 5 עמודים, שנתיים דומיין ואחסון, חיבור ל-Google ותשלום ב-3 פעימות. בלי מנוי ובלי עלויות נסתרות. האתר והדומיין שלך.";
 
 const included = [
+  ["סרט פתיחה קולנועי", "שלוש סצנות של וידאו אמיתי מהתחום שלך, עם מעבר ייחודי ביניהן. בלי תוספת תשלום"],
   ["עד 5 עמודים או סקציות", "ראשי, אודות, שירותים, גלריה וצור קשר עם וואטסאפ"],
   ["ניסוח הטקסטים", "מתוך החומרים שתשלחו"],
   ["שנתיים דומיין ואחסון", "דומיין ‎.com‎ לבחירתך, על התשתית המאובטחת של Cloudflare, כולל SSL"],
@@ -155,17 +156,18 @@ const faqSchema = {
       <div class="bw-wrap">
         <div class="bw-real__head">
           <h2 id="bw-demos-title">חמישה עסקים, חמישה אתרים אחרים לגמרי</h2>
-          <p>אתרי דמו שבנינו להמחשה. העסקים אינם אמיתיים והצילומים להמחשה, אבל אפשר להיכנס, לגלול וללחוץ. התנועה בגלילה כלולה בחבילה. הדמיית התלת-ממד היא תוספת מותאמת, ומחירה נקבע מראש לפי הבקשה.</p>
+          <p>לכל עסק סרט פתיחה משלו, מעבר משלו וצבעים משלו, והכול כלול במחיר. אלה אתרי דמו: העסקים והצילומים להמחשה. אפשר להיכנס, לגלול וללחוץ.</p>
         </div>
         <div class="bw-stage" data-stage data-device="desktop">
           <div class="bw-stage__view">
             <div class="bw-stage__floor">
-              <img class="bw-screen" data-stage-desktop src={`${IMG}${DEMOS[0].id}-desktop.webp`} width="1280" height="800" loading="lazy" alt={`האתר של ${DEMOS[0].name} במחשב`} />
-              <img class="bw-phone" data-stage-mobile src={`${IMG}${DEMOS[0].id}-mobile.webp`} width="468" height="1012" loading="lazy" alt={`האתר של ${DEMOS[0].name} בנייד`} />
+              <video class="bw-screen" data-stage-desktop muted loop playsinline preload="none" poster={`${IMG}${DEMOS[0].id}-desktop.webp`} data-site-now={DEMOS[0].id} width="960" height="600" aria-label={`האתר של ${DEMOS[0].name} במחשב`}></video>
+              <video class="bw-phone" data-stage-mobile muted loop playsinline preload="none" poster={`${IMG}${DEMOS[0].id}-mobile.webp`} width="390" height="844" aria-label={`האתר של ${DEMOS[0].name} בנייד`}></video>
             </div>
             <div class="bw-seg" role="group" aria-label="תצוגה">
               <button type="button" data-device-btn="desktop" aria-pressed="true">במחשב</button>
               <button type="button" data-device-btn="mobile" aria-pressed="false">בנייד</button>
+              <button type="button" data-stage-pause hidden>לעצור</button>
             </div>
           </div>
           <ul class="bw-sites">
@@ -329,22 +331,44 @@ const faqSchema = {
   const stage = document.querySelector<HTMLElement>("[data-stage]");
   if (stage) {
     const pick = <T extends Element>(s: string) => stage.querySelector<T>(s)!;
-    const desktop = pick<HTMLImageElement>("[data-stage-desktop]");
-    const mobile = pick<HTMLImageElement>("[data-stage-mobile]");
+    const desktop = pick<HTMLVideoElement>("[data-stage-desktop]");
+    const mobile = pick<HTMLVideoElement>("[data-stage-mobile]");
+    const pause = pick<HTMLButtonElement>("[data-stage-pause]");
+    let site = desktop.dataset.siteNow!, seen = false;
+    let run = matchMedia("(prefers-reduced-motion: no-preference)").matches;
+    // Only the visible screen plays, and only while it is on the page.
+    const sync = () => {
+      const on = stage.dataset.device === "mobile" ? mobile : desktop;
+      for (const v of [desktop, mobile]) {
+        const url = `/videos/business-website/${site}-${v === mobile ? "mobile" : "desktop"}.mp4`;
+        if (v !== on || !run || !seen) { v.pause(); continue; }
+        if (v.getAttribute("src") !== url) v.src = url;
+        v.play().catch(() => {});
+      }
+      pause.hidden = false;
+      pause.textContent = run ? "לעצור" : "להפעיל";
+    };
+    pause.addEventListener("click", () => { run = !run; sync(); });
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; sync(); }, { threshold: 0.2 }).observe(stage);
     stage.dataset.live = "";
     stage.querySelectorAll<HTMLButtonElement>("[data-device-btn]").forEach((b, _i, all) =>
       b.addEventListener("click", () => {
         stage.dataset.device = b.dataset.deviceBtn;
         all.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        sync();
       }),
     );
     stage.querySelectorAll<HTMLButtonElement>("[data-site]").forEach((b, _i, all) =>
       b.addEventListener("click", () => {
-        const { site, name } = b.dataset;
-        desktop.src = `/images/business-website/${site}-desktop.webp`;
-        mobile.src = `/images/business-website/${site}-mobile.webp`;
-        desktop.alt = `האתר של ${name} במחשב`;
-        mobile.alt = `האתר של ${name} בנייד`;
+        const { name } = b.dataset;
+        site = b.dataset.site!;
+        for (const [v, kind, where] of [[desktop, "desktop", "במחשב"], [mobile, "mobile", "בנייד"]] as const) {
+          v.removeAttribute("src");
+          v.load();
+          v.poster = `/images/business-website/${site}-${kind}.webp`;
+          v.setAttribute("aria-label", `האתר של ${name} ${where}`);
+        }
+        sync();
         all.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
       }),
     );
@@ -420,7 +444,10 @@ const faqSchema = {
   .bw-stage__view, .bw-sites { min-width: 0; }
   .bw-stage__floor { position: relative; aspect-ratio: 16 / 10; background: #3b3a37; overflow: hidden; }
   .bw .bw-phone { display: none; position: absolute; inset: 3% 0 0; margin-inline: auto; width: auto; height: 94%; aspect-ratio: 468 / 1012; border: 6px solid #171614; border-radius: 24px; }
-  .bw-stage[data-device="mobile"] .bw-screen { display: none; }
+  .bw .bw-screen { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .bw .bw-phone { object-fit: cover; }
+  .bw .bw-stage[data-device="mobile"] .bw-screen { display: none; }
+  .bw .bw-stage[data-device="mobile"] .bw-phone { display: block; }
   .bw-stage[data-device="mobile"] .bw-phone { display: block; }
   .bw-seg { display: flex; gap: 24px; margin-top: 4px; }
   .bw-seg button { min-height: 44px; padding: 0; border: 0; background: none; color: #54524c; font: inherit; font-weight: 700; cursor: pointer; }

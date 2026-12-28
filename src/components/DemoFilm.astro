@@ -1,0 +1,59 @@
+---
+/** The opening film of a demo site. The call to action is slotted in, so each page styles its own. */
+interface Props {
+  cut: "burn" | "slats" | "door" | "light" | "dust";
+  acts: { clip: string; a: string; b: string; alt: string }[];
+}
+const { cut, acts } = Astro.props;
+const V = "/videos/demo/";
+---
+
+<section class="film" id="top" data-cut={cut} data-film={acts.map((x) => x.clip).join(",")}>
+  <div class="film__stage">
+    <canvas aria-hidden="true"></canvas>
+    <h1>
+      {acts.map((x, i) => (
+        <span class={`act act--${i + 1}`}>
+          <picture class="act__still">
+            <source media="(max-aspect-ratio: 9/10)" srcset={`${V}${x.clip}-tall.webp`} />
+            <img src={`${V}${x.clip}-wide.webp`} width="1280" height="720" alt={x.alt} fetchpriority={i ? undefined : "high"} loading={i ? "lazy" : "eager"} />
+          </picture>
+          <b><i><span>{x.a}</span></i> <i><span>{x.b}</span></i></b>
+        </span>
+      ))}
+    </h1>
+    <div class="film__cta"><slot /></div>
+    <button type="button" class="film__pause" hidden>לעצור את הסרט</button>
+  </div>
+</section>
+
+<style is:global>
+  /* --shade: "r g b" of the veil behind the words. Base state (no script / WebGL / motion): three stills with their lines. */
+  .film { --shade: 20 9 5; --edge: clamp(18px, 4vw, 60px); position: relative; }
+  .film canvas { display: none; }
+  .film h1, .film i, .film p { margin: 0; }
+  .film i { font-style: normal; }
+  .act { position: relative; display: block; min-height: 78vh; overflow: hidden; }
+  .act__still { position: absolute; inset: 0; }
+  .act__still img { width: 100%; height: 100%; object-fit: cover; }
+  .act::after, .is-live .film__stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(270deg, rgb(var(--shade) / .68), transparent 60%), linear-gradient(0deg, rgb(var(--shade) / .62), transparent 44%), linear-gradient(180deg, rgb(var(--shade) / .55), transparent 20%); }
+  .act b { position: absolute; z-index: 1; inset-inline-start: var(--edge); bottom: 15vh; font-size: var(--film-size, clamp(4.6rem, 13.5vw, 13.5rem)); font-weight: inherit; line-height: .9; }
+  .act b i { display: block; overflow: hidden; padding-block: .06em .12em; margin-block: -.06em -.12em; }
+  .act b i > span { display: block; }
+  .film__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 32px; padding: 28px var(--edge); }
+  .film__cta p { max-width: 26ch; font-size: 1.3rem; line-height: 1.4; }
+  .film__pause { position: absolute; z-index: 3; left: 14px; bottom: 14px; min-height: 44px; padding: 0 14px; border: 0; background: transparent; color: inherit; font: inherit; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 5px; cursor: pointer; }
+  .film__pause:focus-visible { outline: 3px solid currentColor; }
+  .film.is-live { height: 460vh; }
+  .is-live .film__stage { position: sticky; top: var(--bar, 0px); height: calc(100vh - var(--bar, 0px)); height: calc(100svh - var(--bar, 0px)); overflow: hidden; }
+  .is-live > .film__stage > canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+  .is-live .act { position: absolute; inset: 0; min-height: 0; z-index: 1; }
+  .is-live .act::after, .is-live .act__still { display: none; }
+  .is-live .film__cta { position: absolute; z-index: 2; inset-inline: 0; bottom: 3.5vh; padding-block: 0; visibility: hidden; }
+  @media (max-width: 760px) {
+    .act b { bottom: 21vh; font-size: var(--film-size-m, clamp(4.4rem, 23vw, 7rem)); }
+    .is-live .act--3 b { bottom: 31vh; }
+    .film__cta p { font-size: 1.1rem; }
+    .is-live .film__cta { bottom: 8vh; }
+  }
+</style>

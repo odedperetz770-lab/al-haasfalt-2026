@@ -22,11 +22,11 @@ export interface Look {
 interface Skin { bg: string; ink: string; accent: string; on: string; band: string; bandInk: string; photo: string; font: string; weight: number; split: boolean }
 export const SKINS: Record<string, Skin> = {
   "": { bg: "#ffffff", ink: "#222120", accent: "#3f4a28", on: "#ffffff", band: "#e4e3de", bandInk: "#222120", photo: "", font: "Heebo Site", weight: 900, split: true },
-  contractor: { bg: "#eceeec", ink: "#262b2d", accent: "#f4c400", on: "#262b2d", band: "#262b2d", bandInk: "#ffffff", photo: "contractor-hero", font: "Heebo Site", weight: 900, split: true },
-  clinic: { bg: "#f6f7f4", ink: "#2c3a31", accent: "#5e7f6b", on: "#ffffff", band: "#dce7dd", bandInk: "#2c3a31", photo: "clinic-hero", font: "D Assistant", weight: 400, split: true },
-  advisor: { bg: "#efe8da", ink: "#12393b", accent: "#12393b", on: "#efe8da", band: "#e0d3b3", bandInk: "#12393b", photo: "advisor-papers", font: "D Frank", weight: 700, split: true },
-  fitness: { bg: "#1b1a19", ink: "#f1efe9", accent: "#c81f2b", on: "#ffffff", band: "#c81f2b", bandInk: "#ffffff", photo: "fitness-hero", font: "D Secular", weight: 400, split: false },
-  catering: { bg: "#5a1426", ink: "#faf1e4", accent: "#faf1e4", on: "#5a1426", band: "#faf1e4", bandInk: "#5a1426", photo: "catering-hero", font: "D Suez", weight: 400, split: false },
+  contractor: { bg: "#1d1a17", ink: "#f0ebe2", accent: "#f4c400", on: "#1b1812", band: "#34291d", bandInk: "#f0ebe2", photo: "film-contractor", font: "Heebo Site", weight: 900, split: false },
+  clinic: { bg: "#f1e6d6", ink: "#2a3a30", accent: "#46604f", on: "#fffaf1", band: "#38513f", bandInk: "#f6ecdc", photo: "film-clinic", font: "D Assistant", weight: 600, split: false },
+  advisor: { bg: "#0f3032", ink: "#f2e7d3", accent: "#f2e7d3", on: "#1c2524", band: "#6b4427", bandInk: "#f2e7d3", photo: "film-advisor", font: "D Frank", weight: 500, split: false },
+  fitness: { bg: "#191412", ink: "#efe6da", accent: "#c81f2b", on: "#ffffff", band: "#8a4a2c", bandInk: "#fff3e4", photo: "film-fitness", font: "D Secular", weight: 400, split: false },
+  catering: { bg: "#21110b", ink: "#f8ead6", accent: "#f8ead6", on: "#21110b", band: "#5a1426", bandInk: "#f8ead6", photo: "film-catering", font: "D Suez", weight: 400, split: false },
 };
 const FILES: Record<string, string> = { "D Assistant": "assistant", "D Frank": "frank-ruhl-libre", "D Secular": "secular-one", "D Suez": "suez-one" };
 const GOAL: Record<string, string> = { call: "להתקשר עכשיו", message: "לשלוח הודעה", come: "איך מגיעים", form: "להשאיר פרטים" };

@@ -8,7 +8,7 @@ export const BW_PATH = "/services/business-website/";
  * false = live at its address for Oded to test, but not in the menus, the service lists or the sitemap, and noindex.
  * Turn to true to open the service to the public (28.12.2026).
  */
-export const BW_LISTED: boolean = false;
+export const BW_LISTED: boolean = true;
 export const START_PATH = `${BW_PATH}start/`;
 export const TERMS_PATH = `${BW_PATH}terms/`;
 /** The questionnaire, opened with what was already chosen on the sales page. */
@@ -60,11 +60,11 @@ export function orderTotal(addonIds: readonly string[]): number {
 }
 
 export const DEMOS = [
-  { id: "contractor", name: "קור וזרם", field: "מיזוג אוויר וחשמל", mood: "תעשייתי וישיר", swatch: ["#262b2d", "#f4c400", "#eceeec"] },
-  { id: "clinic", name: "קליניקת מרווה", field: "פיזיותרפיה ושיקום", mood: "בהיר ורגוע", swatch: ["#5E7F6B", "#DCE7DD", "#F6F7F4"] },
-  { id: "advisor", name: "מפתח משכנתאות", field: "ייעוץ משכנתאות", mood: "שקט ומכובד", swatch: ["#12393b", "#e0d3b3", "#efe8da"] },
-  { id: "fitness", name: "סטודיו דופק", field: "אימונים אישיים ותזונה", mood: "אנרגטי ונועז", swatch: ["#1b1a19", "#c81f2b", "#f1efe9"] },
-  { id: "catering", name: "שולחן פתוח", field: "קייטרינג בוטיק", mood: "חם ומזמין", swatch: ["#5A1426", "#C79A4B", "#FAF1E4"] },
+  { id: "contractor", name: "קור וזרם", field: "מיזוג אוויר וחשמל", mood: "תעשייתי וישיר", swatch: ["#1d1a17", "#f4c400", "#f0ebe2"] },
+  { id: "clinic", name: "קליניקת מרווה", field: "פיזיותרפיה ושיקום", mood: "חם ורגוע", swatch: ["#46604f", "#e6d3ba", "#f1e6d6"] },
+  { id: "advisor", name: "מפתח משכנתאות", field: "ייעוץ משכנתאות", mood: "שקט ומכובד", swatch: ["#0f3032", "#f2e7d3", "#f2e7d3"] },
+  { id: "fitness", name: "סטודיו דופק", field: "אימונים אישיים ותזונה", mood: "אנרגטי ונועז", swatch: ["#191412", "#c81f2b", "#efe6da"] },
+  { id: "catering", name: "שולחן פתוח", field: "קייטרינג בוטיק", mood: "חם ומזמין", swatch: ["#21110b", "#5a1426", "#f8ead6"] },
 ] as const;
 export type DemoId = (typeof DEMOS)[number]["id"];
 

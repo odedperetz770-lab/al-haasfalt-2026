@@ -1,4 +1,5 @@
 ---
+import DemoFilm from "../../../components/DemoFilm.astro";
 import DemoSite from "../../../layouts/DemoSite.astro";
 
 const days = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי"];
@@ -14,173 +15,161 @@ const faq = [
   ["מה זה ליווי תזונה כאן?", "שיחה על השגרה שלך ושינויים קטנים שאפשר להחזיק. לא תפריט מודפס זהה לכולם."],
   ["יש כאב או מגבלה רפואית.", "ספרו לפני האימון הראשון. כשצריך, מבקשים אישור מרופא."],
 ];
+const ways = [
+  { big: "1", name: "אחד על אחד", line: "תוכנית שלך, תיקון טכניקה בזמן אמת, שעה שקבועה ביומן.", tone: "red" },
+  { big: "4", name: "קבוצה קטנה", line: "עד ארבעה. מתאמנים יחד, כל אחד במשקל שלו.", tone: "chalk" },
+  { big: "7", name: "ימים של תזונה", line: "אוכלים רגיל, מסדרים את השבוע: מה קונים, מה מכינים, מה עושים בערב עמוס.", tone: "clay" },
+];
+const begin = [
+  ["הודעה", "כותבים מה רוצים: להתחזק, לחזור לזוז, להתכונן לריצה."],
+  ["אימון ניסיון", "בודקים תנועה בסיסית ומדברים על השגרה."],
+  ["שעה קבועה", "בוחרים ימים מהלוח ומתחילים."],
+];
 ---
 
 <DemoSite id="fitness" description="אתר דמו לסטודיו לאימונים אישיים ותזונה." fonts={[{ file: "karantina", family: "Karantina", weight: "700" }, { file: "rubik", family: "Rubik", weight: "300 900" }]}>
   <div class="page">
     <header class="top">
-      <a class="logo" href="#top"><svg viewBox="0 0 44 24" width="40" height="22" aria-hidden="true"><path d="M0 13h11l5-11 8 20 6-13 3 4h11" fill="none" stroke="#c81f2b" stroke-width="3.5" /></svg>סטודיו דופק</a>
+      <a class="logo" href="#top">סטודיו דופק</a>
       <nav aria-label="ניווט באתר"><a href="#train">אימונים</a><a href="#week">השבוע</a><a href="#start">מתחילים</a><a href="#faq">שאלות</a></nav>
-      <button type="button" class="btn" data-demo-action="וואטסאפ">אימון ניסיון</button>
+      <button type="button" class="btn top__btn" data-demo-action="וואטסאפ">אימון ניסיון</button>
     </header>
 
-    <section class="hero" id="top">
-      <img class="hero__photo" src="/images/business-website/photos/fitness-hero.webp" srcset="/images/business-website/photos/fitness-hero-900.webp 900w, /images/business-website/photos/fitness-hero.webp 1670w" sizes="100vw" width="1670" height="1335" alt="יד אוחזת בקטלבל משומש על רצפת חדר כושר" fetchpriority="high" />
-      <h1><span class="h1a">להתאמן</span><span class="h1b">בקצב</span><span class="h1c">שלך</span></h1>
-      <div class="hero__foot">
-        <p>אימונים אישיים, קבוצות קטנות וליווי תזונה. סטודיו שכונתי באזור המרכז.</p>
-        <button type="button" class="btn btn--big" data-demo-action="טופס פנייה">לקבוע אימון ניסיון</button>
-      </div>
-    </section>
+    <DemoFilm cut="dust" acts={[
+      { clip: "fitness-chalk", a: "קצת", b: "מגנזיום.", alt: "ידיים מכוסות באבקת מגנזיום" },
+      { clip: "fitness-lift", a: "נשימה", b: "אחת.", alt: "מתאמנת מרימה מוט בחדר כושר עם קיר לבנים" },
+      { clip: "fitness-plate", a: "בקצב", b: "שלך.", alt: "תקריב של משקולות על מוט באוויר" },
+    ]}>
+      <p>אימונים אישיים, קבוצות קטנות וליווי תזונה. סטודיו שכונתי במרכז.</p>
+      <button type="button" class="btn" data-demo-action="טופס פנייה">לקבוע אימון ניסיון</button>
+    </DemoFilm>
 
-    <section class="train" id="train">
-      <h2>שלוש דרכים להתאמן</h2>
-      <div class="train__grid">
-        <article class="t1"><p class="num" aria-hidden="true">1:1</p><h3>אישי</h3><p>תוכנית שלך, תיקון טכניקה בזמן אמת, שעה שקבועה ביומן.</p></article>
-        <article class="t2"><p class="num" aria-hidden="true">4</p><h3>קבוצה קטנה</h3><p>עד ארבעה. מתאמנים יחד, כל אחד במשקל שלו.</p></article>
-        <article class="t3">
-          <svg viewBox="0 0 160 160" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="7"><circle cx="80" cy="84" r="58" /><circle cx="80" cy="84" r="36" /><path d="M80 26V8M62 8h36M80 84V56M126 38l12-12" /></g></svg>
-          <h3>תזונה</h3><p>אוכלים רגיל, מסדרים את השבוע: מה קונים, מה מכינים, מה עושים בערב עמוס.</p>
+    <section class="slabs" id="train" aria-label="שלוש דרכים להתאמן">
+      <h2 class="sr">שלוש דרכים להתאמן</h2>
+      {ways.map((w) => (
+        <article class={`slab slab--${w.tone}`}>
+          <span class="slab__big" aria-hidden="true">{w.big}</span>
+          <div><h3>{w.name}</h3><p>{w.line}</p></div>
         </article>
-      </div>
+      ))}
+      <button type="button" class="slabs__next" hidden>להפיל את הבא</button>
     </section>
-
-    <section class="pick" id="pick">
-      <div>
-        <h2>כמה מרימים היום?</h2>
-        <p>מתחילים קל ועולים כשהטכניקה יושבת. בחרו משקל.</p>
-      </div>
-      <div class="bell scene" data-scene="fitness" data-label="קטלבל מסתובב בקצב הלב"></div>
-    </section>
-
-    <img class="wide" src="/images/business-website/photos/fitness-group.webp" srcset="/images/business-website/photos/fitness-group-900.webp 900w, /images/business-website/photos/fitness-group.webp 1600w" sizes="100vw" width="1600" height="760" alt="שלושה מתאמנים אוחזים בקטלבלים לפני הרמה" loading="lazy" />
 
     <section class="week" id="week">
-      <h2>השבוע בסטודיו</h2>
+      <h2 data-rise>השבוע בסטודיו</h2>
       <p class="hint">לוח לדוגמה. בנייד אפשר לגלול את הטבלה לצד.</p>
       <div class="board" role="region" aria-label="לוח אימונים שבועי, ניתן לגלילה" tabindex="0">
         <table>
           <thead><tr><th scope="col">שעה</th>{days.map((d) => <th scope="col">{d}</th>)}</tr></thead>
           <tbody>
             {board.map((row) => (
-              <tr><th scope="row"><bdi>{row.time}</bdi></th>{row.slots.map((s) => (<td>{s ? <span class={s === "אישי" ? "solo" : s === "כוח" ? "hard" : "other"}>{s}</span> : <i aria-label="אין אימון">·</i>}</td>))}</tr>
+              <tr><th scope="row"><bdi>{row.time}</bdi></th>{row.slots.map((s) => (<td>{s ? <span class={s === "אישי" ? "solo" : s === "כוח" ? "hard" : "other"}>{s}</span> : <span class="none" aria-label="אין אימון"></span>}</td>))}</tr>
             ))}
           </tbody>
         </table>
       </div>
     </section>
 
-    <section class="start" id="start">
-      <h2>ככה<br />מתחילים</h2>
-      <ol>
-        <li><h3>הודעה</h3><p>כותבים מה רוצים: להתחזק, לחזור לזוז, להתכונן לריצה.</p></li>
-        <li><h3>אימון ניסיון</h3><p>בודקים תנועה בסיסית ומדברים על השגרה.</p></li>
-        <li><h3>שעה קבועה</h3><p>בוחרים ימים מהלוח ומתחילים.</p></li>
-      </ol>
+    <section class="begin" id="start">
+      <h2 data-rise>ככה מתחילים</h2>
+      <ol>{begin.map(([t, d]) => (<li><h3>{t}</h3><p>{d}</p></li>))}</ol>
     </section>
 
     <section class="faq" id="faq">
-      <h2>לפני שבאים</h2>
-      {faq.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}
+      <h2 data-rise>לפני שבאים</h2>
+      <div>{faq.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}</div>
     </section>
 
     <section class="end" id="contact">
-      <h2>בוא או בואי לאימון אחד.</h2>
-      <p>אחר כך מחליטים.</p>
-      <div class="cta">
-        <button type="button" class="btn btn--dark" data-demo-action="וואטסאפ">לשלוח הודעה</button>
-        <button type="button" class="btn btn--line" data-demo-action="חיוג">להתקשר</button>
+      <video muted loop playsinline preload="none" poster="/videos/demo/fitness-lift-wide.webp" data-src="/videos/demo/fitness-lift-wide.mp4" aria-hidden="true"></video>
+      <div>
+        <h2 data-rise>בוא או בואי לאימון אחד.</h2>
+        <p>אחר כך מחליטים.</p>
+        <div class="cta"><button type="button" class="btn" data-demo-action="וואטסאפ">לשלוח הודעה</button></div>
       </div>
     </section>
-    <footer><p>סטודיו דופק · אימונים אישיים ותזונה · אזור המרכז</p></footer>
+    <footer><p>סטודיו דופק, אימונים אישיים ותזונה, אזור המרכז</p></footer>
   </div>
 </DemoSite>
 
+<script>
+  import { start } from "../../../scripts/demo-fitness";
+  start();
+</script>
+
 <style>
-  .page { --black: #1b1a19; --lime: #c81f2b; background: var(--black); color: #f1efe9; font: 400 17px/1.55 Rubik, Arial, sans-serif; }
-  h1, h2, h3, p { margin: 0; }
-  h1, h2, h3, .num { font-family: Karantina, Rubik, sans-serif; font-weight: 700; line-height: 0.82; }
-  h2 { font-size: clamp(4rem, 10vw, 8.5rem); }
-  h3 { font-size: 3.2rem; }
+  .page { --coal: #191412; --chalk: #efe6da; --red: #c81f2b; --focus: #efe6da; --veil: 20 14 12; background: var(--coal); color: var(--chalk); font: 400 18px/1.55 Rubik, Arial, sans-serif; }
+  .page :global(.film) { --shade: 20 14 12; --film-size: clamp(7rem, 23vw, 24rem); --film-size-m: clamp(6.6rem, 37vw, 11rem); font-family: Karantina, sans-serif; font-weight: 700; }
+  .page :global(.act b) { line-height: .74; bottom: 13vh; }
+  .page :global(.act--3 b) { bottom: 21vh; }
+  .page :global(.film__cta p) { font: 500 1.2rem/1.4 Rubik, sans-serif; }
+  .page :global(.film__pause) { font-family: Rubik, sans-serif; }
+  h1, h2, h3, p, dl, dd { margin: 0; }
   a { color: inherit; }
-  a:focus-visible, button:focus-visible, summary:focus-visible, .board:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
-  .train a:focus-visible, .end button:focus-visible, .btn:focus-visible { outline-color: #f1efe9; }
-  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border: 2px solid var(--lime); border-radius: 3px; background: var(--lime); color: #f1efe9; font: 800 16px Rubik, sans-serif; cursor: pointer; }
-  .btn--big { min-height: 64px; padding: 0 36px; font-size: 19px; }
-  .btn--dark { background: var(--black); border-color: var(--black); color: #f1efe9; }
-  .btn--line { background: transparent; border-color: #f1efe9; }
-  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px clamp(14px, 3vw, 40px); }
-  .logo { display: flex; align-items: center; gap: 10px; min-height: 44px; font: 700 34px/1 Karantina, sans-serif; text-decoration: none; white-space: nowrap; }
-  nav { display: flex; gap: 8px; }
-  nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 3px; font-weight: 500; text-decoration: none; }
-  nav a:hover { background: #f1efe9; color: var(--black); }
-  .hero { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: min(78vh, 860px); padding: 24px clamp(14px, 3vw, 40px) 40px; overflow: hidden; }
-  .hero__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 20% 60%; }
-  .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(270deg, rgb(20 19 18 / .82), rgb(20 19 18 / .1) 62%), linear-gradient(0deg, rgb(20 19 18 / .8), transparent 45%); }
-  .hero h1, .hero__foot { position: relative; z-index: 2; }
-  .pick { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; padding: clamp(48px, 7vw, 96px) clamp(14px, 3vw, 40px); }
-  .pick p { margin-block-start: 20px; font-size: 1.2rem; max-width: 30ch; }
-  .wide { width: 100%; height: clamp(240px, 46vw, 700px); object-fit: cover; object-position: 50% 40%; }
-  h1 { display: grid; font-size: clamp(7rem, 14.5vw, 15rem); line-height: 0.76; }
-  h1 span { display: block; position: relative; }
-  .h1a { font-size: 0.62em; color: #f1efe9; }
-  .h1b { color: var(--lime); z-index: 2; }
-  .h1c { color: #f1efe9; }
-  .bell { width: 100%; height: clamp(420px, 52vw, 680px); }
-  .hero__foot { position: relative; z-index: 4; display: flex; flex-wrap: wrap; gap: 20px 40px; align-items: center; margin-block-start: 28px; }
-  .hero__foot p { max-width: 30ch; font-size: 1.2rem; }
-  .train { padding: clamp(56px, 8vw, 104px) clamp(14px, 3vw, 40px); background: var(--lime); color: #f1efe9; }
-  .train__grid { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 0; margin-block-start: 40px; border-block: 4px solid var(--black); }
-  .train article { padding: 28px 24px 36px; border-inline-start: 4px solid var(--black); display: flex; flex-direction: column; gap: 12px; }
-  .train article:first-child { border: 0; }
-  .num { font-size: clamp(9rem, 17vw, 15rem); margin-block-end: 8px; direction: ltr; text-align: end; }
-  .train .t2 { background: var(--black); color: #f1efe9; }
-  .train .t2 .num { color: var(--lime); }
-  .train svg { width: clamp(120px, 13vw, 176px); height: auto; margin-block: 8px 20px; }
-  .train h3 { margin-block-start: auto; }
-  .week { padding: clamp(64px, 8vw, 112px) clamp(14px, 3vw, 40px); }
-  .hint { color: #c4c4c4; margin-block: 12px 28px; }
-  .board { overflow-x: auto; border: 2px solid #4a4845;  }
-  table { width: 100%; min-width: 760px; border-collapse: collapse; table-layout: fixed; }
-  th, td { padding: 8px; border-bottom: 1px solid #333; text-align: center; }
-  thead th { font: 700 34px/1 Karantina, sans-serif; padding-block: 18px; color: var(--lime); }
+  a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+  .top { position: absolute; z-index: 5; inset-inline: 0; display: flex; align-items: center; gap: 36px; padding: 18px clamp(18px, 4vw, 60px); }
+  .logo { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+  .top nav { display: flex; gap: 28px; }
+  .top nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none; }
+  .top nav a:hover { text-decoration: underline; text-underline-offset: 6px; }
+  .top__btn { margin-inline-start: auto; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 28px; border: 0; cursor: pointer; transition: background-color .25s, color .25s, transform .15s; }
+  .btn:active { transform: translateY(2px); }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+  summary { display: flex; align-items: center; min-height: 70px; font-size: 1.2rem; font-weight: 700; cursor: pointer; }
+  details p { padding-block-end: 22px; max-width: 60ch; }
+  .end { position: relative; display: grid; align-items: end; min-height: 92vh; overflow: hidden; }
+  .end video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .end::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(0deg, rgb(var(--veil) / .92), rgb(var(--veil) / .1) 72%); }
+  .end > div { position: relative; z-index: 2; padding: clamp(28px, 6vw, 90px) clamp(18px, 6vw, 100px); }
+  .end p { margin-block: 14px 26px; font-size: 1.25rem; }
+  footer { display: flex; flex-wrap: wrap; gap: 4px 28px; padding: 24px clamp(18px, 6vw, 100px); font-size: 15px; }
+  @media (max-width: 760px) { .top nav { display: none; } }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  h2, h3, .logo { font-family: Karantina, sans-serif; font-weight: 700; line-height: .82; }
+  h2 { font-size: clamp(5rem, 14vw, 14rem); }
+  .logo { font-size: 44px; }
+  .btn { background: var(--red); color: #fff; font: 800 18px Rubik, sans-serif; }
+  .btn:hover { background: var(--chalk); color: var(--coal); }
+  .top__btn { min-height: 46px; padding: 0 20px; font-size: 16px; }
+
+  /* Slabs fall from above, hit the floor and shake the room. */
+  .slabs { position: relative; overflow: hidden; }
+  .slab { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: clamp(20px, 5vw, 90px); min-height: 88vh; padding: 40px clamp(18px, 6vw, 100px); }
+  .slab--red { background: var(--red); color: #fff; }
+  .slab--chalk { background: var(--chalk); color: var(--coal); }
+  .slab--clay { background: #8a4a2c; color: #fff3e4; }
+  .slab__big { font: 700 clamp(18rem, 62vw, 56rem)/.66 Karantina, sans-serif; }
+  .slab h3 { font-size: clamp(4.4rem, 10.5vw, 10.5rem); }
+  .slab p { max-width: 24ch; margin-block-start: 18px; font-size: clamp(1.2rem, 1.9vw, 1.7rem); font-weight: 500; line-height: 1.4; }
+  .slabs.is-live { height: calc(100vh - var(--bar, 0px)); height: calc(100svh - var(--bar, 0px)); min-height: 600px; background: var(--coal); }
+  .is-live .slab { position: absolute; inset: 0; min-height: 0; }
+  .slabs__next { position: absolute; z-index: 40; bottom: 34px; inset-inline-end: clamp(18px, 6vw, 100px); min-height: 60px; padding: 0 30px; border: 0; background: var(--coal); color: #fff; font: 800 19px Rubik, sans-serif; cursor: pointer; }
+
+  .week { padding: clamp(80px, 9vw, 150px) clamp(18px, 6vw, 100px); }
+  .hint { margin-block: 14px 28px; color: #d3c6b8; }
+  .board { overflow-x: auto; }
+  table { width: 100%; min-width: 760px; border-collapse: separate; border-spacing: 5px; table-layout: fixed; }
+  th, td { padding: 0; text-align: center; }
+  thead th { font: 700 38px/1.2 Karantina, sans-serif; }
   tbody th { font-weight: 800; }
-  tbody tr:last-child > * { border-bottom: 0; }
-  td span { display: grid; place-items: center; min-height: 64px; font-weight: 700; }
-  td .hard { background: var(--lime); color: #f1efe9; }
-  td .solo { background: #f1efe9; color: var(--black); }
-  td .other { border: 2px solid var(--lime); }
-  td i { font-style: normal; color: #777; }
-  .start { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px; padding: clamp(56px, 8vw, 104px) clamp(14px, 3vw, 40px); background: #f1efe9; color: var(--black); }
-  .start h2 { font-size: clamp(5.4rem, 14vw, 13rem); line-height: 0.74; }
-  .start ol { list-style: none; margin: 0; padding: 0; counter-reset: s; }
-  .start li { counter-increment: s; position: relative; padding: 22px 0; padding-inline-start: 90px; border-top: 4px solid var(--black); }
-  .start li::before { content: counter(s); position: absolute; inset-inline-start: 0; top: 16px; font: 700 6rem/0.9 Karantina, sans-serif; }
-  .start h3 { font-size: 2.8rem; margin-block-end: 6px; }
-  .faq { max-width: 880px; margin: 0 auto; padding: clamp(64px, 8vw, 112px) 16px; }
-  .faq h2 { margin-block-end: 28px; }
-  details { border-bottom: 2px solid #4a4845; }
-  summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 68px; font-weight: 700; font-size: 1.15rem; cursor: pointer; list-style: none; }
-  summary::-webkit-details-marker { display: none; }
-  summary::after { content: "+"; font: 700 48px/1 Karantina, sans-serif; color: var(--lime); }
-  details[open] summary::after { content: "−"; }
-  details p { padding-block-end: 22px; color: #e4e4e4; }
-  .end { padding: clamp(72px, 10vw, 140px) clamp(14px, 3vw, 40px); background: var(--lime); color: #f1efe9; text-align: center; }
-  .end h2 { font-size: clamp(5rem, 14vw, 13rem); line-height: 0.78; margin-block-end: 20px; }
-  .end p { font-size: 1.3rem; font-weight: 700; }
-  .cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-block-start: 28px; }
-  footer { padding: 24px 16px; text-align: center; font-size: 14px; }
-  @media (max-width: 960px) {
-    .train__grid, .start, .pick { grid-template-columns: minmax(0, 1fr); }
-    .train article { border-inline-start: 0; border-top: 4px solid var(--black); }
-    .num { text-align: start; direction: rtl; }
-  }
+  td span { display: grid; place-items: center; min-height: 74px; font-weight: 700; }
+  td .hard { background: var(--red); color: #fff; }
+  td .solo { background: var(--chalk); color: var(--coal); }
+  td .other { background: #8a4a2c; color: #fff3e4; }
+  td .none { background: #251d1a; }
+  .begin { padding: clamp(80px, 9vw, 150px) clamp(18px, 6vw, 100px); background: #8a4a2c; color: #fff3e4; }
+  .begin ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px clamp(24px, 4vw, 70px); margin: clamp(30px, 4vw, 60px) 0 0; padding: 0; list-style: none; }
+  .begin h3 { font-size: clamp(3rem, 5vw, 5rem); margin-block-end: 10px; }
+  .faq { display: grid; grid-template-columns: 1fr 1.3fr; gap: 30px clamp(30px, 7vw, 120px); padding: clamp(80px, 9vw, 150px) clamp(18px, 6vw, 100px); background: var(--chalk); color: var(--coal); --focus: var(--red); }
+  .faq h2 { font-size: clamp(4.4rem, 9vw, 9rem); }
+  details + details { border-top: 2px solid var(--coal); }
   @media (max-width: 760px) {
-    nav { display: none; }
-    .logo { font-size: 30px; }
-    .btn--big { width: 100%; }
-    h1 { font-size: 34vw; }
-    .hero { min-height: 640px; }
-    .hero__photo { object-position: 32% 50%; }
+    .page :global(.act b) { bottom: 19vh; }
+    .page :global(.act--3 b) { bottom: 33vh; }
+    .slab { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 34px; padding-block-start: 60px; }
+    .slab__big { font-size: 100vw; }
+    .slabs__next { inset-inline: 18px; bottom: 22px; }
+    .begin ol, .faq { grid-template-columns: minmax(0, 1fr); }
   }
 </style>

@@ -1,4 +1,5 @@
 ---
+import DemoFilm from "../../../components/DemoFilm.astro";
 import DemoSite from "../../../layouts/DemoSite.astro";
 
 const services = [
@@ -19,241 +20,144 @@ const faq = [
   ["הפחת קופץ כשמדליקים את המזגן. זה מסוכן?", "זה סימן לתקלה. לא מרימים אותו שוב ושוב. מנתקים את המזגן וקוראים לחשמלאי."],
   ["אפשר להתקין מזגן בלי לשבור קירות?", "ברוב המקרים אפשר להעביר צנרת בתעלה חיצונית. בודקים את זה בביקור."],
 ];
-const cols = [0, 1, 2, 3, 4, 5, 6];
 ---
 
 <DemoSite id="contractor" description="אתר דמו לעסק מיזוג אוויר וחשמל: התקנה, תיקון ולוחות חשמל." fonts={[{ file: "rubik", family: "Rubik", weight: "300 900" }]}>
   <div class="page">
-    <div class="alarm">
-      <p><strong>קריאת חירום</strong> ריח שרוף, ניצוצות או בית בלי חשמל</p>
-      <button type="button" data-demo-action="חיוג">להתקשר עכשיו</button>
-    </div>
-    <div class="hazard" aria-hidden="true"></div>
     <header class="top">
-      <a class="logo" href="#top">
-        <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><rect width="48" height="48" fill="#262b2d" /><path d="M27 6 12 27h10l-3 15 17-23H25z" fill="#f4c400" /></svg>
-        <span><b>קור וזרם</b><small>מיזוג אוויר וחשמל</small></span>
-      </a>
-      <nav aria-label="ניווט באתר">
-        <a href="#services">שירותים</a><a href="#panel">לוח החשמל</a><a href="#steps">איך עובדים</a><a href="#faq">שאלות</a>
-      </nav>
-      <button type="button" class="btn btn--navy" data-demo-action="וואטסאפ">שלחו תמונה</button>
+      <a class="logo" href="#top"><svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><path d="M27 6 12 27h10l-3 15 17-23H25z" fill="#f4c400" /></svg><b>קור וזרם</b></a>
+      <nav aria-label="ניווט באתר"><a href="#services">שירותים</a><a href="#steps">איך עובדים</a><a href="#faq">שאלות</a></nav>
+      <button type="button" class="btn top__btn" data-demo-action="וואטסאפ">שלחו תמונה</button>
     </header>
 
-    <section class="hero" id="top">
-      <img class="hero__photo" src="/images/business-website/photos/contractor-hero.webp" srcset="/images/business-website/photos/contractor-hero-900.webp 900w, /images/business-website/photos/contractor-hero.webp 1900w" sizes="100vw" width="1900" height="1266" alt="ידיים בכפפות מחזיקות שעוני לחץ ליד יחידת מזגן חיצונית" fetchpriority="high" />
-      <div class="hero__text">
-        <p class="tag">אזור השרון · בתים, משרדים וחנויות</p>
-        <h1>מזגן שמקרר.<br />חשמל שמסודר.</h1>
-        <p class="lead">התקנה, תיקון ולוחות חשמל אצל אותו קבלן. מתאמים פעם אחת ולא מחכים לשני בעלי מקצוע.</p>
-        <div class="cta">
-          <button type="button" class="btn btn--amber" data-demo-action="טופס פנייה">לתאם ביקור</button>
-          <a class="btn btn--line" href="#services">מה אנחנו עושים</a>
+    <DemoFilm cut="slats" acts={[
+      { clip: "contractor-fan", a: "מזגן", b: "שמקרר.", alt: "מאוורר של יחידת מזגן חיצונית מסתובב" },
+      { clip: "contractor-test", a: "חשמל", b: "שמסודר.", alt: "טכנאי בודק נקודת חשמל בקיר עם רב-מודד" },
+      { clip: "contractor-bulb", a: "ובית", b: "שעובד.", alt: "נורת להט נדלקת בחושך" },
+    ]}>
+      <p>התקנה, תיקון ולוחות חשמל אצל אותו קבלן, באזור השרון.</p>
+      <button type="button" class="btn" data-demo-action="טופס פנייה">לתאם ביקור</button>
+    </DemoFilm>
+
+    <section class="board" id="services">
+      <h2 data-rise>תרימו מפסק</h2>
+      <div class="board__in">
+        <div class="rail" role="group" aria-label="בחירת שירות">
+          {services.map((s, i) => (
+            <button type="button" class="brk" aria-pressed={i === 0 ? "true" : "false"} aria-controls={`svc-${i}`}>
+              <span class="brk__slot" aria-hidden="true"><span class="brk__arm"></span></span>
+              <span class="brk__name">{s.name}</span>
+            </button>
+          ))}
+        </div>
+        <div class="lit">
+          {services.map((s, i) => (
+            <article id={`svc-${i}`} class="svc" data-on={i === 0 ? "" : undefined}>
+              <h3>{s.name}</h3><p>{s.what}</p><p class="svc__when">{s.when}</p>
+            </article>
+          ))}
         </div>
       </div>
     </section>
 
-    <section class="block" id="services">
-      <h2>מה אנחנו עושים</h2>
-      <table>
-        <thead><tr><th scope="col">עבודה</th><th scope="col">מה נכנס בה</th><th scope="col">מתי</th></tr></thead>
-        <tbody>
-          {services.map((s) => (<tr><th scope="row">{s.name}</th><td>{s.what}</td><td><span>{s.when}</span></td></tr>))}
-        </tbody>
-      </table>
+    <section class="alarm">
+      <p><strong>ריח שרוף, ניצוצות או בית בלי חשמל?</strong> מנתקים את המפסק הראשי ומתקשרים.</p>
+      <button type="button" class="btn" data-demo-action="חיוג">להתקשר עכשיו</button>
     </section>
 
-    <section class="panel" id="panel">
-      <img class="panel__photo" src="/images/business-website/photos/contractor-panel.webp" srcset="/images/business-website/photos/contractor-panel-900.webp 900w, /images/business-website/photos/contractor-panel.webp 1500w" sizes="(min-width: 960px) 55vw, 100vw" width="1500" height="1123" alt="חשמלאי עם קסדה עובד על לוח חשמל פתוח" loading="lazy" />
-      <div class="panel__text">
-        <h2>לוח שמבינים במבט אחד</h2>
-        <p>כל מפסק מסומן וכל חוט במקומו. כשמשהו קופץ בלילה, יודעים מיד איזה מעגל זה.</p>
-      </div>
+    <section class="steps" id="steps">
+      <h2 data-rise>מהתמונה ועד שהכול עובד</h2>
+      <ol>{steps.map(([t, d]) => (<li><h3>{t}</h3><p>{d}</p></li>))}</ol>
     </section>
 
-    <section class="inside" id="inside">
-      <div>
-        <h2>מה קורה בתוך הקיר</h2>
-        <p>המזגן בפנים, היחידה בחוץ והלוח שמזין את שניהם. בחרו מה להראות, וגררו כדי לסובב.</p>
-      </div>
-      <figure class="sheet">
-        <div class="scene" data-scene="contractor" data-label="מזגן, צנרת, יחידה חיצונית ולוח חשמל">
-        <svg viewBox="0 0 560 520" role="img" aria-label="שרטוט חתך של קיר: מזגן פנימי, צנרת, ניקוז, יחידה חיצונית ולוח חשמל">
-          <defs>
-            <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#d3d6d3" stroke-width="1" /></pattern>
-            <pattern id="brick" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="12" stroke="#262b2d" stroke-width="2" /></pattern>
-          </defs>
-          <rect width="560" height="520" fill="#fff" /><rect width="560" height="520" fill="url(#grid)" />
-          <rect x="150" y="30" width="44" height="450" fill="url(#brick)" stroke="#262b2d" stroke-width="3" />
-          <path d="M194 480H545M20 480H150" stroke="#262b2d" stroke-width="5" />
-          <!-- indoor unit -->
-          <path d="M194 74H420q14 0 14 14v52q0 20-26 24H194z" fill="#eceeec" stroke="#262b2d" stroke-width="4" />
-          <path d="M214 94H414M214 106H414M214 118H414" stroke="#262b2d" stroke-width="2" />
-          <path d="M230 150H406" stroke="#262b2d" stroke-width="7" />
-          <circle cx="404" cy="134" r="5" fill="#f4c400" stroke="#262b2d" stroke-width="2" />
-          <path d="M260 180q-6 26 14 46M320 182q-4 30 22 52M378 180q0 24 26 42" fill="none" stroke="#1f6fb2" stroke-width="3" stroke-dasharray="7 6" />
-          <!-- refrigerant pipes and drain -->
-          <path d="M194 112H172q-12 0-12 12V350q0 14-14 14H118" fill="none" stroke="#b4640c" stroke-width="7" />
-          <path d="M194 130h-6q-8 0-8 8V386q0 12-14 12h-48" fill="none" stroke="#1f6fb2" stroke-width="7" />
-          <path d="M194 152h-4V470" fill="none" stroke="#262b2d" stroke-width="4" stroke-dasharray="10 6" />
-          <!-- outdoor unit -->
-          <rect x="18" y="330" width="100" height="100" fill="#fff" stroke="#262b2d" stroke-width="4" />
-          <circle cx="64" cy="380" r="34" fill="none" stroke="#262b2d" stroke-width="3" />
-          <path d="M64 380c0-26 24-30 26-12-8 10-18 12-26 12 26 0 30 24 12 26-10-8-12-18-12-26 0 26-24 30-26 12 8-10 18-12 26-12-26 0-30-24-12-26 10 8 12 18 12 26" fill="#262b2d" />
-          <path d="M24 430v14M112 430v14M10 446h116" stroke="#262b2d" stroke-width="5" />
-          <!-- electrical panel -->
-          <rect x="300" y="274" width="200" height="170" fill="#fff" stroke="#262b2d" stroke-width="4" />
-          {[0, 1].map((r) => (
-            <g>
-              <rect x="316" y={292 + r * 70} width="168" height="52" fill="#eceeec" stroke="#262b2d" stroke-width="2" />
-              {cols.map((c) => (
-                <g>
-                  <rect x={322 + c * 23} y={298 + r * 70} width="18" height="40" fill="#fff" stroke="#262b2d" stroke-width="2" />
-                  <rect x={326 + c * 23} y={304 + r * 70} width="10" height="13" fill={r === 0 && c === 6 ? "#f4c400" : "#262b2d"} />
-                </g>
-              ))}
-            </g>
-          ))}
-          <path d="M300 300H262V128q0-10-10-10h-58" fill="none" stroke="#262b2d" stroke-width="4" />
-          <!-- dimension lines -->
-          <g stroke="#262b2d" stroke-width="1.5" fill="none">
-            <path d="M194 46H434M194 36v22M434 36v22M194 46l10-4v8zM434 46l-10-4v8z" />
-            <path d="M530 164V480M520 164h20M520 480h20" />
-          </g>
-          <g fill="#262b2d" font-family="Rubik, sans-serif" font-size="18" font-weight="600" text-anchor="middle">
-            <text x="314" y="34" direction="ltr">90 cm</text>
-            <text x="512" y="228" direction="ltr" transform="rotate(-90 512 228)">220 cm</text>
-            <text x="330" y="262">קו ייעודי למזגן</text>
-            <text x="400" y="468">לוח חשמל</text>
-            <text x="68" y="312">יחידה חיצונית</text>
-            <text x="78" y="110">צנרת גז</text>
-            <text x="78" y="180">ניקוז בשיפוע</text>
-          </g>
-          <path d="M112 116l48 34M128 186l60 30M350 268l0 6" stroke="#262b2d" stroke-width="1.5" />
-          <circle cx="160" cy="150" r="4" fill="#262b2d" /><circle cx="188" cy="216" r="4" fill="#262b2d" />
-        </svg></div>
-        <figcaption><span>שרטוט: סלון, קיר חוץ</span><span>המחשה</span></figcaption>
-      </figure>
-    </section>
-
-    <section class="block" id="steps">
-      <h2>איך עובדים</h2>
-      <ol class="steps">
-        {steps.map(([t, d]) => (<li><h3>{t}</h3><p>{d}</p></li>))}
-      </ol>
-    </section>
-
-    <section class="block faq" id="faq">
-      <h2>שאלות נפוצות</h2>
-      <div>
-        {faq.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}
-      </div>
+    <section class="faq" id="faq">
+      <h2 data-rise>לפני שמתקשרים</h2>
+      <div>{faq.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}</div>
     </section>
 
     <section class="end" id="contact">
-      <div class="hazard" aria-hidden="true"></div>
-      <div class="end__in">
-        <h2>יש תקלה? תארו אותה.</h2>
+      <video muted loop playsinline preload="none" poster="/videos/demo/contractor-test-wide.webp" data-src="/videos/demo/contractor-test-wide.mp4" aria-hidden="true"></video>
+      <div>
+        <h2 data-rise>יש תקלה? תארו אותה.</h2>
         <p>תמונה של המזגן או של הלוח חוסכת ביקור מיותר.</p>
-        <div class="cta">
-          <button type="button" class="btn btn--amber" data-demo-action="וואטסאפ">לשלוח תמונה</button>
-          <button type="button" class="btn btn--ghost" data-demo-action="חיוג">להתקשר</button>
-        </div>
+        <div class="cta"><button type="button" class="btn" data-demo-action="וואטסאפ">לשלוח תמונה</button></div>
       </div>
     </section>
-    <footer><p>קור וזרם · מיזוג אוויר וחשמל · אזור השרון</p></footer>
+    <footer><p>קור וזרם, מיזוג אוויר וחשמל, אזור השרון</p></footer>
   </div>
 </DemoSite>
 
+<script>
+  import { start } from "../../../scripts/demo-contractor";
+  start();
+</script>
 
 <style>
-  .page { --navy: #262b2d; --amber: #f4c400; --pale: #eceeec; --ink: #17191a; background: var(--pale); color: var(--ink); font: 400 17px/1.6 Rubik, Arial, sans-serif; }
-  h1, h2, h3 { font-weight: 800; line-height: 1.08; margin: 0; }
-  p { margin: 0; }
+  .page { --iron: #1d1a17; --sun: #f4c400; --bone: #f0ebe2; --focus: #f4c400; --veil: 20 17 14; background: var(--iron); color: var(--bone); font: 400 18px/1.6 Rubik, Arial, sans-serif; }
+  .page :global(.film) { --shade: 20 17 14; font-weight: 900; }
+  .page :global(.film__cta p) { font-weight: 400; }
+  h1, h2, h3, p, dl, dd { margin: 0; }
   a { color: inherit; }
-  button, input { font: inherit; }
-  a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 6px var(--amber); }
-  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 24px; border: 3px solid var(--navy); border-radius: 0; font-weight: 700; text-decoration: none; cursor: pointer; }
-  .btn--navy { background: var(--navy); color: #fff; }
-  .btn--amber { background: var(--amber); border-color: var(--amber); color: var(--ink); }
-  .btn--line { background: transparent; color: var(--navy); }
-  .btn--ghost { background: transparent; border-color: #fff; color: #fff; }
-  .alarm { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 6px clamp(16px, 4vw, 48px); background: var(--navy); color: #fff; font-size: 15px; }
-  .alarm strong { color: var(--amber); font-weight: 800; margin-inline-end: 10px; }
-  .alarm button { min-height: 44px; padding: 0 18px; border: 0; background: var(--amber); color: var(--ink); font-weight: 700; cursor: pointer; }
-  .alarm button:focus-visible { outline-color: #fff; }
-  .hazard { height: 14px; background: repeating-linear-gradient(-45deg, var(--amber) 0 18px, var(--navy) 18px 36px); }
-  .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px clamp(16px, 4vw, 48px); background: #fff; border-bottom: 3px solid var(--navy); }
-  .logo { display: flex; gap: 12px; align-items: center; min-height: 48px; text-decoration: none; color: var(--navy); }
-  .logo b { display: block; font-size: 23px; font-weight: 900; line-height: 1.1; }
-  .logo small { display: block; font-size: 13px; }
-  nav { display: flex; gap: 26px; }
-  nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none; }
-  nav a:hover { box-shadow: inset 0 -4px var(--amber); }
-  .tag { display: inline-block; padding: 4px 12px; border: 2px solid var(--navy); font-size: 14px; font-weight: 600; color: var(--navy); }
-  h1 { font-size: clamp(2.7rem, 5.6vw, 5.2rem); color: var(--navy); margin-block: 18px; letter-spacing: -0.02em; }
-  .lead { font-size: 1.15rem; max-width: 34ch; }
-  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-block-start: 28px; }
-  .sheet { margin: 0; background: #fff; border: 3px solid var(--navy); box-shadow: -12px 12px 0 var(--navy); min-width: 0; }
-  .sheet svg { width: 100%; height: auto; }
-  .sheet .scene { background: linear-gradient(#dfe2df 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(90deg, #dfe2df 1px, #fff 1px) 0 0 / 28px 28px; }
-  .sheet figcaption { display: flex; justify-content: space-between; border-top: 3px solid var(--navy); font-size: 14px; font-weight: 600; }
-  .sheet figcaption span { padding: 8px 14px; }
-  .sheet figcaption span + span { background: var(--navy); color: #fff; }
-  .block { max-width: 1240px; margin: 0 auto; padding: clamp(48px, 6vw, 88px) clamp(16px, 4vw, 48px); }
-  h2 { font-size: clamp(1.9rem, 3.6vw, 3rem); color: var(--navy); margin-block-end: 28px; }
-  table { width: 100%; border-collapse: collapse; background: #fff; border: 3px solid var(--navy); }
-  th, td { text-align: start; padding: 18px 20px; border-bottom: 1px solid #c3c7c4; vertical-align: top; }
-  thead th { background: var(--navy); color: #fff; font-size: 14px; padding-block: 10px; }
-  tbody th { color: var(--navy); font-size: 1.25rem; font-weight: 800; white-space: nowrap; }
-  td span { display: inline-block; padding: 2px 10px; background: var(--pale); border-inline-start: 5px solid var(--amber); font-size: 14px; font-weight: 600; white-space: nowrap; }
-  .hero { position: relative; display: grid; align-items: center; min-height: min(86vh, 820px); padding: clamp(40px, 6vw, 88px) max(clamp(16px, 4vw, 48px), calc((100% - 1240px) / 2)); overflow: hidden; }
-  .hero__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% 50%; }
-  .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(270deg, rgb(236 238 236 / .97) 0 38%, rgb(236 238 236 / 0) 66%); }
-  .hero__text { position: relative; z-index: 1; max-width: 620px; }
-  .panel { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); background: var(--navy); color: #fff; }
-  .panel__photo { order: 2; width: 100%; height: 100%; max-height: 640px; object-fit: cover; }
-  .panel__text { align-self: center; padding: clamp(40px, 6vw, 88px) max(clamp(16px, 4vw, 48px), calc((100vw - 1240px) / 2)) clamp(40px, 6vw, 88px) clamp(20px, 5vw, 72px); }
-  .inside { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(24px, 5vw, 72px); align-items: center; max-width: 1240px; margin: 0 auto; padding: clamp(56px, 8vw, 112px) clamp(20px, 4vw, 48px); }
-  .inside p { font-size: 1.15rem; }
-  .panel h2 { color: #fff; }
-  .panel__text p { max-width: 36ch; font-size: 1.1rem; }
-  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 3px solid var(--navy); counter-reset: s; }
-  .steps li { counter-increment: s; padding: 20px 18px 0; border-inline-start: 1px solid #9da29f; }
-  .steps li::before { content: "0" counter(s); display: block; font-size: 3rem; font-weight: 900; color: var(--navy); line-height: 1; margin-block-end: 14px; }
-  .steps h3 { font-size: 1.2rem; margin-block-end: 6px; }
-  .faq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 24px; }
-  details { border-bottom: 3px solid var(--navy); }
-  summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; font-weight: 700; font-size: 1.1rem; cursor: pointer; list-style: none; }
-  summary::-webkit-details-marker { display: none; }
-  summary::after { content: "+"; flex: none; display: grid; place-items: center; width: 32px; height: 32px; background: var(--navy); color: #fff; font-size: 22px; }
-  details[open] summary::after { content: "−"; background: var(--amber); color: var(--ink); }
-  details p { padding-block-end: 18px; }
-  .end { background: var(--ink); color: #fff; }
-  .end__in { max-width: 1240px; margin: 0 auto; padding: clamp(48px, 6vw, 88px) clamp(16px, 4vw, 48px); }
-  .end h2 { color: #fff; margin-block-end: 12px; font-size: clamp(2.2rem, 5vw, 4rem); }
-  .end button:focus-visible { outline-color: #fff; }
-  footer { padding: 18px clamp(16px, 4vw, 48px); background: var(--navy); color: #fff; font-size: 14px; }
+  a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+  .top { position: absolute; z-index: 5; inset-inline: 0; display: flex; align-items: center; gap: 36px; padding: 18px clamp(18px, 4vw, 60px); }
+  .logo { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+  .top nav { display: flex; gap: 28px; }
+  .top nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none; }
+  .top nav a:hover { text-decoration: underline; text-underline-offset: 6px; }
+  .top__btn { margin-inline-start: auto; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 28px; border: 0; cursor: pointer; transition: background-color .25s, color .25s, transform .15s; }
+  .btn:active { transform: translateY(2px); }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+  summary { display: flex; align-items: center; min-height: 70px; font-size: 1.2rem; font-weight: 700; cursor: pointer; }
+  details p { padding-block-end: 22px; max-width: 60ch; }
+  .end { position: relative; display: grid; align-items: end; min-height: 92vh; overflow: hidden; }
+  .end video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .end::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(0deg, rgb(var(--veil) / .92), rgb(var(--veil) / .1) 72%); }
+  .end > div { position: relative; z-index: 2; padding: clamp(28px, 6vw, 90px) clamp(18px, 6vw, 100px); }
+  .end p { margin-block: 14px 26px; font-size: 1.25rem; }
+  footer { display: flex; flex-wrap: wrap; gap: 4px 28px; padding: 24px clamp(18px, 6vw, 100px); font-size: 15px; }
+  @media (max-width: 760px) { .top nav { display: none; } }
+  h2, h3 { font-weight: 900; line-height: .98; letter-spacing: -.02em; text-wrap: balance; }
+  h2 { font-size: clamp(2.8rem, 7.6vw, 7.4rem); }
+  .logo { gap: 6px; font-size: 25px; }
+  .btn { border-radius: 4px; background: var(--sun); color: #1b1812; font: 800 18px Rubik, sans-serif; }
+  .btn:hover { background: var(--bone); }
+  .top__btn { min-height: 46px; padding: 0 20px; font-size: 16px; }
+
+  /* A real board: raise a breaker and the room lights up on that service. */
+  .board { --lamp: 1; position: relative; padding: clamp(80px, 9vw, 150px) clamp(18px, 6vw, 100px); overflow: hidden; isolation: isolate; }
+  .board::before { content: ""; position: absolute; z-index: -1; inset: 0; background: radial-gradient(circle at 30% 62%, #ffd84a 0, #e9a90f 22%, #8a5a0c 46%, #1d1a17 76%); opacity: var(--lamp); }
+  .board__in { display: grid; grid-template-columns: auto 1fr; gap: clamp(30px, 6vw, 100px); align-items: center; margin-block-start: clamp(34px, 5vw, 70px); }
+  .rail { display: flex; gap: 10px; padding: 26px 22px; border-radius: 10px; background: linear-gradient(#e9e4da, #cfc8ba); box-shadow: inset 0 2px 0 #fff, 0 30px 60px rgb(0 0 0 / .5); }
+  .brk { display: grid; justify-items: center; gap: 12px; width: 92px; padding: 14px 8px; border: 0; border-radius: 6px; background: linear-gradient(#faf8f4, #dcd6ca); color: #1d1a17; font: 700 15px/1.2 Rubik, sans-serif; cursor: pointer; box-shadow: 0 0 0 1px #aaa294, inset 0 1px 0 #fff; }
+  .brk__slot { position: relative; width: 38px; height: 104px; border-radius: 5px; background: #2b2723; box-shadow: inset 0 4px 10px #000; }
+  .brk__arm { position: absolute; inset-inline: 4px; bottom: 5px; height: 44px; border-radius: 4px; background: linear-gradient(#5b554d, #38332e); box-shadow: 0 3px 0 #15120f; transition: transform .22s cubic-bezier(.5, 0, .2, 1.5), background .2s; }
+  .brk[aria-pressed="true"] .brk__arm { transform: translateY(-50px); background: linear-gradient(#ffdc4d, #f4c400); }
+  .brk__name { display: grid; min-height: 38px; place-items: center; }
+  .lit { display: grid; color: #1b1406; }
+  .svc { grid-area: 1 / 1; visibility: hidden; }
+  .svc[data-on] { visibility: visible; }
+  .svc h3 { font-size: clamp(2.6rem, 6vw, 5.8rem); }
+  .svc p { max-width: 24ch; margin-block-start: 16px; font-size: clamp(1.25rem, 2vw, 1.75rem); line-height: 1.4; font-weight: 500; }
+  .svc .svc__when { font-size: 1.1rem; font-weight: 800; }
+
+  .alarm { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 40px; padding: 30px clamp(18px, 6vw, 100px); background: var(--sun); color: #1b1812; --focus: #1b1812; }
+  .alarm p { max-width: 46ch; font-size: 1.25rem; }
+  .alarm strong { display: block; font-size: 1.6rem; font-weight: 900; }
+  .alarm .btn { background: #1b1812; color: var(--sun); }
+  .steps { padding: clamp(80px, 10vw, 160px) clamp(18px, 6vw, 100px); background: #34291d; }
+  .steps ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 34px clamp(20px, 3vw, 50px); margin: clamp(36px, 5vw, 80px) 0 0; padding: 0; list-style: none; }
+  .steps li { padding-block-start: 18px; border-top: 5px solid var(--sun); }
+  .steps h3 { font-size: 1.5rem; line-height: 1.15; margin-block-end: 10px; }
+  .faq { display: grid; grid-template-columns: 1fr 1.3fr; gap: 40px clamp(30px, 7vw, 120px); padding: clamp(80px, 9vw, 140px) clamp(18px, 6vw, 100px); background: var(--bone); color: #1d1a17; --focus: #1d1a17; }
+  .faq h2 { font-size: clamp(2.6rem, 5.4vw, 5rem); }
+  details + details { border-top: 1px solid #b7ab98; }
   @media (max-width: 960px) {
-    .panel, .inside, .faq { grid-template-columns: minmax(0, 1fr); }
-    .panel__photo { order: 0; max-height: 420px; object-position: 0 50%; }
-    .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 28px; }
+    .board__in, .steps ol, .faq { grid-template-columns: minmax(0, 1fr); }
+    .rail { justify-content: space-between; gap: 5px; padding: 14px 8px; }
+    .brk { flex: 1; width: auto; min-width: 0; padding: 10px 2px; font-size: 13px; }
+    .brk__slot { height: 92px; }
+    .brk[aria-pressed="true"] .brk__arm { transform: translateY(-38px); }
+    .board::before { background: radial-gradient(circle at 50% 78%, #ffd84a 0, #e9a90f 26%, #8a5a0c 52%, #1d1a17 84%); }
   }
-  @media (max-width: 760px) {
-    .hero { min-height: 0; padding: 0 0 36px; }
-    .hero__photo { position: static; height: 300px; object-position: 24% 60%; }
-    .hero::after { content: none; }
-    .hero__text { padding: 28px 16px 0; }
-    nav { display: none; }
-    .logo b { font-size: 20px; }
-    .top .btn { padding: 0 14px; min-height: 46px; font-size: 15px; }
-    .sheet { box-shadow: -7px 7px 0 var(--navy); margin-inline-start: 0; margin-inline-end: 7px; }
-    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    table, tbody, tr, tbody th, td { display: block; }
-    tbody tr { padding: 16px; border-bottom: 3px solid var(--navy); }
-    tbody tr:last-child { border-bottom: 0; }
-    tbody th, td { padding: 0; border: 0; }
-    td { margin-block-start: 8px; }
-  }
-  @media (max-width: 480px) { .steps { grid-template-columns: minmax(0, 1fr); } .steps { row-gap: 0; } .steps li { display: grid; grid-template-columns: 62px minmax(0, 1fr); column-gap: 12px; border-inline-start: 0; border-bottom: 1px solid #9da29f; padding: 16px 0; } .steps li::before { grid-row: span 2; font-size: 2.2rem; margin: 0; } }
 </style>
