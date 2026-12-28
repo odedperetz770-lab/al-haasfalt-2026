@@ -26,7 +26,6 @@ const menus = [
 const sprigs = [[60, 90, 20], [250, 470, -40], [420, 60, 110], [560, 500, 70], [880, 480, -100], [1010, 56, 60], [1190, 460, 30], [1390, 110, -30], [640, 110, -60], [820, 100, 40], [150, 300, 150], [1290, 280, -140]];
 const lemons = [[322, 118, 20], [372, 170, -30], [1096, 420, 40], [70, 470, 0], [1372, 480, 25]];
 const olives = [[470, 420], [492, 434], [478, 450], [958, 130], [978, 118], [986, 142], [200, 80], [1240, 90], [1258, 106]];
-const petals = Array.from({ length: 12 }, (_, i) => i * 30);
 ---
 
 <DemoSite id="catering" description="אתר דמו לקייטרינג בוטיק לאירועים בבית ובמשרד." fonts={[{ file: "suez-one", family: "Suez One" }, { file: "assistant", family: "Assistant", weight: "200 800" }]}>
@@ -45,6 +44,37 @@ const petals = Array.from({ length: 12 }, (_, i) => i * 30);
         <button type="button" class="btn" data-demo-action="טופס פנייה">לקבל הצעה</button>
         <a class="btn btn--line" href="#menus">לראות תפריטים</a>
       </div>
+      <img class="hero__photo" src="/images/business-website/photos/catering-hero.webp" srcset="/images/business-website/photos/catering-hero-900.webp 900w, /images/business-website/photos/catering-hero.webp 1920w" sizes="100vw" width="1920" height="1080" alt="שולחן מלא במנות ים תיכוניות, ממבט על" fetchpriority="high" />
+    </section>
+
+    <section class="how" id="how">
+      <h2>מה אנחנו עושים</h2>
+      <ul>{included.map(([t, d]) => (<li><h3>{t}</h3><p>{d}</p></li>))}</ul>
+    </section>
+
+    <section class="menus" id="menus">
+      <h2>תפריט לפי האירוע</h2>
+      <p class="sub">תפריטים לדוגמה. את הסופי בונים יחד.</p>
+      <div class="tabs">
+        <fieldset>
+          <legend class="sr">סוג האירוע</legend>
+          {menus.map((m, i) => (<label><input type="radio" name="menu" value={m.id} checked={i === 0} /><span>{m.tab}</span></label>))}
+        </fieldset>
+        {menus.map((m) => (
+          <article class={`card card--${m.id}`}>
+            <h3>{m.tab}</h3>
+            <p class="line">{m.line}</p>
+            <div class="courses">
+              {m.courses.map(([name, list]) => (<div><h4>{name}</h4><ul>{(list as string[]).map((d) => <li>{d}</li>)}</ul></div>))}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="lay" id="lay">
+      <h2>ככה נראה שולחן לפני שהאורחים מגיעים</h2>
+      <p>בחרו אור יום או נרות, וגררו כדי להסתובב סביבו.</p>
       <div class="table scene" data-scene="catering" data-label="שולחן ערוך">
       <svg viewBox="0 0 1440 580" preserveAspectRatio="xMidYMid slice" role="img" aria-label="איור: שולחן ערוך ממבט על, עם צלחות, קערות, לחם, לימונים, עשבי תיבול וכוסות יין">
         <defs>
@@ -111,82 +141,28 @@ const petals = Array.from({ length: 12 }, (_, i) => i * 30);
       </div>
     </section>
 
-    <section class="how" id="how">
-      <h2>מה אנחנו עושים</h2>
-      <ul>{included.map(([t, d]) => (<li><h3>{t}</h3><p>{d}</p></li>))}</ul>
-    </section>
-
-    <section class="menus" id="menus">
-      <h2>תפריט לפי האירוע</h2>
-      <p class="sub">תפריטים לדוגמה. את הסופי בונים יחד.</p>
-      <div class="tabs">
-        <fieldset>
-          <legend class="sr">סוג האירוע</legend>
-          {menus.map((m, i) => (<label><input type="radio" name="menu" value={m.id} checked={i === 0} /><span>{m.tab}</span></label>))}
-        </fieldset>
-        {menus.map((m) => (
-          <article class={`card card--${m.id}`}>
-            <h3>{m.tab}</h3>
-            <p class="line">{m.line}</p>
-            <div class="courses">
-              {m.courses.map(([name, list]) => (<div><h4>{name}</h4><ul>{(list as string[]).map((d) => <li>{d}</li>)}</ul></div>))}
-            </div>
-          </article>
-        ))}
-      </div>
-    </section>
-
     <section class="dishes" id="dishes">
       <h2>כמה מנות מהמטבח</h2>
       <div class="gallery">
         <figure class="g1">
-          <svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="איור: טארט תאנים">
-            <rect width="400" height="400" fill="#5A1426" /><circle cx="200" cy="200" r="172" fill="#fbf5ea" /><circle cx="200" cy="200" r="138" fill="#b5772f" />
-            {Array.from({ length: 28 }, (_, i) => <circle cx={200 + Math.cos(i * 0.2244) * 138} cy={200 + Math.sin(i * 0.2244) * 138} r="15" fill="#b5772f" />)}
-            <circle cx="200" cy="200" r="118" fill="#f1dca6" />
-            {petals.map((a) => <g transform={`rotate(${a} 200 200)`}><path d="M200 92q36 24 0 66-36-42 0-66z" fill="#5d2247" /><path d="M200 104q22 18 0 42-22-24 0-42z" fill="#d06478" /><circle cx="200" cy="124" r="4" fill="#f4c9a0" /></g>)}
-            <circle cx="200" cy="200" r="36" fill="#d06478" /><circle cx="200" cy="200" r="20" fill="#f4c9a0" />
-          </svg>
-          <figcaption>טארט תאנים</figcaption>
+          <img src="/images/business-website/photos/dish-eggplant.webp" width="780" height="890" loading="lazy" alt="שני חצאי חציל קלוי ברוטב לבן ועשבים על מגש ברזל" />
+          <figcaption>חציל קלוי, רוטב לבן ועשבים</figcaption>
         </figure>
         <figure class="g2">
-          <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" role="img" aria-label="איור: חציל שרוף בטחינה">
-            <rect width="400" height="240" fill="#e8d5b7" /><ellipse cx="200" cy="124" rx="176" ry="100" fill="#3d2318" />
-            <path d="M58 122q40-74 150-56 108 14 138 66-30 56-138 52-116 2-150-62z" fill="#5a2a4a" /><path d="M86 122q46-46 128-36t108 46q-40 34-118 30-84 0-118-40z" fill="#e3bd78" />
-            <path d="M104 126q22-24 40 0t40 0 40 2 40 0 34 6" fill="none" stroke="#f8efdc" stroke-width="11" stroke-linecap="round" />
-            {[[130, 104], [170, 142], [214, 100], [252, 148], [286, 122]].map(([x, y]) => <circle cx={x} cy={y} r="8" fill="#a51f36" />)}
-            <path d="M346 132q30-4 44-26" fill="none" stroke="#5c7038" stroke-width="12" stroke-linecap="round" />
-          </svg>
-          <figcaption>חציל שרוף, טחינה ורימון</figcaption>
+          <img src="/images/business-website/photos/dish-couscous.webp" width="900" height="880" loading="lazy" alt="סלט קוסקוס עם עגבניות וקערת זיתים" />
+          <figcaption>סלט קוסקוס וזיתים</figcaption>
         </figure>
         <figure class="g3">
-          <svg viewBox="0 0 240 240" preserveAspectRatio="xMidYMid slice" role="img" aria-label="איור: מלבי בכוס">
-            <rect width="240" height="240" fill="#C79A4B" /><circle cx="120" cy="120" r="94" fill="#fbf5ea" /><circle cx="120" cy="120" r="72" fill="#fdfaf3" stroke="#e8d5b7" stroke-width="4" />
-            <path d="M72 112q10-44 60-38t38 46-48 42-50-50z" fill="#b8324a" />
-            {[[100, 100], [140, 108], [118, 136], [150, 140], [94, 132], [124, 92]].map(([x, y]) => <circle cx={x} cy={y} r="7" fill="#7d9548" />)}
-          </svg>
-          <figcaption>מלבי, סירופ ופיסטוק</figcaption>
+          <img src="/images/business-website/photos/dish-dips.webp" width="1066" height="850" loading="lazy" alt="שלוש קעריות של מטבלים עם פיתות קלויות" />
+          <figcaption>מטבלים ופיתות חמות</figcaption>
         </figure>
         <figure class="g4">
-          <svg viewBox="0 0 240 240" preserveAspectRatio="xMidYMid slice" role="img" aria-label="איור: מרק כתום">
-            <rect width="240" height="240" fill="#56683a" /><circle cx="120" cy="120" r="96" fill="#2B1710" /><circle cx="120" cy="120" r="78" fill="#d9782b" />
-            <path d="M84 120a36 36 0 0 1 66-18 24 24 0 0 1-32 34 13 13 0 0 1 0-20" fill="none" stroke="#f8efdc" stroke-width="8" stroke-linecap="round" />
-            {[[96, 158], [152, 148], [164, 116], [90, 84]].map(([x, y]) => <path d={`M${x} ${y}q10-12 18 0-8 12-18 0z`} fill="#eecf7d" />)}
-          </svg>
-          <figcaption>מרק דלעת ואגוזים</figcaption>
+          <img src="/images/business-website/photos/dish-soup.webp" width="900" height="600" loading="lazy" alt="קערת מרק דלעת עם גרעינים" />
+          <figcaption>מרק דלעת וגרעינים</figcaption>
         </figure>
         <figure class="g5">
-          <svg viewBox="-280 0 1160 260" preserveAspectRatio="xMidYMid slice" role="img" aria-label="איור: מגש גבינות ופירות">
-            <rect x="-280" width="1160" height="260" fill="#2B1710" />
-            {[[-90, 130], [690, 130]].map(([x, y]) => (<g transform={`translate(${x} ${y})`}><circle r="66" fill="#fbf5ea" /><circle r="50" fill="#d9a441" /><path d="M-26 6a26 26 0 0 1 44-20 16 16 0 0 1-19 23" fill="none" stroke="#8a5a16" stroke-width="6" stroke-linecap="round" /></g>))}
-            {[[-200, 100, 30], [-182, 150, -50], [790, 108, -20], [806, 160, 60]].map(([x, y, r]) => <use href="#sprig" transform={`translate(${x} ${y}) rotate(${r})`} />)}
-            {[[-20, 46], [618, 216]].map(([x, y]) => <use href="#lemon" transform={`translate(${x} ${y}) scale(.8)`} />)}<rect x="40" y="30" width="520" height="200" rx="100" fill="#a8713f" />
-            <circle cx="160" cy="130" r="66" fill="#fbf1d6" /><path d="M160 130l64-18a66 66 0 0 0-22-32z" fill="#a8713f" /><path d="M250 76l90 30-70 56z" fill="#f2c95c" /><circle cx="272" cy="112" r="7" fill="#d9a441" /><circle cx="300" cy="118" r="5" fill="#d9a441" />
-            {[[360, 110], [386, 100], [412, 112], [372, 134], [400, 138], [426, 136], [386, 162], [414, 164], [400, 188]].map(([x, y]) => <g><circle cx={x} cy={y} r="17" fill="#5d2247" /><circle cx={x - 5} cy={y - 5} r="4" fill="#a86a94" /></g>)}
-            {[[470, 100], [500, 152]].map(([x, y]) => <g><circle cx={x} cy={y} r="34" fill="#5d2247" /><circle cx={x} cy={y} r="27" fill="#e58a7a" /><circle cx={x} cy={y} r="13" fill="#f4c9a0" /></g>)}
-            <path d="M356 80q20-30 56-28" fill="none" stroke="#86995a" stroke-width="6" />
-          </svg>
-          <figcaption>גבינות ופירות העונה</figcaption>
+          <img src="/images/business-website/photos/dish-pannacotta.webp" width="900" height="600" loading="lazy" alt="קינוח פנה קוטה ברוטב דובדבנים" />
+          <figcaption>פנה קוטה ודובדבנים</figcaption>
         </figure>
       </div>
     </section>
@@ -233,7 +209,12 @@ const petals = Array.from({ length: 12 }, (_, i) => i * 30);
   h1 { font-size: clamp(2.7rem, 6vw, 5.6rem); max-width: 15ch; margin: 0 auto 18px; padding-inline: 16px; }
   .hero > p { max-width: 46ch; margin: 0 auto; padding-inline: 16px; font-size: 1.2rem; }
   .cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-block-start: 28px; padding-inline: 16px; }
-  .table { width: 100%; height: clamp(380px, 44vw, 680px); margin-block-start: 32px; background: radial-gradient(ellipse at 50% 60%, #54301d, #2B1710 72%); border-top: 6px solid var(--gold); }
+  .hero__photo { width: 100%; height: clamp(320px, 50vw, 760px); object-fit: cover; margin-block-start: 40px; }
+  .hero { overflow: hidden; }
+  .lay { background: var(--espresso); color: var(--cream); padding-block-start: clamp(56px, 7vw, 96px); text-align: center; }
+  .lay h2 { color: var(--cream); max-width: 20ch; margin: 0 auto 12px; }
+  .lay p { padding-inline: 16px; }
+  .table { width: 100%; height: clamp(400px, 46vw, 700px); margin-block-start: 24px; background: radial-gradient(ellipse at 50% 60%, #54301d, #2B1710 72%); }
   .how { padding: clamp(64px, 8vw, 104px) 20px; max-width: 1120px; margin: 0 auto; }
   .how ul { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 44px 0 0; padding: 0; text-align: center; }
   .how li { padding: 8px 32px; border-inline-start: 1px solid var(--gold); }
@@ -261,13 +242,11 @@ const petals = Array.from({ length: 12 }, (_, i) => i * 30);
   .courses ul { list-style: none; margin: 0; padding: 0; }
   .courses li { padding-block: 7px; }
   .dishes { padding: clamp(64px, 8vw, 104px) 16px; max-width: 1180px; margin: 0 auto; }
-  .gallery { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: 280px 280px; gap: 14px; margin-block-start: 40px; }
+  .gallery { display: grid; grid-template-columns: 5fr 4fr 4fr; grid-template-rows: 300px 300px; gap: 14px; margin-block-start: 40px; }
   figure { position: relative; margin: 0; overflow: hidden; min-height: 0; }
-  figure svg { width: 100%; height: 100%; }
+  figure img { width: 100%; height: 100%; object-fit: cover; }
   figcaption { position: absolute; inset-block-end: 0; inset-inline-start: 0; max-width: 100%; padding: 6px 16px; background: var(--cream); color: var(--wine); font: 17px/1.5 "Suez One", serif; }
-  .g1 { grid-column: span 2; grid-row: span 2; }
-  .g2 { grid-column: span 2; }
-  .g5 { grid-column: 1 / -1; height: 260px; }
+  .g1 { grid-row: span 2; }
   .faq { max-width: 760px; margin: 0 auto; padding: 0 16px clamp(64px, 8vw, 104px); }
   .faq h2 { margin-block-end: 28px; }
   details { border-bottom: 1px solid var(--gold); }
@@ -288,8 +267,7 @@ const petals = Array.from({ length: 12 }, (_, i) => i * 30);
     .how li { border-inline-start: 0; border-top: 1px solid var(--gold); padding: 24px 0; }
     fieldset label { width: 100%; }
     fieldset span { justify-content: center; }
-    .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: 180px; }
-    .g1 { grid-row: span 2; }
-    .g5 { height: auto; }
+    .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 340px 190px 190px; }
+    .g1 { grid-row: auto; grid-column: 1 / -1; }
   }
 </style>
