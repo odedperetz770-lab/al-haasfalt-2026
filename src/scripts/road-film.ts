@@ -1,7 +1,7 @@
 // @ts-nocheck -- three ships without types here, like site-studio.ts.
 /**
  * The opening of the sales page (Oded, 28.12.2026): a night drive on wet asphalt between giant screens that play the
- * sample sites. Scrolling is the car. The last screen is blank: the visitor writes the name of his business and sees it
+ * sample sites. It drives by itself (Oded, 29.12.2026: nobody understood that scrolling was the car). The last screen is blank: the visitor writes the name of his business and sees it
  * on the film, because a sample is a starting point and not a catalogue.
  */
 import * as THREE from "three";
@@ -10,6 +10,9 @@ import { loadSkin, SKINS } from "../lib/site-orders/paint-site";
 import { setVideo } from "./video-source";
 
 interface Site { id: string; kind: string; name: string; colors: readonly (readonly string[])[] }
+
+/** The part of the drive that passes the sample screens; the rest brings the car to the blank one. */
+export const DRIVE = 0.86;
 
 /** The words inside the scene. Arabic: /ar/services/business-website/ (Oded, 29.12.2026). */
 export const SCENE = {
@@ -301,14 +304,10 @@ void main(){
   const ease = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
   let born = 0, want = 0, at = -1, seen = false, run = true, raf = 0, prev = 0, slow = 0, count = 0, still = 0;
   const FROM = tall ? 13 : 12, STOP = tall ? 15 : 17; // how far from the last screen the car stops
-  const read = () => {
-    const r = section.getBoundingClientRect();
-    want = Math.min(1, Math.max(0, (parseFloat(getComputedStyle(section).getPropertyValue("--head")) - r.top) / Math.max(1, r.height - host.clientHeight)));
-  };
   const place = (p, now) => {
-    const DRIVE = 0.86, u = Math.min(1, p / DRIVE) * N; // one unit is one screen
+    const u = Math.min(1, p / DRIVE) * N; // one unit is one screen
     const soft = u - Math.sin(u * Math.PI * 2) / (Math.PI * 2) * 0.62;
-    const close = ease((p - DRIVE + 0.09) / 0.17);
+    const close = ease((p - DRIVE) / (1 - DRIVE));
     // before the first scroll the car rolls a little by itself, then waits
     const roll = p < 0.05 && now ? ease((now - born) / 6500) * (tall ? 4.2 : 4.6) * (1 - ease(p / 0.05)) : 0;
     const zDrive = FROM - soft * GAP - roll;
@@ -382,11 +381,8 @@ void main(){
     camera.updateProjectionMatrix();
   }
   size();
-  read();
-  p = want;
-  addEventListener("scroll", () => { read(); wake(); }, { passive: true });
   let lastWidth = innerWidth;
-  addEventListener("resize", () => { if (innerWidth === lastWidth && tall) return; lastWidth = innerWidth; size(); read(); wake(); });
+  addEventListener("resize", () => { if (innerWidth === lastWidth && tall) return; lastWidth = innerWidth; size(); wake(); });
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; films(); wake(); }).observe(host);
-  return { wake: () => { paintOwn = true; if (at >= N - 1) films(); wake(); }, motion(on: boolean) { run = on; films(); wake(); } };
+  return { go(q: number) { want = q; wake(); }, wake: () => { paintOwn = true; if (at >= N - 1) films(); wake(); }, motion(on: boolean) { run = on; films(); wake(); } };
 }
