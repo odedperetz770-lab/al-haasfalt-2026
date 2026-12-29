@@ -23,7 +23,7 @@ const faces = fonts
 ---
 
 <!doctype html>
-<html lang="he" dir="rtl">
+<html lang="he" dir="rtl" style={`--base:${demo.colors[0][0]}`}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -42,7 +42,7 @@ const faces = fonts
       <div class="demo-bar__tools">
         <div class="demo-bar__colors" role="group" aria-label="צבעים אחרים לאותו אתר">
           <span>צבעים:</span>
-          {demo.colors.map(([a, b], i) => <button type="button" data-colors-btn={i + 1} aria-pressed={i === 0 ? "true" : "false"} aria-label={`צבעים ${i + 1}`}><i style={`background:linear-gradient(135deg, ${a} 50%, ${b} 50%)`}></i></button>)}
+          {demo.colors.map(([a, b], i) => <button type="button" data-colors-btn={i + 1} data-base={a} aria-pressed={i === 0 ? "true" : "false"} aria-label={`צבעים ${i + 1}`}><i style={`background:linear-gradient(135deg, ${a} 50%, ${b} 50%)`}></i></button>)}
         </div>
         <div class="demo-bar__view" role="group" aria-label="תצוגה">
           <button type="button" data-view="desktop" aria-pressed="true">מחשב</button>
@@ -67,6 +67,7 @@ const faces = fonts
         const paints = document.querySelectorAll("[data-colors-btn]");
         const paint = (n) => {
           root.dataset.colors = n;
+          root.style.setProperty("--base", document.querySelector(`[data-colors-btn="${n}"]`).dataset.base);
           paints.forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.colorsBtn === n)));
           document.querySelectorAll("[data-demo-phone] iframe").forEach((f) => { f.contentDocument.documentElement.dataset.colors = n; });
         };
@@ -85,6 +86,29 @@ const faces = fonts
           } catch {}
         });
         const page = document.querySelector("[data-demo-page]");
+        // The menu of the sample itself: always in reach, and behind a button on a phone (Oded, 29.12.2026).
+        const top = page.querySelector(".top"), menu = top.querySelector("nav"), film = page.querySelector(".film");
+        const burger = document.createElement("button");
+        burger.type = "button";
+        burger.className = "top__menu";
+        burger.innerHTML = "<i></i><i></i><i></i>";
+        menu.id = "demo-menu";
+        burger.setAttribute("aria-controls", "demo-menu");
+        const open = (on) => {
+          top.classList.toggle("is-open", on);
+          root.classList.toggle("menu-open", on);
+          burger.setAttribute("aria-expanded", String(on));
+          burger.setAttribute("aria-label", on ? "לסגור את התפריט" : "לפתוח את התפריט");
+        };
+        open(false);
+        top.append(burger);
+        burger.addEventListener("click", () => open(!top.classList.contains("is-open")));
+        menu.addEventListener("click", (e) => { if (e.target.closest("a")) open(false); });
+        addEventListener("keydown", (e) => { if (e.key === "Escape" && top.classList.contains("is-open")) { open(false); burger.focus(); } });
+        matchMedia("(min-width: 761px)").addEventListener("change", () => open(false));
+        const solid = () => top.classList.toggle("is-solid", scrollY > (film ? film.offsetTop + film.offsetHeight - 90 : 40));
+        addEventListener("scroll", solid, { passive: true });
+        solid();
         const bar = document.querySelector("[data-demo-bar]");
         new ResizeObserver(() => root.style.setProperty("--bar", bar.offsetHeight + "px")).observe(bar);
         const more = document.querySelector(".demo-more");
@@ -122,7 +146,7 @@ const faces = fonts
 
 <style is:global>
   *, *::before, *::after { box-sizing: border-box; }
-  html { scroll-behavior: smooth; scroll-padding-top: var(--bar, 60px); -webkit-text-size-adjust: 100%; }
+  html { scroll-behavior: smooth; scroll-padding-top: calc(var(--bar, 60px) + 62px); -webkit-text-size-adjust: 100%; }
   body { margin: 0; overflow-x: clip; }
   img, svg { display: block; max-width: 100%; }
   [hidden] { display: none !important; }
@@ -146,6 +170,26 @@ const faces = fonts
   .demo-toast { position: fixed; inset-inline: 16px; bottom: 16px; z-index: 60; width: fit-content; max-width: 420px; margin: 0 auto; padding: 14px 20px; border-radius: 8px; background: #222120; color: #fff; font: 600 15px/1.4 Arial, sans-serif; opacity: 0; transform: translateY(16px); transition: opacity .2s, transform .2s; pointer-events: none; }
   .demo-toast.is-on { opacity: 1; transform: none; }
   [data-demo-page] { overflow-x: clip; }
+
+  [data-demo-page] .page .top { position: fixed; z-index: 48; top: var(--bar, 0px); transition: background-color .25s, padding .25s; }
+  [data-demo-page] .page .top:is(.is-solid, .is-open) { --focus: #fff; padding-block: 8px; background: var(--base); color: #fff; }
+  [data-demo-page] .page .top:is(.is-solid, .is-open) .top__btn { background: #fff; color: var(--base); }
+  .top__menu { display: none; }
+  @media (max-width: 760px) {
+    [data-demo-page] .page .top { gap: 8px; padding-inline: 16px; }
+    [data-demo-page] .page .top :is(.logo, .top__btn) { white-space: nowrap; }
+    .demo-intro:is([data-motion="advisor"], [data-motion="clinic"]) ~ [data-demo-page] .page .top .logo { gap: 6px; font-size: 21px; }
+    [data-demo-page] .page .top .top__btn { padding: 0 12px; font-size: 15px; }
+    .top__menu { display: grid; place-content: center; gap: 6px; width: 48px; height: 48px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+    .top__menu i { display: block; width: 28px; height: 3px; background: currentColor; transition: transform .25s, opacity .2s; }
+    .top__menu:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+    .is-open .top__menu i:nth-child(1) { transform: translateY(9px) rotate(45deg); }
+    .is-open .top__menu i:nth-child(2) { opacity: 0; }
+    .is-open .top__menu i:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
+    [data-demo-page] .page .top.is-open nav { position: fixed; inset: calc(var(--bar, 0px) + 64px) 0 0; display: flex; flex-direction: column; gap: 0; padding: 10px 20px 40px; background: var(--base); overflow-y: auto; }
+    [data-demo-page] .page .top.is-open nav a { min-height: 76px; border-bottom: 1px solid rgb(255 255 255 / .28); font-size: 30px; font-weight: 800; }
+    .menu-open { overflow: hidden; }
+  }
 
   /* A one-second opening in the colours of each business. It never blocks a click and is gone by itself. */
   .demo-intro { display: grid; position: fixed; inset: 0; z-index: 70; place-items: center; pointer-events: none; animation: intro-end 0s 1.35s forwards; }
