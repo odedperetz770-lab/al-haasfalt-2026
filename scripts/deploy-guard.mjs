@@ -79,7 +79,7 @@ const catalog = read("src/lib/service-prices.ts");
 if (!/\bmatch_candidate: 35,/.test(prices) || !catalog.includes('serviceId: "match_candidate", labelHe: "MATCH — מחפש עבודה", amountIls: PRICES.match_candidate')) {
   fail("MATCH candidate default price must be 35");
 }
-if (!/\bmatch_employer: 50,/.test(prices) || !catalog.includes('serviceId: "match_employer", labelHe: "MATCH — מעסיק (חשבונית)", amountIls: PRICES.match_employer')) {
+if (!/\bmatch_employer: 50,/.test(prices) || !catalog.includes('serviceId: "match_employer", labelHe: "MATCH — מעסיק", amountIls: PRICES.match_employer')) {
   fail("MATCH employer default price must be 50");
 }
 
