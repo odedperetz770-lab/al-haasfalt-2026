@@ -11,6 +11,12 @@ import { setVideo } from "./video-source";
 
 interface Site { id: string; kind: string; name: string; colors: readonly (readonly string[])[] }
 
+/** The words inside the scene. Arabic: /ar/services/business-website/ (Oded, 29.12.2026). */
+export const SCENE = {
+  he: { dir: "", name: "שם העסק", here: "השם שלך כאן", trade: "מה שאתם עושים", menu: "ראשי    שירותים    גלריה    צור קשר", call: "ליצירת קשר", road: ["נקודת", "פתיחה"], face: "Karantina", size: 300, body: "Heebo Site" },
+  ar: { dir: "ar/", name: "اسم المصلحة", here: "اسمك هنا", trade: "ماذا تعملون", menu: "الرئيسية    الخدمات    المعرض    اتصلوا بنا", call: "للاتصال", road: ["نقطة", "انطلاق"], face: "Lalezar", size: 230, body: "Noto Arabic" },
+};
+
 /** The client's own screen: his name over the chosen film. Also used flat, without WebGL. */
 export class OwnScreen {
   canvas = Object.assign(document.createElement("canvas"), { width: 1280, height: 720 });
@@ -22,7 +28,7 @@ export class OwnScreen {
   born = 0;
   site: Site;
   ready: () => void = () => {};
-  constructor(site: Site, private clip: (id: string) => string) { this.set(site); }
+  constructor(site: Site, private clip: (id: string) => string, public say = SCENE.he) { this.set(site); }
   set(site: Site) {
     this.site = site;
     this.born = performance.now();
@@ -36,7 +42,7 @@ export class OwnScreen {
     setVideo(this.video, this.clip(this.site.id)).then(() => this.video.play()).catch(() => {});
   }
   draw(now: number) {
-    const c = this.canvas.getContext("2d"), W = 1280, H = 720, s = SKINS[this.site.id];
+    const c = this.canvas.getContext("2d"), W = 1280, H = 720, t = this.say, s = t.dir ? { ...SKINS[this.site.id], font: t.face, weight: 400 } : SKINS[this.site.id];
     const [deep, light] = this.site.colors[this.tone];
     const src = this.video.readyState > 1 && this.video.dataset.file === this.clip(this.site.id) ? this.video : this.photo.complete && this.photo.naturalWidth ? this.photo : null;
     c.fillStyle = "#141311";
@@ -56,18 +62,18 @@ export class OwnScreen {
     c.textAlign = "right";
     c.fillStyle = ink;
     c.font = `${s.weight} 34px "${s.font}"`;
-    c.fillText(wordy || "שם העסק", W - 70, 78);
-    c.font = `400 22px "${s.font}"`;
+    c.fillText(wordy || t.name, W - 70, 78);
+    c.font = `400 22px "${t.dir ? t.body : s.font}"`;
     c.textAlign = "left";
-    c.fillText("ראשי    שירותים    גלריה    צור קשר", 70, 76);
+    c.fillText(t.menu, 70, 76);
     c.textAlign = "right";
     const k = Math.min(1, (now - this.born) / 700), e = 1 - (1 - k) ** 3;
-    const lines = this.lines(c, wordy || "השם שלך כאן", s);
+    const lines = this.lines(c, wordy || t.here, s);
     c.globalAlpha = wordy ? 1 : 0.62;
     lines.rows.forEach((l, i) => c.fillText(l, W - 70 + (1 - e) * 46, 470 - (lines.rows.length - 1) * lines.size * 0.5 + i * lines.size * 1.02));
     c.globalAlpha = 1;
-    c.font = `400 27px "${s.font}"`;
-    c.fillText(this.trade || "מה שאתם עושים", W - 70, 470 + (lines.rows.length - 1) * lines.size * 0.52 + 58);
+    c.font = `400 27px "${t.dir ? t.body : s.font}"`;
+    c.fillText(this.trade || t.trade, W - 70, 470 + (lines.rows.length - 1) * lines.size * 0.52 + 58);
     const bw = 232, y = 610 + (lines.rows.length > 1 ? 14 : 0);
     c.fillStyle = lum(light) > 150 ? light : ink;
     if (this.site.id === "barber" || this.site.id === "fitness") c.fillStyle = light;
@@ -75,8 +81,8 @@ export class OwnScreen {
     c.beginPath(); c.roundRect(W - 70 - bw, y - 40, bw, 62, 5); c.fill();
     c.fillStyle = lum(btn) > 130 ? "#1c1a17" : "#fff";
     c.textAlign = "center";
-    c.font = `700 25px "Heebo Site", sans-serif`;
-    c.fillText("ליצירת קשר", W - 70 - bw / 2, y);
+    c.font = `700 25px "${t.body}", sans-serif`;
+    c.fillText(t.call, W - 70 - bw / 2, y);
     return k < 1;
   }
   private lines(c, name: string, s) {
@@ -194,14 +200,14 @@ void main(){vec3 c=texture2D(t,v).rgb;
     const side = i % 2 ? 1 : -1, z = -(FIRST + i * GAP);
     const b = board(sw, sh, side * sx, z, -side * turn);
     lamp[i].set(side * (sx - 1), z + 1.6, tall ? 3.4 : 5.6, 0);
-    loader.load(`/images/business-website/${s.id}-${tall ? "mobile" : "desktop"}.webp`, (t) => {
+    loader.load(`/images/business-website/${own.say.dir}${s.id}-${tall ? "mobile" : "desktop"}.webp`, (t) => {
       b.pic.uniforms.t.value = t;
       b.pic.uniforms.on.value = 1;
       average(t.image, i, b.air);
       wake();
     });
     const v = Object.assign(document.createElement("video"), { muted: true, loop: true, playsInline: true, preload: "none" });
-    return { ...b, z, side, v, still: null, film: null, url: `/videos/business-website/${s.id}-${tall ? "mobile" : "desktop"}.mp4` };
+    return { ...b, z, side, v, still: null, film: null, url: `/videos/business-website/${own.say.dir}${s.id}-${tall ? "mobile" : "desktop"}.mp4` };
   });
   const lastW = tall ? 6.4 : 13.6, last = board(lastW, lastW * 0.5625, 0, -END, 0);
   if (tall) last.g.position.y = 0.6;
@@ -217,12 +223,12 @@ void main(){vec3 c=texture2D(t,v).rgb;
 
   /* the words painted on the road */
   const words = Object.assign(document.createElement("canvas"), { width: 1024, height: 512 });
-  document.fonts.load(`700 40px "Karantina"`, "אתר").then(() => {
+  document.fonts.load(`700 40px "${own.say.face}"`, own.say.road[0]).then(() => {
     const c = words.getContext("2d");
     c.fillStyle = "#fff"; c.textAlign = "center"; c.direction = "rtl";
-    c.font = `700 300px "Karantina"`;
-    c.fillText("נקודת", 512, 232, 1000);
-    c.fillText("פתיחה", 512, 478, 1000);
+    c.font = `${own.say.dir ? 400 : 700} ${own.say.size}px "${own.say.face}"`;
+    c.fillText(own.say.road[0], 512, 232, 1000);
+    c.fillText(own.say.road[1], 512, 478, 1000);
     wordTex.needsUpdate = true;
     wake();
   });
@@ -293,7 +299,7 @@ void main(){
 
   /* the drive */
   const ease = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
-  let want = 0, at = -1, seen = false, run = true, raf = 0, prev = 0, slow = 0, count = 0, still = 0;
+  let born = 0, want = 0, at = -1, seen = false, run = true, raf = 0, prev = 0, slow = 0, count = 0, still = 0;
   const FROM = tall ? 13 : 12, STOP = tall ? 15 : 17; // how far from the last screen the car stops
   const read = () => {
     const r = section.getBoundingClientRect();
@@ -303,7 +309,9 @@ void main(){
     const DRIVE = 0.86, u = Math.min(1, p / DRIVE) * N; // one unit is one screen
     const soft = u - Math.sin(u * Math.PI * 2) / (Math.PI * 2) * 0.62;
     const close = ease((p - DRIVE + 0.09) / 0.17);
-    const zDrive = FROM - soft * GAP;
+    // before the first scroll the car rolls a little by itself, then waits
+    const roll = p < 0.05 && now ? ease((now - born) / 6500) * (tall ? 4.2 : 4.6) * (1 - ease(p / 0.05)) : 0;
+    const zDrive = FROM - soft * GAP - roll;
     const z = zDrive + (-(END - STOP) - zDrive) * close;
     let lx = 0, sway = 0;
     for (const b of boards) {
@@ -348,6 +356,7 @@ void main(){
     prev = now;
     p += (want - p) * (1 - Math.exp(-dt / 170));
     if (Math.abs(want - p) < 0.00002) p = want;
+    born ||= now;
     const close = place(p, run ? now : 0);
     if (close > 0 || paintOwn || at >= N - 1) { paintOwn = own.draw(now); ownTex.needsUpdate = true; }
     for (let i = 0; i < DROPS; i++) {

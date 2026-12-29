@@ -1,0 +1,120 @@
+---
+/**
+ * Arabic page of the brochure-website service (Oded, 29.12.2026): the language button on the Hebrew page opens it, and
+ * it has its own share card. noindex until a native speaker has read the text. The order form itself is in Hebrew.
+ */
+import { SITE_URL } from "../../../consts";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import RoadFilm from "../../../components/RoadFilm.astro";
+import { ADDONS, OFFER, PREPAY_OFF, prepaid, pulses, START_PATH } from "../../../data/business-website";
+
+const nis = (n: number) => `${n.toLocaleString("en-US")} ₪`;
+const price = nis(OFFER.basePrice);
+const [first, second, third] = pulses(OFFER.basePrice);
+const domain = ADDONS.find((a) => a.id === "domain")!.price;
+const url = `${SITE_URL}/ar/services/business-website/`;
+const share = `موقع تعريفي بمستوى سينمائي، لك أو لمصلحتك. فيلم افتتاحي، دومين واستضافة لسنتين. ${price} على 3 دفعات، بلا تكاليف خفية: ${url}`;
+const gets = [
+  ["فيلم افتتاحي", "ثلاثة مشاهد فيديو من مجالكم، ضمن السعر."],
+  ["حتى 5 صفحات", "الرئيسية، من نحن، الخدمات، المعرض، واتصلوا بنا."],
+  ["دومين واستضافة لسنتين", "عنوان ينتهي بـ com، على شبكة Cloudflare الآمنة."],
+  ["يلائم الهاتف والتابلت والحاسوب", "نفحصه على جميعها قبل النشر."],
+  ["جاهز لجوجل", "مبني وفق قواعد محركات البحث ومرتبط بـ Google Search Console."],
+  ["الرسائل تصل إلى بريدكم", "ويمكن إضافة زر واتساب، حسب رغبتكم."],
+];
+const steps = [
+  ["نتعارف", "بعد الدفعة الأولى نتصل بكم لمكالمة تعارف، وترسلون الصور والشعار إن وُجد.", nis(first)],
+  ["ترون مسودة حيّة", "خلال أسبوعين تحصلون على رابط، وتكتبون لنا ملاحظاتكم.", nis(second)],
+  ["ينطلق الموقع", "بعد التصحيحات ينشر الموقع على عنوانكم.", nis(third)],
+];
+const faq = [
+  ["بأي لغة يكون الموقع؟", "العرض هو لموقع بالعبرية. تريدون موقعاً أو نسخة بالعربية؟ اكتبوا ذلك في الاستمارة، ونجيبكم قبل أي دفعة."],
+  ["هل هو للمصالح فقط؟", "لا. يناسب أيضاً أصحاب المهن والمحاضرين والفنانين والشخصيات العامة والجمعيات."],
+  ["لمن الموقع والدومين؟", "لكم. وإذا أردتم الانتقال إلى شركة استضافة أخرى، نوافق على النقل."],
+  ["لديّ دومين. هل يمكن استخدامه؟", `نعم، مقابل ${nis(domain)}، بشرط أن يكون لديكم وصول إلى الحساب المسجّل فيه.`],
+  ["ماذا بعد سنتين؟", `فقط إذا أردتم الاستمرار: ${nis(OFFER.renewal)} لسنتين إضافيتين. لا يوجد تجديد تلقائي.`],
+  ["هل يمكن التوقف؟", "نعم، بعد كل مرحلة. الدفعة التالية تُدفع فقط إذا وافقتم على الاستمرار."],
+];
+---
+
+<BaseLayout title="موقع تعريفي، لك أو لمصلحتك | على الأسفلت" titleExact noIndex noIndexFollow
+  description={`موقع تعريفي حتى 5 صفحات، مع فيلم افتتاحي ودومين واستضافة لسنتين. ${price} على 3 دفعات، سعر نهائي.`}
+  image="/images/business-website/og-road-ar.jpg"
+  ogTitle="موقع تعريفي بمستوى سينمائي، لك أو لمصلحتك"
+  ogDescription={`${price} على 3 دفعات، بلا تكاليف خفية. يشمل الدومين والاستضافة لسنتين.`}>
+  <article class="abw" lang="ar" dir="rtl">
+    <RoadFilm price={price} ar />
+
+    <section id="demos">
+      <div class="abw__in">
+        <h2>ماذا تحصلون عليه؟</h2>
+        <dl class="abw__get">{gets.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+      </div>
+    </section>
+
+    <section class="abw--sage" id="order">
+      <div class="abw__in abw__split">
+        <div>
+          <h2>السعر هو {price}. هذا كل شيء.</h2>
+          <p>سعر نهائي، بلا إضافة ضريبة وبلا اشتراك شهري. تدفعون على 3 دفعات حسب التقدّم.</p>
+          <p>تفضّلون الدفع كاملاً مقدّماً؟ خصم {PREPAY_OFF}%: {nis(prepaid(OFFER.basePrice))}.</p>
+          <a class="abw__btn" href={START_PATH}>إلى الاستمارة القصيرة</a>
+          <p class="abw__small">الاستمارة بالعبرية، ويمكن الكتابة فيها بالعربية. لا يوجد دفع داخل الاستمارة.</p>
+        </div>
+        <ol class="abw__steps">{steps.map(([t, d, p]) => <li><h3>{t}</h3><p>{d}</p><strong>{p}</strong></li>)}</ol>
+      </div>
+    </section>
+
+    <section>
+      <div class="abw__in">
+        <h2>أسئلة قبل أن نبدأ</h2>
+        <div class="abw__faq">{faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</div>
+      </div>
+    </section>
+
+    <section class="abw--dark" id="share">
+      <div class="abw__in">
+        <h2>شاركوا مع من يحتاج موقعاً</h2>
+        <div class="abw__share">
+          <a class="abw__btn abw__btn--light" href={`https://wa.me/?text=${encodeURIComponent(share)}`} target="_blank" rel="noopener noreferrer">واتساب</a>
+          <a class="abw__btn abw__btn--light" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer">فيسبوك</a>
+          <a class="abw__btn abw__btn--light" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer">لينكدإن</a>
+          <button class="abw__btn abw__btn--light" type="button" data-copy-ar={url}>نسخ الرابط</button>
+        </div>
+      </div>
+    </section>
+  </article>
+</BaseLayout>
+
+<script>
+  const b = document.querySelector<HTMLButtonElement>("[data-copy-ar]");
+  b?.addEventListener("click", async () => { try { await navigator.clipboard.writeText(b.dataset.copyAr!); b.textContent = "تم النسخ"; } catch { prompt("الرابط", b.dataset.copyAr); } });
+</script>
+
+<style>
+  .abw { background: #fff; color: #222120; font-family: "Noto Arabic", "Heebo Site", Arial, sans-serif; font-size: 18px; line-height: 1.75; }
+  .abw section:not([data-road-film]) { padding: clamp(40px, 5vw, 68px) 0 !important; margin: 0; scroll-margin-top: 80px; }
+  .abw__in { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  .abw section:not([data-road-film]) h2 { margin: 0 0 26px; font: 400 clamp(2.1rem, 4.4vw, 3.6rem)/1.2 Lalezar, "Noto Arabic", sans-serif !important; color: inherit !important; }
+  .abw p { margin: 0 0 12px; }
+  .abw--sage { background: #dfe3d3; }
+  .abw .abw--dark { background: #222120; color: #f9f4ea; }
+  .abw__get { display: grid; gap: 0 44px; margin: 0; }
+  .abw__get div { padding: 18px 0; border-top: 2px solid #222120; }
+  .abw__get dt { font-size: 1.25rem; font-weight: 800; }
+  .abw__get dd { margin: 0; }
+  .abw__steps { margin: 0; padding: 0; list-style: none; }
+  .abw__steps li { display: grid; grid-template-columns: 1fr auto; gap: 2px 20px; padding: 18px 0; border-top: 2px solid #222120; }
+  .abw__steps h3 { margin: 0; font-size: 1.25rem; font-weight: 800; color: #222120; }
+  .abw__steps p { grid-column: 1; margin: 0; }
+  .abw__steps strong { grid-column: 2; grid-row: 1; font-size: 1.35rem; white-space: nowrap; }
+  .abw__btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 28px; border: 0; border-radius: 3px; background: #3f4a28; color: #fff !important; font: 700 1.08rem "Noto Arabic", "Heebo Site", sans-serif; text-decoration: none; cursor: pointer; }
+  .abw__btn--light { background: #f9f4ea; color: #222120 !important; }
+  .abw :is(.abw__btn, summary):focus-visible { outline: 3px solid #b5533c; outline-offset: 3px; }
+  .abw__small { margin-top: 14px !important; font-size: 16px; }
+  .abw__share { display: flex; flex-wrap: wrap; gap: 12px; }
+  .abw__faq details { border-top: 1px solid #8f8d86; }
+  .abw__faq summary { min-height: 54px; padding: 12px 0; font-size: 1.15rem; font-weight: 800; cursor: pointer; }
+  @media (min-width: 860px) { .abw__get { grid-template-columns: 1fr 1fr; } .abw__split { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; } }
+  @media (max-width: 560px) { .abw__share { display: grid; grid-template-columns: 1fr 1fr; } .abw__share .abw__btn { padding: 0 8px; } }
+</style>
