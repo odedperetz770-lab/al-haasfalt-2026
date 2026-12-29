@@ -359,7 +359,7 @@ const faqSchema = {
     <section class="compact-block bw-faq" aria-labelledby="bw-faq-title">
       <div class="bw-wrap bw-faq__grid">
         <h2 id="bw-faq-title">שאלות לפני שמתחילים</h2>
-        <div>{faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+        {[faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(faq.length / 2))].map((half) => <div>{half.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>)}
       </div>
     </section>
 
@@ -503,10 +503,10 @@ const faqSchema = {
 <style>
   .bw { --olive: #3f4a28; --stone: #e4e3de; --ink: #222120; --line: #cfcdc6; color: var(--ink); background: #fff; font-size: 17px; line-height: 1.6; }
   .bw-wrap { width: min(1200px, 100% - 32px); margin-inline: auto; }
-  .bw section { padding-block: clamp(38px, 4.2vw, 60px) !important; }
+  .bw section { padding-block: clamp(30px, 3.2vw, 46px) !important; }
   .bw h1, .bw h2, .bw h3 { color: var(--ink); margin: 0; text-wrap: balance; }
   .bw h1 { font-size: clamp(2.9rem, 7vw, 6.4rem); line-height: .96; letter-spacing: -.02em; font-weight: 900; }
-  .bw h2 { font-size: clamp(3.1rem, 5.6vw, 5.2rem); line-height: .94 !important; letter-spacing: 0; font-weight: 700; font-family: Karantina, "Heebo Site", sans-serif; }
+  .bw h2 { font-size: clamp(2.7rem, 4.4vw, 4.1rem); line-height: .94 !important; letter-spacing: 0; font-weight: 700; font-family: Karantina, "Heebo Site", sans-serif; }
   .bw h3 { font-size: 1.25rem; line-height: 1.3; }
   .bw p { margin: 0; }
   .bw ul, .bw ol, .bw dl, .bw dd { margin: 0; padding: 0; list-style: none; }
@@ -528,7 +528,7 @@ const faqSchema = {
   .bw-real__head .bw-btn { margin-top: 18px; }
 
   .bw .bw-demos { background: var(--stone); }
-  .bw-stage { display: grid; gap: 24px; margin-top: 36px; }
+  .bw-stage { display: grid; gap: 24px; margin-top: 24px; }
   .bw-stage__view, .bw-sites { min-width: 0; }
   .bw-stage__floor { display: block; position: relative; aspect-ratio: 16 / 10; background: #3b3a37; overflow: hidden; }
   .bw .bw-phone { display: none; position: absolute; inset: 3% 0 0; margin-inline: auto; width: auto; height: 94%; aspect-ratio: 468 / 1012; border: 6px solid #171614; border-radius: 24px; }
@@ -555,26 +555,26 @@ const faqSchema = {
 
   .bw .bw-what { background: #fff; }
   .bw .bw-what__say { font-size: clamp(1.2rem, 2vw, 1.5rem); max-width: 48ch; }
-  .bw-reasons { display: grid; gap: 28px 56px; margin-top: clamp(30px, 4vw, 56px) !important; }
+  .bw-reasons { display: grid; gap: 28px 56px; margin-top: clamp(20px, 2.2vw, 30px) !important; }
   .bw .bw-reasons h3 { margin-bottom: 8px; font-size: 1.5rem; }
   .bw .bw-get { background: var(--olive); color: #fff; }
   .bw .bw-get :is(h2, h3) { color: #fff !important; }
-  .bw .bw-get h2 { font-size: clamp(3.6rem, 8vw, 7.6rem); }
-  .bw-promises { display: grid; gap: 22px 40px; margin-block: clamp(26px, 4vw, 48px) !important; }
-  .bw-promises li { padding: 22px 24px; background: #fff; color: var(--ink); }
+  .bw .bw-get h2 { font-size: clamp(3.2rem, 5.6vw, 5.4rem); }
+  .bw-promises { display: grid; gap: 12px 24px; margin-block: clamp(18px, 2.2vw, 30px) !important; }
+  .bw-promises li { padding: 16px 20px; background: #fff; color: var(--ink); }
   .bw-promises b { display: block; font-size: clamp(1.5rem, 2.5vw, 2.05rem); font-weight: 900; line-height: 1.15; }
   .bw-promises span { display: block; margin-top: 6px; font-size: 1.08rem; }
   .bw .bw-get h3 { font-size: 1.7rem; }
-  .bw-get__after { margin-top: 30px !important; font-size: 1.1rem; }
+  .bw-get__after { margin-top: 20px !important; font-size: 1.1rem; }
   .bw .bw-calm { background: var(--stone); }
-  .bw-calm dl > div { padding-block: 20px; border-top: 1px solid #b9b7af; }
-  .bw-calm dt { font-size: 1.5rem; font-weight: 850; line-height: 1.25; }
+  .bw-calm dl > div { padding-block: 14px; border-top: 1px solid #b9b7af; }
+  .bw-calm dt { font-size: 1.3rem; font-weight: 850; line-height: 1.25; }
   .bw-calm dd { max-width: 58ch; font-size: 1.1rem; }
 
   /* The stages run along a road: the lane is the timeline, the amounts are its milestones. */
   .bw .bw-how { position: relative; background: #3b3a37 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"); color: #fff; }
   .bw .bw-how h2, .bw .bw-how h3 { color: #fff !important; }
-  .bw-steps { position: relative; display: grid; gap: 34px; margin-top: 36px !important; padding-inline-start: 34px !important; }
+  .bw-steps { position: relative; display: grid; gap: 22px; margin-top: 24px !important; padding-inline-start: 34px !important; }
   .bw-steps::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 7px; background: repeating-linear-gradient(#fff 0 44px, transparent 44px 74px); }
   .bw-steps__when { font-weight: 700; color: #dddbd3; }
   .bw-steps h3 { margin-block: 2px 6px; font-size: 1.55rem !important; }
@@ -582,21 +582,21 @@ const faqSchema = {
   .bw-steps__pay strong { display: block; color: #fff; font-size: 2.2rem; font-weight: 900; line-height: 1.1; }
 
   .bw-tell { background: #dfe3d3; }
-  .bw-tell__grid { display: grid; gap: 40px; align-items: start; }
+  .bw-tell__grid { display: grid; gap: 28px; align-items: start; }
   .bw-tell p { margin-block: 14px 20px; font-size: 1.2rem; }
   .bw-tell textarea { display: block; width: 100%; padding: 20px; border: 0; border-bottom: 4px solid var(--olive); border-radius: 0; background: #fff; color: var(--ink); font: inherit; font-size: 1.15rem; line-height: 1.7; resize: vertical; }
   .bw-tell textarea::placeholder { color: #68675f; opacity: 1; }
   .bw-tell textarea:focus-visible { outline: 3px solid var(--olive); outline-offset: 3px; }
   .bw-tell .bw-btn { margin-top: 20px; }
   .bw-tell figure { display: grid; gap: 20px; margin: 0; }
-  .bw-tell figure img { width: 100%; max-width: 340px; height: auto; }
+  .bw-tell figure img { width: 100%; max-width: 340px; height: auto; max-height: 300px; object-fit: cover; object-position: 50% 0; }
   .bw-tell h3 { margin-bottom: 6px; }
-  .bw-brief__grid { display: grid; gap: 28px; }
-  .bw-brief dl > div { padding-block: 18px; border-top: 1px solid var(--line); }
+  .bw-brief__grid { display: grid; gap: 18px; }
+  .bw-brief dl > div { padding-block: 13px; border-top: 1px solid var(--line); }
   .bw-brief dt { font-weight: 800; font-size: 1.15rem; }
   .bw-brief dd { max-width: 62ch; }
   .bw .bw-list { background: #fff; }
-  .bw-list li { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-block: 14px; border-top: 1px solid var(--line); }
+  .bw-list li { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-block: 11px; border-top: 1px solid var(--line); }
   .bw-list li:first-child { border-top: 2px solid var(--ink); font-weight: 800; }
   .bw-list small { display: block; font-size: 14.5px; font-weight: 600; color: #54524c; }
   .bw-list strong { white-space: nowrap; font-size: 1.25rem; }
@@ -607,16 +607,16 @@ const faqSchema = {
 
   .bw-lead { margin-top: 12px !important; max-width: 60ch; }
   .bw .bw-why { background: #fff; }
-  .bw-compare { margin-top: 28px; }
-  .bw-col { display: grid; gap: 6px; padding-block: 22px; border-top: 1px solid var(--line); }
+  .bw-compare { margin-top: 20px; }
+  .bw-col { display: grid; gap: 6px; padding-block: 16px; border-top: 1px solid var(--line); }
   .bw .bw-col__price { font-size: 1.5rem !important; font-weight: 800; line-height: 1.15; }
   .bw-col__note { font-size: 15px; color: #54524c; }
-  .bw-col--ours { padding-block: 32px; border-top: 4px solid var(--ink); font-size: 1.15rem; }
+  .bw-col--ours { padding-block: 20px 6px; border-top: 4px solid var(--ink); font-size: 1.15rem; }
   .bw .bw-col--ours h3 { font-size: 2rem !important; font-weight: 900; }
-  .bw .bw-col--ours .bw-col__price { font-size: clamp(2rem, 3.6vw, 3rem) !important; font-weight: 900; }
-  .bw-scope { display: grid; gap: 44px; }
+  .bw .bw-col--ours .bw-col__price { font-size: clamp(1.7rem, 2.5vw, 2.2rem) !important; font-weight: 900; }
+  .bw-scope { display: grid; gap: 28px; }
   .bw-scope dl { display: grid; gap: 0 40px; margin-top: 12px; }
-  .bw-scope dl > div { padding-block: 14px; border-top: 1px solid rgb(255 255 255 / .34); }
+  .bw-scope dl > div { padding-block: 11px; border-top: 1px solid rgb(255 255 255 / .34); }
   .bw-scope dt { font-size: 1.15rem; font-weight: 800; }
   .bw-scope dd { color: #eef0e6; }
 
@@ -625,7 +625,7 @@ const faqSchema = {
   .bw-share__row { display: grid; gap: 24px; align-items: center; }
   .bw-btn--wa { border-color: #14653a !important; background: #14653a !important; color: #fff !important; }
   .bw .bw-order { background: var(--stone); scroll-margin-top: 70px; }
-  .bw-order__grid { display: grid; gap: 28px; align-items: start; }
+  .bw-order__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
   .bw-form__base { margin-top: 14px !important; font-size: 1.1rem; max-width: 52ch; }
   .bw-form fieldset { margin: 26px 0 0; padding: 0; border: 0; min-width: 0; }
   .bw-form legend { margin-bottom: 10px; padding: 0; font-weight: 800; font-size: 1.1rem; }
@@ -664,39 +664,57 @@ const faqSchema = {
   .bw-sum ul { margin-top: 8px; }
   .bw-sum ul li { padding-block: 7px; }
 
-  .bw-faq__grid { display: grid; gap: 24px; }
+  .bw-faq__grid { display: grid; gap: 0; }
+  .bw-faq__grid h2 { margin-bottom: 18px; }
   .bw-faq details { border-top: 1px solid var(--line); }
-  .bw-faq details:last-child { border-bottom: 1px solid var(--line); }
-  .bw-faq summary { min-height: 60px; padding-block: 16px; font-size: 1.12rem; font-weight: 800; cursor: pointer; }
+  .bw-faq summary { min-height: 50px; padding-block: 12px; font-size: 1.12rem; font-weight: 800; cursor: pointer; }
   .bw-faq details p { padding-bottom: 20px; max-width: 65ch; }
 
   @media (min-width: 640px) {
     .bw-scope > :first-child dl { grid-template-columns: 1fr 1fr; }
+    .bw-brief__grid dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
   }
   @media (min-width: 960px) {
-    .bw .bw-real { padding-block: 40px !important; }
-    .bw-real__row { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; }
+    .bw .bw-real { padding-block: 32px !important; }
+    .bw-real__row { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 56px; }
     .bw-real__head { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 56px; align-items: start; }
       .bw-stage { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 14px 36px; grid-template-rows: auto 1fr; align-items: start; }
     .bw-sites { grid-column: 2; grid-row: 1; }
-    .bw-share__row { grid-template-columns: 1fr auto; gap: 56px; }
+    .bw-share__row { gap: 4px; }
     .bw-reasons, .bw-promises { grid-template-columns: repeat(3, 1fr); }
-    .bw-brief__grid { grid-template-columns: 4fr 7fr; gap: 64px; }
-    .bw-tell__grid { grid-template-columns: 7fr 5fr; gap: 72px; }
+    .bw .bw-what__say { max-width: 86ch; }
+    .bw-order .bw-style--none { align-self: start; padding: 14px; background: #fff; }
+    .bw-order .bw-styles > .bw-style--none { grid-column: span 2; }
+    /* the heading and its line share one row; the content uses the whole width */
+    .bw-brief__grid { gap: 22px; }
+    .bw-brief__grid > div:first-child { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 40px; align-items: end; }
+    .bw-brief__grid .bw-lead { margin: 0 0 4px !important; }
+    .bw-brief__grid dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 40px; }
+    .bw-list ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; }
+    .bw-list li:first-child { grid-column: 1 / -1; }
+    .bw-tell__grid { grid-template-columns: 7fr 5fr; gap: 56px; }
     .bw-col { grid-template-columns: 3fr 4fr 5fr; gap: 32px; align-items: baseline; }
-    .bw-steps { grid-template-columns: 1.1fr 1.15fr 1fr .9fr; grid-template-rows: auto 7px auto; gap: 26px 40px; padding: 0 !important; margin-top: 52px !important; }
+    .bw-steps { grid-template-columns: 1.1fr 1.15fr 1fr .9fr; grid-template-rows: auto 7px auto; gap: 20px 40px; padding: 0 !important; margin-top: 28px !important; }
     .bw-steps::before { inset: auto; grid-row: 2; grid-column: 1 / -1; position: static; width: 100vw; margin-inline: calc(50% - 50vw); height: 7px; background: repeating-linear-gradient(90deg, #fff 0 64px, transparent 64px 108px); }
     .bw-steps li { display: grid; grid-row: 1 / span 3; grid-template-rows: subgrid; }
     .bw-steps li:nth-child(1) { grid-column: 1; } .bw-steps li:nth-child(2) { grid-column: 2; } .bw-steps li:nth-child(3) { grid-column: 3; } .bw-steps li:nth-child(4) { grid-column: 4; }
     .bw-steps li > div { align-self: end; }
     .bw-steps__pay { grid-row: 3; margin: 0 !important; }
-    .bw-styles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .bw-styles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .bw-style span { font-size: 1rem; }
     .bw-scope { grid-template-columns: 2fr 1fr; gap: 72px; }
     .bw-order__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 56px; }
     .bw-sum { position: sticky; top: 88px; }
-    .bw-faq__grid { grid-template-columns: 4fr 7fr; gap: 64px; }
+    .bw-faq__grid { grid-template-columns: 1fr 1fr; gap: 0 56px; align-items: start; }
+    .bw-faq__grid h2 { grid-column: 1 / -1; }
   }
   @media (max-width: 639px) {
+    .bw-styles { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 46%; gap: 12px; margin-inline: -16px; padding-inline: 16px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 16px; }
+    .bw-styles > * { scroll-snap-align: start; }
+    .bw-style--none { order: -1; align-self: start; padding: 14px; background: #fff; }
+    .bw-lead, .bw-real__head p { margin-top: 4px !important; }
+    .bw-real__head { gap: 6px; }
+    .bw-reasons { gap: 14px; }
     .bw-cta .bw-btn { flex: 1; padding-inline: 14px; }
     .bw-share .bw-cta { display: grid; grid-template-columns: 1fr 1fr; }
     .bw-share .bw-btn { padding-inline: 6px; }
