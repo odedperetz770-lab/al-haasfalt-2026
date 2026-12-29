@@ -154,28 +154,12 @@ const faqSchema = {
     <RoadFilm price={price} />
 
     <section class="compact-block bw-real" aria-labelledby="bw-real-title">
-      <div class="bw-wrap">
-        <div class="bw-real__head">
+      <div class="bw-wrap bw-real__row">
+        <video class="bw-real__turn" data-turn data-src="/videos/business-website/zikaron-3d.mp4" poster={`${IMG}zikaron-3d.webp`} width="1040" height="800" muted playsinline preload="none" aria-label="הדמיית תלת-ממד של מצבה, מתוך האתר של זיכרון באבן"></video>
+        <div>
           <h2 id="bw-real-title">זיכרון באבן, אתר אמיתי שבנינו</h2>
-          <div>
-            <p>בית מלאכה למצבות ואנדרטאות בקריית שמונה. העיצוב יצא מהאבן עצמה, והתמונות הן של העבודות שלהם. זה הרף שלנו לכל אתר.</p>
-            <a class="bw-btn bw-btn--line" href="https://zikaronbaeven.com/" target="_blank" rel="noopener noreferrer">לביקור באתר</a>
-          </div>
-        </div>
-      <a class="bw-real__stage" href="https://zikaronbaeven.com/" target="_blank" rel="noopener noreferrer" aria-label="לפתיחת האתר של זיכרון באבן בחלון חדש">
-          <img class="bw-real__hero" src={`${IMG}zikaron-hero.webp`} srcset={`${IMG}zikaron-hero-720.webp 720w, ${IMG}zikaron-hero.webp 1381w`} sizes="100vw" width="1381" height="863" loading="lazy" alt="" />
-          <img class="bw-real__phone" src={`${IMG}zikaron-mobile.webp`} width="468" height="1012" loading="lazy" alt="" />
-        </a>
-        <div class="bw-real__details">
-          <figure>
-            <img src={`${IMG}zikaron-works.webp`} width="1031" height="773" loading="lazy" alt="גלריית העבודות באתר זיכרון באבן, עם שם, סוג אבן ותיאור לכל עבודה" />
-            <figcaption><strong>גלריית עבודות.</strong> לכל עבודה שם, סוג אבן ותיאור קצר, ואפשר לסנן לפי האבן.</figcaption>
-          </figure>
-          <figure>
-            <img src={`${IMG}zikaron-stones.webp`} width="1191" height="326" loading="lazy" alt="תקריבים של חמישה סוגי אבן מתוך האתר" />
-            <figcaption><strong>תקריבים של החומר.</strong> כל תקריב שייך לעבודה מהגלריה, כדי שיראו את האבן מקרוב.</figcaption>
-            <p class="bw-note"><strong>שקיפות מלאה:</strong> באתר הזה יש גם הדמיית תלת-ממד אינטראקטיבית. היא תוספת מותאמת, ואינה חלק מחבילת התדמית.</p>
-          </figure>
+          <p>בית מלאכה למצבות ואנדרטאות בקריית שמונה. באתר הזה יש גם הדמיית תלת-ממד אינטראקטיבית. היא תוספת מותאמת, ואינה חלק מחבילת התדמית.</p>
+          <a class="bw-btn bw-btn--line" href="https://zikaronbaeven.com/" target="_blank" rel="noopener noreferrer">לביקור באתר</a>
         </div>
       </div>
     </section>
@@ -411,6 +395,13 @@ const faqSchema = {
       prompt("הקישור לדף:", b.dataset.copy);
     }
   });
+  // the monument turns once when it comes into view, and again when a pointer or a finger reaches it
+  const stone = document.querySelector<HTMLVideoElement>("[data-turn]");
+  if (stone && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+    const turn = () => void setVideo(stone, stone.dataset.src!).then(() => stone.play()).catch(() => {});
+    new IntersectionObserver(([e]) => (e.isIntersecting ? turn() : stone.pause()), { threshold: 0.5 }).observe(stone);
+    stone.addEventListener("pointerenter", () => { if (stone.paused) turn(); });
+  }
   const stage = document.querySelector<HTMLElement>("[data-stage]");
   if (stage) {
     const pick = <T extends Element>(s: string) => stage.querySelector<T>(s)!;
@@ -529,15 +520,12 @@ const faqSchema = {
 
   .bw-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
 
-  .bw .bw-real { padding-top: 48px !important; }
-  .bw-real__stage { display: block; position: relative; margin-top: clamp(32px, 4vw, 56px); margin-bottom: 72px; }
-  .bw .bw-real__hero { width: 100%; aspect-ratio: 16 / 8.4; object-fit: cover; object-position: 50% 0; }
-  .bw .bw-real__phone { position: absolute; bottom: -36px; left: max(4vw, calc((100% - 1200px) / 2)); width: clamp(96px, 16%, 236px); height: auto; border: clamp(4px, .6vw, 7px) solid #171614; border-radius: clamp(14px, 2.2vw, 30px); box-shadow: 0 20px 44px rgb(0 0 0 / .45); }
+  .bw .bw-real { padding-block: 28px !important; }
+  .bw-real__row { display: grid; gap: 16px; align-items: center; }
+  .bw-real__row .bw-btn { margin-top: 16px; }
+  .bw-real__turn { display: block; width: 100%; height: auto; aspect-ratio: 1040 / 800; }
   .bw-real__head { display: grid; gap: 16px; }
   .bw-real__head .bw-btn { margin-top: 18px; }
-  .bw-real__details { display: grid; gap: 28px; margin-top: 40px; }
-  .bw-real__details figure { margin: 0; }
-  .bw-real__details figcaption { margin-top: 14px; }
 
   .bw .bw-demos { background: var(--stone); }
   .bw-stage { display: grid; gap: 24px; margin-top: 36px; }
@@ -686,10 +674,10 @@ const faqSchema = {
     .bw-scope > :first-child dl { grid-template-columns: 1fr 1fr; }
   }
   @media (min-width: 960px) {
-    .bw .bw-real { padding-top: 64px !important; }
+    .bw .bw-real { padding-block: 40px !important; }
+    .bw-real__row { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; }
     .bw-real__head { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 56px; align-items: start; }
-    .bw-real__details { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 56px; }
-    .bw-stage { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 14px 36px; grid-template-rows: auto 1fr; align-items: start; }
+      .bw-stage { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 14px 36px; grid-template-rows: auto 1fr; align-items: start; }
     .bw-sites { grid-column: 2; grid-row: 1; }
     .bw-share__row { grid-template-columns: 1fr auto; gap: 56px; }
     .bw-reasons, .bw-promises { grid-template-columns: repeat(3, 1fr); }
@@ -712,8 +700,6 @@ const faqSchema = {
     .bw-cta .bw-btn { flex: 1; padding-inline: 14px; }
     .bw-share .bw-cta { display: grid; grid-template-columns: 1fr 1fr; }
     .bw-share .bw-btn { padding-inline: 6px; }
-    .bw .bw-real__hero { aspect-ratio: 1 / 1; }
-    .bw .bw-real__phone { width: 30%; }
     .bw-stage__view { margin-inline: -16px; }
     .bw-sites ul { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); }
     .bw-sites li, .bw-sites li + li { border: 0; background: #fff; }

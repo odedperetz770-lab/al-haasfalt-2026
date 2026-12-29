@@ -1,4 +1,4 @@
-// @ts-nocheck -- three ships without types here, like road-film.ts.
+// @ts-nocheck -- three ships without types here, like site-studio.ts.
 /** "אבן ומים": a small bathroom that the visitor tiles himself. Every tile is a real piece that comes in and lies down. */
 import { gsap } from "gsap";
 import { cinema } from "./demo-film";
