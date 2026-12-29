@@ -20,25 +20,6 @@ const faces = fonts
   .flatMap((f) => [["hebrew", HEBREW], ["latin", LATIN]].map(([s, range]) =>
     `@font-face{font-family:"${f.family}";src:url("/fonts/demo/${f.file}-${s}.woff2") format("woff2");font-weight:${f.weight ?? "400"};font-display:swap;unicode-range:${range}}`))
   .join("");
-/**
- * "Try another font" (Oded, 29.12.2026): three other heading fonts beside the one of the demo.
- * wide = the measured width of one Hebrew line at 100px. size-adjust keeps every headline as wide as in the original, so nothing overflows.
- */
-const TRY = [
-  { file: "assistant", title: "נקי", weight: "200 800", use: 700, wide: 1736 },
-  { file: "karantina", title: "נועז", weight: "700", use: 700, wide: 1207 },
-  { file: "frank-ruhl-libre", title: "קלאסי", weight: "300 900", use: 700, wide: 1643 },
-  { file: "suez-one", title: "חם", weight: "400", use: 400, wide: 1756 },
-];
-const OWN: Record<DemoId, number> = { contractor: 1917, clinic: 1650, advisor: 1643, fitness: 1207, catering: 1756, flowers: 1386, wood: 1771, barber: 1785, stage: 1207 };
-const tries = TRY.filter((t) => t.file !== fonts[0].file).slice(0, 3);
-const tryCss = tries
-  .map((t, i) => {
-    const fit = Math.round(Math.min(OWN[id] / t.wide, 1.3) * 97);
-    return [["hebrew", HEBREW], ["latin", LATIN]].map(([k, range]) => `@font-face{font-family:"Try${i + 2}";src:url("/fonts/demo/${t.file}-${k}.woff2") format("woff2");font-weight:${t.weight};size-adjust:${fit}%;font-display:swap;unicode-range:${range}}`).join("") +
-      `[data-type="${i + 2}"] [data-demo-page] :is(h1,h2,h3,.logo,.film),.demo-bar .t${i + 2}{font-family:"Try${i + 2}",sans-serif!important;font-weight:${t.use}!important}`;
-  })
-  .join("");
 ---
 
 <!doctype html>
@@ -53,7 +34,7 @@ const tryCss = tries
     <meta property="og:title" content={`${demo.name} | אתר דמו`} />
     <meta property="og:image" content={`https://al-haasfalt.com/images/business-website/${id}-desktop.webp`} />
     <link rel="icon" href="/favicon.svg" />
-    <style is:inline set:html={faces + tryCss}></style>
+    <style is:inline set:html={faces}></style>
   </head>
   <body>
     <div class="demo-bar" data-demo-bar>
@@ -62,11 +43,6 @@ const tryCss = tries
         <div class="demo-bar__colors" role="group" aria-label="צבעים אחרים לאותו אתר">
           <span>צבעים:</span>
           {demo.colors.map(([a, b], i) => <button type="button" data-colors-btn={i + 1} aria-pressed={i === 0 ? "true" : "false"} aria-label={`צבעים ${i + 1}`}><i style={`background:linear-gradient(135deg, ${a} 50%, ${b} 50%)`}></i></button>)}
-        </div>
-        <div class="demo-bar__type" role="group" aria-label="פונט אחר לכותרות">
-          <span>פונט:</span>
-          <button type="button" data-type-btn="1" aria-pressed="true" aria-label="הפונט של הדוגמה" style={`font-family:"${fonts[0].family}"`}>אב</button>
-          {tries.map((t, i) => <button type="button" class={`t${i + 2}`} data-type-btn={i + 2} aria-pressed="false" aria-label={`פונט ${t.title}`} title={t.title}>אב</button>)}
         </div>
         <div class="demo-bar__view" role="group" aria-label="תצוגה">
           <button type="button" data-view="desktop" aria-pressed="true">מחשב</button>
@@ -88,14 +64,6 @@ const tryCss = tries
         const root = document.documentElement;
         // Inside the phone frame / sales page preview the demo shows without its own bar.
         if (window.self !== window.top) root.classList.add("is-framed");
-        const kinds = document.querySelectorAll("[data-type-btn]");
-        const type = (n) => {
-          root.dataset.type = n;
-          kinds.forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.typeBtn === n)));
-          document.querySelectorAll("[data-demo-phone] iframe").forEach((f) => { f.contentDocument.documentElement.dataset.type = n; });
-          dispatchEvent(new Event("resize"));
-        };
-        kinds.forEach((b) => b.addEventListener("click", () => type(b.dataset.typeBtn)));
         const paints = document.querySelectorAll("[data-colors-btn]");
         const paint = (n) => {
           root.dataset.colors = n;
@@ -105,16 +73,14 @@ const tryCss = tries
         paints.forEach((b) => b.addEventListener("click", () => paint(b.dataset.colorsBtn)));
         const asked = new URLSearchParams(location.search).get("colors");
         if (/^[1-5]$/.test(asked || "")) paint(asked);
-        const font = new URLSearchParams(location.search).get("type");
-        if (/^[1-4]$/.test(font || "")) type(font);
         // what he picked here is written for him in the colours question of the order
         const keep = document.querySelector("[data-keep]");
         keep.addEventListener("click", () => {
-          const c = root.dataset.colors || "1", t = document.querySelector('[data-type-btn="' + (root.dataset.type || "1") + '"]').getAttribute("aria-label");
-          if (c === "1" && (root.dataset.type || "1") === "1") return;
+          const c = root.dataset.colors || "1";
+          if (c === "1") return;
           try {
             const d = JSON.parse(sessionStorage.getItem("site-order-draft") || "null") || { at: 0, data: {} };
-            d.data.colors = ["כמו בדוגמה " + keep.dataset.keep + ": צבעים " + c + ", " + t];
+            d.data.colors = ["כמו בדוגמה " + keep.dataset.keep + ": צבעים " + c];
             sessionStorage.setItem("site-order-draft", JSON.stringify(d));
           } catch {}
         });
@@ -129,7 +95,7 @@ const tryCss = tries
           buttons.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
           if (mobile && !phone.firstChild) {
             const f = document.createElement("iframe");
-            f.src = location.pathname + "?colors=" + (root.dataset.colors || "1") + "&type=" + (root.dataset.type || "1");
+            f.src = location.pathname + "?colors=" + (root.dataset.colors || "1");
             f.title = "תצוגת נייד של אתר הדמו";
             phone.append(f);
           }
@@ -170,8 +136,6 @@ const tryCss = tries
   .demo-bar .demo-bar__colors button { display: grid; place-items: center; min-width: 40px; padding: 0; background: none; }
   .demo-bar__colors i { width: 26px; height: 26px; border: 2px solid #8a877f; border-radius: 50%; }
   .demo-bar__colors button[aria-pressed="true"] i { border-color: #fff; box-shadow: 0 0 0 2px #fff; }
-  .demo-bar__type { display: flex; align-items: center; }
-  .demo-bar .demo-bar__type button { min-width: 40px; padding: 0 4px; font-size: 20px; line-height: 1; border-radius: 4px; }
   .demo-bar__back { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 6px; background: #fffbf4; color: #222120; font-weight: 700; text-decoration: none; }
   .demo-bar a:focus-visible, .demo-bar button:focus-visible, .demo-more a:focus-visible { outline: 3px solid #f6a800; outline-offset: 2px; }
   .is-framed .demo-bar, .is-framed .demo-more { display: none; }
@@ -220,13 +184,12 @@ const tryCss = tries
     .demo-bar { padding: 6px 12px; font-size: 12.5px; }
     .demo-bar__view { display: none; }
     .demo-bar { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; }
-    .demo-bar p { line-height: 1.3; }
+    .demo-bar p { grid-column: 1 / -1; line-height: 1.3; }
     .demo-bar__tools { display: contents; }
-    .demo-bar__back { order: 1; min-height: 44px; padding: 0 12px; }
-    .demo-bar__colors { order: 2; }
-    .demo-bar__type { order: 3; justify-content: flex-end; }
-    .demo-bar :is(.demo-bar__colors, .demo-bar__type) span { display: none; }
-    .demo-bar :is(.demo-bar__colors, .demo-bar__type) button { min-width: 36px; }
+    .demo-bar__back { order: 2; min-height: 44px; padding: 0 12px; }
+    .demo-bar__colors { order: 1; }
+    .demo-bar .demo-bar__colors span { display: none; }
+    .demo-bar .demo-bar__colors button { min-width: 38px; }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }

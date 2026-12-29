@@ -69,6 +69,8 @@ export interface SiteAnswers {
   feel: string;
   /** Colours in his own words, with the ones he tapped first. Never asked as a must. */
   colors: string;
+  /** Title of one of LETTERS; "" = choose for me. */
+  letters: string;
   photos: string;
   reviews: boolean;
   domain: string;
@@ -97,6 +99,7 @@ export function cleanAnswers(raw: Record<string, unknown> | null | undefined): S
     logo: r.logo === "yes" || r.logo === "no" ? r.logo : "",
     feel: r.feel === "" || r.feel == null ? "" : oneOf(FEELS, r.feel, "contractor"),
     colors: text(r.colors, 300),
+    letters: LETTERS.find((l) => l.title === r.letters)?.title ?? "",
     photos: oneOf(PHOTOS, r.photos, "some"),
     reviews: r.reviews === true,
     domain: cleanDomain(r.domain) ?? "",
@@ -143,6 +146,11 @@ export const tradeOf = (what: string): DemoId | null => DEMOS.find((d) => what.t
 export const COLORS = [
   { id: "white", title: "לבן", hex: "#ffffff" }, { id: "cream", title: "שמנת", hex: "#efe3cc" }, { id: "black", title: "שחור", hex: "#1b1a18" }, { id: "gray", title: "אפור", hex: "#8b8c88" }, { id: "brown", title: "חום", hex: "#6d4426" },
   { id: "green", title: "ירוק", hex: "#3d6b45" }, { id: "blue", title: "כחול", hex: "#2c5f94" }, { id: "red", title: "אדום", hex: "#b5272f" }, { id: "yellow", title: "צהוב", hex: "#e9b51f" }, { id: "pink", title: "ורוד", hex: "#e6a0ae" },
+] as const;
+
+/** Heading lettering, moved here from the bar of the sample sites (Oded, 29.12.2026). */
+export const LETTERS = [
+  { id: "clean", title: "נקי", sample: "השם שלך", weight: 700 }, { id: "bold", title: "נועז", sample: "השם שלך", weight: 700 }, { id: "classic", title: "קלאסי", sample: "השם שלך", weight: 700 }, { id: "warm", title: "חם", sample: "השם שלך", weight: 400 },
 ] as const;
 
 export interface StyleAdvice {

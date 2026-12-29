@@ -29,6 +29,7 @@ assert.equal(rec("אני חשמלאי", "fitness")[0], "fitness");
 assert.equal(rec("אני חשמלאי", "fitness")[1], "contractor");
 assert.deepEqual([tradeOf("קרמיקה ושיש"), tradeOf("חשמלאי"), tradeOf("א"), tradeOf("בלשנות"), tradeOf("سيراميك ورخام")], ["wood", "contractor", null, null, "wood"]);
 assert.equal(cleanAnswers({ colors: "ירוק. כמו הלוגו" }).colors, "ירוק. כמו הלוגו");
+assert.deepEqual([cleanAnswers({ letters: "קלאסי" }).letters, cleanAnswers({ letters: "x" }).letters], ["קלאסי", ""]);
 for (const w of ["", "משהו מוזר לגמרי"]) assert.equal(new Set(rec(w)).size, 2);
 
 // the whole road, and no shortcuts on it

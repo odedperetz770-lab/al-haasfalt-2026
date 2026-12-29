@@ -188,10 +188,10 @@ const faqSchema = {
         </div>
         <div class="bw-stage" data-stage data-device="desktop">
           <div class="bw-stage__view">
-            <div class="bw-stage__floor">
-              <video class="bw-screen" data-stage-desktop muted loop playsinline preload="none" poster={`${IMG}${DEMOS[0].id}-desktop.webp`} data-site-now={DEMOS[0].id} width="960" height="600" aria-label={`האתר של ${DEMOS[0].name} במחשב`}></video>
-              <video class="bw-phone" data-stage-mobile muted loop playsinline preload="none" poster={`${IMG}${DEMOS[0].id}-mobile.webp`} width="390" height="844" aria-label={`האתר של ${DEMOS[0].name} בנייד`}></video>
-            </div>
+            <a class="bw-stage__floor" href={demoHref(DEMOS[0].id)} data-go aria-label={`לכניסה לאתר הדוגמה ${DEMOS[0].name}`}>
+              <video class="bw-screen" data-stage-desktop muted loop playsinline preload="none" poster={`${IMG}${DEMOS[0].id}-desktop.webp`} data-site-now={DEMOS[0].id} width="960" height="600" aria-hidden="true"></video>
+              <video class="bw-phone" data-stage-mobile muted loop playsinline preload="none" poster={`${IMG}${DEMOS[0].id}-mobile.webp`} width="390" height="844" aria-hidden="true"></video>
+            </a>
             <p class="bw-stage__tag">אתר לדוגמה: <b data-stage-kind>{DEMOS[0].kind}</b></p>
             <div class="bw-seg" role="group" aria-label="תצוגה">
               <button type="button" data-device-btn="desktop" aria-pressed="true">במחשב</button>
@@ -200,15 +200,11 @@ const faqSchema = {
             </div>
           </div>
           <div class="bw-sites">
-            <h3>בוחרים דוגמה, והסרט מתחלף</h3>
+            <h3>לוחצים על תחום ונכנסים לאתר</h3>
             <ul>
-              {DEMOS.map((d, i) => <li><button type="button" data-site={d.id} data-name={d.name} data-kind={d.kind} data-href={demoHref(d.id)} aria-pressed={i === 0 ? "true" : "false"}><b>{d.kind}</b><span>דוגמה: {d.name}</span></button></li>)}
+              {DEMOS.map((d, i) => <li><a class="bw-sites__row" href={demoHref(d.id)} data-site={d.id} data-name={d.name} data-kind={d.kind} data-on={i === 0 ? "" : undefined}><b>{d.kind}</b><span>דוגמה: {d.name}</span><svg viewBox="0 0 12 20" width="10" height="17" aria-hidden="true"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.6" /></svg></a></li>)}
               <li class="bw-sites__any"><a href="#tell"><b>לא מצאתם את עצמכם?</b><span>בונים לכל תחום: קרמיקה, סניטריה ושיש, צלמים, תיקונים בבית ועוד. כותבים לנו מה אתם עושים</span></a></li>
             </ul>
-          </div>
-          <div class="bw-stage__go">
-            <a class="bw-btn" href={demoHref(DEMOS[0].id)} data-go>להיכנס לאתר הדוגמה: {DEMOS[0].kind}</a>
-            <a class="bw-btn bw-btn--line" href={`?style=${DEMOS[0].id}#order`} data-pick={DEMOS[0].id}>רוצה בסגנון הזה</a>
           </div>
         </div>
       </div>
@@ -421,7 +417,7 @@ const faqSchema = {
     const desktop = pick<HTMLVideoElement>("[data-stage-desktop]");
     const mobile = pick<HTMLVideoElement>("[data-stage-mobile]");
     const pause = pick<HTMLButtonElement>("[data-stage-pause]");
-    const go = pick<HTMLAnchorElement>("[data-go]"), want = pick<HTMLAnchorElement>("[data-pick]");
+    const go = pick<HTMLAnchorElement>("[data-go]");
     let site = desktop.dataset.siteNow!, seen = false;
     let run = matchMedia("(prefers-reduced-motion: no-preference)").matches;
     // Only the visible screen plays, and only while it is on the page.
@@ -445,26 +441,32 @@ const faqSchema = {
         sync();
       }),
     );
-    stage.querySelectorAll<HTMLButtonElement>("[data-site]").forEach((b, _i, all) =>
-      b.addEventListener("click", () => {
-        const { name, kind: trade } = b.dataset;
-        site = b.dataset.site!;
-        pick("[data-stage-kind]").textContent = trade!;
-        go.href = b.dataset.href!;
-        go.textContent = `להיכנס לאתר הדוגמה: ${trade}`;
-        want.dataset.pick = site;
-        want.href = `?style=${site}#order`;
-        for (const [v, kind, where] of [[desktop, "desktop", "במחשב"], [mobile, "mobile", "בנייד"]] as const) {
-          v.removeAttribute("src");
-          delete v.dataset.file;
-          v.load();
-          v.poster = `/images/business-website/${site}-${kind}.webp`;
-          v.setAttribute("aria-label", `האתר של ${name} ${where}`);
-        }
-        sync();
-        all.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-      }),
-    );
+    // Every row is a plain link into the sample (Oded, 29.12.2026: one tap, no second button). The film above follows the
+    // mouse or the keyboard, and goes round the samples by itself while nobody points at the list.
+    const rows = [...stage.querySelectorAll<HTMLAnchorElement>("[data-site]")];
+    const show = (b: HTMLAnchorElement) => {
+      if (b.dataset.site === site) return;
+      const { name, kind: trade } = b.dataset;
+      site = b.dataset.site!;
+      pick("[data-stage-kind]").textContent = trade!;
+      go.href = b.href;
+      for (const [v, kind] of [[desktop, "desktop"], [mobile, "mobile"]] as const) {
+        v.removeAttribute("src");
+        delete v.dataset.file;
+        v.load();
+        v.poster = `/images/business-website/${site}-${kind}.webp`;
+      }
+      go.setAttribute("aria-label", `לכניסה לאתר הדוגמה ${name}`);
+      sync();
+      rows.forEach((x) => x.toggleAttribute("data-on", x === b));
+    };
+    let held = false;
+    rows.forEach((b) => {
+      b.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { held = true; show(b); } });
+      b.addEventListener("focus", () => { held = true; show(b); });
+    });
+    stage.addEventListener("pointerleave", () => { held = false; });
+    setInterval(() => { if (run && seen && !held && !document.hidden) show(rows[(rows.findIndex((r) => r.dataset.site === site) + 1) % rows.length]); }, 7000);
   }
 
   document.querySelector<HTMLFormElement>("[data-tell]")?.addEventListener("submit", (e) => {
@@ -540,7 +542,7 @@ const faqSchema = {
   .bw .bw-demos { background: var(--stone); }
   .bw-stage { display: grid; gap: 24px; margin-top: 36px; }
   .bw-stage__view, .bw-sites { min-width: 0; }
-  .bw-stage__floor { position: relative; aspect-ratio: 16 / 10; background: #3b3a37; overflow: hidden; }
+  .bw-stage__floor { display: block; position: relative; aspect-ratio: 16 / 10; background: #3b3a37; overflow: hidden; }
   .bw .bw-phone { display: none; position: absolute; inset: 3% 0 0; margin-inline: auto; width: auto; height: 94%; aspect-ratio: 468 / 1012; border: 6px solid #171614; border-radius: 24px; }
   .bw .bw-screen { display: block; width: 100%; height: 100%; object-fit: cover; }
   .bw .bw-phone { object-fit: cover; }
@@ -554,15 +556,14 @@ const faqSchema = {
   .bw-sites { display: grid; gap: 18px; align-content: start; }
   .bw-sites ul { background: #fff; }
   .bw-sites li + li { border-top: 1px solid var(--line); }
-  .bw-sites button { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 14px; width: 100%; min-height: 58px; padding: 11px 18px; border: 0; background: none; color: var(--ink); font: inherit; text-align: start; cursor: pointer; transition: background-color .2s; }
+  .bw-sites__row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 0 16px; min-height: 58px; padding: 11px 18px; color: var(--ink); text-decoration: none; transition: background-color .2s; }
   .bw-sites b { font-size: 1.22rem; font-weight: 800; line-height: 1.25; }
-  .bw-sites button span { font-size: 15px; color: #54524c; }
-  .bw-sites button:hover { background: #f1f0ec; }
-  .bw-sites button[aria-pressed="true"] { background: var(--olive); color: #fff; }
-  .bw-sites button[aria-pressed="true"] span { color: #e6ead9; }
+  .bw-sites__row span { font-size: 15px; color: #54524c; }
+  .bw-sites__row[data-on] { background: #e9ecdf; }
+  .bw-sites__row:hover, .bw-sites__row:focus-visible { background: var(--olive); color: #fff; }
+  .bw-sites__row:is(:hover, :focus-visible) span { color: #e6ead9; }
   .bw-sites__any a { display: block; padding: 13px 18px; background: #dfe3d3; color: var(--ink); }
   .bw-sites__any span { display: block; font-size: 16px; line-height: 1.45; }
-  .bw-stage__go { display: grid; gap: 10px; }
 
   .bw .bw-what { background: #fff; }
   .bw .bw-what__say { font-size: clamp(1.2rem, 2vw, 1.5rem); max-width: 48ch; }
@@ -689,8 +690,7 @@ const faqSchema = {
     .bw-real__head { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 56px; align-items: start; }
     .bw-real__details { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 56px; }
     .bw-stage { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 14px 36px; grid-template-rows: auto 1fr; align-items: start; }
-    .bw-sites { grid-column: 2; grid-row: 1 / span 2; }
-    .bw-stage__go { grid-template-columns: 1fr auto; }
+    .bw-sites { grid-column: 2; grid-row: 1; }
     .bw-share__row { grid-template-columns: 1fr auto; gap: 56px; }
     .bw-reasons, .bw-promises { grid-template-columns: repeat(3, 1fr); }
     .bw-brief__grid { grid-template-columns: 4fr 7fr; gap: 64px; }
@@ -718,9 +718,10 @@ const faqSchema = {
     .bw-sites ul { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); }
     .bw-sites li, .bw-sites li + li { border: 0; background: #fff; }
     .bw-sites li:nth-last-child(2):nth-child(odd), .bw-sites .bw-sites__any { grid-column: 1 / -1; }
-    .bw-sites button { height: 100%; padding: 11px 12px; align-content: center; }
+    .bw-sites__row { grid-template-columns: 1fr auto; height: 100%; padding: 11px 12px; }
+    .bw-sites__row svg { grid-column: 2; grid-row: 1 / span 2; }
     .bw-sites b { font-size: 1.08rem; }
-    .bw-sites button span { flex-basis: 100%; }
+    .bw-sites__row span { grid-column: 1; }
     .bw-seg { padding-inline: 16px; }
     .bw-stage[data-device="mobile"] .bw-stage__floor { aspect-ratio: 1 / 1.25; }
   }
