@@ -95,6 +95,24 @@ const CUTS: Record<string, string> = {
  }
  return c;
 }`,
+  // The picture is a wall of tiles: each one turns over, mortar at its back, and the next shot is on the other side.
+  tiles: `vec3 cut(){
+ float asp=r.x/r.y,N=asp>1.?5.:8.;
+ vec2 g=vec2(floor(N*asp*(asp>1.?.62:1.)+.5),N),c=v*g,id=floor(c),f=fract(c);
+ float late=((1.-id.x/g.x)*.62+(1.-id.y/g.y)*.38)*.62+h(id)*.1;
+ float th=clamp(p*1.76-late,0.,1.);th=th*th*(3.-2.*th)*3.14159;
+ float cs=cos(th),s=sin(th),w=max(abs(cs),.001),k=1.+.16*s*(f.x-.5)*sign(cs);
+ float xx=(f.x-.5)/w+.5,yy=(f.y-.5)*k+.5;
+ float comb=.5+.5*sin(v.y*r.y*.16+sin(v.x*9.)*1.2);
+ vec3 mortar=vec3(.50,.47,.42)*(.55+.3*comb)*(.8+.3*fbm(v*30.));
+ if(xx<0.||xx>1.||yy<0.||yy>1.)return mortar*(1.-.35*s);
+ vec2 q=(id+vec2(xx,yy))/g;
+ vec3 t3=th<1.5708?pa(q):pb(q);
+ vec2 e=min(vec2(xx,yy),1.-vec2(xx,yy));
+ float on=smoothstep(0.,.06,s);
+ t3*=mix(1.,smoothstep(0.,.02,min(e.x,e.y)),on*.7);
+ return t3*(.42+.58*abs(cs))+vec3(1.,.95,.86)*pow(s,6.)*.35*smoothstep(.5,.0,abs(xx-.35));
+}`,
   // The house goes dark and a follow spot walks across the stage; the next shot is what it finds, until it fills the hall.
   spot: `vec3 cut(){
  float asp=r.x/r.y,k=smoothstep(0.,1.,p),w=smoothstep(.12,.72,p);

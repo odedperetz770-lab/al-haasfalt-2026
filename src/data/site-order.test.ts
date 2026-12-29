@@ -27,7 +27,7 @@ assert.equal(rec("נגרייה, מטבחים ורהיטים")[0], "wood");
 assert.equal(rec("חנות פרחים ועציצים")[0], "flowers");
 assert.equal(rec("אני חשמלאי", "fitness")[0], "fitness");
 assert.equal(rec("אני חשמלאי", "fitness")[1], "contractor");
-assert.deepEqual([tradeOf("קרמיקה ושיש"), tradeOf("חשמלאי"), tradeOf("א"), tradeOf("בלשנות"), tradeOf("سيراميك ورخام")], ["wood", "contractor", null, null, "wood"]);
+assert.deepEqual([tradeOf("קרמיקה ושיש"), tradeOf("חשמלאי"), tradeOf("א"), tradeOf("בלשנות"), tradeOf("سيراميك ورخام")], ["tiles", "contractor", null, null, "tiles"]);
 assert.equal(cleanAnswers({ colors: "ירוק. כמו הלוגו" }).colors, "ירוק. כמו הלוגו");
 assert.deepEqual([cleanAnswers({ letters: "קלאסי" }).letters, cleanAnswers({ letters: "x" }).letters], ["קלאסי", ""]);
 for (const w of ["", "משהו מוזר לגמרי"]) assert.equal(new Set(rec(w)).size, 2);

@@ -1,0 +1,178 @@
+---
+import DemoFilm from "../../../components/DemoFilm.astro";
+import DemoSite from "../../../layouts/DemoSite.astro";
+
+const floors = [["terrazzo", "טרצו"], ["travertine", "אבן חמה"], ["wood", "דמוי עץ"]];
+const walls = [["glaze", "זליג׳ ירוק"], ["white", "שיש לבן"], ["dark", "שיש כהה"]];
+const taps = [["brass", "פליז"], ["black", "שחור"], ["chrome", "כרום"]];
+const shelves = [
+  ["אריחים", "גרניט פורצלן וקרמיקה, לרצפה ולקיר, מהקטן ועד הגדול."],
+  ["שיש ואבן", "משטחי מטבח, אדני חלון ומדרגות. בוחרים את הלוח עצמו."],
+  ["סניטריה", "אסלות, כיורים ואמבטיות שמתאימים למידות של הבית."],
+  ["ברזים", "פליז, שחור או כרום. פותחים, מרגישים, מחליטים."],
+];
+const steps = [
+  ["באים עם תוכנית", "או עם תמונה ומידות. גם זה מספיק."],
+  ["מניחים על הרצפה", "רואים אריחים שלמים זה ליד זה, לא דוגמית קטנה."],
+  ["מחשבים כמות", "כולל פחת, ומקבלים הצעה מסודרת."],
+  ["מגיע עד הבית", "בודקים יחד שהגוון והכמות נכונים לפני הריצוף."],
+];
+const faq = [
+  ["כמה פחת צריך לקחת?", "בדרך כלל עשרה אחוזים. בהנחה באלכסון או באריח גדול לוקחים קצת יותר, ואנחנו מחשבים איתך."],
+  ["מה ההבדל בין גרניט פורצלן לקרמיקה?", "גרניט פורצלן דחוס וקשה יותר, ומתאים לרצפה ולחוץ. קרמיקה קלה לחיתוך ומתאימה לקירות."],
+  ["אפשר להזמין עוד אחר כך?", "אפשר, אבל הגוון משתנה מעט בין ייצור לייצור. לכן כדאי לשמור כמה אריחים בצד."],
+];
+---
+
+<DemoSite id="tiles" description="אתר דמו לאולם תצוגה: קרמיקה, שיש, סניטריה וברזים." fonts={[{ file: "frank-ruhl-libre", family: "Frank Ruhl Libre", weight: "300 900" }, { file: "assistant", family: "Assistant", weight: "200 800" }]}>
+  <div class="page">
+    <header class="top">
+      <a class="logo" href="#top">אבן ומים</a>
+      <nav aria-label="ניווט באתר"><a href="#room">מרצפים חדר</a><a href="#hall">מה באולם</a><a href="#count">כמה צריך</a><a href="#faq">שאלות</a></nav>
+      <button type="button" class="btn top__btn" data-demo-action="טופס תיאום ביקור">לתאם ביקור</button>
+    </header>
+
+    <DemoFilm cut="tiles" acts={[
+      { clip: "tiles-marble", a: "נוגעים", b: "באבן.", alt: "יד עוברת על לוח שיש כהה עם גידים לבנים" },
+      { clip: "tiles-tap", a: "פותחים", b: "ברז.", alt: "מים זורמים מברז פליז לאמבטיה לבנה ליד קיר אריחים" },
+      { clip: "tiles-room", a: "ונכנסים", b: "הביתה.", alt: "חדר רחצה מחופה אבן עם אמבטיה עומדת" },
+    ]}>
+      <p>אולם תצוגה בגליל. קרמיקה, שיש, סניטריה וברזים.</p>
+      <button type="button" class="btn" data-demo-action="טופס תיאום ביקור">לתאם ביקור באולם</button>
+    </DemoFilm>
+
+    <section class="room" id="room">
+      <div class="room__head"><h2 data-rise>תרצפו לבד</h2><p>בוחרים רצפה, קיר וברז, והחדר נבנה מול העיניים.</p></div>
+      <div class="room__view" data-room><img src="/images/demo-tiles/room.jpg" width="1440" height="810" alt="חדר רחצה עם רצפת טרצו, קיר אריחים ירוק ואמבטיה לבנה" loading="lazy" /><canvas aria-hidden="true"></canvas></div>
+      <form class="mix" data-mix>
+        {[["floor", "רצפה", floors], ["wall", "קיר", walls], ["tap", "ברז", taps]].map(([n, t, list]) => (
+          <fieldset>
+            <legend>{t}</legend>
+            {(list as string[][]).map(([id, name], i) => <label><input type="radio" name={n as string} value={id} checked={i === 0} /><i class={`m m--${id}`}></i><span>{name}</span></label>)}
+          </fieldset>
+        ))}
+      </form>
+    </section>
+
+    <section class="hall" id="hall">
+      <h2 class="sr">מה באולם</h2>
+      <ul>{shelves.map(([t, d]) => <li><h3>{t}</h3><p>{d}</p></li>)}</ul>
+    </section>
+
+    <section class="count" id="count">
+      <h2 data-rise>כמה אריחים צריך?</h2>
+      <form data-count>
+        <label><span>רוחב החדר במטרים</span><input name="w" type="number" inputmode="decimal" min="0" max="60" step="0.1" value="3" /></label>
+        <label><span>אורך החדר במטרים</span><input name="l" type="number" inputmode="decimal" min="0" max="60" step="0.1" value="4" /></label>
+        <p aria-live="polite"><b><span data-buy>13.2</span> מ״ר</b> שטח של <span data-area>12.0</span> מ״ר ועוד עשרה אחוזים פחת. בערך <span data-box>10</span> קרטונים של 1.44 מ״ר.</p>
+      </form>
+    </section>
+
+    <section class="steps">
+      <h2 data-rise>מהאולם ועד הבית</h2>
+      <ol>{steps.map(([t, d]) => <li><h3>{t}</h3><p>{d}</p></li>)}</ol>
+    </section>
+
+    <section class="faq" id="faq">
+      <h2 data-rise>שואלים אותנו</h2>
+      <div>{faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</div>
+    </section>
+
+    <section class="end" id="contact">
+      <video muted loop playsinline preload="none" poster="/videos/demo/tiles-marble-wide.webp" data-src="/videos/demo/tiles-marble-wide.mp4" aria-hidden="true"></video>
+      <div>
+        <h2 data-rise>באים לגעת?</h2>
+        <p>מביאים מידות ותמונה של החדר. את השאר בוחרים יחד.</p>
+        <button type="button" class="btn" data-demo-action="וואטסאפ">לשלוח תמונה של החדר</button>
+      </div>
+    </section>
+    <footer><p>אבן ומים, קרמיקה, שיש וסניטריה, הגליל המערבי</p></footer>
+  </div>
+</DemoSite>
+
+<script>
+  import { start } from "../../../scripts/demo-tiles";
+  void start();
+</script>
+
+<style>
+  .page { --slate: #1c2a32; --chalk: #edefec; --chalk-2: #d3dad8; --metal: #c4965a; --on: #1b1208; --focus: #8a5a1e; --veil: 16 25 31; background: var(--chalk); color: var(--slate); font: 500 19px/1.65 Assistant, Arial, sans-serif; }
+  :global([data-colors="2"]) .page { --slate: #24362b; --chalk: #f1f0e4; --chalk-2: #d5dcc6; --metal: #d3b36a; --on: #1c1a0c; --focus: #5d6b2c; --veil: 20 32 25; }
+  :global([data-colors="3"]) .page { --slate: #4a2a22; --chalk: #f7efe6; --chalk-2: #ead5c3; --metal: #e0a078; --on: #2a130c; --focus: #9a4d2e; --veil: 44 23 18; }
+  :global([data-colors="4"]) .page { --slate: #24272a; --chalk: #f2f3f3; --chalk-2: #d9dcdd; --metal: #c9d2d6; --on: #17191b; --focus: #3d5a6b; --veil: 24 26 28; }
+  :global([data-colors="5"]) .page { --slate: #38313f; --chalk: #f3eff2; --chalk-2: #ddd3dd; --metal: #d6b3c4; --on: #231c28; --focus: #6d4a78; --veil: 36 31 41; }
+  .page :global(.film) { --shade: 13 20 25; --film-size: clamp(4.8rem, 14vw, 14rem); --film-size-m: clamp(4.4rem, 22vw, 7rem); color: var(--chalk); font-family: "Frank Ruhl Libre", serif; font-weight: 800; }
+  .page :global(.film__cta p), .page :global(.film__pause) { font-family: Assistant, sans-serif; font-weight: 500; }
+  h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+  ul, ol { padding: 0; list-style: none; }
+  a { color: inherit; }
+  a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+  .top { position: absolute; z-index: 5; inset-inline: 0; display: flex; align-items: center; gap: 36px; padding: 18px clamp(18px, 4vw, 60px); }
+  .logo { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+  .top nav { display: flex; gap: 28px; }
+  .top nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none; }
+  .top nav a:hover { text-decoration: underline; text-underline-offset: 6px; }
+  .top__btn { margin-inline-start: auto; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 28px; border: 0; cursor: pointer; transition: background-color .25s, color .25s, transform .15s; }
+  .btn:active { transform: translateY(2px); }
+  .top .top__btn { min-height: 46px; padding: 0 20px; font-size: 16px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  summary { display: flex; align-items: center; min-height: 70px; font-size: 1.2rem; font-weight: 700; cursor: pointer; }
+  details p { padding-block-end: 22px; max-width: 60ch; }
+  .end { position: relative; display: grid; align-items: end; min-height: 92vh; overflow: hidden; }
+  .end video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .end::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(0deg, rgb(var(--veil) / .92), rgb(var(--veil) / .1) 72%); }
+  .end > div { position: relative; z-index: 2; padding: clamp(28px, 6vw, 90px) clamp(18px, 6vw, 100px); }
+  .end p { margin-block: 14px 26px; font-size: 1.25rem; }
+  footer { display: flex; flex-wrap: wrap; gap: 4px 28px; padding: 24px clamp(18px, 6vw, 100px); font-size: 15px; }
+  @media (max-width: 760px) { .top nav { display: none; } }
+  .top { color: var(--chalk); --focus: var(--chalk); }
+  h2, h3, .logo { font-family: "Frank Ruhl Libre", serif; font-weight: 800; line-height: 1; text-wrap: balance; }
+  h2 { font-size: clamp(2.9rem, 7.4vw, 7.4rem); }
+  .logo { font-size: 34px; }
+  .btn { border-radius: 0; background: var(--metal); color: var(--on); font: 800 18px Assistant, sans-serif; }
+  .btn:hover { background: var(--chalk); color: var(--slate); }
+  .end .btn:hover, .top .btn:hover { background: #fff; color: #1c2a32; }
+
+  .room { background: var(--slate); color: var(--chalk); --focus: var(--metal); }
+  .room__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px 40px; padding: clamp(60px, 7vw, 110px) clamp(18px, 6vw, 100px) 34px; }
+  .room__head p { font-size: 1.3rem; }
+  .room__view { position: relative; height: min(78vh, 56vw); min-height: 420px; overflow: hidden; background: #2b2f30; }
+  .room__view :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .room__view canvas { opacity: 0; }
+  .room__view:global([data-live]) canvas { opacity: 1; }
+  .mix { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px clamp(20px, 5vw, 80px); padding: 30px clamp(18px, 6vw, 100px) clamp(60px, 7vw, 100px); }
+  .mix fieldset { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0; padding: 0; border: 0; }
+  .mix legend { margin-bottom: 12px; padding: 0; font: 800 1.5rem "Frank Ruhl Libre", serif; }
+  .mix label { position: relative; display: grid; gap: 6px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+  .mix input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .m { display: block; height: 64px; background-size: 150px; outline: 2px solid transparent; outline-offset: 4px; }
+  .mix input:checked + .m { outline-color: var(--metal); }
+  .mix input:focus-visible + .m { outline: 3px dashed var(--chalk); }
+  .m--terrazzo { background-image: url("/images/demo-tiles/terrazzo.webp"); } .m--travertine { background-image: url("/images/demo-tiles/travertine.webp"); } .m--wood { background-image: url("/images/demo-tiles/wood.webp"); }
+  .m--glaze { background-image: url("/images/demo-tiles/glaze.webp"); } .m--white { background-image: url("/images/demo-tiles/white.webp"); } .m--dark { background-image: url("/images/demo-tiles/dark.webp"); }
+  .m--brass { background: linear-gradient(120deg, #7d5a2c, #e3bd83 45%, #a87a40 60%, #6d4c22); } .m--black { background: linear-gradient(120deg, #0c0c0c, #4a4a4a 45%, #1b1b1b 60%, #0a0a0a); } .m--chrome { background: linear-gradient(120deg, #7f8789, #fbfdfd 45%, #a9b1b3 60%, #6d7476); }
+
+  .hall li { display: grid; grid-template-columns: 5fr 4fr; align-items: baseline; gap: 10px 40px; padding: clamp(24px, 3.2vw, 46px) clamp(18px, 6vw, 100px); border-bottom: 1px solid color-mix(in oklab, var(--slate) 34%, transparent); }
+  .hall h3 { font-size: clamp(3rem, 8vw, 8rem); line-height: .95; }
+  .hall p { font-size: 1.3rem; }
+  .count { padding: clamp(70px, 8vw, 130px) clamp(18px, 6vw, 100px); background: var(--chalk-2); }
+  .count form { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 24px clamp(20px, 4vw, 60px); align-items: end; margin-top: 40px; }
+  .count label span { display: block; margin-bottom: 8px; font-weight: 700; }
+  .count input { width: 100%; min-height: 76px; padding: 0 20px; border: 2px solid var(--slate); border-radius: 0; background: var(--chalk); color: var(--slate); font: 800 2.4rem "Frank Ruhl Libre", serif; }
+  .count b { display: block; font: 800 clamp(3rem, 6vw, 5.6rem)/1 "Frank Ruhl Libre", serif; }
+  .steps { padding: clamp(80px, 9vw, 140px) clamp(18px, 6vw, 100px); }
+  .steps ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px clamp(20px, 3vw, 50px); margin-block-start: clamp(34px, 4vw, 64px); }
+  .steps li { padding-top: 18px; border-top: 6px solid var(--slate); }
+  .steps h3 { margin-block-end: 10px; font-size: 1.9rem; }
+  .faq { display: grid; grid-template-columns: 1fr 1.3fr; gap: 40px clamp(30px, 7vw, 120px); padding: clamp(70px, 8vw, 120px) clamp(18px, 6vw, 100px); background: var(--chalk-2); }
+  .faq h2 { font-size: clamp(2.8rem, 5.4vw, 5.2rem); }
+  details + details { border-top: 2px solid var(--slate); }
+  .end { color: var(--chalk); --focus: var(--chalk); }
+  footer { background: var(--slate); color: var(--chalk); }
+  @media (max-width: 860px) {
+    .hall li, .faq, .count form, .mix { grid-template-columns: minmax(0, 1fr); }
+    .steps ol { grid-template-columns: 1fr 1fr; }
+    .room__view { height: 108vw; }
+  }
+</style>

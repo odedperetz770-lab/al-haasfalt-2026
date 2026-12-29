@@ -22,6 +22,7 @@ export interface Look {
 interface Skin { bg: string; ink: string; accent: string; on: string; band: string; bandInk: string; photo: string; font: string; weight: number; split: boolean }
 export const SKINS: Record<string, Skin> = {
   "": { bg: "#ffffff", ink: "#222120", accent: "#3f4a28", on: "#ffffff", band: "#e4e3de", bandInk: "#222120", photo: "", font: "Heebo Site", weight: 900, split: true },
+  tiles: { bg: "#1c2a32", ink: "#edefec", accent: "#c4965a", on: "#1b1208", band: "#d3dad8", bandInk: "#1c2a32", photo: "film-tiles", font: "D Frank", weight: 800, split: false },
   contractor: { bg: "#1d1a17", ink: "#f0ebe2", accent: "#f4c400", on: "#1b1812", band: "#34291d", bandInk: "#f0ebe2", photo: "film-contractor", font: "Heebo Site", weight: 900, split: false },
   clinic: { bg: "#f1e6d6", ink: "#2a3a30", accent: "#46604f", on: "#fffaf1", band: "#38513f", bandInk: "#f6ecdc", photo: "film-clinic", font: "D Assistant", weight: 600, split: false },
   advisor: { bg: "#0f3032", ink: "#f2e7d3", accent: "#f2e7d3", on: "#1c2524", band: "#6b4427", bandInk: "#f2e7d3", photo: "film-advisor", font: "D Frank", weight: 500, split: false },
