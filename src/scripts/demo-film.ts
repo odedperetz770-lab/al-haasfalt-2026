@@ -1,5 +1,5 @@
 /**
- * The scroll-driven film that opens every demo site: three real shots, and a cut between them that belongs to the
+ * The films of the demo sites: the opening (three real shots) and the hall of chapters, with a cut between shots that belongs to the
  * business (fire burns the frame, vent slats turn, a door swings open, light spreads, chalk dust covers the lens).
  * Without WebGL, scripts or with reduced motion the page shows the three stills one under the other.
  */
@@ -160,7 +160,7 @@ void main(){
 function film(root: HTMLElement) {
   const clips = root.dataset.film!.split(",");
   const canvas = root.querySelector("canvas")!;
-  const gl = canvas.getContext("webgl", { antialias: false, alpha: false });
+  const gl = canvas.getContext("webgl", { antialias: false, alpha: true, premultipliedAlpha: true }) /* not opaque: Chromium cuts the bottom of an opaque canvas that lies under a fixed bar */;
   if (!gl) return;
   const tall = innerWidth / innerHeight < 0.9;
   const kind = tall ? "tall" : "wide";
@@ -179,13 +179,12 @@ function film(root: HTMLElement) {
   const shots = clips.map((name) => {
     const base = `/videos/demo/${name}-${kind}`;
     const video = Object.assign(document.createElement("video"), { muted: true, loop: true, playsInline: true, preload: "auto" });
-    void setVideo(video, `${base}.mp4`);
     const still = Object.assign(new Image(), { src: `${base}.webp` });
     const tex = gl.createTexture()!;
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([33, 17, 11]));
     for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
-    return { video, still, tex, painted: "" };
+    return { video, still, tex, painted: "", url: `${base}.mp4`, age: 0 };
   });
   const upload = (s: (typeof shots)[number]) => {
     const live = s.video.readyState >= 2;
@@ -203,59 +202,102 @@ function film(root: HTMLElement) {
   root.classList.add("is-live");                          // the canvas has no size before this
   addEventListener("resize", size); size();
 
-  const st = { at: 0 };                                   // 0..1 along the film
-  const lines = gsap.utils.toArray<HTMLElement>(".act", root);
-  const cta = root.querySelector(".film__cta");
-  const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: root, start: "top top", end: "bottom bottom", scrub: 0.6 } });
-  tl.to(st, { at: 1, duration: 1 }, 0);
-  lines.forEach((l, i) => {
-    const words = l.querySelectorAll("span");
-    if (i) tl.fromTo(words, { yPercent: 170 }, { yPercent: 0, duration: 0.07, stagger: 0.02, ease: "power3.out" }, [0, 0.4, 0.76][i]);
-    if (i < 2) tl.to(words, { yPercent: -170, duration: 0.06, stagger: 0.015, ease: "power2.in" }, [0.24, 0.6][i]);
+  /* The film runs by itself inside one screen (Oded, 29.12.2026: less scrolling). The opening loops; a hall of chapters
+     goes on until the visitor picks one. Each change is the cut of the trade. */
+  const N = clips.length, acts = gsap.utils.toArray<HTMLElement>(".act", root), tabs = gsap.utils.toArray<HTMLElement>("[data-tab]", root);
+  const hold = Number(root.dataset.hold ?? 3000), cutLength = tabs.length ? 1.15 : 1.35;
+  const heads = (i: number) => acts[i].querySelectorAll("i > span"), more = (i: number) => acts[i].querySelectorAll("[data-more]");
+  const st = { p: 0 };
+  let cur = 0, next = 0, spent = 0, manual = false, held = false, paused = false, seen = false;
+  const load = (i: number) => { const s = shots[i % N]; if (!s.video.dataset.file) void setVideo(s.video, s.url); };
+  const mark = (i: number) => tabs.forEach((t, k) => { t.setAttribute("aria-pressed", String(k === i)); t.style.setProperty("--f", k === i && !manual ? "0" : k === i ? "1" : "0"); });
+  const enter = (i: number, delay = 0) => {
+    acts.forEach((x, k) => { x.toggleAttribute("inert", k !== i); x.style.visibility = k === i || k === cur ? "visible" : "hidden"; });
+    gsap.fromTo(heads(i), { yPercent: 170 }, { yPercent: 0, duration: 0.95, stagger: 0.11, delay, ease: "power4.out", overwrite: true });
+    if (more(i).length) gsap.fromTo(more(i), { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.09, delay: delay + 0.2, ease: "power3.out", overwrite: true });
+  };
+  const go = (i: number) => {
+    i = (i + N) % N;
+    if (i === cur || st.p > 0) return;
+    next = i; spent = 0;
+    load(i); mark(i);
+    gsap.to(heads(cur), { yPercent: -170, duration: 0.5, stagger: 0.06, ease: "power3.in", overwrite: true });
+    if (more(cur).length) gsap.to(more(cur), { autoAlpha: 0, y: -18, duration: 0.35, stagger: 0.03, overwrite: true });
+    enter(i, cutLength * 0.62);
+    gsap.fromTo(st, { p: 0.001 }, { p: 1, duration: cutLength, ease: "sine.inOut", onComplete: () => {
+      shots[cur].video.pause();
+      acts[cur].style.visibility = "hidden";
+      cur = next; st.p = 0; load(cur + 1);
+    } });
+  };
+  load(0);
+  acts.forEach((x, i) => { if (i) { gsap.set(heads(i), { yPercent: 170 }); x.style.visibility = "hidden"; x.inert = true; } });
+  mark(0);
+  let started = false;
+  const begin = () => { if (started) return; started = true; load(1); enter(0, tabs.length || window.self !== window.top ? 0.1 : 1.1); };
+  tabs.forEach((t, i) => t.addEventListener("click", () => { manual = true; if (i === cur) mark(i); go(i); }));
+  let x0 = 0, y0 = 0;
+  const stage = root.querySelector<HTMLElement>(".film__stage")!;
+  stage.addEventListener("pointerdown", (e) => { x0 = e.clientX; y0 = e.clientY; });
+  stage.addEventListener("pointerup", (e) => {
+    const dx = e.clientX - x0;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - y0)) { manual = tabs.length > 0; go(cur + (dx > 0 ? 1 : -1)); }
   });
-  tl.fromTo(cta, { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.07 }, 0.86);
-  gsap.from(lines[0].querySelectorAll("span"), { yPercent: 170, duration: 1.1, stagger: 0.12, delay: window.self === window.top ? 1.1 : 0.1, ease: "power4.out" });
+  if (tabs.length) {
+    const words = root.querySelector<HTMLElement>("[data-hold-on]")!;
+    words.addEventListener("pointerenter", (e) => { held = e.pointerType === "mouse"; });
+    words.addEventListener("pointerleave", () => { held = false; });
+  }
 
-  let paused = false, seen = true;
   const btn = root.querySelector<HTMLButtonElement>(".film__pause")!;
   btn.hidden = false;
   btn.addEventListener("click", () => { paused = !paused; btn.textContent = paused ? "להפעיל את הסרט" : "לעצור את הסרט"; });
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (!seen) shots.forEach((s) => s.video.pause()); }).observe(root);
-  const ramp = (x: number, a: number, b: number) => Math.min(1, Math.max(0, (x - a) / (b - a)));
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (e.intersectionRatio > 0.3) begin(); if (!seen) shots.forEach((s) => s.video.pause()); }, { threshold: [0, 0.35] }).observe(root);
   const fit = (z: WebGLUniformLocation | null) => {
     const c = canvas.width / canvas.height, i = vw / vh;
     const sx = c < i ? c / i : 1, sy = c < i ? 1 : i / c;
     gl.uniform4f(z, sx, sy, (1 - sx) * 0.42, (1 - sy) / 2);
   };
+  let was = 0;
   gsap.ticker.add((time) => {
-    if (!seen) return;
-    const first = st.at < 0.5;
-    const [a, b] = first ? [0, 1] : [1, 2];
-    const p = first ? ramp(st.at, 0.26, 0.44) : ramp(st.at, 0.62, 0.8);
+    const dt = Math.min(0.1, time - was);
+    was = time;
+    if (!seen || !started) return;
+    const p = st.p;
+    if (!p && !paused && !held && !manual) {
+      spent += dt * 1000;
+      tabs[cur]?.style.setProperty("--f", String(Math.min(1, spent / hold)));
+      if (spent > hold) go(cur + 1);
+    }
     shots.forEach((s, i) => {
-      const need = !paused && (i === a ? p < 1 : i === b && p > 0);
+      const need = !paused && (i === cur || (i === next && p > 0));
       if (need && s.video.paused && s.video.src) s.video.play().catch(() => {});
       if (!need && !s.video.paused) s.video.pause();
+      if (need) s.age += dt; else if (i !== cur) s.age = 0;
     });
-    if (p < 1) upload(shots[a]); if (p > 0) upload(shots[b]);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, shots[a].tex); gl.uniform1i(U.A, 0);
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, shots[b].tex); gl.uniform1i(U.B, 1);
+    upload(shots[cur]); if (p > 0) upload(shots[next]);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, shots[cur].tex); gl.uniform1i(U.A, 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, shots[p > 0 ? next : cur].tex); gl.uniform1i(U.B, 1);
     gl.activeTexture(gl.TEXTURE0);
     fit(U.fa); fit(U.fb);
-    const zoom = (i: number) => 1.02 + 0.1 * ramp(st.at, [0, 0.26, 0.62][i], [0.44, 0.8, 1][i]);
-    gl.uniform1f(U.za, zoom(a)); gl.uniform1f(U.zb, zoom(b));
+    // every shot keeps moving in slowly for as long as it is on
+    const zoom = (i: number) => 1.02 + 0.1 * (1 - Math.exp(-shots[i].age / 7));
+    gl.uniform1f(U.za, zoom(cur)); gl.uniform1f(U.zb, zoom(next));
     gl.uniform1f(U.p, p); gl.uniform1f(U.t, paused ? 0 : time % 1000); gl.uniform2f(U.r, canvas.width, canvas.height);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   });
 }
 
-
 /** Starts the film and the small shared motions. Returns false when the visitor asked for no motion. */
 export function cinema(): boolean {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
   gsap.registerPlugin(ScrollTrigger);
-  const root = document.querySelector<HTMLElement>(".film");
-  if (root) film(root);
+  document.querySelectorAll<HTMLElement>(".film").forEach(film);
+  // a sentence that lights up word by word as it is read
+  document.querySelectorAll<HTMLElement>("[data-lit]").forEach((el) => {
+    el.innerHTML = el.innerHTML.replace(/[^\s<>]+(?![^<]*>)/g, "<span>$&</span>");
+    gsap.fromTo(el.querySelectorAll("span"), { opacity: 0.16 }, { opacity: 1, stagger: 0.05, ease: "none", scrollTrigger: { trigger: el, start: "top 82%", end: "bottom 74%", scrub: 0.4 } });
+  });
   gsap.utils.toArray<HTMLElement>("[data-rise]").forEach((el) => gsap.from(el, { yPercent: 40, autoAlpha: 0, duration: 1, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%" } }));
   document.querySelectorAll<HTMLVideoElement>("video[data-src]").forEach((v) =>
     new IntersectionObserver(([e]) => { if (e.isIntersecting) setVideo(v, v.dataset.src!).then(() => v.play()).catch(() => {}); else v.pause(); }).observe(v));

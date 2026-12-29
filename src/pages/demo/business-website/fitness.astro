@@ -1,6 +1,8 @@
 ---
 import DemoFilm from "../../../components/DemoFilm.astro";
+import DemoHall from "../../../components/DemoHall.astro";
 import DemoSite from "../../../layouts/DemoSite.astro";
+import DemoVisit from "../../../components/DemoVisit.astro";
 
 const days = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי"];
 const board = [
@@ -20,10 +22,10 @@ const ways = [
   { big: "4", name: "קבוצה קטנה", line: "עד ארבעה. מתאמנים יחד, כל אחד במשקל שלו.", tone: "chalk" },
   { big: "7", name: "ימים של תזונה", line: "אוכלים רגיל, מסדרים את השבוע: מה קונים, מה מכינים, מה עושים בערב עמוס.", tone: "clay" },
 ];
-const begin = [
-  ["הודעה", "כותבים מה רוצים: להתחזק, לחזור לזוז, להתכונן לריצה."],
-  ["אימון ניסיון", "בודקים תנועה בסיסית ומדברים על השגרה."],
-  ["שעה קבועה", "בוחרים ימים מהלוח ומתחילים."],
+const chapters = [
+  { clip: "fitness-grip", name: "הודעה", line: ["כותבים", "מה רוצים."], text: "להתחזק, לחזור לזוז אחרי הפסקה, להתכונן לריצה ראשונה. שורה אחת מספיקה.", points: ["עונים באותו יום", "אין שאלון ארוך", "לא צריך להיות בכושר כדי להתחיל"], alt: "יד מכוסה מגנזיום" },
+  { clip: "fitness-stand", name: "אימון ניסיון", line: ["בודקים", "תנועה."], text: "שעה אחת על הרצפה: כריעה, דחיפה, משיכה. רואים מה זז טוב, ומה צריך עוד זמן.", points: ["משקל שמתאים להיום", "מתקנים טכניקה במקום", "מדברים גם על שינה ואוכל"], alt: "מתאמנת מחזיקה מוט מול קיר לבנים" },
+  { clip: "fitness-bar", name: "שעה קבועה", line: ["השעה", "שלך."], text: "בוחרים ימים מהלוח, והמקום שמור. מי שיש לו שעה קבועה, מגיע.", points: ["אחד על אחד או עד ארבעה", "רושמים כל התקדמות", "מזיזים שעה בהודעה"], alt: "משקולות על מוט באוויר" },
 ];
 ---
 
@@ -31,7 +33,7 @@ const begin = [
   <div class="page">
     <header class="top">
       <a class="logo" href="#top">סטודיו דופק</a>
-      <nav aria-label="ניווט באתר"><a href="#train">אימונים</a><a href="#week">השבוע</a><a href="#start">מתחילים</a><a href="#faq">שאלות</a></nav>
+      <nav aria-label="ניווט באתר" data-foot="סטודיו שכונתי במרכז. ראשון עד שישי"><a href="#train" data-note="אישי, קבוצה קטנה ותזונה" data-pic="fitness-lift">אימונים</a><a href="#week" data-note="כל השעות במבט אחד" data-pic="fitness-plate">השבוע</a><a href="#start" data-note="מהודעה ועד שעה קבועה" data-pic="fitness-chalk">מתחילים</a><a href="#story" data-note="באים בשביל המדרגות" data-pic="fitness-stand">מי אנחנו</a><a href="#contact" data-note="בוא או בואי לשעה אחת" data-pic="fitness-grip">אימון ניסיון</a></nav>
       <button type="button" class="btn top__btn" data-demo-action="וואטסאפ">אימון ניסיון</button>
     </header>
 
@@ -43,6 +45,8 @@ const begin = [
       <p>אימונים אישיים, קבוצות קטנות וליווי תזונה. סטודיו שכונתי במרכז.</p>
       <button type="button" class="btn" data-demo-action="טופס פנייה">לקבוע אימון ניסיון</button>
     </DemoFilm>
+
+    <section class="story story--big" id="story" style="--story:Karantina;--story-weight:700;"><p data-lit>אף אחד לא בא בגלל המראות. באים כדי לעלות במדרגות בלי לעצור. להרים ילד בלי לחשוב על הגב. לישון טוב. את השרירים מקבלים בדרך.</p></section>
 
     <section class="slabs" id="train" aria-label="שלוש דרכים להתאמן">
       <h2 class="sr">שלוש דרכים להתאמן</h2>
@@ -70,10 +74,7 @@ const begin = [
       </div>
     </section>
 
-    <section class="begin" id="start">
-      <h2 data-rise>ככה מתחילים</h2>
-      <ol>{begin.map(([t, d]) => (<li><h3>{t}</h3><p>{d}</p></li>))}</ol>
-    </section>
+    <DemoHall id="start" title="ככה מתחילים" cut="dust" chapters={chapters} />
 
     <section class="faq" id="faq">
       <h2 data-rise>לפני שבאים</h2>
@@ -85,7 +86,7 @@ const begin = [
       <div>
         <h2 data-rise>בוא או בואי לאימון אחד.</h2>
         <p>אחר כך מחליטים.</p>
-        <div class="cta"><button type="button" class="btn" data-demo-action="וואטסאפ">לשלוח הודעה</button></div>
+        <DemoVisit ask="מה המטרה?" options={["להתחזק", "לחזור לזוז", "לרוץ", "לא יודע עדיין"]} fields={[["שם", "text"], ["טלפון", "tel"]] as [string, string][]} rows={[["ראשון עד חמישי", "06:30 עד 20:00"], ["שישי", "07:00 עד 12:00"], ["מביאים", "נעלי ספורט, מגבת ובקבוק מים"]] as [string, string][]}><button type="button" class="btn" data-demo-action="הודעה למייל שלך">לקבוע אימון ניסיון</button></DemoVisit>
       </div>
     </section>
     <footer><p>סטודיו דופק, אימונים אישיים ותזונה, אזור המרכז</p></footer>
@@ -98,7 +99,7 @@ const begin = [
 </script>
 
 <style>
-  .page { --coal: #191412; --chalk: #efe6da; --red: #c81f2b; --on: #fff; --clay: #8a4a2c; --on-clay: #fff3e4; --none: #251d1a; --focus: #efe6da; --veil: 20 14 12; background: var(--coal); color: var(--chalk); font: 400 18px/1.55 Rubik, Arial, sans-serif; }
+  .page { --text: Rubik, sans-serif; --on-acc: #fff; --coal: #191412; --chalk: #efe6da; --red: #c81f2b; --on: #fff; --clay: #8a4a2c; --on-clay: #fff3e4; --none: #251d1a; --focus: #efe6da; --veil: 20 14 12; background: var(--coal); color: var(--chalk); font: 400 18px/1.55 Rubik, Arial, sans-serif; }
   .page :global(.film) { --shade: 20 14 12; --film-tall: .33; --film-tall-m: .24; --film-size: clamp(7rem, 23vw, 24rem); --film-size-m: clamp(6.6rem, 37vw, 11rem); font-family: Karantina, sans-serif; font-weight: 700; }
   .page :global(.act b) { line-height: .74; bottom: 13vh; }
   .page :global(.act--3 b) { bottom: 21vh; }

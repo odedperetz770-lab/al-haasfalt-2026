@@ -3,24 +3,59 @@
 import { gsap } from "gsap";
 import { cinema } from "./demo-film";
 
-/** Square metres to buy, with a tenth more for cuts, in whole boxes of 1.44 m². */
-const count = () => {
-  const box = document.querySelector<HTMLFormElement>("[data-count]")!;
-  const show = () => {
-    const [a, b] = ["w", "l"].map((k) => Math.min(60, Math.max(0, Number((box.elements.namedItem(k) as HTMLInputElement).value) || 0)));
-    const area = a * b, buy = area * 1.1;
-    box.querySelector("[data-area]")!.textContent = area.toFixed(1);
-    box.querySelector("[data-buy]")!.textContent = buy.toFixed(1);
-    box.querySelector("[data-box]")!.textContent = String(Math.ceil(buy / 1.44 - 1e-9));
+/** How many tiles, and a plan of how they lie: whole ones, and the ones that are cut at the wall. */
+const count = (moving: boolean) => {
+  const box = document.querySelector<HTMLFormElement>("[data-count]")!, plan = document.querySelector<HTMLCanvasElement>("[data-plan]")!, c = plan.getContext("2d")!;
+  const stone = Object.assign(new Image(), { src: "/images/demo-tiles/travertine.webp" });
+  const st = { w: 3.2, l: 4.3, t: moving ? 0 : 1 };
+  let tw = 0.6, th = 0.6;
+  const out = (k: string, v: string | number) => { box.querySelector(`[data-${k}]`)!.textContent = String(v); };
+  const draw = () => {
+    const d = Math.min(devicePixelRatio || 1, 2), W = plan.clientWidth, H = plan.clientHeight;
+    if (plan.width !== Math.round(W * d)) { plan.width = Math.round(W * d); plan.height = Math.round(H * d); }
+    const css = getComputedStyle(box.closest(".page")!), metal = css.getPropertyValue("--metal"), chalk = css.getPropertyValue("--chalk");
+    c.setTransform(d, 0, 0, d, 0, 0);
+    c.clearRect(0, 0, W, H);
+    const k = Math.min((W - 130) / st.w, (H - 190) / st.l), x0 = (W - st.w * k) / 2, y0 = (H - 30 - st.l * k) / 2;
+    const cols = Math.ceil(st.w / tw - 1e-6), rows = Math.ceil(st.l / th - 1e-6), n = cols * rows, gap = Math.max(1, Math.min(3, 0.012 * k));
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      const x = Math.min(1, Math.max(0, st.t * 1.5 - ((j * cols + i) / n) * 0.5 * 1)), a = Math.min(tw, st.w - i * tw), b = Math.min(th, st.l - j * th);
+      if (x <= 0) continue;
+      const whole = a > tw - 1e-6 && b > th - 1e-6, e = 1 - (1 - x) ** 3, px = x0 + i * tw * k, py = y0 + j * th * k - (1 - e) * 26;
+      c.globalAlpha = e;
+      if (whole && stone.naturalWidth) c.drawImage(stone, (i * 97 + j * 61) % 500, (i * 53 + j * 131) % 500, 260, 260 * (th / tw), px, py, a * k - gap, b * k - gap);
+      else { c.fillStyle = metal; c.fillRect(px, py, a * k - gap, b * k - gap); }
+    }
+    c.globalAlpha = 1;
+    c.strokeStyle = c.fillStyle = chalk;
+    c.lineWidth = 5;
+    c.strokeRect(x0 - 5, y0 - 5, st.w * k + 10 - gap, st.l * k + 10 - gap);
+    c.font = '700 21px Assistant, sans-serif';
+    c.textAlign = "center";
+    c.fillText(`${st.w.toFixed(1)} מ׳`, W / 2, y0 - 22);
+    c.save(); c.translate(x0 - 26, H / 2 - 15); c.rotate(-Math.PI / 2); c.fillText(`${st.l.toFixed(1)} מ׳`, 0, 0); c.restore();
   };
-  box.addEventListener("input", show);
+  const read = (lay = false) => {
+    const f = new FormData(box), [w, l] = ["w", "l"].map((k) => Math.min(12, Math.max(0.5, Number(f.get(k)) || 0.5)));
+    [tw, th] = String(f.get("size")).split("x").map((x) => Number(x) / 100);
+    const cols = Math.ceil(w / tw - 1e-6), rows = Math.ceil(l / th - 1e-6), whole = Math.floor(w / tw + 1e-6) * Math.floor(l / th + 1e-6);
+    out("buy", (w * l * 1.1).toFixed(1)); out("whole", whole); out("cut", cols * rows - whole);
+    if (!moving) { Object.assign(st, { w, l, t: 1 }); return draw(); }
+    gsap.to(st, { w, l, duration: 0.5, ease: "power3.out", onUpdate: draw, overwrite: "auto" });
+    if (lay) gsap.fromTo(st, { t: 0 }, { t: 1, duration: 1.6, ease: "none", onUpdate: draw });
+  };
+  box.addEventListener("input", (e) => read((e.target as HTMLInputElement).name === "size"));
   box.addEventListener("submit", (e) => e.preventDefault());
-  show();
+  stone.onload = draw;
+  addEventListener("resize", draw);
+  new MutationObserver(draw).observe(document.documentElement, { attributeFilter: ["data-colors"] });
+  new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); read(true); } }, { threshold: 0.3 }).observe(plan);
+  read();
 };
 
 export async function start() {
   const moving = cinema();
-  count();
+  count(moving);
   const box = document.querySelector<HTMLElement>("[data-room]")!;
   await new Promise<void>((go) => new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); go(); } }, { rootMargin: "60% 0px" }).observe(box));
   let THREE;

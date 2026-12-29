@@ -1,6 +1,8 @@
 ---
 import DemoFilm from "../../../components/DemoFilm.astro";
+import DemoHall from "../../../components/DemoHall.astro";
 import DemoSite from "../../../layouts/DemoSite.astro";
+import DemoVisit from "../../../components/DemoVisit.astro";
 
 const menus = [
   { id: "home", tab: "ארוחת ערב בבית", line: "שולחן אחד, מנות למרכז.", courses: [
@@ -29,13 +31,18 @@ const dishes = [
   { img: "soup", w: 900, h: 600, tone: "#6b330f", name: ["מרק", "דלעת"], line: "סמיך, עם גרעינים קלויים", alt: "קערת מרק דלעת עם גרעינים" },
   { img: "pannacotta", w: 900, h: 600, tone: "#5a1426", name: ["פנה קוטה", "ודובדבנים"], line: "לסיום, קר וחמצמץ", alt: "קינוח פנה קוטה ברוטב דובדבנים" },
 ];
+const chapters = [
+  { clip: "catering-flame", name: "המטבח", line: ["מבשלים", "באותו יום."], text: "קונים בבוקר, מדליקים בצהריים, ומגיעים כשהכול עוד חם. מה שלא טרי, לא נכנס לתפריט.", points: ["תפריט שנבנה סביב העונה", "מנות לטבעונים ולרגישים לגלוטן", "טועמים לפני שמחליטים"], alt: "להבה גבוהה מתחת למחבת" },
+  { clip: "catering-hands", name: "ההגשה", line: ["מגישים", "כמו בבית."], text: "כלים אמיתיים, מנות למרכז השולחן, ומישהו ששם לב מתי נגמר הלחם.", points: ["מביאים כלים, מפות ותאורה", "צוות קטן ושקט", "מתאימים למטבח שיש לכם"], alt: "יד מניחה מנה בקערת חרס" },
+  { clip: "catering-candle", name: "הערב", line: ["אתם", "יושבים."], text: "אתם פותחים את הדלת ונשארים עם האורחים. אנחנו משאירים מטבח נקי יותר ממה שמצאנו.", points: ["מעשרה אורחים ועד מאה", "מגיעים שלוש שעות לפני", "מפנים, שוטפים והולכים"], alt: "שולחן ערב עם נרות ויין" },
+];
 ---
 
 <DemoSite id="catering" description="אתר דמו לקייטרינג בוטיק לאירועים בבית ובמשרד." fonts={[{ file: "suez-one", family: "Suez One" }, { file: "assistant", family: "Assistant", weight: "200 800" }]}>
   <div class="page">
     <header class="top">
       <a class="logo" href="#top">שולחן פתוח</a>
-      <nav aria-label="ניווט באתר"><a href="#dishes">מנות</a><a href="#menus">תפריטים</a><a href="#faq">שאלות</a></nav>
+      <nav aria-label="ניווט באתר" data-foot="קייטרינג בוטיק, שפלה ומרכז"><a href="#dishes" data-note="חמש צלחות מהמטבח" data-pic="catering-plate">מנות</a><a href="#hall" data-note="המטבח, ההגשה והערב" data-pic="catering-flame">הערב שלכם</a><a href="#menus" data-note="לערב בבית, למשפחה ולחברה" data-pic="catering-table">תפריטים</a><a href="#story" data-note="אנחנו במטבח, אתם בשולחן" data-pic="catering-candle">מי אנחנו</a><a href="#contact" data-note="כמה אורחים, איפה ומתי" data-pic="catering-hands">בודקים תאריך</a></nav>
       <button type="button" class="btn top__btn" data-demo-action="וואטסאפ">לבדוק תאריך</button>
     </header>
 
@@ -47,6 +54,8 @@ const dishes = [
       <p>קייטרינג ביתי ומוקפד לאירועים קטנים, בשפלה ובמרכז.</p>
       <button type="button" class="btn" data-demo-action="טופס פנייה">לקבל הצעה לאירוע</button>
     </DemoFilm>
+
+    <section class="story" id="story" style="--story:'Suez One';--story-weight:400;"><p data-lit>אורחים לא זוכרים כמה מנות היו. הם זוכרים מה היה הריח כשנכנסו, מי ישב לידם, ושהמארחים ישבו איתם. לכן אנחנו במטבח, ואתם ליד השולחן.</p></section>
 
     <section class="dishes" id="dishes" aria-label="מנות מהמטבח" style={`--tone:${dishes[0].tone};--next:${dishes[0].tone}`}>
       <h2 class="sr">מנות מהמטבח</h2>
@@ -85,6 +94,8 @@ const dishes = [
       </div>
     </section>
 
+    <DemoHall id="hall" title="איך זה עובד אצלכם" cut="burn" chapters={chapters} />
+
     <section class="faq" id="faq">
       <h2 data-rise>לפני שמזמינים</h2>
       <div>
@@ -100,7 +111,7 @@ const dishes = [
       <div>
         <h2 data-rise>מתי מתארחים אצלכם?</h2>
         <p>שלחו תאריך, מספר אורחים ומקום, ונחזור עם הצעה.</p>
-        <button type="button" class="btn" data-demo-action="וואטסאפ">לשלוח תאריך</button>
+        <DemoVisit ask="מה חוגגים?" options={["ארוחת ערב", "ברית או בת מצווה", "יום הולדת", "אירוע חברה"]} fields={[["תאריך", "text"], ["כמה אורחים", "text"], ["שם", "text"], ["טלפון", "tel"]] as [string, string][]} rows={[["אזור", "שפלה, מרכז וירושלים"], ["תשובה", "הצעה כתובה תוך יום עבודה"]] as [string, string][]}><button type="button" class="btn" data-demo-action="הודעה למייל שלך">לבדוק תאריך</button></DemoVisit>
       </div>
     </section>
     <footer><p>שולחן פתוח. קייטרינג בוטיק, אזור השפלה והמרכז.</p></footer>
@@ -113,7 +124,7 @@ const dishes = [
 </script>
 
 <style>
-  .page { --espresso: #21110b; --cream: #f8ead6; --wine: #5a1426; --wine-2: #8e2433; --light: #f3e2ca; --mute: #d0b69d; background: var(--espresso); color: var(--cream); font: 400 18px/1.65 Assistant, Arial, sans-serif; }
+  .page { --veil: 26 12 7; --text: Assistant, sans-serif; --on-acc: #5a1426; --espresso: #21110b; --cream: #f8ead6; --wine: #5a1426; --wine-2: #8e2433; --light: #f3e2ca; --mute: #d0b69d; background: var(--espresso); color: var(--cream); font: 400 18px/1.65 Assistant, Arial, sans-serif; }
   :global([data-colors="2"]) .page { --espresso: #171b0e; --cream: #f3f0d9; --wine: #3f4f1e; --wine-2: #66792f; --light: #e9e6c8; --mute: #bcbd98; --keep: 24%; }
   :global([data-colors="3"]) .page { --espresso: #2a100c; --cream: #ffeadb; --wine: #a8331f; --wine-2: #c9492f; --light: #fbdcc6; --mute: #f0c9b8; --keep: 24%; }
   :global([data-colors="4"]) .page { --espresso: #10201f; --cream: #e9efe6; --wine: #1f4c4a; --wine-2: #32706c; --light: #d3e0d8; --mute: #a9c0b8; --keep: 24%; }

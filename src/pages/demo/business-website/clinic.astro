@@ -1,13 +1,9 @@
 ---
 import DemoFilm from "../../../components/DemoFilm.astro";
+import DemoHall from "../../../components/DemoHall.astro";
 import DemoSite from "../../../layouts/DemoSite.astro";
+import DemoVisit from "../../../components/DemoVisit.astro";
 
-const services = [
-  ["פיזיותרפיה אורתופדית", "כאבי גב, צוואר ומפרקים, ועומס מעבודה או מספורט."],
-  ["שיקום אחרי ניתוח", "חזרה הדרגתית לתנועה, בתיאום עם ההנחיות של הרופא המנתח."],
-  ["תרגול אישי", "תוכנית קצרה לבית, עם הסבר ובדיקה שהתנועה נעשית נכון."],
-  ["חזרה לפעילות", "להליכה, לריצה, לגינה או להרמת הנכדים."],
-];
 const areas = [
   { id: "back", name: "גב", ask: "מתי זה כואב: בישיבה, בעמידה או כשמתכופפים.", check: "איך הגב והאגן זזים, וכוח ברגליים ובבטן.", leave: "שניים או שלושה תרגילים ודרך נוחה יותר לשבת." },
   { id: "neck", name: "צוואר", ask: "כמה שעות מול מסך, איך ישנים, והאם יש כאב ראש.", check: "טווח תנועה של הצוואר והכתפיים ותנוחת עבודה.", leave: "תרגילים קצרים להפסקות והצעות לסידור עמדת העבודה." },
@@ -26,13 +22,18 @@ const faq = [
   ["כמה זמן נמשך ביקור ראשון?", "כדאי לפנות כשעה, כדי שלא למהר בשיחה ובבדיקה."],
   ["כמה טיפולים צריך?", "זה משתנה מאדם לאדם. מדברים על זה אחרי הבדיקה ובודקים שוב בדרך."],
 ];
+const chapters = [
+  { clip: "clinic-shoulder", name: "פיזיותרפיה", line: ["מתחילים", "איפה שכואב."], text: "כאבי גב, צוואר ומפרקים, ועומס מעבודה או מספורט. בודקים איך התנועה נראית, ומסבירים מה רואים.", points: ["שעה שלמה, אחד על אחד", "מסבירים כל שלב לפני שנוגעים", "יוצאים עם שניים או שלושה תרגילים"], alt: "מטופל במתיחת כתף בחדר מואר" },
+  { clip: "clinic-arm", name: "שיקום", line: ["שלב", "אחרי שלב."], text: "חזרה הדרגתית לתנועה אחרי ניתוח או פציעה, בתיאום עם ההנחיות של הרופא המנתח.", points: ["תוכנית שמתעדכנת בכל פגישה", "מדידה פשוטה של ההתקדמות", "סיכום כתוב לרופא, אם צריך"], alt: "מטפלת בודקת יד של מטופלת" },
+  { clip: "clinic-shore", name: "חזרה לפעילות", line: ["חוזרים", "לעשות."], text: "ללכת, לרוץ, לעבוד בגינה או להרים את הנכדים. בוחרים מטרה אחת, ומתאמנים בדיוק עליה.", points: ["תרגול שנכנס לשגרה", "בודקים יחד שהתנועה נכונה", "יודעים מראש מתי מסיימים"], alt: "הליכה יחפה על מזח אבן ליד הים" },
+];
 ---
 
 <DemoSite id="clinic" description="אתר דמו לקליניקה לפיזיותרפיה ושיקום." fonts={[{ file: "assistant", family: "Assistant", weight: "200 800" }]}>
   <div class="page">
     <header class="top">
       <a class="logo" href="#top"><svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><path d="M6 38V19a14 14 0 0 1 28 0v19M20 38V17M20 27q-9-1-9-9 9 1 9 9M20 22q8-1 8-8-8 1-8 8" fill="none" stroke="currentColor" stroke-width="2" /></svg><span>קליניקת מרווה</span></a>
-      <nav aria-label="ניווט באתר"><a href="#where">מה מפריע</a><a href="#services">טיפולים</a><a href="#visit">ביקור ראשון</a><a href="#faq">שאלות</a></nav>
+      <nav aria-label="ניווט באתר" data-foot="קליניקה באזור השרון. בתיאום מראש"><a href="#where" data-note="גב, צוואר, ברך או כתף" data-pic="clinic-hands">מה מפריע</a><a href="#services" data-note="פיזיותרפיה, שיקום ותרגול" data-pic="clinic-room">טיפולים</a><a href="#visit" data-note="מה יקרה, צעד אחר צעד" data-pic="clinic-walk">ביקור ראשון</a><a href="#story" data-note="קודם שואלים, אחר כך מטפלים" data-pic="clinic-arm">מי אנחנו</a><a href="#contact" data-note="בוקר או ערב, מה שנוח" data-pic="clinic-shore">קובעים תור</a></nav>
       <button type="button" class="btn top__btn" data-demo-action="וואטסאפ">לקביעת תור</button>
     </header>
 
@@ -44,6 +45,8 @@ const faq = [
       <p>פיזיותרפיה ושיקום, אחד על אחד, בקצב שלך. אזור השרון.</p>
       <button type="button" class="btn" data-demo-action="טופס פנייה">להשאיר פרטים</button>
     </DemoFilm>
+
+    <section class="story" id="story" style="--story:Assistant;--story-weight:300;"><p data-lit>הגוף זוכר איך לזוז. לפעמים הוא רק חושש. לכן לא ממהרים אצלנו. קודם שואלים מה היית רוצה לחזור לעשות, ורק אחר כך איפה כואב.</p></section>
 
     <section class="where" id="where">
       <div class="breath" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -61,13 +64,7 @@ const faq = [
       <p class="note">תיאור כללי של ביקור ראשון, לא אבחנה.</p>
     </section>
 
-    <section class="services" id="services">
-      <img src="/images/business-website/photos/clinic-hero.webp" srcset="/images/business-website/photos/clinic-hero-900.webp 900w, /images/business-website/photos/clinic-hero.webp 1800w" sizes="(min-width: 960px) 46vw, 100vw" width="1800" height="1170" alt="ידיים של מטפל על הגב התחתון של מטופל" loading="lazy" />
-      <div>
-        <h2 data-rise>במה מטפלים</h2>
-        <dl>{services.map(([t, d]) => (<div><dt>{t}</dt><dd>{d}</dd></div>))}</dl>
-      </div>
-    </section>
+    <DemoHall id="services" title="במה מטפלים" cut="light" chapters={chapters} />
 
     <section class="visit" id="visit">
       <h2 data-rise>הביקור הראשון, בלי הפתעות</h2>
@@ -84,7 +81,7 @@ const faq = [
       <div>
         <h2 data-rise>אפשר להתחיל בשיחה קצרה</h2>
         <p>ספרו מה מפריע ומה נוח לכם, בוקר או ערב.</p>
-        <div class="cta"><button type="button" class="btn" data-demo-action="וואטסאפ">לשלוח הודעה</button></div>
+        <DemoVisit ask="מה מפריע?" options={["גב", "צוואר", "ברך", "כתף", "משהו אחר"]} fields={[["שם", "text"], ["טלפון", "tel"]] as [string, string][]} rows={[["ראשון עד חמישי", "08:00 עד 20:00"], ["שישי", "08:00 עד 12:00"], ["הגעה", "חניה ליד הבניין, מעלית וכניסה נגישה"]] as [string, string][]}><button type="button" class="btn" data-demo-action="הודעה למייל שלך">לקביעת תור</button></DemoVisit>
       </div>
     </section>
     <footer><p>קליניקת מרווה, פיזיותרפיה ושיקום, אזור השרון</p><p>המידע באתר כללי ואינו מחליף בדיקה.</p></footer>
@@ -97,7 +94,7 @@ const faq = [
 </script>
 
 <style>
-  .page { --sand: #f1e6d6; --ink: #2a3a30; --sage: #46604f; --sage-2: #38513f; --on: #fffaf1; --sand-2: #e6d3ba; --glow: #f9efdf; --glow-2: #f3e0c4; --mute: #6b6a57; --rule: #cdb999; --focus: #46604f; --veil: 241 230 214; background: var(--sand); color: var(--ink); font: 400 19px/1.7 Assistant, Arial, sans-serif; }
+  .page { --pick: var(--base); --text: Assistant, sans-serif; --on-acc: #fff; --round: 999px; --sand: #f1e6d6; --ink: #2a3a30; --sage: #46604f; --sage-2: #38513f; --on: #fffaf1; --sand-2: #e6d3ba; --glow: #f9efdf; --glow-2: #f3e0c4; --mute: #6b6a57; --rule: #cdb999; --focus: #46604f; --veil: 241 230 214; background: var(--sand); color: var(--ink); font: 400 19px/1.7 Assistant, Arial, sans-serif; }
   :global([data-colors="2"]) .page { --sand: #f7e8e1; --ink: #43262a; --sage: #8d4650; --sage-2: #6e333c; --sand-2: #efd2c7; --glow: #fdf1ec; --glow-2: #f8dfd5; --mute: #7d5d5a; --rule: #d9b5a9; --focus: #8d4650; --veil: 247 232 225; }
   :global([data-colors="3"]) .page { --sand: #eceae2; --ink: #262724; --sage: #33342f; --sage-2: #2b2c28; --sand-2: #d9d7cc; --glow: #f8f7f2; --glow-2: #e8e6dc; --mute: #65665f; --rule: #bdbbb0; --focus: #33342f; --veil: 236 234 226; }
   :global([data-colors="4"]) .page { --sand: #e6edf0; --ink: #1f2f3a; --sage: #35566b; --sage-2: #284455; --sand-2: #cddbe1; --glow: #f5f9fa; --glow-2: #dbe6ea; --mute: #566974; --rule: #a9bfc9; --focus: #35566b; --veil: 230 237 240; }

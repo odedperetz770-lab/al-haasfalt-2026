@@ -1,6 +1,8 @@
 ---
 import DemoFilm from "../../../components/DemoFilm.astro";
+import DemoHall from "../../../components/DemoHall.astro";
 import DemoSite from "../../../layouts/DemoSite.astro";
+import DemoVisit from "../../../components/DemoVisit.astro";
 
 const petals = [
   ["יום הולדת", "זר עגול וצבעוני, עם פרח אחד גדול באמצע."],
@@ -27,13 +29,18 @@ const faq = [
   ["אפשר לבחור כל פרח בנפרד?", "בטח. מספרים מה אוהבים ומה לא, ואנחנו משלימים לפי מה שהגיע בבוקר."],
   ["יש אלרגיה בבית.", "כתבו לנו מראש. נבחר פרחים בלי אבקה וריח חזק."],
 ];
+const chapters = [
+  { clip: "flowers-bouquet", name: "זרים", line: ["נקשר עכשיו,", "ביד."], text: "אין זרים מוכנים בדלי. מספרים למי זה, ואנחנו בוחרים לידכם מה שהגיע הבוקר.", points: ["זר קטן, בינוני או נדיב", "כרטיס כתוב ביד", "משלוח באותו יום, אם מספיקים"], alt: "זר צבעוני של ציפורנים ופרחי בר" },
+  { clip: "flowers-table", name: "אירועים", line: ["שולחן", "שפורח."], text: "סידורים נמוכים שאפשר לדבר מעליהם, כניסה שמריחה טוב, וזר שמחזיק עד הריקודים.", points: ["מגיעים לראות את המקום", "דוגמה של שולחן אחד לפני", "מפרקים בסוף הערב"], alt: "אדמוניות ורודות מקרוב" },
+  { clip: "flowers-red", name: "כל שבוע", line: ["ביום ראשון", "יש פרחים."], text: "זר לבית, למשרד או לקליניקה, ביום קבוע. כל שבוע משהו אחר, לפי מה שפורח.", points: ["מחליפים מים ואגרטל", "עוצרים מתי שרוצים", "אומרים מה לא אוהבים, ואנחנו זוכרים"], alt: "ענפי פרחים אדומים בזמן שזירה" },
+];
 ---
 
 <DemoSite id="flowers" description="אתר דמו לחנות פרחים: זרים, משלוחים ופרחי עונה." fonts={[{ file: "bellefair", family: "Bellefair" }, { file: "assistant", family: "Assistant", weight: "200 800" }]}>
   <div class="page">
     <header class="top">
       <a class="logo" href="#top">עלי כותרת</a>
-      <nav aria-label="ניווט באתר"><a href="#pick">לבחור זר</a><a href="#seasons">מה פורח</a><a href="#care">שיחזיק</a><a href="#faq">שאלות</a></nav>
+      <nav aria-label="ניווט באתר" data-foot="חנות שכונתית ומשלוחים בעיר"><a href="#pick" data-note="לפי האירוע, לא לפי השם" data-pic="flowers-hands">לבחור זר</a><a href="#hall" data-note="זרים, אירועים ומנוי שבועי" data-pic="flowers-bouquet">מה יש אצלנו</a><a href="#seasons" data-note="חורף, אביב, קיץ וסתיו" data-pic="flowers-field">מה פורח</a><a href="#story" data-note="חמש בבוקר, בשוק" data-pic="flowers-bouquet">מי אנחנו</a><a href="#contact" data-note="למי, לאן וכמה מילים לכרטיס" data-pic="flowers-table">מזמינים</a></nav>
       <button type="button" class="btn top__btn" data-demo-action="וואטסאפ">להזמין זר</button>
     </header>
 
@@ -45,6 +52,8 @@ const faq = [
       <p>חנות פרחים שכונתית. זרים ביד ומשלוחים בעיר.</p>
       <button type="button" class="btn" data-demo-action="טופס הזמנה">להזמין זר</button>
     </DemoFilm>
+
+    <section class="story" id="story" style="--story:Bellefair;--story-weight:400;"><p data-lit>בחמש בבוקר השוק עוד חשוך. בוחרים לפי הריח, לפי הגבעול, לפי מה שייפתח בדיוק מחר. עד שמונה הכול כבר בחנות, ומה שלא יפה מספיק לא נכנס לזר.</p></section>
 
     <section class="pick" id="pick">
       <h2 data-rise>למה הפרחים? תלשו עלה.</h2>
@@ -64,6 +73,8 @@ const faq = [
       {seasons.map((s) => <article class={`season season--${s.tone}`}><h3>{s.name}</h3><p>{s.what}</p></article>)}
     </section>
 
+    <DemoHall id="hall" title="מה יש אצלנו" cut="petals" chapters={chapters} />
+
     <section class="care" id="care">
       <h2 data-rise>שיחזיק שבוע</h2>
       <ol>{care.map(([t, d]) => <li><h3>{t}</h3><p>{d}</p></li>)}</ol>
@@ -79,7 +90,7 @@ const faq = [
       <div>
         <h2 data-rise>למי שולחים היום?</h2>
         <p>שם, כתובת וכמה מילים לכרטיס.</p>
-        <button type="button" class="btn" data-demo-action="וואטסאפ">לשלוח הודעה</button>
+        <DemoVisit ask="למי הפרחים?" options={["יום הולדת", "סליחה", "תודה", "סתם ככה"]} fields={[["למי שולחים", "text"], ["לאן", "text"], ["מה לכתוב בכרטיס", "text"], ["הטלפון שלך", "tel"]] as [string, string][]} rows={[["ראשון עד חמישי", "08:00 עד 19:00"], ["שישי", "07:30 עד 15:00"], ["משלוחים", "גבעתיים, רמת גן ותל אביב"]] as [string, string][]}><button type="button" class="btn" data-demo-action="הזמנה למייל שלך">להזמין זר</button></DemoVisit>
       </div>
     </section>
     <footer><p>עלי כותרת, חנות פרחים, גבעתיים</p></footer>
@@ -92,7 +103,7 @@ const faq = [
 </script>
 
 <style>
-  .page { --paper: #fff6f3; --ink: #1f4a34; --on: #fff6f3; --petal: #f6d3da; --petal-2: #e79aab; --heart: #e8b53a; --rose: #c43d5c; --leaf: #cfe0b8; --sun: #f6dc86; --focus: #1f4a34; --veil: 253 236 236; background: var(--paper); color: var(--ink); font: 400 19px/1.65 Assistant, Arial, sans-serif; }
+  .page { --pick: var(--base); --text: Assistant, sans-serif; --on-acc: #fff; --round: 999px; --paper: #fff6f3; --ink: #1f4a34; --on: #fff6f3; --petal: #f6d3da; --petal-2: #e79aab; --heart: #e8b53a; --rose: #c43d5c; --leaf: #cfe0b8; --sun: #f6dc86; --focus: #1f4a34; --veil: 253 236 236; background: var(--paper); color: var(--ink); font: 400 19px/1.65 Assistant, Arial, sans-serif; }
   :global([data-colors="2"]) .page { --paper: #fffbe9; --ink: #7a2338; --on: #fffbe9; --petal: #f3e7a9; --petal-2: #e3c95c; --heart: #b8502f; --rose: #d9573f; --leaf: #f7cfc0; --sun: #f0b8c4; --focus: #7a2338; --veil: 255 249 226; }
   :global([data-colors="3"]) .page { --paper: #fff8ef; --ink: #5a3a1c; --on: #fff8ef; --petal: #f9d7a8; --petal-2: #eeb06a; --heart: #7a4a22; --rose: #b5562f; --leaf: #dfe0b5; --sun: #f7c6a6; --focus: #5a3a1c; --veil: 255 244 230; }
   :global([data-colors="4"]) .page { --paper: #faf6fc; --ink: #45305a; --on: #faf6fc; --petal: #e2d0ee; --petal-2: #b995d2; --heart: #6b4a8a; --rose: #8f5fae; --leaf: #d3dfc8; --sun: #f3d6a8; --focus: #45305a; --veil: 246 239 250; }

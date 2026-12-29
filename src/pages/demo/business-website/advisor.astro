@@ -1,18 +1,14 @@
 ---
 import DemoFilm from "../../../components/DemoFilm.astro";
+import DemoHall from "../../../components/DemoHall.astro";
 import DemoSite from "../../../layouts/DemoSite.astro";
+import DemoVisit from "../../../components/DemoVisit.astro";
 
 const services = [
   ["דירה ראשונה", "כמה אפשר להחזיר בכל חודש בלי להיחנק, ומה בודקים לפני שחותמים על חוזה."],
   ["מחזור משכנתא", "בודקים את התמהיל הקיים ואת עמלות הפירעון. לפעמים התשובה היא להשאיר הכל כמו שהוא."],
   ["מעבר דירה", "מכירה וקנייה יחד: לוחות זמנים, הלוואת גישור והסדר מול הבנק."],
   ["בנייה עצמית", "משיכה בשלבים לפי קצב הבנייה, ומה הבנק מבקש בכל שלב."],
-];
-const stages = [
-  ["שיחה ומספרים", "הכנסות, הוצאות, הון עצמי ומה מתוכנן בשנים הקרובות."],
-  ["תמהיל", "בונים כמה אפשרויות ומראים מה קורה להחזר בכל אחת כשהמצב משתנה."],
-  ["מכרז בין בנקים", "מגישים, אוספים הצעות ומשווים אותן באותה טבלה."],
-  ["חתימה", "עוברים על המסמכים והביטוחים לפני שחותמים בסניף."],
 ];
 const no = [
   "יש לכם זמן וסבלנות להשוות הצעות מכמה בנקים בעצמכם.",
@@ -25,13 +21,19 @@ const faq = [
   ["אתם מטעם אחד הבנקים?", "לא. הייעוץ הוא ללקוח, וההחלטה איזו הצעה לקחת היא שלכם."],
   ["אפשר להבטיח ריבית מסוימת?", "לא. הריבית נקבעת בבנק ותלויה בנתונים שלכם ובמצב השוק."],
 ];
+const chapters = [
+  { clip: "advisor-papers", name: "שיחה", line: ["מתחילים", "מהמספרים."], text: "הכנסות, הוצאות, הון עצמי ומה מתוכנן בשנים הקרובות. גם מה שעוד לא בטוח.", points: ["פגישה ראשונה בלי התחייבות", "רשימת מסמכים קצרה", "יוצאים עם החזר שאפשר לחיות איתו"], alt: "ידיים על מסמכי משכנתא" },
+  { clip: "advisor-pen", name: "תמהיל", line: ["בונים כמה", "אפשרויות."], text: "בכל אחת רואים מה קורה להחזר אם הריבית או המדד עולים, לא רק מה קורה היום.", points: ["השוואה על דף אחד", "כל מסלול מוסבר במשפט", "הבחירה נשארת שלכם"], alt: "יד עם עט מעל מסמך" },
+  { clip: "advisor-lock", name: "מכרז", line: ["הבנקים", "מתחרים."], text: "מגישים לכמה בנקים, אוספים הצעות, ומשווים אותן באותה טבלה בדיוק.", points: ["אותה בקשה לכל הבנקים", "רואים גם את העמלות", "חוזרים אליהם עם ההצעה הטובה"], alt: "ידית פליז ומפתח ליד דלת כחולה" },
+  { clip: "advisor-handkey", name: "חתימה", line: ["חותמים.", "ונכנסים."], text: "עוברים יחד על המסמכים והביטוחים לפני הסניף, כדי שלא תהיה שם שאלה ראשונה.", points: ["קוראים כל סעיף לפני החתימה", "מלווים עד העברת הכסף", "זמינים גם אחרי המפתח"], alt: "יד מושיטה מפתחות" },
+];
 ---
 
 <DemoSite id="advisor" description="אתר דמו לייעוץ משכנתאות." fonts={[{ file: "frank-ruhl-libre", family: "Frank Ruhl Libre", weight: "300 900" }]}>
   <div class="page">
     <header class="top">
       <a class="logo" href="#top">מפתח משכנתאות</a>
-      <nav aria-label="ניווט באתר"><a href="#services">במה מלווים</a><a href="#way">הדרך</a><a href="#honest">מתי לא צריך</a><a href="#faq">שאלות</a></nav>
+      <nav aria-label="ניווט באתר" data-foot="פגישות במרכז ובשיחת וידאו"><a href="#services" data-note="דירה ראשונה, מיחזור ועוד" data-pic="advisor-give">במה מלווים</a><a href="#way" data-note="ארבע תחנות עד החתימה" data-pic="advisor-sign">הדרך</a><a href="#honest" data-note="וגם את זה אומרים מראש" data-pic="advisor-door">מתי לא צריך</a><a href="#story" data-note="דף אחד, והכול מובן" data-pic="advisor-papers">מי אנחנו</a><a href="#contact" data-note="איפה אתם עומדים היום" data-pic="advisor-handkey">קובעים שיחה</a></nav>
       <button type="button" class="btn top__btn" data-demo-action="טופס פנייה">לתיאום פגישה</button>
     </header>
 
@@ -43,6 +45,8 @@ const faq = [
       <p>ליווי משכנתא מהמספר הראשון ועד המפתח. אזור המרכז.</p>
       <button type="button" class="btn" data-demo-action="וואטסאפ">לשאלה ראשונה</button>
     </DemoFilm>
+
+    <section class="story" id="story" style="--story:'Frank Ruhl Libre';--story-weight:500;"><p data-lit>משכנתא היא ההתחייבות הארוכה ביותר שתחתמו עליה. עשרים שנה, לפעמים שלושים. מגיע לה יותר משעה מול פקיד. יושבים, כותבים את המספרים על דף אחד, ולא קמים עד שהכול מובן.</p></section>
 
     <section class="file" id="services" aria-label="במה מלווים">
       <div class="file__side">
@@ -57,10 +61,7 @@ const faq = [
       </div>
     </section>
 
-    <section class="way" id="way">
-      <h2 data-rise>ארבע תחנות עד החתימה</h2>
-      <ol>{stages.map(([t, d]) => (<li><h3>{t}</h3><p>{d}</p></li>))}</ol>
-    </section>
+    <DemoHall id="way" title="ארבע תחנות עד החתימה" cut="door" chapters={chapters} />
 
     <section class="honest" id="honest">
       <h2 data-rise>מתי לא צריך אותי</h2>
@@ -80,7 +81,7 @@ const faq = [
       <div>
         <h2 data-rise>מתחילים בשיחה, לא בחתימה.</h2>
         <p>ספרו בכמה שורות איפה אתם עומדים: מחפשים דירה, לקראת חוזה או עם משכנתא קיימת.</p>
-        <div class="cta"><button type="button" class="btn" data-demo-action="טופס פנייה">להשאיר פרטים</button></div>
+        <DemoVisit ask="איפה אתם עומדים?" options={["מחפשים דירה", "לפני חוזה", "מיחזור", "בנייה"]} fields={[["שם", "text"], ["טלפון", "tel"]] as [string, string][]} rows={[["פגישות", "ראשון עד חמישי, 09:00 עד 19:00"], ["איפה", "במשרד במרכז או בשיחת וידאו"]] as [string, string][]}><button type="button" class="btn" data-demo-action="הודעה למייל שלך">להשאיר פרטים</button></DemoVisit>
       </div>
     </section>
     <footer><p>מפתח משכנתאות, אזור המרכז</p><p>האמור באתר הוא מידע כללי ואינו הצעה למתן אשראי.</p></footer>
@@ -93,7 +94,7 @@ const faq = [
 </script>
 
 <style>
-  .page { --deep: #0f3032; --paper: #f2e7d3; --ink: #1c2524; --wood: #6b4427; --hover: #d9b98a; --wood-1: #9a683d; --wood-3: #3d2514; --focus: #f2e7d3; --veil: 10 28 29; background: var(--deep); color: var(--paper); font: 400 20px/1.65 "Frank Ruhl Libre", Georgia, serif; }
+  .page { --text: "Frank Ruhl Libre", sans-serif; --on-acc: #0f3032; --deep: #0f3032; --paper: #f2e7d3; --ink: #1c2524; --wood: #6b4427; --hover: #d9b98a; --wood-1: #9a683d; --wood-3: #3d2514; --focus: #f2e7d3; --veil: 10 28 29; background: var(--deep); color: var(--paper); font: 400 20px/1.65 "Frank Ruhl Libre", Georgia, serif; }
   :global([data-colors="2"]) .page { --deep: #3c1722; --paper: #f6e8dc; --ink: #2b1a1d; --wood: #6d4a3f; --wood-1: #9a7060; --wood-3: #38211b; --hover: #e0b9a4; --focus: #f6e8dc; --veil: 40 14 22; }
   :global([data-colors="3"]) .page { --deep: #2f3620; --paper: #f0ecd8; --ink: #23261a; --wood: #7b6242; --wood-1: #a98a60; --wood-3: #453521; --hover: #cfc58f; --focus: #f0ecd8; --veil: 30 35 20; }
   :global([data-colors="4"]) .page { --deep: #1d2c3f; --paper: #ece7dc; --ink: #1d2530; --wood: #6a5743; --wood-1: #98806a; --wood-3: #372b20; --hover: #c9d3dc; --focus: #ece7dc; --veil: 19 29 42; }

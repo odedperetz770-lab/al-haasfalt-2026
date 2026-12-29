@@ -1,6 +1,8 @@
 ---
 import DemoFilm from "../../../components/DemoFilm.astro";
+import DemoHall from "../../../components/DemoHall.astro";
 import DemoSite from "../../../layouts/DemoSite.astro";
+import DemoVisit from "../../../components/DemoVisit.astro";
 
 const cuts = [
   { name: "תספורת", time: "30 דקות", text: "מדברים רגע, חותכים, שוטפים ומסדרים." },
@@ -9,15 +11,15 @@ const cuts = [
   { name: "ילדים", time: "25 דקות", text: "סבלנות, כיסא גבוה ומספריים שקטים." },
 ];
 const hours = [["ראשון", "10:00", "20:00"], ["שני", "10:00", "20:00"], ["שלישי", "10:00", "20:00"], ["רביעי", "10:00", "20:00"], ["חמישי", "09:00", "21:00"], ["שישי", "08:00", "14:00"]];
-const rules = [
-  ["מגיעים בזמן", "הכיסא שלך מהדקה הראשונה."],
-  ["מראים תמונה", "קל יותר מלהסביר עם הידיים."],
-  ["אומרים אם לא", "עוצרים, מסתכלים במראה ומתקנים."],
-];
 const faq = [
   ["אפשר להגיע בלי תור?", "אם יש כיסא פנוי, בשמחה. כדי לא לחכות, קובעים."],
   ["איך מבטלים?", "הודעה כמה שעות לפני, ומישהו אחר ייהנה מהתור."],
   ["מסתפרים אצלכם גם עם שיער ארוך?", "כן. כתבו לנו מה האורך, כדי שנשמור מספיק זמן."],
+];
+const chapters = [
+  { clip: "barber-room", name: "בזמן", line: ["הכיסא", "מחכה."], text: "קבעת לארבע? בארבע אתה יושב. לא מחכים על ספה עם עיתון ישן.", points: ["תור אחד לכל כיסא", "תזכורת בהודעה ביום התור", "מאחרים? כותבים, ומסתדרים"], alt: "ספר עובד ליד מראה מוארת" },
+  { clip: "barber-comb", name: "לפי תמונה", line: ["מראים", "ומבינים."], text: "תמונה אחת שווה עשר דקות הסבר. ואם זה לא יתאים לשיער שלך, נגיד לפני.", points: ["מסתכלים על כיוון הצמיחה", "מציעים אורך שקל לתחזק", "מראים איך מסדרים בבית"], alt: "תקריב של מסרק בשיער" },
+  { clip: "barber-scissors", name: "עד שמרוצים", line: ["קצר מדי?", "לא אצלנו."], text: "עוצרים באמצע, מסתכלים במראה, וממשיכים רק אם זה נכון. להוריד עוד תמיד אפשר.", points: ["מספריים ומכונה, לפי הצורך", "קו נקי בעורף ובלחי", "תיקון חינם בתוך שבוע"], alt: "מספריים חותכים שיער בין האצבעות" },
 ];
 ---
 
@@ -25,7 +27,7 @@ const faq = [
   <div class="page">
     <header class="top">
       <a class="logo" href="#top"><i aria-hidden="true"></i>קו ישר</a>
-      <nav aria-label="ניווט באתר"><a href="#cuts">מה עושים</a><a href="#hours">שעות</a><a href="#rules">אצלנו</a><a href="#faq">שאלות</a></nav>
+      <nav aria-label="ניווט באתר" data-foot="מספרת גברים ברמת גן"><a href="#cuts" data-note="תספורת, זקן וילדים" data-pic="barber-cut">מה עושים</a><a href="#hours" data-note="מתי פתוח, ומתי עכשיו" data-pic="barber-shop">שעות</a><a href="#rules" data-note="מגיעים בזמן, ויוצאים בזמן" data-pic="barber-macro">אצלנו</a><a href="#story" data-note="חצי שעה בלי טלפון" data-pic="barber-comb">מי אנחנו</a><a href="#contact" data-note="יום, שעה, וזהו" data-pic="barber-room">קובעים תור</a></nav>
       <button type="button" class="btn top__btn" data-demo-action="וואטסאפ">לקבוע תור</button>
     </header>
 
@@ -37,6 +39,8 @@ const faq = [
       <p>מספרת גברים ברמת גן. תספורות, זקן וילדים.</p>
       <button type="button" class="btn" data-demo-action="טופס קביעת תור">לקבוע תור</button>
     </DemoFilm>
+
+    <section class="story" id="story" style="--story:'Secular One';--story-weight:400;"><p data-lit>חצי שעה בלי טלפון. מישהו מתרכז רק בך. מגבת חמה, מספריים, קצת שתיקה או קצת כדורגל, מה שבא לך. קמים מהכיסא קצת יותר ישר.</p></section>
 
     <section class="cuts" id="cuts">
       <h2 data-rise>גוזרים ובוחרים</h2>
@@ -59,10 +63,7 @@ const faq = [
       </table>
     </section>
 
-    <section class="rules" id="rules">
-      <h2 class="sr">איך זה אצלנו</h2>
-      <ol>{rules.map(([t, d]) => <li><h3>{t}</h3><p>{d}</p></li>)}</ol>
-    </section>
+    <DemoHall id="rules" title="איך זה אצלנו" cut="stripes" chapters={chapters} />
 
     <section class="faq" id="faq">
       <h2 data-rise>רגע לפני</h2>
@@ -74,7 +75,7 @@ const faq = [
       <div>
         <h2 data-rise>מתי נוח לך?</h2>
         <p>שולחים יום ושעה, ומקבלים אישור.</p>
-        <button type="button" class="btn" data-demo-action="וואטסאפ">לקבוע תור</button>
+        <DemoVisit ask="מה עושים?" options={["תספורת", "זקן", "תספורת וזקן", "ילדים"]} fields={[["יום", "text"], ["שעה", "text"], ["שם", "text"], ["טלפון", "tel"]] as [string, string][]} rows={[["ראשון עד רביעי", "10:00 עד 20:00"], ["חמישי", "09:00 עד 21:00"], ["שישי", "08:00 עד 14:00"]] as [string, string][]}><button type="button" class="btn" data-demo-action="יומן התורים">לקבוע תור</button></DemoVisit>
       </div>
     </section>
     <footer><p>קו ישר, מספרה לגברים, רמת גן</p></footer>
@@ -87,7 +88,7 @@ const faq = [
 </script>
 
 <style>
-  .page { --night: #17181a; --tile: #f3f1ec; --pole: #c5282f; --on: #fff; --wall: #d9dcd8; --focus: #17181a; --veil: 18 19 21; background: var(--tile); color: var(--night); font: 500 18px/1.6 Assistant, Arial, sans-serif; }
+  .page { --text: Assistant, sans-serif; --on-acc: #fff; --night: #17181a; --tile: #f3f1ec; --pole: #c5282f; --on: #fff; --wall: #d9dcd8; --focus: #17181a; --veil: 18 19 21; background: var(--tile); color: var(--night); font: 500 18px/1.6 Assistant, Arial, sans-serif; }
   :global([data-colors="2"]) .page { --night: #17352a; --tile: #f2f6ef; --pole: #2f7a58; --wall: #cfe3d4; --focus: #17352a; --veil: 14 32 25; }
   :global([data-colors="3"]) .page { --night: #3a1c2a; --tile: #fbf1ec; --pole: #b2455a; --wall: #f0c9bb; --focus: #3a1c2a; --veil: 40 18 28; }
   :global([data-colors="4"]) .page { --night: #1b2a3c; --tile: #eff2f4; --pole: #3b6b96; --wall: #cad8e2; --focus: #1b2a3c; --veil: 17 26 38; }

@@ -1,0 +1,69 @@
+---
+/** A hall of chapters: what the business does, as full-screen films. A name is pressed, and the picture turns the way the trade works. */
+interface Props {
+  id: string;
+  title: string;
+  cut: string;
+  chapters: { clip: string; name: string; line: string[]; text: string; points: string[]; alt: string }[];
+}
+const { id, title, cut, chapters } = Astro.props;
+const V = "/videos/demo/";
+---
+
+<section class="film film--hall" id={id} data-cut={cut} data-film={chapters.map((c) => c.clip).join(",")} data-hold="6500" aria-label={title}>
+  <div class="film__stage">
+    <canvas aria-hidden="true"></canvas>
+    <div data-hold-on>
+      {chapters.map((c) => (
+        <article class="act chap">
+          <picture class="act__still">
+            <source media="(max-aspect-ratio: 9/10)" srcset={`${V}${c.clip}-tall.webp`} />
+            <img src={`${V}${c.clip}-wide.webp`} width="1280" height="720" alt={c.alt} loading="lazy" />
+          </picture>
+          <div class="chap__words">
+            <h2>{c.line.map((l) => <i><span>{l}</span></i>)}</h2>
+            <p data-more>{c.text}</p>
+            <ul>{c.points.map((x) => <li data-more>{x}</li>)}</ul>
+          </div>
+        </article>
+      ))}
+    </div>
+    <div class="chap__tabs" role="group" aria-label={title}>
+      {chapters.map((c) => <button type="button" data-tab aria-pressed="false">{c.name}</button>)}
+    </div>
+    <button type="button" class="film__pause" hidden>לעצור את הסרט</button>
+  </div>
+</section>
+
+<style is:global>
+  .film--hall { --chap-size: clamp(3.4rem, 7.6vw, 8rem); scroll-margin-top: -62px; }
+  [data-demo-page] .page .film--hall.is-live .film__stage::after { background: linear-gradient(270deg, rgb(var(--shade) / .93) 26%, rgb(var(--shade) / .62) 48%, transparent 74%), linear-gradient(0deg, rgb(var(--shade) / .86), transparent 36%); }
+  .chap { display: grid; align-items: end; padding: 90px var(--edge) 150px; }
+  .chap__words { position: relative; z-index: 1; width: min(560px, 100%); }
+  .chap h2 { margin: 0 0 22px; font-size: min(var(--chap-size), 15vh); line-height: .96; }
+  .chap h2 i { display: block; overflow: hidden; padding-block: .06em .14em; margin-block: -.06em -.14em; }
+  .chap h2 i > span { display: block; }
+  .chap p { font: 500 1.3rem/1.55 var(--text, sans-serif); }
+  .chap ul { display: grid; gap: 0; margin: 20px 0 0; padding: 0; list-style: none; font: 700 1.1rem/1.4 var(--text, sans-serif); }
+  .chap li { padding: 11px 0; border-top: 1px solid color-mix(in oklab, currentColor 38%, transparent); }
+  .chap__tabs { display: none; }
+  .is-live .chap__tabs { position: absolute; z-index: 3; bottom: 26px; inset-inline: var(--edge); display: flex; gap: clamp(10px, 2vw, 28px); }
+  .chap__tabs button { position: relative; flex: 1; min-height: 64px; padding: 14px 0 0; border: 0; background: none; color: inherit; font: 800 clamp(1.1rem, 1.7vw, 1.6rem) var(--text, sans-serif); text-align: start; opacity: .72; cursor: pointer; }
+  .chap__tabs button::before, .chap__tabs button::after { content: ""; position: absolute; top: 0; inset-inline: 0; height: 3px; background: currentColor; opacity: .38; }
+  .chap__tabs button::after { opacity: 1; transform: scaleX(var(--f, 0)); transform-origin: 100% 50%; }
+  .chap__tabs button:is([aria-pressed="true"], :hover) { opacity: 1; }
+  .chap__tabs button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+  .film--hall .film__pause { top: 82px; bottom: auto; }
+  @media (max-width: 760px) {
+    .film--hall { --chap-size: 15vw; }
+    .chap { padding: 90px var(--edge) 118px; }
+    [data-demo-page] .page .film--hall.is-live .film__stage::after { background: linear-gradient(0deg, rgb(var(--shade) / .8) 20%, transparent 70%); }
+    .is-live .chap::before { content: ""; position: absolute; inset: 34% 0 0; background: linear-gradient(0deg, rgb(var(--shade) / .94) 45%, transparent); }
+    .chap h2 { margin-bottom: 12px; }
+    .chap p { font-size: 1.12rem; }
+    .chap ul { margin-top: 12px; font-size: 1.02rem; }
+    .chap li { padding: 8px 0; }
+    .is-live .chap__tabs { bottom: 20px; gap: 8px; }
+    .chap__tabs button { min-height: 52px; font-size: 1rem; }
+  }
+</style>

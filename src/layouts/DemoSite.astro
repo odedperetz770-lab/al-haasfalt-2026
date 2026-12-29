@@ -23,7 +23,7 @@ const faces = fonts
 ---
 
 <!doctype html>
-<html lang="he" dir="rtl" style={`--base:${demo.colors[0][0]}`}>
+<html lang="he" dir="rtl" style={`--base:${demo.colors[0][0]};--acc:${demo.colors[0][1]}`}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -42,7 +42,7 @@ const faces = fonts
       <div class="demo-bar__tools">
         <div class="demo-bar__colors" role="group" aria-label="צבעים אחרים לאותו אתר">
           <span>צבעים:</span>
-          {demo.colors.map(([a, b], i) => <button type="button" data-colors-btn={i + 1} data-base={a} aria-pressed={i === 0 ? "true" : "false"} aria-label={`צבעים ${i + 1}`}><i style={`background:linear-gradient(135deg, ${a} 50%, ${b} 50%)`}></i></button>)}
+          {demo.colors.map(([a, b], i) => <button type="button" data-colors-btn={i + 1} data-base={a} data-acc={b} aria-pressed={i === 0 ? "true" : "false"} aria-label={`צבעים ${i + 1}`}><i style={`background:linear-gradient(135deg, ${a} 50%, ${b} 50%)`}></i></button>)}
         </div>
         <div class="demo-bar__view" role="group" aria-label="תצוגה">
           <button type="button" data-view="desktop" aria-pressed="true">מחשב</button>
@@ -67,7 +67,9 @@ const faces = fonts
         const paints = document.querySelectorAll("[data-colors-btn]");
         const paint = (n) => {
           root.dataset.colors = n;
-          root.style.setProperty("--base", document.querySelector(`[data-colors-btn="${n}"]`).dataset.base);
+          const pick = document.querySelector(`[data-colors-btn="${n}"]`).dataset;
+          root.style.setProperty("--base", pick.base);
+          root.style.setProperty("--acc", pick.acc);
           paints.forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.colorsBtn === n)));
           document.querySelectorAll("[data-demo-phone] iframe").forEach((f) => { f.contentDocument.documentElement.dataset.colors = n; });
         };
@@ -86,29 +88,6 @@ const faces = fonts
           } catch {}
         });
         const page = document.querySelector("[data-demo-page]");
-        // The menu of the sample itself: always in reach, and behind a button on a phone (Oded, 29.12.2026).
-        const top = page.querySelector(".top"), menu = top.querySelector("nav"), film = page.querySelector(".film");
-        const burger = document.createElement("button");
-        burger.type = "button";
-        burger.className = "top__menu";
-        burger.innerHTML = "<i></i><i></i><i></i>";
-        menu.id = "demo-menu";
-        burger.setAttribute("aria-controls", "demo-menu");
-        const open = (on) => {
-          top.classList.toggle("is-open", on);
-          root.classList.toggle("menu-open", on);
-          burger.setAttribute("aria-expanded", String(on));
-          burger.setAttribute("aria-label", on ? "לסגור את התפריט" : "לפתוח את התפריט");
-        };
-        open(false);
-        top.append(burger);
-        burger.addEventListener("click", () => open(!top.classList.contains("is-open")));
-        menu.addEventListener("click", (e) => { if (e.target.closest("a")) open(false); });
-        addEventListener("keydown", (e) => { if (e.key === "Escape" && top.classList.contains("is-open")) { open(false); burger.focus(); } });
-        matchMedia("(min-width: 761px)").addEventListener("change", () => open(false));
-        const solid = () => top.classList.toggle("is-solid", scrollY > (film ? film.offsetTop + film.offsetHeight - 90 : 40));
-        addEventListener("scroll", solid, { passive: true });
-        solid();
         const bar = document.querySelector("[data-demo-bar]");
         new ResizeObserver(() => root.style.setProperty("--bar", bar.offsetHeight + "px")).observe(bar);
         const more = document.querySelector(".demo-more");
@@ -141,6 +120,10 @@ const faces = fonts
         });
       })();
     </script>
+    <script>
+      import { menu } from "../scripts/demo-menu";
+      menu();
+    </script>
   </body>
 </html>
 
@@ -172,23 +155,59 @@ const faces = fonts
   [data-demo-page] { overflow-x: clip; }
 
   [data-demo-page] .page .top { position: fixed; z-index: 48; top: var(--bar, 0px); transition: background-color .25s, padding .25s; }
-  [data-demo-page] .page .top:is(.is-solid, .is-open) { --focus: #fff; padding-block: 8px; background: var(--base); color: #fff; }
+  [data-demo-page] .page .top:is(.is-solid, .is-open) { --focus: #fff; padding-block: 8px; background: color-mix(in srgb, var(--base) 98%, transparent); /* an opaque bar makes Chromium cut the film under it */ color: #fff; }
   [data-demo-page] .page .top:is(.is-solid, .is-open) .top__btn { background: #fff; color: var(--base); }
-  .top__menu { display: none; }
+  [data-demo-page] .page .top.is-open { background: transparent; }
+  [data-demo-page] .page .top { gap: 30px; }
+  [data-demo-page] .page .top nav { gap: 24px; white-space: nowrap; }
+  [data-demo-page] .page .top nav a { position: relative; text-decoration: none; }
+  [data-demo-page] .page .top nav a::after { content: ""; position: absolute; bottom: 4px; inset-inline: 0; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: 100% 50%; transition: transform .35s; }
+  [data-demo-page] .page .top nav a:is(:hover, [aria-current])::after { transform: none; }
+  [data-demo-page] .page .top.is-open nav { visibility: hidden; }
+  .top__menu { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 4px; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+  .top__menu i { display: block; width: 30px; height: 3px; background: currentColor; transition: transform .3s; }
+  .top__menu i:nth-of-type(1) { margin-inline-end: -42px; transform: translateY(-5px); }
+  .top__menu i:nth-of-type(2) { transform: translateY(5px); }
+  .is-open .top__menu i:nth-of-type(1) { transform: rotate(45deg); }
+  .is-open .top__menu i:nth-of-type(2) { transform: rotate(-45deg); }
+  .top__menu:focus-visible, .menu a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+  .turn { position: fixed; z-index: 49; inset: var(--bar, 0px) 0 0; overflow: hidden; visibility: hidden; }
+  .turn i { position: absolute; display: block; background: var(--base); backface-visibility: hidden; will-change: transform; }
+
+  .menu { position: fixed; z-index: 47; inset: var(--bar, 0px) 0 0; display: grid; align-content: center; gap: 26px; padding: 96px clamp(18px, 4vw, 60px) 34px; background: var(--base); color: #fff; visibility: hidden; overflow-y: auto; }
+  .menu.is-on { visibility: visible; }
+  .menu__pics { position: absolute; inset: 0 46% 0 0; overflow: hidden; }
+  .menu__pics::after { content: ""; position: absolute; inset: 0; background: linear-gradient(270deg, var(--base), transparent 46%), linear-gradient(180deg, color-mix(in oklab, var(--base) 70%, transparent), transparent 24%); }
+  .menu__pics img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.12); transition: opacity .6s, transform 2.4s cubic-bezier(.2, .7, .2, 1); }
+  .menu__pics img[data-on] { opacity: 1; transform: none; }
+  .menu ul { position: relative; width: min(54%, 760px); margin: 0; padding: 0; list-style: none; }
+  .menu li a { display: grid; grid-template-columns: 1fr; gap: 2px; padding: clamp(8px, 1.5vh, 18px) 0; color: #fff; text-decoration: none; opacity: 1; }
+  .menu li b { font: inherit; font-size: min(clamp(2.3rem, 5vw, 5rem), 9.5vh); font-family: var(--head, inherit); font-weight: var(--head-weight, 800); line-height: 1; transition: translate .4s cubic-bezier(.2, .7, .2, 1); }
+  .menu li small { font-size: 1.1rem; font-weight: 500; }
+  .menu li img { display: none; }
+  .menu li a[data-on] b { translate: -22px 0; }
+  .menu:has(a[data-on]) li a:not([data-on]) b { color: color-mix(in oklab, #fff 62%, var(--base)); }
+  .menu__foot { position: relative; margin: 0; font-size: 1.05rem; font-weight: 600; }
+  .menu-open { overflow: hidden; }
+  @media (max-width: 1180px) { [data-demo-page] .page .top nav { display: none; } }
   @media (max-width: 760px) {
     [data-demo-page] .page .top { gap: 8px; padding-inline: 16px; }
     [data-demo-page] .page .top :is(.logo, .top__btn) { white-space: nowrap; }
     .demo-intro:is([data-motion="advisor"], [data-motion="clinic"]) ~ [data-demo-page] .page .top .logo { gap: 6px; font-size: 21px; }
     [data-demo-page] .page .top .top__btn { padding: 0 12px; font-size: 15px; }
-    .top__menu { display: grid; place-content: center; gap: 6px; width: 48px; height: 48px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
-    .top__menu i { display: block; width: 28px; height: 3px; background: currentColor; transition: transform .25s, opacity .2s; }
-    .top__menu:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
-    .is-open .top__menu i:nth-child(1) { transform: translateY(9px) rotate(45deg); }
-    .is-open .top__menu i:nth-child(2) { opacity: 0; }
-    .is-open .top__menu i:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
-    [data-demo-page] .page .top.is-open nav { position: fixed; inset: calc(var(--bar, 0px) + 64px) 0 0; display: flex; flex-direction: column; gap: 0; padding: 10px 20px 40px; background: var(--base); overflow-y: auto; }
-    [data-demo-page] .page .top.is-open nav a { min-height: 76px; border-bottom: 1px solid rgb(255 255 255 / .28); font-size: 30px; font-weight: 800; }
-    .menu-open { overflow: hidden; }
+    .top__menu { justify-content: center; width: 44px; padding: 0; gap: 0; }
+    .top__menu span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .top__menu i:nth-of-type(1) { margin-inline-end: -30px; }
+    .menu { align-content: start; gap: 22px; padding: 76px 16px 30px; }
+    .menu__pics { display: none; }
+    .menu ul { width: 100%; }
+    .menu li a { grid-template-columns: 112px 1fr; column-gap: 16px; align-items: center; padding: 9px 0; }
+    .menu li img { display: block; grid-row: 1 / 3; width: 112px; height: 84px; object-fit: cover; }
+    .menu li b { align-self: end; font-size: clamp(1.7rem, 8vw, 2.3rem); }
+    .menu li small { align-self: start; font-size: 1rem; line-height: 1.35; }
+    .menu li a[data-on] b { translate: none; }
+    .menu:has(a[data-on]) li a:not([data-on]) b { color: #fff; }
   }
 
   /* A one-second opening in the colours of each business. It never blocks a click and is gone by itself. */
