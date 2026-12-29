@@ -274,7 +274,7 @@ assert.equal(canViewDeliveredDocument("NEW", true), false);
   assert.match(worker, /"article" \| "doc_revision";/, "doc_revision is a job kind");
   assert.match(worker, /job\.kind === "doc_revision" \? await finishDocRevisionJob\(/, "runner has a doc_revision branch");
   assert.ok(worker.includes("/^\\/documents\\/view\\/([a-f0-9]{64})\\/revise$/"), "anchored revise route exists");
-  const submit = worker.slice(worker.indexOf("async function submitRevision"), worker.indexOf("/** Issues the Morning invoice-receipt"));
+  const submit = worker.slice(worker.indexOf("async function submitRevision"), worker.indexOf("* Who issues the receipt of a verified payment"));
   assert.match(submit, /!upload/, "an uploaded file keeps the manual flow");
   assert.match(submit, /wasDocumentDelivered\(env\.DB, sr\.id, latest\.payload_json\)/, "only orders really delivered once");
   assert.doesNotMatch(submit, /getPortalTokenForRequest/);

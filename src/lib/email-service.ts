@@ -273,7 +273,7 @@ export class EmailService {
     if (payload.serviceType === 'right_timing') serviceTag = '[על האספלט - בצומת החלטות]';
     if (payload.serviceType === 'goready') serviceTag = '[על האספלט - GOREADY]';
 
-    const subject = `${serviceTag} קבלה/חשבונית - ${payload.itemName} (מזהה: ${payload.paymentId})`;
+    const subject = `${serviceTag} קבלה - ${payload.itemName} (מזהה: ${payload.paymentId})`;
 
     const htmlContent = `
       <div dir="rtl" style="font-family: Arial, sans-serif; background-color: #f4f6f8; padding: 20px; color: #1a2b49;">

@@ -5,8 +5,7 @@
  * I4U_API_KEY  the account's API key. Cloudflare secret only.
  * I4U_ENV      "live" = the real terminal. Anything else = the QA environment.
  * I4U_METHODS  "card" (default) or "card,bit". Add bit only after Invoice4U confirmed it on the terminal.
- * I4U_DOCS     "on" = Invoice4U issues the document. Oded is an exempt dealer (עוסק פטור), so it must be a receipt
- *              (type 2). Turn on only after a QA charge produced one.
+ * I4U_DOCS     "on" = Invoice4U issues the document. Oded is an exempt dealer (עוסק פטור), so it must be a receipt.
  */
 export interface Invoice4uEnv {
   I4U_API_KEY?: string;
@@ -14,7 +13,8 @@ export interface Invoice4uEnv {
   I4U_METHODS?: string;
   I4U_DOCS?: string;
 }
-export const RECEIPT = 2;
+/** 2 = receipt. 0 = what the live terminal logs for an exempt dealer's receipt (document 70001, 28.12.2026, approved by Oded). */
+export const isReceipt = (type: number | null): boolean => type === 2 || type === 0;
 const ILS = 1;
 const base = (env: Invoice4uEnv) => `https://${env.I4U_ENV === "live" ? "api" : "apiqa"}.invoice4u.co.il/Services/ApiService.svc`;
 export const invoice4uReady = (env: Invoice4uEnv) => /^[0-9a-f-]{32,36}$/i.test(env.I4U_API_KEY ?? "");

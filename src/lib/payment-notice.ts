@@ -25,9 +25,9 @@ export interface PaymentNoticeInput {
   note?: string | null;
 }
 
-export const INVOICE_ISSUED_TEXT = "חשבונית הופקה אוטומטית";
+export const INVOICE_ISSUED_TEXT = "קבלה הופקה אוטומטית";
 export const INVOICE_MANUAL_TEXT = "לא הופקה – נדרשת הפקה ידנית";
-export const INVOICE_I4U_TEXT = "הופק ונשלח ללקוח מ-Invoice4U. לא להפיק מסמך נוסף";
+export const INVOICE_I4U_TEXT = "הופקה ונשלחה ללקוח מ-Invoice4U. לא להפיק קבלה נוספת";
 
 export function escapeNoticeHtml(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -80,11 +80,11 @@ export function buildBookkeeperPaymentNotice(input: PaymentNoticeInput): { subje
   const card = Boolean(input.captureId?.startsWith("I4U-"));
   const invoiceText = i4u ? INVOICE_I4U_TEXT : input.invoice === "issued" ? INVOICE_ISSUED_TEXT : INVOICE_MANUAL_TEXT;
   const invoiceColor = input.invoice === "manual" ? "#b91c1c" : "#166534";
-  const subject = `תשלום התקבל - ${i4u ? "המסמך כבר הופק" : "להפקת חשבונית"}: ${input.serviceName} · ${amount} ${symbol}`;
+  const subject = `תשלום התקבל - ${i4u ? "הקבלה כבר הופקה" : "להפקת קבלה"}: ${input.serviceName} · ${amount} ${symbol}`;
   const row = (label: string, value: string) =>
     `<tr><td style="padding:4px 12px 4px 0;color:#57534e">${label}</td><td style="padding:4px 0"><strong>${value}</strong></td></tr>`;
   const html = `<div dir="rtl" style="font-family:Arial,sans-serif;max-width:560px">
-<h2 style="margin:0 0 10px">${i4u ? "תשלום התקבל - אין צורך להפיק מסמך" : "תשלום התקבל - נדרשת חשבונית ללקוח"}</h2>
+<h2 style="margin:0 0 10px">${i4u ? "תשלום התקבל - אין צורך להפיק קבלה" : "תשלום התקבל - נדרשת קבלה ללקוח"}</h2>
 <table style="border-collapse:collapse;font-size:15px">
 ${row("סכום", `${e(amount)} ${e(currency)}`)}
 ${row("שירות", e(input.serviceName))}
@@ -94,7 +94,7 @@ ${row("לקוח", e(input.customerName?.trim() || "—"))}
 ${row("מייל הלקוח", e(input.customerEmail?.trim() || "—"))}
 ${row("תאריך ושעה (ישראל)", e(formatIsraelDateTime(input.paidAt)))}
 ${input.caseRef ? row("תיק באתר", e(input.caseRef)) : ""}
-<tr><td style="padding:4px 12px 4px 0;color:#57534e">${card ? "קבלה" : "חשבונית Morning"}</td><td style="padding:4px 0;color:${invoiceColor}"><strong>${invoiceText}</strong></td></tr>
+<tr><td style="padding:4px 12px 4px 0;color:#57534e">קבלה</td><td style="padding:4px 0;color:${invoiceColor}"><strong>${invoiceText}</strong></td></tr>
 </table>
 ${input.note ? `<p style="margin:12px 0 0">${e(input.note)}</p>` : ""}
 </div>`;

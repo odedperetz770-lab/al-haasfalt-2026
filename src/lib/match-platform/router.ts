@@ -173,9 +173,9 @@ export async function recordMatchPlatformPayment(
     to: SHELLY,
     subject:
       args.kind === "legal_29"
-        ? `[MATCH] בדיקת חוזה ${args.amountIls} ₪ מחיר סופי — להפקת חשבונית`
+        ? `[MATCH] בדיקת חוזה ${args.amountIls} ₪ מחיר סופי — להפקת קבלה`
         : args.kind === "candidate_card"
-          ? `[MATCH] תשלום סוכן ${args.amountIls} ₪ מחיר סופי — להפקת חשבונית`
+          ? `[MATCH] תשלום סוכן ${args.amountIls} ₪ מחיר סופי — להפקת קבלה`
           : `[MATCH] דרישת מעסיק ${args.amountIls} ₪ מחיר סופי שוטף+30`,
     html,
   });

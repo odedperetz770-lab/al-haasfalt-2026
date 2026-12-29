@@ -36,7 +36,7 @@ export const DEFAULT_SERVICE_PRICES: readonly PricedService[] = [
   { serviceId: "candidate_screening", labelHe: "סינון מועמדים (למועמד)", amountIls: PRICES.candidate_screening },
   { serviceId: "database_access", labelHe: "מאגר B2B לאזור", amountIls: PRICES.database_access },
   { serviceId: "match_candidate", labelHe: "MATCH — מחפש עבודה", amountIls: PRICES.match_candidate },
-  { serviceId: "match_employer", labelHe: "MATCH — מעסיק (חשבונית)", amountIls: PRICES.match_employer },
+  { serviceId: "match_employer", labelHe: "MATCH — מעסיק", amountIls: PRICES.match_employer },
   { serviceId: "driver_shield", labelHe: "מגן נהג", amountIls: PRICES.driver_shield },
   { serviceId: "goready", labelHe: "מגיעים מוכנים", amountIls: PRICES.goready },
   { serviceId: "small_claim_filing", labelHe: "הגשת תביעה קטנה", amountIls: PRICES.small_claim_filing },

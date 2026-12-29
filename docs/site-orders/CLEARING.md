@@ -42,4 +42,4 @@ Closing works at once, without a deploy. An order already paid is still complete
 An alert goes to Oded when a sum is wrong, an order is paid twice, a document is not a receipt, or a paid service did
 not open after five tries. Refunds are made by hand in Invoice4U.
 
-Do not set the Morning keys (`tax-invoice.ts`): it would issue a tax invoice, and a second document per payment.
+Morning was removed on 29.12.2026. Invoice4U is the only automatic issuer: receipts only, Oded is an exempt dealer.

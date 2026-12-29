@@ -313,7 +313,6 @@ import { PRICES } from "./config/prices";
 async function flatPriceIls(env: Env): Promise<number | null> {
   return env.DB ? (await getFlatPrice(env.DB, env)).amount : launchTestPriceIls(env);
 }
-import { issueTaxInvoiceReceipt } from "./lib/tax-invoice";
 import { DATABASE_CATEGORY_TAGS } from "./lib/database-categories";
 import { isCustomerVisible, requestView } from "./lib/request-status";
 import { caseLawFor, groundingLines } from "./lib/case-law";
@@ -518,11 +517,6 @@ export interface Env {
   PAYPAL_WEBHOOK_ID?: string;
   /** Optional pin: "live" or "sandbox". Unset = the environment is detected from the credentials. */
   PAYPAL_MODE?: string;
-  /** Morning (Green Invoice) API key id + secret: automatic חשבונית מס קבלה per verified capture. Unset = no invoices. */
-  MORNING_API_KEY_ID?: string;
-  MORNING_API_SECRET?: string;
-  /** Only "live" hits Morning production; default is Morning's sandbox. */
-  MORNING_MODE?: string;
   /** First-party payment test bypass code. Empty/unset disables the bypass entirely. */
   PAYMENT_TEST_BYPASS_CODE?: string;
   /** Local QA only (wrangler dev --var E2E_LOCAL_PAYPAL_SANDBOX:1): treat PayPal as sandbox without reaching PayPal. Production hosts stay refused by paymentBypassAllowed. Never set in production. */
@@ -3507,14 +3501,9 @@ async function handleAdminLaunchCheck(request: Request, env: Env): Promise<Respo
       ? "כבוי — כל שירות נגבה לפי המחיר שלו ב-/admin/prices."
       : `פעיל — ${flat.amount} ₪ לשירותים שמסומנים «לפי המחיר האחיד»${flat.source === "env" ? " (מוגדר במשתנה LAUNCH_TEST_PRICE_ILS)" : ""}. משנים ב-/admin/prices.`,
   );
-  const morningKeys = has(env.MORNING_API_KEY_ID) && has(env.MORNING_API_SECRET);
-  const morningLive = (env.MORNING_MODE ?? "").trim().toLowerCase() === "live";
-  add(
-    "תשלומים",
-    "חשבונית מס אוטומטית (Morning)",
-    morningKeys && morningLive ? "ok" : morningKeys ? "warn" : "fail",
-    morningKeys && morningLive ? "מפיק חשבונית מס קבלה לכל תשלום." : morningKeys ? "המפתחות קיימים אבל MORNING_MODE אינו live — חשבוניות בסביבת בדיקה." : "חסרים MORNING_API_KEY_ID / MORNING_API_SECRET — לא תופק חשבונית אוטומטית.",
-  );
+  const i4u = env as { I4U_API_KEY?: string; I4U_ENV?: string; I4U_DOCS?: string };
+  const i4uOk = has(i4u.I4U_API_KEY) && i4u.I4U_ENV === "live" && i4u.I4U_DOCS === "on";
+  add("תשלומים", "קבלה אוטומטית (Invoice4U)", i4uOk ? "ok" : "fail", i4uOk ? "מפיק קבלה לכל תשלום בכרטיס. על תשלום ב-PayPal שלי מפיקה קבלה ידנית." : "Invoice4U לא מוגדר במלואו. לא תופק קבלה אוטומטית.");
 
   // Email + AI + login
   add("תקשורת", "שליחת מיילים (Resend)", has(env.RESEND_API_KEY) ? "ok" : "fail", has(env.RESEND_API_KEY) ? `מוגדר${has(env.RESEND_FROM_EMAIL) ? ` · שולח: ${env.RESEND_FROM_EMAIL}` : ""}.` : "חסר — לקוחות ואתה לא תקבלו מיילים (אישורים, מסמכים, התראות).");
@@ -3644,7 +3633,7 @@ async function handleAdminBitConfirm(request: Request, env: Env): Promise<Respon
     await logEvent(env.DB, { requestId: id, serviceType, eventType: "ADMIN_ACTION", actorType: "admin", metadata: { action: "confirm_bit_payment", amount, ref } });
   }
   await activatePaidServiceRequest(env, request, id, "bit");
-  // Bit money is real: Shelly issues the invoice by hand (Morning issues only PayPal captures automatically).
+  // Bit money is real: Shelly issues the receipt by hand.
   await notifyBookkeeperOfPayment(env, {
     channel: "bit",
     orderRef: payRef,
@@ -12106,48 +12095,13 @@ async function submitRevision(
 }
 
 /**
- * Issues the Morning invoice-receipt for a verified capture; never throws into the payment path.
- * Returns "issued" when the invoice exists, "manual" when Shelly still has to issue it.
+ * Who issues the receipt of a verified payment. Card and Bit: Invoice4U already did, so nobody may issue a second one.
+ * PayPal: Shelly, by hand. Oded is an exempt dealer (עוסק פטור): receipts only.
  */
-async function issueInvoiceForCapturedOrder(
-  env: Env,
-  order: PayPalOrderDetails,
-  serviceRequestId: string | null,
-  itemName: string | null,
-): Promise<InvoiceNoticeStatus> {
-  if (!env.DB || order.status !== "COMPLETED") return "manual";
-  const amount = Number(order.amount?.value);
-  if (!Number.isFinite(amount) || amount <= 0) return "manual";
-  // Paid by card or Bit: Invoice4U issues the document itself, so nobody may issue a second one.
-  if (order.captureId?.startsWith("I4U-")) {
-    const row = await env.DB.prepare("SELECT note FROM clearing_orders WHERE id = ?").bind(order.id).first<{ note: string | null }>().catch(() => null);
-    return (env as { I4U_DOCS?: string }).I4U_DOCS === "on" && row && !(row.note ?? "").includes("לא הופקה קבלה") ? "invoice4u" : "manual";
-  }
-  try {
-    const sr = serviceRequestId ? await getServiceRequest(env.DB, serviceRequestId) : null;
-    const serviceId = (order.customId ?? "").split(":")[0] ?? "";
-    const description =
-      (sr ? SERVICE_DISPLAY_NAMES[serviceKeyFromType(sr.service_type)] : null) ?? serviceLabelHe(serviceId) ?? itemName ?? "שירותי על האספלט";
-    const result = await issueTaxInvoiceReceipt(env.DB, env, {
-      paypalOrderId: order.id,
-      customerName: sr?.contact_name || order.payerName || "לקוח מזדמן",
-      customerEmail: sr?.contact_email || order.payerEmail || null,
-      description,
-      amountIls: amount,
-      paidOn: new Date(),
-    });
-    if (result.status === "failed") {
-      await notifyOpsRecipients(env, {
-        subject: `חשבונית לא הופקה - הזמנת PayPal ${order.id}`,
-        html: `<div dir="rtl" style="font-family:sans-serif"><p>התשלום אומת (${escapeHtml(String(amount))} ₪) אבל Morning החזיר שגיאה. להפיק ידנית.</p><p>${escapeHtml(result.error)}</p></div>`,
-      }, OPS_PAYMENT_RECIPIENTS).catch(() => null);
-      return "manual";
-    }
-    return result.status === "not_configured" ? "manual" : "issued";
-  } catch (e) {
-    console.error("[tax-invoice] issue failed", e);
-    return "manual";
-  }
+async function receiptStatusOf(env: Env, order: Pick<PayPalOrderDetails, "id" | "captureId">): Promise<InvoiceNoticeStatus> {
+  if (!env.DB || !order.captureId?.startsWith("I4U-")) return "manual";
+  const row = await env.DB.prepare("SELECT note FROM clearing_orders WHERE id = ?").bind(order.id).first<{ note: string | null }>().catch(() => null);
+  return (env as { I4U_DOCS?: string }).I4U_DOCS === "on" && row && !(row.note ?? "").includes("לא הופקה קבלה") ? "invoice4u" : "manual";
 }
 
 /**
@@ -12213,7 +12167,6 @@ async function recoverBookkeeperNotice(env: Env, orderId: string): Promise<void>
     const linked = row.service_request_id ? String(row.service_request_id) : null;
     const asOrder = { id: orderId, status: "COMPLETED", customId: raw.customId, payerName: raw.payerName, payerEmail: raw.payerEmail } as PayPalOrderDetails;
     const who = await paymentNoticeCustomer(env, asOrder, linked);
-    const doc = await env.DB.prepare("SELECT status FROM tax_documents WHERE paypal_order_id = ?").bind(orderId).first<{ status: string }>().catch(() => null);
     await notifyBookkeeperOfPayment(env, {
       channel: "paypal",
       orderRef: orderId,
@@ -12223,7 +12176,7 @@ async function recoverBookkeeperNotice(env: Env, orderId: string): Promise<void>
       captureId: row.paypal_capture_id ? String(row.paypal_capture_id) : null,
       customerName: who.name,
       customerEmail: who.email,
-      invoice: doc?.status === "ISSUED" ? "issued" : "manual",
+      invoice: await receiptStatusOf(env, { id: orderId, captureId: row.paypal_capture_id ? String(row.paypal_capture_id) : undefined }),
       caseRef: linked,
     });
   } catch (e) {
@@ -12558,7 +12511,7 @@ async function handleOrderReturn(request: Request, env: Env, ctx?: ExecutionCont
       "order_return_capture",
       order,
     );
-    const invoice = await issueInvoiceForCapturedOrder(env, order, null, label);
+    const invoice = await receiptStatusOf(env, order);
     await notifyBookkeeperOfPayment(env, {
       channel: "paypal",
       orderRef: order.id,
@@ -12661,7 +12614,7 @@ async function handleConfirmPayPalCapture(request: Request, env: Env, ctx?: Exec
     order,
   );
   if (verifiedCompleted) {
-    const invoice = await issueInvoiceForCapturedOrder(env, order, linkedRequestId, typeof body.itemName === "string" ? body.itemName : null);
+    const invoice = await receiptStatusOf(env, order);
     // Every real capture tells Shelly once (database access, legal-tech, GoReady, match and plain orders alike).
     const who = await paymentNoticeCustomer(env, order, linkedRequestId);
     await notifyBookkeeperOfPayment(env, {
@@ -12971,7 +12924,7 @@ async function handlePayPalWebhook(request: Request, env: Env, ctx?: ExecutionCo
     { ...order, webhookEventId: event.id ?? null, webhookEventType: event.event_type },
   );
 
-  const invoice = await issueInvoiceForCapturedOrder(env, order, linkedRequestId, null);
+  const invoice = await receiptStatusOf(env, order);
 
   if (linkedRequestId) {
     try {

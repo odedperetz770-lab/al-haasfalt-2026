@@ -1,6 +1,5 @@
 import { jaroWinkler, fuzzyBusinessSimilarity, FUZZY_DUPLICATE_THRESHOLD } from "./business-database/deduplication.ts";
 import { signQuickApprovePath, verifyQuickApprove, isQuickApprovable, QUICK_APPROVE_TTL_MS } from "./quick-approve.ts";
-import { buildMorningDocumentBody, morningConfigured } from "./tax-invoice.ts";
 
 function assert(cond: unknown, message: string) {
   if (!cond) throw new Error(message);
@@ -34,18 +33,3 @@ assert((await verifyQuickApprove(secret, id, String(Number(exp) + 1), sig, now))
 assert((await verifyQuickApprove(secret, id, exp, sig, now + QUICK_APPROVE_TTL_MS + 1)) === "expired", "expires");
 assert((await verifyQuickApprove("", id, exp, sig, now)) === "invalid", "no secret, no approvals");
 assert(isQuickApprovable("driver_shield") && !isQuickApprovable("cv_polish"), "approvable types");
-
-// Morning invoice body: tax invoice-receipt, VAT-inclusive 5 ILS, PayPal payment line.
-const body = buildMorningDocumentBody({
-  paypalOrderId: "ORDER1",
-  customerName: "יוסי",
-  customerEmail: "y@example.com",
-  description: "מגן נהג",
-  amountIls: 5,
-  paidOn: new Date("2026-10-01T09:00:00Z"),
-}) as { type: number; income: { price: number; vatType: number }[]; payment: { price: number; date: string }[]; client: { emails: string[] } };
-assert(body.type === 320, "חשבונית מס קבלה");
-assert(body.income[0].price === 5 && body.income[0].vatType === 1, "5 ILS, final price");
-assert(body.payment[0].price === 5 && body.payment[0].date === "2026-10-01", "payment line");
-assert(body.client.emails[0] === "y@example.com", "emailed to customer");
-assert(!morningConfigured({}), "off without keys");

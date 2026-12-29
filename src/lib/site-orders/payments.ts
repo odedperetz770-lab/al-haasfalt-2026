@@ -9,7 +9,7 @@
  */
 import { pulses } from "../../data/business-website.ts";
 import { PAYMENT_FOR, pulseOf, refundablePulse, STAGES } from "../../data/site-order.ts";
-import { createInvoice4uCheckout, findInvoice4uCharge, invoice4uMethods, invoice4uReady, RECEIPT, type Invoice4uEnv } from "../invoice4u.ts";
+import { createInvoice4uCheckout, findInvoice4uCharge, invoice4uMethods, invoice4uReady, isReceipt, type Invoice4uEnv } from "../invoice4u.ts";
 import { advance, logEvent, type Db, type OrderRow, type PaymentRow } from "./db.ts";
 
 export const METHODS = [
@@ -66,7 +66,7 @@ const invoice4u = (env: PaymentEnv): PaymentProvider => ({
     const c = await findInvoice4uCharge(env, { traceId: payment.ref ?? "", openedAt: payment.created_at, now: Date.parse(now) });
     if (!c) return { paid: false, amount: 0, currency: "ILS" };
     const warning =
-      env.I4U_DOCS === "on" && c.documentType !== RECEIPT
+      env.I4U_DOCS === "on" && !isReceipt(c.documentType)
         ? c.documentType === null ? "התשלום עבר, אבל לא הופקה קבלה" : `הופק מסמך מסוג ${c.documentType} במקום קבלה. עוסק פטור לא מוציא חשבונית מס`
         : undefined;
     return { paid: true, amount: c.amount, currency: c.currency, warning };

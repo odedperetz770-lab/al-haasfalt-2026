@@ -9,7 +9,7 @@
  * exactly what it was. An order already opened here is still completed after the switch is turned off.
  */
 import { isAdminAuthorized } from "./admin-session.ts";
-import { createInvoice4uCheckout, findInvoice4uCharge, invoice4uMethods, invoice4uReady, invoice4uReference, RECEIPT, type Invoice4uEnv } from "./invoice4u.ts";
+import { createInvoice4uCheckout, findInvoice4uCharge, invoice4uMethods, invoice4uReady, invoice4uReference, isReceipt, type Invoice4uEnv } from "./invoice4u.ts";
 import { checkRateLimit, clientIp, RATE_LIMIT_MESSAGE } from "./rate-limit-d1.ts";
 import { DEFAULT_SERVICE_PRICES } from "./service-prices.ts";
 import { esc } from "./site-orders/emails.ts";
@@ -64,6 +64,11 @@ async function tables(db: Db) {
 const byId = (db: Db, id: string) => db.prepare(`SELECT * FROM clearing_orders WHERE id = ?`).bind(id).first<OrderRow>();
 const setting = async (db: Db, name: string) => (await db.prepare(`SELECT value FROM clearing_settings WHERE name = ?`).bind(name).first<{ value: string }>())?.value ?? "";
 const serviceOf = (customId: string) => customId.split(":")[0];
+/** The service name as the buyer knows it. It is printed on the receipt. */
+const titleOf = (o: { custom_id: string; description: string }) => {
+  const n = Number(/ x(\d+)$/.exec(o.description)?.[1] ?? 1);
+  return (DEFAULT_SERVICE_PRICES.find((s) => s.serviceId === serviceOf(o.custom_id))?.labelHe ?? o.description) + (n > 1 ? `, כמות ${n}` : "");
+};
 const ORDER_ID = /^[A-Z0-9]{10,32}$/;
 
 /** The site's own payments table says whether the service was really opened; nothing here guesses it. */
@@ -98,7 +103,7 @@ async function check(env: ClearingEnv, order: OrderRow, now: Date): Promise<Orde
     const mine = await db.prepare(`UPDATE clearing_attempts SET charged = 1 WHERE trace_id = ? AND charged = 0`).bind(a.trace_id).run();
     if (!mine.meta?.changes) continue;
     const wrong = c.currency !== "ILS" || Math.abs(c.amount - order.amount) > 0.05;
-    const doc = env.I4U_DOCS === "on" && c.documentType !== RECEIPT ? (c.documentType === null ? "לא הופקה קבלה" : `הופק מסמך מסוג ${c.documentType} במקום קבלה`) : null;
+    const doc = env.I4U_DOCS === "on" && !isReceipt(c.documentType) ? (c.documentType === null ? "לא הופקה קבלה" : `הופק מסמך מסוג ${c.documentType} במקום קבלה`) : null;
     if (wrong) await addNote(db, order.id, `נגבו ${c.amount} ${c.currency} במקום ${order.amount} ₪. השירות לא נפתח`);
     else {
       const first = await db.prepare(`UPDATE clearing_orders SET charged_at = ?, payment_id = ? WHERE id = ? AND charged_at IS NULL`).bind(now.toISOString(), c.paymentId || a.trace_id, order.id).run();
@@ -197,7 +202,7 @@ async function open(request: Request, url: URL, env: ClearingEnv, now: Date): Pr
   if (!o.charged_at) o = await check(env, o, now);
   if (o.charged_at) return fail("ההזמנה הזו כבר שולמה. רעננו את העמוד.", 409);
   await db.prepare(`UPDATE clearing_orders SET name = ?, email = ? WHERE id = ?`).bind(name, email, id).run();
-  const page = await createInvoice4uCheckout(env, { amount: o.amount, description: o.description, reference: id, name, phone, email, method, returnUrl: `${url.origin}${back}?clearing=${id}`, callbackUrl: `${url.origin}${API}/callback` });
+  const page = await createInvoice4uCheckout(env, { amount: o.amount, description: titleOf(o), reference: id, name, phone, email, method, returnUrl: `${url.origin}${back}?clearing=${id}`, callbackUrl: `${url.origin}${API}/callback` });
   await db.prepare(`INSERT INTO clearing_attempts (trace_id, order_id, method, opened_at) VALUES (?, ?, ?, ?)`).bind(page.traceId, id, method, now.toISOString()).run();
   return json({ ok: true, url: page.url });
 }
@@ -258,6 +263,6 @@ async function adminPage(request: Request, url: URL, env: ClearingEnv): Promise<
 <p><strong>מתג ראשי:</strong> ${on ? "פתוח" : "סגור"}. כשהוא סגור, כל השירותים חוזרים ל-PayPal מיד.</p>${flip("site", on, "כל האתר")}</div>
 <h2>שירותים</h2><p>פותחים שירות אחרי שבדקתם אותו. "אומת" מופיע אחרי תשלום אחד שעבר ופתח את השירות.</p>
 <table><tr><th>שירות</th><th>מחיר</th><th>אומת</th><th></th></tr>${DEFAULT_SERVICE_PRICES.map((s) => `<tr><td>${esc(s.labelHe)}</td><td>${s.amountIls} ₪</td><td>${ok.has(s.serviceId) ? "כן" : ""}</td><td>${flip(`service:${s.serviceId}`, set.get(`service:${s.serviceId}`) === "on", esc(s.labelHe))}</td></tr>`).join("")}</table>
-<h2>תשלומים אחרונים</h2>${paid.length ? `<table>${paid.map((o) => `<tr><td>${when(o.created_at)}</td><td>${esc(o.description)}</td><td>${o.amount} ₪</td><td>${esc(o.name ?? "")}</td><td>${o.note ? `<strong>${esc(o.note)}</strong>` : o.delivered ? "שולם ונפתח" : "שולם, השירות נפתח עכשיו"}</td></tr>`).join("")}</table>` : "<p>עוד אין.</p>"}`;
+<h2>תשלומים אחרונים</h2>${paid.length ? `<table>${paid.map((o) => `<tr><td>${when(o.created_at)}</td><td>${esc(titleOf(o))}</td><td>${o.amount} ₪</td><td>${esc(o.name ?? "")}</td><td>${o.note ? `<strong>${esc(o.note)}</strong>` : o.delivered ? "שולם ונפתח" : "שולם, השירות נפתח עכשיו"}</td></tr>`).join("")}</table>` : "<p>עוד אין.</p>"}`;
   return new Response(`<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>סליקה</title><style>*{box-sizing:border-box}body{margin:0;color:#222120;font:17px/1.55 Assistant,Arial,sans-serif}main{max-width:980px;margin:auto;padding:28px 16px 80px}h1{margin:0 0 16px;font-size:34px}h2{margin:40px 0 6px}.now{padding:20px 24px;background:#e4e3de;border-top:4px solid #222120}p{margin:0 0 12px}table{width:100%;border-collapse:collapse}td,th{padding:10px 8px;border-top:1px solid #cfcdc6;text-align:start}button{min-height:44px;padding:0 18px;border:2px solid #3f4a28;border-radius:6px;background:#fff;color:#3f4a28;font:inherit;font-weight:700;cursor:pointer}button.on{background:#3f4a28;color:#fff}form{margin:0}@media(max-width:640px){th{display:none}td{display:inline-block;border:0;padding:4px 6px}tr{display:block;padding:12px 0;border-top:1px solid #cfcdc6}}</style></head><body><main>${body}</main></body></html>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }

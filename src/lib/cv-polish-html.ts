@@ -381,7 +381,7 @@ export function renderAdminDashboard(
   const opsSection = `
     <div class="card" style="border-right:4px solid #24282C">
       <h2 style="margin-top:0">מיילים תפעוליים</h2>
-      <p class="muted">בקשות חדשות והתראות מערכת נשלחות לעודד. שלי מקבלת רק התראות על תשלום מאומת (להפקת חשבונית). מייל ללקוח נשאר ללקוח בלבד.</p>
+      <p class="muted">בקשות חדשות והתראות מערכת נשלחות לעודד. שלי מקבלת רק התראות על תשלום מאומת (להפקת קבלה). מייל ללקוח נשאר ללקוח בלבד.</p>
       <p><strong>עודד:</strong> ${escapeHtml(ODED_OPS_EMAIL)}</p>
       <p><strong>שלי (תשלומים בלבד):</strong> ${escapeHtml(SHELLY_GMAIL)}</p>
       <p>${led(Boolean(systemStatus?.resendConfigured), systemStatus?.resendConfigured ? "Resend מוגדר" : "חסר RESEND_API_KEY")}</p>

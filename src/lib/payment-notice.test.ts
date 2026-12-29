@@ -56,7 +56,7 @@ assert(manual.html.includes("הלקוח סגר את הדף"), "note shown");
 
 {
   const n = buildBookkeeperPaymentNotice({ amount: "29.00", currency: "ILS", serviceName: "בצומת החלטות", orderRef: "5AC64556VK5608923", captureId: "I4U-1", paidAt: new Date(), invoice: "invoice4u" });
-  assert(!n.subject.includes("להפקת חשבונית") && !n.html.includes("Morning") && !n.html.includes("PayPal"), "an Invoice4U payment must not ask for a second document");
-  assert(n.html.includes("לא להפיק מסמך נוסף"), "an Invoice4U payment says the document exists");
+  assert(!n.subject.includes("להפקת קבלה") && !n.html.includes("Morning") && !n.html.includes("PayPal"), "an Invoice4U payment must not ask for a second document");
+  assert(n.html.includes("לא להפיק קבלה נוספת"), "an Invoice4U payment says the document exists");
 }
 console.log("payment-notice tests passed");

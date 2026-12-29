@@ -16,14 +16,14 @@ const DB: any = {
 };
 let seq = 0, trace = 0, paypalLookups = 0;
 const log: any[] = [];
-let sentSum = 0;
+let sentSum = 0, sentDoc: any[] = [];
 let returnUrl = "";
 globalThis.fetch = (async (url: any, init: any) => {
   const u = String(url), J = (b: unknown) => new Response(JSON.stringify(b), { headers: { "Content-Type": "application/json" } });
   if (u.includes("/oauth2/token")) return J({ access_token: "t", expires_in: 3000 });
   if (u.endsWith("/v2/checkout/orders")) return J({ id: `ORDER${String(++seq).padStart(12, "0")}`, links: [] });
   if (u.includes("/v2/checkout/orders/")) { paypalLookups++; return J({ id: "x", status: "CREATED", purchase_units: [{}] }); }
-  if (u.endsWith("ProcessApiRequestV2")) { const r = JSON.parse(init.body).request; sentSum = r.Sum; returnUrl = r.ReturnUrl; return J({ d: { Errors: null, ClearingRedirectUrl: "https://pay.test/x", OpenInfo: [{ Key: "ClearingTraceId", Value: `T${++trace}` }] } }); }
+  if (u.endsWith("ProcessApiRequestV2")) { const r = JSON.parse(init.body).request; sentSum = r.Sum; sentDoc = [r.Description, r.DocHeadline]; returnUrl = r.ReturnUrl; return J({ d: { Errors: null, ClearingRedirectUrl: "https://pay.test/x", OpenInfo: [{ Key: "ClearingTraceId", Value: `T${++trace}` }] } }); }
   if (u.endsWith("GetClearingLogByParams")) return J({ d: log });
   throw new Error(u);
 }) as any;
@@ -125,6 +125,21 @@ for (let i = 0; i < 9; i++) { later(4); await runClearingSweep(env, deps); }
 assert.equal(delivered.length, 5);
 assert.equal(mails.length, 2, "one alert per order");
 assert.ok(String(sqlite.prepare("SELECT note FROM clearing_orders WHERE id = ?").get(o3.id)!.note).includes("השירות לא נפתח"));
+
+// the document: the service name in Hebrew; the exempt dealer's receipt (logged as 0) is fine, a tax invoice or nothing is not
+env.I4U_DOCS = "on";
+for (const [i, [doc, note]] of ([[0, null], [2, null], [3, "מסמך מסוג 3"], [null, "לא הופקה קבלה"]] as const).entries()) {
+  const x = await createCheckoutOrder(env, { amount: "25.00", currency: "ILS", description: i ? "doc_document x1" : "doc_document x2", customId: "doc_document:1::::p20261203" });
+  sqlite.prepare("UPDATE clearing_orders SET created_at = ? WHERE id = ?").run(clock.toISOString(), x.id);
+  assert.equal((await handleClearing(new Request(O + "/api/clearing/open", { method: "POST", headers: { Origin: O, "CF-Connecting-IP": "2.2.2.2" }, body: JSON.stringify({ orderId: x.id, ...who }) }), env, deps))!.status, 200);
+  const name = "כל מכתב ומכתב" + (i ? "" : ", כמות 2");
+  assert.deepEqual(sentDoc, [name, name]);
+  charge(`T${trace}`, 25, doc === null ? {} : { IsDocumentCreated: true, CreateDocumentType: doc });
+  await call("GET", `/api/clearing/status?id=${x.id}`);
+  const got = sqlite.prepare("SELECT note FROM clearing_orders WHERE id = ?").get(x.id)!.note as string | null;
+  assert.ok(note ? got?.includes(note) : got === null, String(got));
+}
+env.I4U_DOCS = undefined;
 
 // turned off: new payments go to PayPal at once, money already taken still counts
 await flip("site", "off");
