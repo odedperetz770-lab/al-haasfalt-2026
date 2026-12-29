@@ -8,6 +8,7 @@ import { allServices } from "../../data/services.ts";
 import { NAV_LINKS } from "../../consts.ts";
 import { DOC_MODULES, DOCS_HUB_HREF, DOCS_SECTION_NAME } from "../documents-hub.ts";
 import { EVIDENCE_TRANSCRIPT_LIVE } from "../evidence-transcript.ts";
+import { BW_LISTED, BW_PATH } from "../../data/business-website.ts";
 import { isPausedRoute } from "../next-steps.ts";
 import { MATCH_ENABLED, isMatchHref } from "../match-visibility.ts";
 
@@ -22,6 +23,7 @@ export interface ServiceSource {
 /** Real pages that stay out of every list until their flag is switched on. */
 export const HIDDEN_BY_FLAG: Record<string, boolean> = {
   "/services/evidence-transcript/": !EVIDENCE_TRANSCRIPT_LIVE,
+  [BW_PATH]: !BW_LISTED,
 };
 
 export function normalizeHref(href: string): string {

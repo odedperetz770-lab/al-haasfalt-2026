@@ -149,7 +149,7 @@ export function processSmallClaimOrDefense(
   const fmtExhibitRef = (raw?: string): string => {
     const s = String(raw || "").trim().replace(/^נספח\s*[:：]\s*/, "");
     if (!s) return "";
-    return /^נספח\b/.test(s) ? ` (${s})` : ` (נספח ${s})`;
+    return /^נספח(?:\s|$)/.test(s) ? ` (${s})` : ` (נספח ${s})`;
   };
 
   // Section 2: Local Jurisdiction (Claimant in court claim)
@@ -172,7 +172,7 @@ export function processSmallClaimOrDefense(
     if (item.doc_ref && item.doc_ref.trim()) {
       const cleanRef = item.doc_ref.trim().replace(/^נספח\s*[:：]\s*/, "");
       exhibitRows.push({
-        ref: /^נספח\b/.test(cleanRef) ? cleanRef : `נספח ${cleanRef}`,
+        ref: /^נספח(?:\s|$)/.test(cleanRef) ? cleanRef : `נספח ${cleanRef}`,
         date: ilDate || "—",
         desc: item.event,
       });

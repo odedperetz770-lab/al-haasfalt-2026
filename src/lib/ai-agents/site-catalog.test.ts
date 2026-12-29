@@ -49,6 +49,7 @@ const cases: Array<[string, string, ("legal" | "agent" | "employer")?]> = [
   ["צריך הודעה על תנאי עבודה", "doc_conditions", "employer"],
   ["אני צריך הגהה לטקסט", "doc_proofread"],
   ["צריך מאמר לבלוג", "doc_article"],
+  ["כמה עולה לבנות אתר תדמית לעסק", "business_website"],
 ];
 for (const [text, expected, audience] of cases.filter(([, cat]) => MATCH_ENABLED || !cat.startsWith("match_"))) {
   const got = matchCatalog(text, audience)?.category;

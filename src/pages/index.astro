@@ -142,15 +142,22 @@ const homeGraphSchema = {
     {
       "@type": "ProfessionalService",
       "@id": "https://al-haasfalt.com/#organization",
-      name: "על האספלט - הבית של סוכני השטח בישראל",
-      alternateName: ["על האספלט", "על האספלט עודד פרץ", "al-haasfalt"],
+      name: "על האספלט",
+      alternateName: [
+        "על האספלט עודד פרץ",
+        "על האספלט - הבית של סוכני השטח בישראל",
+        "אספלט שטח",
+        "אספלט ליגל",
+        "Al HaAsfalt",
+        "al-haasfalt.com",
+      ],
       description:
-        "על האספלט — מרכז כלים, מסמכים והסכמים, הרצאה למכירות שטח ומאגרים מקצועיים לסוכני שטח ולעסקים בישראל. עודד פרץ.",
+        "על האספלט — מרכז כלים דיגיטליים בשירות עצמי, הרצאה למכירות שטח, אתרי תדמית לעסקים, קורות חיים, תביעה קטנה ומאגר עסקים B2B בישראל. מייסד: עודד פרץ.",
       url: "https://al-haasfalt.com",
       founder: { "@id": "https://al-haasfalt.com/#founder" },
       email: "info@al-haasfalt.com",
       logo: "https://al-haasfalt.com/favicon.svg",
-      image: "https://al-haasfalt.com/images/hero/og-default.jpg",
+      image: "https://al-haasfalt.com/og/default.jpg",
       address: {
         "@type": "PostalAddress",
         addressCountry: "IL",
@@ -162,6 +169,58 @@ const homeGraphSchema = {
         { "@type": "AdministrativeArea", name: "צפון הארץ" },
         { "@type": "AdministrativeArea", name: "דרום הארץ והשפלה" },
       ],
+      hasOfferCatalog: {
+        "@type": "OfferCatalog",
+        name: "שירותי על האספלט",
+        itemListElement: [
+          {
+            "@type": "Offer",
+            itemOffered: {
+              "@type": "Service",
+              name: "על האספלט: מכירות שטח שבונות יחסים — הרצאה לצוותים",
+              url: "https://al-haasfalt.com/services/lectures/",
+            },
+          },
+          ...(BW_LISTED
+            ? [
+                {
+                  "@type": "Offer",
+                  price: String(OFFER.basePrice),
+                  priceCurrency: "ILS",
+                  itemOffered: {
+                    "@type": "Service",
+                    name: "אתר תדמית לעסק בבעלות מלאה",
+                    url: "https://al-haasfalt.com/services/business-website/",
+                  },
+                },
+              ]
+            : []),
+          {
+            "@type": "Offer",
+            itemOffered: {
+              "@type": "Service",
+              name: "כתיבת ושדרוג קורות חיים מותאמים ל-ATS",
+              url: "https://al-haasfalt.com/services/cv/",
+            },
+          },
+          {
+            "@type": "Offer",
+            itemOffered: {
+              "@type": "Service",
+              name: "מחולל כתב תביעה קטנה להגשה עצמאית בנט המשפט",
+              url: "https://al-haasfalt.com/services/small-claim-filing/",
+            },
+          },
+          {
+            "@type": "Offer",
+            itemOffered: {
+              "@type": "Dataset",
+              name: "מאגר עסקים B2B בישראל לפי ענף וטריטוריה",
+              url: "https://al-haasfalt.com/database/",
+            },
+          },
+        ],
+      },
       sameAs: [
         "https://www.facebook.com/profile.php?id=61568478185680",
         "https://www.linkedin.com/in/oded-peretz-535610257/",
@@ -172,9 +231,16 @@ const homeGraphSchema = {
       "@id": "https://al-haasfalt.com/#website",
       url: "https://al-haasfalt.com/",
       name: "על האספלט",
-      alternateName: ["על האספלט", "על האספלט עודד פרץ", "al-haasfalt"],
+      alternateName: [
+        "על האספלט עודד פרץ",
+        "אספלט שטח",
+        "אספלט ליגל",
+        "Al HaAsfalt",
+        "al-haasfalt",
+      ],
       inLanguage: "he-IL",
       publisher: { "@id": "https://al-haasfalt.com/#organization" },
+      hasPart: { "@id": "https://al-haasfalt.com/#site-navigation" },
       potentialAction: {
         "@type": "SearchAction",
         target: {
@@ -186,21 +252,79 @@ const homeGraphSchema = {
       },
     },
     {
+      "@type": "ItemList",
+      "@id": "https://al-haasfalt.com/#site-navigation",
+      name: "ניווט ראשי — על האספלט",
+      itemListElement: [
+        {
+          "@type": "SiteNavigationElement",
+          position: 1,
+          name: "הרצאה למכירות שטח — עודד פרץ",
+          url: "https://al-haasfalt.com/services/lectures/",
+        },
+        ...(BW_LISTED
+          ? [
+              {
+                "@type": "SiteNavigationElement",
+                position: 2,
+                name: "אתר תדמית לעסק",
+                url: "https://al-haasfalt.com/services/business-website/",
+              },
+            ]
+          : []),
+        {
+          "@type": "SiteNavigationElement",
+          position: BW_LISTED ? 3 : 2,
+          name: "קורות חיים ובדיקת ATS",
+          url: "https://al-haasfalt.com/services/cv/",
+        },
+        {
+          "@type": "SiteNavigationElement",
+          position: BW_LISTED ? 4 : 3,
+          name: "הגשת תביעה קטנה",
+          url: "https://al-haasfalt.com/services/small-claim-filing/",
+        },
+        {
+          "@type": "SiteNavigationElement",
+          position: BW_LISTED ? 5 : 4,
+          name: "מאגר עסקים B2B",
+          url: "https://al-haasfalt.com/database/",
+        },
+        {
+          "@type": "SiteNavigationElement",
+          position: BW_LISTED ? 6 : 5,
+          name: "אודות עודד פרץ",
+          url: "https://al-haasfalt.com/about/",
+        },
+        {
+          "@type": "SiteNavigationElement",
+          position: BW_LISTED ? 7 : 6,
+          name: "הבלוג — ידע מהשטח",
+          url: "https://al-haasfalt.com/blog/",
+        },
+      ],
+    },
+    {
       "@type": "Person",
       "@id": "https://al-haasfalt.com/#founder",
       name: "עודד פרץ",
       url: "https://al-haasfalt.com/about/",
+      image: "https://al-haasfalt.com/images/lectures/oded-peretz.jpg",
       jobTitle: "מייסד 'על האספלט', מנהל מכירות מסחרי ומרצה",
       description:
         "25 שנה על האספלט במכירות שטח וניהול מסחרי; מייסד פורטל השירותים הדיגיטליים, הכלים והמסמכים 'על האספלט'.",
       knowsAbout: [
         "מכירות שטח B2B",
         "סוכני שטח",
+        "אתרי תדמית לעסקים",
         "קורות חיים וקריירה",
         "הסכמים מסחריים",
       ],
       worksFor: { "@id": "https://al-haasfalt.com/#organization" },
-      sameAs: ["https://www.linkedin.com/in/oded-peretz-535610257/"],
+      sameAs: [
+        "https://www.facebook.com/profile.php?id=61568478185680",
+        "https://www.linkedin.com/in/oded-peretz-535610257/",
+      ],
     },
   ],
 };

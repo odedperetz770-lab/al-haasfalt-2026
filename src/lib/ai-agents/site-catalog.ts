@@ -96,6 +96,7 @@ const ROUTING: RoutingRow[] = [
   { category: "employer_contract", audience: "employer", name: "חוזה לסוכן החדש", href: "/services/contract-construction/?requestedBy=employer", why: "מחתימים סוכן חדש: טיוטת חוזה שטח שנבדקה מול דיני העבודה.", keywords: ["להחתים", "חוזה לסוכן", "חוזה העסקה", "הסכם העסקה"] },
   { category: "b2b_database_employer", audience: "employer", name: "מאגר B2B לעסקים", href: "/database/", why: "מיפוי עסקים ונקודות מכירה בטריטוריה — לתכנון מערך השטח.", keywords: ["מיפוי", "טריטוריות", "נקודות מכירה", "מאגר עסקים"] },
   { category: "lectures", audience: "employer", name: "הרצאה לצוות מכירות שטח", href: "/services/lectures/", why: "רוצים לחזק את הצוות: הרצאה על מה שקורה באמת בקו השטח.", keywords: ["הרצאה", "כנס", "ישיבת צוות", "הדרכה לצוות"] },
+  { category: "business_website", audience: "employer", name: "אתר תדמית לעסק", href: "/services/business-website/", standalone: true, why: "אתר תדמית ברמה קולנועית לעסק קטן או עצמאי ב-1,199 ₪ מחיר סופי (ב-3 פעימות, ללא מנוי חודשי), כולל שנתיים דומיין ואחסון בבעלות מלאה.", keywords: ["אתר תדמית", "בניית אתר", "אתר לעסק", "להקים אתר", "אתרי תדמית", "דומיין לעסק"] },
 ];
 
 /** Visible source links that no ROUTING row covers (the coverage test must find none). */

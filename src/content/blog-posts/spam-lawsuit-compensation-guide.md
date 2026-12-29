@@ -62,7 +62,7 @@ flowchart TD
 
 סעיף 63 ל*חוק בתי המשפט* קובע כי בבית המשפט לתביעות קטנות **חל איסור על ייצוג על ידי עורכי דין** (אלא ברשות מיוחדת מבית המשפט מטעמים חריגים). ההליך נועד במיוחד לאזרחים ולצרכנים כדי לאפשר להם לממש את זכויותיהם בצורה מהירה, פשוטה וללא עלויות שכר טרחה כבדות.
 
-אגרת בית המשפט לתביעות קטנות עומדת על 1% בלבד מסכום התביעה (מינימום כ-50 ₪), ובמקרה של זכייה, השופט מחייב את המפרסם להחזיר לכם גם את האגרה וגם הוצאות משפט.
+אגרת בית המשפט לתביעות קטנות עומדת על 1% בלבד מסכום התביעה (מינימום כ-50 ₪, ואפשר לבדוק את הסכום המדויק מראש ב[מחשבון אגרת תביעה קטנה](/tools/small-claims-fee/)), ובמקרה של זכייה, השופט מחייב את המפרסם להחזיר לכם גם את האגרה וגם הוצאות משפט.
 
 ---
 
@@ -77,16 +77,20 @@ flowchart TD
 
 ---
 
-<div class="p-6 my-8 rounded-3xl bg-gradient-to-r from-blue-900 to-slate-900 text-white shadow-xl text-center">
-  <span class="text-3xl block mb-2">📱 ➔ ⚖️</span>
-  <h3 class="text-xl font-black mb-2 text-amber-400">קיבלתם הודעות ספאם ללא הסכמה? אל תמחקו – תבעו!</h3>
-  <p class="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto mb-4 leading-relaxed">
-    הפיקו כתב תביעה קטנה מנומק ומעומד A4 לפי סעיף 30א לחוק התקשורת בתוך 5 דקות בלבד.
+<div class="p-6 my-8 rounded-2xl border border-[#C5CEB0] border-r-4 border-r-[#3F4A28] bg-[#FFFBF4] text-[#222120] shadow-xs text-right">
+  <h3 class="text-xl font-black mb-2 text-[#222120]">קיבלתם הודעות ספאם ללא הסכמה? אל תמחקו את הצילומים</h3>
+  <p class="text-sm text-[#3F3832] mb-4 leading-relaxed">
+    אפשר להתחיל במכתב דרישה מסודר למפרסם, או לערוך טיוטת כתב תביעה קטנה ממוספרת עם נספחים להגשה עצמאית בנט המשפט (כלי שירות עצמי, לא ייעוץ משפטי).
   </p>
-  <a href="/services/legal-tech/#tab-generator" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm transition-all shadow-md no-underline">
-    <span>להפקת כתב תביעת ספאם (28 ₪ מחיר סופי)</span>
-    <span>←</span>
-  </a>
+  <div class="flex flex-wrap items-center gap-3">
+    <a href="/services/small-claim-filing/" class="inline-flex min-h-11 items-center gap-2 px-5 py-2.5 rounded-lg bg-[#3F4A28] hover:bg-[#2B331B] text-white font-extrabold text-sm transition-colors no-underline">
+      <span>לכתיבת כתב תביעה קטנה (49 ₪ מחיר סופי)</span>
+      <span>←</span>
+    </a>
+    <a href="/services/consumer/spam/" class="inline-flex min-h-11 items-center gap-2 px-4 py-2.5 rounded-lg border border-[#3F4A28] bg-white hover:bg-[#EEF0E6] text-[#2B331B] font-bold text-sm transition-colors no-underline">
+      <span>למכתב דרישה על ספאם (25 ₪ מחיר סופי)</span>
+    </a>
+  </div>
 </div>
 
 ---

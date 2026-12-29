@@ -1,11 +1,13 @@
 ---
 import { priceLabel } from "../config/prices";
+import { BW_LISTED, BW_PATH, OFFER, START_PATH } from "../data/business-website";
 import databaseCounts from "../data/database_counts.json";
 
 export type CtaOverride =
   | "cv"
   | "lectures"
   | "database"
+  | "business-website"
   | "small-claim"
   | "driver-shield"
   | "employer-claim"
@@ -15,6 +17,7 @@ export type CtaOverride =
 export type ResolvedCtaCategory =
   | "lectures"
   | "database"
+  | "business-website"
   | "cv"
   | "executive-cv"
   | "small-claim"
@@ -42,9 +45,15 @@ const totalBusinesses = Number(databaseCounts.total || 8942).toLocaleString("he-
 
 function detectCategory(): ResolvedCtaCategory | null {
   if (cta === "none") return null;
+  if (cta === "business-website" && !BW_LISTED) return "database";
   if (cta) return cta;
 
   const hay = `${title} ${labels.join(" ")}`.toLowerCase();
+
+  // 0. Business Website / Small Business Digital Presence
+  if (BW_LISTED && /אתר תדמית|בניית אתר|דומיין לעסק|אתר לעסק|שכירות חודשית לאתר|נוכחות דיגיטלית לעסק/.test(hay)) {
+    return "business-website";
+  }
 
   // 1. CV / Career / Hiring / Interviews
   if (/בכירים|מנכ״ל|מנכ"ל|סמנכ״ל|סמנכ"ל|מנהלי מכירות|מנהלי אזור|p&l/.test(hay) && /קורות חיים|קו"ח|קו״ח|ראיון|קריירה|cv/.test(hay)) {
@@ -113,6 +122,15 @@ const CONFIG: Record<
     primaryHref: "/database/",
     secondaryLabel: "לכל כלי אספלט שטח",
     secondaryHref: "/shetach/",
+  },
+  "business-website": {
+    eyebrow: "אספלט שטח · אתר תדמית לעסק",
+    heading: "מחפשים אותך בגוגל אחרי המלצה? אתר תדמית בבעלותך המלאה",
+    body: `סרט פתיחה קולנועי, עד 5 עמודים, ניסוח הטקסטים ושנתיים דומיין ואחסון על שמך — ${OFFER.basePrice.toLocaleString("he-IL")} ₪ מחיר סופי ב-3 פעימות, בלי מנוי חודשי.`,
+    primaryLabel: `לדוגמאות ומפרט האתר (${OFFER.basePrice.toLocaleString("he-IL")} ₪ מחיר סופי)`,
+    primaryHref: BW_PATH,
+    secondaryLabel: "לשאלון התאמה קצר",
+    secondaryHref: START_PATH,
   },
   cv: {
     eyebrow: "אספלט שטח · קורות חיים וסינון ATS",

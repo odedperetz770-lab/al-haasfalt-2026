@@ -7,12 +7,17 @@ import type { D1Database } from "@cloudflare/workers-types";
 import { generateText, unwrapJson, type GenerateEnv } from "./ai-generate";
 import { SITE_CATALOG } from "./ai-agents/site-catalog";
 import { PRICES } from "../config/prices";
+import { BW_LISTED, BW_PATH, OFFER, PREPAY_OFF, prepaid, pulses } from "../data/business-website";
 import { SMALL_CLAIMS_CEILING_ILS } from "./small-claims-ceiling";
 import { MATCH_CATEGORIES } from "./field-dictionary";
 import databaseCounts from "../data/database_counts.json";
 
 const REAL_DB_CATEGORIES = MATCH_CATEGORIES.map(([, label]) => label).join(", ");
 const REAL_DB_TOTAL = Number(databaseCounts.total || 8942).toLocaleString("he-IL");
+const BW_PULSES = pulses(OFFER.basePrice);
+const BW_PROMPT_LINE = BW_LISTED
+  ? `- אתר תדמית לעסק (${BW_PATH}) [${OFFER.basePrice.toLocaleString("he-IL")} ₪ מחיר סופי]: אתר תדמית ברמה קולנועית לעסק קטן או עצמאי, בבעלות מלאה של הלקוח ובלי מנוי חודשי. כלול במחיר: סרט פתיחה קולנועי (3 סצנות וידאו), עד 5 עמודים או סקציות, ניסוח הטקסטים מתוך החומרים שהלקוח שולח, שנתיים דומיין .com ואחסון מאובטח ב-Cloudflare הרשומים על שם הלקוח, התאמה ל-SEO וחיבור ל-Google Search Console, נגישות, טופס פניות (ואפשרות לכפתור וואטסאפ ומייל עסקי), 2 סבבי תיקונים ו-${OFFER.freeUpdatesPerYear} עדכונים קטנים בשנה. התשלום ב-3 פעימות לפי התקדמות (${BW_PULSES[0]} ₪ + ${BW_PULSES[1]} ₪ באישור סקיצה + ${BW_PULSES[2]} ₪ בעלייה לאוויר, ואפשר לעצור אחרי כל שלב) או בתשלום אחד מראש עם ${PREPAY_OFF}% הנחה (${prepaid(OFFER.basePrice).toLocaleString("he-IL")} ₪). חידוש אופציונלי אחרי שנתיים: ${OFFER.renewal} ₪ לעוד שנתיים. (לא כולל חנות אונליין, יומן תורים אוטומטי או קידום ממומן).\n`
+  : "";
 
 export interface AssistantTurn {
   role: "user" | "assistant";
@@ -45,7 +50,7 @@ export const ODED_ASSISTANT_SYSTEM_PROMPT = `אתה "עודד · עוזר ויר
 
 מחירון ושירותים עיקריים (מחירים סופיים):
 - הרצאה על מכירות שטח (/services/lectures/): ההרצאה "על האספלט: מכירות שטח שבונות יחסים" מתקיימת אצלכם בחברה, עם ארבעה סיפורים אמיתיים מהשטח וכלים לביקור הבא, לכל מי שעובד מול לקוחות. הצעת מחיר בשיחת ההיכרות, לפי גודל הצוות והמיקום (הרצאה בלבד — בלי סדנה, בלי Zoom, בלי משך ובלי "למנהלים").
-- קורות חיים לסוכני שטח ולכל מקצוע (/services/cv/) [${PRICES.cv_polish} ₪]: שכתוב ועיצוב קורות חיים שעוברים ATS — בעברית, באנגלית, בערבית או דו-לשוני.
+${BW_PROMPT_LINE}- קורות חיים לסוכני שטח ולכל מקצוע (/services/cv/) [${PRICES.cv_polish} ₪]: שכתוב ועיצוב קורות חיים שעוברים ATS — בעברית, באנגלית, בערבית או דו-לשוני.
 - התאמת קורות חיים למשרה ספציפית (/services/cv-custom/) [${PRICES.cv_custom} ₪]: התאמה מדויקת למשרה מלוח המשרות או לכל מודעה.
 - ערכת הכנה לראיון + הודעת פנייה למגייס (/services/interview-pack/) [${PRICES.cv_interview_pack} ₪ חד-פעמי]: 9 שאלות ראיון ממוקדות, 3 נקודות תורפה והודעת וואטסאפ + מייל למגייס.
 - קורות חיים לבכירים (/services/executive-resume/) [${PRICES.cv_executive} ₪]: למנהלי מכירות, מנהלי אזור וסמנכ״לים.
