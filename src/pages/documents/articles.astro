@@ -1,6 +1,7 @@
 ---
 import { PRICES, priceLabel } from "../../config/prices";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import SchemaOrg from "../../components/SchemaOrg.astro";
 import PrivacyAgree from "../../components/PrivacyAgree.astro";
 import PaymentGate from "../../components/PaymentGate.astro";
 import ServicePaymentBox from "../../components/ServicePaymentBox.astro";
@@ -15,12 +16,55 @@ const label = "מחולל מאמרים לבלוג לפי נישה";
 const sessionKey = "doc-article-service-request-id";
 // Priced by length (35 / 40 / 45 ₪) + optional AI image (+5 ₪ for any length); the server derives the id from the saved request.
 const priceText = `${priceLabel("doc_article_short")} (בסיסי) · ${priceLabel("doc_article_medium")} (ארוך יותר) · ${priceLabel("doc_article_long")} (הכי ארוך) · תמונה +5 ₪ מחיר סופי`;
+const seoDescription =
+  "כתיבת מאמר לבלוג של העסק לפי תחום הפעילות וביטויי החיפוש של הלקוחות בגוגל (SEO): תצוגת כותרת ופתיחה לפני תשלום, וקבלת מאמר מלא, 2 תיאורי מטא ופוסט לרשתות בקובצי Word ו-PDF.";
+const articleFaqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: [
+    {
+      "@type": "Question",
+      name: "מה מקבלים בשירות כתיבת מאמר לבלוג לפי נישה?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "מקבלים מאמר מלא המותאם לתחום העסק ולביטויי החיפוש שהלקוחות שלכם מקלידים בגוגל, 2 הצעות לתיאור מטא (Meta Description), פוסט קצר מוכן לרשתות החברתיות, קובצי Word ו-PDF למייל ואפשרות להוספת תמונה מותאמת.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "האם אפשר לראות את המאמר לפני שמשלמים?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "כן. מיד לאחר מילוי הנושא וביטויי החיפוש המערכת כותבת את המאמר ומציגה על המסך את הכותרת ואת פסקת הפתיחה לפני התשלום, עם סימון של ביטויי ה-SEO ששולבו בטקסט.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "האם המערכת ממציאה נתונים או מחירים של העסק?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "לא. המאמר נכתב אך ורק על בסיס תיאור העסק, קהל היעד והנושא שהזנתם, ואינו ממציא מחירים, נתונים או המלצות.",
+      },
+    },
+  ],
+};
 ---
 
 <BaseLayout
-  title={`${label} | על האספלט`}
-  description="מאמר לבלוג של העסק, לפי התחום ולפי מה שהלקוחות שלכם מחפשים בגוגל, עם 2 תיאורי מטא ופוסט קצר."
+  title="כתיבת מאמרים לבלוג לפי נישה (SEO) — מחולל מאמרים לעסק | על האספלט"
+  titleExact
+  description={seoDescription}
 >
+  <SchemaOrg
+    slot="head"
+    type="Service"
+    title={label}
+    description={seoDescription}
+    url="https://al-haasfalt.com/documents/articles/"
+    price={PRICES.doc_article_short}
+    priceCurrency="ILS"
+  />
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(articleFaqSchema)} />
   <Fragment set:html={`<style>${AGREEMENT_DOC_CSS}${ARTICLE_CSS}</style>`} />
   <div data-pilot-family="documents" class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 text-[#222120]" dir="rtl">
     <ServiceStartShell
@@ -96,8 +140,8 @@ const priceText = `${priceLabel("doc_article_short")} (בסיסי) · ${priceLab
           <legend class="block text-sm font-bold text-slate-800 mb-2">מה לקבל</legend>
           <div class="grid sm:grid-cols-2 gap-2">
             {ARTICLE_IMAGE_OPTIONS.map((o, i) => (
-              <label class="ar-opt">
-                <input type="radio" name="withImage" value={o.value} checked={i === 0} />
+              <label for={`ar-img-${o.value}`} class="ar-opt">
+                <input id={`ar-img-${o.value}`} type="radio" name="withImage" value={o.value} checked={i === 0} />
                 <span>{o.label}</span>
               </label>
             ))}

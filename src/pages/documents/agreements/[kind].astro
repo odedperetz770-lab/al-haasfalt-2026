@@ -57,26 +57,31 @@ const ndaFaqSchema = {
     acceptedAnswer: { "@type": "Answer", text: item.a },
   })),
 };
+const agreementPageUrl = `https://al-haasfalt.com/documents/agreements/${spec.slug}/`;
+const agreementSeoTitle = isNda
+  ? ndaTitle
+  : `${spec.label} — טיוטה מוכנה להורדה ב-Word ו-PDF | על האספלט`;
+const agreementSeoDescription = isNda
+  ? ndaDescription
+  : `${format.short} מילוי מהיר בעברית עם תצוגה מקדימה חיה לפני תשלום וקבלת קובצי Word ו-PDF מסודרים למייל.`;
 ---
 
 <BaseLayout
-  title={isNda ? ndaTitle : `${spec.label} | על האספלט`}
-  titleExact={isNda}
+  title={agreementSeoTitle}
+  titleExact
   descriptionExact={isNda}
   includeLocalBusiness={!isNda}
-  description={isNda ? ndaDescription : `${format.short} קובצי Word + PDF למייל.`}
+  description={agreementSeoDescription}
 >
-  {isNda && (
-    <SchemaOrg
-      slot="head"
-      type="Service"
-      title="הסכם סודיות NDA לעובד, לסוכן שטח ולשותף"
-      description={ndaDescription}
-      url="https://al-haasfalt.com/documents/agreements/nda/"
-      price={PRICES.doc_agreement}
-      priceCurrency="ILS"
-    />
-  )}
+  <SchemaOrg
+    slot="head"
+    type="Service"
+    title={isNda ? "הסכם סודיות NDA לעובד, לסוכן שטח ולשותף" : spec.label}
+    description={agreementSeoDescription}
+    url={agreementPageUrl}
+    price={PRICES.doc_agreement}
+    priceCurrency="ILS"
+  />
   {isNda && <script type="application/ld+json" slot="head" set:html={JSON.stringify(ndaFaqSchema)} />}
   <Fragment set:html={`<style>${AGREEMENT_DOC_CSS}</style>`} />
   <div data-pilot-family="documents" class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 text-[#222120]" dir="rtl" data-agreement-kind={kind}>

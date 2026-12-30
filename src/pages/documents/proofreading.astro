@@ -2,6 +2,7 @@
 import FileUpload from "../../components/FileUpload.astro";
 import { PRICES, priceLabel } from "../../config/prices";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import SchemaOrg from "../../components/SchemaOrg.astro";
 import LegalDisclaimer from "../../components/LegalDisclaimer.astro";
 import PrivacyAgree from "../../components/PrivacyAgree.astro";
 import PaymentGate from "../../components/PaymentGate.astro";
@@ -15,12 +16,55 @@ import { DOCS_SECTION_LABEL, DOCS_STRIP } from "../../lib/documents-hub";
 
 const label = "הגהה וליטוש ניסוחים";
 const sessionKey = "doc-proofread-service-request-id";
+const seoDescription =
+  "הגהה וליטוש ניסוחים בעברית למכתבים, מיילים, הצעות מחיר ומסמכים: מדביקים טקסט או מעלים קובץ Word, PDF או צילום, בוחרים טון ומקבלים פירוט מלא של כל תיקון בקובצי Word ו-PDF.";
+const proofreadFaqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: [
+    {
+      "@type": "Question",
+      name: "אילו קבצים וטקסטים אפשר להעלות להגהה?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "אפשר להדביק טקסט ישירות בטופס או להעלות קובץ Word (DOCX), PDF, קובץ טקסט או צילום מסמך עד 5MB. המערכת קוראת גם PDF וצילומים באופן אוטומטי.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "האם המערכת משנה עובדות או ממציאה תוכן?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "לא. ההגהה מתקנת איות, דקדוק, פיסוק ומשלב לפי הטון שבחרתם (רשמי, עסקי, ידידותי, משכנע, תמציתי או תיקונים בלבד), בלי להוסיף או למחוק עובדות, שמות, תאריכים או סכומים.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "מה רואים לפני התשלום ומה מקבלים אחריו?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "הבדיקה הראשונית רצה מיד בחינם ומציגה לפני התשלום כמה תיקונים נמצאו ואת התיקונים הראשונים. אחרי התשלום מקבלים למייל קובצי Word ו-PDF עם הטקסט המתוקן המלא ופירוט כל שינוי.",
+      },
+    },
+  ],
+};
 ---
 
 <BaseLayout
-  title={`${label} | על האספלט`}
-  description="מדביקים טקסט או מעלים קובץ, בוחרים טון, ומקבלים טקסט מתוקן עם פירוט של כל תיקון. קובצי Word + PDF למייל."
+  title="הגהה וליטוש ניסוחים בעברית — בדיקת טקסט או קובץ | על האספלט"
+  titleExact
+  description={seoDescription}
 >
+  <SchemaOrg
+    slot="head"
+    type="Service"
+    title={label}
+    description={seoDescription}
+    url="https://al-haasfalt.com/documents/proofreading/"
+    price={PRICES.doc_proofread}
+    priceCurrency="ILS"
+  />
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(proofreadFaqSchema)} />
   <Fragment set:html={`<style>${AGREEMENT_DOC_CSS}${PROOFREAD_CSS}</style>`} />
   <div data-pilot-family="documents" class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 text-[#222120]" dir="rtl">
     <ServiceStartShell
@@ -68,8 +112,8 @@ const sessionKey = "doc-proofread-service-request-id";
           <legend class="block text-sm font-bold text-slate-800 mb-2">באיזה טון?</legend>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {PROOFREAD_TONES.map((t, i) => (
-              <label for="ag-contactName" class="pr-tone">
-                <input type="radio" name="tone" value={t.value} checked={i === 0} />
+              <label for={`pr-tone-${t.value}`} class="pr-tone">
+                <input id={`pr-tone-${t.value}`} type="radio" name="tone" value={t.value} checked={i === 0} />
                 <span>{t.label}</span>
               </label>
             ))}

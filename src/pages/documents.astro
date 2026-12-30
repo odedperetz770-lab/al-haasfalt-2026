@@ -203,12 +203,37 @@ const groups = [
     ],
   },
 ];
+
+const docsCatalogItems = DOC_MODULES.flatMap((m) =>
+  m.items
+    .filter((it): it is { id: string; label: string; href: string } => Boolean(it.href))
+    .map((it) => ({
+      name: it.label,
+      url: `https://al-haasfalt.com${it.href}`,
+    })),
+);
+
+const docsItemListSchema = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  name: `${DOCS_SECTION_LABEL} — הסכמים, מכתבים, הגהה וכתיבת מאמרים`,
+  url: "https://al-haasfalt.com/documents/",
+  numberOfItems: docsCatalogItems.length,
+  itemListElement: docsCatalogItems.map((it, idx) => ({
+    "@type": "ListItem",
+    position: idx + 1,
+    name: it.name,
+    url: it.url,
+  })),
+};
 ---
 
 <BaseLayout
-  title="חוזים, מכתבים ומסמכים מוכנים לפי נושא | על האספלט"
-  description="איזה מסמך אתם צריכים? בוחרים תחום — עבודה, דיור, קניות, תביעות קטנות — ומגיעים ישר למסמך הנכון. שפה פשוטה ומסמכים מסודרים לעבודה, לדיור ולמסחר."
+  title="כל מסמך ומסמך — חוזים, מכתבים, הגהה וכתיבת מאמרים לבלוג | על האספלט"
+  titleExact
+  description="איזה מסמך אתם צריכים? הסכמי שכירות, זיכרון דברים ו-NDA, מכתבי התראה ויחסי עבודה, הגהה וליטוש ניסוחים וכתיבת מאמרים לבלוג — תצוגה מקדימה חיה וקובצי Word ו-PDF."
 >
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(docsItemListSchema)} />
   <div data-pilot-family="documents" class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12 text-slate-900" dir="rtl">
 
     <!-- HUB: "כל מסמך ומסמך" — four visual editorial modules with real site photos -->
@@ -294,6 +319,7 @@ const groups = [
 
       <!-- REAL-TIME SEARCH INPUT -->
       <div class="mt-5 relative max-w-md mx-auto">
+        <label for="doc-search-input" class="sr-only">חיפוש מסמך לפי נושא</label>
         <input
           type="text"
           id="doc-search-input"

@@ -60,23 +60,29 @@ const demandFaqSchema = isDemand
       ],
     }
   : null;
+const letterPageUrl = `https://al-haasfalt.com/documents/letters/${spec.slug}/`;
+const letterSeoTitle = isDemand
+  ? "מכתב התראה לפני תביעה קטנה — ניסוח והפקה עצמאית | על האספלט"
+  : `${spec.label} — תבנית למילוי עצמי ב-Word ו-PDF | על האספלט`;
+const letterSeoDescription = isDemand
+  ? "כלי שירות עצמי להכנת מכתב התראה לפני תביעה קטנה עם דרישת תשלום, מועד של 14 ימים, תצוגה מקדימה חיה וקובצי Word ו-PDF מוכנים לשליחה."
+  : `${spec.short} מילוי עצמי עם בדיקת פרטים חסרים, תצוגה מקדימה חיה לפני תשלום וקובצי Word ו-PDF למייל.`;
 ---
 
 <BaseLayout
-  title={isDemand ? "מכתב התראה לפני תביעה קטנה — ניסוח והפקה עצמאית | על האספלט" : `${spec.label} | על האספלט`}
-  description={isDemand ? "כלי שירות עצמי להכנת מכתב התראה לפני תביעה קטנה עם דרישת תשלום, מועד של 14 ימים, תצוגה מקדימה חיה וקובצי Word ו-PDF מוכנים לשליחה." : `${spec.short} קובצי Word + PDF למייל.`}
+  title={letterSeoTitle}
+  titleExact
+  description={letterSeoDescription}
 >
-  {isDemand && (
-    <SchemaOrg
-      slot="head"
-      type="Service"
-      title="מכתב התראה לפני תביעה קטנה"
-      description="כלי עזר בשירות עצמי להפקת מכתב התראה לפני תביעה קטנה בקובצי Word ו-PDF, כולל תצוגה מקדימה חיה והנחיית שליחה."
-      price={PRICES.doc_document}
-      priceCurrency="ILS"
-      url="https://al-haasfalt.com/documents/letters/demand/"
-    />
-  )}
+  <SchemaOrg
+    slot="head"
+    type="Service"
+    title={isDemand ? "מכתב התראה לפני תביעה קטנה" : spec.label}
+    description={letterSeoDescription}
+    price={PRICES.doc_document}
+    priceCurrency="ILS"
+    url={letterPageUrl}
+  />
   {demandFaqSchema && <script type="application/ld+json" slot="head" set:html={JSON.stringify(demandFaqSchema)} />}
   <Fragment set:html={`<style>${AGREEMENT_DOC_CSS}</style>`} />
   <div data-pilot-family="documents" class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 text-[#222120]" dir="rtl" data-letter-kind={kind}>
