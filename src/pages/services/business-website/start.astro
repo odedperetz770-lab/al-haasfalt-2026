@@ -45,8 +45,11 @@ const base = pulses(OFFER.basePrice);
               {ACCESS.map((a) => <label class="so-check"><input type="checkbox" name="access" value={a.id} /><span>{a.title}</span></label>)}
             </fieldset>
           </div>
-          <label class="so-field"><span>באילו מילים היית רוצה שימצאו אותך בגוגל? לא חובה</span><input type="text" name="search" maxlength="400" placeholder="למשל: מספרה בחיפה, תספורת גברים, עיצוב זקן" /></label>
-          <p class="so-hint">נכתוב את האתר סביב המילים האלה. מקום בגוגל אף אחד לא יכול להבטיח.</p>
+          <label class="so-field"><span>באילו מילים היית רוצה שימצאו אותך בגוגל? לא חובה</span><input type="text" name="search" maxlength="400" placeholder="למשל: ספר בנהריה, תספורת ילדים בנהריה" /></label>
+          <p class="so-hint">על המילה "ספר" מתחרים כל הספרים בארץ. על "ספר בנהריה" הרבה פחות. ככל שהמילים מדויקות יותר, קל יותר למצוא דווקא אותך.</p>
+          <p style="margin-top:12px"><button class="so-btn so-btn--line" type="button" data-words>להציע לי מילים</button></p>
+          <div class="so-words" data-words-list role="group" aria-label="הצעות למילות חיפוש" aria-live="polite"></div>
+          <p class="so-hint">נכתוב את האתר סביב המילים שתבחרו. מקום בגוגל אף אחד לא יכול להבטיח.</p>
         </section>
 
         <section data-step hidden aria-labelledby="q3">
@@ -56,9 +59,12 @@ const base = pulses(OFFER.basePrice);
         </section>
 
         <section data-step hidden aria-labelledby="q4">
-          <h2 class="q-h" id="q4" tabindex="-1">למה בוחרים דווקא בך?</h2>
-          <p class="so-lead">דברים אמיתיים בלבד: ותק, התמחות, דרך עבודה. אפשר לדלג, ונשאל בהמשך.</p>
-          <label class="so-field"><span>מה מיוחד בעסק</span><textarea name="special" maxlength="1200" placeholder="למשל: 12 שנה במקצוע, עונה לבד לטלפון, מנקה אחרי העבודה"></textarea></label>
+          <h2 class="q-h" id="q4" tabindex="-1">מה מייחד את העסק שלך?</h2>
+          <p class="so-lead">את זה נבליט באתר. "שירות אישי" כתוב אצל כולם, אז מחפשים משהו שקורה רק אצלך.</p>
+          <ul class="so-think"><li>מה לקוחות מספרים עליך לחברים?</li><li>מה אתה עושה, שאחרים בתחום לא טורחים לעשות?</li><li>איך הגעת למקצוע, או מה הסיפור של המקום?</li></ul>
+          <label class="so-field"><span>במילים שלך</span><textarea name="special" maxlength="1200" placeholder="למשל: לפני שסוגרים קיר אני מצלם את כל הצינורות, ושולח ללקוח את התמונות"></textarea></label>
+          <p class="so-note" data-cliche aria-live="polite" hidden></p>
+          <p class="so-hint">עוד לא יודעים? אפשר לדלג, ונגיע לזה יחד בשיחת ההיכרות.</p>
         </section>
 
         <section data-step hidden aria-labelledby="q5">
@@ -82,7 +88,7 @@ const base = pulses(OFFER.basePrice);
 
         <section data-step hidden aria-labelledby="q6">
           <h2 class="q-h" id="q6" tabindex="-1">יש לך תמונות ולוגו?</h2>
-          <p class="so-lead">עכשיו רק מסמנים. מעלים אותן בדף הפרויקט שלך, שנפתח אחרי ההזמנה והתשלום הראשון.</p>
+          <p class="so-lead">ככל שיש יותר תמונות ופרטים, האתר יוצא מדויק יותר. עכשיו רק מסמנים. מעלים אותן בדף הפרויקט שלך, שנפתח אחרי ההזמנה והתשלום הראשון.</p>
           <fieldset><legend class="sr-only">תמונות</legend>{PHOTOS.map((p) => <label class="so-pick"><input type="radio" name="photos" value={p.id} /><span><b>{p.title}</b></span></label>)}</fieldset>
           <fieldset>
             <legend>ולוגו?</legend>
@@ -165,7 +171,7 @@ const base = pulses(OFFER.basePrice);
 <script>
   import type { Studio, Shot } from "../../../scripts/site-studio";
   import { isDemoId, orderTotal, prepaid, pulses } from "../../../data/business-website";
-  import { cleanAnswers, cleanDomain, comesToBusiness, recommendStyles } from "../../../data/site-order";
+  import { cleanAnswers, cleanDomain, clicheIn, comesToBusiness, recommendStyles } from "../../../data/site-order";
 
   const form = document.querySelector<HTMLFormElement>("[data-quiz]")!;
   const $ = <T extends HTMLElement>(s: string) => form.querySelector<T>(s)!;
@@ -291,6 +297,43 @@ const base = pulses(OFFER.basePrice);
     b.disabled = false;
   });
 
+  // Search words: suggestions to tap, always editable by hand.
+  const search = $<HTMLInputElement>('input[name="search"]');
+  const words = () => search.value.split(",").map((w) => w.trim()).filter(Boolean);
+  const markWords = () => form.querySelectorAll<HTMLElement>("[data-word]").forEach((b) => b.setAttribute("aria-pressed", String(words().includes(b.textContent!))));
+  $("[data-words]").addEventListener("click", async (e) => {
+    const b = e.currentTarget as HTMLButtonElement;
+    if (!val("place")) return error("קודם כותבים למעלה איפה העסק עובד, ואז נציע מילים שמתאימות למקום.");
+    error();
+    b.disabled = true;
+    b.textContent = "חושבים...";
+    let list: string[] = [];
+    try {
+      const res = await fetch("/api/site-orders/suggest", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...answers(), only: "searches" }) });
+      list = (await res.json()).searches ?? [];
+    } catch {}
+    $("[data-words-list]").replaceChildren(...(list.length ? list.map((w) => Object.assign(document.createElement("button"), { type: "button", textContent: w })) : [Object.assign(document.createElement("p"), { className: "so-hint", textContent: "אין הצעות כרגע. כותבים את התחום עם העיר, למשל: ספר בנהריה." })]));
+    form.querySelectorAll<HTMLElement>("[data-words-list] button").forEach((w) => (w.dataset.word = ""));
+    markWords();
+    b.disabled = false;
+    b.textContent = list.length ? "להציע מילים אחרות" : "להציע לי מילים";
+  });
+  $("[data-words-list]").addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>("[data-word]");
+    if (!b) return;
+    const w = b.textContent!;
+    const next = words().includes(w) ? words().filter((x) => x !== w) : [...words(), w];
+    if (next.join(", ").length <= 400) search.value = next.join(", ");
+    markWords();
+    save();
+  });
+  search.addEventListener("input", markWords);
+  $('textarea[name="special"]').addEventListener("input", () => {
+    const c = clicheIn(val("special"));
+    $("[data-cliche]").hidden = !c;
+    if (c) $("[data-cliche]").textContent = `"${c}" כתוב כמעט בכל אתר. מה בדיוק קורה אצלך, שלקוח מרגיש בזה?`;
+  });
+
   function sync() {
     const r = form.querySelector<HTMLInputElement>('input[name="reach"]:checked');
     $("[data-reach-more]").hidden = !r;
@@ -395,6 +438,11 @@ const base = pulses(OFFER.basePrice);
 </script>
 
 <style>
+  .so-words { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .so-words :global(button) { min-height: 48px; padding: 8px 16px; border: 1px solid #8f8d86; border-radius: 3px; background: #fff; color: #222120; font: inherit; cursor: pointer; }
+  .so-words :global(button[aria-pressed="true"]) { border-color: #222120; background: #222120; color: #fff; }
+  .so-words :global(button:focus-visible) { outline: 3px dashed #222120; outline-offset: 3px; }
+  .so-think { display: grid; gap: 8px; margin: 18px 0 6px; padding-inline-start: 20px; list-style: disc; font-size: 1.05rem; }
   @font-face { font-family: "So clean"; font-weight: 200 800; font-display: swap; src: url("/fonts/demo/assistant-hebrew.woff2") format("woff2"); }
   @font-face { font-family: "So bold"; font-weight: 700; font-display: swap; src: url("/fonts/demo/karantina-hebrew.woff2") format("woff2"); }
   @font-face { font-family: "So classic"; font-weight: 300 900; font-display: swap; src: url("/fonts/demo/frank-ruhl-libre-hebrew.woff2") format("woff2"); }

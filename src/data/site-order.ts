@@ -181,6 +181,14 @@ export function recommendStyles(a: Pick<SiteAnswers, "what" | "special" | "feel"
   return [scored[0], scored[1]].map((s) => ({ id: s.d.id, why: why(s) })) as [StyleAdvice, StyleAdvice];
 }
 
+/* ---------- what makes the business different (Oded, 1.1.2027): facts, never the words everybody writes ---------- */
+const CLICHES = ["שירות אישי", "יחס אישי", "שירות מקצועי", "שירות מעולה", "שירות אדיב", "מקצועיות", "מקצועי ואמין", "אמינות", "איכות ללא פשרות", "מחירים הוגנים", "מחירים נוחים", "מחיר הוגן", "ניסיון רב", "הכי טוב", "הטובים ביותר", "ללא פשרות", "שביעות רצון", "זמינות מלאה"];
+/** The worn phrase to ask about, or "" when he already tells something of his own (a number or a longer story). */
+export function clicheIn(v: string): string {
+  const found = CLICHES.find((c) => v.includes(c));
+  return found && !/\d/.test(v) && v.trim().length < 90 ? found : "";
+}
+
 /* ---------- the project's stages ---------- */
 export const STAGES = {
   pay1: { step: 1, title: "ממתין לתשלום הראשון", client: "pay" },
@@ -267,7 +275,7 @@ export function fileProblem(f: { type: string; size: number }, already: Record<F
   if (!kind) return "סוג הקובץ לא נתמך. אפשר תמונות, סרטון MP4 או MOV, ומסמכי PDF או Word.";
   const rule = FILE_RULES[kind];
   if (!(f.size > 0)) return "הקובץ ריק.";
-  if (f.size > rule.max) return `הקובץ גדול מדי. עד ${Math.round(rule.max / 1048576)}MB.`;
+  if (f.size > rule.max) return `הקובץ גדול מדי להעלאה ישירה, עד ${Math.round(rule.max / 1048576)}MB. מעלים אותו לגוגל דרייב או ל-WeTransfer, ומדביקים את הקישור בשדה "קובץ גדול".`;
   if (already[kind] >= rule.count) return kind === "video" ? "כבר הועלה סרטון. אפשר למחוק אותו ולהעלות אחר." : `הגעת למספר המרבי: ${rule.count} ${rule.label}.`;
   return null;
 }

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { cleanAnswers, cleanDomain, domainIdeas, dueNudge, fileProblem, nextStage, partCount, pulseOf, recommendStyles, tradeOf, refundablePulse, STAGES, type Stage } from "./site-order.ts";
+import { cleanAnswers, clicheIn, cleanDomain, domainIdeas, dueNudge, fileProblem, nextStage, partCount, pulseOf, recommendStyles, tradeOf, refundablePulse, STAGES, type Stage } from "./site-order.ts";
 
 // answers from the browser never pass through unchecked
 const a = cleanAnswers({ what: " מספרה ", reach: "moon", goal: 7, feel: "x", photos: null, reviews: "yes", domain: "http://www.My-Shop.com/a", bizName: "א".repeat(200) });
@@ -59,6 +59,8 @@ assert.equal(dueNudge(t0, 1, at(4)), null);
 assert.equal(dueNudge(t0, 1, at(7)), "remind");
 assert.equal(dueNudge(t0, 2, at(14)), "hold");
 assert.equal(dueNudge(t0, 3, at(40)), null);
+
+assert.deepEqual([clicheIn("שירות אישי ומקצועיות"), clicheIn("שירות אישי, 14 שנה באותו רחוב"), clicheIn("אני מצלם כל צינור לפני שסוגרים את הקיר")], ["שירות אישי", "", ""]);
 
 const none = { image: 0, video: 0, doc: 0 };
 assert.equal(fileProblem({ type: "image/jpeg", size: 10 }, none), null);

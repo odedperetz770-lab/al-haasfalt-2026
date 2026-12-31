@@ -16,6 +16,29 @@ export interface Suggestion {
   extra: string[];
 }
 
+/** Narrow searches beat wide ones: a small business has a chance with "ספר בנהריה", hardly any with "ספר". */
+const SEARCH_RULES = `ביטויי חיפוש: מה שלקוח מקליד בגוגל, 2 עד 5 מילים, בשפה של לקוח ולא של בעל מקצוע.
+אף פעם לא מילת תחום לבדה, כי שם התחרות הכי קשה. מצמצמים בכמה דרכים שונות: תחום ומקום, התמחות ומקום, למי זה מתאים, באיזה מצב או בעיה פונים.
+רק מקום ושירות שנאמרו. בלי "הכי טוב", בלי "מומלץ" ובלי מחירים.`;
+
+/** Phrases to choose from, in the questionnaire. Empty when the AI is not available. */
+export async function suggestSearches(env: GenerateEnv, a: SiteAnswers): Promise<string[]> {
+  try {
+    const { text } = await generateText(env, "site_order_suggest", {
+      system: `${HOUSE}\n${SEARCH_RULES}\nמחזירים JSON בלבד.`,
+      prompt: `<business>${JSON.stringify({ what: a.what, name: a.bizName, place: a.place, reach: a.reach, special: a.special })}</business>
+${a.reach === "national" ? "העסק עובד בכל הארץ: מצמצמים לפי התמחות, קהל או בעיה, ולא לפי עיר." : "משלבים את העיר או היישובים שנמסרו."}
+החזר: {"searches": [8 ביטויים שונים זה מזה]}`,
+      json: true,
+      maxTokens: 400,
+    });
+    return cleanTexts(JSON.parse(unwrapJson(text))).searches.filter((s) => s.includes(" ")).slice(0, 8);
+  } catch (e) {
+    console.warn("[site-orders] searches failed", e instanceof Error ? e.message : e);
+    return [];
+  }
+}
+
 export async function suggest(env: GenerateEnv, a: SiteAnswers): Promise<Suggestion | null> {
   try {
     const { text } = await generateText(env, "site_order_suggest", {
@@ -63,8 +86,8 @@ export async function draftTexts(env: GenerateEnv, a: SiteAnswers): Promise<Site
   try {
     const reach = REACH.find((r) => r.id === a.reach)!;
     const { text } = await generateText(env, "site_order_texts", {
-      system: `${HOUSE}\nמחזירים JSON בלבד.`,
-      prompt: `<business>${JSON.stringify({ what: a.what, name: a.bizName, place: a.place, special: a.special })}</business>
+      system: `${HOUSE}\n${SEARCH_RULES}\nמה שמיוחד בעסק נכנס לכותרת ולאודות כעובדה שהלקוח מסר, ולא כסיסמה כמו "שירות אישי" או "מקצועיות".\nמחזירים JSON בלבד.`,
+      prompt: `<business>${JSON.stringify({ what: a.what, name: a.bizName, place: a.place, special: a.special, wantsToBeFoundBy: a.search })}</business>
 איפה הלקוחות פוגשים את העסק: ${reach.title}. לכן האתר מוביל עם: ${reach.lead}.
 ${a.reach === "national" ? "בביטויי החיפוש: התמחות ותחום, בלי שמות ערים." : "בביטויי החיפוש: תחום עם שם העיר או היישובים שנמסרו בלבד."}
 החזר: {"headline": "עד 8 מילים", "about": "2 עד 3 משפטים", "services": [{"title": "", "text": "משפט אחד"}] (4 עד 5, רק ממה שנאמר), "searches": [6 עד 8 ביטויים שאנשים מקלידים בגוגל]}`,

@@ -86,16 +86,21 @@ export function mountProject(root: HTMLElement) {
       <p>הכול נשמר תוך כדי. אפשר לעצור ולהמשיך אחר כך מהקישור שבמייל. חסר משהו? כותבים למטה, ולא נתקעים.</p>
       <p><b>נתקשר אליך לשיחת היכרות קצרה,</b> לטלפון שהשארת בהזמנה, כדי לתאם מה יהיה באתר לפני שמתחילים.</p>
       <div class="p-block"><h3>1. תמונות, לוגו ומסמכים</h3>
-        <p class="so-hint">עד ${FILE_RULES.image.count} תמונות, סרטון אחד עד ${FILE_RULES.video.max / 1048576}MB, ו-${FILE_RULES.doc.count} מסמכים. אם ההעלאה נקטעת, בוחרים שוב את אותו קובץ והיא ממשיכה.</p>
+        <p class="so-hint">עד ${FILE_RULES.image.count} תמונות, סרטון אחד עד ${FILE_RULES.video.max / 1048576}MB, ו-${FILE_RULES.doc.count} מסמכים. ככל שיש יותר תמונות ופרטים, האתר יוצא מדויק יותר. אם ההעלאה נקטעת, בוחרים שוב את אותו קובץ והיא ממשיכה.</p>
         <p style="margin-block:14px"><label class="so-btn so-btn--line" style="cursor:pointer">לבחור קבצים<input type="file" data-file-ui="native" data-file-preview="off" data-upload-privacy="off" multiple accept="${ACCEPT}" data-files class="sr-only"></label></p>
-        <ul class="p-files" data-list></ul></div>
-      <div class="p-block"><h3>2. הטקסטים</h3>
+        <ul class="p-files" data-list></ul>
+        ${area("bigFiles", "קובץ גדול, או תיקייה שלמה? מדביקים כאן קישור", x.bigFiles ?? "", "קישור מגוגל דרייב, דרופבוקס או WeTransfer")}
+        <p class="so-hint">בגוגל דרייב מסמנים בשיתוף "כל מי שיש לו את הקישור". ב-WeTransfer הקישור פג אחרי כמה ימים, אז כדאי להדביק אותו מיד.</p>
+        <p class="so-hint">נוח יותר במייל? שולחים אל <a href="mailto:info@al-haasfalt.com?subject=${encodeURIComponent(`חומרים לאתר ${p.id}`)}" dir="ltr">info@al-haasfalt.com</a> עם מספר ההזמנה ${esc(p.id)}. במייל אחד נכנסים עד כ-20MB, ומה שגדול מזה עובר בהעלאה כאן או בקישור.</p></div>
+      <div class="p-block"><h3>2. מה מייחד אותך, והטקסטים</h3>
+        ${area("special", "מה יש אצלך שאין אצל אחרים?", x.special ?? p.answers.special ?? "", "דרך עבודה, סיפור, התמחות, משהו שלקוחות תמיד מזכירים")}
+        <p class="so-hint">את זה נבליט באתר. לא "שירות אישי", אלא מה בדיוק קורה אצלך.</p>
         <p class="so-hint">אפשר לקבל טיוטה לפי התשובות שלך, ולתקן. מוחקים כל מה שלא מדויק.</p>
         ${p.aiLeft ? `<p style="margin-top:12px"><button class="so-btn so-btn--line" type="button" data-draft>להציע לי טקסט</button></p>` : ""}
         <label class="so-field"><span>כותרת</span><input type="text" name="headline" maxlength="90" value="${esc(x.headline)}"></label>
         ${area("about", "על העסק", x.about ?? "")}
         ${area("services", "השירותים, כל שירות בשורה", (x.services ?? []).map((s: any) => [s.title, s.text].filter(Boolean).join(": ")).join("\n"), "תיקון מזגנים: מגיעים עד הבית ובודקים את התקלה")}
-        ${area("searches", "מה אנשים מקלידים בגוגל כדי למצוא עסק כמו שלך, כל חיפוש בשורה", (x.searches ?? []).join("\n"))}</div>
+        ${area("searches", "מה אנשים מקלידים בגוגל כדי למצוא עסק כמו שלך, כל חיפוש בשורה", (x.searches ?? (p.answers.search ? String(p.answers.search).split(",").map((s) => s.trim()) : [])).join("\n"), "ספר בנהריה")}</div>
       <div class="p-block"><h3>3. פרטים שיופיעו באתר</h3>
         <label class="so-field"><span>טלפון שיופיע באתר</span><input type="tel" name="phone" dir="ltr" maxlength="40" value="${esc(x.phone)}"></label>
         ${area("hours", "שעות פעילות", x.hours ?? "", "א-ה 8:00-18:00, ו 8:00-13:00")}
@@ -181,7 +186,7 @@ export function mountProject(root: HTMLElement) {
     const v = (n: string) => $<HTMLInputElement>(`[name="${n}"]`).value;
     const c = (n: string) => $<HTMLInputElement>(`[name="${n}"]`).checked;
     return {
-      headline: v("headline"), about: v("about"), searches: lines("searches"), phone: v("phone"), hours: v("hours"), links: v("links"), reviews: v("reviews"), more: v("more"), reviewsOk: c("reviewsOk"), rightsOk: c("rightsOk"),
+      headline: v("headline"), about: v("about"), searches: lines("searches"), phone: v("phone"), hours: v("hours"), links: v("links"), special: v("special"), bigFiles: v("bigFiles"), reviews: v("reviews"), more: v("more"), reviewsOk: c("reviewsOk"), rightsOk: c("rightsOk"),
       services: lines("services").map((l) => { const i = l.indexOf(":"); return i < 0 ? { title: l, text: "" } : { title: l.slice(0, i).trim(), text: l.slice(i + 1).trim() }; }),
     };
   };

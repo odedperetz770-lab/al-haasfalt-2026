@@ -12,7 +12,7 @@ import { ADDONS, isDemoId, orderTotal, prepaid, pulses } from "../../data/busine
 import { cleanAnswers, CONSENT_VERSION, domainIdeas, dueNudge, pulseOf, PAYMENT_FOR, recommendStyles, STAGES, waitsForClient, type StageEvent } from "../../data/site-order.ts";
 import { invoice4uReady, invoice4uReference } from "../invoice4u.ts";
 import type { GenerateEnv } from "../ai-generate.ts";
-import { cleanTexts, domainStatus, draftTexts, suggest } from "./ai.ts";
+import { cleanTexts, domainStatus, draftTexts, suggest, suggestSearches } from "./ai.ts";
 import { advance, byId, byToken, createOrder, ensureTables, fileById, listFiles, listOrders, listPayments, logEvent, savePatch, spendAi, type Db, type OrderRow } from "./db.ts";
 import { clientMail, odedMail, type ClientMail } from "./emails.ts";
 import { finishFile, putPart, removeAllFiles, removeFile, startFile, type Bucket, type Out } from "./files.ts";
@@ -120,6 +120,7 @@ async function clientRoute(request: Request, url: URL, c: Ctx): Promise<Response
     const b = await body();
     const a = cleanAnswers(b);
     if (a.what.length < 3) return fail("כתבו במשפט מה העסק עושה.");
+    if (b.only === "searches") return json({ ok: true, searches: await suggestSearches(c.env, a) });
     const ai = await suggest(c.env, a);
     const ideas = domainIdeas(line(b.english, 40) || ai?.english || "", ai?.extra ?? []);
     const domains = await Promise.all(ideas.map(async (name) => ({ name, status: await domainStatus(name) })));
@@ -205,7 +206,8 @@ async function clientRoute(request: Request, url: URL, c: Ctx): Promise<Response
     }
     if (path === "/texts" && request.method === "POST") {
       if (!(await spendAi(c.db, order.id, AI_USES))) return fail("נוצלו כל ההצעות להזמנה הזו. אפשר לערוך את הטקסט ידנית, ואנחנו נלטש אותו.", 429);
-      const texts = await draftTexts(c.env, JSON.parse(order.answers));
+      const answers = JSON.parse(order.answers);
+      const texts = await draftTexts(c.env, { ...answers, special: (order.texts && JSON.parse(order.texts).special) || answers.special });
       return texts ? json({ ok: true, texts }) : fail("לא הצלחנו להציע טקסט כרגע. אפשר לכתוב כמה מילים, ואנחנו ננסח.", 503);
     }
     if (path === "/texts" && request.method === "PUT") {
@@ -282,6 +284,8 @@ async function textsFrom(b: Record<string, unknown>) {
     reviews: String(b.reviews ?? "").trim().slice(0, 6000),
     reviewsOk: b.reviewsOk === true,
     rightsOk: b.rightsOk === true,
+    special: String(b.special ?? "").trim().slice(0, 3000),
+    bigFiles: String(b.bigFiles ?? "").trim().slice(0, 1500),
     more: String(b.more ?? "").trim().slice(0, 3000),
   };
 }
