@@ -33,6 +33,7 @@ function walkHtml(dir) {
 const INTENTIONAL_NOINDEX_PREFIXES = [
   "/services/business-website", // the sales page while BW_LISTED is false; start / project / terms always
   "/demo/", // sample sites of the business-website service (28.12.2026)
+  "/site/", // the short page that is shared in WhatsApp and Facebook (Oded, 1.1.2027)
   "/ar/",
   "/account",
   "/feedback",
