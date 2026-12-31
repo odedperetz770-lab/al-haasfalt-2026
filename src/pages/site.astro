@@ -1,14 +1,16 @@
 ---
 /**
  * /site/: the short page that is shared (Oded, 1.1.2027). A shared link in WhatsApp or Facebook cannot carry buttons,
- * so the link opens this one screen (on its own, without the menus of the site): what is offered, what it costs, real samples moving, and two buttons.
+ * so the link opens this one screen (on its own, without the menus of the site): what is offered, what it costs, a turning row of real sample sites, and two buttons.
  */
 import { SITE_URL } from "../consts";
-import { BW_PATH, OFFER, SHARE_IMAGE, SHARE_PATH, shareMessage } from "../data/business-website";
+import { BW_PATH, DEMOS, demoHref, OFFER, SHARE_IMAGE, SHARE_PATH, shareMessage } from "../data/business-website";
 const price = OFFER.basePrice.toLocaleString("en-US");
-const title = `אתר לעסק שלך. ${price} ₪, מחיר סופי`, text = "כולל סרט פתיחה, דומיין ואחסון לשנתיים. לוחצים ורואים אתרים לדוגמה.";
+const title = `אתר תדמית ברמה קולנועית. ${price} ₪, מחיר סופי`, text = "כולל סרט פתיחה, דומיין ואחסון לשנתיים. לוחצים ורואים אתרים לדוגמה.";
 const link = `${SITE_URL}${SHARE_PATH}`;
-const V = "/videos/business-website/", I = "/images/business-website/";
+const I = "/images/business-website/";
+const ORDER = ["catering", "flowers", "contractor", "advisor", "barber", "renovation", "wood", "fitness", "tiles", "stage", "clinic"];
+const sites = [...DEMOS].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 ---
 
 <!doctype html>
@@ -17,7 +19,7 @@ const V = "/videos/business-website/", I = "/images/business-website/";
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, follow" />
-    <title>אתר לעסק שלך, מחיר סופי, כולל דומיין ואחסון | על האספלט</title>
+    <title>אתר תדמית ברמה קולנועית, מחיר סופי | על האספלט</title>
     <meta name="description" content={text} />
     <link rel="canonical" href={link} />
     <link rel="icon" href="/favicon.svg" />
@@ -30,7 +32,7 @@ const V = "/videos/business-website/", I = "/images/business-website/";
     <meta property="og:image" content={`${SITE_URL}${SHARE_IMAGE}`} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="שלושה אתרים לדוגמה על מסכי מחשב וטלפון, והמחיר 1,199 ₪" />
+    <meta property="og:image:alt" content="קרוסלה של אתרים לדוגמה: קייטרינג, חנות פרחים, קליניקה. אתר תדמית ברמה קולנועית, 1,199 ₪ מחיר סופי" />
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
@@ -38,16 +40,18 @@ const V = "/videos/business-website/", I = "/images/business-website/";
   <main id="main-content">
   <section class="sp" dir="rtl" aria-labelledby="sp-title">
     <div class="sp__in">
-      <div class="sp__words">
-        <h1 id="sp-title">אתר לעסק שלך</h1>
-        <p class="sp__price"><b>{price} ₪</b> מחיר סופי, ב-3 תשלומים</p>
-        <p class="sp__what">כולל סרט פתיחה, דומיין ואחסון לשנתיים</p>
+      <h1 id="sp-title">אתר תדמית <span>ברמה קולנועית</span></h1>
+      <div class="sp__row" data-row role="group" aria-label="אתרים לדוגמה, לפי סוג עסק">
+        {sites.map((d, i) => <a class="sp__card" data-card href={demoHref(d.id)} aria-label={`אתר לדוגמה: ${d.kind}`} data-kind={d.kind}><img src={`${I}${d.id}-desktop-720.webp`} srcset={`${I}${d.id}-desktop-720.webp 720w, ${I}${d.id}-desktop.webp 1440w`} sizes="(max-width: 820px) 78vw, 640px" width="720" height="450" alt="" loading={i < 3 ? "eager" : "lazy"} /></a>)}
       </div>
-      <div class="sp__show">
-        <div class="sp__screen"><video data-film={`${V}share-desktop.mp4`} poster={`${I}share-desktop.webp`} width="960" height="600" muted loop playsinline preload="none" aria-label="אתרים לדוגמה על מסך מחשב"></video></div>
-        <div class="sp__phone"><video data-film={`${V}share-mobile.mp4`} poster={`${I}share-mobile.webp`} width="390" height="844" muted loop playsinline preload="none" aria-label="אותם אתרים בטלפון"></video></div>
-        <button type="button" class="sp__pause" data-pause hidden aria-label="עצירת הסרט">❚❚</button>
+      <div class="sp__ctl">
+        <button type="button" data-go="-1" aria-label="האתר הקודם">›</button>
+        <p data-kind-now>{sites[0].kind}</p>
+        <button type="button" data-go="1" aria-label="האתר הבא">‹</button>
+        <button type="button" data-pause hidden aria-label="עצירת התנועה">❚❚</button>
       </div>
+      <p class="sp__price"><b>{price} ₪</b> מחיר סופי, ב-3 תשלומים</p>
+      <p class="sp__what">כולל סרט פתיחה, דומיין ואחסון לשנתיים</p>
       <div class="sp__go">
         <a class="sp__btn" href={`${BW_PATH}#demos`}>לראות אתרים לדוגמה</a>
         <a class="sp__btn sp__btn--two" href={BW_PATH}>מה מקבלים ואיך מזמינים</a>
@@ -58,6 +62,7 @@ const V = "/videos/business-website/", I = "/images/business-website/";
       <div>
         <a href={`https://wa.me/?text=${encodeURIComponent(shareMessage(SITE_URL))}`} target="_blank" rel="noopener noreferrer">לשלוח בוואטסאפ</a>
         <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}`} target="_blank" rel="noopener noreferrer">לשתף בפייסבוק</a>
+        <button type="button" data-send-film hidden>לשלוח את הסרטון</button>
         <button type="button" data-copy={link}>להעתיק את הקישור</button>
       </div>
     </div>
@@ -68,21 +73,60 @@ const V = "/videos/business-website/", I = "/images/business-website/";
 </html>
 
 <script>
-  import { setVideo } from "../scripts/video-source";
-  const films = [...document.querySelectorAll<HTMLVideoElement>("[data-film]")], pause = document.querySelector<HTMLButtonElement>("[data-pause]")!;
-  if (matchMedia("(prefers-reduced-motion: no-preference)").matches && !document.documentElement.classList.contains("ah-stop-motion")) {
-    let on = true;
-    const play = () => films.forEach((v) => void v.play().catch(() => {}));
-    void Promise.all(films.map((v) => setVideo(v, v.dataset.film!))).then(() => { pause.hidden = false; if (on) play(); });
-    // the phone and the screen always show the same site
-    films[0].addEventListener("timeupdate", () => { if (Math.abs(films[0].currentTime - films[1].currentTime) > 0.2) films[1].currentTime = films[0].currentTime; });
-    pause.addEventListener("click", () => {
-      on = !on;
-      if (on) play(); else films.forEach((v) => v.pause());
-      pause.textContent = on ? "❚❚" : "▶";
-      pause.setAttribute("aria-label", on ? "עצירת הסרט" : "הפעלת הסרט");
+  const row = document.querySelector<HTMLElement>("[data-row]")!, cards = [...row.querySelectorAll<HTMLElement>("[data-card]")], n = cards.length;
+  const label = document.querySelector<HTMLElement>("[data-kind-now]")!, pause = document.querySelector<HTMLButtonElement>("[data-pause]")!;
+  let at = 0, on = false, over = false;
+  // RTL: the next site waits on the left. Every card gets its place on the arc, and the browser glides it there.
+  const pose = () => {
+    const w = cards[0].offsetWidth;
+    cards.forEach((c, i) => {
+      const o = ((((i - at) % n) + n * 1.5) % n) - n / 2, a = Math.abs(o), s = Math.sign(o), k = Math.min(a, 1), far = Math.max(a - 1, 0);
+      c.style.transform = `translate3d(${-s * (k * w * 0.63 + far * w * 0.33)}px,0,${-k * 230 - far * 150}px) rotateY(${s * k * 42}deg)`;
+      c.style.zIndex = String(50 - Math.round(a * 2));
+      c.style.opacity = a > 2.6 ? "0" : "1";
+      c.style.filter = `brightness(${1 - k * 0.18 - far * 0.16})`;
+      c.tabIndex = a < 0.5 ? 0 : -1;
     });
-  }
+    label.textContent = cards[((at % n) + n) % n].dataset.kind!;
+  };
+  const step = (d: number) => { at += d; pose(); };
+  pose();
+  addEventListener("resize", pose);
+  requestAnimationFrame(() => row.setAttribute("data-live", ""));
+  const run = (v: boolean) => { on = v; pause.textContent = v ? "❚❚" : "▶"; pause.setAttribute("aria-label", v ? "עצירת התנועה" : "הפעלת התנועה"); label.setAttribute("aria-live", v ? "off" : "polite"); };
+  document.querySelectorAll<HTMLButtonElement>("[data-go]").forEach((b) => b.addEventListener("click", () => { run(false); step(Number(b.dataset.go)); }));
+  cards.forEach((c, i) => c.addEventListener("click", (e) => { const o = ((((i - at) % n) + n * 1.5) % n) - n / 2; if (Math.abs(o) > 0.5) { e.preventDefault(); run(false); step(o); } }));
+  row.addEventListener("pointerenter", (e) => { over = e.pointerType === "mouse"; });
+  row.addEventListener("pointerleave", () => { over = false; });
+  let x0 = 0;
+  row.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  row.addEventListener("touchend", (e) => { const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 40) { run(false); step(d > 0 ? 1 : -1); } }, { passive: true });
+  pause.hidden = false;
+  pause.addEventListener("click", () => run(!on));
+  run(matchMedia("(prefers-reduced-motion: no-preference)").matches && !document.documentElement.classList.contains("ah-stop-motion"));
+  setInterval(() => { if (on && !over && !document.hidden && !row.contains(document.activeElement)) step(1); }, 2600);
+
+  // On a phone the short film itself can be sent, with the link beside it. Fetched only when somebody asks for it.
+  const film = document.querySelector<HTMLButtonElement>("[data-send-film]")!;
+  const probe = new File(["x"], "site.mp4", { type: "video/mp4" });
+  if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [probe] })) film.hidden = false;
+  let ready: File | null = null;
+  film.addEventListener("click", async () => {
+    const was = "לשלוח את הסרטון";
+    try {
+      if (!ready) {
+        film.disabled = true; film.textContent = "מכינים...";
+        const res = await fetch("/videos/business-website/share-carousel.mp4");
+        if (!res.ok) throw new Error();
+        ready = new File([await res.blob()], "אתר תדמית ברמה קולנועית.mp4", { type: "video/mp4" });
+        film.disabled = false; film.textContent = was;
+      }
+      await navigator.share({ files: [ready], text: document.querySelector<HTMLElement>("[data-copy]")!.dataset.copy });
+    } catch (e) {
+      film.disabled = false;
+      film.textContent = (e as Error).name === "AbortError" ? was : ready ? "מוכן, ללחוץ שוב" : "לא עבד, לנסות שוב";
+    }
+  });
   document.querySelector<HTMLButtonElement>("[data-copy]")!.addEventListener("click", async (e) => {
     const b = e.currentTarget as HTMLButtonElement;
     try { await navigator.clipboard.writeText(b.dataset.copy!); b.textContent = "הקישור הועתק"; } catch { prompt("הקישור לדף:", b.dataset.copy); }
@@ -100,40 +144,43 @@ const V = "/videos/business-website/", I = "/images/business-website/";
   .sp__foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 26px; padding: 10px 24px 24px; }
   .sp__foot a { display: inline-flex; align-items: center; min-height: 44px; color: #4b473f; font-size: 16px; }
   .sp__top a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-  .sp { background: #f4f2ee; color: #1b1d21; }
-  .sp__in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "words show" "go show"; align-content: center; gap: 28px clamp(24px, 5vw, 76px); max-width: 1240px; min-height: min(680px, calc(100svh - 68px)); margin: 0 auto; padding: 36px 24px; }
-  .sp__words { grid-area: words; align-self: end; }
-  .sp h1 { margin: 0; font-size: clamp(3rem, 5.6vw, 5.1rem); line-height: 1; font-weight: 900; letter-spacing: -.02em; color: #1b1d21; }
+  .sp__in { display: grid; justify-items: center; align-content: center; min-height: min(860px, calc(100svh - 68px)); padding: 26px 0 38px; overflow: hidden; background: radial-gradient(60% 55% at 50% 45%, #a0663f 0, #5a3524 42%, #24160f 100%); color: #fff6e9; text-align: center; }
+  .sp h1 { margin: 0; padding-inline: 16px; font-size: clamp(3rem, 6.2vw, 5.4rem); line-height: 1; font-weight: 900; letter-spacing: -.02em; color: #fff6e9; }
+  .sp__row { position: relative; width: 100%; height: calc(var(--w) * .625 + 14px); margin: 30px 0 26px; --w: min(640px, 48vw, 62svh); perspective: 1500px; touch-action: pan-y; }
+  .sp__card { position: absolute; top: 0; left: calc(50% - var(--w) / 2); width: var(--w); border: 7px solid #0f0c0b; border-radius: 14px; background: #0f0c0b; box-shadow: 0 0 0 1px rgba(255, 235, 210, .28), 0 40px 60px -22px rgba(0, 0, 0, .8); }
+  .sp__row[data-live] .sp__card { transition: transform .8s cubic-bezier(.65, 0, .3, 1), opacity .5s, filter .8s; }
+  .sp__card img { display: block; width: 100%; height: auto; border-radius: 8px; }
+  .sp__ctl { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .sp__ctl p { min-width: 250px; margin: 0; font-size: 21px; font-weight: 700; }
+  .sp__ctl button { width: 48px; height: 48px; padding: 0; border: 1px solid rgba(255, 246, 233, .6); border-radius: 50%; background: rgba(20, 12, 8, .45); color: #fff6e9; font-size: 26px; line-height: 1; cursor: pointer; }
+  .sp__ctl [data-pause] { font-size: 13px; }
   .sp__price { margin: 16px 0 0; font-size: 22px; font-weight: 700; line-height: 1.3; }
-  .sp__price b { display: block; font-size: clamp(2.7rem, 4.2vw, 3.9rem); line-height: 1.05; font-weight: 900; color: #b5533c; }
-  .sp__what { margin: 8px 0 0; font-size: 20px; line-height: 1.4; }
-  .sp__go { grid-area: go; align-self: start; display: grid; gap: 12px; max-width: 430px; }
-  .sp__btn { display: flex; align-items: center; justify-content: center; min-height: 64px; padding: 0 20px; border: 2px solid #b5533c; border-radius: 10px; background: #b5533c; color: #fff; font-size: 21px; font-weight: 800; text-decoration: none; }
-  .sp__btn:hover { background: #8f3f2c; border-color: #8f3f2c; }
-  .sp__btn--two { border-color: #3f4a28; background: #fff; color: #2b331b; }
-  .sp__btn--two:hover { background: #3f4a28; border-color: #3f4a28; color: #fff; }
-  .sp__show { grid-area: show; position: relative; align-self: center; padding: 0 0 6% 7%; }
-  .sp__screen { overflow: hidden; border: 10px solid #24261f; border-bottom-width: 26px; border-radius: 14px; background: #24261f; box-shadow: 0 34px 60px -26px rgba(27, 29, 33, .55); }
-  .sp__screen video, .sp__phone video { display: block; width: 100%; height: auto; }
-  .sp__phone { position: absolute; left: 0; bottom: 0; width: 23%; overflow: hidden; border: 6px solid #24261f; border-radius: 22px; background: #24261f; box-shadow: 0 24px 40px -14px rgba(27, 29, 33, .6); }
-  .sp__pause { position: absolute; right: 14px; bottom: calc(6% + 34px); width: 44px; height: 44px; border: 1px solid rgba(255, 251, 244, .6); border-radius: 50%; background: rgba(36, 38, 31, .75); color: #fffbf4; font-size: 13px; cursor: pointer; }
+  .sp__price b { font-size: 2em; font-weight: 900; vertical-align: -.06em; }
+  .sp__what { margin: 2px 0 0; padding-inline: 16px; font-size: 20px; line-height: 1.4; }
+  .sp__go { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: min(720px, calc(100% - 36px)); margin-top: 22px; }
+  .sp__btn { display: flex; align-items: center; justify-content: center; min-height: 64px; padding: 0 20px; border: 2px solid #fff6e9; border-radius: 10px; background: #fff6e9; color: #24160f; font-size: 21px; font-weight: 800; text-decoration: none; }
+  .sp__btn:hover { background: #fff; border-color: #fff; }
+  .sp__btn--two { background: rgba(20, 12, 8, .35); color: #fff6e9; }
+  .sp__btn--two:hover { background: #fff6e9; color: #24160f; }
   .sp__share { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 26px; padding: 26px 24px 34px; border-top: 1px solid #d9d4cb; }
   .sp__share p { margin: 0; font-size: 19px; font-weight: 800; }
   .sp__share div { display: flex; flex-wrap: wrap; gap: 10px; }
   .sp__share :is(a, button) { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 18px; border: 2px solid #3f4a28; border-radius: 10px; background: none; color: #2b331b; font: inherit; font-size: 17px; font-weight: 700; text-decoration: none; cursor: pointer; }
   .sp__share :is(a, button):hover { background: #3f4a28; color: #fff; }
-  .sp :is(a, button):focus-visible { outline: 3px solid #1b1d21; outline-offset: 3px; }
+  .sp__share :is(a, button):focus-visible { outline: 3px solid #1b1d21; outline-offset: 3px; }
+  .sp__in :is(a, button):focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { .sp__row[data-live] .sp__card { transition: none; } }
   @media (max-width: 820px) {
     .sp__top { padding: 4px 18px; }
-    .sp__in { grid-template-columns: minmax(0, 1fr); grid-template-areas: "words" "show" "go"; gap: 16px; min-height: 0; padding: 18px 18px 22px; }
-    .sp h1 { font-size: clamp(2.7rem, 13vw, 3.5rem); }
-    .sp__price { display: flex; align-items: baseline; gap: 10px; margin-top: 8px; font-size: 18px; }
-    .sp__price b { font-size: 2.35rem; }
-    .sp__what { margin-top: 2px; font-size: 18px; }
-    .sp__screen { border-width: 7px 7px 16px; border-radius: 10px; }
-    .sp__phone { border-width: 4px; border-radius: 14px; }
-    .sp__pause { bottom: calc(6% + 22px); right: 10px; }
-    .sp__go { max-width: none; gap: 10px; }
+    .sp__in { min-height: 0; padding: 18px 0 24px; }
+    .sp h1 { font-size: clamp(2.7rem, 13.4vw, 3.6rem); }
+    .sp h1 span { display: block; }
+    .sp__row { --w: 78vw; margin: 20px 0 16px; perspective: 900px; }
+    .sp__card { border-width: 5px; border-radius: 11px; }
+    .sp__ctl p { min-width: 0; width: 190px; font-size: 18px; }
+    .sp__price { margin-top: 10px; font-size: 18px; }
+    .sp__what { font-size: 18px; }
+    .sp__go { grid-template-columns: 1fr; gap: 10px; margin-top: 16px; }
     .sp__btn { min-height: 58px; font-size: 20px; }
     .sp__share div { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
     .sp__share button { grid-column: 1 / -1; }

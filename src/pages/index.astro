@@ -133,6 +133,24 @@ const slideOf = (href: string, w: World) => SLIDES[w].find((x) => x.href === hre
 // Oded's order (27.12.2026): lecture, CV, crossroads, database, interview, jobs. Legal is its own wing.
 const fieldRow = ["/database/", "/tools/interview-questions/", "/shetach/jobs/"].map(svc);
 const legalRow = ["/services/statement-of-defense/", "/services/driver-shield/", "/goready/"].map(svc);
+// "מה קרה לך היום?": each wing shows only its own situations (Oded, 1.1.2027).
+const QUICK: Record<World, [string, string][]> = {
+  field: [
+    ["/services/lectures/", "צוות המכירות נתקע"],
+    ["/services/cv/", "שלחתי קורות חיים ולא חוזרים"],
+    ["/services/right-timing/", "קיבלתי הצעת עבודה"],
+    ["/database/", "חסרים לי לקוחות"],
+    ["/tools/interview-questions/", "יש לי ראיון"],
+    ["/shetach/jobs/", "מחפש עבודה בשטח"],
+  ],
+  legal: [
+    ["/services/consumer/technician/", "טכנאי איחר"],
+    ["/services/flight-compensation/", "ביטול טיסה"],
+    ["/services/deposit-recovery/", "החזר פיקדון"],
+    ["/services/consumer/spam/", "ספאם"],
+    ["/appeal/parking/", "דוח חניה"],
+  ],
+};
 const FEATURED = ["/services/lectures/", "/services/cv/", "/services/right-timing/", "/services/small-claim-filing/", ...fieldRow.map((s) => s.href), ...legalRow.map((s) => s.href)];
 const chevron = `<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>`;
 
@@ -425,15 +443,12 @@ const homeGraphSchema = {
             <span>{OFFER.basePrice.toLocaleString("he-IL")} ₪, מחיר סופי. לראות דוגמאות</span>
           </a>
         )}
-        <nav class="mt-4 flex flex-wrap items-center gap-2 text-right" aria-label="איתור מהיר לפי מצב נפוץ" data-home-quick-chips>
-          <span class="text-xs font-extrabold text-[#3F4A28] ml-1">מה קרה לך היום?</span>
-          <a href="/services/consumer/technician/" class="inline-flex items-center min-h-[40px] px-3 py-1.5 rounded-full border border-[#C5CEB0] bg-[#FFFBF4] hover:bg-[#EEF0E6] text-xs sm:text-sm font-bold text-[#222120] no-underline transition-colors">טכנאי איחר</a>
-          <a href="/services/flight-compensation/" class="inline-flex items-center min-h-[40px] px-3 py-1.5 rounded-full border border-[#C5CEB0] bg-[#FFFBF4] hover:bg-[#EEF0E6] text-xs sm:text-sm font-bold text-[#222120] no-underline transition-colors">ביטול טיסה</a>
-          <a href="/services/deposit-recovery/" class="inline-flex items-center min-h-[40px] px-3 py-1.5 rounded-full border border-[#C5CEB0] bg-[#FFFBF4] hover:bg-[#EEF0E6] text-xs sm:text-sm font-bold text-[#222120] no-underline transition-colors">החזר פיקדון</a>
-          <a href="/services/consumer/spam/" class="inline-flex items-center min-h-[40px] px-3 py-1.5 rounded-full border border-[#C5CEB0] bg-[#FFFBF4] hover:bg-[#EEF0E6] text-xs sm:text-sm font-bold text-[#222120] no-underline transition-colors">ספאם</a>
-          <a href="/appeal/parking/" class="inline-flex items-center min-h-[40px] px-3 py-1.5 rounded-full border border-[#C5CEB0] bg-[#FFFBF4] hover:bg-[#EEF0E6] text-xs sm:text-sm font-bold text-[#222120] no-underline transition-colors">דוח חניה</a>
-          <a href="/services/cv/" class="inline-flex items-center min-h-[40px] px-3 py-1.5 rounded-full border border-[#3F4A28] bg-[#EEF0E6] hover:bg-[#E2E7D5] text-xs sm:text-sm font-extrabold text-[#2B331B] no-underline transition-colors">קורות חיים (ATS)</a>
-        </nav>
+        {worlds.map((w) => (
+          <nav class="mt-4 flex flex-wrap items-center gap-2 text-right" aria-label={`איתור מהיר לפי מצב נפוץ, ${WORLD_COPY[w].homeLabel}`} data-home-quick-chips data-world-only={w}>
+            <span class="text-xs font-extrabold text-[#3F4A28] ml-1">מה קרה לך היום?</span>
+            {QUICK[w].map(([href, label]) => <a href={href} class="inline-flex items-center min-h-[40px] px-3 py-1.5 rounded-full border border-[#C5CEB0] bg-[#FFFBF4] hover:bg-[#EEF0E6] text-xs sm:text-sm font-bold text-[#222120] no-underline transition-colors">{label}</a>)}
+          </nav>
+        ))}
       </section>
 
       <section
