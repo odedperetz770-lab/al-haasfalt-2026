@@ -9,7 +9,7 @@ import SiteWalk from "../../components/SiteWalk.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import RoadFilm from "../../components/RoadFilm.astro";
 import ServiceSchema from "../../components/ServiceSchema.astro";
-import { ADDONS, BW_LISTED, BW_PATH, contactHref, DEMOS, demoHref, OFFER, PREPAY_OFF, prepaid, PULSE_LABELS, pulses, START_PATH, TERMS_PATH } from "../../data/business-website";
+import { ADDONS, BW_LISTED, BW_PATH, contactHref, DEMOS, demoHref, OFFER, PREPAY_OFF, prepaid, PULSE_LABELS, pulses, SHARE_IMAGE, shareMessage, SHARE_PATH, START_PATH, TERMS_PATH } from "../../data/business-website";
 
 const nis = (n: number) => `${n.toLocaleString("en-US")} ₪`;
 const price = nis(OFFER.basePrice);
@@ -111,7 +111,8 @@ const steps = [
   { t: "עולים לאוויר", when: "סיום", d: "האתר בכתובת שלכם, מחובר ל-Google Search Console.", pay: base[2] },
 ];
 
-const shareText = `אתר תדמית ברמה קולנועית, לך או לעסק שלך. סרט פתיחה, דומיין ואחסון לשנתיים. ${OFFER.basePrice.toLocaleString("en-US")} ₪ ב-3 תשלומים, בלי עלויות נסתרות. נכנסים, כותבים את השם ורואים אותו על המסך: ${SITE_URL}${BW_PATH}`;
+const shareText = shareMessage(SITE_URL);
+const shareLink = `${SITE_URL}${SHARE_PATH}`;
 const faq = [
   { q: "מה קורה אחרי שנתיים?", a: `אתם מחליטים אם להמשיך. חידוש לשנתיים נוספות, דומיין ואחסון יחד, עולה ${OFFER.renewal} ₪. אפשר גם להוסיף אותן כבר בהזמנה ב-150 ₪. אין חידוש אוטומטי.` },
   { q: "מדברים איתי, או שהכול בטופס?", a: "מדברים. אחרי ההזמנה והתשלום הראשון מתקשרים אליך לשיחת היכרות קצרה: עוברים על מה שמילאת, מבינים מה חשוב לך ומתאמים מה האתר יכלול ומה לא. רק אחר כך מתחילים בסקיצה. השיחה כלולה במחיר." },
@@ -142,9 +143,9 @@ const faqSchema = {
 ---
 
 <BaseLayout title="אתר תדמית, לך או לעסק שלך, כולל דומיין ואחסון | על האספלט"
-  image="/images/business-website/og-filmed-road.jpg"
-  ogTitle="אתר תדמית ברמה קולנועית, לך או לעסק שלך"
-  ogDescription="1,199 ₪ ב-3 תשלומים, בלי עלויות נסתרות. כולל סרט פתיחה, דומיין ואחסון לשנתיים. נכנסים, כותבים את השם ורואים אותו על המסך."
+  image={SHARE_IMAGE}
+  ogTitle="אתר לעסק שלך. 1,199 ₪, מחיר סופי"
+  ogDescription="כולל סרט פתיחה, דומיין ואחסון לשנתיים. לוחצים ורואים אתרים לדוגמה."
   ogImageWidth={1200}
   ogImageHeight={630} description={description} titleExact nextStep={false} quietChrome noIndex={!BW_LISTED}>
   <ServiceSchema name="אתר תדמית לעסק" description={description} url={BW_PATH} price={String(OFFER.basePrice)} extra={{ serviceType: "בניית אתר תדמית", inLanguage: "he-IL" }} />
@@ -371,10 +372,10 @@ const faqSchema = {
         </div>
         <div class="bw-cta">
           <a class="bw-btn bw-btn--wa" href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noopener noreferrer">לשלוח בוואטסאפ</a>
-          <a class="bw-btn bw-btn--line" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(SITE_URL + BW_PATH)}`} target="_blank" rel="noopener noreferrer">לשתף בפייסבוק</a>
-          <a class="bw-btn bw-btn--line" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(SITE_URL + BW_PATH)}`} target="_blank" rel="noopener noreferrer">לשתף בלינקדאין</a>
+          <a class="bw-btn bw-btn--line" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareLink)}`} target="_blank" rel="noopener noreferrer">לשתף בפייסבוק</a>
+          <a class="bw-btn bw-btn--line" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareLink)}`} target="_blank" rel="noopener noreferrer">לשתף בלינקדאין</a>
           <a class="bw-btn bw-btn--line" href="/ar/services/business-website/#share" lang="ar">المشاركة بالعربية</a>
-          <button class="bw-btn bw-btn--line" type="button" data-copy={`${SITE_URL}${BW_PATH}`}>להעתיק את הקישור</button>
+          <button class="bw-btn bw-btn--line" type="button" data-copy={shareLink}>להעתיק את הקישור</button>
         </div>
       </div>
     </section>

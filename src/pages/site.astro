@@ -1,0 +1,142 @@
+---
+/**
+ * /site/: the short page that is shared (Oded, 1.1.2027). A shared link in WhatsApp or Facebook cannot carry buttons,
+ * so the link opens this one screen (on its own, without the menus of the site): what is offered, what it costs, real samples moving, and two buttons.
+ */
+import { SITE_URL } from "../consts";
+import { BW_PATH, OFFER, SHARE_IMAGE, SHARE_PATH, shareMessage } from "../data/business-website";
+const price = OFFER.basePrice.toLocaleString("en-US");
+const title = `אתר לעסק שלך. ${price} ₪, מחיר סופי`, text = "כולל סרט פתיחה, דומיין ואחסון לשנתיים. לוחצים ורואים אתרים לדוגמה.";
+const link = `${SITE_URL}${SHARE_PATH}`;
+const V = "/videos/business-website/", I = "/images/business-website/";
+---
+
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, follow" />
+    <title>{`${title} | על האספלט`}</title>
+    <meta name="description" content={text} />
+    <link rel="canonical" href={link} />
+    <link rel="icon" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="על האספלט" />
+    <meta property="og:locale" content="he_IL" />
+    <meta property="og:url" content={link} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={text} />
+    <meta property="og:image" content={`${SITE_URL}${SHARE_IMAGE}`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="שלושה אתרים לדוגמה על מסכי מחשב וטלפון, והמחיר 1,199 ₪" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+  <header class="sp__top"><a href="/">על האספלט</a></header>
+  <main id="main-content">
+  <section class="sp" dir="rtl" aria-labelledby="sp-title">
+    <div class="sp__in">
+      <div class="sp__words">
+        <h1 id="sp-title">אתר לעסק שלך</h1>
+        <p class="sp__price"><b>{price} ₪</b> מחיר סופי, ב-3 תשלומים</p>
+        <p class="sp__what">כולל סרט פתיחה, דומיין ואחסון לשנתיים</p>
+      </div>
+      <div class="sp__show">
+        <div class="sp__screen"><video data-film={`${V}share-desktop.mp4`} poster={`${I}share-desktop.webp`} width="960" height="600" muted loop playsinline preload="none" aria-label="אתרים לדוגמה על מסך מחשב"></video></div>
+        <div class="sp__phone"><video data-film={`${V}share-mobile.mp4`} poster={`${I}share-mobile.webp`} width="390" height="844" muted loop playsinline preload="none" aria-label="אותם אתרים בטלפון"></video></div>
+        <button type="button" class="sp__pause" data-pause hidden aria-label="עצירת הסרט">❚❚</button>
+      </div>
+      <div class="sp__go">
+        <a class="sp__btn" href={`${BW_PATH}#demos`}>לראות אתרים לדוגמה</a>
+        <a class="sp__btn sp__btn--two" href={BW_PATH}>מה מקבלים ואיך מזמינים</a>
+      </div>
+    </div>
+    <div class="sp__share">
+      <p>מכירים מישהו שצריך אתר?</p>
+      <div>
+        <a href={`https://wa.me/?text=${encodeURIComponent(shareMessage(SITE_URL))}`} target="_blank" rel="noopener noreferrer">לשלוח בוואטסאפ</a>
+        <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}`} target="_blank" rel="noopener noreferrer">לשתף בפייסבוק</a>
+        <button type="button" data-copy={link}>להעתיק את הקישור</button>
+      </div>
+    </div>
+  </section>
+  </main>
+  <footer class="sp__foot"><a href="/accessibility/">נגישות</a><a href="/privacy/">פרטיות</a><a href="/services/business-website/terms/">תנאי השירות</a><a href="/contact/">יצירת קשר</a></footer>
+  </body>
+</html>
+
+<script>
+  import { setVideo } from "../scripts/video-source";
+  const films = [...document.querySelectorAll<HTMLVideoElement>("[data-film]")], pause = document.querySelector<HTMLButtonElement>("[data-pause]")!;
+  if (matchMedia("(prefers-reduced-motion: no-preference)").matches && !document.documentElement.classList.contains("ah-stop-motion")) {
+    let on = true;
+    const play = () => films.forEach((v) => void v.play().catch(() => {}));
+    void Promise.all(films.map((v) => setVideo(v, v.dataset.film!))).then(() => { pause.hidden = false; if (on) play(); });
+    // the phone and the screen always show the same site
+    films[0].addEventListener("timeupdate", () => { if (Math.abs(films[0].currentTime - films[1].currentTime) > 0.2) films[1].currentTime = films[0].currentTime; });
+    pause.addEventListener("click", () => {
+      on = !on;
+      if (on) play(); else films.forEach((v) => v.pause());
+      pause.textContent = on ? "❚❚" : "▶";
+      pause.setAttribute("aria-label", on ? "עצירת הסרט" : "הפעלת הסרט");
+    });
+  }
+  document.querySelector<HTMLButtonElement>("[data-copy]")!.addEventListener("click", async (e) => {
+    const b = e.currentTarget as HTMLButtonElement;
+    try { await navigator.clipboard.writeText(b.dataset.copy!); b.textContent = "הקישור הועתק"; } catch { prompt("הקישור לדף:", b.dataset.copy); }
+  });
+</script>
+
+<style>
+  @font-face { font-family: Heebo; src: url("/fonts/heebo/heebo-hebrew.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+  @font-face { font-family: Heebo; src: url("/fonts/heebo/heebo-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+2013-2014, U+2018-201A, U+201C-201E; }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: #f4f2ee; color: #1b1d21; font: 400 18px/1.5 Heebo, Arial, sans-serif; }
+  [hidden] { display: none !important; }
+  .sp__top { padding: 12px 24px; background: #3f4a28; }
+  .sp__top a { display: inline-flex; align-items: center; min-height: 44px; color: #fff; font-size: 21px; font-weight: 900; text-decoration: none; }
+  .sp__foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 26px; padding: 10px 24px 24px; }
+  .sp__foot a { display: inline-flex; align-items: center; min-height: 44px; color: #4b473f; font-size: 16px; }
+  .sp__top a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .sp { background: #f4f2ee; color: #1b1d21; }
+  .sp__in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "words show" "go show"; align-content: center; gap: 28px clamp(24px, 5vw, 76px); max-width: 1240px; min-height: min(680px, calc(100svh - 68px)); margin: 0 auto; padding: 36px 24px; }
+  .sp__words { grid-area: words; align-self: end; }
+  .sp h1 { margin: 0; font-size: clamp(3rem, 5.6vw, 5.1rem); line-height: 1; font-weight: 900; letter-spacing: -.02em; color: #1b1d21; }
+  .sp__price { margin: 16px 0 0; font-size: 22px; font-weight: 700; line-height: 1.3; }
+  .sp__price b { display: block; font-size: clamp(2.7rem, 4.2vw, 3.9rem); line-height: 1.05; font-weight: 900; color: #b5533c; }
+  .sp__what { margin: 8px 0 0; font-size: 20px; line-height: 1.4; }
+  .sp__go { grid-area: go; align-self: start; display: grid; gap: 12px; max-width: 430px; }
+  .sp__btn { display: flex; align-items: center; justify-content: center; min-height: 64px; padding: 0 20px; border: 2px solid #b5533c; border-radius: 10px; background: #b5533c; color: #fff; font-size: 21px; font-weight: 800; text-decoration: none; }
+  .sp__btn:hover { background: #8f3f2c; border-color: #8f3f2c; }
+  .sp__btn--two { border-color: #3f4a28; background: #fff; color: #2b331b; }
+  .sp__btn--two:hover { background: #3f4a28; border-color: #3f4a28; color: #fff; }
+  .sp__show { grid-area: show; position: relative; align-self: center; padding: 0 0 6% 7%; }
+  .sp__screen { overflow: hidden; border: 10px solid #24261f; border-bottom-width: 26px; border-radius: 14px; background: #24261f; box-shadow: 0 34px 60px -26px rgba(27, 29, 33, .55); }
+  .sp__screen video, .sp__phone video { display: block; width: 100%; height: auto; }
+  .sp__phone { position: absolute; left: 0; bottom: 0; width: 23%; overflow: hidden; border: 6px solid #24261f; border-radius: 22px; background: #24261f; box-shadow: 0 24px 40px -14px rgba(27, 29, 33, .6); }
+  .sp__pause { position: absolute; right: 14px; bottom: calc(6% + 34px); width: 44px; height: 44px; border: 1px solid rgba(255, 251, 244, .6); border-radius: 50%; background: rgba(36, 38, 31, .75); color: #fffbf4; font-size: 13px; cursor: pointer; }
+  .sp__share { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 26px; padding: 26px 24px 34px; border-top: 1px solid #d9d4cb; }
+  .sp__share p { margin: 0; font-size: 19px; font-weight: 800; }
+  .sp__share div { display: flex; flex-wrap: wrap; gap: 10px; }
+  .sp__share :is(a, button) { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 18px; border: 2px solid #3f4a28; border-radius: 10px; background: none; color: #2b331b; font: inherit; font-size: 17px; font-weight: 700; text-decoration: none; cursor: pointer; }
+  .sp__share :is(a, button):hover { background: #3f4a28; color: #fff; }
+  .sp :is(a, button):focus-visible { outline: 3px solid #1b1d21; outline-offset: 3px; }
+  @media (max-width: 820px) {
+    .sp__top { padding: 4px 18px; }
+    .sp__in { grid-template-columns: minmax(0, 1fr); grid-template-areas: "words" "show" "go"; gap: 16px; min-height: 0; padding: 18px 18px 22px; }
+    .sp h1 { font-size: clamp(2.7rem, 13vw, 3.5rem); }
+    .sp__price { display: flex; align-items: baseline; gap: 10px; margin-top: 8px; font-size: 18px; }
+    .sp__price b { font-size: 2.35rem; }
+    .sp__what { margin-top: 2px; font-size: 18px; }
+    .sp__screen { border-width: 7px 7px 16px; border-radius: 10px; }
+    .sp__phone { border-width: 4px; border-radius: 14px; }
+    .sp__pause { bottom: calc(6% + 22px); right: 10px; }
+    .sp__go { max-width: none; gap: 10px; }
+    .sp__btn { min-height: 58px; font-size: 20px; }
+    .sp__share div { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+    .sp__share button { grid-column: 1 / -1; }
+    .sp__share :is(a, button) { padding: 0 4px; font-size: 16px; white-space: nowrap; }
+  }
+</style>

@@ -93,6 +93,7 @@ export function pathShouldNotBeInXmlSitemap(path: string): boolean {
   if (normalized === "/services/cv-custom") return true;
   if (normalized.endsWith(".json")) return true;
   // Demo sites of the business-website service: samples only, noindex (28.12.2026).
+  if (normalized === "/site") return true; // the short page that is shared in chats
   if (normalized === "/demo" || normalized.startsWith("/demo/")) return true;
   if (!BW_LISTED && normalized === "/services/business-website") return true;
   // The questionnaire, the client's own project page and the terms draft are noindex too.

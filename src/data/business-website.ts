@@ -61,6 +61,13 @@ export function pulses(total: number): [number, number, number] {
 export const PREPAY_OFF = 7;
 export const prepaid = (total: number): number => Math.round((total * (100 - PREPAY_OFF)) / 100);
 
+/** What people get when the service is shared (wording approved by Oded, 1.1.2027). */
+export const SHARE_PATH = "/site/";
+export const SHARE_IMAGE = "/images/business-website/og-share.jpg";
+export const shareMessage = (site = "https://al-haasfalt.com"): string =>
+  [`*צריך אתר לעסק?* ${OFFER.basePrice.toLocaleString("en-US")} ₪ מחיר סופי, ב-3 תשלומים. כולל סרט פתיחה, דומיין ואחסון לשנתיים.`,
+    `👀 אתרים לדוגמה: ${site}${BW_PATH}#demos`, `📋 מה מקבלים ואיך מזמינים: ${site}${BW_PATH}`].join("\n");
+
 export function orderTotal(addonIds: readonly string[]): number {
   return OFFER.basePrice + ADDONS.filter((a) => addonIds.includes(a.id)).reduce((sum, a) => sum + a.price, 0);
 }
