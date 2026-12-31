@@ -1,97 +1,27 @@
 ---
 /**
- * Media block next to "מי מעביר את ההרצאה" on /services/lectures/.
- * Today: a big quote over the carDusk photo. Planned: a video of Oded.
- * To switch, replace this component's markup only (keep the outer <figure class="lqm">
- * so the layout around it stays the same), or pass a different component in its place.
+ * Media block next to "מי מעביר את ההרצאה" on /services/lectures/: Oded's own studio photo with his name under it
+ * (31.12.2026; before that a quote over a dark door photo, which nobody understood). Planned: a video of Oded.
+ * To switch, replace the <picture> only and keep the outer <figure class="lqm">.
  */
-import { LECTURE_IMAGES, LECTURE_PAGE, lectureSrc, lectureSrcset } from "../../content/lecture-page";
-const img = LECTURE_IMAGES.carDusk;
-const q = LECTURE_PAGE.quote;
+import { LECTURE_PAGE } from "../../content/lecture-page";
 ---
 
-<figure class="lqm" data-lecture-media="quote">
-  <img
-    src={lectureSrc(img)}
-    srcset={lectureSrcset(img)}
-    sizes="(min-width: 860px) 560px, 100vw"
-    width="640"
-    height={img.h640}
-    alt={img.alt}
-    loading="lazy"
-    decoding="async"
-  />
+<figure class="lqm" data-lecture-media="photo">
+  <picture>
+    <source type="image/webp" srcset="/images/lectures/oded-peretz.webp" />
+    <img src="/images/lectures/oded-peretz.jpg" width="1200" height="795" alt="עודד פרץ" loading="lazy" decoding="async" />
+  </picture>
   <figcaption>
-    <span class="lqm-kicker">25 שנה על האספלט</span>
-    <blockquote>{q.text}</blockquote>
-    <span class="lqm-who">{q.who}</span>
+    <span class="lqm-who">{LECTURE_PAGE.quote.who}</span>
     <span class="lqm-sub">מכירות שטח <bdi dir="ltr">B2B</bdi> וניהול מסחרי · ישראל, אירופה, יפן והודו</span>
   </figcaption>
 </figure>
 
 <style>
-  .lqm {
-    position: relative;
-    margin: 0;
-    border-radius: 10px;
-    overflow: hidden;
-    aspect-ratio: 4 / 3;
-    max-height: 380px;
-    background: #2B331B;
-  }
-  .lqm img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 62% center;
-    opacity: 0.78;
-  }
-  .lqm figcaption {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    padding: 24px 26px;
-    color: #FFFBF4;
-    background: linear-gradient(0deg, rgba(43, 51, 27, 0.90) 0%, rgba(43, 51, 27, 0.45) 55%, rgba(43, 51, 27, 0.15) 100%);
-  }
-  .lqm-kicker {
-    align-self: flex-start;
-    margin-bottom: auto;
-    font-size: 12px;
-    font-weight: 800;
-    color: #FFFBF4;
-    background: rgba(43, 51, 27, 0.85);
-    border: 1px solid rgba(255, 251, 244, 0.35);
-    border-radius: 6px;
-    padding: 4px 10px;
-  }
-  .lqm-mark {
-    font-size: 72px;
-    line-height: 0.55;
-    color: #EDE5D6;
-    font-weight: 800;
-  }
-  .lqm blockquote {
-    margin: 0;
-    padding-right: 12px;
-    border-right: 3px solid #D97706;
-    font-weight: 800;
-    font-size: clamp(22px, 3vw, 30px);
-    line-height: 1.2;
-    color: #FFFBF4;
-  }
-  .lqm-who {
-    margin-top: 10px;
-    font-weight: 800;
-    font-size: 16px;
-    color: #FFFBF4;
-  }
-  .lqm-sub {
-    margin-top: 2px;
-    font-weight: 600;
-    font-size: 13.5px;
-    color: #EDE5D6;
-  }
+  .lqm { margin: 0; }
+  .lqm img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; object-position: 50% 40%; border-radius: 10px; }
+  .lqm figcaption { display: grid; gap: 2px; padding-top: 12px; }
+  .lqm-who { font-weight: 900; font-size: 22px; line-height: 1.2; color: #1b1d21; }
+  .lqm-sub { font-weight: 600; line-height: 1.4; color: #4b473f; }
 </style>
