@@ -295,9 +295,9 @@ for (const [own, addons, total] of [[true, [], 1264], [false, ["domain"], 1199]]
   n = mails.length;
   await notice(rows[0].id);
   assert.equal(await at(), "materials");
-  assert.equal(mails.length, n + 3, "client, Oded, and a warning that the document was not a receipt");
+  assert.equal(mails.length, n + 2, "client and Oded; the document is checked apart, in receipt-check.ts");
   await notice(rows[0].id);
-  assert.equal(mails.length, n + 3);
+  assert.equal(mails.length, n + 2);
   charge(rows[1].ref, 2);
   await runSiteOrdersDaily(live, deps, P);
   assert.ok(last("oded").subject.includes("תשלום כפול"));

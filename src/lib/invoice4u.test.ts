@@ -25,9 +25,9 @@ assert.deepEqual([sent.body.request.IsQaMode, sent.body.request.IsBitPayment, se
 for (const bad of [{ d: { ...good.d, ClearingRedirectUrl: "Terminal error" } }, { d: { Errors: [{ ID: 80, Error: "UnauthorizedUser" }], Invoice4UUserApiKey: env.I4U_API_KEY } }])
   await assert.rejects(createInvoice4uCheckout(env, ask, reply(bad)), (e: Error) => !e.message.includes(env.I4U_API_KEY));
 
-const row = { IsSuccess: true, Amount: 400, Currency: 1, PaymentId: "9", ClearingTraceId: "T1", IsDocumentCreated: true, CreateDocumentType: 2 };
+const row = { IsSuccess: true, Amount: 400, Currency: 1, PaymentId: "9", ClearingTraceId: "T1", IsDocumentCreated: true, CreateDocumentType: 0, DocId: "11111111-1111-1111-1111-111111111111" };
 const q = { traceId: "T1", openedAt: "2026-12-28T10:00:00.000Z", now: Date.parse("2026-12-28T10:05:00Z") };
-assert.deepEqual(await findInvoice4uCharge(env, q, reply({ d: [{ ...row, ClearingTraceId: "other" }, row] })), { amount: 400, currency: "ILS", paymentId: "9", documentType: 2 });
+assert.deepEqual(await findInvoice4uCharge(env, q, reply({ d: [{ ...row, ClearingTraceId: "other" }, row] })), { amount: 400, currency: "ILS", paymentId: "9", documentId: row.DocId, documentCreated: true });
 assert.equal(await findInvoice4uCharge(env, q, reply({ d: [{ ...row, IsSuccess: false }] })), null);
 assert.equal(await findInvoice4uCharge(env, q, reply({ d: [] })), null);
 await assert.rejects(findInvoice4uCharge(env, q, reply({}, 500)));

@@ -43,3 +43,7 @@ An alert goes to Oded when a sum is wrong, an order is paid twice, a document is
 not open after five tries. Refunds are made by hand in Invoice4U.
 
 Morning was removed on 29.12.2026. Invoice4U is the only automatic issuer: receipts only, Oded is an exempt dealer.
+
+The document of every payment is read from Invoice4U itself (`src/lib/receipt-check.ts`, 31.12.2026): type, number and
+total. Allowed types are in one place, `ALLOWED_DOCUMENTS`. The log field `CreateDocumentType` is never used. Results are
+in the `receipt_checks` table and in the last column at `/admin/clearing`.

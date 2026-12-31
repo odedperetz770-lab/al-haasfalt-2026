@@ -13,8 +13,6 @@ export interface Invoice4uEnv {
   I4U_METHODS?: string;
   I4U_DOCS?: string;
 }
-/** 2 = receipt. 0 = what the live terminal logs for an exempt dealer's receipt (document 70001, 28.12.2026, approved by Oded). */
-export const isReceipt = (type: number | null): boolean => type === 2 || type === 0;
 const ILS = 1;
 const base = (env: Invoice4uEnv) => `https://${env.I4U_ENV === "live" ? "api" : "apiqa"}.invoice4u.co.il/Services/ApiService.svc`;
 export const invoice4uReady = (env: Invoice4uEnv) => /^[0-9a-f-]{32,36}$/i.test(env.I4U_API_KEY ?? "");
@@ -76,7 +74,9 @@ export interface Charge {
   amount: number;
   currency: string;
   paymentId: string;
-  documentType: number | null;
+  /** Which document was issued for it. Its type is read from the document itself, never from this log. */
+  documentId: string;
+  documentCreated: boolean;
 }
 /**
  * Asks Invoice4U's own log whether this checkout was charged. The callback only says "look now";
@@ -86,7 +86,35 @@ export async function findInvoice4uCharge(env: Invoice4uEnv, q: { traceId: strin
   const rows = await post(env, "GetClearingLogByParams", { searchParams: { FromDate: wcf(Date.parse(q.openedAt) - 3_600_000), ToDate: wcf(q.now + 3_600_000), IsSuccess: true }, token: env.I4U_API_KEY }, fetcher);
   const row = (Array.isArray(rows) ? rows : []).find((x: any) => x?.IsSuccess === true && String(x?.ClearingTraceId ?? "") === q.traceId);
   if (!row) return null;
-  return { amount: Number(row.Amount), currency: row.Currency === ILS ? "ILS" : String(row.CurrencyName ?? row.Currency), paymentId: String(row.PaymentId ?? ""), documentType: row.IsDocumentCreated ? Number(row.CreateDocumentType) : null };
+  return { amount: Number(row.Amount), currency: row.Currency === ILS ? "ILS" : String(row.CurrencyName ?? row.Currency), paymentId: String(row.PaymentId ?? ""), documentId: String(row.DocId ?? ""), documentCreated: row.IsDocumentCreated === true };
+}
+
+export interface Invoice4uDocument {
+  type: number;
+  number: number;
+  total: number;
+}
+const documentOf = (d: any): Invoice4uDocument | null => {
+  const doc = { type: Number(d?.DocumentType), number: Number(d?.DocumentNumber), total: Number(d?.Total) };
+  return doc.type > 0 && doc.number > 0 && Number.isFinite(doc.total) ? doc : null;
+};
+/** The document as Invoice4U registered it, or null when it is not registered yet. Reads only. */
+export async function readInvoice4uDocument(env: Invoice4uEnv, c: Charge, q: { openedAt: string }, fetcher: typeof fetch = fetch): Promise<Invoice4uDocument | null> {
+  if (/^[0-9a-f-]{36}$/i.test(c.documentId) && !/^[0-]+$/.test(c.documentId)) {
+    const d = await post(env, "GetDocument", { docId: c.documentId, token: env.I4U_API_KEY }, fetcher);
+    if (codes(d).length) throw new Error(`Invoice4U GetDocument: ${codes(d).join("; ")}`);
+    return documentOf(d);
+  }
+  if (!c.documentCreated) return null;
+  // The log says a document exists but not which one: look for this sum, created around the payment. Receipt first.
+  const from = Date.parse(q.openedAt);
+  for (const DocumentType of [2, 3, 1]) {
+    const d = await post(env, "GetDocuments", { dr: { DocumentType, FromActualCreationDate: wcf(from - 3_600_000), ToActualCreationDate: wcf(from + 6 * 3_600_000), FromAmount: c.amount, ToAmount: c.amount, Limit: 5 }, token: env.I4U_API_KEY }, fetcher);
+    if (codes(d).length) throw new Error(`Invoice4U GetDocuments: ${codes(d).join("; ")}`);
+    const hit = (Array.isArray(d?.Response) ? d.Response : []).map(documentOf).find((x: Invoice4uDocument | null) => x && Math.abs(x.total - c.amount) <= 0.05);
+    if (hit) return hit;
+  }
+  return null;
 }
 
 /** The callback is a form field "Data" with JSON. Only our own reference is read from it. */

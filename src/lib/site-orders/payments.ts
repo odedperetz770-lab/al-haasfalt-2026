@@ -9,7 +9,7 @@
  */
 import { pulses } from "../../data/business-website.ts";
 import { PAYMENT_FOR, pulseOf, refundablePulse, STAGES } from "../../data/site-order.ts";
-import { createInvoice4uCheckout, findInvoice4uCharge, invoice4uMethods, invoice4uReady, isReceipt, type Invoice4uEnv } from "../invoice4u.ts";
+import { createInvoice4uCheckout, findInvoice4uCharge, invoice4uMethods, invoice4uReady, type Invoice4uEnv } from "../invoice4u.ts";
 import { advance, logEvent, type Db, type OrderRow, type PaymentRow } from "./db.ts";
 
 export const METHODS = [
@@ -25,7 +25,7 @@ export interface PaymentProvider {
   /** Opens a payment page at the provider. `ref` is the provider's own number for it. */
   /** Takes money for real. False only for the simulation. */
   start(a: { order: OrderRow; pulse: number; amount: number; method: Method; paymentId: string; returnUrl: string; callbackUrl: string }): Promise<{ ref: string; redirectUrl: string }>;
-  confirm(payment: PaymentRow, now: string): Promise<{ paid: boolean; amount: number; currency: string; warning?: string }>;
+  confirm(payment: PaymentRow, now: string): Promise<{ paid: boolean; amount: number; currency: string }>;
 }
 
 export interface PaymentEnv extends Invoice4uEnv {
@@ -65,11 +65,7 @@ const invoice4u = (env: PaymentEnv): PaymentProvider => ({
   async confirm(payment, now) {
     const c = await findInvoice4uCharge(env, { traceId: payment.ref ?? "", openedAt: payment.created_at, now: Date.parse(now) });
     if (!c) return { paid: false, amount: 0, currency: "ILS" };
-    const warning =
-      env.I4U_DOCS === "on" && !isReceipt(c.documentType)
-        ? c.documentType === null ? "התשלום עבר, אבל לא הופקה קבלה" : `הופק מסמך מסוג ${c.documentType} במקום קבלה. עוסק פטור לא מוציא חשבונית מס`
-        : undefined;
-    return { paid: true, amount: c.amount, currency: c.currency, warning };
+    return { paid: true, amount: c.amount, currency: c.currency };
   },
 });
 
@@ -116,7 +112,7 @@ export async function openPayment(db: Db, provider: PaymentProvider, order: Orde
   return redirectUrl;
 }
 
-export type Settled = { ok: true; order: OrderRow; payment: PaymentRow; warning?: string } | { ok: false; reason: "unknown" | "not_paid" | "mismatch" | "already" | "twice" };
+export type Settled = { ok: true; order: OrderRow; payment: PaymentRow } | { ok: false; reason: "unknown" | "not_paid" | "mismatch" | "already" | "twice" };
 
 /** Money → next stage. Called from the return page and from the provider's notice; whichever comes first wins. */
 export async function settle(db: Db, provider: PaymentProvider, order: OrderRow, paymentId: string, now: string): Promise<Settled> {
@@ -137,12 +133,7 @@ export async function settle(db: Db, provider: PaymentProvider, order: OrderRow,
     await logEvent(db, order.id, "system", "סכום ששולם לא תואם להזמנה", `${fact.amount} ${fact.currency} במקום ${payment.amount} ILS`, now);
     return { ok: false, reason: "mismatch" };
   }
-  const done = await record(db, order, payment, now);
-  if (done.ok && fact.warning) {
-    await logEvent(db, order.id, "system", "צריך לבדוק את המסמך", fact.warning, now);
-    return { ...done, warning: fact.warning };
-  }
-  return done;
+  return record(db, order, payment, now);
 }
 
 async function record(db: Db, order: OrderRow, payment: PaymentRow, now: string): Promise<Settled> {

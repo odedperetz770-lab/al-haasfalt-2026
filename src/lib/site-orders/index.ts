@@ -96,7 +96,6 @@ async function finishPayment(c: Ctx, order: OrderRow, paymentId: string): Promis
   const r = await settle(c.db, provider, order, paymentId, c.now);
   if (r.ok) {
     await afterPayment(c, r.order, r.payment.pulse);
-    if (r.warning) await mailOded(c, r.order, "צריך לבדוק את המסמך", [r.warning]);
     return "ok";
   }
   if (r.reason === "mismatch") await mailOded(c, order, "סכום ששולם לא תואם, צריך לבדוק");

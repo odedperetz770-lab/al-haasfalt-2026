@@ -126,18 +126,14 @@ assert.equal(delivered.length, 5);
 assert.equal(mails.length, 2, "one alert per order");
 assert.ok(String(sqlite.prepare("SELECT note FROM clearing_orders WHERE id = ?").get(o3.id)!.note).includes("השירות לא נפתח"));
 
-// the document: the service name in Hebrew; the exempt dealer's receipt (logged as 0) is fine, a tax invoice or nothing is not
+// the service name in Hebrew is printed on the receipt
 env.I4U_DOCS = "on";
-for (const [i, [doc, note]] of ([[0, null], [2, null], [3, "מסמך מסוג 3"], [null, "לא הופקה קבלה"]] as const).entries()) {
-  const x = await createCheckoutOrder(env, { amount: "25.00", currency: "ILS", description: i ? "doc_document x1" : "doc_document x2", customId: "doc_document:1::::p20261203" });
+for (const n of [2, 1]) {
+  const x = await createCheckoutOrder(env, { amount: "25.00", currency: "ILS", description: `doc_document x${n}`, customId: "doc_document:1::::p20261203" });
   sqlite.prepare("UPDATE clearing_orders SET created_at = ? WHERE id = ?").run(clock.toISOString(), x.id);
   assert.equal((await handleClearing(new Request(O + "/api/clearing/open", { method: "POST", headers: { Origin: O, "CF-Connecting-IP": "2.2.2.2" }, body: JSON.stringify({ orderId: x.id, ...who }) }), env, deps))!.status, 200);
-  const name = "כל מכתב ומכתב" + (i ? "" : ", כמות 2");
+  const name = "כל מכתב ומכתב" + (n > 1 ? ", כמות 2" : "");
   assert.deepEqual(sentDoc, [name, name]);
-  charge(`T${trace}`, 25, doc === null ? {} : { IsDocumentCreated: true, CreateDocumentType: doc });
-  await call("GET", `/api/clearing/status?id=${x.id}`);
-  const got = sqlite.prepare("SELECT note FROM clearing_orders WHERE id = ?").get(x.id)!.note as string | null;
-  assert.ok(note ? got?.includes(note) : got === null, String(got));
 }
 env.I4U_DOCS = undefined;
 

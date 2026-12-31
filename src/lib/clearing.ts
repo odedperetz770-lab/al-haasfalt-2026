@@ -9,8 +9,9 @@
  * exactly what it was. An order already opened here is still completed after the switch is turned off.
  */
 import { isAdminAuthorized } from "./admin-session.ts";
-import { createInvoice4uCheckout, findInvoice4uCharge, invoice4uMethods, invoice4uReady, invoice4uReference, isReceipt, type Invoice4uEnv } from "./invoice4u.ts";
+import { createInvoice4uCheckout, findInvoice4uCharge, invoice4uMethods, invoice4uReady, invoice4uReference, type Invoice4uEnv } from "./invoice4u.ts";
 import { checkRateLimit, clientIp, RATE_LIMIT_MESSAGE } from "./rate-limit-d1.ts";
+import { documentName, RECEIPT_TABLE, runReceiptChecks } from "./receipt-check.ts";
 import { DEFAULT_SERVICE_PRICES } from "./service-prices.ts";
 import { esc } from "./site-orders/emails.ts";
 
@@ -44,6 +45,7 @@ interface OrderRow {
   charged_at: string | null;
   payment_id: string | null;
   delivered?: number;
+  receipt?: string | null;
   tries: number;
   note: string | null;
   created_at: string;
@@ -54,6 +56,7 @@ const TABLES = [
   // Every payment page that was opened for an order. Two pages can both be paid, so each is checked.
   `CREATE TABLE IF NOT EXISTS clearing_attempts (trace_id TEXT PRIMARY KEY, order_id TEXT NOT NULL, method TEXT NOT NULL, opened_at TEXT NOT NULL, charged INTEGER NOT NULL DEFAULT 0)`,
   `CREATE TABLE IF NOT EXISTS clearing_settings (name TEXT PRIMARY KEY, value TEXT NOT NULL)`,
+  RECEIPT_TABLE,
 ];
 const ready = new WeakSet<object>();
 async function tables(db: Db) {
@@ -68,6 +71,11 @@ const serviceOf = (customId: string) => customId.split(":")[0];
 const titleOf = (o: { custom_id: string; description: string }) => {
   const n = Number(/ x(\d+)$/.exec(o.description)?.[1] ?? 1);
   return (DEFAULT_SERVICE_PRICES.find((s) => s.serviceId === serviceOf(o.custom_id))?.labelHe ?? o.description) + (n > 1 ? `, כמות ${n}` : "");
+};
+/** For the admin table: "קבלה 70001", or the problem in bold, or empty while it is still being checked. */
+const receiptOf = (r?: string | null) => {
+  const m = /^(\d+):(\d+)$/.exec(r ?? "");
+  return m ? `${documentName(Number(m[1]))} ${m[2]}` : r ? `<strong>${esc(r)}</strong>` : "";
 };
 const ORDER_ID = /^[A-Z0-9]{10,32}$/;
 
@@ -103,12 +111,10 @@ async function check(env: ClearingEnv, order: OrderRow, now: Date): Promise<Orde
     const mine = await db.prepare(`UPDATE clearing_attempts SET charged = 1 WHERE trace_id = ? AND charged = 0`).bind(a.trace_id).run();
     if (!mine.meta?.changes) continue;
     const wrong = c.currency !== "ILS" || Math.abs(c.amount - order.amount) > 0.05;
-    const doc = env.I4U_DOCS === "on" && !isReceipt(c.documentType) ? (c.documentType === null ? "לא הופקה קבלה" : `הופק מסמך מסוג ${c.documentType} במקום קבלה`) : null;
     if (wrong) await addNote(db, order.id, `נגבו ${c.amount} ${c.currency} במקום ${order.amount} ₪. השירות לא נפתח`);
     else {
       const first = await db.prepare(`UPDATE clearing_orders SET charged_at = ?, payment_id = ? WHERE id = ? AND charged_at IS NULL`).bind(now.toISOString(), c.paymentId || a.trace_id, order.id).run();
       if (!first.meta?.changes) await addNote(db, order.id, "שולם פעמיים. צריך להחזיר תשלום אחד");
-      if (doc) await addNote(db, order.id, doc);
     }
   }
   return (await byId(db, order.id))!;
@@ -239,6 +245,8 @@ export async function runClearingSweep(env: ClearingEnv, deps: ClearingDeps, ori
     await db.prepare(`INSERT OR IGNORE INTO clearing_settings (name, value) VALUES (?, 'yes')`).bind(`told:${o.id}`).run();
     out.alerts++;
   }
+  // The receipt is checked apart from the money: nothing above depends on it.
+  await runReceiptChecks(env, deps).catch((e) => console.warn("[receipt-check]", e instanceof Error ? e.message : "failed"));
   return out;
 }
 
@@ -253,7 +261,7 @@ async function adminPage(request: Request, url: URL, env: ClearingEnv): Promise<
     return Response.redirect(`${url.origin}/admin/clearing`, 303);
   }
   const set = new Map((await db.prepare(`SELECT name, value FROM clearing_settings`).bind().all<{ name: string; value: string }>()).results.map((r) => [r.name, r.value]));
-  const paid = (await db.prepare(`SELECT *, ${DELIVERED} AS delivered FROM clearing_orders WHERE charged_at IS NOT NULL OR note IS NOT NULL ORDER BY created_at DESC LIMIT 60`).bind().all<OrderRow>()).results;
+  const paid = (await db.prepare(`SELECT *, ${DELIVERED} AS delivered, (SELECT coalesce(r.problem, r.doc_type || ':' || r.doc_number) FROM receipt_checks r WHERE r.order_id = clearing_orders.id AND r.status <> 'wait' ORDER BY r.status LIMIT 1) AS receipt FROM clearing_orders WHERE charged_at IS NOT NULL OR note IS NOT NULL ORDER BY created_at DESC LIMIT 60`).bind().all<OrderRow>()).results;
   const key = invoice4uReady(env), on = set.get("site") === "on";
   const flip = (name: string, isOn: boolean, what: string) => `<form method="post"><input type="hidden" name="name" value="${name}"><input type="hidden" name="to" value="${isOn ? "off" : "on"}"><button class="${isOn ? "on" : ""}" aria-label="${isOn ? "לסגור" : "לפתוח"}: ${what}">${isOn ? "פתוח, לסגור" : "סגור, לפתוח"}</button></form>`;
   const ok = new Set(paid.filter((o) => o.delivered && !o.note).map((o) => serviceOf(o.custom_id)));
@@ -263,6 +271,6 @@ async function adminPage(request: Request, url: URL, env: ClearingEnv): Promise<
 <p><strong>מתג ראשי:</strong> ${on ? "פתוח" : "סגור"}. כשהוא סגור, כל השירותים חוזרים ל-PayPal מיד.</p>${flip("site", on, "כל האתר")}</div>
 <h2>שירותים</h2><p>פותחים שירות אחרי שבדקתם אותו. "אומת" מופיע אחרי תשלום אחד שעבר ופתח את השירות.</p>
 <table><tr><th>שירות</th><th>מחיר</th><th>אומת</th><th></th></tr>${DEFAULT_SERVICE_PRICES.map((s) => `<tr><td>${esc(s.labelHe)}</td><td>${s.amountIls} ₪</td><td>${ok.has(s.serviceId) ? "כן" : ""}</td><td>${flip(`service:${s.serviceId}`, set.get(`service:${s.serviceId}`) === "on", esc(s.labelHe))}</td></tr>`).join("")}</table>
-<h2>תשלומים אחרונים</h2>${paid.length ? `<table>${paid.map((o) => `<tr><td>${when(o.created_at)}</td><td>${esc(titleOf(o))}</td><td>${o.amount} ₪</td><td>${esc(o.name ?? "")}</td><td>${o.note ? `<strong>${esc(o.note)}</strong>` : o.delivered ? "שולם ונפתח" : "שולם, השירות נפתח עכשיו"}</td></tr>`).join("")}</table>` : "<p>עוד אין.</p>"}`;
+<h2>תשלומים אחרונים</h2>${paid.length ? `<table>${paid.map((o) => `<tr><td>${when(o.created_at)}</td><td>${esc(titleOf(o))}</td><td>${o.amount} ₪</td><td>${esc(o.name ?? "")}</td><td>${o.note ? `<strong>${esc(o.note)}</strong>` : o.delivered ? "שולם ונפתח" : "שולם, השירות נפתח עכשיו"}</td><td>${receiptOf(o.receipt)}</td></tr>`).join("")}</table>` : "<p>עוד אין.</p>"}`;
   return new Response(`<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>סליקה</title><style>*{box-sizing:border-box}body{margin:0;color:#222120;font:17px/1.55 Assistant,Arial,sans-serif}main{max-width:980px;margin:auto;padding:28px 16px 80px}h1{margin:0 0 16px;font-size:34px}h2{margin:40px 0 6px}.now{padding:20px 24px;background:#e4e3de;border-top:4px solid #222120}p{margin:0 0 12px}table{width:100%;border-collapse:collapse}td,th{padding:10px 8px;border-top:1px solid #cfcdc6;text-align:start}button{min-height:44px;padding:0 18px;border:2px solid #3f4a28;border-radius:6px;background:#fff;color:#3f4a28;font:inherit;font-weight:700;cursor:pointer}button.on{background:#3f4a28;color:#fff}form{margin:0}@media(max-width:640px){th{display:none}td{display:inline-block;border:0;padding:4px 6px}tr{display:block;padding:12px 0;border-top:1px solid #cfcdc6}}</style></head><body><main>${body}</main></body></html>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
