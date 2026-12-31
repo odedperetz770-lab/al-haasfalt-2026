@@ -1,0 +1,322 @@
+---
+/**
+ * Demo: a renovation contractor (Oded, 1.1.2027). Built in the order a worried client asks: when will it end, what do
+ * I sign, what did you do before, who are you, how do I start. One clear headline, plain menu words, a real person.
+ * The 70-day flat is drawn live (src/scripts/demo-renovation.ts).
+ */
+import DemoSite from "../../../layouts/DemoSite.astro";
+import DemoVisit from "../../../components/DemoVisit.astro";
+
+const V = "/videos/demo/renovation-";
+const TOTAL = 160000;
+const stages = [
+  { name: "פירוק", to: 8, who: "שני פועלי הריסה ומשאית פינוי", what: "מורידים את הקיר בין המטבח לסלון, את הריצוף ואת הכלים הישנים. הפסולת יוצאת מהבניין באותו יום.", you: "מפנים את הדירה, ומשאירים לנו מפתח.", pay: 16000 },
+  { name: "צנרת וחשמל", to: 23, who: "אינסטלטור, חשמלאי מוסמך ונועה בכל בוקר", what: "קווי מים, ניקוז ונקודות חשמל. לפני שסוגרים את הרצפה מצלמים כל צינור, והתמונות נשארות אצלכם.", you: "עוברים איתנו בדירה ומסמנים איפה כל שקע.", pay: 32000 },
+  { name: "קירות", to: 33, who: "גבסן וטייח", what: "קיר גבס חדש לחדר השינה, ושכבת טיח ישרה בכל הבית.", you: "בוחרים אריחים. זה המועד האחרון, כי האספקה לוקחת שבוע.", pay: 24000 },
+  { name: "ריצוף", to: 45, who: "רצף ועוזר", what: "קודם הסלון והמטבח, ואז חדר הרחצה עם איטום ובדיקת הצפה של 72 שעות.", you: "באים לראות את השורה הראשונה לפני שממשיכים.", pay: 32000 },
+  { name: "צבע וחלונות", to: 54, who: "צבעי ומתקין אלומיניום", what: "חלונות חדשים, שתי שכבות צבע, וקיר אחד בגוון שבחרתם.", you: "מאשרים גוון על הקיר עצמו, באור יום.", pay: 16000 },
+  { name: "מטבח ורחצה", to: 63, who: "נגר, אינסטלטור וחשמלאי", what: "מרכיבים ארונות, שיש, כיורים וברזים, ומחברים את התאורה.", you: "פותחים כל ברז וכל מגירה יחד איתנו.", pay: 24000 },
+  { name: "מסירה", to: 70, who: "נועה וצוות ניקיון", what: "עוברים חדר אחרי חדר עם רשימה. מה שלא מושלם מתוקן לפני המסירה.", you: "מקבלים מפתח, אחריות בכתב ותיק עם כל התמונות.", pay: 16000 },
+];
+const from = (i: number) => (i ? stages[i - 1].to + 1 : 1);
+const nis = (n: number) => n.toLocaleString("he-IL");
+const terms = [
+  ["תאריך מסירה", "כתוב בחוזה. איחרנו באשמתנו? יורדים לכם 400 ₪ על כל יום עבודה."],
+  ["מחיר", "הצעה מפורטת לפי סעיפים. תוספת נכנסת לחשבון רק אחרי שאישרתם אותה בכתב."],
+  ["תשלום", "אחרי כל שלב שהסתיים, ולא לפניו."],
+  ["עדכון", "כל יום ב-17:00 נשלחות אליכם תמונות מהדירה, ומה התוכנית למחר."],
+];
+const works = [
+  { img: "/videos/demo/renovation-home-wide.webp", alt: "סלון בהיר אחרי שיפוץ", place: "דירת 4 חדרים, כרמל צרפתי", size: "96 מ״ר", did: "סלון ומטבח שהפכו לחלל אחד, ריצוף וחלונות", plan: 68, real: 66 },
+  { img: "/videos/demo/tiles-room-wide.webp", alt: "חדר רחצה מחופה אריחים", place: "חדר רחצה, קריית מוצקין", size: "6 מ״ר", did: "צנרת חדשה, איטום, ריצוף וחיפוי", plan: 16, real: 16 },
+  { img: "/videos/demo/tiles-marble-wide.webp", alt: "משטח שיש", place: "מטבח, קריית ביאליק", size: "14 מ״ר", did: "פתיחת קיר, נקודות חשמל, ארונות ושיש", plan: 24, real: 28, note: "איחרנו בארבעה ימים. הלקוחות קיבלו 1,600 ₪ בחזרה." },
+];
+const faq = [
+  ["אפשר לגור בדירה בזמן השיפוץ?", "בשיפוץ של חדר אחד כן, ואנחנו סוגרים את האזור בניילון. בשיפוץ מלא צריך לצאת, בדרך כלל לעשרה עד ארבעה עשר שבועות."],
+  ["מה לא כלול במחיר?", "אריחים, כלים סניטריים, ברזים וארונות מטבח. אנחנו אומרים מראש כמה מטרים צריך, ובאים איתכם לבחור."],
+  ["ומה אם מגלים בעיה בתוך הקיר?", "עוצרים, שולחים תמונה ומחיר, וממשיכים רק אחרי שאישרתם."],
+  ["מה עם השכנים וועד הבית?", "תולים הודעה עם תאריכים וטלפון, עובדים בשעות המותרות, ומנקים את חדר המדרגות בסוף כל יום."],
+  ["כמה זמן יש אחריות?", "שנה על כל העבודה, ומעבר לזה לפי מה שכתוב בחוזה לכל סעיף."],
+];
+---
+
+<DemoSite id="renovation" why description="אתר דמו לקבלנית שיפוצים: לוח זמנים של 70 ימי עבודה, תשלום לפי שלבים ופרטי קשר." fonts={[{ file: "assistant", family: "Assistant", weight: "200 800" }]}>
+  <div class="page">
+    <header class="top">
+      <a class="logo" href="#top"><b>נועה אבני</b><span>שיפוצים</span></a>
+      <nav aria-label="ניווט באתר" data-foot="שיפוץ דירות בחיפה ובקריות. ראשון עד חמישי, 07:30 עד 17:00"><a href="#days" data-note="70 ימי עבודה, מהפירוק ועד המפתח" data-pic="renovation-wall">לוח הזמנים</a><a href="#terms" data-note="תאריך, מחיר, תשלום ועדכון" data-pic="renovation-tile">תנאי העבודה</a><a href="#works" data-note="מה עשינו, וכמה ימים זה לקח" data-pic="renovation-home">עבודות</a><a href="#about" data-note="מי תענה לכם לטלפון" data-pic="renovation-noa">מי אני</a><a href="#faq" data-note="לפני שמתחילים" data-pic="renovation-skim">שאלות</a><a href="#contact" data-note="ביקור בדירה והצעה מפורטת" data-pic="renovation-home">יצירת קשר</a></nav>
+      <button type="button" class="btn top__btn" data-demo-action="חיוג">להתקשר</button>
+    </header>
+
+    <section class="open" id="top" data-why="הכותרת עונה על הפחד הגדול של מי שמשפץ: שהקבלן ייעלם באמצע. היא אומרת מה מקבלים, ולא כמה אתם מקצועיים. מתחתיה יש דבר אחד לעשות עכשיו, ודבר אחד למי שעדיין מתלבט.">
+      <div class="open__words">
+        <h1>תדעו בכל יום מי מגיע, מה עושים, ומתי חוזרים הביתה.</h1>
+        <p>אני נועה אבני, קבלנית שיפוצים בחיפה ובקריות. לפני שמרימים פטיש אתם מקבלים ממני לוח זמנים חתום, ומשלמים רק אחרי כל שלב.</p>
+        <div class="open__do">
+          <a class="btn" href="#contact">לקבוע ביקור בדירה</a>
+          <a class="more" href="#days">לראות איך זה מתקדם</a>
+        </div>
+      </div>
+      <div class="open__film">
+        <video muted loop playsinline preload="none" poster={`${V}wall-wide.webp`} data-src={`${V}wall-wide.mp4`} aria-label="קיר בין שני חדרים יורד, והאור נכנס"></video>
+        <button type="button" class="hold" data-hold hidden>לעצור את הסרט</button>
+      </div>
+    </section>
+
+    <section class="days" id="days" data-days data-why="במקום לכתוב ״אמינות ועמידה בזמנים״, מראים אותן. הגולש גורר את הימים ורואה את הדירה נבנית, מי מגיע ומתי משלמים. מי ששיחק בזה דקה כבר מבין איך אתם עובדים, ומגיע לשיחה עם פחות חששות.">
+      <div class="days__head">
+        <h2>70 ימי עבודה, מהפירוק ועד המפתח</h2>
+        <p>דירה לדוגמה: 84 מ״ר, {nis(TOTAL)} ₪. גוררים את הקו, או לוחצים על שלב.</p>
+      </div>
+      <div class="flat" data-flat>
+        <img src="/images/demo-renovation/day-70.webp" width="736" height="576" alt="דגם של הדירה אחרי השיפוץ: מטבח ירוק, סלון, חדר רחצה וחדר שינה" loading="lazy" />
+        <canvas aria-hidden="true"></canvas>
+      </div>
+      <div class="card">
+        <p class="card__day"><span>יום <b data-day>1</b> מתוך 70</span><span>שולם: <span data-paid>0</span> ₪</span></p>
+        <div class="card__in" aria-live="off">
+          {stages.map((s, i) => (
+            <article data-stage data-to={s.to} data-pay={s.pay} data-on={i === 0 ? "" : undefined}>
+              <h3>{s.name}<span>ימים {from(i)} עד {s.to}</span></h3>
+              <p>{s.what}</p>
+              <dl>
+                <div><dt>מי מגיע</dt><dd>{s.who}</dd></div>
+                <div><dt>מה אתם עושים</dt><dd>{s.you}</dd></div>
+                <div><dt>בסיום השלב</dt><dd>משלמים {nis(s.pay)} ₪</dd></div>
+              </dl>
+            </article>
+          ))}
+        </div>
+      </div>
+      <div class="line">
+        <button type="button" class="line__play" data-play>להריץ את הימים</button>
+        <div class="line__bar">
+          <input type="range" min="0" max="70" step="0.1" value="0" aria-label="יום בשיפוץ" />
+          <div class="line__stops" role="group" aria-label="שלבי השיפוץ">
+            {stages.map((s, i) => <button type="button" data-jump style={`flex-grow:${s.to - (i ? stages[i - 1].to : 0)}`} aria-pressed={i === 0 ? "true" : "false"}>{s.name}</button>)}
+          </div>
+          <p class="line__name" data-name aria-hidden="true"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="terms" id="terms" data-why="אלה ארבע הנקודות שעליהן לקוחות וקבלנים מתווכחים. כשהן כתובות באתר, הלקוח משווה את המתחרים לפי הכללים שלכם. כותבים כאן רק מה שבאמת מקיימים.">
+      <div class="terms__side">
+        <h2>על זה חותמים לפני שמתחילים</h2>
+        <video muted loop playsinline preload="none" poster={`${V}tile-wide.webp`} data-src={`${V}tile-wide.mp4`} aria-label="ידיים מניחות אריח גדול על הדבק"></video>
+      </div>
+      <div class="paper">
+        <ol>{terms.map(([a, b]) => <li><h3>{a}</h3><p>{b}</p></li>)}</ol>
+        <p class="paper__sign"><span>נועה אבני</span><span>החתימה שלכם</span></p>
+      </div>
+    </section>
+
+    <section class="works" id="works" data-why="בכל עבודה כתוב כמה ימים תוכננו וכמה זה לקח בפועל. גם האיחור מופיע, עם הפיצוי ששולם. לקוח מאמין לעסק שמספר על טעות אחת יותר מאשר לעסק שהכול בו מושלם. באתר שלכם יופיעו רק עבודות אמיתיות.">
+      <h2>מה תכננו, וכמה זה לקח באמת</h2>
+      <ul>
+        {works.map((w) => (
+          <li>
+            <img src={w.img} width="1280" height="720" alt={w.alt} loading="lazy" />
+            <div>
+              <h3>{w.place}</h3>
+              <p>{w.size}. {w.did}.</p>
+              <div class="bars" style={`--plan:${w.plan / 70};--real:${w.real / 70}`}>
+                <p><i></i>תוכנן: {w.plan} ימים</p>
+                <p class={w.real > w.plan ? "is-late" : ""}><i></i>בפועל: {w.real} ימים</p>
+              </div>
+              {w.note && <p class="note">{w.note}</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="about" id="about" data-why="אנשים מזמינים שיפוץ מבן אדם. לכן יש כאן פנים, שם, מאיפה באתם וכמה עבודות אתם לוקחים במקביל. באתר שלכם אלה יהיו התמונה והסיפור שלכם.">
+      <video muted loop playsinline preload="none" poster={`${V}noa-wide.webp`} data-src={`${V}noa-wide.mp4`} aria-label="נועה בדירה באמצע שיפוץ, עם לוח בידיים"></video>
+      <div>
+        <h2>אני נועה, ואני עונה לטלפון</h2>
+        <p>התחלתי כרצפת אצל אבא שלי בקריית ביאליק. היום יש איתי צוות קבוע של שישה אנשים, ואני לוקחת שני שיפוצים במקביל, לא יותר. ככה אני מספיקה להיות בכל דירה בכל בוקר.</p>
+        <dl>
+          <div><dt>14 שנה</dt><dd>בשיפוץ דירות</dd></div>
+          <div><dt>קבלנית רשומה</dt><dd>מספר הרישום יופיע כאן</dd></div>
+          <div><dt>ביטוח</dt><dd>צד שלישי וחבות מעבידים</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="faq" id="faq" data-why="השאלות האלה עולות בכל שיחת טלפון. כשהתשובה כבר באתר, השיחה מתחילה במה שהלקוח צריך.">
+      <h2>שאלות לפני שיפוץ</h2>
+      <div>{faq.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}</div>
+    </section>
+
+    <section class="end" id="contact" data-why="הטופס קצר, ושואל רק מה שצריך כדי לחזור עם תשובה. ליד הכפתור כתוב מה קורה אחרי הלחיצה, כדי שאף אחד לא יהסס.">
+      <video muted loop playsinline preload="none" poster={`${V}home-wide.webp`} data-src={`${V}home-wide.mp4`} aria-hidden="true"></video>
+      <div>
+        <h2>מתי אפשר לבוא לראות את הדירה?</h2>
+        <p>הביקור לוקח כשעה ולא עולה כסף. תוך שלושה ימים אתם מקבלים הצעה מפורטת ולוח זמנים.</p>
+        <DemoVisit ask="מה משפצים?" options={["דירה שלמה", "מטבח", "חדר רחצה", "משהו אחר"]} fields={[["שם", "text"], ["טלפון", "tel"]] as [string, string][]} rows={[["טלפון", "ראשון עד חמישי, 07:30 עד 17:00"], ["אזור", "חיפה, הקריות, נשר וטירת כרמל"], ["תשובה", "עוד באותו יום"]] as [string, string][]}><button type="button" class="btn" data-demo-action="טופס פנייה">לקבוע ביקור</button></DemoVisit>
+      </div>
+    </section>
+    <footer><p>נועה אבני, שיפוץ דירות, חיפה והקריות</p></footer>
+    <div class="quick" data-quick><button type="button" data-demo-action="חיוג">להתקשר</button><button type="button" data-demo-action="וואטסאפ">וואטסאפ</button></div>
+  </div>
+</DemoSite>
+
+<script>
+  import { start } from "../../../scripts/demo-renovation";
+  start();
+  const film = document.querySelector<HTMLVideoElement>(".open video")!, hold = document.querySelector<HTMLButtonElement>("[data-hold]")!;
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    let stop = false;
+    hold.hidden = false;
+    hold.addEventListener("click", () => { stop = !stop; hold.textContent = stop ? "להפעיל את הסרט" : "לעצור את הסרט"; if (stop) film.pause(); else void film.play(); });
+    film.addEventListener("play", () => { if (stop) film.pause(); });
+  }
+</script>
+
+<style>
+  .page { --text: Assistant, sans-serif; --green: #2f5a4c; --brick: #a8452c; --ink: #1f2523; --wall: #f1f2ee; --board: #d5e0d8; --on: #fff; --on-acc: #fff; --pick: var(--brick); --focus: var(--ink); --veil: 24 33 29; background: var(--wall); color: var(--ink); font: 400 19px/1.6 Assistant, Arial, sans-serif; }
+  :global([data-colors="2"]) .page { --green: #5a3327; --brick: #b4632f; --board: #ecdccd; --wall: #f7f1ea; --veil: 40 24 18; }
+  :global([data-colors="3"]) .page { --green: #33363a; --brick: #8f3b30; --board: #dcdddb; --wall: #f3f3f1; --veil: 28 29 31; }
+  :global([data-colors="4"]) .page { --green: #4b3a52; --brick: #9a5a32; --board: #e2dae4; --wall: #f5f2f5; --veil: 36 27 40; }
+  :global([data-colors="5"]) .page { --green: #3f4a28; --brick: #b5533c; --board: #e0e2cf; --wall: #f5f4ec; --veil: 32 37 20; }
+  h1, h2, h3, p, dl, dd, ol, ul { margin: 0; padding: 0; }
+  ol, ul { list-style: none; }
+  a { color: inherit; }
+  h1, h2, h3 { font-weight: 800; line-height: 1.06; letter-spacing: -.015em; text-wrap: balance; }
+  h2 { font-size: clamp(2.3rem, 4.6vw, 4.3rem); }
+  h3 { font-size: 1.6rem; }
+  a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+
+  .top { position: absolute; z-index: 5; inset-inline: 0; display: flex; align-items: center; padding: 8px clamp(18px, 4vw, 60px); background: var(--wall); }
+  .logo { display: inline-flex; align-items: baseline; gap: 8px; min-height: 44px; padding-block: 6px; font-size: 25px; text-decoration: none; }
+  .logo b { font-weight: 800; }
+  .top nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+  .top__btn { margin-inline-start: auto; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 58px; padding: 0 30px; border: 0; border-radius: 3px; background: var(--brick); color: #fff; font: 700 20px Assistant, sans-serif; text-decoration: none; cursor: pointer; transition: background-color .2s, transform .15s; }
+  .btn:hover { background: color-mix(in oklab, var(--brick) 84%, #000); }
+  .btn:active { transform: translateY(2px); }
+  .top__btn { min-height: 46px; padding: 0 22px; font-size: 17px; }
+
+  /* the promise on plaster, the wall coming down beside it */
+  .open { padding-top: 62px; display: grid; grid-template-columns: minmax(0, 47fr) minmax(0, 53fr); height: calc(100svh - var(--bar, 0px)); min-height: 600px; max-height: 980px; }
+  :global(.why:not([hidden])) + .open { padding-top: 0; }
+  .open__words { display: grid; align-content: center; justify-items: start; gap: 26px; padding: 30px clamp(18px, 4vw, 60px) 40px; }
+  .open h1 { font-size: clamp(2.7rem, min(4.7vw, 8.6vh), 5.2rem); line-height: 1.03; }
+  .open p { max-width: 36ch; font-size: clamp(1.15rem, 1.5vw, 1.45rem); line-height: 1.5; }
+  .open__do { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
+  .more { display: inline-flex; align-items: center; min-height: 48px; font-weight: 700; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+  .open__film { position: relative; overflow: hidden; }
+  .open__film video { width: 100%; height: 100%; object-fit: cover; object-position: 38% 50%; display: block; }
+  .hold { position: absolute; bottom: 12px; left: 12px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 3px; background: rgb(var(--veil) / .78); color: #fff; font: 600 15px Assistant, sans-serif; cursor: pointer; }
+
+  /* seventy days */
+  .days { --at: 0; display: grid; grid-template-columns: minmax(330px, 430px) minmax(0, 1fr); grid-template-areas: "head flat" "card flat" "line line"; grid-template-rows: auto 1fr auto; gap: 16px clamp(20px, 3vw, 50px); min-height: calc(100svh - var(--bar, 60px) - 62px); padding: 30px clamp(18px, 4vw, 60px) 22px; background: var(--board); }
+  .days__head { grid-area: head; }
+  .days__head h2 { font-size: clamp(1.9rem, 2.7vw, 2.9rem); }
+  .days__head p { margin-top: 6px; font-size: 1.05rem; line-height: 1.45; }
+  .flat { grid-area: flat; position: relative; min-height: 330px; margin-inline: 0 calc(-1 * clamp(0px, 2vw, 30px)); }
+  .flat img, .flat canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .flat canvas { opacity: 0; transition: opacity .4s; }
+  .flat[data-live] canvas { opacity: 1; }
+  .flat[data-live] img { visibility: hidden; }
+  .card { grid-area: card; display: flex; flex-direction: column; background: #fff; border-radius: 3px; overflow: hidden; }
+  .card__day { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-variant-numeric: tabular-nums; padding: 5px 22px; background: var(--green); color: #fff; font-size: 1.25rem; font-weight: 700; }
+  .card__day b { display: inline-block; min-width: 2ch; font-size: 2.4rem; line-height: 1.1; font-variant-numeric: tabular-nums; text-align: center; }
+  .card__in { display: grid; flex: 1; padding: 14px 22px 8px; }
+  .card article { grid-area: 1 / 1; visibility: hidden; }
+  .card article[data-on] { visibility: visible; }
+  .card h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .card h3 span { font-size: 1rem; font-weight: 600; letter-spacing: 0; }
+  .card article > p { margin-top: 4px; font-size: 1.05rem; line-height: 1.5; }
+  .card dl { margin-top: 8px; font-size: 1.05rem; line-height: 1.4; }
+  .card dl div { display: grid; grid-template-columns: 7.4em 1fr; gap: 10px; padding: 6px 0; border-top: 1px solid #d7dcd6; }
+  .card dt { font-weight: 700; }
+  .line { grid-area: line; display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: start; }
+  .line__play { min-width: 160px; min-height: 48px; padding: 0 16px; border: 2px solid var(--ink); border-radius: 3px; background: none; color: inherit; font: 700 17px Assistant, sans-serif; cursor: pointer; }
+  .line input { display: block; width: 100%; height: 48px; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: grab; touch-action: pan-y; }
+  .line input::-webkit-slider-runnable-track { height: 14px; border-radius: 2px; background: linear-gradient(to left, var(--green) calc(var(--at) * 100%), #fff 0); }
+  .line input::-moz-range-track { height: 14px; border-radius: 2px; background: linear-gradient(to left, var(--green) calc(var(--at) * 100%), #fff 0); }
+  .line input::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 42px; margin-top: -14px; border: 3px solid #fff; border-radius: 4px; background: var(--brick); box-shadow: 0 4px 12px rgb(0 0 0 / .3); }
+  .line input::-moz-range-thumb { width: 26px; height: 38px; border: 3px solid #fff; border-radius: 4px; background: var(--brick); }
+  .line__name { display: none; }
+  .line__stops { display: flex; gap: 3px; }
+  .line__stops button { flex: 1 1 0; min-width: 0; min-height: 46px; padding: 6px 4px; border: 0; border-top: 3px solid color-mix(in oklab, var(--ink) 34%, transparent); background: none; color: inherit; font: 600 16px/1.15 Assistant, sans-serif; cursor: pointer; }
+  .line__stops button[data-done] { border-color: var(--green); }
+  .line__stops button[aria-pressed="true"] { border-color: var(--brick); font-weight: 800; }
+
+  /* what is signed */
+  .terms { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(30px, 5vw, 90px); align-items: center; padding: clamp(70px, 8vw, 130px) clamp(18px, 6vw, 100px); background: var(--green); color: #fff; --focus: #fff; }
+  .terms__side video { display: block; width: 100%; margin-top: 34px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 3px; }
+  .paper { padding: clamp(24px, 3.4vw, 54px); background: #fff; color: var(--ink); box-shadow: 0 30px 60px -20px rgb(0 0 0 / .5); rotate: -1deg; }
+  .paper li { display: grid; grid-template-columns: 7.2em 1fr; gap: 16px; padding: 18px 0; border-bottom: 1px solid #cfd5cf; }
+  .paper h3 { font-size: 1.35rem; line-height: 1.3; }
+  .paper__sign { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 62px; font-size: 1rem; }
+  .paper__sign span { padding-top: 6px; border-top: 2px solid var(--ink); }
+
+  /* planned and real */
+  .works { padding: clamp(70px, 8vw, 130px) clamp(18px, 6vw, 100px); }
+  .works li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(20px, 4vw, 70px); align-items: center; padding: 30px 0; border-bottom: 1px solid #c3c9c2; }
+  .works ul { margin-top: 26px; border-top: 1px solid #c3c9c2; }
+  .works img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 3px; }
+  .works h3 { font-size: clamp(1.5rem, 2.3vw, 2.1rem); }
+  .works h3 + p { margin-top: 6px; }
+  .bars { display: grid; gap: 8px; margin-top: 20px; font-weight: 700; }
+  .bars p { display: grid; grid-template-columns: 9.5em 1fr; align-items: center; gap: 12px; }
+  .bars i { order: 2; height: 16px; width: calc(var(--plan) * 100%); background: #b9c4bb; border-radius: 2px; }
+  .bars p + p i { width: calc(var(--real) * 100%); background: var(--green); }
+  .bars .is-late i { background: linear-gradient(to left, var(--green) calc(var(--plan) / var(--real) * 100%), var(--brick) 0); }
+  .note { margin-top: 14px; color: var(--brick); font-weight: 700; }
+
+  .about { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); background: var(--ink); color: #fff; --focus: #fff; }
+  .about video { width: 100%; height: 100%; min-height: 560px; max-height: 760px; object-fit: cover; object-position: 60% 30%; display: block; }
+  .about > div { display: grid; align-content: center; gap: 24px; padding: clamp(56px, 6vw, 100px) clamp(18px, 4vw, 70px); }
+  .about h2 { font-size: clamp(2.2rem, 3.8vw, 3.7rem); }
+  .about p { font-size: 1.25rem; line-height: 1.6; }
+  .about dl div { display: grid; grid-template-columns: 8em 1fr; gap: 14px; padding: 12px 0; border-top: 1px solid rgb(255 255 255 / .3); }
+  .about dt { font-weight: 800; }
+
+  .faq { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 30px clamp(30px, 6vw, 110px); padding: clamp(70px, 8vw, 130px) clamp(18px, 6vw, 100px); }
+  summary { display: flex; align-items: center; min-height: 68px; font-size: 1.3rem; font-weight: 700; cursor: pointer; }
+  details { border-bottom: 1px solid #c3c9c2; }
+  details p { padding-bottom: 22px; max-width: 62ch; }
+
+  .end { position: relative; display: grid; align-items: end; overflow: hidden; color: #fff; --focus: #fff; }
+  .end video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .end::before { content: ""; position: absolute; z-index: 1; inset: 0; }
+  .end > div { position: relative; z-index: 2; padding-inline: clamp(18px, 6vw, 100px); }
+  .end h2 + p { max-width: 44ch; margin-top: 14px; font-size: 1.25rem; }
+  footer { padding: 24px clamp(18px, 6vw, 100px); background: var(--ink); color: #fff; font-size: 16px; }
+  .quick { display: none; }
+  @media (min-width: 1181px) { .page :global(.top__menu) { display: none; } .top nav { display: flex; } }
+
+  @media (max-width: 1000px) {
+    .days { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "day" "flat" "line" "card"; grid-template-rows: none; gap: 14px; }
+    .card { display: contents; }
+    .card__day { grid-area: day; border-radius: 3px; }
+    .card__in { grid-area: card; background: #fff; border-radius: 3px; }
+    .flat { min-height: 0; height: min(92vw, 52vh); margin-inline: -10px; }
+    .line { grid-template-columns: 1fr; gap: 8px; }
+    .line__play { justify-self: start; order: 2; }
+    .terms, .faq, .about, .works li { grid-template-columns: minmax(0, 1fr); }
+    .about video { min-height: 0; aspect-ratio: 4 / 5; max-height: 70vh; }
+  }
+  @media (max-width: 760px) {
+    .page { font-size: 18px; }
+    .open { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; max-height: none; }
+    .open__film { order: -1; height: 40svh; min-height: 260px; }
+    .open__film .hold { bottom: 10px; }
+    .open__words { gap: 18px; padding: 26px 18px 40px; }
+    .open h1 { font-size: clamp(2.3rem, 10.6vw, 3.2rem); }
+    .open .btn { width: 100%; }
+    .logo span { display: none; }
+    .line__stops button { min-height: 20px; padding: 0; font-size: 0; }
+    .line__name { display: block; font-size: 1.15rem; font-weight: 800; }
+    .paper { rotate: none; }
+    .paper li { grid-template-columns: 1fr; gap: 2px; }
+    .bars p { grid-template-columns: 8.4em 1fr; }
+    .quick { position: sticky; z-index: 6; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; }
+    .quick button { min-height: 58px; border: 0; background: var(--brick); color: #fff; font: 700 19px Assistant, sans-serif; }
+    .quick button + button { background: var(--green); }
+  }
+</style>

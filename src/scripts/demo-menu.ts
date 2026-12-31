@@ -19,6 +19,15 @@ const TURNS: Record<string, () => Turn> = {
       out: (e) => T(e, { rotationY: 0 }, { rotationY: 92, stagger: late, ease: "power2.out" }),
     };
   },
+  // a wall is built in courses and comes down again
+  renovation: () => {
+    const c = wide() ? 7 : 4, r = wide() ? 8 : 12;
+    return {
+      n: r * (c + 1), css: (i) => { const y = Math.floor(i / (c + 1)), x = (i % (c + 1)) - (y % 2) * 0.5; return box(x * (100 / c), y * (100 / r), 100 / c, 100 / r) + `filter:brightness(${1 + ((i * 7) % 5) * 0.05});`; },
+      in: (e) => T(e, { y: -160, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.24, stagger: { amount: 0.36, from: "end" } }),
+      out: (e) => T(e, {}, { y: () => innerHeight * 0.9, rotation: (i) => ((i * 37) % 50) - 25, autoAlpha: 0, duration: 0.5, stagger: { amount: 0.34 } }),
+    };
+  },
   contractor: () => ({
     n: 11, css: (i) => box(0, i * (100 / 11), 100, 100 / 11),
     in: (e) => T(e, { scaleY: 0, transformOrigin: "50% 0%" }, { scaleY: 1, stagger: 0.02 }),
@@ -144,7 +153,8 @@ export function menu() {
     const to = document.querySelector<HTMLElement>(a.getAttribute("href")!);
     turn(() => {
       if (open) set(false);
-      to?.scrollIntoView({ behavior: "instant" as ScrollBehavior });
+      const note = to?.previousElementSibling; // the owner's note above a part, when it is on
+      (note?.matches(".why:not([hidden])") ? note : to)?.scrollIntoView({ behavior: "instant" as ScrollBehavior });
       solid();
     });
   });

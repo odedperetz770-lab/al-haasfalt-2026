@@ -11,8 +11,10 @@ interface Props {
   description: string;
   /** Font file prefixes in /public/fonts/demo, with the CSS family name. */
   fonts: { file: string; family: string; weight?: string }[];
+  /** The page has [data-why] sections: a button in the bar shows the owner what each part does for his business. */
+  why?: boolean;
 }
-const { id, description, fonts } = Astro.props;
+const { id, description, fonts, why } = Astro.props;
 const demo = DEMOS.find((d) => d.id === id)!;
 const HEBREW = "U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F";
 const LATIN = "U+0000-00FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026";
@@ -48,6 +50,7 @@ const faces = fonts
           <button type="button" data-view="desktop" aria-pressed="true">מחשב</button>
           <button type="button" data-view="mobile" aria-pressed="false">נייד</button>
         </div>
+        {why && <button type="button" class="demo-bar__why" data-why-btn aria-pressed="false">למה בנינו ככה</button>}
         <a class="demo-bar__back" data-keep={demo.kind} href={`${BW_PATH}?style=${id}#order`}>רוצה בסגנון הזה</a>
       </div>
     </div>
@@ -107,6 +110,25 @@ const faces = fonts
           more.hidden = mobile;
           scrollTo(0, 0);
         }));
+        const whyBtn = document.querySelector("[data-why-btn]");
+        if (whyBtn) {
+          const parts = [...document.querySelectorAll("[data-why]")];
+          parts.forEach((el) => {
+            const n = document.createElement("aside");
+            n.className = "why";
+            n.hidden = true;
+            n.innerHTML = "<b>לבעל העסק</b><p></p>";
+            n.lastChild.textContent = el.dataset.why;
+            el.before(n);
+          });
+          whyBtn.addEventListener("click", () => {
+            const on = whyBtn.getAttribute("aria-pressed") !== "true";
+            whyBtn.setAttribute("aria-pressed", String(on));
+            const at = parts.find((el) => el.getBoundingClientRect().bottom > innerHeight * 0.4) || parts[0];
+            document.querySelectorAll(".why").forEach((n) => { n.hidden = !on; });
+            (on ? at.previousElementSibling : at).scrollIntoView({ block: "start" });
+          });
+        }
         const toast = document.querySelector("[data-demo-toast]");
         let timer;
         document.addEventListener("click", (e) => {
@@ -143,6 +165,11 @@ const faces = fonts
   .demo-bar .demo-bar__colors button { display: grid; place-items: center; min-width: 40px; padding: 0; background: none; }
   .demo-bar__colors i { width: 26px; height: 26px; border: 2px solid #8a877f; border-radius: 50%; }
   .demo-bar__colors button[aria-pressed="true"] i { border-color: #fff; box-shadow: 0 0 0 2px #fff; }
+  .demo-bar .demo-bar__why { border: 1px solid #fffbf4; border-radius: 6px; font-weight: 700; }
+  .why { display: flex; flex-wrap: wrap; gap: 4px 22px; align-items: baseline; padding: 18px clamp(18px, 6vw, 100px); background: #222120; color: #fff; font: 500 18px/1.5 Arial, sans-serif; }
+  .why:first-of-type { padding-top: 84px; }
+  .why b { flex: none; padding: 2px 10px; border-radius: 4px; background: #fffbf4; color: #222120; font-size: 15px; }
+  .why p { flex: 1 1 280px; max-width: 78ch; margin: 0; }
   .demo-bar__back { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 6px; background: #fffbf4; color: #222120; font-weight: 700; text-decoration: none; }
   .demo-bar a:focus-visible, .demo-bar button:focus-visible, .demo-more a:focus-visible { outline: 3px solid #f6a800; outline-offset: 2px; }
   .is-framed .demo-bar, .is-framed .demo-more { display: none; }
@@ -223,6 +250,7 @@ const faces = fonts
   .demo-intro[data-motion="advisor"]::before { border-inline-end: 1px solid var(--b); }
   .demo-intro[data-motion="advisor"] span { color: var(--b); font-weight: 400; font-family: "Frank Ruhl Libre", serif; }
   .demo-intro[data-motion="contractor"] span { font-family: Rubik, sans-serif; }
+  .demo-intro[data-motion="renovation"] span { font-family: Assistant, sans-serif; }
   .demo-intro[data-motion="fitness"]::before { --go: translateY(-101%); }
   .demo-intro[data-motion="fitness"]::after { --go: translateY(101%); }
   .demo-intro[data-motion="fitness"] span { color: var(--b); font-family: Karantina, sans-serif; font-size: clamp(80px, 18vw, 240px); }
@@ -254,6 +282,11 @@ const faces = fonts
     .demo-bar__tools { display: contents; }
     .demo-bar__back { order: 2; min-height: 44px; padding: 0 12px; }
     .demo-bar__colors { order: 1; }
+    .demo-bar:has(.demo-bar__why) { grid-template-columns: 1fr auto auto; gap: 2px 7px; }
+    .demo-bar .demo-bar__why { order: 2; min-width: 0; padding: 0 8px; font-size: 12.5px; }
+    .demo-bar:has(.demo-bar__why) .demo-bar__back { order: 3; padding: 0 8px; }
+    .demo-bar:has(.demo-bar__why) .demo-bar__colors button { min-width: 29px; }
+    .demo-bar:has(.demo-bar__why) .demo-bar__colors i { width: 22px; height: 22px; }
     .demo-bar .demo-bar__colors span { display: none; }
     .demo-bar .demo-bar__colors button { min-width: 38px; }
   }
