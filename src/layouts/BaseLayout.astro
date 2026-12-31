@@ -212,7 +212,10 @@ const svgTwin =
 const ogImageShare = ogTwin ?? svgTwin ?? ogImage;
 const ogSized =
   ogImageShare.startsWith("/og/") ||
-  ogImageShare.startsWith("/images/services/");
+  ogImageShare.startsWith("/images/services/") ||
+  // Service pages with their own 1200x630 card. Without the size WhatsApp may show the first share with no picture.
+  /\/(?:og-lecture-|og-filmed-road|cv-og|driver-shield-og|small-claim-og)/.test(ogImageShare);
+const ogSecureUrl = /^\/(?:ar\/)?(?:services|documents|tools|appeal|legal)(?:\/|$)/.test(Astro.url.pathname);
 const resolvedOgWidth = ogImageWidth ?? 1200;
 const resolvedOgHeight = ogImageHeight ?? 630;
 // Bump when the /og/ cards are redrawn: Facebook caches an image by its URL.
@@ -565,6 +568,7 @@ const breadcrumbLd =
     <meta property="og:title" content={shareTitle} />
     <meta property="og:description" content={shareDescription} />
     <meta property="og:image" content={ogImageURL} />
+    {ogSecureUrl && <meta property="og:image:secure_url" content={ogImageURL} />}
     <meta
       property="og:image:type"
       content={

@@ -49,7 +49,7 @@ export const LECTURE_PAGE = {
     title: "הרצאה על מכירות שטח | על האספלט – עודד פרץ",
     description:
       "על האספלט: הרצאה של עודד פרץ על מכירות שטח שבונות יחסים. ארבעה סיפורים אמיתיים מיפן, מהודו ומישראל, אצלכם בחברה.",
-    ogImage: "/images/lecture/og-lecture-golan.jpg",
+    ogImage: "/images/lecture/og-lecture-share-v3.jpg",
   },
   hero: {
     kicker: "הרצאה של עודד פרץ · אצלכם בחברה",
