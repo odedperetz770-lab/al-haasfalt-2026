@@ -26,12 +26,12 @@ export const lectureSrcset = (img: LectureImage) =>
 
 export const LECTURE_IMAGES = {
   asphalt: { name: "asphalt", large: 1280, h640: 357, alt: "" },
-  golan: { name: "golan", large: 1280, h640: 357, alt: "דרך עפר ברמת הגולן בשקיעה" },
-  nagano: { name: "nagano", large: 1280, h640: 357, alt: "מר נאגנו" },
-  india: { name: "india", large: 1280, h640: 357, alt: "בומביי ← דלהי" },
-  carmiel180: { name: "carmiel180", large: 1280, h640: 360, alt: "המהפך ב-180°" },
-  officeField: { name: "officeField", large: 1180, h640: 357, alt: "משרד מכירות ושטח" },
-  carDusk: { name: "carDusk", large: 1280, h640: 357, alt: "דלת פתוחה באור דמדומים" },
+  golan: { name: "golan", large: 1280, h640: 357, alt: "דרך עפר בדרום רמת הגולן בשקיעה – סיפור מהשטח על אמון ומכירות B2B" },
+  nagano: { name: "nagano", large: 1280, h640: 357, alt: "סיפור מכירות שטח מיפן – פגישת עסקים עם מר נאגנו בהרצאת על האספלט" },
+  india: { name: "india", large: 1280, h640: 357, alt: "מסע מכירות שטח מבומביי לדלהי בהודו – תובנות מההרצאה של עודד פרץ" },
+  carmiel180: { name: "carmiel180", large: 1280, h640: 360, alt: "כביש המהפך ב-180 מעלות בישראל – סיפור אמיתי מהרצאת מכירות השטח" },
+  officeField: { name: "officeField", large: 1180, h640: 357, alt: "חיבור בין משרד המכירות לסוכני השטח – על האספלט" },
+  carDusk: { name: "carDusk", large: 1280, h640: 357, alt: "רכב של איש מכירות שטח עם דלת פתוחה באור דמדומים – על האספלט" },
 } satisfies Record<string, LectureImage>;
 
 export const LECTURE_HOME_BAND = {
