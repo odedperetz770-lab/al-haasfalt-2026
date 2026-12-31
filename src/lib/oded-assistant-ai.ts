@@ -6,6 +6,7 @@
 import type { D1Database } from "@cloudflare/workers-types";
 import { generateText, unwrapJson, type GenerateEnv } from "./ai-generate";
 import { SITE_CATALOG } from "./ai-agents/site-catalog";
+import { cleanQuestion, deleteOldQuestions } from "./question-log";
 import { PRICES } from "../config/prices";
 import { BW_LISTED, BW_PATH, OFFER, PREPAY_OFF, prepaid, pulses } from "../data/business-website";
 import { SMALL_CLAIMS_CEILING_ILS } from "./small-claims-ceiling";
@@ -110,11 +111,8 @@ async function logUnansweredQuestion(db: D1Database | undefined, question: strin
         )`,
       )
       .run();
-    // Strip emails and Israeli phone numbers before logging (zero PII)
-    const cleanQ = question
-      .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[EMAIL]")
-      .replace(/\b0[57]\d[- ]?\d{7}\b/g, "[PHONE]")
-      .slice(0, 300);
+    // Masks emails, phones and long numbers. A name written in words can remain (privacy policy §8 says so).
+    const cleanQ = cleanQuestion(question);
     await db
       .prepare(`INSERT INTO assistant_unanswered_log (id, question, page_path, created_at) VALUES (?, ?, ?, ?)`)
       .bind(`ua-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`, cleanQ, path.slice(0, 120), new Date().toISOString())
@@ -158,6 +156,7 @@ export async function answerOdedAssistant(
   const unanswered = Boolean(parsed.unanswered);
 
   if (!reply) throw new Error("Empty assistant reply");
+  await deleteOldQuestions(env.DB);
   if (unanswered) {
     await logUnansweredQuestion(env.DB, cleanMsg, pagePath);
   }

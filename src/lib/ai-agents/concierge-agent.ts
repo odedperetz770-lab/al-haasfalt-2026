@@ -5,6 +5,7 @@
  * Al-HaAsfalt Legal Tech service without giving substantive legal advice or evaluating win rates.
  */
 
+import { cleanQuestion, deleteOldQuestions } from "../question-log";
 import { generateText, type GenerateEnv } from "../ai-generate";
 import { routeUserInquiryDeterministic, MANDATORY_CONCIERGE_DISCLAIMER } from "../legal-tech/concierge";
 import { SITE_CATALOG, catalogEntry, triageCatalog, isExcluded, DEFAULT_ROUTE_BY_AUDIENCE, type Audience, type CatalogEntry } from "./site-catalog";
@@ -231,7 +232,7 @@ async function logConciergeQuery(env: any, body: ConciergeRouteRequest, result: 
       .bind(
         crypto.randomUUID(),
         new Date().toISOString(),
-        (body.message || "").slice(0, 300),
+        cleanQuestion(body.message || ""),
         result.audience,
         result.category,
         result.execution_mode,
@@ -239,6 +240,7 @@ async function logConciergeQuery(env: any, body: ConciergeRouteRequest, result: 
         (body.source_page || "").slice(0, 200),
       )
       .run();
+    await deleteOldQuestions(db);
   } catch (e) {
     console.warn("[ConciergeAgent] log failed", e);
   }

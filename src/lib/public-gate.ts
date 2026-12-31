@@ -69,6 +69,7 @@ export function classifyGate(rawPath: string, method: string): GateRule | null {
   if (CLAUSE_PATHS.has(path)) {
     return { route: "analyze-clause", limits: [DAILY_20], maxField: MAX_PUBLIC_TEXT_CHARS, fieldCaps: { clauseText: MAX_CLAUSE_TEXT_CHARS } };
   }
+  if (path === "/api/assistant/chat") return { route: path, limits: [HOURLY_30, DAILY_100], maxField: MAX_PUBLIC_TEXT_CHARS, maxTotal: MAX_PUBLIC_TEXT_CHARS * 3 };
   if (AI_PUBLIC.has(path)) return { route: path, limits: [DAILY_20], maxField: MAX_PUBLIC_TEXT_CHARS, maxTotal: MAX_PUBLIC_TEXT_CHARS * 3 };
   if (APPEAL_PATHS.has(path)) {
     // /api/send-appeal and /appeals/send are one route for limiting purposes.

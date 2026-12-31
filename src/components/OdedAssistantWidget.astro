@@ -109,9 +109,6 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
         </div>
       </div>
       <div class="oa-header-actions">
-        <button type="button" id="oded-mute-btn" class="oa-icon-btn" aria-label={isAr ? "كتم الأصوات" : "השתקת צלילים"} aria-pressed="false" title={isAr ? "كتم" : "השתקה"}>
-          <span data-mute-ico aria-hidden="true">🔊</span>
-        </button>
         <button type="button" id="oded-close-btn" class="oa-icon-btn" aria-label={isAr ? "إغلاق الدردشة" : "סגירת הצ׳אט"}>
           <span aria-hidden="true">✕</span>
         </button>
@@ -162,6 +159,13 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
       <span class="oa-turn-dot"></span>
       <span>{isAr ? "دورك — اكتب سؤالاً أو اختر موضوعاً" : "תורך — כתוב שאלה או בחר נושא"}</span>
     </div>
+    <p id="oded-privacy" class="oa-privacy">
+      {isAr ? (
+        <>الإجابات من ذكاء اصطناعي. لا تكتبوا تفاصيل شخصية. <a href="/ar/privacy/#assistant">الخصوصية</a></>
+      ) : (
+        <>התשובות מ-AI. לא לכתוב כאן פרטים אישיים. <a href="/privacy/#assistant">פרטיות</a></>
+      )}
+    </p>
     <form id="oded-chat-form" class="oa-form" autocomplete="off">
       <label for="oded-chat-input" class="sr-only">{isAr ? "اكتب سؤالاً للمساعد الافتراضي عوديد" : "כתבו שאלה לעוזר הווירטואלי עודד"}</label>
       <input
@@ -342,6 +346,27 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
     transition: opacity 220ms ease-out, transform 240ms cubic-bezier(0.22, 0.7, 0.2, 1), visibility 0s;
   }
 
+  /* Phones: until the cookie choice is made, sit above the banner so the input is not half covered. */
+  @media (max-width: 639px) {
+    :global(html.alh-cookie-open) .oa-drawer {
+      bottom: 126px;
+    }
+  }
+
+  .oa-privacy {
+    margin: 0;
+    padding: 8px 14px 0;
+    font-size: 13px;
+    line-height: 1.4;
+    text-align: center;
+    color: #55534e;
+    background: #ffffff;
+  }
+  .oa-privacy a {
+    font-weight: 700;
+    color: #3f4a28;
+    text-decoration: underline;
+  }
   .oa-header {
     background: #3F4A28;
     color: #FFFFFF;
@@ -630,7 +655,6 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
     const trigger = document.getElementById("oded-assistant-trigger") as HTMLButtonElement | null;
     const drawer = document.getElementById("oded-assistant-drawer") as HTMLElement | null;
     const closeBtn = document.getElementById("oded-close-btn") as HTMLButtonElement | null;
-    const muteBtn = document.getElementById("oded-mute-btn") as HTMLButtonElement | null;
     const bubble = document.getElementById("oded-greeting-bubble") as HTMLElement | null;
     const bubbleOpen = document.getElementById("oded-bubble-open") as HTMLButtonElement | null;
     const bubbleClose = document.getElementById("oded-bubble-close") as HTMLButtonElement | null;
@@ -638,22 +662,6 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
     const form = document.getElementById("oded-chat-form") as HTMLFormElement | null;
     const input = document.getElementById("oded-chat-input") as HTMLInputElement | null;
     const sendBtn = document.getElementById("oded-chat-send") as HTMLButtonElement | null;
-
-    let muted = false;
-    try { muted = localStorage.getItem("oded_assistant_muted") === "1"; } catch {}
-    const syncMute = () => {
-      if (!muteBtn) return;
-      muteBtn.setAttribute("aria-pressed", String(muted));
-      muteBtn.setAttribute("aria-label", muted ? "ביטול השתקה" : "השתקת צלילים");
-      const ico = muteBtn.querySelector("[data-mute-ico]");
-      if (ico) ico.textContent = muted ? "🔇" : "🔊";
-    };
-    syncMute();
-    muteBtn?.addEventListener("click", () => {
-      muted = !muted;
-      try { localStorage.setItem("oded_assistant_muted", muted ? "1" : "0"); } catch {}
-      syncMute();
-    });
 
     type KbCatalog = { id: string; title: string; href: string; summary: string; keywords?: string[]; price?: string };
     type KbData = {

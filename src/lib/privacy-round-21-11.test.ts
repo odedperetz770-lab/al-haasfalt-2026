@@ -110,10 +110,10 @@ test("consent 2026-11-21: qualified no-training wording, no 90/30 promise, photo
   assert.ok(/import \{ PRICES \} from "\.\.\/config\/prices";/.test(script.slice(0, 1200)));
 });
 
-test("early deletion request: no promised date (he / ar); policy dated 11.12.2026", () => {
+test("early deletion request: no promised date (he / ar); policy dated 31.12.2026", () => {
   const p = read("src/pages/privacy.astro");
   assert.ok(p.includes("ונבחן אותה, בלי מועד מובטח") && !p.includes("נטפל בבקשה תוך 30 יום") && !p.includes("ונמחק תוך 30 יום"));
-  assert.ok(p.includes('const lastUpdated = "11 בדצמבר 2026";'));
+  assert.ok(p.includes('const lastUpdated = "31 בדצמבר 2026";'));
   const ar = read("src/pages/ar/privacy.astro");
   assert.ok(ar.includes("وسندرس الطلب، دون موعد مضمون") && !ar.includes("خلال 30 يومًا"));
 });
