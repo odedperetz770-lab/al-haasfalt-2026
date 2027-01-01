@@ -82,6 +82,12 @@ const dayLabel = (iso: string) => he(iso, { weekday: "long", day: "numeric", mon
 const hour = (iso: string) => he(iso, { hour: "2-digit", minute: "2-digit", hour12: false });
 const dateShort = (iso: string) => he(iso, { day: "numeric", month: "numeric", year: "numeric" });
 
+/** "10.1.2027–1.4.2027". When a recommended window is on the day the period starts, the hour is added, so the two dates do not contradict each other. */
+export function avoidRange(a: { start: string; end: string }, windows: Array<{ start: string }> = []): string {
+  const sameDay = windows.some((w) => dateShort(w.start) === dateShort(a.start));
+  return `${dateShort(a.start)}${sameDay ? ` (${hour(a.start)})` : ""}–${dateShort(a.end)}`;
+}
+
 /** A few lines for the AI prompt: the computed windows and periods, so the text never invents dates. */
 export function timingReportForPrompt(r: TimingReport | Stored): string {
   const s = JSON.parse(JSON.stringify(r)) as Stored;
@@ -90,7 +96,7 @@ export function timingReportForPrompt(r: TimingReport | Stored): string {
     ...s.windows.map((w) => `- ${dayLabel(w.start)}, ${hour(w.start)}–${hour(w.end)}`),
     ...(s.windows.length ? [] : ["- לא נמצא חלון מתאים בטווח שנבחר."]),
     "תקופות שעדיף להימנע מהן:",
-    ...s.avoid.map((a) => `- ${dateShort(a.start)}–${dateShort(a.end)}: ${a.text}`),
+    ...s.avoid.map((a) => `- ${avoidRange(a, s.windows)}: ${a.text}`),
   ];
   return lines.join("\n");
 }
@@ -110,7 +116,7 @@ export function timingReportEmailHtml(r: TimingReport | Stored): string {
     ? list(s.windows.map((w) => `<strong>${esc(dayLabel(w.start))}, ${esc(hour(w.start))}–${esc(hour(w.end))}</strong><br/>${w.reasons.filter((x) => x.points > 0).map((x) => esc(x.text)).join(" ")}`))
     : note("בטווח שבחרת לא נמצא חלון שעומד בכל הכללים. אפשר להרחיב את הטווח.");
   const avoid = s.avoid.length
-    ? list(s.avoid.map((a) => `<strong>${esc(dateShort(a.start))}–${esc(dateShort(a.end))}:</strong> ${esc(a.text)}`))
+    ? list(s.avoid.map((a) => `<strong>${esc(avoidRange(a, s.windows))}:</strong> ${esc(a.text)}`))
     : note("אין בטווח שבחרת תקופה ארוכה שעדיף להימנע ממנה.");
   const narrowNote = (s as { narrowRange?: boolean }).narrowRange
     ? note("המועד שהזנתם קרוב (פחות מ-7 ימים) — ולכן טווח הבחירה מצומצם עד למועד ההחלטה עצמו.")
@@ -138,7 +144,7 @@ export function renderTimingReportBlock(r: TimingReport | Stored): string {
         .join("")}</ol>`
     : `<p>בטווח שבחרת לא נמצא חלון שעומד בכל הכללים. אפשר להרחיב את הטווח.</p>`;
   const avoid = s.avoid.length
-    ? `<ul>${s.avoid.map((a) => `<li><strong>${esc(dateShort(a.start))}–${esc(dateShort(a.end))}:</strong> ${esc(a.text)}</li>`).join("")}</ul>`
+    ? `<ul>${s.avoid.map((a) => `<li><strong>${esc(avoidRange(a, s.windows))}:</strong> ${esc(a.text)}</li>`).join("")}</ul>`
     : `<p>אין בטווח שבחרת תקופה ארוכה שעדיף להימנע ממנה.</p>`;
   const narrowBanner = (s as { narrowRange?: boolean }).narrowRange
     ? `<p style="background:#EEF0E6;border-right:4px solid #5B6B3A;padding:8px 12px;border-radius:6px;font-size:0.88rem;margin:0 0 10px;">המועד שהזנתם קרוב (פחות מ-7 ימים) — ולכן טווח הבחירה מצומצם עד למועד ההחלטה עצמו.</p>`

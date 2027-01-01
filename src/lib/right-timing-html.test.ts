@@ -12,6 +12,7 @@ assert.equal(renderTransitAspectsSection([]), "");
 const win: RankedWindow = { start: "2026-12-01T00:00:00.000Z", end: "2026-12-03T00:00:00.000Z", score: 3.5, ruleScore: 2, aspectScore: 1.5, reasons: ["<b>סיבה</b>"], aspects: [] };
 const w = renderRankedWindowsSection([win]);
 assert.ok(w.includes("חלונות הזמן המומלצים") && w.includes("+3.5") && w.includes("&lt;b&gt;"));
+assert.ok(!renderRankedWindowsSection([win, { ...win, score: -1 }]).includes("ציון -1"), "a negative window is not recommended");
 
 const many = Array.from({ length: 14 }, (_, i) => mk(i % 2 ? "jupiter" : "saturn", i % 3 ? "trine" : "square"));
 const a = renderTransitAspectsSection(many);

@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
-import { computeTimingReport, parseTimingAsk, renderTimingReportBlock, timingReportEmailHtml, timingReportForPrompt } from "./timing-report-view.ts";
+import { avoidRange, computeTimingReport, parseTimingAsk, renderTimingReportBlock, timingReportEmailHtml, timingReportForPrompt } from "./timing-report-view.ts";
 
 const now = new Date("2026-10-02T09:00:00Z");
 assert.deepEqual(parseTimingAsk({ targetAction: "sign_contract" }, now), { decision: "contract", from: "2026-10-02", to: "2026-12-01", excludedWeekdays: [] }, "default: next 60 days, decision from the chosen move");
+const mars = { start: "2027-01-10T14:30:00.000Z", end: "2027-04-01T10:00:00.000Z" };
+assert.equal(avoidRange(mars), "10.1.2027–1.4.2027");
+assert.equal(avoidRange(mars, [{ start: "2027-01-10T06:00:00.000Z" }]), "10.1.2027 (16:30)–1.4.2027", "window on the first day: the hour is shown");
 assert.equal(parseTimingAsk({}, now).decision, "other");
 assert.equal(parseTimingAsk({ rangeFrom: "2020-01-01" }, now).from, "2026-10-02", "never in the past");
 assert.equal(parseTimingAsk({ rangeFrom: "2026-11-01", rangeTo: "2027-06-01" }, now).to, "2027-01-30", "at most 90 days");

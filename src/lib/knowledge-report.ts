@@ -10,6 +10,9 @@ import {
 import { escapeHtml } from "./admin-shell";
 import { mirroredSource } from "./knowledge-bases/source-context";
 
+/** Field services: no legal sources, so the appendix does not speak of them. */
+const NOT_LEGAL: ReadonlySet<ServiceKnowledgeId> = new Set<ServiceKnowledgeId>(["right-timing", "cv-polish"]);
+
 /**
  * Appendix for a customer document. Truthful by construction:
  * - "checked in this document": law sections / verdicts actually given to the AI (extraHits);
@@ -34,7 +37,7 @@ export function knowledgeAppendixHtml(service: ServiceKnowledgeId, extraHits: st
     : "";
   return `<section class="knowledge-appendix" dir="rtl" style="overflow-wrap:anywhere;word-break:break-word">
     <h2>על מה המסמך מבוסס</h2>
-    <p>עובדות המקרה — רק מהטופס ומהקבצים שהעליתם. הידע המשפטי — רק מהמקורות שלמטה, שנטענו למערכת ונבדקו. מידע כללי לעזרה עצמית, לא ייעוץ משפטי.</p>
+    <p>עובדות המקרה — רק מהטופס ומהקבצים שהעליתם. ${NOT_LEGAL.has(service) ? "מידע כללי לעזרה עצמית." : "הידע המשפטי — רק מהמקורות שלמטה, שנטענו למערכת ונבדקו. מידע כללי לעזרה עצמית, לא ייעוץ משפטי."}</p>
     ${hits}
     ${loaded.length ? `<h3>מקורות שנטענו למערכת לשירות זה</h3><ul>${loaded.join("")}</ul>` : ""}
     ${engines.length ? `<h3>מנועים ומאגרים באתר</h3><ul>${engines.join("")}</ul>` : ""}

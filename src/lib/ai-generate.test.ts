@@ -35,12 +35,13 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
 const env = { ANTHROPIC_API_KEY: "sk-test", GEMINI_API_KEY: "g-test" };
 
 // Defaults: strongest Claude models on the paid, judgement-heavy work.
-assert(modelForTask({}, "legal_demand_letter") === "claude-fable-5-1", "legal -> Fable 5.1");
-assert(modelForTask({}, "goready_report") === "claude-fable-5-1", "GoReady -> Fable 5.1");
-assert(modelForTask({}, "small_claims_draft") === "claude-fable-5-1", "small claims -> Fable 5.1");
-assert(modelForTask({}, "document_qa") === "claude-fable-5-1", "contract Q&A -> Fable 5.1");
-assert(modelForTask({}, "right_timing") === "claude-opus-5", "right timing -> Opus 5");
-assert(modelForTask({}, "cv_ocr") === "claude-haiku-4-5-20251001", "OCR runs on Claude Haiku");
+assert(modelForTask({}, "legal_demand_letter") === "claude-fable-5-2", "legal -> Fable 5.2");
+assert(modelForTask({}, "goready_report") === "claude-fable-5-2", "GoReady -> Fable 5.2");
+assert(modelForTask({}, "small_claims_draft") === "claude-fable-5-2", "small claims -> Fable 5.2");
+assert(modelForTask({}, "document_qa") === "claude-fable-5-2", "contract Q&A -> Fable 5.2");
+assert(modelForTask({}, "right_timing") === "claude-fable-5-2", "right timing -> the strongest model");
+assert(modelForTask({}, "cv_rewrite") === "claude-fable-5-2", "CV rewrite -> the strongest model");
+assert(modelForTask({}, "cv_ocr") === "claude-opus-5-6", "a scanned CV is read by Opus");
 assert(modelForTask({ AI_MODEL_HEAVY: "claude-opus-5" }, "goready_report") === "claude-opus-5", "secret override still wins");
 
 // Request shape sent to Anthropic.
@@ -48,7 +49,7 @@ calls = [];
 const pdf = { mimeType: "application/pdf", data: "JVBERi0=", filename: "חוזה.pdf" };
 const img = { mimeType: "image/png", data: "iVBORw0=" };
 const r1 = await generateText(env, "goready_report", { prompt: "נתח", json: true, attachments: [pdf, img] });
-assert(r1.provider === "anthropic" && r1.model === "claude-fable-5-1", `served by Fable, got ${r1.model}`);
+assert(r1.provider === "anthropic" && r1.model === "claude-fable-5-2", `served by Fable, got ${r1.model}`);
 assert(r1.text === '{"ok":true}', `JSON unwrapped from fence, got ${r1.text}`);
 const req = calls[0];
 assert(req.url === "https://api.anthropic.com/v1/messages", "Messages API");
@@ -94,7 +95,7 @@ try {
 assert(threw, "no Claude key -> error, not Gemini");
 
 // A non-Claude override is ignored.
-assert(modelForTask({ AI_MODEL_CHEAP: "gemini-flash-latest" }, "cv_ocr") === "claude-haiku-4-5-20251001", "gemini override ignored");
+assert(modelForTask({ AI_MODEL_CHEAP: "gemini-flash-latest" }, "email_routing") === "claude-haiku-4-5-20251001", "gemini override ignored");
 
 // Helpers.
 assert(unwrapJson('הנה:\n{"a":1}\nבהצלחה') === '{"a":1}', "JSON pulled out of prose");
@@ -112,7 +113,7 @@ assert(claudeAcceptsAttachments([pdf, img]) && !claudeAcceptsAttachments([{ mime
 calls = [];
 await generateText(env, "contract_analysis", { prompt: "נתח", json: true, maxTokens: 1500 });
 assert(calls[0].body.max_tokens >= 8000, `thinking model max_tokens floor enforced (got ${calls[0].body.max_tokens})`);
-await generateText(env, "cv_ocr", { prompt: "קרא", json: true, maxTokens: 500 });
+await generateText(env, "email_routing", { prompt: "קרא", json: true, maxTokens: 500 });
 assert(calls[1].body.max_tokens === 500, `haiku preserves exact max_tokens (got ${calls[1].body.max_tokens})`);
 
 // Truncation recovery: if stop_reason === "max_tokens", retry once with a larger token budget.

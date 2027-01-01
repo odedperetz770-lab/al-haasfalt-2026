@@ -3,7 +3,7 @@ import type { RightTimingRequestRow } from "./right-timing-db";
 import type { NatalPositions, TimingVerdict } from "./astrology-engine";
 import { dmy, describeTransitAspect, scoreTransitAspect, type RankedWindow, type TransitAspect } from "./natal-aspects";
 import { knowledgeAppendixHtml } from "./knowledge-report";
-import { renderTimingReportBlock } from "./timing-report-view";
+import { avoidRange, renderTimingReportBlock } from "./timing-report-view";
 import type { HebrewLayer } from "./hebrew-calendar";
 import { RIGHT_TIMING_BRAND } from "../data/right-timing-brand";
 import {
@@ -63,8 +63,10 @@ const fmtScore = (n: number) => (n > 0 ? "+" + n : String(n));
 
 /** "חלונות הזמן המומלצים": the ranked windows as stored (dates, score, reasons). Empty when nothing is stored. */
 export function renderRankedWindowsSection(windows: RankedWindow[] | undefined): string {
-  if (!Array.isArray(windows) || !windows.length) return "";
-  const items = windows
+  // A window with a negative combined score is not a recommendation.
+  const good = Array.isArray(windows) ? windows.filter((w) => w.score > 0) : [];
+  if (!good.length) return "";
+  const items = good
     .map((w, i) => `<li class="rt-rank-item">
         <strong>${i + 1}. ${escapeHtml(dmy(w.start))} עד ${escapeHtml(dmy(w.end))}</strong>
         <span class="rt-rank-score">ציון ${escapeHtml(fmtScore(w.score))}</span>
@@ -108,8 +110,6 @@ export function renderOnePageSummary(output: RightTimingReportOutput, customerQu
   const firstAvoid = tr?.avoid?.[0];
   const fmtHeDate = (iso: string) =>
     new Intl.DateTimeFormat("he-IL", { timeZone: "Asia/Jerusalem", weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(iso));
-  const fmtShort = (iso: string) =>
-    new Intl.DateTimeFormat("he-IL", { timeZone: "Asia/Jerusalem", day: "numeric", month: "numeric", year: "numeric" }).format(new Date(iso));
 
   if (!q && !verdict && !top3.length && !firstStep) return "";
   return `<section class="rt-card rt-one-page" style="background:#EEF0E6;border:2px solid #5B6B3A;border-radius:12px;padding:18px 20px;margin-bottom:18px;color:#1F2415;">
@@ -118,7 +118,7 @@ export function renderOnePageSummary(output: RightTimingReportOutput, customerQu
     ${q ? `<p style="margin:0 0 8px;font-size:0.95rem;"><strong>השאלה שלך:</strong> ${escapeHtml(q.slice(0, 260))}</p>` : ""}
     ${verdict ? `<p style="margin:0 0 10px;padding:10px 12px;background:#FFFFFF;border-right:4px solid #5B6B3A;border-radius:8px;font-size:0.98rem;"><strong>הכיוון המומלץ:</strong> ${escapeHtml(verdict)}</p>` : ""}
     ${top3.length ? `<div style="margin:0 0 10px;"><strong>${top3.length === 1 ? "חלון הזמן הראשון" : `${top3.length} חלונות הזמן הראשונים`}:</strong><ol style="margin:4px 0 0;padding-right:20px;line-height:1.6;">${top3.map((w) => `<li>${escapeHtml(fmtHeDate(w.start))}</li>`).join("")}</ol></div>` : ""}
-    ${firstAvoid ? `<p style="margin:0 0 10px;font-size:0.9rem;color:#3F4A28;"><strong>תקופה ראשונה להימנע ממנה:</strong> ${escapeHtml(fmtShort(firstAvoid.start))}–${escapeHtml(fmtShort(firstAvoid.end))} (${escapeHtml(firstAvoid.text)})</p>` : ""}
+    ${firstAvoid ? `<p style="margin:0 0 10px;font-size:0.9rem;color:#3F4A28;"><strong>תקופה ראשונה להימנע ממנה:</strong> ${escapeHtml(avoidRange(firstAvoid, tr?.windows))} (${escapeHtml(firstAvoid.text)})</p>` : ""}
     ${firstStep ? `<p style="margin:0;padding:10px 12px;background:#3F4A28;color:#FFFFFF;border-radius:8px;font-size:0.95rem;"><strong>הצעד הראשון למחר בבוקר:</strong> ${escapeHtml(firstStep)}</p>` : ""}
   </section>`;
 }
@@ -212,7 +212,7 @@ function renderReport(output: RightTimingReportOutput, customerQuestion?: string
         <h3 style="margin:0.35rem 0 0; font-size:1.15rem; color:#0f172a; font-weight:800;">
           פרופיל סוכן וארכיטיפ: מזל ${escapeHtml(profile.sign_he)} (${escapeHtml(profile.sign_en)})
         </h3>
-        <p style="margin:0.25rem 0 0; font-size:0.95rem; font-weight:700; color:#b45309;">
+        <p style="margin:0.25rem 0 0; font-size:0.95rem; font-weight:700; color:#3F4A28;">
           ${escapeHtml(profile.sales_archetype)}
         </p>
       </div>
@@ -338,17 +338,17 @@ function renderReport(output: RightTimingReportOutput, customerQuestion?: string
 const RT_STYLE = `
 <style>
   .rt-card { background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:1.25rem; margin-bottom:1rem; overflow-wrap:anywhere; word-break:break-word; }
-  .rt-zodiac-profile { background:#fffdf5; border:1px solid #fde68a; box-shadow:0 1px 2px 0 rgba(0, 0, 0, 0.04); }
+  .rt-zodiac-profile { background:#FBFBF7; border:1px solid #C8D0B4; box-shadow:0 1px 2px 0 rgba(0, 0, 0, 0.04); }
   .rt-profile-header { display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.5rem; }
-  .rt-badge-element { display:inline-block; font-size:0.75rem; font-weight:700; color:#92400e; background:#fef3c7; border:1px solid #fde68a; padding:0.2rem 0.6rem; border-radius:9999px; }
-  .rt-profile-cols { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-top:0.75rem; padding-top:0.75rem; border-top:1px solid #fde68a; }
+  .rt-badge-element { display:inline-block; font-size:0.75rem; font-weight:700; color:#3F4A28; background:#EEF0E6; border:1px solid #C8D0B4; padding:0.2rem 0.6rem; border-radius:9999px; }
+  .rt-profile-cols { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-top:0.75rem; padding-top:0.75rem; border-top:1px solid #C8D0B4; }
   @media (max-width: 640px) { .rt-profile-cols { grid-template-columns:1fr; } }
   .rt-profile-cols ul { margin:0; padding-right:1.25rem; font-size:0.84rem; color:#334155; line-height:1.55; }
-  .rt-profile-meta { margin-top:0.75rem; padding-top:0.75rem; border-top:1px solid #fde68a; font-size:0.84rem; color:#475569; display:flex; flex-direction:column; gap:0.25rem; }
-  .rt-action-guidance { margin-top:0.75rem; padding:0.75rem; background:#fef3c7; border-radius:8px; font-size:0.84rem; color:#78350f; font-weight:500; border:1px solid #fde68a; line-height:1.5; }
+  .rt-profile-meta { margin-top:0.75rem; padding-top:0.75rem; border-top:1px solid #C8D0B4; font-size:0.84rem; color:#475569; display:flex; flex-direction:column; gap:0.25rem; }
+  .rt-action-guidance { margin-top:0.75rem; padding:0.75rem; background:#EEF0E6; border-radius:8px; font-size:0.84rem; color:#1F2415; font-weight:500; border:1px solid #C8D0B4; line-height:1.5; }
   .rt-verdict { padding:1rem; border-radius:10px; margin-bottom:1rem; }
   .rt-verdict.rt-good { background:#f0fdf4; border:1px solid #bbf7d0; }
-  .rt-verdict.rt-wait { background:#fffbeb; border:1px solid #fde68a; }
+  .rt-verdict.rt-wait { background:#FBFBF7; border:1px solid #C8D0B4; }
   .rt-verdict.rt-neutral { background:#f8fafc; border:1px solid #e2e8f0; }
   .rt-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:0.75rem; margin-bottom:1rem; }
   .rt-grid div { background:#f8fafc; border:1px solid rgba(10,25,47,0.08); border-radius:8px; padding:0.75rem; text-align:center; }
@@ -359,7 +359,7 @@ const RT_STYLE = `
   .rt-rank-list { margin:0 0 0.75rem; padding:0; list-style:none; display:grid; gap:0.5rem; }
   .rt-rank-item { background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:0.6rem 0.8rem; font-size:0.92rem; color:#24282C; line-height:1.6; }
   .rt-rank-item ul { margin:0.25rem 0 0; padding-right:1.1rem; font-size:0.86rem; color:#334155; }
-  .rt-rank-score { display:inline-block; font-size:0.75rem; font-weight:700; color:#1F5FBF; background:#eef3fb; border-radius:9999px; padding:0.05rem 0.55rem; margin-inline-start:0.4rem; }
+  .rt-rank-score { display:inline-block; font-size:0.75rem; font-weight:700; color:#3F4A28; background:#EEF0E6; border-radius:9999px; padding:0.05rem 0.55rem; margin-inline-start:0.4rem; }
   .rt-grid span { display:block; font-size:0.75rem; color:#6b7280; }
 </style>`;
 
