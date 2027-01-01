@@ -142,10 +142,11 @@ const day = 86_400_000;
 const start = clock;
 const daily = (d: number) => { clock = start + d * day; return runSiteOrdersDaily(env, deps, HOST); };
 assert.equal((await daily(1)).reminded, 0);
-assert.equal((await daily(3)).reminded, 1);
-assert.equal((await daily(3)).reminded, 0);
+assert.equal((await daily(6)).reminded, 0);
 assert.equal((await daily(7)).reminded, 1);
-assert.equal((await daily(14)).held, 1);
+assert.equal((await daily(7)).reminded, 0);
+assert.equal((await daily(14)).reminded, 1);
+assert.equal((await daily(21)).held, 1);
 assert.deepEqual(await daily(30), { reminded: 0, held: 0, purged: 0, deleted: 0 });
 
 p = (await call("POST", "/materials", { token: T, body: mats })).project;
