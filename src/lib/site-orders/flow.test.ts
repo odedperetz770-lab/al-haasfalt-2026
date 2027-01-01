@@ -142,11 +142,12 @@ const day = 86_400_000;
 const start = clock;
 const daily = (d: number) => { clock = start + d * day; return runSiteOrdersDaily(env, deps, HOST); };
 assert.equal((await daily(1)).reminded, 0);
-assert.equal((await daily(3)).reminded, 1);
-assert.equal((await daily(3)).reminded, 0);
+assert.equal((await daily(6)).reminded, 0);
 assert.equal((await daily(7)).reminded, 1);
-assert.equal((await daily(14)).held, 1);
-assert.deepEqual(await daily(30), { reminded: 0, held: 0, purged: 0 });
+assert.equal((await daily(7)).reminded, 0);
+assert.equal((await daily(14)).reminded, 1);
+assert.equal((await daily(21)).held, 1);
+assert.deepEqual(await daily(30), { reminded: 0, held: 0, purged: 0, deleted: 0 });
 
 p = (await call("POST", "/materials", { token: T, body: mats })).project;
 assert.equal(p.stage, "sketch_work");
@@ -311,4 +312,25 @@ for (const [own, addons, total] of [[true, [], 1264], [false, ["domain"], 1199]]
 // a mail server that is down does not lose an order
 const down = await handleSiteOrders(new Request(`${HOST}/api/site-orders`, { method: "POST", headers: { Origin: HOST, "CF-Connecting-IP": "2.2.2.2" }, body: JSON.stringify(order) }), env, { ...deps, send: async () => { throw new Error("down"); } });
 assert.equal(down!.status, 200);
+
+// an order nobody paid for goes after 12 months; one with a payment on it never does
+{
+  const ids = (q: string) => (sqlite.prepare(q).all() as any[]).map((r) => r.id).sort();
+  const base = clock = Math.max(clock, Date.parse("2030-01-01T00:00:00Z"));
+  const unpaid = await fresh("3.3.3.1"), halted = await fresh("3.3.3.2"), paid = await fresh("3.3.3.3");
+  await stop(halted);
+  await payAs(paid);
+  const id = (t: string) => (sqlite.prepare("SELECT id FROM site_orders WHERE token = ?").get(t) as any)?.id;
+  const [u, h, p] = [id(unpaid), id(halted), id(paid)];
+  clock = base + 364 * day;
+  await runSiteOrdersDaily(env, deps, HOST);
+  assert.ok(id(unpaid) && id(halted) && id(paid), "not a day early");
+  const keep = ids("SELECT DISTINCT order_id id FROM site_order_payments WHERE status <> 'OPEN'");
+  clock = base + 366 * day;
+  assert.ok((await runSiteOrdersDaily(env, deps, HOST)).deleted >= 2);
+  assert.ok(!id(unpaid) && !id(halted) && id(paid));
+  assert.deepEqual(ids("SELECT id FROM site_orders").filter((x) => keep.includes(x)), keep, "every paid order is still there");
+  for (const t of ["site_order_events", "site_order_payments", "site_order_files"]) for (const x of [u, h]) assert.equal((sqlite.prepare(`SELECT COUNT(*) n FROM ${t} WHERE order_id = ?`).get(x) as any).n, 0);
+  assert.ok((sqlite.prepare("SELECT COUNT(*) n FROM site_order_events WHERE order_id = ?").get(p) as any).n > 0);
+}
 console.log("ok");

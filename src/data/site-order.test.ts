@@ -53,11 +53,12 @@ assert.equal(refundablePulse("sketch_review", false), null);
 
 const t0 = "2026-12-01T00:00:00.000Z";
 const at = (d: number) => Date.parse(t0) + d * 86_400_000;
-assert.equal(dueNudge(t0, 0, at(2)), null);
-assert.equal(dueNudge(t0, 0, at(3)), "remind");
-assert.equal(dueNudge(t0, 1, at(4)), null);
-assert.equal(dueNudge(t0, 1, at(7)), "remind");
-assert.equal(dueNudge(t0, 2, at(14)), "hold");
+assert.equal(dueNudge(t0, 0, at(6)), null);
+assert.equal(dueNudge(t0, 0, at(7)), "remind");
+assert.equal(dueNudge(t0, 1, at(13)), null);
+assert.equal(dueNudge(t0, 1, at(14)), "remind");
+assert.equal(dueNudge(t0, 2, at(20)), null);
+assert.equal(dueNudge(t0, 2, at(21)), "hold");
 assert.equal(dueNudge(t0, 3, at(40)), null);
 
 assert.deepEqual([clicheIn("שירות אישי ומקצועיות"), clicheIn("שירות אישי, 14 שנה באותו רחוב"), clicheIn("אני מצלם כל צינור לפני שסוגרים את הקיר")], ["שירות אישי", "", ""]);
