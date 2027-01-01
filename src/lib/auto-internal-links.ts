@@ -139,8 +139,8 @@ export const ANCHOR_MATRIX: AnchorRule[] = [
   { phrase: "ניהול טריטוריה", href: "/database/", title: "מאגר הנתונים המסחרי הארצי B2B" },
   { phrase: "לקוחות חדשים", href: "/database/", title: "מאגר הנתונים המסחרי הארצי B2B" },
   { phrase: "קורות חיים", href: "/services/cv/", title: "שדרוג ודיוק קורות חיים לסוכני שטח" },
-  { phrase: "דיני עבודה", href: "/legal/", title: "אספלט ליגל: עזרה משפטית בלי עורך דין" },
-  { phrase: "זכויות עובדים", href: "/legal/", title: "אספלט ליגל: עזרה משפטית בלי עורך דין" },
+  { phrase: "דיני עבודה", href: "/legal/", title: "מסמכים ושירותים מיוחדים באמצעות AI" },
+  { phrase: "זכויות עובדים", href: "/legal/", title: "מסמכים ושירותים מיוחדים באמצעות AI" },
   { phrase: "קרמיקה", href: "/database/", title: "מאגר הנתונים המסחרי הארצי B2B" },
   { phrase: "פורצלן", href: "/database/", title: "מאגר הנתונים המסחרי הארצי B2B" },
 

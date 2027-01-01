@@ -1,28 +1,25 @@
 ---
 import { PRICE_RANGE, priceLabel } from "../config/prices";
 /**
- * "/" home v2 (19.12.2026, design command v2): a news-style home with one field (שטח) / legal (ליגל) switch
- * in the header. The switch swaps the slider, the top stories, the top services, the all-services group and the accent
- * together: the other world's blocks are display:none (filter, not reorder; 19.12.2026, Oded).
- * Replaces the junction (JunctionScene is kept in the repo). /shetach/ and /legal/ stay as they are.
- * Copy rule: every title and line comes from text already on the site (see src/data/home-v2.ts).
+ * "/": the home of the field agents (Oded, 1.1.2027). Field services only; the legal services are reached from one small
+ * link in the footer. One large road-sign hero, then large photo banners in Oded's order, then the smaller tools and the blog.
+ * Copy rule: titles and lines come from text already on the site (see src/data/home-v2.ts).
  */
 import BaseLayout from "../layouts/BaseLayout.astro";
 import HomeHeader from "../components/home-v2/HomeHeader.astro";
 import "../styles/home-v2.css";
+import FieldHero from "../components/home-v2/FieldHero.astro";
+import FieldBanner from "../components/home-v2/FieldBanner.astro";
 import CrossroadsBanner from "../components/CrossroadsBanner.astro";
 import BusinessWebsiteBanner from "../components/BusinessWebsiteBanner.astro";
 import { BW_LISTED, BW_PATH, OFFER } from "../data/business-website";
 import databaseCounts from "../data/database_counts.json";
 import {
-  SLIDES,
   ALL_SERVICES,
-  WORLD_COPY,
   LEGAL_STORY_IDS,
   LEGAL_TOPICS,
   OFF_TOPICS,
   FIELD_TOPICS,
-  type World,
 } from "../data/home-v2";
 import {
   getAllPosts,
@@ -40,9 +37,6 @@ const allPosts = (await getAllPosts()).filter(
   (p) => !BLOG_DUPLICATE_CANONICAL[getPostSlug(p)],
 );
 const byId = new Map(allPosts.map((p) => [getPostSlug(p), p]));
-const legalStories = LEGAL_STORY_IDS.map((id) => byId.get(id)).filter(
-  (p): p is PostEntry => !!p,
-);
 const hasAny = (p: PostEntry, list: string[]) =>
   (p.data.topics ?? []).some((t) => list.includes(t));
 const allFieldStories = allPosts.filter(
@@ -52,21 +46,8 @@ const allFieldStories = allPosts.filter(
     !hasAny(p, LEGAL_TOPICS) &&
     !hasAny(p, OFF_TOPICS),
 );
-const allLegalStories = [
-  ...legalStories,
-  ...allPosts.filter(
-    (p) =>
-      !LEGAL_STORY_IDS.includes(getPostSlug(p)) &&
-      hasAny(p, LEGAL_TOPICS) &&
-      !hasAny(p, OFF_TOPICS),
-  ),
-];
 const fieldStories = allFieldStories.slice(0, 5);
-const stories: Record<World, PostEntry[]> = {
-  field: fieldStories,
-  legal: legalStories,
-};
-const covers = getUniqueCoverImages([...allFieldStories, ...allLegalStories]);
+const covers = getUniqueCoverImages(allFieldStories);
 const fmtDate = (d: string) =>
   new Date(d).toLocaleDateString("he-IL", {
     day: "numeric",
@@ -102,56 +83,23 @@ const storyPool = {
       cover320: coverAt(s.cover, 320),
     };
   }),
-  legal: allLegalStories.map((p) => {
-    const s = storyOf(p);
-    return {
-      ...s,
-      cover960: coverAt(s.cover, 960),
-      cover320: coverAt(s.cover, 320),
-    };
-  }),
 };
 const storyPoolJson = JSON.stringify(storyPool).replace(/</g, "\\u003c");
-const worlds: World[] = ["field", "legal"];
 const fieldServices = ALL_SERVICES.filter((s) => s.world === "field");
-const legalServices = ALL_SERVICES.filter((s) => s.world === "legal");
-// Trust bar: only numbers that are already on the site (25 years: /about/, /shetach/; database total: header; counts of real content).
-const trust = [
-  { n: "25+", label: "שנה בשטח ובניהול" },
-  { n: databaseCounts.total.toLocaleString("he-IL"), label: "עסקים במאגר B2B" },
-  { n: String(allPosts.length), label: "מאמרים בבלוג" },
-  { n: String(ALL_SERVICES.length), label: "שירותים וכלים באתר" },
+// "מה קרה לך היום?": field services only (Oded, 1.1.2027).
+const QUICK: [string, string][] = [
+  ["/services/lectures/", "צוות המכירות נתקע"],
+  ["/tools/ats-check/", "שלחתי קורות חיים ולא חוזרים"],
+  ["/services/right-timing/", "קיבלתי הצעת עבודה"],
+  ["/database/", "חסרים לי לקוחות"],
+  ["/tools/interview-questions/", "יש לי ראיון"],
+  ["/shetach/jobs/", "מחפש עבודה בשטח"],
+  ...(BW_LISTED ? ([[BW_PATH, "אין לעסק שלי אתר"]] as [string, string][]) : []),
 ];
-const firstField = SLIDES.field[0];
-const firstLegal = SLIDES.legal[0];
-const svc = (href: string) => {
-  const s = ALL_SERVICES.find((x) => x.href === href);
-  if (!s) throw new Error(`home: unknown service ${href}`);
-  return s;
-};
-const slideOf = (href: string, w: World) => SLIDES[w].find((x) => x.href === href);
-// Oded's order (27.12.2026): lecture, CV, crossroads, database, interview, jobs. Legal is its own wing.
-const fieldRow = ["/database/", "/tools/interview-questions/", "/shetach/jobs/"].map(svc);
-const legalRow = ["/services/statement-of-defense/", "/services/driver-shield/", "/goready/"].map(svc);
-// "מה קרה לך היום?": each wing shows only its own situations (Oded, 1.1.2027).
-const QUICK: Record<World, [string, string][]> = {
-  field: [
-    ["/services/lectures/", "צוות המכירות נתקע"],
-    ["/services/cv/", "שלחתי קורות חיים ולא חוזרים"],
-    ["/services/right-timing/", "קיבלתי הצעת עבודה"],
-    ["/database/", "חסרים לי לקוחות"],
-    ["/tools/interview-questions/", "יש לי ראיון"],
-    ["/shetach/jobs/", "מחפש עבודה בשטח"],
-  ],
-  legal: [
-    ["/services/consumer/technician/", "טכנאי איחר"],
-    ["/services/flight-compensation/", "ביטול טיסה"],
-    ["/services/deposit-recovery/", "החזר פיקדון"],
-    ["/services/consumer/spam/", "ספאם"],
-    ["/appeal/parking/", "דוח חניה"],
-  ],
-};
-const FEATURED = ["/services/lectures/", "/services/cv/", "/services/right-timing/", "/services/small-claim-filing/", ...fieldRow.map((s) => s.href), ...legalRow.map((s) => s.href)];
+/** Services with their own banner (or their own section) on this page; the rest go to the small grid. */
+const FEATURED = ["/services/lectures/", "/services/cv/", "/services/right-timing/", "/database/", "/tools/interview-questions/", "/shetach/jobs/"];
+const moreTools = fieldServices.filter((s) => !FEATURED.includes(s.href));
+const total = databaseCounts.total.toLocaleString("he-IL");
 const chevron = `<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>`;
 
 const homeGraphSchema = {
@@ -165,12 +113,11 @@ const homeGraphSchema = {
         "על האספלט עודד פרץ",
         "על האספלט - הבית של סוכני השטח בישראל",
         "אספלט שטח",
-        "אספלט ליגל",
         "Al HaAsfalt",
         "al-haasfalt.com",
       ],
       description:
-        "על האספלט — מרכז כלים דיגיטליים בשירות עצמי, הרצאה למכירות שטח, אתרי תדמית לעסקים, קורות חיים, תביעה קטנה ומאגר עסקים B2B בישראל. מייסד: עודד פרץ.",
+        "על האספלט — מרכז כלים דיגיטליים בשירות עצמי, הרצאה למכירות שטח, אתרי תדמית לעסקים, קורות חיים, לוח משרות ומאגר עסקים B2B בישראל. מייסד: עודד פרץ.",
       url: "https://al-haasfalt.com",
       founder: { "@id": "https://al-haasfalt.com/#founder" },
       email: "info@al-haasfalt.com",
@@ -224,25 +171,9 @@ const homeGraphSchema = {
           {
             "@type": "Offer",
             itemOffered: {
-              "@type": "Service",
-              name: "מחולל כתב תביעה קטנה להגשה עצמאית בנט המשפט",
-              url: "https://al-haasfalt.com/services/small-claim-filing/",
-            },
-          },
-          {
-            "@type": "Offer",
-            itemOffered: {
               "@type": "Dataset",
               name: "מאגר עסקים B2B בישראל לפי ענף וטריטוריה",
               url: "https://al-haasfalt.com/database/",
-            },
-          },
-          {
-            "@type": "Offer",
-            itemOffered: {
-              "@type": "Service",
-              name: "כל מסמך ומסמך — חוזים, מכתבים, הגהה וכתיבת מאמרים לבלוג",
-              url: "https://al-haasfalt.com/documents/",
             },
           },
           {
@@ -276,7 +207,6 @@ const homeGraphSchema = {
       alternateName: [
         "על האספלט עודד פרץ",
         "אספלט שטח",
-        "אספלט ליגל",
         "Al HaAsfalt",
         "al-haasfalt",
       ],
@@ -323,30 +253,18 @@ const homeGraphSchema = {
         {
           "@type": "SiteNavigationElement",
           position: BW_LISTED ? 4 : 3,
-          name: "הגשת תביעה קטנה",
-          url: "https://al-haasfalt.com/services/small-claim-filing/",
-        },
-        {
-          "@type": "SiteNavigationElement",
-          position: BW_LISTED ? 5 : 4,
-          name: "כל מסמך ומסמך — חוזים, מכתבים והגהה",
-          url: "https://al-haasfalt.com/documents/",
-        },
-        {
-          "@type": "SiteNavigationElement",
-          position: BW_LISTED ? 6 : 5,
           name: "מאגר עסקים B2B",
           url: "https://al-haasfalt.com/database/",
         },
         {
           "@type": "SiteNavigationElement",
-          position: BW_LISTED ? 7 : 6,
+          position: BW_LISTED ? 5 : 4,
           name: "אודות עודד פרץ",
           url: "https://al-haasfalt.com/about/",
         },
         {
           "@type": "SiteNavigationElement",
-          position: BW_LISTED ? 8 : 7,
+          position: BW_LISTED ? 6 : 5,
           name: "הבלוג — ידע מהשטח",
           url: "https://al-haasfalt.com/blog/",
         },
@@ -360,7 +278,7 @@ const homeGraphSchema = {
       image: "https://al-haasfalt.com/images/lectures/oded-peretz.jpg",
       jobTitle: "מייסד 'על האספלט', מנהל מכירות מסחרי ומרצה",
       description:
-        "25 שנה על האספלט במכירות שטח וניהול מסחרי; מייסד פורטל השירותים הדיגיטליים, הכלים והמסמכים 'על האספלט'.",
+        "25 שנה על האספלט במכירות שטח וניהול מסחרי; מייסד 'על האספלט', הבית של סוכני השטח.",
       knowsAbout: [
         "מכירות שטח B2B",
         "סוכני שטח",
@@ -386,13 +304,10 @@ const homeGraphSchema = {
   quietChrome
   homeV2
   preloadImages={[
-    {
-      href: firstField.img800,
-      srcset: `${firstField.img800} 800w, ${firstField.img1280} 1280w`,
-      sizes: "(min-width: 1024px) 700px, 100vw",
-    },
+    { href: "/images/home/v2/hero-field-mobile.webp", media: "(max-width: 767px)" },
+    { href: "/images/home/v2/hero-field-1280.webp", media: "(min-width: 768px)", srcset: "/images/home/v2/hero-field-1280.webp 1280w, /images/home/v2/hero-field-1920.webp 1920w", sizes: "100vw" },
   ]}
-  description="על האספלט (עודד פרץ): הרצאה פרונטלית על מכירות שטח B2B לכל מי שעובד מול לקוחות, לצד קורות חיים שעוברים ATS, מאגר 8,942 עסקים B2B וכלים משפטיים בשירות עצמי."
+  description="על האספלט (עודד פרץ): הרצאה פרונטלית על מכירות שטח B2B לכל מי שעובד מול לקוחות, לצד קורות חיים שעוברים ATS, מאגר 8,942 עסקים B2B, לוח משרות לסוכני שטח ואתר תדמית לעסק."
 >
   <script
     type="application/ld+json"
@@ -400,13 +315,8 @@ const homeGraphSchema = {
     set:html={JSON.stringify(homeGraphSchema)}
   />
   <script is:inline slot="head">
-    // Old links "/#legal" open the home page in the legal world.
-    try {
-      if (location.hash === "#legal") {
-        localStorage.setItem("ah-world", "legal");
-        document.documentElement.setAttribute("data-world", "legal");
-      }
-    } catch (_) {}
+    // Old links "/#legal" go to the page that replaced that part of the home page.
+    if (location.hash === "#legal") location.replace("/legal/");
     // Scroll reveal is armed only when JS runs and motion is allowed (no hidden content without JS).
     try {
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -422,143 +332,73 @@ const homeGraphSchema = {
 
   <div class="hv" dir="rtl">
     <div class="hv-body">
-      <section class="compact-block hv-intro hv-wrap" aria-labelledby="hv-h1">
-        <h1 id="hv-h1" class="hv-h1">
-          על האספלט: כלים מהשטח לכל מי שעובד
-        </h1>
-        <p class="hv-sub">
-          אספלט שטח ואספלט ליגל — הרצאה, קורות חיים, מאגר עסקים וכלי מסמכים עצמאיים מבית עודד פרץ.
-        </p>
-        <div class="hv-wings" role="group" aria-label="בחירת אגף: אספלט שטח או אספלט ליגל">
-          {worlds.map((w) => (
-            <button type="button" class={`hv-wing hv-wing--${w}`} data-world-btn={w} aria-pressed={w === "field" ? "true" : "false"}>
-              <span class="hv-wing__name">{WORLD_COPY[w].homeLabel}</span>
-              <span class="hv-wing__line">{WORLD_COPY[w].line}</span>
-            </button>
-          ))}
-        </div>
+      <FieldHero />
+
+      <div class="hv-wrap hm-quick">
         {BW_LISTED && (
           <a href={BW_PATH} class="bwb-strip">
             <span><strong>חדש: אתר תדמית, לך או לעסק שלך</strong></span>
             <span>{OFFER.basePrice.toLocaleString("he-IL")} ₪, מחיר סופי. לראות דוגמאות</span>
           </a>
         )}
-        {worlds.map((w) => (
-          <nav class="mt-4 flex flex-wrap items-center gap-2 text-right" aria-label={`איתור מהיר לפי מצב נפוץ, ${WORLD_COPY[w].homeLabel}`} data-home-quick-chips data-world-only={w}>
-            <span class="text-xs font-extrabold text-[#3F4A28] ml-1">מה קרה לך היום?</span>
-            {QUICK[w].map(([href, label]) => <a href={href} class="inline-flex items-center min-h-[40px] px-3 py-1.5 rounded-full border border-[#C5CEB0] bg-[#FFFBF4] hover:bg-[#EEF0E6] text-xs sm:text-sm font-bold text-[#222120] no-underline transition-colors">{label}</a>)}
-          </nav>
-        ))}
-      </section>
+        <nav class="hm-chips" aria-label="איתור מהיר לפי מצב נפוץ" data-home-quick-chips>
+          <span class="hm-chips__q">מה קרה לך היום?</span>
+          {QUICK.map(([href, label]) => <a href={href}>{label}</a>)}
+        </nav>
+      </div>
 
-      <section
-        class="compact-block hv-wrap"
-        data-world-only="field"
-        aria-label="אספלט שטח: השירותים המרכזיים"
-      >
-        <article class="hv-lead">
-          <div class="hv-lead__media">
-            <img
-              src={firstField.img800}
-              srcset={`${firstField.img800} 800w, ${firstField.img1280} 1280w`}
-              sizes="(min-width: 1024px) 700px, 100vw"
-              width="1280"
-              height="720"
-              alt={firstField.alt}
-              loading="eager"
-              fetchpriority="high"
-              decoding="async"
-            />
-          </div>
-          <div class="hv-lead__plate">
-            <h2 class="hv-lead__title">על האספלט · מכירות שטח שבונות יחסים</h2>
-            <p class="hv-lead__line">
-              על האספלט · מכירות שטח שבונות יחסים, מ-25 שנה בשטח. לכל מי שעובד מול לקוחות.
-            </p>
-            <a class="hv-btn hv-btn--sign" href="/services/lectures/">
-              <span>מה יש בהרצאה</span>
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                width="18"
-                height="18"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.4"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M15 6l-6 6 6 6" />
-              </svg>
-            </a>
-            <a class="hv-lead__second" href="/services/lectures/#join">להזמנת הרצאה</a>
-          </div>
-        </article>
-
-        <div class="hv-duo">
-          <a href="/services/cv/" class="hv-pillar hv-card hv-duo__cv">
-            <span class="hv-pillar__img hv-img">
-              <img src="/images/home/v2/slide-cv-800.webp" alt="ידיים מחזיקות קורות חיים מודפסים ליד כוס קפה על שולחן עץ" width="640" height="400" loading="eager" decoding="async" />
-            </span>
-            <span class="hv-pillar__body">
-              <span class="hv-pillar__bar" aria-hidden="true"></span>
-              <span class="hv-pillar__title">קורות חיים</span>
-              <span class="hv-pillar__line">בדיקת <bdi dir="ltr">ATS</bdi> חינם, שדרוג למשרה ספציפית, או כתיבה לבכירים — 3 מסלולים ברורים.</span>
-              <span class="hv-price-anchor">החל מ-{priceLabel("cv_polish")}</span>
-              <span class="hv-action">לבחירת מסלול <Fragment set:html={chevron} /></span>
-            </span>
-          </a>
+      <section class="compact-block hv-wrap hm-banners" aria-label="אספלט שטח: השירותים המרכזיים">
+        <FieldBanner
+          wide
+          href="/services/lectures/"
+          title="על האספלט: מכירות שטח שבונות יחסים"
+          line="ההרצאה של עודד פרץ, מ-25 שנה בשטח. לכל מי שעובד מול לקוחות."
+          cta="מה יש בהרצאה"
+          second={{ href: "/services/lectures/#join", label: "להזמנת הרצאה" }}
+          img="/images/home/v2/slide-lecture-1280.webp" imgSmall="/images/home/v2/slide-lecture-800.webp" width={1280} height={720}
+          alt="אולם הרצאות מלא, קהל מול מסך עם תמונת כביש" focus="20% 50%"
+        />
+        <div class="hm-two">
+          <FieldBanner
+            href="/services/cv/"
+            title="קורות חיים"
+            line="בדיקת ATS חינם, שדרוג למשרה ספציפית, או כתיבה לבכירים."
+            note={`החל מ-${priceLabel("cv_polish")}`}
+            cta="לבחירת מסלול"
+            second={{ href: "/tools/ats-check/", label: "בדיקת ATS חינם" }}
+            img="/images/home/v2/slide-cv-1280.webp" imgSmall="/images/home/v2/slide-cv-800.webp" width={1280} height={720}
+            alt="ידיים מחזיקות קורות חיים מודפסים ליד כוס קפה על שולחן עץ" focus="55% 30%"
+          />
           <CrossroadsBanner />
         </div>
-
-        <ul class="hv-pillars">
-          {fieldRow.map((s) => (
-            <li>
-              <a href={s.href} class="hv-pillar hv-card">
-                <span class="hv-pillar__img hv-img">
-                  <img src={slideOf(s.href, "field")?.img800 ?? s.image.src} alt={s.image.alt} width="640" height="400" loading="lazy" decoding="async" />
-                </span>
-                <span class="hv-pillar__body">
-                  <span class="hv-pillar__bar" aria-hidden="true"></span>
-                  <span class="hv-pillar__title">{s.title}</span>
-                  <span class="hv-pillar__line">{s.href === "/database/" ? `${databaseCounts.total.toLocaleString("he-IL")} עסקים לפי ענף וטריטוריה — סינון מהיר ויציאה לשטח עם רשימה מסודרת.` : s.line}</span>
-                  <span class="hv-action">כניסה <Fragment set:html={chevron} /></span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-        <div class="mt-5"><BusinessWebsiteBanner /></div>
-      </section>
-
-      <section class="compact-block hv-wrap" data-world-only="legal" aria-label="אספלט ליגל: השירותים המרכזיים">
-        <article class="hv-lead">
-          <div class="hv-lead__media">
-            <img src={firstLegal.img800} srcset={`${firstLegal.img800} 800w, ${firstLegal.img1280} 1280w`} sizes="(min-width: 1024px) 700px, 100vw" width="1280" height="720" alt={firstLegal.alt} loading="lazy" decoding="async" />
-          </div>
-          <div class="hv-lead__plate">
-            <h2 class="hv-lead__title">{firstLegal.title}</h2>
-            <p class="hv-lead__line">{firstLegal.line}</p>
-            <a class="hv-btn hv-btn--sign" href="/services/small-claim-filing/"><span>{firstLegal.cta}</span> <Fragment set:html={chevron} /></a>
-          </div>
-        </article>
-        <ul class="hv-pillars">
-          {legalRow.map((s) => (
-            <li>
-              <a href={s.href} class="hv-pillar hv-pillar--legal hv-card">
-                <span class="hv-pillar__img hv-img">
-                  <img src={slideOf(s.href, "legal")?.img800 ?? s.image.src} alt={s.image.alt} width="640" height="400" loading="lazy" decoding="async" />
-                </span>
-                <span class="hv-pillar__body">
-                  <span class="hv-pillar__bar" aria-hidden="true"></span>
-                  <span class="hv-pillar__title">{s.title}</span>
-                  <span class="hv-pillar__line">{s.line}</span>
-                  <span class="hv-action">כניסה <Fragment set:html={chevron} /></span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <FieldBanner
+          wide flip
+          href="/database/"
+          title="מאגר עסקים B2B"
+          line={`${total} עסקים לפי ענף וטריטוריה. מסננים, ויוצאים לשטח עם רשימה מסודרת.`}
+          cta="למאגר העסקים"
+          img="/images/home/v2/slide-database-1280.webp" imgSmall="/images/home/v2/slide-database-800.webp" width={1280} height={720}
+          alt="טלפון עם ניווט על לוח המחוונים של רכב סוכן שטח בדרך ללקוח" focus="60% 50%"
+        />
+        <div class="hm-two">
+          <FieldBanner
+            href="/tools/interview-questions/"
+            title="שאלות לראיון סוכן שטח"
+            line="10 שאלות מפתח ועוד 100 להכנה. חינם."
+            cta="לשאלות"
+            img="/images/home/v2/banner-interview-960.webp" imgSmall="/images/home/v2/banner-interview-800.webp" width={960} height={640}
+            alt="ראיון עבודה במשרד מואר, מועמדת ומראיינת ליד שולחן עץ" focus="60% 20%"
+          />
+          <FieldBanner
+            href="/shetach/jobs/"
+            title="לוח משרות לסוכני שטח"
+            line="משרות שטח מכל הארץ, עם התאמת קורות חיים לכל משרה."
+            cta="ללוח המשרות"
+            img="/images/home/v2/banner-jobs-1280.webp" imgSmall="/images/home/v2/banner-jobs-800.webp" width={1280} height={720}
+            alt="שני אנשי מכירות לוחצים ידיים ליד מחסן בשעת ערב" focus="12% 50%"
+          />
+        </div>
+        <BusinessWebsiteBanner />
       </section>
 
       <section
@@ -570,54 +410,10 @@ const homeGraphSchema = {
           <h2 id="hv-all-title" class="hv-h2">
             עוד כלים ומדריכים באתר
           </h2>
-          <div
-            class="hv-switch"
-            role="group"
-            aria-label="בחירת עולם: שטח או ליגל"
-            data-hv-switch
-          >
-            <button
-              type="button"
-              class="hv-switch__btn"
-              data-world-btn="field"
-              aria-pressed="true"
-            >
-              <span class="hv-switch__arrow" aria-hidden="true">
-                →
-              </span>
-              <span>שטח</span>
-            </button>
-            <button
-              type="button"
-              class="hv-switch__btn"
-              data-world-btn="legal"
-              aria-pressed="false"
-            >
-              <span>ליגל</span>
-              <span class="hv-switch__arrow" aria-hidden="true">
-                ←
-              </span>
-            </button>
-          </div>
         </div>
-        {[
-          {
-            w: "field" as World,
-            list: fieldServices.filter((s) => !FEATURED.includes(s.href)),
-          },
-          {
-            w: "legal" as World,
-            list: legalServices.filter((s) => !FEATURED.includes(s.href)),
-          },
-        ].map(({ w, list }) => (
-          <div class="hv-all__group" data-group={w} data-world-only={w}>
-            <div class="hv-h3-row">
-              <h3 class="hv-h3">
-                <span class="hv-h3__sign">{WORLD_COPY[w].homeLabel}</span>
-              </h3>
-            </div>
+          <div class="hv-all__group">
             <ul class="hv-grid">
-              {list.map((s, i) => (
+              {moreTools.map((s, i) => (
                 <li class="hv-reveal" style={`--d:${i % 4}`}>
                   <a href={s.href} class="hv-svc hv-card">
                     <span class="hv-svc__img hv-img">
@@ -644,16 +440,8 @@ const homeGraphSchema = {
               {/* fills whatever is left of the last row, in 2, 3 and 4 columns */}
               <li
                 class="hv-fill hv-reveal"
-                style={[2, 3, 4].map((c) => `--s${c}:${c - (list.length % c)}`).join(";")}
+                style={[2, 3, 4].map((c) => `--s${c}:${c - (moreTools.length % c)}`).join(";")}
               >
-                {w === "legal" ? (
-                  <button type="button" class="hv-fill__card hv-fill__card--legal" data-ask-oded>
-                    <img src="/images/assistant-oded-192.webp" alt="" width="84" height="84" loading="lazy" decoding="async" />
-                    <b>לא בטוחים מה מתאים?</b>
-                    <span>כתבו לעודד במשפט מה קרה, והוא יכוון לשירות הנכון.</span>
-                    <em>שאלו את עודד</em>
-                  </button>
-                ) : (
                   <a href="/services/lectures/#join" class="hv-fill__card hv-fill__card--lecture">
                     <div class="hv-fill__content">
                       <span class="hv-fill__h2">הצוות שלכם בשטח?</span>
@@ -675,35 +463,20 @@ const homeGraphSchema = {
                       />
                     </span>
                   </a>
-                )}
               </li>
             </ul>
           </div>
-        ))}
       </section>
-      <script is:inline>
-        document.querySelectorAll("[data-ask-oded]").forEach(function (b) {
-          b.addEventListener("click", function () {
-            var d = document.getElementById("oded-assistant-drawer"), t = document.getElementById("oded-assistant-trigger");
-            if (t && !(d && d.classList.contains("is-open"))) t.click();
-          });
-        });
-      </script>
 
-      {worlds.map((w) => {
-        const [lead, ...rest] = stories[w].map(storyOf);
+      {(() => {
+        const [lead, ...rest] = fieldStories.map(storyOf);
         return (
           <section
             class="compact-block hv-section hv-wrap"
-            data-world-only={w}
-            aria-labelledby={`hv-stories-${w}`}
+            aria-labelledby="hv-stories-field"
           >
             <div class="hv-section__head">
-              <h2 id={`hv-stories-${w}`} class="hv-h2">
-                {w === "field"
-                  ? "ידע ומאמרים מהשטח"
-                  : "מדריכים משפטיים וזכויות"}
-              </h2>
+              <h2 id="hv-stories-field" class="hv-h2">ידע ומאמרים מהשטח</h2>
               <a href="/blog/" class="hv-textlink">
                 לכל המאמרים
               </a>
@@ -758,7 +531,7 @@ const homeGraphSchema = {
             </div>
           </section>
         );
-      })}
+      })()}
     </div>
   </div>
 
@@ -771,29 +544,24 @@ const homeGraphSchema = {
     import "../scripts/home-v2.ts";
   </script>
   <style is:global>
-    .hv-sub {
-      margin: 0.45rem 0 0;
-      max-width: 60ch;
-      font-size: clamp(0.95rem, 1.4vw, 1.08rem);
-      line-height: 1.5;
-      font-weight: 600;
-      color: #4d453b;
-    }
-    .hv-price-anchor {
-      display: inline-block;
-      margin-top: 4px;
-      font-size: 0.875rem;
-      font-weight: 800;
-      color: #3f4a28;
-    }
-    .hv-price-anchor--plate {
-      display: block;
-      margin-top: 8px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: #FFFBF4;
-      position: relative;
-      z-index: 1;
+    .hm-quick { padding-top: 4px; }
+    .hv-fill { container-type: inline-size; }
+    @container (max-width: 300px) { .hv-fill__photo { display: none !important; } }
+    @media (min-width: 768px) { @container (max-width: 480px) { .hv-fill__photo { display: none !important; } } }
+    .hm-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+    .hm-chips__q { flex-basis: 100%; font-size: 18px; font-weight: 800; color: #3f4a28; }
+    #main-content .hm-chips a { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 15px; border: 1.5px solid #c5ceb0; border-radius: 8px; background: #fff; color: #2e2118; font-size: 16px; font-weight: 600; text-decoration: none; transition: background-color 160ms, border-color 160ms; }
+    #main-content .hm-chips a:hover { background: #eef0e6; border-color: #5b6b3a; }
+    .hm-chips a:focus-visible { outline: 3px solid #b5533c; outline-offset: 2px; }
+    .hm-banners { display: grid; gap: 16px; margin-top: 28px; }
+    .hm-two { display: grid; gap: 16px; }
+    .hm-two .xr-banner { min-height: 400px !important; }
+    @media (min-width: 768px) {
+      .hm-chips__q { flex-basis: auto; margin-left: 8px; }
+      .hm-banners, .hm-two { gap: 22px; }
+      .hm-banners { margin-top: 36px; }
+      .hm-two { grid-template-columns: 1fr 1fr; }
+      .hm-two .xr-banner { min-height: 430px !important; }
     }
   </style>
 </BaseLayout>

@@ -1,5 +1,5 @@
 /**
- * /legal/ , אספלט ליגל (15.12.2026, unified road-sign design & navigation command).
+ * /legal/ (15.12.2026, unified road-sign design & navigation command).
  * Six exits aligned with LEGAL_EXITS in src/data/road-sign-exits.ts.
  * Prices come from src/config/prices.ts (priceLabel).
  */
@@ -16,11 +16,11 @@ export const LEGAL_CORE_ROUTES = [
 
 export const LEGAL_PAGE = {
   seo: {
-    title: "אספלט ליגל: דוחות, תביעות, מכתבים וחוזים | על האספלט",
+    title: "מסמכים ושירותים מיוחדים באמצעות AI | על האספלט",
     description:
       "עזרה משפטית בלי עורך דין: דוחות, תביעות, מכתבים וחוזים. בוחרים מה קרה, ממלאים, ומקבלים מסמך מסודר.",
   },
-  title: "אספלט ליגל — כלים עצמאיים לדוחות, תביעות קטנות, מכתבים וחוזים",
+  title: "מסמכים ושירותים מיוחדים באמצעות AI",
   lead: "עזרה משפטית בלי עורך דין: דוחות, תביעות, מכתבים וחוזים. בוחרים מה קרה, ממלאים, ומקבלים מסמך מסודר.",
   subtitle: "השירותים מכינים את המסמך ואתם מגישים בעצמכם. אין כאן ייעוץ משפטי.",
   groups: LEGAL_EXITS.map((ex) => ({

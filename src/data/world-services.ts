@@ -1,7 +1,7 @@
 /**
  * Flagship services per wing (Oded, 27.12.2026). The order is his and is the same everywhere it is shown:
  *   אספלט שטח: lecture, CV, crossroads, business database, interview prep, jobs.
- *   אספלט ליגל: small claim, defense, driver shield, GoReady, contract check, documents.
+ *   legal (only under /legal/): small claim, defense, driver shield, GoReady, contract check, documents.
  * Texts and photos come from src/data/home-v2.ts (already on the site), nothing new is written here.
  */
 import { ALL_SERVICES, SLIDES, type World } from "./home-v2.ts";

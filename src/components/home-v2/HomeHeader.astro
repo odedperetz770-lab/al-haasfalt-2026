@@ -3,7 +3,7 @@ import { BW_LISTED } from "../../data/business-website";
 /**
  * Unified Site Header (4.1, 27.12.2026):
  * One consistent road-sign header across the entire site (desktop & mobile),
- * using the clean Home top-nav bar + "כל מסמך ומסמך", "כניסה", and language switch.
+ * using the clean Home top-nav bar, "כניסה", and language switch. Field services only (Oded, 1.1.2027).
  */
 import BrandMark from "../BrandMark.astro";
 
@@ -46,7 +46,7 @@ const heHref = (() => {
 
 // Order by Oded, 27.12.2026: lecture, CV, crossroads, database, interview, jobs. Then the smaller tools.
 const fieldLinks = [
-  { href: "/shetach/", label: "אספלט שטח – הבית של סוכני השטח" },
+  { href: "/", label: "דף הבית" },
   { href: "/services/lectures/", label: "הרצאה" },
   { href: "/services/cv/", label: "קורות חיים" },
   { href: "/services/right-timing/", label: "בצומת החלטות" },
@@ -59,29 +59,11 @@ const fieldLinks = [
   { href: "/documents/articles/", label: "כל מאמר ומאמר" },
   { href: "/documents/proofreading/", label: "הגהה וליטוש ניסוחים" },
 ];
-const legalLinks = [
-  { href: "/legal/", label: "בית אספלט ליגל" },
-  { href: "/services/driver-shield/", label: "מגן נהג וערעורים" },
-  { href: "/services/small-claim-filing/", label: "תביעה קטנה" },
-  { href: "/services/statement-of-defense/", label: "כתב הגנה" },
-  { href: "/services/demand-letter-response/", label: "מענה למכתב התראה" },
-  { href: "/services/before-you-sign/", label: "לפני שחותמים · בדיקת חוזה" },
-  { href: "/goready/", label: "מגיעים מוכנים" },
-  { href: "/documents/", label: "כל מסמך ומסמך (מסמכים ותבניות)" },
-  { href: "/documents/agreements/power-of-attorney/", label: "ייפוי כוח" },
-  { href: "/documents/agreements/undertaking/", label: "כתב התחייבות" },
-  { href: "/documents/agreements/independent-contractor/", label: "הסכם נותן שירות / קבלן עצמאי" },
-  { href: "/documents/agreements/vaad-bayit-committee/", label: "פרוטוקול ועד בית — בחירת ועד" },
-  { href: "/documents/agreements/vaad-bayit-bank/", label: "פרוטוקול ועד בית — פתיחת חשבון בנק" },
-  { href: "/documents/agreements/guarantee/", label: "כתב ערבות" },
-];
 const moreLinks = [
   { href: "/services/", label: "כל השירותים" },
-  { href: "/documents/", label: "כל מסמך ומסמך" },
   { href: "/blog/", label: "ידע ומאמרים" },
   { href: "/about/", label: "אודות" },
   { href: "/faq/", label: "שאלות ותשובות" },
-  { href: "/ask/", label: "יש לי שאלה" },
   { href: "/contact/", label: "צור קשר" },
   { href: "/account/", label: "כניסה / ההזמנות שלי" },
   { href: arHref, label: "العربية (ערבית)" },
@@ -99,11 +81,10 @@ const arLinks = [
 ];
 
 const groups = isAr
-  ? [{ id: "ar-all", title: "الخدمات بالعربية", links: arLinks.map((l, i) => ({ ...l, i })), world: undefined, switchTo: undefined }]
+  ? [{ id: "ar-all", title: "الخدمات بالعربية", links: arLinks.map((l, i) => ({ ...l, i })) }]
   : [
-      { id: "field", title: "אספלט שטח", links: fieldLinks.map((l, i) => ({ ...l, i })), world: "field", switchTo: { w: "legal", href: "/legal/", label: "לשירותי ליגל" } },
-      { id: "legal", title: "אספלט ליגל", links: legalLinks.map((l, i) => ({ ...l, i })), world: "legal", switchTo: { w: "field", href: "/shetach/", label: "לשירותי שטח" } },
-      { id: "more", title: "עוד באתר", links: moreLinks.map((l, i) => ({ ...l, i })), world: undefined, switchTo: undefined },
+      { id: "field", title: "שירותי שטח", links: fieldLinks.map((l, i) => ({ ...l, i })) },
+      { id: "more", title: "עוד באתר", links: moreLinks.map((l, i) => ({ ...l, i })) },
     ];
 ---
 
@@ -131,9 +112,7 @@ const groups = isAr
         <a href="/services/right-timing/" class="hv-nav__link" aria-current={pathname === "/services/right-timing" ? "page" : undefined}>בצומת החלטות</a>
         <a href="/database/" class="hv-nav__link" aria-current={pathname.startsWith("/database") ? "page" : undefined}>מאגר עסקים</a>
         <a href="/shetach/jobs/" class="hv-nav__link hv-nav__wide" aria-current={pathname === "/shetach/jobs" ? "page" : undefined}>דרושים</a>
-        <span class="hv-nav__sep" aria-hidden="true"></span>
-        <a href="/legal/" class="hv-nav__link hv-nav__legal" aria-current={pathname === "/legal" ? "page" : undefined}>אספלט ליגל</a>
-        <a href="/documents/" class="hv-nav__link hv-nav__wide" aria-current={pathname === "/documents" ? "page" : undefined}>כל מסמך ומסמך</a>
+        {BW_LISTED && <a href="/services/business-website/" class="hv-nav__link hv-nav__wide" aria-current={pathname === "/services/business-website" ? "page" : undefined}>אתר תדמית</a>}
         <span class="hv-nav__sep" aria-hidden="true"></span>
         <a href="/blog/" class="hv-nav__link">בלוג</a>
         <a href="/account/" class="hv-nav__link">כניסה</a>
@@ -183,15 +162,9 @@ const groups = isAr
 
   <nav id="hv-menu" class="hv-menu" aria-label={isAr ? "القائمة الرئيسية" : "תפריט ראשי"} data-hv-menu inert>
     <div class="hv-menu__inner">
-      {!isAr && (
-        <div class="hv-menu__tabs" role="tablist" aria-label="בחירת אגף בתפריט">
-          <button type="button" role="tab" class="hv-menu__tab is-active" data-menu-tab="field" aria-selected="true">אספלט שטח</button>
-          <button type="button" role="tab" class="hv-menu__tab" data-menu-tab="legal" aria-selected="false">אספלט ליגל</button>
-        </div>
-      )}
       <div class="hv-menu__grid">
         {groups.map((g) => (
-          <div class="hv-menu__group" data-menu-group={g.id} data-world-only={g.world}>
+          <div class="hv-menu__group" data-menu-group={g.id}>
             <div class="hv-menu__title">{g.title}</div>
             <ul>
               {g.links.map((l) => (
@@ -200,11 +173,6 @@ const groups = isAr
                 </li>
               ))}
             </ul>
-            {g.switchTo && (
-              <a href={g.switchTo.href} class="hv-menu__switch" data-world-switch={g.switchTo.w}>
-                {g.switchTo.label} <span aria-hidden="true">←</span>
-              </a>
-            )}
           </div>
         ))}
       </div>
@@ -430,8 +398,6 @@ const groups = isAr
     color: #FFFBF4;
   }
   @media (max-width: 767px) {
-    .hv-menu[data-active-tab="field"] .hv-menu__group[data-menu-group="legal"] { display: none; }
-    .hv-menu[data-active-tab="legal"] .hv-menu__group[data-menu-group="field"] { display: none; }
   }
   .hv-menu__grid {
     display: grid;
@@ -479,27 +445,6 @@ const groups = isAr
         header.classList.toggle("is-menu-open", open);
         if (open) menu.removeAttribute("inert");
         else menu.setAttribute("inert", "");
-      }
-      var tabs = header.querySelectorAll("[data-menu-tab]");
-      if (tabs.length) {
-        var isLegalPath = /^\/(legal|documents|goready|appeal|services\/(small-claim|statement-of-defense|driver-shield|before-you-sign|demand-letter|contract-construction|employer-claim|deposit-recovery|flight-compensation|worsened-terms|labor))(\/|$)/.test(location.pathname);
-        var activeTab = isLegalPath ? "legal" : "field";
-        function applyTab(tab) {
-          activeTab = tab;
-          menu.setAttribute("data-active-tab", tab);
-          tabs.forEach(function (t) {
-            var on = t.getAttribute("data-menu-tab") === tab;
-            t.classList.toggle("is-active", on);
-            t.setAttribute("aria-selected", String(on));
-          });
-        }
-        applyTab(activeTab);
-        tabs.forEach(function (t) {
-          t.addEventListener("click", function (ev) {
-            ev.stopPropagation();
-            applyTab(t.getAttribute("data-menu-tab") || "field");
-          });
-        });
       }
       btn.addEventListener("click", function (ev) {
         if (window.__hvReady) return; // home-v2.ts handles home page

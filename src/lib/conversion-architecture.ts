@@ -12,6 +12,7 @@
  *   job/agent forms and in «לפני שחותמים».
  */
 
+import { worldForHref } from "../config/site-areas.ts";
 import { PRICES, priceLabel } from "../config/prices.ts";
 import type { Audience, CrossSellOffer } from "./cross-sell-types";
 import { matchAllowed } from "./match-visibility.ts";
@@ -339,6 +340,9 @@ export const CONVERSION_OFFERS: Record<string, { audience: Audience; offers: Cro
   },
 };
 
+/** Every page with these offers is a field service, so the legal services are not offered (Oded, 1.1.2027). */
+const isLegalOffer = (href: string) => worldForHref(href) === "legal";
+
 export function offersFor(slug: string, audience?: Audience): CrossSellOffer[] {
   if (slug === "goready") return [];
   if (slug === "interview-prep" && !INTERVIEW_PREP_LIVE) return [];
@@ -346,5 +350,5 @@ export function offersFor(slug: string, audience?: Audience): CrossSellOffer[] {
   if (!row) return [];
   if (slug === "match-employer" && audience !== "employer") return [];
   if (slug === "candidate-screening" && audience !== "employer") return [];
-  return row.offers.filter((o) => matchAllowed(o.ctaHref, o.title, o.description, o.ctaLabel) && interviewPrepOfferAllowed(o.ctaHref));
+  return row.offers.filter((o) => !isLegalOffer(o.ctaHref) && matchAllowed(o.ctaHref, o.title, o.description, o.ctaLabel) && interviewPrepOfferAllowed(o.ctaHref));
 }

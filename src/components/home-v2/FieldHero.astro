@@ -1,0 +1,60 @@
+---
+/**
+ * Home hero (Oded, 1.1.2027): the road, and one big road sign whose destinations are the services themselves.
+ * Text is real HTML on the sign. The photo is the same one as /shetach/.
+ */
+import { BW_LISTED, BW_PATH } from "../../data/business-website";
+const exits: [string, string][] = [
+  ["/services/lectures/", "הרצאה"],
+  ["/services/cv/", "קורות חיים"],
+  ["/database/", "מאגר עסקים"],
+  ["/shetach/jobs/", "לוח משרות"],
+  ...(BW_LISTED ? ([[BW_PATH, "אתר תדמית"]] as [string, string][]) : []),
+];
+---
+
+<section class="fh" aria-labelledby="hv-h1">
+  <picture>
+    <source media="(max-width: 767px)" srcset="/images/home/v2/hero-field-mobile.webp" width="800" height="704" />
+    <img class="fh__photo" src="/images/home/v2/hero-field-1280.webp" srcset="/images/home/v2/hero-field-1280.webp 1280w, /images/home/v2/hero-field-1920.webp 1920w" sizes="100vw" width="1920" height="930" alt="סוכן שטח הולך אל הרכב שלו בצד כביש, ליד אזור תעשייה" fetchpriority="high" decoding="async" />
+  </picture>
+  <div class="fh__in">
+    <div class="fh__sign">
+      <h1 id="hv-h1" class="fh__h1">על האספלט: הבית של סוכני השטח</h1>
+      <p class="fh__sub">הרצאה, קורות חיים ומאגר עסקים, מבית עודד פרץ. 25 שנה בשטח.</p>
+      <ul class="fh__exits">
+        {exits.map(([href, label]) => (
+          <li><a href={href}><span>{label}</span><svg aria-hidden="true" viewBox="0 0 32 20" width="32" height="20" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="square"><path d="M30 10H4M12 2L4 10l8 8" /></svg></a></li>
+        ))}
+      </ul>
+    </div>
+    <span class="fh__posts" aria-hidden="true"></span>
+  </div>
+</section>
+
+<style is:global>
+  #main-content .fh { position: relative; isolation: isolate; margin: 0; padding: 0; background: #574a3f; }
+  .fh__photo { display: block; width: 100%; height: 264px; object-fit: cover; object-position: 45% 40%; }
+  .fh__in { position: relative; width: 100%; max-width: 1200px; margin: -34px auto 0; padding: 0 14px 18px; }
+  .fh__sign { position: relative; padding: 26px 24px 14px; border-radius: 14px; background: #3f4a28; color: #fffbf4; box-shadow: 0 22px 40px -18px rgba(30, 25, 15, 0.7); }
+  .fh__sign::before { content: ""; position: absolute; inset: 7px; border: 3px solid #fffbf4; border-radius: 9px; pointer-events: none; }
+  #main-content .fh__h1 { margin: 0; font-size: clamp(32px, 8.6vw, 40px); line-height: 1.06; font-weight: 800; letter-spacing: -0.015em; color: #fffbf4 !important; text-wrap: balance; }
+  #main-content .fh__sub { margin: 10px 0 0; max-width: 32rem; font-size: 17px; line-height: 1.45; font-weight: 500; color: #f1ead9; }
+  #main-content .fh__exits { list-style: none; margin: 14px 0 0; padding: 0; border-top: 2px solid rgba(255, 251, 244, 0.9); }
+  #main-content .fh__exits li { margin: 0; }
+  #main-content .fh__exits a { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; color: #fffbf4; font-size: 21px; font-weight: 700; text-decoration: none; }
+  .fh__exits li + li a { border-top: 1px solid rgba(255, 251, 244, 0.24); }
+  .fh__exits svg { flex: none; transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .fh__exits a:focus-visible { outline: 3px solid #fffbf4; outline-offset: 2px; border-radius: 4px; }
+  @media (hover: hover) { .fh__exits a:hover svg { transform: translateX(-8px); } }
+  @media (min-width: 768px) {
+    #main-content .fh { height: clamp(560px, 47vw, 680px); overflow: hidden; }
+    .fh picture { position: absolute; z-index: -1; inset: 0; }
+    .fh__photo { height: 100%; object-position: 50% 62%; }
+    .fh__in { height: 100%; margin: 0 auto; padding: 44px 32px 0; }
+    .fh__sign { z-index: 1; width: min(470px, 50%); padding: 34px 38px 20px; }
+    .fh__sign::before { inset: 9px; }
+    #main-content .fh__h1 { font-size: clamp(38px, 4vw, 50px); }
+    .fh__posts { position: absolute; top: 120px; bottom: 0; inset-inline-start: 32px; width: min(470px, 50%); background: linear-gradient(90deg, transparent 20%, #8d8a80 20% 21.6%, #b9b6ab 21.6% 23%, transparent 23% 77%, #8d8a80 77% 78.6%, #b9b6ab 78.6% 80%, transparent 80%); }
+  }
+</style>

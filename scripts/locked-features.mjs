@@ -36,17 +36,27 @@ for (const [name, h] of [["home", home], ["services", page("services")], ["blog"
   if (h && !h.includes("initMotion3D")) bad(`3D motion engine is not loaded on ${name}`);
 }
 
-// 3. אספלט שטח and אספלט ליגל are separate, and שטח is in Oded's order.
+// 3. The site shows field services only (Oded, 1.1.2027; replaces the field/legal split of 27.12.2026).
+//    שטח is in his order on the home page; the legal services are reached only from one small footer link.
 const FIELD = ["/services/lectures/", "/services/cv/", "/services/right-timing/", "/database/", "/tools/interview-questions/", "/shetach/jobs/"];
-const LEGAL = ["/services/small-claim-filing/", "/services/statement-of-defense/", "/services/driver-shield/", "/goready/"];
+const HUB = "מסמכים ושירותים מיוחדים באמצעות AI";
 const block = (h, label) => { const i = h.indexOf(`aria-label="${label}`); return i < 0 ? "" : h.slice(i, h.indexOf("</section>", i)); };
-const fieldTop = block(home, "אספלט שטח: השירותים המרכזיים");
-const legalTop = block(home, "אספלט ליגל: השירותים המרכזיים");
 const inOrder = (h, list) => { const ix = list.map((x) => h.indexOf(`href="${x}"`)); return ix.every((v, i) => v >= 0 && (i === 0 || v > ix[i - 1])); };
-if (!inOrder(fieldTop, FIELD)) bad("home: אספלט שטח is missing a service or is not in order (lecture, CV, crossroads, database, interview, jobs)");
-if (!inOrder(legalTop, LEGAL)) bad("home: אספלט ליגל block is missing a service");
-if (LEGAL.some((x) => fieldTop.includes(`href="${x}"`))) bad("home: a legal service is inside the אספלט שטח block");
-if (FIELD.some((x) => legalTop.includes(`href="${x}"`))) bad("home: a field service is inside the אספלט ליגל block");
+if (!inOrder(block(home, "אספלט שטח: השירותים המרכזיים"), FIELD)) bad("home: a field service is missing or not in order (lecture, CV, crossroads, database, interview, jobs)");
+const LEGAL_PATHS = /^\/(legal|documents(?!\/(proofreading|articles)\/)|templates(?!\/cv\/)|appeal|goready|submission-guides|how-it-works|ask\/|services\/(driver-shield|small-claim|statement-of-defense|before-you-sign|contract-construction|employer-claim|deposit-recovery|flight-compensation|consumer|deal-cancellation|worsened-terms|labor|demand-letter|goready|legal-tech|evidence-transcript)|tools\/(deadlines|debt-calculator|evidence-index|small-claims-fee))/;
+for (const f of files(dist, ".html")) {
+  const p = `/${relative(dist, f).replace(/\\/g, "/").replace(/index\.html$/, "")}`;
+  const h = readFileSync(f, "utf8");
+  if (/http-equiv="refresh"/.test(h)) continue;
+  if (/^\/(ar|blog|guides|doc-preview|admin|demo)\//.test(p)) continue; // articles were left as they are on purpose; Arabic waits for Oded
+  const visible = h.replace(/<(script|style|head)\b[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ");
+  if (/ליגל/.test(visible)) bad(`the word "ליגל" is visible on ${p}`);
+  if (LEGAL_PATHS.test(p) || p === "/sitemap/") continue;
+  const links = [...h.matchAll(/<a\b[^>]*?href="(\/[^"]*)"/g)].map((m) => m[1]).filter((x) => LEGAL_PATHS.test(x));
+  const hub = links.filter((x) => x === "/legal/").length;
+  if (links.length !== hub || hub > 1) bad(`legal service linked from a field page: ${p} -> ${[...new Set(links)].join(", ")}`);
+}
+if (!home.slice(home.lastIndexOf("<footer")).includes(HUB)) bad(`footer: the small link "${HUB}" is missing`);
 
 // 4. "בצומת החלטות" keeps its photo banner.
 for (const p of ["", "shetach"]) if (!page(p).includes("xr-banner")) bad(`crossroads banner missing on /${p}`);
@@ -75,7 +85,7 @@ for (const f of ["src/lib/service-prices.ts", "src/lib/marketing/facebook-make-q
 {
   const src = (f) => readFileSync(join(root, f), "utf8");
   const need = [
-    ["src/components/OdedAssistantWidget.astro", "oa-world--legal", "the assistant no longer offers both worlds"],
+    ["src/components/OdedAssistantWidget.astro", "oa-world--field", "the assistant no longer offers the field services"],
     ["src/layouts/BaseLayout.astro", "r.height > vh * 0.9", "tall text blocks can stay blank again (about page)"],
     ["src/pages/database/index.astro", "databasePhoto(cat.id)", "the database categories lost their photos"],
     ["src/pages/services/cv.astro", "data-cv-tracks", "the olive choice on the CV page is gone"],

@@ -25,7 +25,7 @@ export const JUNCTION = {
     {
       id: "legal",
       href: "/legal/",
-      title: "אספלט ליגל",
+      title: "מסמכים ושירותים מיוחדים באמצעות AI",
       subtitle: "דוחות, תביעות, מכתבים וחוזים",
       arrow: "←",
       side: "left" as const,
@@ -35,7 +35,7 @@ export const JUNCTION = {
         { href: "/services/small-claim-filing/", label: "תביעה קטנה" },
         { href: "/services/before-you-sign/", label: "בדיקת חוזה" },
       ],
-      linksLabel: "אספלט ליגל",
+      linksLabel: "מסמכים ושירותים מיוחדים באמצעות AI",
     },
   ],
 } as const;

@@ -10,6 +10,7 @@
  * Privacy: the browser keeps only canonical service ids in localStorage. No personal data.
  */
 
+import { worldForHref } from "../config/site-areas.ts";
 import { interviewPrepOfferAllowed } from "../lib/interview-prep-availability.ts";
 
 export type ServiceTrackCategory = "cv" | "legal" | "business";
@@ -224,7 +225,11 @@ export function getRecommendationsForService(
 ): ServiceRecommendation[] {
   const key = normalizeServiceKey(serviceOrPath);
   if (!key) return [];
-  return filterSelfRecommendations(SERVICE_RECOMMENDATIONS[key], key, currentPathname);
+  // A field service never offers a legal one (Oded, 1.1.2027); the legal services keep recommending each other.
+  const list = worldForHref(currentPathname || SERVICE_INFO[key].href) === "field"
+    ? SERVICE_RECOMMENDATIONS[key].filter((r) => worldForHref(r.href) === "field")
+    : SERVICE_RECOMMENDATIONS[key];
+  return filterSelfRecommendations(list, key, currentPathname);
 }
 
 /** Completed / visited ids (from localStorage) → ids to badge as "מומלץ להמשך התהליך". */

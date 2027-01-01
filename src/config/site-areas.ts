@@ -1,13 +1,16 @@
 /**
- * Two "sites" under one domain (13.12.2026, junction command):
- *  - "junction": the home page "/" (two big road signs, no menu)
- *  - "shetach":  אספלט שטח, /shetach/ and every page that is not legal
- *  - "legal":    אספלט ליגל, /legal/ and the legal service pages
- * No page address changes. Header, mobile menu, bottom bar and footer read the area from the path.
+ * The site is field services only (Oded, 1.1.2027). "/" is the home of the field agents.
+ *  - "junction": the home page "/"
+ *  - "shetach":  every page that is not legal
+ *  - "legal":    /legal/ and the services under it. They keep their address and their payment, but the only link to
+ *                them from the rest of the site is one quiet link in the footer (LEGAL_HUB_LABEL).
  */
+/** The one wording for the legal services anywhere on the site (Oded, 1.1.2027). */
+export const LEGAL_HUB_LABEL = "מסמכים ושירותים מיוחדים באמצעות AI";
+
 export type SiteArea = "junction" | "shetach" | "legal";
 
-/** Paths (and everything under them) that belong to אספלט ליגל. */
+/** Paths (and everything under them) that belong to the legal services. */
 export const LEGAL_PATH_PREFIXES = [
   "/legal",
   "/legal-ai",
@@ -36,10 +39,16 @@ export const LEGAL_PATH_PREFIXES = [
   "/tools/deadlines",
   "/tools/debt-calculator",
   "/tools/evidence-index",
+  "/tools/small-claims-fee",
+  "/services/evidence-transcript",
+  "/services/goready",
+  "/submission-guides",
+  "/how-it-works",
+  "/ask",
 ] as const;
 
-/** Inside /documents/ these two are writing services, they belong to אספלט שטח. */
-const SHETACH_EXCEPTIONS = ["/documents/proofreading", "/documents/articles"] as const;
+/** Writing services inside /documents/, and the CV designs inside /templates/, are field services. */
+const SHETACH_EXCEPTIONS = ["/documents/proofreading", "/documents/articles", "/templates/cv"] as const;
 
 const normalize = (pathname: string) => pathname.replace(/\/+$/, "") || "/";
 const under = (path: string, prefix: string) => path === prefix || path.startsWith(`${prefix}/`) || path.startsWith(`${prefix}-`) || path.startsWith(`${prefix}.`);

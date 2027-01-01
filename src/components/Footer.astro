@@ -1,12 +1,12 @@
 ---
 import SocialLinks from "./SocialLinks.astro";
 import { SITE_NAME } from "../consts";
-import { siteForPath } from "../config/site-areas";
+import { siteForPath, LEGAL_HUB_LABEL } from "../config/site-areas";
 const year = new Date().getFullYear();
 const isAr = Astro.url.pathname === "/ar" || Astro.url.pathname.startsWith("/ar/");
-// 13.12.2026 (junction): "/" gets a short footer; אספלט שטח and אספלט ליגל each link to the other one.
+// Field services only (Oded, 1.1.2027). The one link to the legal services on the whole site is the small one below.
 const site = siteForPath(Astro.url.pathname);
-/** Home v2 (19.12.2026): "/" gets the full footer with separate field/legal navigation. */
+/** "/" gets the full footer. */
 const { full = false } = Astro.props as { full?: boolean };
 const linkCls = "inline-flex items-center min-h-[44px] text-[14.5px] text-[#262D35] hover:text-[var(--color-sign-blue)] hover:underline underline-offset-4 transition-colors";
 // 17.12.2026 + 27.12.2026 (A14): denser links on desktop (13.5px, 20px rows) to keep desktop footer <=300px; 44px tap rows on phones.
@@ -32,7 +32,7 @@ const navLinkCls = "inline-flex items-center min-h-[44px] md:min-h-[20px] text-[
       <SocialLinks variant="dark" />
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-x-6 md:gap-8 text-right min-w-0">
+    <div class:list={["grid grid-cols-1 gap-x-6", isAr ? "md:grid-cols-3" : "md:grid-cols-[2fr_1fr]", "md:gap-8 text-right min-w-0"]}>
 
       <!-- עמודה 1: אספלט שטח (בנייד אקורדיון, סגור כברירת מחדל) -->
       {isAr ? (
@@ -51,15 +51,16 @@ const navLinkCls = "inline-flex items-center min-h-[44px] md:min-h-[20px] text-[
         </details>
       ) : (
         <details class="ft-group flex flex-col min-w-0" open>
-          <summary class="ft-summary"><span class="font-bold text-[var(--color-ink)] text-[15px]">אספלט שטח</span></summary>
+          <summary class="ft-summary"><span class="font-bold text-[var(--color-ink)] text-[15px]">שירותי שטח</span></summary>
           <ul class="flex flex-col mt-1 md:mt-0.5 md:grid md:grid-cols-2 md:gap-x-3">
-            <li><a href="/shetach/" class={colLinkCls}>אספלט שטח</a></li>
+            <li><a href="/shetach/" class={colLinkCls}>הבית של סוכני השטח</a></li>
             <li><a href="/services/lectures/" class={colLinkCls}>הרצאה</a></li>
             <li><a href="/services/cv/" class={colLinkCls}>קורות חיים</a></li>
             <li><a href="/services/right-timing/" class={colLinkCls}>בצומת החלטות</a></li>
             <li><a href="/database/" class={colLinkCls}>מאגר עסקים</a></li>
             <li><a href="/tools/interview-questions/" class={colLinkCls}>שאלות לראיון</a></li>
             <li><a href="/shetach/jobs/" class={colLinkCls}>לוח משרות שטח</a></li>
+            <li><a href="/services/business-website/" class={colLinkCls}>אתר תדמית</a></li>
           </ul>
           <details class="ft-more mt-0.5">
             <summary class="ft-more-summary text-[13px] font-bold text-[#3F4A28] cursor-pointer list-none hover:underline">עוד…</summary>
@@ -71,29 +72,7 @@ const navLinkCls = "inline-flex items-center min-h-[44px] md:min-h-[20px] text-[
         </details>
       )}
 
-      <!-- עמודה 2: אספלט ליגל (בנייד אקורדיון, סגור כברירת מחדל) -->
-      {!isAr && (
-        <details class="ft-group flex flex-col min-w-0" open>
-          <summary class="ft-summary"><span class="font-bold text-[var(--color-ink)] text-[15px]">אספלט ליגל</span></summary>
-          <ul class="flex flex-col mt-1 md:mt-0.5 md:grid md:grid-cols-2 md:gap-x-3">
-            <li><a href="/legal/" class={colLinkCls}>בית אספלט ליגל</a></li>
-            <li><a href="/services/driver-shield/" class={colLinkCls}>מגן נהג וערעורים</a></li>
-            <li><a href="/services/small-claim-filing/" class={colLinkCls}>תביעה קטנה</a></li>
-            <li><a href="/services/statement-of-defense/" class={colLinkCls}>כתב הגנה</a></li>
-            <li><a href="/documents/" class={colLinkCls}>מסמכים ותבניות</a></li>
-          </ul>
-          <details class="ft-more mt-0.5">
-            <summary class="ft-more-summary text-[13px] font-bold text-[#3F4A28] cursor-pointer list-none hover:underline">עוד…</summary>
-            <ul class="flex flex-col mt-0.5">
-              <li><a href="/services/demand-letter-response/" class={colLinkCls}>מענה למכתב התראה</a></li>
-              <li><a href="/services/before-you-sign/" class={colLinkCls}>לפני שחותמים · בדיקת חוזה</a></li>
-              <li><a href="/goready/" class={colLinkCls}>מגיעים מוכנים</a></li>
-            </ul>
-          </details>
-        </details>
-      )}
-
-      <!-- עמודה 3: תמיכה ושירות – רק פנייה לתמיכה ודוא"ל התמיכה -->
+      <!-- עמודה 2: תמיכה ושירות – רק פנייה לתמיכה ודוא"ל התמיכה -->
       <details class:list={["ft-group flex flex-col min-w-0", isAr ? "md:col-span-2" : ""]} open>
         <summary class="ft-summary"><span class="font-bold text-[var(--color-ink)] text-[15px]">{isAr ? "الدعم والخدمة" : "תמיכה ושירות"}</span></summary>
         <ul class="flex flex-col mt-1 md:mt-1">
@@ -111,7 +90,7 @@ const navLinkCls = "inline-flex items-center min-h-[44px] md:min-h-[20px] text-[
     <!-- שורה קישורים קטנה אחת (13px) -->
     <nav aria-label={isAr ? "روابط الموقع" : "קישורי האתר"} class="mt-1.5 md:mt-1 pt-1 border-t border-[#D5D9DF] flex flex-wrap items-center gap-x-3 gap-y-0 md:gap-x-4">
       <a href={isAr ? "/ar/account/" : "/account/"} class={navLinkCls + " font-bold text-[#262D35]"}>{isAr ? "طلباتي" : "ההזמנות שלי"}</a>
-      <a href="/ask/" class={navLinkCls}>{isAr ? "لدي سؤال (بالعبرية)" : "יש לי שאלה"}</a>
+      {isAr && <a href="/ask/" class={navLinkCls}>لدي سؤال (بالعبرية)</a>}
       <a href="/contact/" class={navLinkCls}>{isAr ? "تواصل معنا (بالعبرية)" : "צור קשר"}</a>
       <a href="/terms/" class={navLinkCls}>{isAr ? "الشروط والأحكام (بالعبرية)" : "תקנון"}</a>
       <a href={isAr ? "/ar/privacy/" : "/privacy/"} class={navLinkCls}>{isAr ? "الخصوصية" : "פרטיות"}</a>
@@ -121,6 +100,7 @@ const navLinkCls = "inline-flex items-center min-h-[44px] md:min-h-[20px] text-[
       <!-- TODO: תוכן ממתין לאישור עודד: "הגדרות עוגיות" (21.11.2026) -->
       <button type="button" data-open-cookie-settings class="inline-flex min-h-[44px] md:min-h-[22px] items-center text-right text-[var(--color-text)] hover:text-[var(--color-sign-blue)] transition-colors bg-transparent border-0 cursor-pointer text-[13px] underline-offset-2 hover:underline">{isAr ? "إعدادات ملفات تعريف الارتباط" : "הגדרות עוגיות"}</button>
       <a href="/sitemap/" class={navLinkCls}>{isAr ? "خريطة الموقع (بالعبرية)" : "מפת אתר"}</a>
+      {!isAr && <a href="/legal/" class={navLinkCls} data-legal-hub>{LEGAL_HUB_LABEL}</a>}
     </nav>
 
     <!-- עודד, 28.12.2026: שידעו בכל האתר שפרטי האשראי לא נשמרים -->
