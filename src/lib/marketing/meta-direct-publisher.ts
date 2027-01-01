@@ -13,6 +13,7 @@
  */
 
 import { isShabbatInIsrael } from "../shabbat.ts";
+import databaseCounts from "../../data/database_counts.json" with { type: "json" };
 
 export const META_GRAPH_VERSION = "v21.0";
 export const META_GRAPH_BASE = `https://graph.facebook.com/${META_GRAPH_VERSION}`;
@@ -96,7 +97,7 @@ export const META_CONTENT_POOL: readonly MetaContentItem[] = [
     url: `${SITE}/database/`,
     imageUrl: `${SITE}/images/og/database-og.jpg?v=2026-12-25`,
     caption:
-      "נכנסים לטריטוריה חדשה או קולטים סוכן שטח חדש? במקום לבזבז שבועות על חיפושים בגוגל — 8,942 עסקים בישראל מסודרים לפי אזור וענף, עם טלפון, כתובת וניווט Waze בקליק.\n\nלמאגר העסקים הארצי:",
+      `נכנסים לטריטוריה חדשה או קולטים סוכן שטח חדש? במקום לבזבז שבועות על חיפושים בגוגל — ${databaseCounts.total.toLocaleString("he-IL")} עסקים בישראל מסודרים לפי אזור וענף, עם טלפון, כתובת וניווט Waze בקליק.\n\nלמאגר העסקים הארצי:`,
     hashtags: ["#מכירות_שטח", "#B2B", "#סוכני_שטח", "#על_האספלט"],
   },
   {

@@ -186,7 +186,7 @@ class SignaturePad {
     ctx.lineWidth = 2.4 * (window.devicePixelRatio || 1);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.strokeStyle = '#0f172a';
+    ctx.strokeStyle = '#222120';
     for (const s of this.strokes) {
       ctx.beginPath();
       s.forEach(([x, y], i) => (i ? ctx.lineTo(x * w, y * h) : ctx.moveTo(x * w, y * h)));
