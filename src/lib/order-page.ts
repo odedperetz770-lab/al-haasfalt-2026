@@ -85,7 +85,9 @@ export function renderOrderPage(args: {
   const { access } = args;
   const date = (iso: string) => new Date(iso).toLocaleDateString("he-IL");
   const pdfHref = args.pdfDownloadUrl !== undefined ? args.pdfDownloadUrl : (args.documentUrl ? withQuery(args.documentUrl, "format=pdf") : null);
-  const docxHref = args.docxDownloadUrl !== undefined ? args.docxDownloadUrl : (args.documentUrl ? withQuery(args.documentUrl, "format=docx") : null);
+  // The crossroads report is a page and a PDF. There is no Word version, so no button for one.
+  const noWord = args.documentUrl?.startsWith(DOC_PATHS.right_timing);
+  const docxHref = noWord ? null : args.docxDownloadUrl !== undefined ? args.docxDownloadUrl : (args.documentUrl ? withQuery(args.documentUrl, "format=docx") : null);
   // TODO: תוכן ממתין לאישור עודד: נוסח הודעת עיכוב בהפקה (22.11.2026)
   const docBlock = !access.delivered && args.productionStalled
     ? `<p><strong>הכנת המסמך מתעכבת בגלל תקלה אצלנו.</strong> קיבלנו התראה ונטפל בהזמנה. אין צורך לשלם שוב או למלא את הפרטים מחדש.</p>

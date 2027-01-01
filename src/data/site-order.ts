@@ -246,13 +246,13 @@ export const pulseOf = (stage: Stage): 0 | 1 | 2 | null => (stage === "pay1" ? 0
 
 export const waitsForClient = (stage: Stage) => ["pay", "materials", "review"].includes(STAGES[stage].client);
 
-/** 3 and 7 days: a reminder. 14 days: the project is put on hold (nothing is lost, the link still works). */
+/** Once a week, three at most (Oded, 1.1.2027): 7 and 14 days a reminder, 21 days the last one, and the project is on hold (the link still works). */
 export function dueNudge(waitingSinceIso: string, sent: number, nowMs: number): "remind" | "hold" | null {
   const days = (nowMs - Date.parse(waitingSinceIso)) / 86_400_000;
   if (!Number.isFinite(days)) return null;
-  if (sent === 0 && days >= 3) return "remind";
-  if (sent === 1 && days >= 7) return "remind";
-  if (sent === 2 && days >= 14) return "hold";
+  if (sent === 0 && days >= 7) return "remind";
+  if (sent === 1 && days >= 14) return "remind";
+  if (sent === 2 && days >= 21) return "hold";
   return null;
 }
 
@@ -283,5 +283,5 @@ export function fileProblem(f: { type: string; size: number }, already: Record<F
 export const partCount = (size: number) => Math.max(1, Math.ceil(size / PART_BYTES));
 
 /** What the client agrees to before the first payment. The version is stored with the order. */
-export const CONSENT_VERSION = "2026-12-29";
+export const CONSENT_VERSION = "2027-01-01";
 export const isStyle = isDemoId;

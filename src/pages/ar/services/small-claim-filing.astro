@@ -424,8 +424,9 @@ const schema = {
 </script>
 
 <script>
+  import { appendClaimDetails } from "../../../lib/small-claim-details";
   import { extractResumeText } from "../../../lib/resume-extract-client";
-  import { appendClaimDetails, showFieldError } from "../../../lib/small-claim-carry-over";
+  import { showFieldError } from "../../../lib/inline-field-error";
 
   let accumulatedFiles: File[] = [];
 
@@ -614,10 +615,10 @@ const schema = {
     formData.append('claimAmount', amountEl.value);
     formData.append('opposingPartyName', oppNameEl.value);
     formData.append('opposingPartyCity', oppCityEl.value);
+    appendClaimDetails(formData); // ID numbers, addresses and the event date from step 1
     const courtLoc = document.getElementById('sc-court-location') as HTMLSelectElement | null;
     formData.append('courtLocation', courtLoc?.value || '');
     formData.append('freeText', freeTextEl.value || '');
-    appendClaimDetails(formData);
     formData.append('documentLanguage', (window as any).getDocumentLanguage?.() || 'he');
     formData.append('transcriptText', transcriptEl?.value || '');
     formData.append('linksText', linksEl?.value || '');

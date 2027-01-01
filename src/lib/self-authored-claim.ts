@@ -16,6 +16,7 @@ import type { SmallClaimsCaseFacts, SmallClaimsRole } from "./small-claims-ai-dr
 import type { GoReadyAnalysisFile } from "./goready-ai-analysis";
 import { generateText, type GenerateEnv } from "./ai-generate";
 import { verifiedFactValue } from "./legal-facts";
+import type { ClaimDetails } from "./small-claim-details";
 import { getKnowledgeBrief } from "./knowledge-bases/packs";
 
 export interface AuthoredParagraph {
@@ -66,7 +67,6 @@ export function selfAuthoredPrompt(role: SmallClaimsRole, freeText: string, fact
     facts.opposingPartyName ? `הצד השני: ${facts.opposingPartyName}` : "",
     facts.opposingPartyCity ? `העיר של הצד השני: ${facts.opposingPartyCity}` : "",
     typeof facts.claimAmount === "number" ? `הסכום שהלקוח ציין: ${facts.claimAmount} ₪` : "",
-    role === "plaintiff" && facts.eventDate ? `תאריך האירוע: ${facts.eventDate}` : "",
     role === "plaintiff" && facts.partyDetailsGiven ? "מספרי הזהות, הכתובות והטלפונים של הצדדים נמסרו בטופס ומופיעים במסמך. אין לרשום אותם ב-missing." : "",
     role === "defendant" && facts.serviceDate ? `התאריך שבו קיבל את כתב התביעה: ${facts.serviceDate}` : "",
   ].filter(Boolean).join("\n");
@@ -221,7 +221,7 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 
 /** Body HTML of the customer's page: their document, organized, with what to check and complete. */
 /** What the customer typed in the wizard, for the official-form page. Nothing here is written by the system. */
-export interface OfficialFormInfo {
+export interface OfficialFormInfo extends ClaimDetails {
   plaintiffName?: string;
   plaintiffCity?: string;
   plaintiffPhone?: string;
@@ -229,13 +229,6 @@ export interface OfficialFormInfo {
   defendantName?: string;
   defendantCity?: string;
   claimAmount?: number;
-  plaintiffId?: string;
-  plaintiffAddress?: string;
-  defendantId?: string;
-  defendantAddress?: string;
-  defendantPhone?: string;
-  defendantEmail?: string;
-  eventDate?: string;
 }
 
 /**
@@ -252,20 +245,20 @@ export function officialFormHtml(d: SelfAuthoredDraft, f: OfficialFormInfo): str
   // Phone, email and amounts are left-to-right runs inside Hebrew text: isolate them and never break them,
   // or "052-3456781" wraps as "052-" / "3456781" in the wrong order.
   const ltr = (v?: string) => (v && v.trim() ? `<bdi dir="ltr" class="sa-ltr">${esc(v.trim())}</bdi>` : "<span class=\"sa-blank\">__________</span>");
-  // A full address replaces the city; with only a city, the street stays a blank to complete.
-  const address = (full?: string, city?: string) => (full && full.trim() ? esc(full.trim()) : `${blank(city)} <span class="sa-blank">(רחוב ומספר)</span>`);
   const amount = f.claimAmount && f.claimAmount > 0 ? `${f.claimAmount.toLocaleString("he-IL")} ₪` : "";
+  // A full address is printed as typed; with only a city, a blank is left for the street.
+  const place = (address?: string, city?: string) => (address?.trim() ? blank(address) : `${blank(city)} <span class="sa-blank">(רחוב ומספר)</span>`);
   const dates = d.timeline.map((t) => t.date).filter(Boolean);
   return `<section class="sa-sec sa-form">
       <h2>להעתקה לטופס הרשמי (טופס 1)</h2>
       <p class="sa-note">זה מבנה טופס כתב התביעה של בתי המשפט לתביעות קטנות, עם הפרטים שמסרתם. מה שמסומן בקו ריק, משלימים בעצמכם. בהגשה בנט המשפט, ממלאים את אותם פרטים בשדות של הטופס המקוון.</p>
-      <p class="sa-form-court">בבית המשפט לתביעות קטנות ב${blank(f.defendantCity)} &nbsp;·&nbsp; תיק מס׳ <span class="sa-blank">__________</span></p>
+      <p class="sa-form-court">בבית המשפט לתביעות קטנות ב${blank(f.courtCity || f.defendantCity)} &nbsp;·&nbsp; תיק מס׳ <span class="sa-blank">__________</span></p>
       <h3>1. פרטי התובע/ת</h3>
-      <p>שם: ${blank(f.plaintiffName)} &nbsp;·&nbsp; מספר זהות: ${ltr(f.plaintiffId)}<br>מען: ${address(f.plaintiffAddress, f.plaintiffCity)} &nbsp;·&nbsp; טלפון: ${ltr(f.plaintiffPhone)} &nbsp;·&nbsp; דוא״ל: ${ltr(f.plaintiffEmail)}</p>
+      <p>שם: ${blank(f.plaintiffName)} &nbsp;·&nbsp; מספר זהות: ${ltr(f.plaintiffId)}<br>מען: ${place(f.plaintiffAddress, f.plaintiffCity)} &nbsp;·&nbsp; טלפון: ${ltr(f.plaintiffPhone)} &nbsp;·&nbsp; דוא״ל: ${ltr(f.plaintiffEmail)}</p>
       <h3>2. פרטי הנתבע/ת</h3>
-      <p>שם: ${blank(f.defendantName)} &nbsp;·&nbsp; מספר זהות / ח.פ.: ${ltr(f.defendantId)}<br>מען: ${address(f.defendantAddress, f.defendantCity)}${f.defendantPhone?.trim() ? ` &nbsp;·&nbsp; טלפון: ${ltr(f.defendantPhone)}` : ""}${f.defendantEmail?.trim() ? ` &nbsp;·&nbsp; דוא״ל: ${ltr(f.defendantEmail)}` : ""}</p>
+      <p>שם: ${blank(f.defendantName)} &nbsp;·&nbsp; מספר זהות / ח.פ.: ${ltr(f.defendantId)}<br>מען: ${place(f.defendantAddress, f.defendantCity)}${f.defendantPhone ? ` &nbsp;·&nbsp; טלפון: ${ltr(f.defendantPhone)}` : ""}${f.defendantEmail ? ` &nbsp;·&nbsp; דוא״ל: ${ltr(f.defendantEmail)}` : ""}</p>
       <h3>3. תיאור התביעה</h3>
-      <p>א. המקום והתאריך: ${f.eventDate?.trim() ? `<span class="sa-blank">(מקום)</span>, ${ltr(f.eventDate)}` : "<span class=\"sa-blank\">__________</span>"}${dates.length ? ` &nbsp;(תאריכים מהסעיפים: ${dates.slice(0, 4).map(esc).join(", ")})` : ""}</p>
+      <p>א. המקום והתאריך: ${blank(f.incidentDate)}${dates.length ? ` &nbsp;(תאריכים מהסעיפים: ${dates.slice(0, 4).map(esc).join(", ")})` : ""}</p>
       <p>ב. סכום הכסף הנתבע: ${amount ? `<span class="sa-ltr">${esc(amount)}</span>` : "<span class=\"sa-blank\">__________</span>"}</p>
       <p>ג. נימוקי התביעה: הסעיפים הממוספרים שלמעלה, כפי שכתבתם אותם.</p>
       <p>ד. העדים שבכוונתי להעיד: <span class="sa-blank">__________</span></p>

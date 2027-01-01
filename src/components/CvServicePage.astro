@@ -2031,6 +2031,7 @@ import LineIcon from "./LineIcon.astro";
 <script>
   import { cvPageText } from "../data/cv-page-i18n";
   import { extractResumeText } from "../lib/resume-extract-client";
+  import { showFieldError } from "../lib/inline-field-error";
   import { extractCvIntakeFields } from "../lib/cv-intake-extract";
   import { parseJobAd, matchCvToJob } from "../lib/cv-job-match";
   import { formatBoardJobAsAd, type BoardJob } from "../lib/jobs-board";
@@ -2268,6 +2269,11 @@ import LineIcon from "./LineIcon.astro";
       "✓ התמונה מוכנה לקורות החיים.",
       "✓ The photo is ready for the CV.",
       "✓ الصورة جاهزة للسيرة الذاتية.",
+    ],
+    m_field_missing: [
+      "חסר כאן. צריך למלא את השדה הזה כדי להמשיך.",
+      "This field is empty. Fill it in to continue.",
+      "هذا الحقل فارغ. املأه للمتابعة.",
     ],
     m_scratch_short: [
       "כדי לבנות קורות חיים צריך עוד קצת פרטים: מלאו לפחות תפקיד, חברה ומה עשיתם בתפקיד, או כמה משפטים על עצמכם.",
@@ -3359,8 +3365,6 @@ import LineIcon from "./LineIcon.astro";
         el.innerHTML = T("fx_note");
       });
     composeIfFilled();
-    const shortNote = document.getElementById("cv-scratch-short");
-    if (shortNote) shortNote.textContent = T("m_scratch_short");
 
     // Menu toggle and drawer title
     const menuToggleText = document.getElementById("mobile-menu-text");
@@ -3970,24 +3974,15 @@ import LineIcon from "./LineIcon.astro";
       return false;
     composeScratch();
     if (text.value.trim().length >= 200) return false;
-    let note = document.getElementById("cv-scratch-short");
-    if (!note) {
-      note = document.createElement("p");
-      note.id = "cv-scratch-short";
-      note.setAttribute("role", "alert");
-      note.className =
-        "rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm font-bold text-red-800";
-      scratchBox?.prepend(note);
-    }
-    note.textContent = T("m_scratch_short");
     const firstEmpty = ["sc-role-1", "sc-co-1", "sc-done-1", "sc-about"]
       .map((id) => document.getElementById(id) as HTMLInputElement | null)
       .find((el) => el && !el.value.trim());
-    (firstEmpty ?? note).scrollIntoView({
-      behavior: "smooth",
-      block: "center",
-    });
-    firstEmpty?.focus({ preventScroll: true });
+    // The message sits under the field that is missing (Oded, 28.12.2026); all are filled = the last one needs more.
+    const at = firstEmpty ?? (document.getElementById("sc-about") as HTMLInputElement | null);
+    // The field may be in a part of the form that is closed: open that part first, or the jump lands on nothing.
+    const part = at?.closest<HTMLElement>("[data-sc-panel][hidden]")?.dataset.scPanel;
+    if (part) document.querySelector<HTMLButtonElement>(`[data-sc-go="${part}"]`)?.click();
+    if (at) showFieldError(at, T(firstEmpty ? "m_field_missing" : "m_scratch_short"));
     return true;
   }
 
@@ -3995,7 +3990,6 @@ import LineIcon from "./LineIcon.astro";
     e.preventDefault();
     if (!form.reportValidity()) return;
     if (scratchTooShort()) return;
-    document.getElementById("cv-scratch-short")?.remove();
 
     const lang =
       (form.querySelector('input[name="lang"]:checked') as HTMLInputElement)
@@ -4029,6 +4023,7 @@ import LineIcon from "./LineIcon.astro";
 
     if (!text.value.trim() || text.value.trim().length < 200) {
       if (statusEl) statusEl.textContent = T("m_need_text");
+      showFieldError(text, T("m_need_text"));
       return;
     }
 

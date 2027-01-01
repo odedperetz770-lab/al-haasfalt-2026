@@ -18,7 +18,6 @@ export interface SmallClaimsCaseFacts {
   claimAmount?: number;
   serviceDate?: string; // when the statement of claim was served on the defendant, if role === "defendant"
   fileCategories?: Array<{ name: string; category: string; label: string }>;
-  eventDate?: string;
   /** The customer typed IDs and addresses on the form. Only the fact is passed on, never the values. */
   partyDetailsGiven?: boolean;
 }

@@ -111,6 +111,9 @@ import {
 } from "./lib/legal-cases-db";
 import { handleLegalTechApi, activatePaidLegalTechCase, buildLegalTechDraft } from "./lib/legal-tech/api-handlers";
 import { parseVenueBasis, venueBasisLine } from "./lib/small-claim-generator";
+import { readClaimDetails } from "./lib/small-claim-details";
+import { GARBLED_MESSAGE, garbledBlock } from "./lib/garbled-text";
+import { alertUndelivered } from "./lib/undelivered-alert";
 import { handleConciergeRouteEndpoint } from "./lib/ai-agents/concierge-agent";
 import { handleSmallClaimProcessEndpoint } from "./lib/legal-tech/small-claim-dual-engine";
 import { handleInsolvencyTriageRequest } from "./lib/legal-tech/insolvency-triage";
@@ -331,8 +334,8 @@ import { accessState, documentPathFor, portalDownloadAllowed, renderOrderPage, r
 import { guideFor, submissionGuideHtml } from "./data/submission-guides";
 import { RETENTION_ENFORCE, DELIVERED_RETENTION_DAYS, UNPAID_RETENTION_DAYS, PENDING_APPROVAL } from "./lib/retention";
 import { findDueCases, planCasePurge, purgeCase, retryPendingFileDeletes, scanUncoveredTables } from "./lib/retention-purge";
-import { dropGarbledBlocks, isGarbled } from "./lib/text-sense";
-import { deliveryPromise} from "./lib/delivery-promise";
+import { dropGarbledBlocks } from "./lib/text-sense";
+import { deliveryPromise } from "./lib/delivery-promise";
 import { cleanLetterHtml, laborLetterRefusal, maskEmail, validEmail, wordDocument, MAX_SENDS as MAX_LABOR_SENDS, type LaborPaymentRow } from "./lib/labor-letter";
 import { QUICK_APPROVABLE_TYPES, signQuickApprovePath, verifyQuickApprove, isQuickApprovable, signToken, verifyToken, signExpiringToken, verifyExpiringToken, LT_APPROVE_TTL_MS, LT_DOWNLOAD_TTL_MS } from "./lib/quick-approve";
 import {
@@ -4705,6 +4708,13 @@ async function handleDraftPdf(request: Request, env: Env): Promise<Response> {
   });
 }
 
+/** For a mail attachment. In pieces: one big String.fromCharCode call overflows the stack. */
+function bytesToBase64(bytes: Uint8Array): string {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  return btoa(bin);
+}
+
 async function cvHtmlToPdf(env: Env, html: string, waitForFit: boolean): Promise<Uint8Array | null> {
   if (!env.BROWSER) return null;
   try {
@@ -5752,21 +5762,6 @@ async function handleSubmitSmallClaims(request: Request, env: Env, role: "plaint
   const venue = sanitizeHeaderField(form.get("venue"), 50) || (role === "defendant" ? "small-claims" : undefined);
   const caseNumber = sanitizeHeaderField(form.get("caseNumber"), 50);
   const opposingAttorney = sanitizeHeaderField(form.get("opposingAttorney"), 100);
-  // Plaintiff only: the details the official form needs, typed in the wizard. They go to the document, not to the AI step.
-  const claimDetails = role === "plaintiff"
-    ? {
-        plaintiffId: String(form.get("plaintiffId") ?? "").replace(/[\s-]/g, "").slice(0, 12),
-        plaintiffAddress: sanitizeHeaderField(form.get("plaintiffAddress"), 200),
-        defendantId: sanitizeHeaderField(form.get("defendantId"), 12),
-        defendantAddress: sanitizeHeaderField(form.get("defendantAddress"), 200),
-        defendantPhone: sanitizeHeaderField(form.get("defendantPhone"), 30),
-        defendantEmail: sanitizeHeaderField(form.get("defendantEmail"), 150),
-        eventDate: sanitizeHeaderField(form.get("eventDate"), 40),
-      }
-    : undefined;
-  if (claimDetails?.plaintiffId && !isValidIsraeliId(claimDetails.plaintiffId)) {
-    return Response.json({ error: "מספר תעודת הזהות של התובע/ת לא תקין. בדקו שהקלדתם את כל 9 הספרות." }, { status: 400 });
-  }
   const mediaField = readOptionalMediaUrl(form.get("mediaUrl"));
   if (mediaField instanceof Response) return mediaField;
   const mediaUrl = mediaField.url;
@@ -5778,6 +5773,14 @@ async function handleSubmitSmallClaims(request: Request, env: Env, role: "plaint
   const courtVenueBasis = parseVenueBasis(form.get("courtVenueBasis"));
   const files = form.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
   const docxExtracted = parseDocxExtractedTextField(form);
+  // ID numbers, addresses and the event date from step 1: printed in the document, never sent to the AI.
+  const claimDetails = role === "plaintiff" ? readClaimDetails(form) : undefined;
+  if (claimDetails?.plaintiffId) {
+    claimDetails.plaintiffId = claimDetails.plaintiffId.replace(/[\s-]/g, "");
+    if (!isValidIsraeliId(claimDetails.plaintiffId)) {
+      return Response.json({ error: "מספר תעודת הזהות של התובע/ת לא תקין. בדקו שהקלדתם את כל 9 הספרות." }, { status: 400 });
+    }
+  }
   const fileCategoriesRaw = form.get("fileCategories");
   let fileCategories: Array<{ name: string; category: string; label: string }> | undefined = undefined;
   if (typeof fileCategoriesRaw === "string") {
@@ -5826,8 +5829,8 @@ async function handleSubmitSmallClaims(request: Request, env: Env, role: "plaint
       myCity,
       opposingPartyName,
       opposingPartyCity,
-      claimAmount: claimAmount != null ? String(claimAmount) : "",
       claimDetails,
+      claimAmount: claimAmount != null ? String(claimAmount) : "",
       serviceDate,
       venue,
       caseNumber: caseNumber || undefined,
@@ -5902,7 +5905,6 @@ async function handleSubmitSmallClaims(request: Request, env: Env, role: "plaint
 
   const facts: SmallClaimsCaseFacts = {
     myCity, opposingPartyName, opposingPartyCity, claimAmount, serviceDate: serviceDate || undefined, fileCategories,
-    eventDate: claimDetails?.eventDate || undefined,
     partyDetailsGiven: !!(claimDetails?.plaintiffId && claimDetails.plaintiffAddress && claimDetails.defendantAddress) || undefined,
   };
   // Drafting runs only after payment (runDeferredAiJobs).
@@ -6374,6 +6376,7 @@ async function handleSmallClaimsReportPage(token: string, env: Env, role: "plain
       customerName: req.contact_name,
       // Official form layout, only from what the customer typed (self-authored model).
       form: {
+        ...(payload.claimDetails ?? {}),
         plaintiffName: req.contact_name,
         plaintiffCity: payload.myCity,
         plaintiffPhone: req.contact_phone,
@@ -6381,7 +6384,6 @@ async function handleSmallClaimsReportPage(token: string, env: Env, role: "plain
         defendantName: payload.opposingPartyName,
         defendantCity: payload.opposingPartyCity,
         claimAmount: payload.claimAmount ? Number(payload.claimAmount) : undefined,
-        ...(payload.claimDetails ?? {}),
       },
       generalInfoHtml: knowledgeAppendixHtml(knowledgeService, payload.groundingUsed ?? []),
       legalNoticeHtml: formatLegalDisclaimerHtml(escapeHtml),
@@ -7169,42 +7171,6 @@ async function runDeferredAiJobs(env: Env): Promise<void> {
       }
       console.error(`[deferred-ai] ${job.kind} ${sr.id} failed (attempt ${attempts})`, e);
       if (attempts >= DEFERRED_JOB_MAX_ATTEMPTS) await failDeferredAiJob(env, sr, p, job, attempts, String(e));
-    }
-  }
-}
-
-const LATE_DELIVERY_MS = 10 * 60 * 1000;
-/** Paid services that end in a document. Inquiries, screening, database access and sites have no "document sent" moment. */
-const LATE_DELIVERY_SERVICES = [
-  "right_timing", "cv_polish", "cv_executive", "cv_custom", "cv_custom_bilingual", "cv_interview_pack", "goready", "employer_claim",
-  "driver_shield", "small_claim_filing", "statement_of_defense", "before_sign", "worsened_terms", "deposit_recovery",
-  "deal_cancellation", "contract_generation", "doc_document", "flight_compensation", "demand_letter_response",
-];
-
-/** Every ten minutes: an order that was paid more than ten minutes ago and has not reached the customer. One alert per order. */
-async function runLateDeliveryAlerts(env: Env): Promise<void> {
-  const now = Date.now();
-  // The cron rests on Shabbat, so right after it ends every waiting order would look late.
-  if (!env.DB || isShabbatInIsrael(new Date(now - 2 * LATE_DELIVERY_MS))) return;
-  const { results } = await env.DB.prepare(
-    `SELECT sr.id, sr.service_type, sr.contact_name, MIN(p.created_at) AS paid_at
-       FROM service_requests sr JOIN payments p ON p.service_request_id = sr.id AND p.status = 'COMPLETED'
-      WHERE sr.delivered_at IS NULL AND sr.status IN ('PAID', 'IN_PROGRESS', 'IN_REVIEW')
-        AND sr.service_type IN (${LATE_DELIVERY_SERVICES.map(() => "?").join(",")})
-        AND json_extract(sr.payload_json, '$.lateAlertAt') IS NULL
-      GROUP BY sr.id HAVING paid_at < ? AND paid_at > ? LIMIT 10`,
-  ).bind(...LATE_DELIVERY_SERVICES, new Date(now - LATE_DELIVERY_MS).toISOString(), new Date(now - 3 * 86400_000).toISOString())
-    .all<{ id: string; service_type: string; contact_name: string; paid_at: string }>();
-  for (const r of results ?? []) {
-    const minutes = Math.round((now - Date.parse(r.paid_at)) / 60000);
-    const service = requestView(r.service_type, "PAID").service;
-    const sent = await notifyOpsRecipients(env, {
-      subject: `שולם ועדיין לא נמסר: ${service} — ${r.contact_name}`,
-      html: `<div dir="rtl" style="font-family:sans-serif"><p>עברו ${minutes} דקות מהתשלום וההזמנה עוד לא הגיעה ללקוח. אם היא מחכה לאישור שלך, זה המקום לאשר.</p><p><a href="${PUBLIC_SITE_ORIGIN}/admin/requests/${r.id}">פתיחת ההזמנה</a></p></div>`,
-    }, OPS_ALERT_RECIPIENTS).catch(() => null);
-    if (sent?.ok) {
-      await env.DB.prepare("UPDATE service_requests SET payload_json = json_set(COALESCE(payload_json, '{}'), '$.lateAlertAt', ?) WHERE id = ?")
-        .bind(new Date(now).toISOString(), r.id).run();
     }
   }
 }
@@ -9867,24 +9833,6 @@ async function runRightTimingAnalysis(env: Env, row: RightTimingRow): Promise<Re
   return out;
 }
 
-/** "בצומת החלטות - <name>.pdf" for the delivery email, or null when the file could not be made. */
-async function rightTimingPdfAttachment(env: Env, row: RightTimingRow, token: string): Promise<{ filename: string; content: string } | null> {
-  try {
-    const path = `/right-timing/view/${token}`;
-    const page = new Response(renderRightTimingDeliveryPage(row), { headers: HTML_HEADERS });
-    const file = await renderDeliveryFile(page, "pdf", path, new Request(`${PUBLIC_SITE_ORIGIN}${path}`), env);
-    if (!file.ok || !(file.headers.get("Content-Type") ?? "").includes("pdf")) return null;
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    let bin = "";
-    for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode(...bytes.subarray(i, i + 8192));
-    const name = row.customer_full_name.replace(/[\\/:*?"<>|\r\n]+/g, " ").trim().slice(0, 60);
-    return { filename: `בצומת החלטות${name ? ` - ${name}` : ""}.pdf`, content: btoa(bin) };
-  } catch (e) {
-    console.warn("[right-timing] PDF for the email failed", row.id, e);
-    return null;
-  }
-}
-
 /** Auto-generates, validates, delivers, and emails (once) a paid right-timing report using an atomic D1 lock. */
 async function autoDeliverRightTiming(
   env: Env,
@@ -9990,7 +9938,10 @@ async function autoDeliverRightTiming(
         .join("")}</ol>`
       : "";
     const rtOut = out as unknown as Parameters<typeof renderOnePageSummary>[0];
-    const contentHtml = [
+    // The full report goes as a PDF, the same page the customer opens online (Oded, 28.12.2026), and the mail itself holds
+    // the one-page summary. When the PDF could not be made, the whole report is in the mail as before.
+    const pdf = await cvHtmlToPdf(env, renderRightTimingDeliveryPage({ ...row, computed_output_json: JSON.stringify(out) }), false);
+    const contentHtml = pdf ? renderOnePageSummary(rtOut, row.dilemma_context) : [
       renderOnePageSummary(rtOut, row.dilemma_context),
       renderTimeReading(rtOut),
       renderQuestions(rtOut),
@@ -10012,11 +9963,13 @@ async function autoDeliverRightTiming(
       serviceType: "right_timing",
       viewUrl: reportUrl || `${baseOrigin}/services/right-timing/`,
       contentHtml: contentHtml || undefined,
+      attachedFile: pdf ? RIGHT_TIMING_PDF_NAME : undefined,
       revisionBlockHtml: row.service_request_id && request ? (await issueRevisionLink(env, request, row.service_request_id, "delivery"))?.html : undefined,
     });
-    // The whole report as a file, the same PDF the order page offers. If it cannot be made, the mail still goes out.
-    const pdf = token ? await rightTimingPdfAttachment(env, { ...row, computed_output_json: JSON.stringify(out) }, token) : null;
-    const res = await sendEmail(env, { to: row.contact_email, subject: delivery.subject, html: delivery.html, ...(pdf ? { attachments: [pdf] } : {}) });
+    const res = await sendEmail(env, {
+      to: row.contact_email, subject: delivery.subject, html: delivery.html,
+      ...(pdf ? { attachments: [{ filename: RIGHT_TIMING_PDF_NAME, content: bytesToBase64(pdf) }] } : {}),
+    });
     emailStatus = res?.ok ? "accepted_by_provider" : "failed";
     out.emailStatus = emailStatus;
     out.deliveryEmailSent = res?.ok ? true : false;
@@ -10114,7 +10067,7 @@ async function handleRightTimingAnalyze(request: Request, env: Env): Promise<Res
     // The cron is on it: the page shows the short wait text, and after five minutes the order page link.
     writingNow: cronWritesIt,
     orderUrl: isPaid ? await orderPageUrl(env, requestId).catch(() => undefined) : undefined,
-    reportUrl:reportStatus === "ready" && ready ? reportUrl : "",
+    reportUrl: reportStatus === "ready" && ready ? reportUrl : "",
     hasAppendix: Boolean(out.natal && out.natal.sunSign),
     goReadyUpsellRecommended: ready ? Boolean(out.aiDiagnosis?.goReadyUpsellRecommended) : false,
     report: ready
@@ -10145,15 +10098,7 @@ async function handleSubmitRightTiming(request: Request, env: Env, ctx?: Executi
     : "";
   const targetAction = sanitizeHeaderField(body.targetAction, 120);
   const prefix = targetAction && !rawDilemmaInput.startsWith("מהלך:") ? `מהלך מתוכנן: ${targetAction}` : "";
-  // The two answers the report is built on must be readable; an optional answer that is not is left out, never quoted.
-  for (const [field, label] of [["dilemmaContext", "החלטה ומטרה"], ["optionsOnTable", "אפשרויות שעל הפרק"]] as const) {
-    const answer = field === "optionsOnTable"
-      ? String(body.optionsOnTable ?? "")
-      : rawDilemmaInput.match(new RegExp(`${label}:\\s*([\\s\\S]*?)(?:\\n\\n|$)`))?.[1] ?? rawDilemmaInput;
-    if (isGarbled(answer)) {
-      return Response.json({ error: "לא הצלחנו להבין את מה שכתבתם על ההחלטה או על האפשרויות. אפשר לכתוב שוב במשפט פשוט?", field }, { status: 400 });
-    }
-  }
+  // The two main answers are checked below (garbledBlock); an optional answer that cannot be read is left out, never quoted.
   const dilemmaContext = [prefix, dropGarbledBlocks(rawDilemmaInput)].filter(Boolean).join(". ");
   if (dilemmaContext.length > 6000) {
     return Response.json({
@@ -10195,6 +10140,9 @@ async function handleSubmitRightTiming(request: Request, env: Env, ctx?: Executi
   if (!dilemmaRaw) {
     return Response.json({ error: "נא לתאר את הדילמה או המהלך שעומד על הפרק.", field: "dilemmaContext" }, { status: 400 });
   }
+  // Asked again before payment rather than writing a paid report about keyboard noise.
+  const noise = garbledBlock(dilemmaRaw, ["החלטה ומטרה", "אפשרויות שעל הפרק"]);
+  if (noise) return Response.json({ error: GARBLED_MESSAGE, field: noise === "החלטה ומטרה" ? "dilemmaContext" : "optionsOnTable" }, { status: 400 });
   const contactEmail = sanitizeHeaderField(body.contactEmail, 150);
 
   let natal: any = null;
@@ -10397,7 +10345,9 @@ async function handleAdminRightTimingApprove(id: string, request: Request, env: 
   return Response.redirect(new URL(`/admin/right-timing/${id}`, request.url).toString(), 302);
 }
 
-async function handleRightTimingDeliveryPage(token: string, env: Env): Promise<Response> {
+const RIGHT_TIMING_PDF_NAME = "דוח בצומת החלטות.pdf";
+
+async function handleRightTimingDeliveryPage(token: string, env: Env, asPdf = false): Promise<Response> {
   const serviceRequestId = await resolveSecureLink(env.DB, token);
   if (!serviceRequestId) return new Response("קישור לא תקין או שפג תוקפו.", { status: 404 });
   const row = await getRightTimingByServiceRequestId(env.DB, serviceRequestId);
@@ -10413,7 +10363,13 @@ async function handleRightTimingDeliveryPage(token: string, env: Env): Promise<R
       return new Response(renderRightTimingPendingPage(), { headers: HTML_HEADERS });
     }
   }
-  return new Response(renderRightTimingDeliveryPage(row), { headers: HTML_HEADERS });
+  const html = renderRightTimingDeliveryPage(row);
+  if (!asPdf) return new Response(html, { headers: HTML_HEADERS });
+  const pdf = await cvHtmlToPdf(env, html, false);
+  if (!pdf) return new Response("הפקת ה-PDF לא זמינה כרגע. אפשר לפתוח את הדוח ולהדפיס אותו.", { status: 503 });
+  return new Response(pdf as unknown as BodyInit, {
+    headers: { "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="report.pdf"; filename*=UTF-8''${encodeURIComponent(RIGHT_TIMING_PDF_NAME)}`, "Cache-Control": "no-store", "X-Robots-Tag": "noindex" },
+  });
 }
 
 async function handleSubmitContractGeneration(request: Request, env: Env): Promise<Response> {
@@ -13363,8 +13319,14 @@ const worker = {
       ctx.waitUntil(runDeferredAiJobs(env).catch((e) => console.error("[deferred-ai] run failed", e)));
       ctx.waitUntil(processGmailLabelQueue(env).catch((e) => console.error("[gmail-label] queue run failed", e)));
       ctx.waitUntil(runContactNotifyRetries(env).catch((e) => console.error("[contact] notify retry failed", e)));
+      // Nothing is written on Shabbat, so for the first 20 minutes after it every waiting order would look late.
+      if (env.DB && new Date(event.scheduledTime).getUTCMinutes() % 2 === 0 && !isShabbatInIsrael(new Date(event.scheduledTime - 20 * 60_000))) {
+        ctx.waitUntil(alertUndelivered(env.DB, async (mail) => {
+          const sent = await notifyOpsRecipients(env, mail);
+          if (!sent?.ok) throw new Error("mail not sent");
+        }, (t) => requestView(t, "PAID", null).service).catch((e) => console.error("[undelivered] check failed", e)));
+      }
       if (new Date(event.scheduledTime).getUTCMinutes() % 10 === 5) ctx.waitUntil(runApprovalReminders(env).catch((e) => console.error("[approve-reminder] failed", e)));
-      if (new Date(event.scheduledTime).getUTCMinutes() % 10 === 7) ctx.waitUntil(runLateDeliveryAlerts(env).catch((e) => console.error("[late-delivery] failed", e)));
       ctx.waitUntil(runPaidLegalTechDrafts(env).catch((e) => console.error("[legal-tech] draft run failed", e)));
       if (MARKETING_AGENTS_ENABLED) {
         ctx.waitUntil(
@@ -14838,7 +14800,7 @@ const worker = {
     const rtApproveMatch = path.match(/^\/admin\/right-timing\/([a-f0-9-]{36})\/approve$/);
     if (rtApproveMatch && method === "POST") return handleAdminRightTimingApprove(rtApproveMatch[1], request, env);
     const rtViewMatch = path.match(/^\/right-timing\/view\/([a-f0-9]{64})$/);
-    if (rtViewMatch && method === "GET") return handleRightTimingDeliveryPage(rtViewMatch[1], env);
+    if (rtViewMatch && method === "GET") return handleRightTimingDeliveryPage(rtViewMatch[1], env, url.searchParams.get("format") === "pdf");
     if (path === "/api/submit-contract-generation" && method === "POST") {
       return handleSubmitContractGeneration(request, env);
     }

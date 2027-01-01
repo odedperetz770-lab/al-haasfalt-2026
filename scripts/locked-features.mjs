@@ -55,6 +55,14 @@ for (const p of ["", "services", "shetach", "about", "services/lectures", "servi
   if (/ליגל/.test(h.replace(/<[^>]+>/g, " "))) bad(`/${p}: the word "ליגל" is visible again`);
 }
 
+// The same rule in Arabic (Oded, 1.1.2027 12:50): the field pages have one link to the documents, in the footer.
+for (const p of ["ar/services", "ar/cv", "ar/account", "ar/privacy", "ar/services/business-website", "ar/services/cv-polish"]) {
+  const h = page(p).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, "");
+  const quiet = [...h.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>/g)].filter((m) => isQuiet(m[1]) && !m[0].includes("data-quiet-documents-link"));
+  if (quiet.length) bad(`/${p}: links to a document service outside the footer link: ${[...new Set(quiet.map((m) => m[1]))].join(", ")}`);
+  if (h && !h.includes('href="/ar/documents/"')) bad(`/${p}: the quiet footer link to /ar/documents/ is gone`);
+}
+
 // 4. "בצומת החלטות" keeps its photo banner.
 for (const p of ["", "shetach"]) if (!page(p).includes("xr-banner")) bad(`crossroads banner missing on /${p}`);
 

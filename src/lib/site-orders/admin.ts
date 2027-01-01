@@ -99,7 +99,7 @@ export async function adminDetail(db: Db, o: OrderRow, origin: string, msg: stri
       : pulse !== null
         ? `<p>מחכים לתשלום ${pulse + 1}: <strong>${amountOf(o, pulse)} ₪</strong>.</p>${form("paid", `<p class="quiet">הכסף הגיע בביט או בהעברה? רושמים כאן, והלקוח ממשיך לשלב הבא.</p><label for="amount">סכום שהתקבל</label><input id="amount" name="amount" inputmode="decimal" required><label for="how">איך התקבל</label><input id="how" name="how" placeholder="ביט, העברה, אסמכתא"><label class="check"><input type="checkbox" name="sure" value="1"> ראיתי את הכסף בחשבון</label><button>לרשום תשלום</button>`)}`
         : waitsForClient(o.stage)
-          ? `<p>הכדור אצל הלקוח. ${o.nudges ? `נשלחו ${o.nudges} תזכורות.` : "תזכורת תצא אחרי 3 ימים."}</p>`
+          ? `<p>הכדור אצל הלקוח. ${o.nudges ? `נשלחו ${o.nudges} תזכורות.` : "תזכורת תצא פעם בשבוע, 3 לכל היותר."}</p>`
           : "<p>אין מה לעשות כאן.</p>";
   const notes = events.filter((e) => e.what.startsWith("הערות")).map((e) => `${e.what}: ${e.detail}`);
   const brief = buildBrief(o, files, notes);

@@ -153,3 +153,15 @@ export async function savePatch(db: Db, id: string, patch: Patch, now: string): 
 export async function spendAi(db: Db, id: string, max: number): Promise<boolean> {
   return !!(await db.prepare(`UPDATE site_orders SET ai_uses = ai_uses + 1 WHERE id = ? AND ai_uses < ?`).bind(id, max).run()).meta?.changes;
 }
+
+const NEVER_PAID = `stage IN ('pay1', 'stopped') AND NOT EXISTS (SELECT 1 FROM site_order_payments p WHERE p.order_id = site_orders.id AND p.status <> 'OPEN')`;
+/** Orders without any payment, untouched since the given moment. */
+export const unpaidSince = async (db: Db, before: string) =>
+  (await db.prepare(`SELECT id FROM site_orders WHERE ${NEVER_PAID} AND waiting_since < ? AND (stage = 'stopped' OR updated_at < ?) LIMIT 100`).bind(before, before).all<{ id: string }>()).results;
+/** The order, its log and its unpaid payment attempts. The condition is checked again here, so a paid order can never go. */
+export async function deleteUnpaidOrder(db: Db, id: string): Promise<void> {
+  const res = await db.prepare(`DELETE FROM site_orders WHERE id = ? AND ${NEVER_PAID}`).bind(id).run();
+  if (!res.meta?.changes) return;
+  await db.prepare(`DELETE FROM site_order_events WHERE order_id = ?`).bind(id).run();
+  await db.prepare(`DELETE FROM site_order_payments WHERE order_id = ?`).bind(id).run();
+}

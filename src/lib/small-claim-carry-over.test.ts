@@ -40,7 +40,7 @@ assert.ok(wizard.includes("איך מגישים אחרי שמקבלים את המ
 assert.ok(/id="sc-get-full-btn"[^>]*min-h-\[44px\]/.test(wizard), "pay button is at least 44px tall");
 
 // The details the official form needs travel with the paid form (1.1.2027: they used to get lost).
-assert.deepEqual(CLAIM_DETAIL_FIELDS.map((f) => f.name), ["plaintiffId", "plaintiffAddress", "defendantId", "defendantAddress", "defendantPhone", "defendantEmail", "eventDate"]);
+assert.ok(CLAIM_DETAIL_FIELDS.every((f) => read("./small-claim-details.ts").includes(`"${f.from}"`)), "every listed detail is really sent");
 for (const page of ["../pages/services/small-claim-filing.astro", "../pages/ar/services/small-claim-filing.astro"]) assert.ok(read(page).includes("appendClaimDetails(formData)"), `${page} sends the details`);
 
 console.log("small-claim-carry-over.test.ts passed");

@@ -32,19 +32,21 @@ const REST: Record<Lang, string> = {
   ar: "لا حاجة للبقاء في هذه الصفحة. إذا لم يظهر البريد، تحقق أيضًا من مجلد الرسائل غير المرغوب فيها.",
 };
 
-/** The cron writes the crossroads report within minutes of the payment; CVs keep the wider promise. */
-const REPORT_WEEKDAY: Record<Lang, string> = { he: "תוך כמה דקות", en: "within a few minutes", ar: "خلال بضع دقائق" };
+/** The crossroads report is written in two to three minutes, and Gmail files it under "עדכונים" (Oded, 28.12.2026). */
+const REPORT_SOON = "הדוח יגיע למייל תוך כמה דקות. לא מוצאים? חפשו בלשונית עדכונים או בספאם, או היכנסו לאזור האישי.";
 
-/** "הדוח יישלח אליך למייל תוך כמה דקות.", or null when no hour can be promised. */
+const REPORT_SOON_OTHER: Partial<Record<Lang, string>> = { en: "within a few minutes", ar: "خلال بضع دقائق" };
+
+/** "קורות החיים יישלחו אליך למייל בשעה-שעתיים הקרובות.", or null when no hour can be promised. */
 export function deliveryTime(serviceType: string, now = new Date(), lang: Lang = "he"): string | null {
   const kind = Object.hasOwn(KIND, serviceType) ? KIND[serviceType] : null;
-  if (!kind) return null;
-  const when = isShabbatInIsrael(now) ? WHEN[lang][1] : kind === "report" ? REPORT_WEEKDAY[lang] : WHEN[lang][0];
-  return `${WHAT[lang][kind]} ${when}.`;
+  if (kind === "report" && lang === "he" && !isShabbatInIsrael(now)) return REPORT_SOON;
+  const soon = kind === "report" && !isShabbatInIsrael(now) ? REPORT_SOON_OTHER[lang] : undefined;
+  return kind ? `${WHAT[lang][kind]} ${soon ?? WHEN[lang][isShabbatInIsrael(now) ? 1 : 0]}.` : null;
 }
 
 /** The same, for a page the customer is looking at. */
 export function deliveryPromise(serviceType: string, now = new Date(), lang: Lang = "he"): string | null {
   const time = deliveryTime(serviceType, now, lang);
-  return time && `${time} ${REST[lang]}`;
+  return time && (time === REPORT_SOON ? `${time} אין צורך להישאר בעמוד.` : `${time} ${REST[lang]}`);
 }

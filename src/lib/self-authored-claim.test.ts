@@ -41,7 +41,7 @@ console.log("self-authored-claim ok");
   assert.ok(form.includes("חמש תביעות"), "five-claims declaration");
   assert.ok(form.includes("דנה") && form.includes("2,400"), "customer's own details");
   assert.ok(form.includes("__________"), "blanks where details are missing");
-  const full = officialFormHtml(d, { plaintiffName: "דנה", plaintiffId: "123456782", plaintiffAddress: "הרצל 1, חולון", defendantName: "רהיטים", defendantId: "520013954", defendantAddress: "יפו 5, ירושלים", eventDate: "3.9.2026", claimAmount: 2400 });
+  const full = officialFormHtml(d, { plaintiffName: "דנה", plaintiffId: "123456782", plaintiffAddress: "הרצל 1, חולון", defendantName: "רהיטים", defendantId: "520013954", defendantAddress: "יפו 5, ירושלים", incidentDate: "3.9.2026", claimAmount: 2400 });
   for (const v of ["123456782", "הרצל 1, חולון", "520013954", "יפו 5, ירושלים", "3.9.2026"]) assert.ok(full.includes(v), `official form carries ${v}`);
   assert.equal(officialFormHtml({ ...d, role: "defendant" }, {}), "", "plaintiff only");
   const page = renderSelfAuthoredBody(d, { customerName: "דנה", legalNoticeHtml: "<p>x</p>" });

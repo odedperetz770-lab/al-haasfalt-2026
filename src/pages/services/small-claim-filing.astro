@@ -529,8 +529,9 @@ import LineIcon from "../../components/LineIcon.astro";
   initSmallClaimCarryOver();
 </script>
 <script>
+  import { appendClaimDetails } from "../../lib/small-claim-details";
   import { extractResumeText } from "../../lib/resume-extract-client";
-  import { appendClaimDetails, showFieldError } from "../../lib/small-claim-carry-over";
+  import { showFieldError } from "../../lib/inline-field-error";
 
   let accumulatedFiles: File[] = [];
 
@@ -659,32 +660,27 @@ import LineIcon from "../../components/LineIcon.astro";
     ];
     const missingFld = requiredFields.find(f => !f.el || !f.el.value.trim());
     if (missingFld) {
-      showStatus('חסר שדה חובה: ' + missingFld.label + '. נא למלא אותו כדי להמשיך.', 'error');
-      const targetEl = (missingFld as any).queryEl || missingFld.el;
-      if (targetEl) {
-        showFieldError(targetEl, 'צריך למלא את השדה הזה כדי להמשיך.');
-        const clearErr = () => statusEl?.classList.add('hidden');
-        targetEl.addEventListener('input', clearErr, { once: true });
-        targetEl.addEventListener('change', clearErr, { once: true });
-      }
+      // The reason is written under the field itself (Oded, 28.12.2026), not in the line near the button.
+      statusEl?.classList.add('hidden');
+      const targetEl = ((missingFld as any).queryEl || missingFld.el) as HTMLElement | null;
+      if (targetEl) showFieldError(targetEl, 'חסר כאן ' + missingFld.label + '. צריך למלא כדי להמשיך.');
+      else showStatus('חסר שדה חובה: ' + missingFld.label + '.', 'error');
       return;
     }
     const amountNum = Number(amountEl.value);
     if (!Number.isFinite(amountNum) || amountNum < 1) {
-      showStatus('נא למלא סכום תביעה תקין.', 'error');
       showFieldError(amountEl, 'נא למלא סכום תביעה תקין.');
       return;
     }
     const ceiling = Number(amountEl.max);
     if (Number.isFinite(ceiling) && amountNum > ceiling) {
-      showStatus('הסכום חורג מתקרת תביעות קטנות לשנת 2026. אפשר להפחית או לבחור ערכאה אחרת (לא ייעוץ משפטי).', 'error');
-      showFieldError(amountEl, 'הסכום חורג מתקרת תביעות קטנות לשנת 2026. אפשר להפחית או לבחור ערכאה אחרת (לא ייעוץ משפטי).');
+      showFieldError(amountEl, `הסכום חורג מהתקרה של תביעות קטנות (${ceiling.toLocaleString('he-IL')} ₪). אפשר להפחית או לבחור ערכאה אחרת (לא ייעוץ משפטי).`);
       return;
     }
     const selfHelpAckEl = document.getElementById('sc-self-help-ack');
     if (!(selfHelpAckEl instanceof HTMLInputElement) || !selfHelpAckEl.checked) {
-      showStatus('יש לסמן את תיבת האישור (כלי לעזרה עצמית, תקנון ומדיניות פרטיות).', 'error');
-      if (selfHelpAckEl) showFieldError(selfHelpAckEl, 'יש לסמן את תיבת האישור (כלי לעזרה עצמית, תקנון ומדיניות פרטיות).');
+      if (selfHelpAckEl) showFieldError(selfHelpAckEl, 'צריך לסמן את תיבת האישור כדי להמשיך.');
+      else showStatus('יש לסמן את תיבת האישור (כלי לעזרה עצמית, תקנון ומדיניות פרטיות).', 'error');
       return;
     }
 
@@ -693,8 +689,7 @@ import LineIcon from "../../components/LineIcon.astro";
     const hasFreeText = freeTextEl.value.trim().length >= 30;
 
     if (accumulatedFiles.length === 0 && !hasLinks && !hasTranscript && !hasFreeText) {
-      showStatus('נא לצרף ראיות (מסמכים / צילומים מהמצלמה), קישור, תמלול, או לפרט את סיפור המקרה בתיאור המחלוקת.', 'error');
-      showFieldError(freeTextEl, 'נא לצרף ראיות (מסמכים / צילומים מהמצלמה), קישור, תמלול, או לפרט את סיפור המקרה בתיאור המחלוקת.');
+      showFieldError(freeTextEl, 'צריך לספר כאן מה קרה (לפחות 30 תווים), או לצרף מסמך, צילום, קישור או תמלול.');
       return;
     }
 
@@ -711,12 +706,12 @@ import LineIcon from "../../components/LineIcon.astro";
     formData.append('claimAmount', amountEl.value);
     formData.append('opposingPartyName', oppNameEl.value);
     formData.append('opposingPartyCity', oppCityEl.value);
+    appendClaimDetails(formData); // ID numbers, addresses and the event date from step 1
     const courtLoc = document.getElementById('sc-court-location') as HTMLSelectElement | null;
     formData.append('courtLocation', courtLoc?.value || '');
     const venueBasis = document.getElementById('sc-court-venue-basis') as HTMLSelectElement | null;
     if (venueBasis) formData.append('courtVenueBasis', venueBasis.value || '');
     formData.append('freeText', freeTextEl.value || '');
-    appendClaimDetails(formData);
     formData.append('documentLanguage', (window as any).getDocumentLanguage?.() || 'he');
     formData.append('transcriptText', transcriptEl?.value || '');
     formData.append('linksText', linksEl?.value || '');

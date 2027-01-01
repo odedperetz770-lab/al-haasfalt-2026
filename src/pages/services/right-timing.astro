@@ -1131,9 +1131,11 @@ const ex = CROSSROADS_EXAMPLES[0];
 </BaseLayout>
 
 <script>
-  // The form script below is inline, so the shared check is handed to it here.
+  // The form script below is inline, so the shared check is handed to it here. isGarbled while typing, looksGarbled before payment.
   import { isGarbled } from "../../lib/text-sense";
   (window as unknown as { __alhIsGarbled: typeof isGarbled }).__alhIsGarbled = isGarbled;
+  import { GARBLED_MESSAGE, looksGarbled } from "../../lib/garbled-text";
+  (window as any).__rtGarbled = { test: looksGarbled, message: GARBLED_MESSAGE };
 </script>
 
 <script is:inline>
@@ -1536,6 +1538,15 @@ const ex = CROSSROADS_EXAMPLES[0];
         if (!firstInvalidEl) firstInvalidEl = optionsTextarea;
       }
 
+      // Keyboard noise is caught before payment, field by field (Oded, 28.12.2026). The server checks again.
+      for (const [key, el] of [["dilemmaContext", dilemmaTextarea], ["optionsOnTable", optionsTextarea]]) {
+        const garbled = window.__rtGarbled;
+        if (!el || !garbled || el.value.trim().length < 5 || !garbled.test(el.value)) continue;
+        setFieldError(key, garbled.message, [el]);
+        hasErrors = true;
+        if (!firstInvalidEl) firstInvalidEl = el;
+      }
+
       const priorityVal = prioritySelect ? prioritySelect.value.trim() : "";
       if (!priorityVal) {
         setFieldError("primaryPriority", "נא לבחור את העדיפות המרכזית שלכם.", [
@@ -1801,16 +1812,13 @@ const ex = CROSSROADS_EXAMPLES[0];
         (data.pending && data.reportStatus !== "failed")
       ) {
         panel.classList.remove("hidden");
-        // Every 10 seconds, up to five minutes. The cron writes the report and mails it in any case.
-        const stillWaiting = pollAttempt < 30;
-        const mailTo = sessionStorage.getItem("right-timing-email") || "";
-        bodyEl.innerHTML = data.writingNow
-          ? `<p class="text-base font-bold text-[#3F4A28]">הדוח בהכנה, זה לוקח כ-2–3 דקות. הוא יופיע כאן וגם יישלח למייל${mailTo ? ` <bdi dir="ltr">${escRt(mailTo)}</bdi>` : ""}. אפשר לסגור את הדף.</p>`
-          : `<p class="text-base font-bold text-[#3F4A28]">התשלום התקבל והדוח נכתב. ${escRt(data.deliveryNote)}</p>`;
-        if (!stillWaiting && data.orderUrl) {
-          bodyEl.innerHTML += `<p class="mt-2"><a href="${escRt(data.orderUrl)}" class="inline-flex min-h-[44px] items-center font-bold text-[#3F4A28] underline underline-offset-4">לעמוד ההזמנה, שם הדוח יופיע ברגע שיהיה מוכן</a></p>`;
-        }
-        if (stillWaiting) {
+        // Oded, 28.12.2026: say how long it takes and that the page can be closed; look every 10 seconds for 5 minutes.
+        const mail = (document.querySelector('#timing-form input[type="email"]')?.value || sessionStorage.getItem("right-timing-email") || "").trim();
+        const late = pollAttempt >= 30;
+        bodyEl.innerHTML = late
+          ? '<p class="text-base font-bold text-[#3F4A28]">הדוח עדיין בהכנה. הוא יישלח למייל כשיהיה מוכן, ואפשר לראות את המצב גם <a href="' + escRt(data.orderUrl || "/account/") + '" class="underline">באזור האישי</a>.</p>'
+          : `<p class="text-base font-bold text-[#3F4A28]">הדוח בהכנה, זה לוקח כ-2–3 דקות. הוא יופיע כאן וגם יישלח למייל ${mail ? `<bdi dir="ltr">${escRt(mail)}</bdi>` : "שהזנתם"}. אפשר לסגור את הדף.</p>`;
+        if (!late) {
           rtPollTimer = window.setTimeout(
             () => loadRightTimingResult(forceShow, pollAttempt + 1),
             10000,
