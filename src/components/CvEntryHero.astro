@@ -145,6 +145,7 @@ const showcaseV2 = import.meta.env.PUBLIC_DESIGN_PREVIEW === "1";
         </div>
         {!showcaseV2 && (
           <div class="cv-specimen-frame">
+            <div class="cv-sheet" data-cv-sheet>
             <img
               src="/cv-entry/cv-clean-specimen.webp"
               alt="דוגמת תבנית Clean לקורות חיים מותאמים למערכות סינון ATS – על האספלט"
@@ -155,6 +156,7 @@ const showcaseV2 = import.meta.env.PUBLIC_DESIGN_PREVIEW === "1";
               width="788"
               height="860"
             />
+            </div>
           </div>
         )}
         {showcaseV2 && <CvShowcase />}
@@ -495,6 +497,35 @@ const showcaseV2 = import.meta.env.PUBLIC_DESIGN_PREVIEW === "1";
       render();
     }
   })();
+</script>
+
+<script>
+  // The sample page writes itself, line by line, once, when it is first seen (under 5 seconds). White strips lie on
+  // the picture's text lines (coordinates of cv-clean-specimen.webp, 788x860) and shrink from right to left.
+  const sheet = document.querySelector<HTMLElement>("[data-cv-sheet]");
+  if (sheet && matchMedia("(prefers-reduced-motion: no-preference)").matches && !document.documentElement.classList.contains("ah-stop-motion")) {
+    const head = [[44, 87], [88, 111], [113, 137], [154, 161], [175, 197], [197, 219]];
+    const main = [[240, 262], [266, 287], [287, 308], [312, 334], [334, 356], [356, 378], [392, 414], [414, 435], [439, 461], [461, 483], [498, 519], [523, 545]];
+    const side = [[240, 262], [265, 291], [291, 316], [317, 342], [358, 379], [384, 409], [409, 435], [451, 472], [479, 500], [500, 520], [520, 539], [557, 578], [585, 604], [604, 625], [645, 665], [672, 693], [693, 713], [735, 755], [763, 784], [785, 806], [807, 828]];
+    const strips: HTMLElement[] = [];
+    const lay = (rows: number[][], x: number, w: number, from: number, step: number) => rows.forEach(([y1, y2], n) => {
+      const el = document.createElement("i");
+      el.setAttribute("aria-hidden", "true");
+      el.style.cssText = `left:${(x / 788) * 100}%;width:${(w / 788) * 100}%;top:${(y1 / 860) * 100}%;height:${((y2 - y1) / 860) * 100}%;transition-delay:${from + n * step}ms`;
+      sheet.append(el);
+      strips.push(el);
+    });
+    lay(head, 0, 788, 0, 210);
+    lay(main, 260, 500, 1300, 250);
+    lay(side, 30, 224, 1500, 135);
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      sheet.classList.add("is-writing");
+      setTimeout(() => strips.forEach((el) => el.remove()), 4900);
+    }, { threshold: 0.5 });
+    io.observe(sheet.parentElement!);
+  }
 </script>
 
 <style>
@@ -937,17 +968,18 @@ const showcaseV2 = import.meta.env.PUBLIC_DESIGN_PREVIEW === "1";
     overflow: hidden;
   }
 
-  .cv-specimen-img {
-    display: block;
+  .cv-sheet {
+    position: relative;
     width: 100%;
     max-width: 310px;
-    height: auto;
     background: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.18);
     transform: rotate(-3.5deg);
     transform-origin: center center;
     box-shadow: 0 12px 28px rgba(5, 24, 18, 0.36);
   }
+  .cv-specimen-img { display: block; width: 100%; height: auto; }
+  .cv-sheet :global(i) { position: absolute; background: #ffffff; transform-origin: left center; transition: transform 260ms linear; }
+  .cv-sheet.is-writing :global(i) { transform: scaleX(0); }
 
   @media (max-width: 899px) {
     .cv-specimen-frame {
@@ -955,7 +987,7 @@ const showcaseV2 = import.meta.env.PUBLIC_DESIGN_PREVIEW === "1";
       align-items: flex-start;
       padding: 14px 8px 0;
     }
-    .cv-specimen-img {
+    .cv-sheet {
       max-width: 285px;
     }
   }

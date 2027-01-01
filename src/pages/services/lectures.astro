@@ -10,7 +10,7 @@ import LectureQuoteMedia from "../../components/lecture/LectureQuoteMedia.astro"
 import LectureSeoDepth from "../../components/lecture/LectureSeoDepth.astro";
 import { lectureStatus } from "../../config/navigation";
 import { LECTURE_COPY } from "../../content/lecture-copy";
-import { LECTURE_PAGE as P, LECTURE_IMAGES, lectureSrc, lectureSrcset } from "../../content/lecture-page";
+import { LECTURE_PAGE as P, lectureSrc, lectureSrcset } from "../../content/lecture-page";
 
 // Same Person as the About page (about.astro personSchema), referenced by url.
 // No offers, price, or startDate in JSON-LD (Item 31.9).
@@ -25,7 +25,6 @@ const lectureSchemaExtra = {
   },
 };
 
-const road = LECTURE_IMAGES.asphalt;
 ---
 
 <BaseLayout
@@ -62,6 +61,9 @@ const road = LECTURE_IMAGES.asphalt;
           decoding="async"
         />
       </picture>
+      <!-- The same photo; only the road on the projected screen drives (Oded, 31.12.2026). -->
+      <video class="lp-hero-img loop-film" data-loop="lec-hero" data-wide="/videos/lecture/lecture-hero-wide.mp4" data-tall="/videos/lecture/lecture-hero-tall.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+      <button type="button" class="loop-pause" data-loop-pause="lec-hero" aria-label="עצירת הסרט" hidden>❚❚</button>
       <div class="lp-wrap lp-hero-in">
         <span class="lp-kick">{P.hero.kicker}</span>
         <h1 id="lp-title">{P.hero.titleA}{P.hero.titleB && <>{" "}<span class="lp-hero-sub">{P.hero.titleB}</span></>}</h1>
@@ -119,17 +121,12 @@ const road = LECTURE_IMAGES.asphalt;
 
     <!-- ג. נושאי ההרצאה: שלט הכוונה אחד -->
     <section class="lp-acts" aria-labelledby="lp-acts-title">
-      <img
-        class="lp-acts-img"
-        src={lectureSrc(road, "large")}
-        srcset={lectureSrcset(road)}
-        sizes="100vw"
-        width="640"
-        height={road.h640}
-        alt=""
-        loading="lazy"
-        decoding="async"
-      />
+      <!-- Real road footage (Pexels 29059432, EJ Merl). The road bar's pause button stops it too. -->
+      <picture>
+        <source media="(max-width: 767px)" srcset="/images/lecture/hills-tall.webp" />
+        <img class="lp-acts-img" src="/images/lecture/hills-wide.webp" width="1440" height="810" alt="" loading="lazy" decoding="async" />
+      </picture>
+      <video class="lp-acts-img loop-film" data-loop="lec-acts" data-wide="/videos/lecture/hills-wide.mp4" data-tall="/videos/lecture/hills-tall.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
       <div class="lp-wrap lp-acts-in" data-acts>
         <div class="lp-dir lp-acts-head">
           <h2 id="lp-acts-title">{P.acts.title}</h2>
@@ -170,6 +167,7 @@ const road = LECTURE_IMAGES.asphalt;
             clearInterval(timer);
             pause.textContent = stopped ? "▶" : "❚❚";
             pause.setAttribute("aria-label", stopped ? "הפעלת ההחלפה האוטומטית" : "עצירת ההחלפה האוטומטית");
+            document.dispatchEvent(new CustomEvent("ah:loop", { detail: { id: "lec-acts", stopped: stopped } }));
             if (!stopped && seen && !hold) timer = setInterval(function () { go((now + 1) % cards.length); }, 4500);
           }
           stops.forEach(function (s, k) { s.addEventListener("click", function () { stopped = true; go(k); plan(); }); });
@@ -186,7 +184,7 @@ const road = LECTURE_IMAGES.asphalt;
 
     <!-- ג2. מה לא תשמעו בהרצאה (עודד, 27.12.2026) -->
     <section class="lp-not" aria-labelledby="lp-not-title">
-      <div class="lp-wrap">
+      <div class="lp-wrap lp-not-in">
         <h2 id="lp-not-title" class="lp-t">{P.notHere.title}</h2>
         <p>{P.notHere.text}</p>
       </div>
@@ -194,12 +192,14 @@ const road = LECTURE_IMAGES.asphalt;
 
     <!-- ד. מה הצוות לוקח מחר בבוקר -->
     <section class="lp-sec" aria-labelledby="lp-tools-title">
-      <div class="lp-wrap">
-        <h2 id="lp-tools-title" class="lp-t">{P.tools.title}</h2>
-        <p class="lp-lead">{P.tools.lead}</p>
+      <div class="lp-wrap lp-ask">
+        <div class="lp-ask-head">
+          <h2 id="lp-tools-title" class="lp-t">{P.tools.title}</h2>
+          <p class="lp-lead">{P.tools.lead}</p>
+        </div>
         <ul class="lp-tools" role="list">
           {P.tools.items.map((t) => (
-            <li><span class="lp-arr" aria-hidden="true">←</span><div>{t}</div></li>
+            <li><span class="lp-arr" aria-hidden="true">←</span><span>{t}</span></li>
           ))}
         </ul>
       </div>
@@ -215,7 +215,7 @@ const road = LECTURE_IMAGES.asphalt;
       </div>
     </section>
 
-    <!-- ה. ציטוט (יוחלף בעתיד בסרטון) + מי מעביר את ההרצאה -->
+    <!-- ה. מי מעביר את ההרצאה: תמונה (תוחלף בעתיד בסרטון), טקסט, והציטוט כסיום -->
     <section class="lp-sec lp-sec--flush" aria-labelledby="lp-speaker-title">
       <div class="lp-wrap lp-split">
         <LectureQuoteMedia />
@@ -231,6 +231,7 @@ const road = LECTURE_IMAGES.asphalt;
             <li class="border-r-[3px] border-[#3F4A28] pr-3"><strong>מייסד ״על האספלט״:</strong> הפורטל שמאגד כ-200 מאמרים וכלים מעשיים שנולדו מהאתגרים האמיתיים של אנשי השטח.</li>
           </ul>
           <p class="lp-note">{P.speaker.note}</p>
+          <blockquote class="lp-quote">{P.quote.text}</blockquote>
           <p class="mt-4 m-0">
             <a
               href="/blog/why-i-built-the-field-sales-lecture/"
@@ -502,6 +503,10 @@ const road = LECTURE_IMAGES.asphalt;
   </script>
 </BaseLayout>
 
+<script>
+  import "../../scripts/loop-film";
+</script>
+
 <style>
   .lp {
     --lp-sign: var(--color-sign-blue);
@@ -563,10 +568,11 @@ const road = LECTURE_IMAGES.asphalt;
     .lp-hero-sub { font-size: 17px; margin-top: 3px; }
     .lp-hero-lead { font-size: 15px; margin-bottom: 12px; }
     .lp-km { display: none; }
+    .lp-hero .loop-pause { bottom: auto; top: 12px; }
   }
 
   /* sections */
-  .lp-sec { padding: 56px 0; }
+  .lp-sec { padding: 38px 0; }
   .lp-sec--flush { padding-top: 0; }
   .lp-t { font-size: clamp(28px, 5vw, 44px); line-height: 1.08; margin: 0 0 10px; font-weight: 900; }
   .lp-lead { font-size: 19px; color: #4b473f; max-width: 60ch; margin: 0 0 28px; }
@@ -632,17 +638,26 @@ const road = LECTURE_IMAGES.asphalt;
   #lp-more-title { color: #fff !important; text-wrap: balance; }
   .lp-more > p { margin: 10px; font-size: 20px; line-height: 1.6; color: #fff; }
   @media (max-width: 760px) { .lp-more { grid-template-columns: minmax(0, 1fr); } .lp-more > p { margin: 0 10px 10px; font-size: 18px; } }
-  .lp-not { padding: 52px 0; background: #f6efe2; border-top: 4px solid #b5533c; }
-  .lp-not p { margin: 12px 0 0; max-width: 40ch; font-size: clamp(20px, 2.8vw, 28px); line-height: 1.45; font-weight: 600; color: #2b331b; text-wrap: pretty; }
-  .lp-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
-  .lp-tools li { display: grid; grid-template-columns: 40px 1fr; gap: 12px; padding: 14px 0; border-top: 2px solid #c7d0dd; font-size: 18px; }
+  .lp-not { padding: 36px 0; background: #f6efe2; border-top: 4px solid #b5533c; }
+  #lec-main .lp-not p { margin: 0; font-size: clamp(21px, 2.5vw, 30px) !important; line-height: 1.45; font-weight: 600; color: #2b331b; text-wrap: pretty; }
+  .lp-not-in { display: grid; gap: 10px 56px; }
+  .lp-ask .lp-lead { margin-bottom: 18px; }
+  .lp-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 0 32px; margin: 0; padding: 0; list-style: none; }
+  #lec-main .lp-tools li { display: grid; grid-template-columns: 30px 1fr; gap: 10px; padding: 18px 0; border-top: 2px solid #d3d6c4; font-size: 21px !important; line-height: 1.45; font-weight: 600; color: #1b1d21; text-wrap: pretty; }
+  @media (min-width: 960px) {
+    .lp-not-in { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+    .lp-not-in .lp-t { margin: 0; }
+    .lp-ask { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 56px; align-items: start; }
+    .lp-ask-head { position: sticky; top: 110px; }
+  }
   .lp-arr { color: var(--lp-sign); font-weight: 800; font-size: 24px; line-height: 1.2; }
 
   /* ה. speaker */
   .lp-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 28px; align-items: start; }
   .lp-ind { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; padding: 0; list-style: none; }
   .lp-ind li { background: var(--lp-sign); color: #fff; border-radius: 6px; padding: 4px 12px; font-weight: 700; }
-  .lp-note { margin: 0 0 14px; }
+  .lp-note { margin: 14px 0; }
+  #lec-main .lp-quote { margin: 20px 0 4px; font-size: clamp(25px, 3vw, 34px) !important; line-height: 1.2; font-weight: 900; color: #3f4a28; text-wrap: balance; }
 
   /* ו. form */
   .lp-cta { background: var(--lp-sign); color: #fff; padding: 56px 0; scroll-margin-top: 80px; }

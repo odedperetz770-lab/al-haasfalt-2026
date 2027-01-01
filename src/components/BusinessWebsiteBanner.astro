@@ -1,8 +1,9 @@
 ---
 /**
  * "אתר תדמית לעסק" banner (Oded, 28.12.2026: the service must stand out on the site).
- * Five shots from the openings of our demo sites, one second each. Plays once when it comes into view and rests on
- * the last frame (under 5 seconds, so no pause button is needed). Renders nothing while BW_LISTED is false.
+ * Five shots from the openings of our demo sites, about 2.5 seconds each, in a seamless loop while on screen
+ * (Oded, 31.12.2026: it used to play once and freeze). The pause button is a sibling of the link, never inside it.
+ * Renders nothing while BW_LISTED is false.
  */
 import { BW_LISTED, BW_PATH, OFFER } from "../data/business-website";
 interface Props { headingTag?: "h2" | "h3"; }
@@ -10,28 +11,31 @@ const { headingTag: H = "h2" } = Astro.props;
 ---
 
 {BW_LISTED && (
+  <div class="bwb-wrap">
   <a href={BW_PATH} class="bwb">
-    <video class="bwb-film" data-bwb muted playsinline preload="none" poster="/images/business-website/banner.webp" data-src="/videos/business-website/banner.mp4" width="1280" height="600" aria-hidden="true" tabindex="-1"></video>
+    <picture>
+      <source media="(max-width: 767px)" srcset="/images/business-website/banner-tall.webp" />
+      <img class="bwb-film" src="/images/business-website/banner-wide.webp" alt="" width="1440" height="810" loading="lazy" decoding="async" />
+    </picture>
+    <video class="bwb-film loop-film" data-loop="bwb" data-wide="/videos/business-website/banner-wide.mp4" data-tall="/videos/business-website/banner-tall.mp4" muted loop playsinline preload="none" width="1440" height="810" aria-hidden="true" tabindex="-1"></video>
     <span class="bwb-body">
       <H class="bwb-title">אתר תדמית, לך או לעסק שלך</H>
       <span class="bwb-price"><strong>{OFFER.basePrice.toLocaleString("he-IL")} ₪</strong> מחיר סופי, עם סרט פתיחה, דומיין ואחסון לשנתיים.</span>
       <span class="bwb-btn">לראות אתרים לדוגמה</span>
     </span>
   </a>
+  <button type="button" class="loop-pause" data-loop-pause="bwb" aria-label="עצירת הסרט" hidden>❚❚</button>
+  </div>
 )}
 
 <script>
-  import { setVideo } from "../scripts/video-source";
-  if (matchMedia("(prefers-reduced-motion: no-preference)").matches)
-    document.querySelectorAll<HTMLVideoElement>("[data-bwb]").forEach((v) => {
-      const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); setVideo(v, v.dataset.src!).then(() => v.play()).catch(() => {}); } }, { threshold: 0.45 });
-      io.observe(v);
-    });
+  import "../scripts/loop-film";
 </script>
 
 <style is:global>
+  .bwb-wrap { position: relative; }
   #main-content a.bwb { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: 520px; overflow: hidden; border-radius: 12px; background: #21110b; color: #fffaf0; text-decoration: none; text-align: right; box-shadow: 0 16px 34px -18px rgba(28, 34, 18, 0.6); }
-  .bwb-film { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 35% 50%; }
+  .bwb-film { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
   .bwb::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(0deg, rgba(20, 9, 5, 0.92) 12%, rgba(20, 9, 5, 0.55) 50%, rgba(20, 9, 5, 0.05) 85%); }
   .bwb-body { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 24px 22px 28px; }
   #main-content .bwb-title { margin: 0; max-width: 8.5ch; font-size: clamp(50px, 6.6vw, 88px); line-height: 0.95; letter-spacing: -0.02em; font-weight: 900; color: #fffaf0 !important; }
