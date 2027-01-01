@@ -31,15 +31,10 @@ test("keyboard path into the open services dropdown: Tab from the button, Shift+
   assert.ok(block.includes("setFlagshipOpen(false)"), "Tab out of the last link closes the panel");
 });
 
-test("hub buttons 'להגהה וליטוש' and 'למחולל מאמרים': explicit white text and arrow, no amber text classes", () => {
+test("hub cards 'להגהה וליטוש' and 'למחולל מאמרים': light text on olive, no amber text classes", () => {
   const s = read("src/pages/services/index.astro");
-  for (const label of ["להגהה וליטוש", "למחולל מאמרים"]) {
-    const i = s.indexOf(`<span class="text-white">${label}</span>`);
-    assert.ok(i > 0, `${label}: white label`);
-    const pill = s.slice(s.lastIndexOf("<span class=", i - 1), s.indexOf("</span>", i) + 200);
-    assert.ok(pill.includes("text-white") && !/text-amber-\d+/.test(pill), `${label}: no amber text class in the pill`);
-    assert.match(s.slice(i, i + 250), /<span class="text-white" aria-hidden="true">\s*←\s*<\/span>/, `${label}: white arrow`);
-  }
+  for (const label of ["להגהה וליטוש", "למחולל מאמרים"]) assert.ok(s.includes(`cta: "${label}"`), `${label}: missing`);
+  assert.ok(!/text-amber-\d+/.test(s) && s.includes("background: var(--olive); color: #fffbf4"));
 });
 
 test("no global fix: the amber tokens in global.css are unchanged", () => {

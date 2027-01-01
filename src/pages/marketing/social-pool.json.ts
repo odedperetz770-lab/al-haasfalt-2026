@@ -177,12 +177,15 @@ export const GET: APIRoute = async () => {
     if (isPausedTopic({ title: post.data.title, url })) continue;
 
     const rawPillar = getPostPillar({
+      id: slug,
       title: post.data.title,
       category: (post.data as { category?: string }).category,
       labels: post.data.labels,
       body: post.body,
     });
-    const pillar: "field" | "ceramics" | "legal" = rawPillar === "sales" ? "field" : rawPillar;
+    // The hidden document articles are not promoted (Oded, 1.1.2027).
+    if (rawPillar === "legal") continue;
+    const pillar: "field" | "ceramics" | "legal" = rawPillar === "sales" || rawPillar === "general" ? "field" : rawPillar;
 
     const cleanTitle = sanitizeSocialText(post.data.title);
     const summary = postSummary(post.body ?? "", post.data.title);
@@ -192,9 +195,7 @@ export const GET: APIRoute = async () => {
     const tags =
       pillar === "ceramics"
         ? "#קרמיקה #אריחי_פורצלן #על_האספלט"
-        : pillar === "legal"
-          ? "#זכויות_עובדים #צרכנות #על_האספלט"
-          : "#מכירות_שטח #סוכני_שטח #מכירותB2B #על_האספלט";
+        : "#מכירות_שטח #סוכני_שטח #מכירותB2B #על_האספלט";
 
     const leadText = summary ? `${cleanTitle}\n\n${summary}` : cleanTitle;
 

@@ -32,9 +32,9 @@ test("porcelain hub share card is a 1200x630 JPEG under 150KB", async () => {
 });
 
 test("hub is linked from the blog list and from ceramics posts", () => {
-  assert.match(read("src/pages/blog/[...page].astro"), /href="\/blog\/porcelain\/"[^>]*>לעמוד קרמיקה ופורצלן ←/);
+  assert.match(read("src/pages/blog/[...page].astro"), /href="\/blog\/porcelain\/"[^>]*>לעמוד הפורצלן ←/);
   const layout = read("src/layouts/BlogLayout.astro");
-  assert.match(layout, /pillar === "ceramics"[\s\S]{0,200}\/blog\/porcelain\/[^<]*>לעמוד קרמיקה ופורצלן ←/);
+  assert.match(layout, /pillar === "ceramics"[\s\S]{0,200}\/blog\/porcelain\/[^<]*>לעמוד הפורצלן ←/);
 });
 
 test("hub is filtered out of the sitemap (noindex, follow per SEO upgrade)", async () => {

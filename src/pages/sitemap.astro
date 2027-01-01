@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { getAllPosts, getPostSlug } from "../lib/posts";
+import { getVisiblePosts, getPostSlug } from "../lib/posts";
 import { BLOG_DUPLICATE_CANONICAL } from "../lib/seo-content";
 import {
   BLOG_HUB_SECTION,
@@ -9,11 +9,12 @@ import {
   SITE_SECTION,
   TOOL_SECTION,
 } from "../lib/indexable-site";
+import { isQuietPath } from "../config/site-areas";
 
-const allPosts = await getAllPosts();
+const allPosts = await getVisiblePosts();
 const posts = allPosts.filter((p) => !BLOG_DUPLICATE_CANONICAL[getPostSlug(p)]);
 const articleLinks = posts.map((p) => ({ href: `/blog/${getPostSlug(p)}/`, title: p.data.title }));
-const blogPageSize = 18;
+const blogPageSize = 21;
 const lastBlogPage = Math.max(1, Math.ceil(posts.length / blogPageSize));
 const blogPagination =
   lastBlogPage > 1
@@ -29,12 +30,12 @@ const groups = [
   { title: "כלים", items: TOOL_SECTION },
   { title: "בלוג — כניסה", items: [...BLOG_HUB_SECTION, ...blogPagination] },
   { title: `מאמרים (${articleLinks.length})`, items: articleLinks },
-];
+].map((g) => (g.title.startsWith("מאמרים") ? g : { ...g, items: g.items.filter((i) => !isQuietPath(i.href)) })); // document services: XML sitemap only (Oded, 1.1.2027)
 ---
 
 <BaseLayout
   title="מפת האתר | על האספלט"
-  description="רשימת כל דפי אתר על האספלט: קורות חיים, תביעות קטנות, מסמכים, כלים חינמיים ומאמרי הבלוג, במקום אחד."
+  description="רשימת כל דפי אתר על האספלט: הרצאה, קורות חיים, אתרי תדמית, כלים חינמיים ומאמרי הבלוג, במקום אחד."
 >
   <section class="force-light bg-primary-dark text-text-light py-8 sm:py-10 border-b">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-right">

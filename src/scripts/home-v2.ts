@@ -1,16 +1,11 @@
 /**
- * Home v2 behaviour (19.12.2026): field/legal switch, slider, menu, scroll reveal.
+ * Home v2 behaviour: slider, menu, scroll reveal. The field/legal switch was removed on 1.1.2027 (Oded).
  * Plain DOM, no libraries. Everything respects prefers-reduced-motion.
  */
-type World = "field" | "legal";
-
-const STORAGE_KEY = "ah-world";
 const INTERVAL = 5000;
 const TOUCH_RESUME = 4000;
 const root = document.documentElement;
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-const currentWorld = (): World => (root.getAttribute("data-world") === "legal" ? "legal" : "field");
 
 /* ── Slider ───────────────────────────────────────────── */
 class Slider {
@@ -144,49 +139,6 @@ document.addEventListener("visibilitychange", refreshSliders);
 reduced.addEventListener?.("change", refreshSliders);
 refreshSliders();
 
-/* ── Field / legal switch ─────────────────────────────── */
-const switchBtns = [...document.querySelectorAll<HTMLButtonElement>("[data-world-btn]")];
-const announce = document.querySelector<HTMLElement>("[data-hv-announce]");
-
-function syncSwitch(w: World) {
-  switchBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.worldBtn === w)));
-  // Stage 2.2: hidden world blocks carry aria-hidden + inert so assistive tech & keyboard skip them.
-  document.querySelectorAll<HTMLElement>("[data-world-only]").forEach((el) => {
-    const hidden = el.dataset.worldOnly !== w;
-    if (hidden) {
-      el.setAttribute("aria-hidden", "true");
-      el.inert = true;
-    } else {
-      el.removeAttribute("aria-hidden");
-      el.inert = false;
-    }
-  });
-}
-
-function setWorld(w: World) {
-  if (w === currentWorld()) return;
-  // Keep the reader where they are: the swapped blocks have about the same height, and the browser's
-  // scroll anchoring would otherwise jump when its anchor element is hidden.
-  const y = window.scrollY;
-  root.setAttribute("data-world", w);
-  window.scrollTo({ top: y, behavior: "instant" as ScrollBehavior });
-  try { localStorage.setItem(STORAGE_KEY, w); } catch { /* private mode: the choice lasts for this page only */ }
-  syncSwitch(w);
-  sliders.forEach((s) => (s.visible() ? s.reset() : s.schedule()));
-  // Blocks of the new world that were hidden may already be on screen: show them without waiting.
-  document.querySelectorAll<HTMLElement>(`[data-world-only="${w}"] .hv-reveal, [data-world-only="${w}"].hv-reveal`).forEach((el) => {
-    const r = el.getBoundingClientRect();
-    if (r.top < window.innerHeight && r.bottom > 0) el.classList.add("is-in");
-  });
-  if (announce) announce.textContent = w === "legal" ? "מוצג עכשיו: ליגל" : "מוצג עכשיו: שטח";
-}
-
-syncSwitch(currentWorld());
-switchBtns.forEach((b) => b.addEventListener("click", () => setWorld(b.dataset.worldBtn === "legal" ? "legal" : "field")));
-window.addEventListener("storage", (e) => {
-  if (e.key === STORAGE_KEY) setWorld(e.newValue === "legal" ? "legal" : "field");
-});
-
 /* ── Menu ─────────────────────────────────────────────── */
 const header = document.querySelector<HTMLElement>("[data-hv-header]");
 const menuBtn = document.querySelector<HTMLButtonElement>("[data-hv-menu-btn]");
@@ -209,9 +161,7 @@ document.addEventListener("keydown", (e) => {
   }
 });
 menu?.addEventListener("click", (e) => {
-  // The "לשירותי ליגל / לשירותי שטח" link swaps the world in place, so the menu stays open (BaseLayout handles it).
-  const a = (e.target as HTMLElement).closest("a");
-  if (a && !a.hasAttribute("data-world-switch")) setMenu(false);
+  if ((e.target as HTMLElement).closest("a")) setMenu(false);
 });
 
 /* ── Scroll reveal, once per element ──────────────────── */
@@ -239,7 +189,7 @@ if (!root.classList.contains("hv-js") || !("IntersectionObserver" in window)) {
     href: string; title: string; cover960: string; cover320: string;
     alt: string; excerpt: string; date: string; iso: string; minutes: number;
   };
-  let pool: Record<World, PoolStory[]>;
+  let pool: { field: PoolStory[] };
   try { pool = JSON.parse(poolEl.textContent); } catch { return; }
 
   const shuffle = <T,>(arr: T[]): T[] => {
@@ -251,11 +201,11 @@ if (!root.classList.contains("hv-js") || !("IntersectionObserver" in window)) {
     return a;
   };
 
-  for (const w of ["field", "legal"] as World[]) {
-    const items = pool[w];
-    if (!Array.isArray(items) || items.length <= 5) continue;
-    const section = document.querySelector<HTMLElement>(`section[aria-labelledby="hv-stories-${w}"]`);
-    if (!section) continue;
+  {
+    const items = pool.field;
+    if (!Array.isArray(items) || items.length <= 5) return;
+    const section = document.querySelector<HTMLElement>('section[aria-labelledby="hv-stories-field"]');
+    if (!section) return;
     const picked = shuffle(items).slice(0, 5);
     const [lead, ...rest] = picked;
 

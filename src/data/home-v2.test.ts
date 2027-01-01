@@ -35,21 +35,14 @@ for (const w of worlds) {
   }
 }
 
-// 3. The flagship services of both wings are on the home page (order by Oded, 27.12.2026),
-//    and every per-world block below them is keyed for the CSS filter.
-for (const flagshipHref of ["/services/lectures/", "/services/cv/", "/database/", "/tools/interview-questions/", "/shetach/jobs/", "/services/small-claim-filing/", "/services/driver-shield/"]) {
-  assert(page.includes(`"${flagshipHref}"`), `home-v2: flagship pillar ${flagshipHref} missing from index.astro`);
+// 3. The home page is field only (Oded, 1.1.2027): the lead services are on it, no document service is.
+for (const href of ["/services/lectures/", "/services/cv/", "/database/", "/tools/interview-questions/", "/shetach/jobs/"]) {
+  assert(page.includes(`"${href}"`), `home-v2: ${href} missing from index.astro`);
+}
+for (const s of ALL_SERVICES.filter((x) => x.world === "legal")) {
+  assert(!page.includes(`"${s.href}"`), `home-v2: document service ${s.href} is on the home page`);
 }
 assert(page.includes("<CrossroadsBanner />"), "home-v2: crossroads banner missing from index.astro");
-const mustBeKeyed: [string, RegExp][] = [
-  ["all-services group", /<div class="hv-all__group"[^>]*>/g],
-  ["stories section", /<section\s+class="compact-block hv-section hv-wrap"\s+data-world-only=\{w\}[^>]*>/g],
-];
-for (const [name, re] of mustBeKeyed) {
-  const hits = page.match(re) ?? [];
-  assert(hits.length > 0, `home-v2: no ${name} found in index.astro`);
-  for (const h of hits) assert(/data-world-only=\{w\}/.test(h), `home-v2: ${name} is not filtered by world: ${h}`);
-}
 
 // 4. The filter hides (display:none), not reorders.
 assert(

@@ -1,8 +1,8 @@
 import type { APIRoute } from "astro";
-import { getAllPosts, getCoverImage, getPostSlug, getUniqueCoverImages } from "../lib/posts";
+import { getVisiblePosts, pillarOf, getCoverImage, getPostSlug, getUniqueCoverImages } from "../lib/posts";
 import { BLOG_DUPLICATE_CANONICAL } from "../lib/blog-duplicates";
 import { getSeoDescription } from "../lib/seo-content";
-import { getPostPillar, getPillarBadge } from "../lib/blog-categories";
+import { getPillarBadge } from "../lib/blog-categories";
 
 // Full-site search index for the blog's client-side search - the paginated
 // listing page only ever has ~18 posts in the DOM at once, which isn't
@@ -10,24 +10,13 @@ import { getPostPillar, getPillarBadge } from "../lib/blog-categories";
 // post's title, excerpt (from the actual body), and labels in one fetch.
 export const GET: APIRoute = async () => {
   // Duplicates of another article stay out, so the numbers match the blog page.
-  const posts = (await getAllPosts()).filter((p) => !BLOG_DUPLICATE_CANONICAL[getPostSlug(p)]);
-  const pillars = new Map<string, "sales" | "legal" | "ceramics">();
-  for (const post of posts) {
-    pillars.set(
-      getPostSlug(post),
-      getPostPillar({
-        title: post.data.title,
-        category: (post.data as { category?: string }).category,
-        labels: post.data.labels,
-        body: post.body,
-      }),
-    );
-  }
+  const posts = (await getVisiblePosts()).filter((p) => !BLOG_DUPLICATE_CANONICAL[getPostSlug(p)]);
+  const pillars = new Map(posts.map((post) => [getPostSlug(post), pillarOf(post)]));
 
   // Assign balanced non-repeating covers per pillar so switching to "מכירות שטח"
   // never shows duplicate photos side by side.
   const coverBySlug = new Map<string, string>();
-  for (const pillarKey of ["sales", "legal", "ceramics"] as const) {
+  for (const pillarKey of ["sales", "ceramics", "general"] as const) {
     const group = posts.filter((p) => pillars.get(getPostSlug(p)) === pillarKey);
     const assigned = getUniqueCoverImages(group);
     for (const [slug, src] of assigned) coverBySlug.set(slug, src);

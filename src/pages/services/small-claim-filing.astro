@@ -530,6 +530,7 @@ import LineIcon from "../../components/LineIcon.astro";
 </script>
 <script>
   import { extractResumeText } from "../../lib/resume-extract-client";
+  import { appendClaimDetails, showFieldError } from "../../lib/small-claim-carry-over";
 
   let accumulatedFiles: File[] = [];
 
@@ -661,31 +662,29 @@ import LineIcon from "../../components/LineIcon.astro";
       showStatus('חסר שדה חובה: ' + missingFld.label + '. נא למלא אותו כדי להמשיך.', 'error');
       const targetEl = (missingFld as any).queryEl || missingFld.el;
       if (targetEl) {
-        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        try { targetEl.focus(); } catch (_) {}
-        const clearErr = () => {
-          statusEl?.classList.add('hidden');
-          targetEl.removeEventListener('input', clearErr);
-          targetEl.removeEventListener('change', clearErr);
-        };
-        targetEl.addEventListener('input', clearErr);
-        targetEl.addEventListener('change', clearErr);
+        showFieldError(targetEl, 'צריך למלא את השדה הזה כדי להמשיך.');
+        const clearErr = () => statusEl?.classList.add('hidden');
+        targetEl.addEventListener('input', clearErr, { once: true });
+        targetEl.addEventListener('change', clearErr, { once: true });
       }
       return;
     }
     const amountNum = Number(amountEl.value);
     if (!Number.isFinite(amountNum) || amountNum < 1) {
       showStatus('נא למלא סכום תביעה תקין.', 'error');
+      showFieldError(amountEl, 'נא למלא סכום תביעה תקין.');
       return;
     }
     const ceiling = Number(amountEl.max);
     if (Number.isFinite(ceiling) && amountNum > ceiling) {
       showStatus('הסכום חורג מתקרת תביעות קטנות לשנת 2026. אפשר להפחית או לבחור ערכאה אחרת (לא ייעוץ משפטי).', 'error');
+      showFieldError(amountEl, 'הסכום חורג מתקרת תביעות קטנות לשנת 2026. אפשר להפחית או לבחור ערכאה אחרת (לא ייעוץ משפטי).');
       return;
     }
     const selfHelpAckEl = document.getElementById('sc-self-help-ack');
     if (!(selfHelpAckEl instanceof HTMLInputElement) || !selfHelpAckEl.checked) {
       showStatus('יש לסמן את תיבת האישור (כלי לעזרה עצמית, תקנון ומדיניות פרטיות).', 'error');
+      if (selfHelpAckEl) showFieldError(selfHelpAckEl, 'יש לסמן את תיבת האישור (כלי לעזרה עצמית, תקנון ומדיניות פרטיות).');
       return;
     }
 
@@ -695,6 +694,7 @@ import LineIcon from "../../components/LineIcon.astro";
 
     if (accumulatedFiles.length === 0 && !hasLinks && !hasTranscript && !hasFreeText) {
       showStatus('נא לצרף ראיות (מסמכים / צילומים מהמצלמה), קישור, תמלול, או לפרט את סיפור המקרה בתיאור המחלוקת.', 'error');
+      showFieldError(freeTextEl, 'נא לצרף ראיות (מסמכים / צילומים מהמצלמה), קישור, תמלול, או לפרט את סיפור המקרה בתיאור המחלוקת.');
       return;
     }
 
@@ -716,6 +716,7 @@ import LineIcon from "../../components/LineIcon.astro";
     const venueBasis = document.getElementById('sc-court-venue-basis') as HTMLSelectElement | null;
     if (venueBasis) formData.append('courtVenueBasis', venueBasis.value || '');
     formData.append('freeText', freeTextEl.value || '');
+    appendClaimDetails(formData);
     formData.append('documentLanguage', (window as any).getDocumentLanguage?.() || 'he');
     formData.append('transcriptText', transcriptEl?.value || '');
     formData.append('linksText', linksEl?.value || '');

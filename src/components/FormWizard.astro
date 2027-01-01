@@ -394,8 +394,14 @@
       );
       missingHidden.forEach((el) => {
         const box = el.parentElement!;
-        const prevLabel = box.closest("div")?.querySelector("label")?.textContent?.replace(/[*:]/g, "").trim() ||
-                          box.getAttribute("aria-label") || "";
+        // The label may wrap the picker itself ("יום" around a select): read only its own words, never the options.
+        const ownText = (el?: Element | null) => {
+          const copy = el?.cloneNode(true) as Element | undefined;
+          copy?.querySelectorAll("select, input, option, button").forEach((x) => x.remove());
+          return copy?.textContent?.replace(/[*:]/g, "").replace(/\s+/g, " ").trim() || "";
+        };
+        const isDate = !!box.querySelector("select[id$='-day']");
+        const prevLabel = isDate ? "יום, חודש ושנה" : (ownText(box.closest("div")?.querySelector("label")) || box.getAttribute("aria-label") || "");
         const msg = document.createElement("p");
         msg.className = "fw-err";
         msg.setAttribute("role", "alert");

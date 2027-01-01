@@ -1,5 +1,5 @@
 /**
- * Home page v2 (design command v2, 19.12.2026): the field (שטח) / legal (ליגל) home.
+ * Home page v2 (design command v2, 19.12.2026): the field (שטח) / documents home.
  *
  * Content rule (CLAUDE.md fixed rule 4): every title and one-liner below is copied from text
  * that is already on the site, nothing new was written:
@@ -46,7 +46,7 @@ const H = (name: string, alt: string): HomeImage => ({ src: `/images/home/v2/car
 export const WORLD_COPY: Record<World, { label: string; line: string; home: string; homeLabel: string }> = {
   // junction sign titles/subtitles
   field: { label: "שטח", line: "עבודה, קורות חיים, גיוס והרצאה", home: "/shetach/", homeLabel: "אספלט שטח" },
-  legal: { label: "ליגל", line: "דוחות, תביעות, מכתבים וחוזים", home: "/legal/", homeLabel: "אספלט ליגל" },
+  legal: { label: "מסמכים", line: "דוחות, תביעות, מכתבים וחוזים", home: "/legal/", homeLabel: "מסמכים ושירותים מיוחדים" },
 };
 
 const slide = (k: string, alt: string) => ({
@@ -95,7 +95,7 @@ export const ALL_SERVICES: HomeService[] = [
   { world: "field", href: "/documents/articles/", title: "כל מאמר ומאמר", line: "מאמר לבלוג לפי נישה", image: S("recording", "טלפון ומחברת פתוחה על שולחן כתיבה") },
   { world: "field", href: "/documents/proofreading/", title: "הגהה וליטוש ניסוחים", line: "שיפור בהירות, דיוק ומבנה לטקסט קיים לפני שליחה.", image: S("proofreading", "עמוד מודפס בעריכה עם עט, ליד ספל קפה") },
   { world: "field", href: "/blog/", title: "ידע ומאמרים מהשטח", line: "מדריכים מעשיים במכירות שטח, חוזים וניהול טריטוריה.", image: { src: "/images/blog/nano/coffee-break-field-day-blog-640.webp", alt: "הפסקת קפה באמצע יום עבודה בשטח" } },
-  // ── ליגל ──
+  // ── documents (quiet, only behind the footer link) ──
   { world: "legal", href: "/services/small-claim-filing/", title: "הגשת תביעה קטנה", line: "ניסוח טיוטת כתב תביעה מסודרת לפי סעיפים ונספחים.", image: S("small-claim", "מסמכים ותיקייה על שולחן לקראת הגשת תביעה קטנה") },
   { world: "legal", href: "/services/statement-of-defense/", title: "כתב הגנה בתביעה קטנה", line: "מענה מסודר ומנומק כנתבע בתוך חלון 30 הימים.", image: S("defense", "ידיים מחזיקות מכתב ומעטפה ליד שולחן") },
   { world: "legal", href: "/services/driver-shield/", title: "מגן נהג", line: "ערעור, המרה לאזהרה או בקשה להישפט בדוח תנועה וחניה.", image: S("parking", "דוח חניה מתחת למגב של רכב חונה ברחוב אבן") },

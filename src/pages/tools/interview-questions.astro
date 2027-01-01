@@ -6,7 +6,7 @@ import ServicePhoto from "../../components/ServicePhoto.astro";
 import Hero from "../../components/Hero.astro";
 import ServicePurposeBox from "../../components/ServicePurposeBox.astro";
 import { QUESTION_BANK } from "../../data/question-bank";
-import { getAllPosts, getPostSlug, pickRelatedPosts } from "../../lib/posts";
+import { getVisiblePosts, getPostSlug, pickRelatedPosts } from "../../lib/posts";
 import "../../styles/pilot-theme.css";
 
 // More practice after the 10 core questions: the question bank by topic, each topic with the blog articles that cover it.
@@ -20,7 +20,7 @@ const TOPIC_NEEDLES: Record<string, string[]> = {
   strategy: ["אסטרטגיה", "תכנון", "יעדים"],
   relationship: ["אמון", "לקוחות", "קשר"],
 };
-const allPosts = await getAllPosts();
+const allPosts = await getVisiblePosts();
 const extraTopics = Object.entries(
   QUESTION_BANK.reduce<Record<string, typeof QUESTION_BANK>>((acc, q) => ((acc[q.category] ??= []).push(q), acc), {}),
 ).map(([cat, items]) => ({

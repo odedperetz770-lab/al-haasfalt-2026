@@ -246,7 +246,7 @@ const STAGE3_COPY_AR = {
         <div id="cv-step-badge-3" class="w-10 h-10 rounded-full flex items-center justify-center font-black text-sm transition-all duration-200 bg-slate-100 text-slate-400 border border-slate-300">
           3
         </div>
-        <span id="cv-step-text-3" class="text-xs sm:text-sm font-semibold text-slate-400">מיומנויות ואישור</span>
+        <span id="cv-step-text-3" class="text-xs sm:text-sm font-semibold text-slate-400">שפות, שירות ואישור</span>
       </button>
     </div>
   </div>
@@ -271,11 +271,10 @@ const STAGE3_COPY_AR = {
     <div id="cv-col-form" class="w-full md:col-span-6 lg:col-span-6 space-y-6">
       <FormAutosave target="#cv-polish-form" />
       <form id="cv-polish-form" data-default-track={defaultTrack} class="flex flex-col gap-6 bg-white rounded-[9px] border border-slate-200 p-5 sm:p-7 shadow-sm">
-        <DocumentLanguageSelector withEnglish biLabel="עברית + English" />
-        <div id="cvp-lang-note" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950" role="status">
-          שדרוג קורות חיים קיימים מופק בעברית. לקורות חיים באנגלית, בערבית או בשתי שפות, בונים אותם בשירות
-          <a id="cvp-lang-link" href="/services/cv-custom/" class="font-black underline">קורות חיים חדשים / מותאם למשרה</a>, עם תרגום מקצועי ותצוגה מקדימה.
-        </div>
+        <details class="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2">
+          <summary class="min-h-[44px] py-2.5 text-sm font-bold text-slate-800 cursor-pointer">המסמך יופק בעברית. צריך שפה אחרת?</summary>
+          <DocumentLanguageSelector withEnglish biLabel="עברית + English" />
+        </details>
         
         <!-- ================= STEP 1: פרטים אישיים, פרטי קשר וכותרת מקצועית ================= -->
         <div data-step-panel="1" class="flex flex-col gap-6">
@@ -303,12 +302,12 @@ const STAGE3_COPY_AR = {
               <p id="cvp-file-name" class="hidden" style="display:none"></p>
               <div id="cvp-success-feedback" class="hidden"></div>
             </div>
+            <p id="cvp-file-error" role="alert" class="hidden mt-2 text-sm font-bold text-rose-700"></p>
             <!-- TODO: תוכן ממתין לאישור עודד: הודעות פרטיות ליד העלאת קובץ ותמונה (21.11.2026) -->
             <p id="cvp-file-privacy" class="text-xs text-slate-600">אחרי השליחה הקובץ והטקסט נשלחים לשרת שלנו ולשירות בינה מלאכותית חיצוני, רק כדי להפיק את קורות החיים. כדאי לא לכלול מידע אישי שלא נחוץ למשרה (למשל מספר זהות). מה נשמר ומתי נמחק: <a href="/privacy/" target="_blank" rel="noopener noreferrer" class="font-bold underline">מדיניות הפרטיות</a>.</p>
             <FieldHint kind="upload" text={`העלו קובץ קיים (PDF או Word, עד ${maxMb}MB) או בנו מאפס למטה.`} example="למשל: cv-shetach.pdf" />
             <p class="text-xs text-slate-600">אין לכם קובץ? <a href="/tools/resume-builder/" class="font-bold text-[var(--color-sign-blue-dark)] underline underline-offset-2">בונים קורות חיים מאפס</a></p>
             <HowToUpload />
-            <p id="cvp-file-error" class="hidden mt-2 text-xs font-medium text-rose-600"></p>
             <p id="cvp-parse-status" role="status" aria-live="polite" class="hidden mt-2 text-xs font-bold text-[#5B6B3A]"></p>
           </div>
 
@@ -379,9 +378,9 @@ const STAGE3_COPY_AR = {
                 <input type="text" id="cvp-role" name="desiredRole" required placeholder="למשל: סוכן מכירות שטח B2B / סמנכ״ל מכירות" class={fieldClass} />
               </div>
               <div>
-                <label for="cvp-area" class="block text-xs font-bold text-gray-700 mb-1.5">אזור עבודה מועדף *</label>
-                <select id="cvp-area" name="workArea" required class={fieldClass}>
-                  <option value="" disabled selected>בחרו אזור עבודה</option>
+                <label for="cvp-area" class="block text-xs font-bold text-gray-700 mb-1.5">אזור עבודה מועדף <span data-area-mark>{defaultTrack === "field_agent" ? "*" : "(רשות)"}</span></label>
+                <select id="cvp-area" name="workArea" required={defaultTrack === "field_agent"} class={fieldClass}>
+                  <option value="" selected>בחרו אזור עבודה</option>
                   {workAreas.map((area) => <option value={area}>{area}</option>)}
                 </select>
               </div>
@@ -420,7 +419,7 @@ const STAGE3_COPY_AR = {
               שלב 2: ניסיון תעסוקתי ויעדי שטח
             </h3>
             <p class="text-xs text-slate-500">
-              פרטו את מקומות העבודה והיעדים המסחריים. תיאורי התפקידים וההישגים ישתלבו אוטומטית בדף ה-A4.
+              מקומות עבודה. בדקו את מה שמילאנו מהקובץ ותקנו אם צריך.
             </p>
           </div>
 
@@ -429,7 +428,7 @@ const STAGE3_COPY_AR = {
             <div class="flex items-center justify-between">
               <h4 class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-[#BDBAB2]"></span>
-                היסטוריה תעסוקתית (סדר כרונולוגי)
+                מקומות עבודה
               </h4>
               <button type="button" id="cvp-add-work" class="min-h-[44px] text-xs font-bold text-[#222120] hover:text-[#BDBAB2] transition flex items-center gap-1 cursor-pointer">
                 <span>➕</span>
@@ -447,7 +446,7 @@ const STAGE3_COPY_AR = {
                 </div>
                 <div class="grid sm:grid-cols-2 gap-3.5">
                   <div>
-                    <label for="f-cvpolishform-2" class="block text-xs font-bold text-gray-700 mb-1">מקום / מעסיק *</label>
+                    <label for="f-cvpolishform-2" class="block text-xs font-bold text-gray-700 mb-1">מקום / מעסיק <span data-employer-mark>*</span></label>
                     <input id="f-cvpolishform-2" type="text" name="whWorkplace" required maxlength="150" placeholder="שם החברה המעסיקה" class={fieldClass} />
                   </div>
                   <div>
@@ -455,7 +454,7 @@ const STAGE3_COPY_AR = {
                     <input id="f-cvpolishform-3" type="text" name="whRoleTitle" maxlength="120" placeholder="למשל: סוכן מכירות שטח / מנהל אזור" class={fieldClass} />
                   </div>
                 </div>
-                <div class="grid sm:grid-cols-3 gap-3.5">
+                <div class="grid grid-cols-2 gap-3.5">
                   <div>
                     <label for="f-cvpolishform-4" class="block text-xs font-bold text-gray-700 mb-1">משנת</label>
                     <input id="f-cvpolishform-4" type="text" name="whFromYear" inputmode="numeric" maxlength="12" placeholder="2020" class={fieldClass} />
@@ -464,14 +463,6 @@ const STAGE3_COPY_AR = {
                     <label for="f-cvpolishform-5" class="block text-xs font-bold text-gray-700 mb-1">עד שנת</label>
                     <input id="f-cvpolishform-5" type="text" name="whToYear" maxlength="12" placeholder="2024 או היום" class={fieldClass} />
                   </div>
-                  <div>
-                    <label for="f-cvpolishform-6" class="block text-xs font-bold text-gray-700 mb-1">ענף פעילות</label>
-                    <input id="f-cvpolishform-6" type="text" name="whIndustry" maxlength="100" placeholder="למשל: כלי עבודה / קרמיקה" class={fieldClass} />
-                  </div>
-                </div>
-                <div>
-                  <label for="f-cvpolishform-7" class="block text-xs font-bold text-gray-700 mb-1">שם חברה (אם שונה מהמעסיק / אופציונלי)</label>
-                  <input id="f-cvpolishform-7" type="text" name="whCompany" maxlength="150" placeholder="חברת בת / מותג" class={fieldClass} />
                 </div>
                 <div>
                   <label for="f-cvpolishform-8" class="block text-xs font-bold text-gray-700 mb-1">תיאור התפקיד ותחומי אחריות</label>
@@ -501,16 +492,6 @@ const STAGE3_COPY_AR = {
                 <select id="cvp-domain-taxonomy" name="salesDomain" class={fieldClass}>
                   <option value="" selected>לא בתחום המכירות / כללי</option>
                   {salesDomains.map((d) => <option value={d}>{d}</option>)}
-                </select>
-              </div>
-              <div>
-                <label for="cvp-experience" class="block text-xs font-bold text-gray-700 mb-1.5">שנות ניסיון במכירות</label>
-                <select id="cvp-experience" name="experience" class={fieldClass}>
-                  <option value="" selected>בחרו ניסיון</option>
-                  <option value="חדש בתחום">חדש בתחום</option>
-                  <option value="1–3 שנים">1–3 שנים</option>
-                  <option value="4–5 שנים">4–5 שנים</option>
-                  <option value="יותר מ-5 שנים">יותר מ-5 שנים</option>
                 </select>
               </div>
             </div>
@@ -590,7 +571,7 @@ const STAGE3_COPY_AR = {
             <!-- 4 Key Achievements Strip Inputs (2x2 on Desktop & Mobile <=600px) -->
             <div class="rounded-xl bg-white p-3.5 border border-[#DEDCD6] space-y-3">
               <p class="text-[11px] font-bold text-[#222120] m-0">
-                מדדי מפתח כמותיים לראש המסמך (מוצגים ברצועת ההישגים בהזנת 2 מדדים ומעלה; 0–1 מדדים = הסתרה אוטומטית ללא רווח מת):
+                מספרים שיופיעו בראש המסמך. מספיק לפחות שניים.
               </p>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <FormField id="cvp-revenue" name="annualRevenueManaged" label="1. P&L / מחזור שנתי מנוהל" placeholder="למשל: 50M ₪" />
@@ -602,18 +583,6 @@ const STAGE3_COPY_AR = {
               </div>
             </div>
 
-            <div class="grid sm:grid-cols-2 gap-4">
-              <FormField id="cvp-incentive" name="incentiveModelsExp" label="תוכניות תמרוץ (KPIs)" placeholder="למשל: מודל בונוסים מדורג" />
-              <div>
-                <label for="cvp-board" class="block text-xs font-bold text-gray-700 mb-1.5">ממשק להנהלה / דירקטוריון</label>
-                <select id="cvp-board" name="boardInterface" class={fieldClass}>
-                  <option value="">לא צוין</option>
-                  <option>דיווח ישיר לדירקטוריון / בעלי מניות</option>
-                  <option>דיווח למנכ״ל החברה</option>
-                  <option>חבר הנהלה מצומצמת</option>
-                </select>
-              </div>
-            </div>
           </div>
 
           <!-- Education -->
@@ -645,7 +614,7 @@ const STAGE3_COPY_AR = {
               → חזרה לשלב 1
             </button>
             <button type="button" data-step-next="2" class="btn-lift py-3.5 px-6 rounded-[9px] bg-[#222120] hover:bg-[var(--color-sign-blue-dark)] border-b-4 border-[#BDBAB2] text-white font-black text-xs sm:text-sm shadow-md transition-all cursor-pointer">
-              המשך לשלב 3: מיומנויות ואישור <span aria-hidden="true">←</span></button>
+              המשך לשלב 3: שפות, שירות ואישור <span aria-hidden="true">←</span></button>
           </div>
         </div>
 
@@ -653,10 +622,10 @@ const STAGE3_COPY_AR = {
         <div data-step-panel="3" class="hidden flex-col gap-6">
           <div class="border-b border-slate-200 pb-3">
             <h3 data-step-heading tabindex="-1" class="font-black text-[#222120] text-lg outline-none mb-1">
-              שלב 3: מיומנויות, שפות, אישור והפקה
+              שלב 3: שפות, שירות, מה להבליט, ואישור
             </h3>
             <p class="text-xs text-slate-500">
-              הוסיפו שפות, העלו קובץ קיים (אופציונלי או חובה לשדרוג), אשרו את התנאים והמשיכו להפקה.
+              עוד כמה פרטים קצרים, אישור התנאים, והמסמך יוצא להפקה.
             </p>
           </div>
 
@@ -708,19 +677,15 @@ const STAGE3_COPY_AR = {
           <div class="space-y-4 bg-slate-50/70 p-4 sm:p-5 rounded-[9px] border border-slate-200">
             <h4 class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-[#BDBAB2]"></span>
-              מה הכי חשוב להבליט בקורות החיים?
+              מה להבליט
             </h4>
             <div>
-              <label for="cvp-standout" class="block text-xs font-bold text-gray-700 mb-1">הדגשים מיוחדים לתפקיד הבא</label>
-              <textarea id="cvp-standout" name="standoutQualities" rows="2" maxlength="2000" placeholder="נקודות חוזקה עיקריות, ענפים מועדפים, הישגי שיא שתרצו שיופיעו בראש המסמך" class={`${fieldClass} resize-y`}></textarea>
+              <label for="cvp-standout" class="block text-xs font-bold text-gray-700 mb-1">מה הכי חשוב להבליט</label>
+              <textarea id="cvp-standout" name="standoutQualities" rows="3" maxlength="2000" data-ph-default="נקודות חוזק, הישגי שיא, ענפים שחשוב לכם לציין" data-ph-executive="הישגי שיא, תוכניות תמרוץ שבניתם, דיווח למנכ״ל או לדירקטוריון" placeholder="נקודות חוזק, הישגי שיא, ענפים שחשוב לכם לציין" class={`${fieldClass} resize-y`}></textarea>
             </div>
             <div>
-              <label for="cvp-achievements" class="block text-xs font-bold text-gray-700 mb-1">הישגים נוספים (אופציונלי)</label>
-              <textarea id="cvp-achievements" name="underratedAchievements" rows="2" placeholder="פרטים שלא מופיעים בקובץ הנוכחי" class={`${fieldClass} resize-y`}></textarea>
-            </div>
-            <div>
-              <label for="cvp-free-text" class="block text-xs font-bold text-gray-700 mb-1">הערות נוספות לצוות</label>
-              <textarea id="cvp-free-text" name="freeText" rows="2" placeholder="כל דבר נוסף שחשוב שנדע" class={`${fieldClass} resize-y`}></textarea>
+              <label for="cvp-free-text" class="block text-xs font-bold text-gray-700 mb-1">עוד משהו שחשוב שנדע?</label>
+              <textarea id="cvp-free-text" name="freeText" rows="2" placeholder="למשל הישג שלא מופיע בקובץ, או מגבלה שכדאי להתחשב בה" class={`${fieldClass} resize-y`}></textarea>
             </div>
             <div>
               <label for="cvp-cover-on" class="flex items-center gap-2.5 min-h-[44px] text-sm font-bold text-gray-800 cursor-pointer">
@@ -784,11 +749,11 @@ const STAGE3_COPY_AR = {
           </div>
 
           <CvFullPreview featured={defaultTrack === "executive" ? ["executive", "boardroom", "summit", "ledger", "atlas"] : ["classic", "field", "clean"]} />
-          <div data-step3-actions class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+          <div data-step3-actions class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-2">
             <button type="button" data-step-back="3" class="py-3.5 px-5 rounded-[9px] border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition-colors cursor-pointer">
               → חזרה לשלב 2
             </button>
-            <button id="cvp-submit" type="submit" data-idle-label="הפקת קורות חיים משודרגים" data-loading-label="שולח ומנתח..." class="btn-lift flex-1 py-4 px-6 bg-[#222120] hover:bg-[#33312E] border-b-4 border-[var(--color-sign-blue-dark)] text-white font-black text-xs sm:text-base rounded-[9px] shadow-md transition-all disabled:opacity-50 cursor-pointer">
+            <button id="cvp-submit" type="submit" data-idle-label="הפקת קורות חיים משודרגים" data-loading-label="שולח ומנתח..." class="btn-lift flex-1 sm:min-w-[15rem] py-4 px-6 bg-[#222120] hover:bg-[#33312E] border-b-4 border-[var(--color-sign-blue-dark)] text-white font-black text-xs sm:text-base rounded-[9px] shadow-md transition-all disabled:opacity-50 cursor-pointer">
               הפקת קורות חיים משודרגים
             </button>
             <button
@@ -1369,10 +1334,8 @@ const STAGE3_COPY_AR = {
       rows.forEach((r) => {
         const wp = r.querySelector<HTMLInputElement>('input[name="whWorkplace"]')?.value?.trim() || '';
         const rt = r.querySelector<HTMLInputElement>('input[name="whRoleTitle"]')?.value?.trim() || '';
-        const comp = r.querySelector<HTMLInputElement>('input[name="whCompany"]')?.value?.trim() || '';
         const fy = r.querySelector<HTMLInputElement>('input[name="whFromYear"]')?.value?.trim() || '';
         const ty = r.querySelector<HTMLInputElement>('input[name="whToYear"]')?.value?.trim() || '';
-        const ind = r.querySelector<HTMLInputElement>('input[name="whIndustry"]')?.value?.trim() || '';
         const desc = r.querySelector<HTMLTextAreaElement>('textarea[name="whRoleDescription"]')?.value?.trim() || '';
         const ach = r.querySelector<HTMLTextAreaElement>('textarea[name="whAchievements"]')?.value?.trim() || '';
 
@@ -1382,10 +1345,9 @@ const STAGE3_COPY_AR = {
         items.push(`
           <div class="border-b border-slate-200/60 pb-2 mb-2 last:border-b-0 last:pb-0 last:mb-0">
             <div class="flex items-center justify-between flex-wrap gap-1">
-              <span class="font-bold text-[#222120] text-xs">${escHtml(rt) || 'סוכן שטח'} | <span class="text-slate-700 font-semibold">${escHtml(wp)}${comp ? ` (${escHtml(comp)})` : ''}</span></span>
+              <span class="font-bold text-[#222120] text-xs">${escHtml(rt) || 'סוכן שטח'} | <span class="text-slate-700 font-semibold">${escHtml(wp)}</span></span>
               ${dateRange ? `<span class="text-[9px] text-slate-500 font-mono bg-slate-100 px-1.5 py-0.5 rounded">${escHtml(dateRange)}</span>` : ''}
             </div>
-            ${ind ? `<div class="text-[9px] text-[#BDBAB2] font-bold mt-0.5">ענף: ${escHtml(ind)}</div>` : ''}
             ${desc ? `<p class="text-[10px] text-slate-600 mt-1 leading-snug">${escHtml(desc)}</p>` : ''}
             ${ach ? `<div class="mt-1 text-[10px] text-emerald-800 bg-emerald-50 p-1 rounded border border-emerald-100 font-medium">🎯 <strong>הישגים:</strong>${bulletListHtml(ach, "cv-pv-bullets")}</div>` : ''}
           </div>
@@ -1580,10 +1542,34 @@ const STAGE3_COPY_AR = {
       }
     }
 
+    // The region matters for a field job only; the employer is asked only when the file did not give it.
+    const syncOptionalMarks = () => {
+      const track = selectedTrack();
+      const area = form.querySelector<HTMLSelectElement>("#cvp-area");
+      if (area) area.required = track === "field_agent";
+      const areaMark = form.querySelector<HTMLElement>("[data-area-mark]");
+      if (areaMark) areaMark.textContent = track === "field_agent" ? "*" : "(רשות)";
+      const standout = form.querySelector<HTMLTextAreaElement>("#cvp-standout");
+      if (standout) standout.placeholder = (track === "executive" ? standout.dataset.phExecutive : standout.dataset.phDefault) || "";
+      form.querySelectorAll<HTMLElement>("[data-work-row]").forEach((row) => {
+        const employer = row.querySelector<HTMLInputElement>('input[name="whWorkplace"]');
+        if (!employer) return;
+        // A row with a role or years but no employer would be dropped from the document, so there it stays required.
+        const rowUsed = [...row.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea")].some((el) => el !== employer && el.value.trim());
+        employer.required = form.dataset.fileRead !== "1" || rowUsed;
+        const mark = row.querySelector<HTMLElement>("[data-employer-mark]");
+        if (mark) mark.textContent = employer.required ? "*" : "(רשות)";
+      });
+    };
     form.querySelectorAll('input[name="track"]').forEach((radio) => {
       radio.addEventListener("change", syncTrackUi);
     });
     syncTrackUi();
+    form.addEventListener("input", syncOptionalMarks);
+    form.addEventListener("change", syncOptionalMarks);
+    form.addEventListener("cv-file-read", syncOptionalMarks);
+    addWorkBtn?.addEventListener("click", syncOptionalMarks);
+    syncOptionalMarks();
 
     // Template Style Selector (switching design without erasing user input)
     const styleButtons = document.querySelectorAll<HTMLButtonElement>(".cv-style-btn");
@@ -1817,16 +1803,14 @@ const STAGE3_COPY_AR = {
     let activeStepNum = 1;
 
     const wizardHandle = setupStepWizard(form, {
-      onBeforeAdvance: (step) => {
-        if (step === 2) {
-          const firstWorkplace = form.querySelector<HTMLInputElement>('input[name="whWorkplace"]:not([disabled])');
-          if (!firstWorkplace?.value.trim()) {
-            firstWorkplace?.reportValidity();
-            firstWorkplace?.focus();
-            return false;
-          }
-        }
-        return true;
+      // The file first: it fills the name, phone and email below it.
+      onBeforeCheck: (step) => {
+        if (step !== 1 || fileInput.files?.length) return true;
+        fileHandle.showFileError("צריך להעלות את קובץ קורות החיים כדי להמשיך.");
+        fileErrorEl.setAttribute("role", "alert");
+        fileErrorEl.style.fontSize = "0.95rem";
+        dropzone.scrollIntoView({ behavior: "smooth", block: "center" });
+        return false;
       },
       onStepChange: (step) => {
         activeStepNum = step;
@@ -1990,11 +1974,6 @@ const STAGE3_COPY_AR = {
     if (cvLangInput) cvLangInput.value = lang;
     const pvPaper = document.querySelector<HTMLElement>(".cv-a4-preview");
     if (pvPaper) pvPaper.style.direction = lang === "en" ? "ltr" : "rtl";
-    const note = document.getElementById("cvp-lang-note");
-    const link = document.getElementById("cvp-lang-link") as HTMLAnchorElement | null;
-    if (!note || !link) return;
-    note.classList.toggle("hidden", lang === "he" || lang === "en" || lang === "ar" || lang === "bi");
-    link.href = "/services/cv-custom/?lang=" + encodeURIComponent(lang);
   });
 
   // ===== X3 stage 3: ATS score feed, sticky bar, Drop & Parse, achievement upgrade, share text =====
@@ -2045,7 +2024,7 @@ const STAGE3_COPY_AR = {
       formEl!.querySelectorAll<HTMLElement>("[data-work-row]").forEach((r) => {
         const g = (n: string) => (r.querySelector<Field>(`[name="${n}"]`)?.value || "").trim();
         const years = g("whFromYear") || g("whToYear") ? `${g("whFromYear")} - ${g("whToYear")}` : "";
-        const line = [g("whRoleTitle"), g("whWorkplace"), g("whCompany"), years, g("whIndustry"), g("whRoleDescription"), g("whAchievements")].filter(Boolean).join("\n");
+        const line = [g("whRoleTitle"), g("whWorkplace"), years, g("whRoleDescription"), g("whAchievements")].filter(Boolean).join("\n");
         if (line) workLines.push(line);
       });
       // Section headings of the A4 preview, added only for sections that have content (the final CV carries them).
@@ -2053,8 +2032,7 @@ const STAGE3_COPY_AR = {
       const edu = [valOf('select[name="educationDegree"]'), valOf('input[name="educationInstitution"]'), valOf('input[name="educationYears"]')].filter(Boolean).join(" ");
       if (edu) parts.push("השכלה והכשרות", edu);
       const standout = valOf('textarea[name="standoutQualities"]');
-      const extra = valOf('textarea[name="underratedAchievements"]');
-      if (standout || extra) parts.push("שפות ומיומנויות", standout, extra);
+      if (standout) parts.push("שפות ומיומנויות", standout);
       if (extractedText) parts.push(extractedText);
       return parts.filter(Boolean).join("\n");
     }
@@ -2184,6 +2162,7 @@ const STAGE3_COPY_AR = {
       }
       if (token !== parseToken) return;
       extractedText = text;
+      formEl.dataset.fileRead = "0";
       const parsed = extractCvIntakeFields(text);
       if (extractFailed || !parsed.readable) {
         if (parseStatus) {
@@ -2195,6 +2174,8 @@ const STAGE3_COPY_AR = {
         return;
       }
 
+      formEl.dataset.fileRead = parsed.work.length > 0 ? "1" : "0";
+      formEl.dispatchEvent(new Event("cv-file-read"));
       const filled: string[] = [];
       const fill = (sel: string, value: string | undefined, label: string) => {
         const input = formEl.querySelector<HTMLInputElement>(sel);

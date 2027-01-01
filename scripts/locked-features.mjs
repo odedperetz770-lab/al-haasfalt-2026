@@ -36,17 +36,24 @@ for (const [name, h] of [["home", home], ["services", page("services")], ["blog"
   if (h && !h.includes("initMotion3D")) bad(`3D motion engine is not loaded on ${name}`);
 }
 
-// 3. אספלט שטח and אספלט ליגל are separate, and שטח is in Oded's order.
+// 3. The site is field only (Oded, 1.1.2027; replaces the two-world home of 27.12.2026). Lecture, CV and business
+//    websites lead, then the order of 27.12.2026. Document services keep working, and the only way in is the quiet footer link.
 const FIELD = ["/services/lectures/", "/services/cv/", "/services/right-timing/", "/database/", "/tools/interview-questions/", "/shetach/jobs/"];
-const LEGAL = ["/services/small-claim-filing/", "/services/statement-of-defense/", "/services/driver-shield/", "/goready/"];
-const block = (h, label) => { const i = h.indexOf(`aria-label="${label}`); return i < 0 ? "" : h.slice(i, h.indexOf("</section>", i)); };
-const fieldTop = block(home, "אספלט שטח: השירותים המרכזיים");
-const legalTop = block(home, "אספלט ליגל: השירותים המרכזיים");
+const QUIET = [...readFileSync(join(root, "src/config/site-areas.ts"), "utf8").match(/LEGAL_PATH_PREFIXES = \[([\s\S]*?)\]/)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+const isQuiet = (href) => {
+  const p = href.replace(/^https:\/\/al-haasfalt\.com/, "").split(/[?#]/)[0].replace(/\/+$/, "").replace(/^\/ar\//, "/") || "/";
+  if (/^\/(documents\/(proofreading|articles)|templates\/cv)/.test(p)) return false;
+  return QUIET.some((x) => p === x || p.startsWith(x + "/") || p.startsWith(x + "-") || p.startsWith(x + "."));
+};
 const inOrder = (h, list) => { const ix = list.map((x) => h.indexOf(`href="${x}"`)); return ix.every((v, i) => v >= 0 && (i === 0 || v > ix[i - 1])); };
-if (!inOrder(fieldTop, FIELD)) bad("home: אספלט שטח is missing a service or is not in order (lecture, CV, crossroads, database, interview, jobs)");
-if (!inOrder(legalTop, LEGAL)) bad("home: אספלט ליגל block is missing a service");
-if (LEGAL.some((x) => fieldTop.includes(`href="${x}"`))) bad("home: a legal service is inside the אספלט שטח block");
-if (FIELD.some((x) => legalTop.includes(`href="${x}"`))) bad("home: a field service is inside the אספלט ליגל block");
+if (!inOrder(mainOf(home).slice(Math.max(0, mainOf(home).indexOf('aria-label="השירותים המרכזיים"'))), FIELD)) bad("home: a service is missing or out of order (lecture, CV, crossroads, database, interview, jobs)");
+for (const p of ["", "services", "shetach", "about", "services/lectures", "services/cv", "services/business-website", "services/right-timing", "database", "shetach/jobs", "sitemap", "contact", "blog", "faq", "guides"]) {
+  const h = page(p).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, "");
+  const quiet = [...h.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>/g)].filter((m) => isQuiet(m[1]) && !m[0].includes("data-quiet-documents-link"));
+  if (quiet.length) bad(`/${p}: links to a document service outside the footer link: ${[...new Set(quiet.map((m) => m[1]))].join(", ")}`);
+  if (!h.includes("data-quiet-documents-link")) bad(`/${p}: the quiet footer link to the documents page is gone`);
+  if (/ליגל/.test(h.replace(/<[^>]+>/g, " "))) bad(`/${p}: the word "ליגל" is visible again`);
+}
 
 // 4. "בצומת החלטות" keeps its photo banner.
 for (const p of ["", "shetach"]) if (!page(p).includes("xr-banner")) bad(`crossroads banner missing on /${p}`);
@@ -75,7 +82,7 @@ for (const f of ["src/lib/service-prices.ts", "src/lib/marketing/facebook-make-q
 {
   const src = (f) => readFileSync(join(root, f), "utf8");
   const need = [
-    ["src/components/OdedAssistantWidget.astro", "oa-world--legal", "the assistant no longer offers both worlds"],
+    ["src/components/OdedAssistantWidget.astro", "oa-world--legal", "the assistant lost its documents answer on the documents pages"],
     ["src/layouts/BaseLayout.astro", "r.height > vh * 0.9", "tall text blocks can stay blank again (about page)"],
     ["src/pages/database/index.astro", "databasePhoto(cat.id)", "the database categories lost their photos"],
     ["src/pages/services/cv.astro", "data-cv-tracks", "the olive choice on the CV page is gone"],

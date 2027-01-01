@@ -1,6 +1,7 @@
 ---
+import { isQuietPath } from "../config/site-areas";
 import { displayImage } from "../lib/webp";
-import { getAllPosts, getExcerpt, getCoverImage, getPostSlug, pickCoveredRelatedPost } from "../lib/posts";
+import { getAllPosts, getVisiblePosts, getExcerpt, getCoverImage, getPostSlug, pickCoveredRelatedPost } from "../lib/posts";
 
 interface Props {
   labels: string[];
@@ -8,7 +9,7 @@ interface Props {
 }
 
 const { labels, class: className } = Astro.props;
-const article = pickCoveredRelatedPost(await getAllPosts(), labels, { preferHuman: true });
+const article = pickCoveredRelatedPost(await (isQuietPath(Astro.url.pathname) ? getAllPosts() : getVisiblePosts()), labels, { preferHuman: true });
 const cover = article ? getCoverImage(article) : null;
 ---
 

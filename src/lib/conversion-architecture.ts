@@ -12,6 +12,7 @@
  *   job/agent forms and in «לפני שחותמים».
  */
 
+import { isQuietPath } from "../config/site-areas.ts";
 import { PRICES, priceLabel } from "../config/prices.ts";
 import type { Audience, CrossSellOffer } from "./cross-sell-types";
 import { matchAllowed } from "./match-visibility.ts";
@@ -346,5 +347,7 @@ export function offersFor(slug: string, audience?: Audience): CrossSellOffer[] {
   if (!row) return [];
   if (slug === "match-employer" && audience !== "employer") return [];
   if (slug === "candidate-screening" && audience !== "employer") return [];
-  return row.offers.filter((o) => matchAllowed(o.ctaHref, o.title, o.description, o.ctaLabel) && interviewPrepOfferAllowed(o.ctaHref));
+  // Only a document service offers document services (Oded, 1.1.2027).
+  const documents = isQuietPath(`/services/${slug}/`);
+  return row.offers.filter((o) => (documents || !isQuietPath(o.ctaHref)) && matchAllowed(o.ctaHref, o.title, o.description, o.ctaLabel) && interviewPrepOfferAllowed(o.ctaHref));
 }

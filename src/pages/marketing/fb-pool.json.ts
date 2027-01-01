@@ -35,6 +35,7 @@ export const GET: APIRoute = async () => {
   const posts = (await getAllPosts()).filter((p) => !BLOG_DUPLICATE_CANONICAL[getPostSlug(p)] && !pending.has(p.id));
   const articles: PoolItem[] = posts.flatMap((post): PoolItem[] => {
     const pillar = getPostPillar({
+      id: getPostSlug(post),
       title: post.data.title,
       category: (post.data as { category?: string }).category,
       labels: post.data.labels,

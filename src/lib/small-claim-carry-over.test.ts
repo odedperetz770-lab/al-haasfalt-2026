@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { CARRY_PAIRS, composeFreeText, findCityInAddress, findCourtLocationLabel } from "./small-claim-carry-over";
+import { CARRY_PAIRS, CLAIM_DETAIL_FIELDS, composeFreeText, findCityInAddress, findCourtLocationLabel } from "./small-claim-carry-over";
 
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
 const src = read("./small-claim-carry-over.ts");
@@ -38,5 +38,9 @@ const wizard = read("../components/SmallClaimWizard.astro");
 assert.ok(wizard.includes("התצוגה החלקית מוכנה") && !wizard.includes("הטיוטה הופקה בהצלחה"), "partial-preview heading");
 assert.ok(wizard.includes("איך מגישים אחרי שמקבלים את המסמך?") && !wizard.includes("הקובץ מוכן!"), "GovID heading");
 assert.ok(/id="sc-get-full-btn"[^>]*min-h-\[44px\]/.test(wizard), "pay button is at least 44px tall");
+
+// The details the official form needs travel with the paid form (1.1.2027: they used to get lost).
+assert.deepEqual(CLAIM_DETAIL_FIELDS.map((f) => f.name), ["plaintiffId", "plaintiffAddress", "defendantId", "defendantAddress", "defendantPhone", "defendantEmail", "eventDate"]);
+for (const page of ["../pages/services/small-claim-filing.astro", "../pages/ar/services/small-claim-filing.astro"]) assert.ok(read(page).includes("appendClaimDetails(formData)"), `${page} sends the details`);
 
 console.log("small-claim-carry-over.test.ts passed");

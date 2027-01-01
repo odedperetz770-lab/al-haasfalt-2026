@@ -1,10 +1,11 @@
 ---
 import SocialLinks from "./SocialLinks.astro";
 import { SITE_NAME } from "../consts";
+import { BW_LISTED } from "../data/business-website";
 import { siteForPath } from "../config/site-areas";
 const year = new Date().getFullYear();
 const isAr = Astro.url.pathname === "/ar" || Astro.url.pathname.startsWith("/ar/");
-// 13.12.2026 (junction): "/" gets a short footer; אספלט שטח and אספלט ליגל each link to the other one.
+// 1.1.2027 (Oded): field links only, and ONE quiet link to the document services. It is the only way in from the site.
 const site = siteForPath(Astro.url.pathname);
 /** Home v2 (19.12.2026): "/" gets the full footer with separate field/legal navigation. */
 const { full = false } = Astro.props as { full?: boolean };
@@ -40,9 +41,6 @@ const navLinkCls = "inline-flex items-center min-h-[44px] md:min-h-[20px] text-[
           <summary class="ft-summary"><span class="font-bold text-[var(--color-ink)] text-[16px]">أدوات ومعرفة مهنية</span></summary>
           <ul class="flex flex-col mt-1 md:mt-1.5">
             <li><a href="/ar/cv/" class={colLinkCls}>السيرة الذاتية</a></li>
-            <li><a href="/ar/services/driver-shield/" class={colLinkCls}>درع السائق والاعتراضات</a></li>
-            <li><a href="/ar/services/small-claim-filing/" class={colLinkCls}>دعوى صغيرة</a></li>
-            <li><a href="/ar/documents/" class={colLinkCls}>المستندات والنماذج</a></li>
             <li><a href="/tools/ats-check/" class={colLinkCls}>فحص السيرة الذاتية مجاناً ATS (بالعبرية)</a></li>
             <li><a href="/services/field-agent-calculator/" class={colLinkCls}>حاسبة راتب وكيل المبيعات (بالعبرية)</a></li>
             <li><a href="/services/lectures/" class={colLinkCls}>المحاضرة لفرق المبيعات (بالعبرية)</a></li>
@@ -51,45 +49,31 @@ const navLinkCls = "inline-flex items-center min-h-[44px] md:min-h-[20px] text-[
         </details>
       ) : (
         <details class="ft-group flex flex-col min-w-0" open>
-          <summary class="ft-summary"><span class="font-bold text-[var(--color-ink)] text-[15px]">אספלט שטח</span></summary>
+          <summary class="ft-summary"><span class="font-bold text-[var(--color-ink)] text-[15px]">השירותים</span></summary>
           <ul class="flex flex-col mt-1 md:mt-0.5 md:grid md:grid-cols-2 md:gap-x-3">
-            <li><a href="/shetach/" class={colLinkCls}>אספלט שטח</a></li>
             <li><a href="/services/lectures/" class={colLinkCls}>הרצאה</a></li>
             <li><a href="/services/cv/" class={colLinkCls}>קורות חיים</a></li>
+            {BW_LISTED && <li><a href="/services/business-website/" class={colLinkCls}>אתר תדמית</a></li>}
             <li><a href="/services/right-timing/" class={colLinkCls}>בצומת החלטות</a></li>
             <li><a href="/database/" class={colLinkCls}>מאגר עסקים</a></li>
             <li><a href="/tools/interview-questions/" class={colLinkCls}>שאלות לראיון</a></li>
             <li><a href="/shetach/jobs/" class={colLinkCls}>לוח משרות שטח</a></li>
           </ul>
-          <details class="ft-more mt-0.5">
-            <summary class="ft-more-summary text-[13px] font-bold text-[#3F4A28] cursor-pointer list-none hover:underline">עוד…</summary>
-            <ul class="flex flex-col mt-0.5">
-              <li><a href="/services/field-agent-calculator/" class={colLinkCls}>מחשבון שכר</a></li>
-              <li><a href="/tools/onboarding-checklist/" class={colLinkCls}>צ׳קליסט חפיפה</a></li>
-            </ul>
-          </details>
         </details>
       )}
 
-      <!-- עמודה 2: אספלט ליגל (בנייד אקורדיון, סגור כברירת מחדל) -->
+      <!-- עמודה 2: כלים -->
       {!isAr && (
         <details class="ft-group flex flex-col min-w-0" open>
-          <summary class="ft-summary"><span class="font-bold text-[var(--color-ink)] text-[15px]">אספלט ליגל</span></summary>
+          <summary class="ft-summary"><span class="font-bold text-[var(--color-ink)] text-[15px]">כלים</span></summary>
           <ul class="flex flex-col mt-1 md:mt-0.5 md:grid md:grid-cols-2 md:gap-x-3">
-            <li><a href="/legal/" class={colLinkCls}>בית אספלט ליגל</a></li>
-            <li><a href="/services/driver-shield/" class={colLinkCls}>מגן נהג וערעורים</a></li>
-            <li><a href="/services/small-claim-filing/" class={colLinkCls}>תביעה קטנה</a></li>
-            <li><a href="/services/statement-of-defense/" class={colLinkCls}>כתב הגנה</a></li>
-            <li><a href="/documents/" class={colLinkCls}>מסמכים ותבניות</a></li>
+            <li><a href="/tools/ats-check/" class={colLinkCls}>בדיקת ATS חינם</a></li>
+            <li><a href="/services/field-agent-calculator/" class={colLinkCls}>מחשבון שכר</a></li>
+            <li><a href="/tools/onboarding-checklist/" class={colLinkCls}>צ׳קליסט חפיפה</a></li>
+            <li><a href="/documents/articles/" class={colLinkCls}>כל מאמר ומאמר</a></li>
+            <li><a href="/documents/proofreading/" class={colLinkCls}>הגהה וליטוש ניסוחים</a></li>
+            <li><a href="/blog/" class={colLinkCls}>ידע ומאמרים</a></li>
           </ul>
-          <details class="ft-more mt-0.5">
-            <summary class="ft-more-summary text-[13px] font-bold text-[#3F4A28] cursor-pointer list-none hover:underline">עוד…</summary>
-            <ul class="flex flex-col mt-0.5">
-              <li><a href="/services/demand-letter-response/" class={colLinkCls}>מענה למכתב התראה</a></li>
-              <li><a href="/services/before-you-sign/" class={colLinkCls}>לפני שחותמים · בדיקת חוזה</a></li>
-              <li><a href="/goready/" class={colLinkCls}>מגיעים מוכנים</a></li>
-            </ul>
-          </details>
         </details>
       )}
 
@@ -111,7 +95,6 @@ const navLinkCls = "inline-flex items-center min-h-[44px] md:min-h-[20px] text-[
     <!-- שורה קישורים קטנה אחת (13px) -->
     <nav aria-label={isAr ? "روابط الموقع" : "קישורי האתר"} class="mt-1.5 md:mt-1 pt-1 border-t border-[#D5D9DF] flex flex-wrap items-center gap-x-3 gap-y-0 md:gap-x-4">
       <a href={isAr ? "/ar/account/" : "/account/"} class={navLinkCls + " font-bold text-[#262D35]"}>{isAr ? "طلباتي" : "ההזמנות שלי"}</a>
-      <a href="/ask/" class={navLinkCls}>{isAr ? "لدي سؤال (بالعبرية)" : "יש לי שאלה"}</a>
       <a href="/contact/" class={navLinkCls}>{isAr ? "تواصل معنا (بالعبرية)" : "צור קשר"}</a>
       <a href="/terms/" class={navLinkCls}>{isAr ? "الشروط والأحكام (بالعبرية)" : "תקנון"}</a>
       <a href={isAr ? "/ar/privacy/" : "/privacy/"} class={navLinkCls}>{isAr ? "الخصوصية" : "פרטיות"}</a>
@@ -121,6 +104,7 @@ const navLinkCls = "inline-flex items-center min-h-[44px] md:min-h-[20px] text-[
       <!-- TODO: תוכן ממתין לאישור עודד: "הגדרות עוגיות" (21.11.2026) -->
       <button type="button" data-open-cookie-settings class="inline-flex min-h-[44px] md:min-h-[22px] items-center text-right text-[var(--color-text)] hover:text-[var(--color-sign-blue)] transition-colors bg-transparent border-0 cursor-pointer text-[13px] underline-offset-2 hover:underline">{isAr ? "إعدادات ملفات تعريف الارتباط" : "הגדרות עוגיות"}</button>
       <a href="/sitemap/" class={navLinkCls}>{isAr ? "خريطة الموقع (بالعبرية)" : "מפת אתר"}</a>
+      <a href={isAr ? "/ar/documents/" : "/legal/"} class={navLinkCls} data-quiet-documents-link>{isAr ? "مستندات وخدمات خاصة بواسطة الذكاء الاصطناعي" : "מסמכים ושירותים מיוחדים באמצעות AI"}</a>
     </nav>
 
     <!-- עודד, 28.12.2026: שידעו בכל האתר שפרטי האשראי לא נשמרים -->
@@ -192,8 +176,6 @@ const navLinkCls = "inline-flex items-center min-h-[44px] md:min-h-[20px] text-[
     function sync() {
       var wide = mq.matches;
       document.querySelectorAll(".ft-group").forEach(function (d) { d.open = wide; });
-      // Desktop: collapse secondary links under "עוד…" (~300px height); Mobile: keep them open inside the accordion.
-      document.querySelectorAll(".ft-more").forEach(function (d) { d.open = !wide; });
     }
     sync();
     document.addEventListener("astro:page-load", sync);

@@ -124,6 +124,8 @@ export const GLOSSARY: Array<[string, string]> = [
   ["יסוד", "כל מזל שייך לאחד מארבעה יסודות: אש, אדמה, אוויר, מים."],
 ];
 
+const SIGN_NAMES = ["טלה", "שור", "תאומים", "סרטן", "אריה", "בתולה", "מאזניים", "עקרב", "קשת", "גדי", "דלי", "דגים"];
+
 export const SLOT = 2 * 3600_000;
 export const SLOT_HOURS = [8, 10, 12, 14, 16, 18]; // Israel time, start of each 2-hour slot
 
@@ -191,10 +193,10 @@ export function buildTimingReport(req: TimingRequest, sky: Sky = liveSky): Timin
       if (v) add("MOON-VOC", "הירח ריק ממהלך בשעות האלה.", -100);
       const moon = sky.moonAt(mid);
       const phase = moon.phase;
-      if (phase > 10 && phase < 170) add("MOON-WAXING", "הירח מתמלא.", 2);
+      if (phase > 10 && phase < 170) add("MOON-WAXING", `הירח מתמלא, ומואר בכ-${Math.round((1 - Math.cos((phase * Math.PI) / 180)) * 50)}%.`, 2);
       if (newMoons.some((m) => Math.abs(m.at.getTime() - mid.getTime()) < 18 * 3600_000)) add("MOON-DARK", "סמוך למולד, כשהירח עוד לא נראה.", -2);
       const moonEl = ELEMENT_OF_SIGN[moon.signIndex];
-      if (PREFERRED_MOON_ELEMENTS[d].includes(moonEl)) add("MOON-ELEMENT", `הירח במזל של יסוד ה${ELEMENT_HE[moonEl]}, שמתאים ל${DECISION_HE[d]}.`, 1);
+      if (PREFERRED_MOON_ELEMENTS[d].includes(moonEl)) add("MOON-ELEMENT", `הירח במזל ${SIGN_NAMES[moon.signIndex]}, מיסוד ה${ELEMENT_HE[moonEl]}, שמתאים ל${DECISION_HE[d]}.`, 1);
       if (natalElement && COMPATIBLE[natalElement].includes(moonEl)) add("NATAL-SUN-ELEMENT", `הירח ביסוד שמשתלב עם המזל שלך (${ELEMENT_HE[natalElement]}).`, 1);
       if (blocked) continue;
       slots.push({ start, end, score: reasons.reduce((s, r) => s + r.points, 0), reasons });

@@ -1,3 +1,4 @@
+import { isQuietPath } from "../config/site-areas.ts";
 import { priceLabel } from "../config/prices.ts";
 import { MATCH_ENABLED, matchAllowed } from "./match-visibility.ts";
 import { interviewPrepOfferAllowed } from "./interview-prep-availability.ts";
@@ -74,7 +75,7 @@ function uniqueLinks(items: InternalLink[], max = 3): InternalLink[] {
 }
 
 /** Services/tools to show on a blog article from its real labels and title. */
-export function relatedServicesForPost(labels: string[], title = ""): InternalLink[] {
+export function relatedServicesForPost(labels: string[], title = "", documents = false): InternalLink[] {
   const collected: InternalLink[] = [];
   for (const label of labels) {
     const mapped = LABEL_TO_LINKS[label];
@@ -84,7 +85,8 @@ export function relatedServicesForPost(labels: string[], title = ""): InternalLi
   for (const rule of TITLE_RULES) {
     if (rule.re.test(hay)) collected.push(...rule.links);
   }
-  return uniqueLinks(collected, 3);
+  // Document services are offered only beside the hidden document articles (Oded, 1.1.2027).
+  return uniqueLinks(documents ? collected : collected.filter((l) => !isQuietPath(l.href)), 3);
 }
 
 /** Labels that actually appear on Blogger posts — for service → archive blocks. */
@@ -110,9 +112,9 @@ export type TopicServiceCta = {
 };
 
 /** In-article service CTA from labels/title — Oded-approved strings only. */
-export function topicServiceCta(labels: string[], title = ""): TopicServiceCta | null {
+export function topicServiceCta(labels: string[], title = "", documents = false): TopicServiceCta | null {
   const hay = `${title} ${labels.join(" ")}`;
-  if (/חוזה|לפני שחותמים|הסכם העסקה|תנאי העסקה/.test(hay)) {
+  if (documents && /חוזה|לפני שחותמים|הסכם העסקה|תנאי העסקה/.test(hay)) {
     return {
       href: "/services/before-you-sign/",
       title: CONTRACT.title,
@@ -136,7 +138,7 @@ export function topicServiceCta(labels: string[], title = ""): TopicServiceCta |
       anchor: "כניסה למערכת MATCH",
     };
   }
-  const related = relatedServicesForPost(labels, title);
+  const related = relatedServicesForPost(labels, title, documents);
   const first = related[0];
   if (!first) return null;
   if (first.href === "/services/before-you-sign/") {

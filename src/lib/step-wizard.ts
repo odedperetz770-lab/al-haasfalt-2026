@@ -13,6 +13,8 @@
 export interface StepWizardOptions {
   /** Called before advancing past `step`. Return false to block the advance (e.g. a failed check). Runs after the built-in required-field validation for that panel already passed. */
   onBeforeAdvance?: (step: number) => boolean;
+  /** Runs before the built-in field check of that panel. Return false to block (show your own message next to the field). */
+  onBeforeCheck?: (step: number) => boolean;
   /** Called whenever the active step changes (forward, backward, or via browser popstate). */
   onStepChange?: (step: number) => void;
   /** Optional hash prefix for this wizard (defaults to "step" or "${form.id}-step"). */
@@ -26,6 +28,8 @@ export interface StepWizardHandle {
 /** Minimal shape covering HTMLInputElement/HTMLSelectElement/HTMLTextAreaElement's overlap that this module actually uses. */
 type ValidatableField = HTMLElement & {
   type?: string;
+  willValidate: boolean;
+  validity: ValidityState;
   checkValidity(): boolean;
   reportValidity(): boolean;
 };
@@ -96,16 +100,22 @@ export function setupStepWizard(form: HTMLFormElement, opts: StepWizardOptions =
     // types (tsconfig.json's root `types` array applies it to every .ts file,
     // unlike Astro's client <script> blocks, which is why this compiled fine
     // inline before extraction). Runtime behavior is unchanged either way.
-    const fields = (Array.from(panel.querySelectorAll<HTMLElement>("[required]")) as ValidatableField[]).filter(
-      (field) => field.type !== "file",
+    const bad = (Array.from(panel.querySelectorAll<HTMLElement>("input, select, textarea")) as ValidatableField[]).filter(
+      (field) => field.type !== "file" && field.willValidate && !field.validity.valid && field.getClientRects().length > 0,
     );
-    for (const field of fields) {
-      if (!field.checkValidity()) {
-        field.reportValidity();
-        field.scrollIntoView({ behavior: "smooth", block: "center" });
-        field.focus({ preventScroll: true });
-        return false;
+    if (bad.length) {
+      // FormExperience writes its message under each field only after a submit. "Continue" is a submit of this step:
+      // without the flag the page jumped to the empty field and said nothing (28.12.2026).
+      form.dataset.fxSubmitted = "1";
+      bad.forEach((field) => field.checkValidity());
+      const first = bad[0];
+      if (!first.getAttribute("aria-invalid")) {
+        delete form.dataset.fxSubmitted;
+        first.reportValidity();
       }
+      first.scrollIntoView({ behavior: "smooth", block: "center" });
+      first.focus({ preventScroll: true });
+      return false;
     }
     return true;
   };
@@ -113,6 +123,7 @@ export function setupStepWizard(form: HTMLFormElement, opts: StepWizardOptions =
   form.querySelectorAll<HTMLButtonElement>("[data-step-next]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const step = Number(btn.dataset.stepNext);
+      if (opts.onBeforeCheck && !opts.onBeforeCheck(step)) return;
       if (!validateRequiredInPanel(step)) return;
       if (opts.onBeforeAdvance && !opts.onBeforeAdvance(step)) return;
       showStep(step + 1);

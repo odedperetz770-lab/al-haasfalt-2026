@@ -10,6 +10,7 @@
  * Privacy: the browser keeps only canonical service ids in localStorage. No personal data.
  */
 
+import { isQuietPath } from "../config/site-areas.ts";
 import { interviewPrepOfferAllowed } from "../lib/interview-prep-availability.ts";
 
 export type ServiceTrackCategory = "cv" | "legal" | "business";
@@ -110,7 +111,7 @@ const RECS: Record<CanonicalServiceId, RecSpec[]> = {
   ],
   field_calc: [
     { targetId: "database", reason: "אחרי שחישבתם את הכדאיות, המאגר מראה איפה נמצאים הלקוחות בטריטוריה." },
-    { targetId: "contracts", reason: "לפני שחותמים על תנאי עמלות ורכב, כדאי לעבור על החוזה." },
+    { targetId: "right_timing", reason: "לפני שמקבלים הצעה, כדאי לבדוק אם זה העיתוי הנכון למעבר ולמו״מ." },
   ],
   driver_shield: [
     { targetId: "goready", reason: "למי שמבקש להישפט וצריך להתכונן לדיון בבית המשפט לתעבורה.", ctaLabel: "לדיון מגיעים מוכנים ←" },
@@ -144,7 +145,7 @@ const RECS: Record<CanonicalServiceId, RecSpec[]> = {
   ],
   employers: [
     { targetId: "database", reason: "לאיתור לקוחות ונקודות מכירה לצוות השטח החדש." },
-    { targetId: "contracts", reason: "לבדוק את חוזה ההעסקה לפני שהעובד מתחיל." },
+    { targetId: "knowledge", reason: "מדריכים מעשיים מהשטח לפתיחת לקוחות, תמחור וניהול טריטוריה." },
   ],
   documents: [
     { targetId: "demand_letters", reason: "רוב הסכסוכים מתחילים במכתב דרישה ברור וממוספר." },
@@ -152,7 +153,7 @@ const RECS: Record<CanonicalServiceId, RecSpec[]> = {
   ],
   knowledge: [
     { targetId: "cv", reason: "להפוך את מה שלמדתם לקורות חיים שעוברים סינון ATS." },
-    { targetId: "database", reason: "7,425 נקודות מכירה וקניינים לכניסה מהירה לשטח." },
+    { targetId: "database", reason: "נקודות מכירה וקניינים לכניסה מהירה לשטח." },
   ],
 };
 
@@ -201,7 +202,10 @@ export function filterSelfRecommendations(
 ): ServiceRecommendation[] {
   const currentNorm = currentPathname ? normalizePath(currentPathname) : null;
   const pathKey = currentPathname ? normalizeServiceKey(currentPathname) : null;
+  // A field page never recommends a document service (Oded, 1.1.2027).
+  const fieldPage = Boolean(currentPathname) && !isQuietPath(currentPathname!);
   return items.filter((item) => {
+    if (fieldPage && isQuietPath(item.href)) return false;
     if (currentKey && item.targetId === currentKey) return false;
     if (pathKey && item.targetId === pathKey) return false;
     if (currentNorm && normalizePath(item.href) === currentNorm) return false;

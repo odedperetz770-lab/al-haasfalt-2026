@@ -9,9 +9,14 @@
  */
 import { SITE_CATALOG, FIXED_CONFIG } from "../lib/ai-agents/site-catalog";
 import { ALL_SERVICES } from "../data/home-v2";
-import { PRICES, priceLabel } from "../config/prices";
+import { isQuietPath, QUIET_LABEL } from "../config/site-areas";
+import { BW_LISTED, BW_PATH } from "../data/business-website";
 
 const isAr = Astro.url.pathname === "/ar" || Astro.url.pathname.startsWith("/ar/");
+
+// Field pages know only field services (Oded, 1.1.2027); the document pages reached from the footer keep everything.
+const onQuietPage = isQuietPath(Astro.url.pathname);
+const offer = (href: string) => onQuietPage || !isQuietPath(href);
 
 const buildKnowledgeBase = {
   lecture: {
@@ -20,20 +25,24 @@ const buildKnowledgeBase = {
     summary:
       'ההרצאה שלי, "על האספלט: מכירות שטח שבונות יחסים", מתקיימת אצלכם בחברה. יש בה ארבעה סיפורים אמיתיים מהשטח וכלים לביקור הבא, לכל מי שעובד מול לקוחות. אפשר להשאיר פרטים בעמוד ההרצאה ואחזור אליכם לשיחת היכרות.',
   },
-  services: ALL_SERVICES.map((s) => ({
+  services: ALL_SERVICES.filter((s) => offer(s.href)).map((s) => ({
     title: s.title,
     href: s.href,
     line: s.line,
     world: s.world,
   })),
-  catalog: SITE_CATALOG.map((c) => ({
-    id: c.id,
-    title: c.title,
+  catalog: SITE_CATALOG.filter((c) => offer(c.url)).map((c) => ({
+    id: c.category,
+    title: c.name,
     href: c.url,
-    summary: c.summary,
+    summary: c.why,
     keywords: c.keywords,
-    price: c.priceKey && c.priceKey in PRICES ? priceLabel(c.priceKey as keyof typeof PRICES) : undefined,
   })),
+  quiet: onQuietPage
+    ? ""
+    : isAr
+      ? "توجد أيضاً مستندات للخدمة الذاتية. ستجدونها في الرابط الخاص بالمستندات أسفل الصفحة. هذه أداة مساعدة وليست استشارة قانونية."
+      : `יש באתר גם מסמכים בשירות עצמי לנושא הזה. הם נמצאים בקישור "${QUIET_LABEL}" בתחתית העמוד. זה כלי עזר ולא ייעוץ משפטי.`,
   fixed: FIXED_CONFIG,
 };
 
@@ -128,27 +137,32 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
         {isAr ? (
           <p><strong>مرحباً، أنا عوديد. أهلاً بك.</strong><br />كيف يمكنني مساعدتك اليوم؟ اختر المسار الأقرب إليك:</p>
         ) : (
-          <p><strong>היי, אני עודד. טוב שבאתם.</strong><br />במה אפשר לעזור היום? יש כאן שני עולמות, בחרו מה שקרוב אליכם:</p>
+          <p><strong>היי, אני עודד. טוב שבאתם.</strong><br />במה אפשר לעזור היום? בחרו מה שקרוב אליכם:</p>
         )}
       </div>
-      <div class="oa-worlds">
-        <div class="oa-world oa-world--field" role="group" aria-label={isAr ? "أسفلت شيتاح" : "אספלט שטח"}>
-          <p class="oa-world-t">{isAr ? "أسفلت شيتاح" : "אספלט שטח"}</p>
-          <p class="oa-world-s">{isAr ? "المبيعات والمسيرة المهنية" : "מכירות, קריירה ועסק"}</p>
-          <button type="button" class="oa-chip" data-oa-q={isAr ? "أخبرني عن المحاضرة لفرق المبيعات" : "ספר לי על ההרצאה שלך לצוותי שטח"}>{isAr ? "عن المحاضرة" : "על ההרצאה שלי"}</button>
-          <button type="button" class="oa-chip" data-oa-q={isAr ? "كيف أطور سيرتي الذاتية أو أفحص ATS؟" : "איך משדרגים קורות חיים או בודקים ATS?"}>{isAr ? "السيرة الذاتية" : "קורות חיים"}</button>
-          <button type="button" class="oa-chip" data-oa-q={isAr ? "كيف تعمل خدمة مفترق القرارات؟" : "איך עובד שירות בצומת החלטות?"}>{isAr ? "مفترق القرارات" : "בצומת החלטות"}</button>
-          <button type="button" class="oa-chip" data-oa-q={isAr ? "ماذا تشمل قاعدة بيانات الشركات B2B؟" : "מה כולל מאגר העסקים B2B?"}>{isAr ? "قاعدة الشركات" : "מאגר עסקים"}</button>
-        </div>
-        <div class="oa-world oa-world--legal" role="group" aria-label={isAr ? "أسفلت ليغال" : "אספלט ליגל"}>
-          <p class="oa-world-t">{isAr ? "أسفلت ليغال" : "אספלט ליגל"}</p>
-          <p class="oa-world-s">{isAr ? "الحقوق والدعاوى والمستندات" : "זכויות, תביעות ומסמכים"}</p>
-          <button type="button" class="oa-chip" data-oa-q={isAr ? "كيف أقدم دعوى صغيرة؟" : "איך מגישים תביעה קטנה?"}>{isAr ? "دعوى صغيرة" : "תביעה קטנה"}</button>
-          <button type="button" class="oa-chip" data-oa-q={isAr ? "كيف أعترض على مخالفة سير أو وقوف؟" : "איך מגישים ערעור על דוח חניה או תנועה במגן נהג?"}>{isAr ? "مخالفة سير أو وقوف" : "דוח חניה או תנועה"}</button>
-          <button type="button" class="oa-chip" data-oa-q={isAr ? "كيف أفحص عقداً قبل التوقيع؟" : "איך בודקים חוזה לפני שחותמים?"}>{isAr ? "فحص عقد قبل التوقيع" : "חוזה לפני חתימה"}</button>
-          <a href={isAr ? "/ar/documents/" : "/documents/"} class="oa-chip">{isAr ? "المستندات والقوالب" : "מסמכים ותבניות"}</a>
-        </div>
+      <div class="oa-leads" role="group" aria-label={isAr ? "الخدمات الرئيسية" : "השירותים המובילים"}>
+        <button type="button" class="oa-lead" data-oa-q={isAr ? "أخبرني عن المحاضرة لفرق المبيعات" : "ספר לי על ההרצאה שלך לצוותי שטח"}><b>{isAr ? "المحاضرة" : "הרצאה"}</b><span>{isAr ? "لفرق المبيعات" : "לכל מי שעובד מול לקוחות"}</span></button>
+        <button type="button" class="oa-lead" data-oa-q={isAr ? "كيف أطور سيرتي الذاتية أو أفحص ATS؟" : "איך משדרגים קורות חיים או בודקים ATS?"}><b>{isAr ? "السيرة الذاتية" : "קורות חיים"}</b><span>{isAr ? "تحسين أو كتابة من الصفر" : "שדרוג, בנייה מאפס ובדיקת ATS"}</span></button>
+        {BW_LISTED && <button type="button" class="oa-lead" data-oa-q={isAr ? "ماذا يشمل الموقع التعريفي للأعمال؟" : "מה כולל אתר תדמית לעסק?"}><b>{isAr ? "موقع تعريفي" : "אתר תדמית"}</b><span>{isAr ? "لك أو لعملك" : "לך או לעסק שלך"}</span></button>}
       </div>
+      <div class="oa-more" role="group" aria-label={isAr ? "خدمات أخرى" : "עוד שירותים"}>
+        <button type="button" class="oa-chip" data-oa-q={isAr ? "كيف تعمل خدمة مفترق القرارات؟" : "איך עובד שירות בצומת החלטות?"}>{isAr ? "مفترق القرارات" : "בצומת החלטות"}</button>
+        <button type="button" class="oa-chip" data-oa-q={isAr ? "ماذا تشمل قاعدة بيانات الشركات B2B؟" : "מה כולל מאגר העסקים B2B?"}>{isAr ? "قاعدة الشركات" : "מאגר עסקים"}</button>
+        <a class="oa-chip" href="/tools/interview-questions/">{isAr ? "أسئلة المقابلة (بالعبرية)" : "שאלות לראיון"}</a>
+        <a class="oa-chip" href="/shetach/jobs/">{isAr ? "وظائف ميدانية (بالعبرية)" : "לוח משרות"}</a>
+      </div>
+      {onQuietPage && (
+        <div class="oa-worlds">
+        <div class="oa-world oa-world--legal" role="group" aria-label={isAr ? "المستندات" : "מסמכים ושירותים מיוחדים"}>
+            <p class="oa-world-t">{isAr ? "المستندات" : "מסמכים ושירותים מיוחדים"}</p>
+            <p class="oa-world-s">{isAr ? "الحقوق والدعاوى والمستندات" : "זכויות, תביעות ומסמכים"}</p>
+            <button type="button" class="oa-chip" data-oa-q={isAr ? "كيف أقدم دعوى صغيرة؟" : "איך מגישים תביעה קטנה?"}>{isAr ? "دعوى صغيرة" : "תביעה קטנה"}</button>
+            <button type="button" class="oa-chip" data-oa-q={isAr ? "كيف أعترض على مخالفة سير أو وقوف؟" : "איך מגישים ערעור על דוח חניה או תנועה במגן נהג?"}>{isAr ? "مخالفة سير أو وقوف" : "דוח חניה או תנועה"}</button>
+            <button type="button" class="oa-chip" data-oa-q={isAr ? "كيف أفحص عقداً قبل التوقيع؟" : "איך בודקים חוזה לפני שחותמים?"}>{isAr ? "فحص عقد قبل التوقيع" : "חוזה לפני חתימה"}</button>
+            <a href={isAr ? "/ar/documents/" : "/documents/"} class="oa-chip">{isAr ? "المستندات والقوالب" : "מסמכים ותבניות"}</a>
+          </div>
+  </div>
+      )}
       <div class="oa-direct-row" role="group" aria-label={isAr ? "إجراءات سريعة" : "פעולות מהירות"}>
         <a href="/services/lectures/#join" class="oa-direct-pill">{isAr ? "حجز محاضرة" : "הזמנת הרצאה"}</a>
         <a href="/contact/" class="oa-direct-pill">{isAr ? "نموذج تواصل" : "טופס פנייה"}</a>
@@ -521,15 +535,20 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
   .oa-chip:hover { background: #EEF0E6; }
   .oa-chip--link { background: #EEF0E6; }
 
-  .oa-worlds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  /* The three leading services, as small road signs (1.1.2027). */
+  .oa-leads { display: grid; gap: 7px; }
+  .oa-lead { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-height: 56px; padding: 9px 16px; border: 0; border-radius: 9px; background: #3F4A28; color: #FFFBF4; font: inherit; text-align: right; cursor: pointer; box-shadow: inset 0 0 0 2px #3F4A28, inset 0 0 0 3.5px rgba(255, 251, 244, 0.8); transition: background-color 180ms ease-out; }
+  .oa-lead b { font-size: 18px; line-height: 1.25; font-weight: 800; }
+  .oa-lead span { font-size: 14px; line-height: 1.35; color: #EDE5D6; }
+  .oa-lead:hover { background: #333C20; }
+  .oa-lead:focus-visible { outline: 3px solid #B5533C; outline-offset: 2px; }
+  .oa-more { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .oa-more .oa-chip { width: 100%; justify-content: center; text-align: center; }
+  .oa-worlds { display: grid; gap: 8px; }
   .oa-world { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 12px; border: 1px solid #DCE2CE; border-top: 4px solid #3F4A28; background: #FFFFFF; }
-  .oa-world--legal { border-top-color: #B5533C; }
   .oa-world-t { margin: 0; font-size: 15.5px; font-weight: 800; line-height: 1.2; color: #3F4A28; }
-  .oa-world--legal .oa-world-t { color: #8F3F2C; }
   .oa-world-s { margin: 0 0 2px; font-size: 12.5px; line-height: 1.35; color: #574A3F; }
   .oa-world .oa-chip { width: 100%; justify-content: center; text-align: center; }
-  .oa-world--legal .oa-chip { border-color: #DDB3A6; color: #8F3F2C; }
-  .oa-world--legal .oa-chip:hover { background: #FBEFEA; }
 
   .oa-typing {
     display: inline-flex;
@@ -668,6 +687,7 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
       lecture: { title: string; href: string; summary: string };
       services: Array<{ title: string; href: string; line: string; world: string }>;
       catalog: KbCatalog[];
+      quiet: string;
     };
     let kb: KbData | null = null;
     try {
@@ -729,7 +749,7 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
     });
 
     // LOCKED (Oded, 27.12.2026, replaces Q4 of 26.12; confirmed again by Oded 28.12.2026 13:46 after it was removed by mistake): on a computer the assistant opens large as soon as the
-    // visitor arrives and offers both worlds. It opens (a) on every arrival from outside (typed address, search,
+    // visitor arrives. Since 1.1.2027 it offers field services only, the lecture, CV and business websites first. It opens (a) on every arrival from outside (typed address, search,
     // social), on whatever page they land, (b) on the home page, until the visitor closes it, (c) on the first page that
     // has it, if they landed on a form page. Phones get the bubble only.
     // scripts/locked-features.mjs stops a deploy that removes this.
@@ -740,8 +760,18 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
     const arrived = !sameSite && (!nav || nav.type === "navigate");
     const onHome = location.pathname === "/";
     const wantOpen = arrived || !flag("oded_auto_opened") || (onHome && !flag("oded_closed"));
+    // On the home page and the blog index the first screen stays clear (Oded, 1.1.2027: the opening has to impress): the assistant and its
+    // greeting come when the visitor starts to scroll, or after 12 seconds on the first screen.
+    const whenReady = (fn: () => void, ms: number) => {
+      if (!onHome && !/^\/blog\/?$/.test(location.pathname)) { window.setTimeout(fn, ms); return; }
+      let done = false;
+      const run = () => { if (done) return; done = true; window.removeEventListener("scroll", onScroll); window.clearTimeout(timer); fn(); };
+      const onScroll = () => { if (window.scrollY > window.innerHeight * 0.55) run(); };
+      const timer = window.setTimeout(run, 12000);
+      window.addEventListener("scroll", onScroll, { passive: true });
+    };
     if (wantOpen && window.matchMedia("(min-width: 1024px) and (min-height: 560px)").matches) {
-      window.setTimeout(() => {
+      whenReady(() => {
         if (drawer?.classList.contains("is-open")) return;
         try { sessionStorage.setItem("oded_auto_opened", "1"); } catch {}
         setOpen(true, false, true);
@@ -763,7 +793,7 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
     let seenGreeting = false;
     try { seenGreeting = sessionStorage.getItem("oded_greeting_seen") === "1"; } catch {}
     if (!seenGreeting) {
-      window.setTimeout(() => {
+      whenReady(() => {
         if (drawer?.classList.contains("is-open")) return;
         if (bubble) {
           bubble.hidden = false;
@@ -821,6 +851,10 @@ const kbJson = JSON.stringify(buildKnowledgeBase).replace(/</g, "\\u003c");
       const s = q.toLowerCase();
       if (/הרצא|כנס|צוות מכירות|הזמנת הרצאה/.test(s) && kb?.lecture) {
         return { text: kb.lecture.summary, link: { href: kb.lecture.href, label: "לעמוד ההרצאה ולשיחת היכרות" } };
+      }
+      // Asked about a document service on a field page: say in words where it is, without a button.
+      if (kb?.quiet && /תביע|לתבוע|תבעו|דוח\s*(חני|תנוע)|קנס|ערעור|חוזה|הסכם|מכתב התרא|כתב הגנה|שימוע|פיטור|ספאם|טכנאי|פיקדון|ייפוי|دعوى|مخالفة|عقد|اعتراض/.test(s)) {
+        return { text: kb.quiet };
       }
       if (kb?.catalog) {
         let best: KbCatalog | null = null;

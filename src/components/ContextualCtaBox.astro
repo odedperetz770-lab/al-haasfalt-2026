@@ -31,6 +31,8 @@ interface Props {
   cta?: CtaOverride;
   hideLectureBanner?: boolean;
   articleBody?: string;
+  /** A document article: document services may be offered. */
+  documents?: boolean;
 }
 
 const {
@@ -39,6 +41,7 @@ const {
   cta,
   hideLectureBanner = false,
   articleBody = "",
+  documents = false,
 } = Astro.props;
 
 const totalBusinesses = Number(databaseCounts.total || 8942).toLocaleString("he-IL");
@@ -91,7 +94,9 @@ function detectCategory(): ResolvedCtaCategory | null {
   return "database";
 }
 
-const resolved = detectCategory();
+const DOCUMENT_CTAS = new Set<ResolvedCtaCategory>(["small-claim", "driver-shield", "employer-claim", "before-you-sign"]);
+const detected = detectCategory();
+const resolved = detected && !documents && DOCUMENT_CTAS.has(detected) ? "database" : detected;
 
 const CONFIG: Record<
   ResolvedCtaCategory,
@@ -151,7 +156,7 @@ const CONFIG: Record<
     secondaryHref: "/tools/ats-check/",
   },
   "small-claim": {
-    eyebrow: "אספלט ליגל · כלי שירות עצמי",
+    eyebrow: "כלי שירות עצמי",
     heading: "חייבים לכם כסף או שנפגעתם כצרכנים? מנסחים כתב תביעה מסודר לבד",
     body: "ממלאים את הפרטים במילים שלכם ומקבלים טיוטת כתב תביעה ממוספרת עם נספחים והסבר להגשה עצמאית בנט המשפט.",
     primaryLabel: `להכנת כתב תביעה (${priceLabel("small_claim_filing")})`,
@@ -160,7 +165,7 @@ const CONFIG: Record<
     secondaryHref: "/documents/letters/demand/",
   },
   "driver-shield": {
-    eyebrow: "אספלט ליגל · מגן נהג וערעורים",
+    eyebrow: "מגן נהג וערעורים",
     heading: "קיבלתם דוח תנועה או חניה? בדקו אם יש עילה לבקשת ביטול",
     body: "כלי שירות עצמי להכנת מכתב ערעור או בקשת ביטול מסודרת לדוח משטרה או עירייה, עם הנחיות הגשה ברורות.",
     primaryLabel: `למגן נהג וערעורים (${priceLabel("driver_shield")})`,
@@ -169,7 +174,7 @@ const CONFIG: Record<
     secondaryHref: "/appeal/",
   },
   "employer-claim": {
-    eyebrow: "אספלט ליגל · זכויות עובדים",
+    eyebrow: "זכויות עובדים",
     heading: "פגיעה בשכר, עמלות או זכויות עבודה? סדרו את הנתונים והדרישה",
     body: "כלי עזר לארגון העובדות, החישובים וטיוטת דרישה או תביעה מול מעסיק בצורה מסודרת וברורה.",
     primaryLabel: `לכלי תביעה מול מעסיק (${priceLabel("employer_claim")})`,
@@ -178,7 +183,7 @@ const CONFIG: Record<
     secondaryHref: "/services/before-you-sign/",
   },
   "before-you-sign": {
-    eyebrow: "אספלט ליגל · בדיקת הסכמים",
+    eyebrow: "בדיקת הסכמים",
     heading: "לפני שחותמים על חוזה עבודה, עמלות או שכירות — בודקים את הסעיפים",
     body: "איתור סעיפים שכדאי לשים לב אליהם בהסכם לפני החתימה, בשפה פשוטה וברורה לשימוש עצמי.",
     primaryLabel: `לבדיקת חוזה לפני חתימה (${priceLabel("before_you_sign")})`,

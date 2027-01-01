@@ -6,18 +6,20 @@
  */
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { BLOG_TOPICS, type BlogTopic } from "../../../lib/blog-topics";
-import { getAllPosts, getPostSlug, getExcerpt } from "../../../lib/posts";
+import { getAllPosts, pillarOf, getPostSlug, getExcerpt } from "../../../lib/posts";
 import { BLOG_DUPLICATE_CANONICAL } from "../../../lib/blog-duplicates";
 
 export async function getStaticPaths() {
   const allPosts = (await getAllPosts()).filter(
     (p) => !BLOG_DUPLICATE_CANONICAL[getPostSlug(p)],
   );
+  const HIDDEN_TOPIC = "משפטי וזכויות";
   return BLOG_TOPICS.map((topic) => ({
     params: { topic },
     props: {
       topic,
-      posts: allPosts.filter((p) => (p.data.topics ?? []).includes(topic)),
+      // The documents topic keeps its address and its articles, and no other topic page lists or links to them.
+      posts: allPosts.filter((p) => (p.data.topics ?? []).includes(topic) && (topic === HIDDEN_TOPIC || pillarOf(p) !== "legal")),
     },
   }));
 }
@@ -83,7 +85,7 @@ const description = `מאמרים ומדריכים מעשיים בנושא ${top
     <section class="mt-12 pt-8 border-t border-[#D7DDC8]" aria-label="נושאים נוספים בבלוג">
       <h2 class="text-lg font-black text-[#222120] mb-4">כל נושאי הבלוג</h2>
       <div class="flex flex-wrap gap-2">
-        {BLOG_TOPICS.map((t) => (
+        {BLOG_TOPICS.filter((t) => t !== "משפטי וזכויות").map((t) => (
           <a
             href={`/blog/topic/${encodeURIComponent(t)}/`}
             class:list={[

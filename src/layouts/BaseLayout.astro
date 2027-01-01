@@ -246,8 +246,8 @@ const crumbGroupHref: Record<string, string> = {
   מעסיקים: "/services/#employers",
   "שירותים למעסיקים": "/services/#employers",
   "המחלקה המשפטית": "/services/",
-  "עזרה משפטית בלי עורך דין": "/services/#services-legal",
-  "חוזים, זכויות ותביעות": "/services/#services-legal",
+  "עזרה משפטית בלי עורך דין": "/legal/",
+  "חוזים, זכויות ותביעות": "/legal/",
   "כלים והסדרת הסכמים מסחריים": "/services/",
   "מאגר נתונים מסחרי": "/database/",
   "💼 שירותי סוכנים": "/services/#field-people",
@@ -316,7 +316,7 @@ const siteWing = siteForPath(Astro.url.pathname);
 const wingCrumb = isArabicPage
   ? { label: "الخدمات", href: "/ar/services/" }
   : siteWing === "legal"
-    ? { label: "אספלט ליגל", href: "/legal/" }
+    ? { label: "מסמכים ושירותים מיוחדים", href: "/legal/" }
     : { label: "אספלט שטח", href: "/shetach/" };
 
 if (!isJunction && !ownBreadcrumbs) {
@@ -477,20 +477,9 @@ const breadcrumbLd =
     </style>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script is:inline>
-      // Field/legal world (home v2, 19.12.2026): set before first paint so nothing flickers.
-      // /shetach/ and /legal/ remember the world they belong to; every other page reads the saved choice.
-      (function () {
-        var w = "field";
-        try {
-          var p = location.pathname;
-          if (/^\/legal(\/|$)/.test(p))
-            localStorage.setItem("ah-world", "legal");
-          else if (/^\/shetach(\/|$)/.test(p))
-            localStorage.setItem("ah-world", "field");
-          if (localStorage.getItem("ah-world") === "legal") w = "legal";
-        } catch (_) {}
-        document.documentElement.setAttribute("data-world", w);
-      })();
+      // One world only since 1.1.2027 (Oded): a choice saved by the old field/legal switch is ignored and removed.
+      document.documentElement.setAttribute("data-world", "field");
+      try { localStorage.removeItem("ah-world"); } catch (_) {}
     </script>
     {preloadImages.map((p) => (
       <link
@@ -1368,47 +1357,6 @@ const breadcrumbLd =
           document.addEventListener("DOMContentLoaded", arm);
         else arm();
       })();
-    </script>
-    <script is:inline>
-      // "לשירותי ליגל" / "לשירותי שטח" in the header menus (19.12.2026, Oded). On the home page it presses the
-      // field/legal switch itself (same key, same attribute) and the open menu now lists the other world. Elsewhere
-      // it saves the world the switch uses and goes to that world's hub, which keeps the same choice.
-      document.addEventListener("click", function (e) {
-        var a =
-          e.target && e.target.closest
-            ? e.target.closest("a[data-world-switch]")
-            : null;
-        if (
-          !a ||
-          e.defaultPrevented ||
-          e.button !== 0 ||
-          e.metaKey ||
-          e.ctrlKey ||
-          e.shiftKey ||
-          e.altKey
-        )
-          return;
-        var w =
-          a.getAttribute("data-world-switch") === "legal" ? "legal" : "field";
-        var btn = document.querySelector('[data-world-btn="' + w + '"]');
-        if (btn) {
-          e.preventDefault();
-          var box = a.closest("nav") || document;
-          btn.click();
-          var next = Array.prototype.filter.call(
-            box.querySelectorAll("a[data-world-switch]"),
-            function (x) {
-              return x.offsetParent !== null;
-            },
-          )[0];
-          if (next) next.focus({ preventScroll: true });
-          return;
-        }
-        try {
-          localStorage.setItem("ah-world", w);
-        } catch (_) {}
-        document.documentElement.setAttribute("data-world", w);
-      });
     </script>
     <Motion3DEffects />
   </body>

@@ -112,7 +112,7 @@ export const SITE_SECTION: IndexableLink[] = [
   { href: "/", title: "דף הבית" },
   { href: "/shetach/", title: "אספלט שטח — הבית של סוכני השטח" },
   { href: "/shetach/jobs/", title: "לוח משרות לסוכני שטח" },
-  { href: "/legal/", title: "אספלט ליגל — עזרה משפטית" },
+  { href: "/legal/", title: "מסמכים ושירותים מיוחדים באמצעות AI" },
   { href: "/about/", title: "אודות עודד פרץ" },
   { href: "/contact/", title: "צור קשר" },
   { href: "/privacy/", title: "מדיניות פרטיות" },

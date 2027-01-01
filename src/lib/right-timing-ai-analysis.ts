@@ -3,6 +3,7 @@
  * Does not invent houses, Rodden ratings, or research-DB results.
  */
 
+import { makeRepeatFilter, repeatedSentences, sameWindowReasons } from "./report-repeats";
 import { generateText, aiConfigured, type GenerateEnv } from "./ai-generate";
 import { checkAstroOutput, extractDates, referencesComputedData, referencesWindowOrPair } from "./astro-output-check";
 import type { ComputedAstro } from "./natal-chart";
@@ -200,7 +201,7 @@ ${args.timingWindowsBlock ?? ""}
 }
 
 goReadyUpsellRecommended = true רק אם הדילמה מציינת עימות קשה מול מנהלים, התעמרות, או חשש לפיטורים/זכויות.
-אורך: factsAssumptionsMissing ו-actionSteps עד 4 פריטים בכל רשימה. timeReading: פריט לכל חלון שבבלוק, עד 3; אם אין חלונות בבלוק החזר רשימה ריקה. שאר הסעיפים לפי האורך שנכתב לצידם, בלי לקצר ובלי לחזור על אותו משפט בשני סעיפים.
+אורך: factsAssumptionsMissing ו-actionSteps עד 4 פריטים בכל רשימה. timeReading: פריט לכל חלון שבבלוק, עד 3, ולכל חלון סיבה אחרת ופעולה אחרת (אסור לחזור על אותו נימוק בשני חלונות); אם אין חלונות בבלוק החזר רשימה ריקה. שאר הסעיפים לפי האורך שנכתב לצידם, בלי לקצר ובלי לחזור על אותו משפט בשני סעיפים.
 `;
 
   let aiProvider: "claude" | "gemini" = "gemini";
@@ -248,11 +249,26 @@ ${args.hebrewLayerBlock || ""}`);
     return { ok: problems.length === 0, problems };
   };
 
+  /** Quality, not truth: the same sentence in two sections, or two windows with the same reason. Asks for one rewrite, never blocks. */
+  const repeats = (d: Partial<RightTimingAiDiagnosis>): string[] => [
+    ...repeatedSentences(textFields(d)).slice(0, 4).map((s) => `המשפט חוזר בכמה סעיפים: "${s.slice(0, 90)}"`),
+    ...(sameWindowReasons(d.timeReading) ? ["שני חלונות זמן קיבלו אותה סיבה. לכל חלון צריך סיבה אחרת ופעולה אחרת"] : []),
+  ];
+
   let parsed = await generateOnce(systemPrompt);
   let astroCheck: "ok" | "failed" | "skipped" = "skipped";
   let astroProblems: string[] = [];
   if (computed && Object.keys(parsed).length) {
     let chk = verify(parsed);
+    const repeated = repeats(parsed);
+    if (chk.ok && repeated.length) {
+      const again = await generateOnce(`${systemPrompt}
+
+תיקון נדרש: בגרסה הקודמת היו חזרות:
+${repeated.map((p) => `- ${p}`).join("\n")}
+כתוב מחדש את כל ה-JSON, בלי לחזור על משפט, ועם סיבה שונה ומפורטת לכל חלון.`);
+      if (Object.keys(again).length && verify(again).ok && repeats(again).length < repeated.length) parsed = again;
+    }
     if (!chk.ok) {
       // One retry with a correction note that lists exactly what was not in the computed block.
       const correction = `
@@ -397,6 +413,9 @@ ${chk.problems.slice(0, 8).map((p) => `- ${p}`).join("\n")}
     .filter((w) => { const known = new Set(extractDates(`${computed?.text ?? ""}\n${args.timingWindowsBlock ?? ""}`)); const ds = extractDates(w.when); return ds.length > 0 && ds.every((d) => known.has(d)); })
     .slice(0, 3)
     .map((w) => ({ when: text(w.when), sky: text(w.sky), use: text(w.use) }));
+  // Last guard: what was already said in an earlier section is not printed again further down.
+  const fresh = makeRepeatFilter();
+  [dilemmaSummary, ...timeReading.flatMap((w) => [w.sky, w.use])].forEach(fresh);
   const questionsToAsk = (Array.isArray(parsed.questionsToAsk) ? parsed.questionsToAsk : []).map(text).filter(Boolean).slice(0, 7);
 
   return {
@@ -405,12 +424,12 @@ ${chk.problems.slice(0, 8).map((p) => `- ${p}`).join("\n")}
     ...(parsed.openingLine ? { openingLine: text(parsed.openingLine) } : {}),
     changeReadinessIndex: usedAi && typeof parsed.changeReadinessIndex === "number" ? parsed.changeReadinessIndex : null,
     dilemmaSummary,
-    nowSuitable,
-    nextWindow,
-    astrologicalAnalysis: hasNatalAppendix ? applyZeroTyposRule(parsed.astrologicalAnalysis || defaultAstroAnalysis) : "",
+    astrologicalAnalysis: hasNatalAppendix ? fresh(applyZeroTyposRule(parsed.astrologicalAnalysis || defaultAstroAnalysis)) : "",
     careerVerdict: applyZeroTyposRule(parsed.careerVerdict || defaultCareerVerdict),
-    reasonedRecommendation,
-    whatCouldChangeIt,
+    reasonedRecommendation: fresh(reasonedRecommendation),
+    whatCouldChangeIt: fresh(whatCouldChangeIt),
+    nowSuitable: fresh(nowSuitable),
+    nextWindow: fresh(nextWindow),
     optionsComparison: parsedOptions,
     factsAssumptionsMissing,
     firstStep,

@@ -34,6 +34,54 @@ export const CARRY_PAIRS: CarryPair[] = [
   { from: "sc-story", to: "sc-free-text", label: "תיאור המקרה", kind: "text", derive: "story" },
 ];
 
+/**
+ * Details the official form needs that the paid form has no field for. They are read from the wizard at submit time
+ * and sent as they are, so the document the customer pays for carries the ID numbers, full addresses and event date.
+ */
+export const CLAIM_DETAIL_FIELDS = [
+  { from: "sc-p-id", name: "plaintiffId", label: "תעודת זהות" },
+  { from: "sc-p-address", name: "plaintiffAddress", label: "כתובת" },
+  { from: "sc-d-id", name: "defendantId", label: "ת.ז / ח.פ של הנתבע" },
+  { from: "sc-d-address", name: "defendantAddress", label: "כתובת הנתבע" },
+  { from: "sc-d-phone", name: "defendantPhone", label: "טלפון הנתבע" },
+  { from: "sc-d-email", name: "defendantEmail", label: "מייל הנתבע" },
+  { from: "sc-incident-date", name: "eventDate", label: "תאריך האירוע" },
+] as const;
+
+export function appendClaimDetails(formData: FormData): void {
+  for (const f of CLAIM_DETAIL_FIELDS) {
+    const v = byId(f.from)?.value.trim();
+    if (v) formData.append(f.name, v);
+  }
+}
+
+/** Error text right under a field of the paid form; goes away as soon as the field changes. */
+export function showFieldError(field: HTMLElement, text: string): void {
+  const box = (field.closest("[data-searchable-choice], label") as HTMLElement | null) ?? field;
+  // A field folded into the "carried" box has to be visible before it can show an error.
+  const wrap = field.closest("div");
+  if (wrap?.hidden) document.getElementById("sc-carried-edit")?.click();
+  box.parentElement?.querySelectorAll(":scope > .sc-field-err").forEach((e) => e.remove());
+  const p = document.createElement("p");
+  p.className = "sc-field-err text-red-700 text-sm font-bold mt-1";
+  p.setAttribute("role", "alert");
+  p.textContent = text;
+  box.insertAdjacentElement("afterend", p);
+  field.setAttribute("aria-invalid", "true");
+  field.classList.add("fv-invalid");
+  const clear = () => {
+    p.remove();
+    field.removeAttribute("aria-invalid");
+    field.classList.remove("fv-invalid");
+    box.removeEventListener("input", clear);
+    box.removeEventListener("change", clear);
+  };
+  box.addEventListener("input", clear);
+  box.addEventListener("change", clear);
+  field.scrollIntoView({ behavior: "smooth", block: "center" });
+  field.focus({ preventScroll: true });
+}
+
 const HEB = "א-ת";
 const norm = (s: string) => s.replace(/[-־–—]/g, " ").replace(/["'׳״]/g, "").replace(/\s+/g, " ").trim();
 
@@ -131,6 +179,7 @@ export function initSmallClaimCarryOver() {
         if (folded) carried.push(pair.label);
       }
     }
+    for (const f of CLAIM_DETAIL_FIELDS) if (byId(f.from)?.value.trim()) carried.push(f.label);
     if (box && list) {
       box.hidden = carried.length === 0;
       list.textContent = carried.join(" · ");
