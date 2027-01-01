@@ -1,4 +1,5 @@
 /** Questions on small claims. Moved as is from /faq/ to /legal/ (Oded, 1.1.2027: the site shows field services only). */
+import { coreFaqData } from "./faqData";
 import { SMALL_CLAIMS_CEILING_ILS } from "../lib/small-claims-ceiling";
 
 const ceiling = SMALL_CLAIMS_CEILING_ILS.toLocaleString("he-IL");
@@ -38,4 +39,9 @@ export const smallClaimsFaq = [
     answer:
       "טיוטת כתב תביעה (או כתב הגנה) מסודרת, וגם ספר נספחים ממוספר בקובץ PDF אחד — עם תוכן עניינים ומספרי עמודים — מוכן להעלאה עצמאית לנט המשפט. אפשר גם להוריד את המסמך לעריכה ב-Word.",
   },
+];
+
+/** General questions on the document services. Moved as is from /faq/ (Oded, 1.1.2027). */
+export const legalServiceFaq = [
+  ...coreFaqData.filter((f) => f.id === "legal-status" || f.id === "filing-process").map((f) => ({ question: f.question, answer: f.answer })),
 ];
