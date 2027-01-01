@@ -11,9 +11,12 @@ import { DEFAULT_SERVICE_PRICES } from "./service-prices.ts";
 import { logEvent, type Db } from "./site-orders/db.ts";
 import { esc } from "./site-orders/emails.ts";
 
-/** Oded is an exempt dealer (עוסק פטור): a receipt and nothing else. The one place to change it. */
-export const ALLOWED_DOCUMENTS: readonly number[] = [2];
-const NAMES: Record<number, string> = { 1: "חשבונית מס", 2: "קבלה", 3: "חשבונית מס קבלה", 4: "חשבונית זיכוי", 5: "חשבון עסקה", 6: "הזמנת עבודה", 7: "הצעת מחיר", 8: "תעודת משלוח", 9: "הפקדה" };
+/**
+ * Oded is an exempt dealer (עוסק פטור). Type 3 is what Invoice4U issues for this account ("חשבון קבלה", VAT 0%), and its
+ * support confirmed in writing that it is right for him (1.1.2027). Type 2 is a plain receipt. The one place to change it.
+ */
+export const ALLOWED_DOCUMENTS: readonly number[] = [2, 3];
+const NAMES: Record<number, string> = { 1: "חשבונית מס", 2: "קבלה", 3: "חשבון קבלה", 4: "חשבונית זיכוי", 5: "חשבון עסקה", 6: "הזמנת עבודה", 7: "הצעת מחיר", 8: "תעודת משלוח", 9: "הפקדה" };
 export const documentName = (type: number): string => NAMES[type] ?? "מסמך לא מוכר";
 const LOOKS = 3;
 /** Invoice4U not answering is not a missing receipt: keep trying for half an hour first. */
@@ -41,6 +44,9 @@ export async function runReceiptChecks(env: Invoice4uEnv & { DB?: unknown }, dep
   if (!env.DB || env.I4U_DOCS !== "on") return out;
   const db = env.DB as Db;
   await db.prepare(RECEIPT_TABLE).bind().run();
+  // Documents that were read and reported before their type was allowed (70001, 28.12.2026): fine now, without a new mail.
+  await db.prepare(`UPDATE receipt_checks SET status = 'ok', problem = NULL WHERE status = 'bad' AND doc_type IN (${ALLOWED_DOCUMENTS.join(", ")}) AND doc_number > 0
+    AND EXISTS (SELECT 1 FROM clearing_orders o WHERE o.id = receipt_checks.order_id AND abs(o.amount - receipt_checks.doc_total) <= 0.05)`).bind().run();
   const site = await db.prepare(`SELECT a.trace_id, a.opened_at, a.order_id, o.amount, o.custom_id AS what FROM clearing_attempts a JOIN clearing_orders o ON o.id = a.order_id WHERE a.charged = 1 AND ${PENDING("a.trace_id")} LIMIT 5`).bind().all<Due>();
   // The website-orders tables are created on their first use.
   const web = await db.prepare(`SELECT p.ref AS trace_id, p.created_at AS opened_at, p.order_id, p.amount, '' AS what FROM site_order_payments p WHERE p.provider LIKE 'invoice4u:%' AND p.status IN ('PAID', 'EXTRA') AND p.ref IS NOT NULL AND ${PENDING("p.ref")} LIMIT 5`).bind().all<Due>().catch(() => ({ results: [] as Due[] }));

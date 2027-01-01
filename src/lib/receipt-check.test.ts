@@ -48,8 +48,18 @@ assert.equal((await run(5)).length, 0);
 assert.deepEqual([row(a.trace).status, row(a.trace).doc_type, row(a.trace).doc_number, row(a.trace).doc_total], ["ok", 2, 70001, 29]);
 assert.equal(calls.filter((c) => c === "GetDocument").length, 1);
 
+// type 3 is what Invoice4U issues for this exempt dealer, confirmed by its support in writing (1.1.2027)
+const three = pay({ type: 3, number: 70002 });
+assert.equal((await run(5)).length, 0);
+assert.deepEqual([row(three.trace).status, row(three.trace).doc_type], ["ok", 3]);
+// reported while only type 2 was allowed: it was read already, so it turns fine without a new mail or a new look
+sqlite.prepare(`UPDATE receipt_checks SET status = 'bad', problem = 'old' WHERE trace_id = ?`).run(three.trace);
+calls.length = 0;
+assert.equal((await run(1)).length, 0);
+assert.deepEqual([row(three.trace).status, row(three.trace).problem, calls.length], ["ok", null, 0]);
+
 // every other type: one alert, in words
-for (const [type, name] of [[1, "חשבונית מס"], [3, "חשבונית מס קבלה"], [4, "חשבונית זיכוי"]] as const) {
+for (const [type, name] of [[1, "חשבונית מס"], [4, "חשבונית זיכוי"]] as const) {
   pay({ type });
   const m = await run(4);
   assert.equal(m.length, 1, name);
@@ -101,7 +111,7 @@ sqlite.exec(`CREATE TABLE site_order_payments (id TEXT, order_id TEXT, pulse INT
 const web = (ref: string, provider: string) => sqlite.prepare(`INSERT INTO site_order_payments VALUES (?, 'S1', 0, 400, ?, ?, 'PAID', ?, NULL)`).run(ref, provider, ref, new Date().toISOString());
 web("W1", "invoice4u:card"); web("M1", "manual");
 log.push({ IsSuccess: true, Amount: 400, Currency: 1, ClearingTraceId: "W1", IsDocumentCreated: true, DocId: "99999999-1111-1111-1111-111111111111" });
-docs.set("99999999-1111-1111-1111-111111111111", { DocumentType: 3, DocumentNumber: 5, Total: 400 });
+docs.set("99999999-1111-1111-1111-111111111111", { DocumentType: 1, DocumentNumber: 5, Total: 400 });
 mails = [];
 await runReceiptChecks(env, deps); await runReceiptChecks(env, deps);
 assert.equal(mails.length, 1);

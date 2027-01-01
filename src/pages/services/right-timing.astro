@@ -1789,13 +1789,16 @@ const ex = CROSSROADS_EXAMPLES[0];
         (data.pending && data.reportStatus !== "failed")
       ) {
         panel.classList.remove("hidden");
-        bodyEl.innerHTML =
-          `<p class="text-base font-bold text-[#0F766E]">התשלום התקבל והדוח נכתב. ${escRt(data.deliveryNote)}</p>`;
-        // About eight minutes; the report is written within a few, and is emailed in any case.
-        if (pollAttempt < 95) {
+        // Oded, 28.12.2026: say how long it takes and that the page can be closed; look every 10 seconds for 5 minutes.
+        const mail = (document.querySelector('#timing-form input[type="email"]')?.value || "").trim();
+        const late = pollAttempt >= 30;
+        bodyEl.innerHTML = late
+          ? '<p class="text-base font-bold text-[#3F4A28]">הדוח עדיין בהכנה. הוא יישלח למייל כשיהיה מוכן, ואפשר לראות את המצב גם <a href="/account/" class="underline">באזור האישי</a>.</p>'
+          : `<p class="text-base font-bold text-[#3F4A28]">הדוח בהכנה, זה לוקח כ-2–3 דקות. הוא יופיע כאן וגם יישלח למייל ${mail ? `<bdi dir="ltr">${escRt(mail)}</bdi>` : "שהזנתם"}. אפשר לסגור את הדף.</p>`;
+        if (!late) {
           rtPollTimer = window.setTimeout(
             () => loadRightTimingResult(forceShow, pollAttempt + 1),
-            5000,
+            10000,
           );
         }
         return;

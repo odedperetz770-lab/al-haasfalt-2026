@@ -530,6 +530,7 @@ import LineIcon from "../../components/LineIcon.astro";
 </script>
 <script>
   import { extractResumeText } from "../../lib/resume-extract-client";
+  import { showFieldError } from "../../lib/inline-field-error";
 
   let accumulatedFiles: File[] = [];
 
@@ -658,34 +659,27 @@ import LineIcon from "../../components/LineIcon.astro";
     ];
     const missingFld = requiredFields.find(f => !f.el || !f.el.value.trim());
     if (missingFld) {
-      showStatus('חסר שדה חובה: ' + missingFld.label + '. נא למלא אותו כדי להמשיך.', 'error');
-      const targetEl = (missingFld as any).queryEl || missingFld.el;
-      if (targetEl) {
-        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        try { targetEl.focus(); } catch (_) {}
-        const clearErr = () => {
-          statusEl?.classList.add('hidden');
-          targetEl.removeEventListener('input', clearErr);
-          targetEl.removeEventListener('change', clearErr);
-        };
-        targetEl.addEventListener('input', clearErr);
-        targetEl.addEventListener('change', clearErr);
-      }
+      // The reason is written under the field itself (Oded, 28.12.2026), not in the line near the button.
+      statusEl?.classList.add('hidden');
+      const targetEl = ((missingFld as any).queryEl || missingFld.el) as HTMLElement | null;
+      if (targetEl) showFieldError(targetEl, 'חסר כאן ' + missingFld.label + '. צריך למלא כדי להמשיך.');
+      else showStatus('חסר שדה חובה: ' + missingFld.label + '.', 'error');
       return;
     }
     const amountNum = Number(amountEl.value);
     if (!Number.isFinite(amountNum) || amountNum < 1) {
-      showStatus('נא למלא סכום תביעה תקין.', 'error');
+      showFieldError(amountEl, 'נא למלא סכום תביעה תקין.');
       return;
     }
     const ceiling = Number(amountEl.max);
     if (Number.isFinite(ceiling) && amountNum > ceiling) {
-      showStatus('הסכום חורג מתקרת תביעות קטנות לשנת 2026. אפשר להפחית או לבחור ערכאה אחרת (לא ייעוץ משפטי).', 'error');
+      showFieldError(amountEl, `הסכום חורג מהתקרה של תביעות קטנות (${ceiling.toLocaleString('he-IL')} ₪). אפשר להפחית או לבחור ערכאה אחרת (לא ייעוץ משפטי).`);
       return;
     }
     const selfHelpAckEl = document.getElementById('sc-self-help-ack');
     if (!(selfHelpAckEl instanceof HTMLInputElement) || !selfHelpAckEl.checked) {
-      showStatus('יש לסמן את תיבת האישור (כלי לעזרה עצמית, תקנון ומדיניות פרטיות).', 'error');
+      if (selfHelpAckEl) showFieldError(selfHelpAckEl, 'צריך לסמן את תיבת האישור כדי להמשיך.');
+      else showStatus('יש לסמן את תיבת האישור (כלי לעזרה עצמית, תקנון ומדיניות פרטיות).', 'error');
       return;
     }
 
@@ -694,7 +688,7 @@ import LineIcon from "../../components/LineIcon.astro";
     const hasFreeText = freeTextEl.value.trim().length >= 30;
 
     if (accumulatedFiles.length === 0 && !hasLinks && !hasTranscript && !hasFreeText) {
-      showStatus('נא לצרף ראיות (מסמכים / צילומים מהמצלמה), קישור, תמלול, או לפרט את סיפור המקרה בתיאור המחלוקת.', 'error');
+      showFieldError(freeTextEl, 'צריך לספר כאן מה קרה (לפחות 30 תווים), או לצרף מסמך, צילום, קישור או תמלול.');
       return;
     }
 
