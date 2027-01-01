@@ -71,14 +71,14 @@ const {
   noIndex = false,
 } = Astro.props;
 
-const pillar = getPostPillar({ title, labels });
-const pillarBadge = getPostBreadcrumbBadge({ title, labels });
+const pillar = getPostPillar({ id: slug, title, labels });
+const pillarBadge = getPostBreadcrumbBadge({ id: slug, title, labels });
 const articleBanners = pickBlogArticleBanners({ title, labels, pillar, slug });
 const blogWingCrumb =
   pillar === "legal"
-    ? { label: "מסמכים ושירותים מיוחדים באמצעות AI", href: "/legal/" }
-    : { label: "הבית של סוכני השטח", href: "/shetach/" };
-const pillarHref = pillar === "sales" ? "/shetach/" : pillar === "legal" ? "/legal/" : "/blog/porcelain/";
+    ? { label: "מסמכים ושירותים מיוחדים", href: "/legal/" }
+    : { label: "ידע ומאמרים", href: "/blog/" };
+const pillarHref = pillar === "legal" ? "/legal/" : pillar === "ceramics" ? "/blog/porcelain/" : `/blog/?pillar=${pillar}`;
 const blogCrumbs = [
   blogWingCrumb,
   { label: pillarBadge.label, href: pillarHref },
@@ -178,7 +178,7 @@ const faqSchema =
                 {pillarBadge.label}
               </a>
               {pillar === "ceramics" && (
-                <a href="/blog/porcelain/" class="inline-flex items-center min-h-11 text-xs font-bold text-slate-700 hover:text-slate-900 no-underline" data-porcelain-hub-link>לעמוד קרמיקה ופורצלן ←</a>
+                <a href="/blog/porcelain/" class="inline-flex items-center min-h-11 text-xs font-bold text-slate-700 hover:text-slate-900 no-underline" data-porcelain-hub-link>לעמוד הפורצלן ←</a>
               )}
             </div>
             <time datetime={shownDate} class="text-xs font-medium text-slate-500">{formattedDate} · {readingTime} דק׳ קריאה</time>
@@ -310,6 +310,7 @@ const faqSchema =
           labels={labels}
           title={title}
           cta={cta}
+          documents={pillar === "legal"}
           hideLectureBanner={hideLectureBanner || pillar === "sales"}
           articleBody={articleBody}
         />
@@ -360,7 +361,7 @@ const faqSchema =
         הבהרה: התוכן המופיע במאמר זה מיועד להעשרה ולמידע כללי בלבד, ואינו מהווה ייעוץ משפטי או חוות דעת מקצועית.
       </div>
 
-      <StickyServiceBanner labels={labels} title={title} />
+      <StickyServiceBanner labels={labels} title={title} documents={pillar === "legal"} />
 
       <!-- Author Card Section at Article Footer -->
       <div class="reveal my-10 p-6 sm:p-8 bg-slate-50 border border-slate-200/80 rounded-2xl flex flex-col sm:flex-row items-center sm:items-start gap-6">
@@ -424,6 +425,7 @@ const faqSchema =
           <span class="text-sm font-bold text-slate-700 ml-2">נושאים קשורים:</span>
           {labels.map((label) => {
             const mappedTopic = mapLabelToTopic(label);
+            if (mappedTopic === "משפטי וזכויות" && pillar !== "legal") return null;
             const href = mappedTopic ? `/blog/topic/${encodeURIComponent(mappedTopic)}/` : `/blog/?q=${encodeURIComponent(label)}`;
             return (
               <a
@@ -478,7 +480,7 @@ const faqSchema =
         {articleBanners.bottom !== "lectures" && <UpsaleBanner service={articleBanners.bottom} eager={false} />}
       </div>
       <RelatedArticles labels={labels} extraNeedles={[title]} excludeSlug={slug} count={3} />
-      <RelatedServices labels={labels} title={title} />
+      <RelatedServices labels={labels} title={title} documents={pillar === "legal"} />
     </div>
   </article>
 </BaseLayout>

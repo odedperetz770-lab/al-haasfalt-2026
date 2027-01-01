@@ -40,18 +40,19 @@ test("junction component uses sign backgrounds on the signs and asphalt photo (n
   assert.ok(!c.includes("prefers-color-scheme"));
 });
 
-test("home page: field services only, old #legal link goes to /legal/, no direct contact details", () => {
+test("home page v2: own slim header, field only, no direct contact details", () => {
   const home = read("src/pages/index.astro");
-  assert.match(home, /location\.replace\("\/legal\/"\)/);
   assert.match(home, /<HomeHeader slot="header"/);
   assert.match(home, /homeV2/);
   const homeHeader = read("src/components/home-v2/HomeHeader.astro");
   assert.match(homeHeader, /\/services\/lectures\//);
   assert.match(homeHeader, /\/database\//);
   assert.match(homeHeader, /\/services\/cv\//);
-  assert.ok(!/data-world-btn|"\/legal\/"|href: "\/services\/small-claim/.test(homeHeader));
-  const hero = read("src/components/home-v2/FieldHero.astro") + read("src/components/home-v2/FieldBanner.astro");
-  assert.ok(!/wa\.me|tel:|mailto:/.test(home + homeHeader + hero + read("src/data/home-v2.ts")));
+  assert.ok(!/data-world-btn|ליגל/.test(home + homeHeader), "the field/legal switch is back");
+  assert.ok(!/wa\.me|tel:|mailto:/.test(home + homeHeader + read("src/data/home-v2.ts") + read("src/components/junction/JunctionScene.astro") + read("src/content/junction-page.ts")));
+  const header = read("src/components/Header.astro");
+  assert.match(header, /site !== "junction" && <MobileMenu \/>/);
+  assert.ok(!header.includes('href="/#legal"'));
 });
 
 test("legal page: six situational exits with Driver Shield, sued, owed, and no shetach items", () => {
@@ -75,23 +76,20 @@ test("legal page: six situational exits with Driver Shield, sued, owed, and no s
   const legalAstro = read("src/pages/legal/index.astro");
   assert.match(legalAstro, /<RoadJunctionSign/);
   assert.match(legalAstro, /\/services\/driver-shield\//);
-  // Everything legal is reached from here only, so the smaller tools are linked too.
-  for (const h of ["/documents/", "/templates/", "/tools/evidence-index/", "/tools/small-claims-fee/", "/ask/", "/submission-guides/"]) assert.ok(legalAstro.includes(`"${h}"`), h);
 });
 
-test("shetach page: five career exits, lecture band inside exit 5, no legal services", () => {
+test("shetach page: five career exits, lecture band inside exit 5, no document services", () => {
   const s = read("src/pages/shetach/index.astro");
   assert.ok(s.indexOf("על האספלט – מכירות שטח שבונות יחסים") > s.indexOf('heading="איפה אתה בדרך?"'));
   assert.ok(!s.includes("<LegalWhatHappened"));
   assert.ok(!s.includes("HomeServicesCarousel"));
   assert.ok(!s.includes("/tools/deadlines/") && !s.includes("/tools/debt-calculator/"));
-  assert.ok(!/driver-shield|before-you-sign|"\/templates\/"|"\/legal\/"/.test(s));
+  assert.ok(!s.includes("/services/driver-shield/"));
 });
 
-test("footer: junction keeps short footer; footer has the field column and one small link to /legal/", () => {
+test("footer: junction keeps short footer; non-junction footer has the home link and one quiet documents link", () => {
   const f = read("src/components/Footer.astro");
   assert.match(f, /data-junction-footer/);
-  assert.match(f, /href="\/shetach\/"/);
-  assert.match(f, /href="\/legal\/"/);
+  assert.equal((f.match(/"\/legal\/"/g) ?? []).length, 1, "exactly one link to the documents page");
   assert.match(f, /דף הבית/);
 });

@@ -67,6 +67,7 @@ export function selfAuthoredPrompt(role: SmallClaimsRole, freeText: string, fact
     facts.opposingPartyName ? `הצד השני: ${facts.opposingPartyName}` : "",
     facts.opposingPartyCity ? `העיר של הצד השני: ${facts.opposingPartyCity}` : "",
     typeof facts.claimAmount === "number" ? `הסכום שהלקוח ציין: ${facts.claimAmount} ₪` : "",
+    role === "plaintiff" && facts.partyDetailsGiven ? "מספרי הזהות, הכתובות והטלפונים של הצדדים נמסרו בטופס ומופיעים במסמך. אין לרשום אותם ב-missing." : "",
     role === "defendant" && facts.serviceDate ? `התאריך שבו קיבל את כתב התביעה: ${facts.serviceDate}` : "",
   ].filter(Boolean).join("\n");
   const task = role === "plaintiff"

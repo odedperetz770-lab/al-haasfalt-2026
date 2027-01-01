@@ -1,1204 +1,137 @@
 ---
+/**
+ * /services/ (Oded, 1.1.2027): one clean list of the field services. The lecture, CV and business websites lead,
+ * then crossroads, database, interview and jobs in the locked order, then the free tools and the writing services.
+ * Document services are not listed: their only entrance is the quiet footer link to /legal/.
+ * Texts: src/data/home-v2.ts (already on the site), nothing new is written here.
+ */
 import { MATCH_ENABLED } from "../../lib/match-visibility";
 import databaseCounts from "../../data/database_counts.json";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import SchemaOrg from "../../components/SchemaOrg.astro";
 import RelatedArticles from "../../components/RelatedArticles.astro";
-import ServiceListIcon from "../../components/ServiceListIcon.astro";
-import RoadDivider from "../../components/RoadDivider.astro";
-import {
-  resolveServiceAccent,
-  serviceAccentInlineStyle,
-} from "../../lib/service-accents";
-
-const MOBILE_SERVICE_GROUPS = [
-  {
-    heading: "אנשים וקריירה",
-    items: [
-      {
-        href: "/services/cv/",
-        title: "קורות חיים",
-        desc: "שדרוג או בנייה מאפס לסוכני שטח, מנהלים וכל מקצוע.",
-        icon: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M8 13h8 M8 17h5",
-      },
-      {
-        href: "/services/executive-resume/",
-        title: "קורות חיים לבכירים",
-        desc: "מיצוב מנהלים בכירים ומנהלי מכירות עם מדדים עסקיים.",
-        icon: "M12 2l3 6 6 1-4.5 4.2L18 19l-6-3-6 3 1.5-5.8L3 9l6-1z",
-      },
-      {
-        href: "/tools/ats-check/",
-        title: "בדיקת ATS חינם",
-        desc: "בדיקה מהירה של קובץ קורות החיים מול מערכות סינון.",
-        icon: "M9 11l3 3L22 4 M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11",
-      },
-      {
-        href: "/tools/resume-builder/",
-        title: "מחולל קורות חיים",
-        desc: "בנייה עצמית חופשית עם תצוגה מקדימה ושמירה ל-PDF.",
-        icon: "M12 20h9 M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z",
-      },
-      {
-        href: "/services/right-timing/",
-        title: "בצומת החלטות",
-        desc: "ניתוח מיקוד החלטה ותוכנית פעולה ל-14 יום.",
-        icon: "M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 5v5l3.5 2.5",
-      },
-      {
-        href: "/services/field-agent-calculator/",
-        title: "מחשבון סוכן שטח",
-        desc: "בדיקת שכר, עמלות, רכב ותנאי שטח מול הצעת עבודה.",
-        icon: "M4 3h16v18H4z M8 7h8 M8 11h2 M12 11h2 M16 11h0 M8 15h2 M12 15h2",
-      },
-    ],
-  },
-  {
-    heading: "כתיבה והגהה",
-    items: [
-      {
-        href: "/documents/proofreading/",
-        title: "הגהה וליטוש ניסוחים",
-        desc: "שיפור בהירות, דיוק ומבנה לטקסט קיים לפני שליחה.",
-        icon: "M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7 M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z",
-      },
-    ],
-  },
-  {
-    heading: "עסקים",
-    items: [
-      {
-        href: "/database/",
-        title: "מאגר עסקים B2B",
-        dbCount: true,
-        desc: "נקודות מכירה וקניינים לפי טריטוריה וענף.",
-        icon: "M4 6c0 1.7 3.6 3 8 3s8-1.3 8-3-3.6-3-8-3-8 1.3-8 3z M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6 M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6",
-      },
-      {
-        href: "/services/lectures/",
-        title: "הרצאה למכירות שטח",
-        desc: "מכירות שטח שבונות יחסים: איך אמון ושירות הופכים להזמנות.",
-        icon: "M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z M19 10v2a7 7 0 0 1-14 0v-2 M12 19v4 M8 23h8",
-      },
-      {
-        href: "/tools/onboarding-checklist/",
-        title: "צ׳קליסט קליטת סוכן שטח",
-        desc: "סדר פעולות לקליטה מקצועית של סוכן חדש בארגון.",
-        icon: "M9 11l3 3L22 4 M3 6h10 M3 12h6 M3 18h10",
-      },
-      {
-        href: "/blog/",
-        title: "ידע ומאמרים מהשטח",
-        desc: "מדריכים מעשיים במכירות שטח, חוזים וניהול טריטוריה.",
-        icon: "M4 19.5A2.5 2.5 0 0 1 6.5 17H20 M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z",
-      },
-    ],
-  },
-];
-import { BW_LISTED, BW_PATH } from "../../data/business-website";
-import LineIcon from "../../components/LineIcon.astro";
 import WorldCards from "../../components/WorldCards.astro";
-import { flagshipCards } from "../../data/world-services";
-import { WORLD_COPY } from "../../data/home-v2";
-// Phone list: field services in Oded's order (27.12.2026), writing tools last. No legal services here (Oded, 1.1.2027).
-const allItems = [
-  ...MOBILE_SERVICE_GROUPS.flatMap((g) => g.items),
-  { href: "/tools/interview-questions/", title: "שאלות לראיון סוכן שטח", desc: "10 שאלות מפתח + 100 להכנה · חינם", icon: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z M8 9h8 M8 13h5" },
-  { href: "/shetach/jobs/", title: "לוח משרות לסוכני שטח", desc: "משרות שטח מכל הארץ, עם התאמת קורות חיים לכל משרה", icon: "M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" },
-  ...(BW_LISTED ? [{ href: "/services/business-website/", title: "אתר תדמית, לך או לעסק שלך · חדש", desc: "עד 5 עמודים, שנתיים דומיין ואחסון, ב-1,199 ₪", icon: "M3 5h18v14H3z M3 9h18 M6 7h.01 M9 7h.01" }] : []),
-  { href: "/documents/articles/", title: "כל מאמר ומאמר", desc: "מאמר לבלוג לפי נישה", icon: "M4 4h16v16H4z M8 9h8 M8 13h8 M8 17h5" },
+import { ALL_SERVICES } from "../../data/home-v2";
+import { flagshipCards, type WorldCard } from "../../data/world-services";
+import { BW_LISTED, BW_PATH, OFFER } from "../../data/business-website";
+import { priceLabel } from "../../config/prices";
+
+const card = (href: string): WorldCard => {
+  const s = ALL_SERVICES.find((x) => x.href === href);
+  if (!s) throw new Error(`services hub: unknown service ${href}`);
+  return { href, title: s.title, line: s.line, img: s.image.src, alt: s.image.alt };
+};
+const flagship = flagshipCards("field").map((c) =>
+  c.href === "/database/" ? { ...c, line: `${databaseCounts.total.toLocaleString("he-IL")} עסקים לפי ענף וטריטוריה` } : c,
+);
+const leads = [
+  { ...flagship[0], tag: undefined },
+  { ...flagship[1], tag: `החל מ-${priceLabel("cv_polish")}` },
+  ...(BW_LISTED
+    ? [{ href: BW_PATH, title: "אתר תדמית, לך או לעסק שלך", line: "עד 5 עמודים, עם סרט פתיחה, דומיין ואחסון לשנתיים.", img: "/images/business-website/banner-wide.webp", alt: "פריים מסרט הפתיחה של אתר תדמית לדוגמה", tag: `${OFFER.basePrice.toLocaleString("he-IL")} ₪ מחיר סופי` }]
+    : []),
 ];
-const FIELD_ORDER = ["/services/lectures/", "/services/cv/", "/services/right-timing/", "/database/", "/tools/interview-questions/", "/shetach/jobs/", "/services/business-website/", "/tools/ats-check/", "/services/executive-resume/", "/tools/resume-builder/", "/services/field-agent-calculator/", "/tools/onboarding-checklist/"].filter((h) => BW_LISTED || h !== BW_PATH);
-const WRITING = ["/documents/articles/", "/documents/proofreading/", "/blog/"];
-const pick = (hrefs: string[]) => hrefs.map((h) => allItems.find((i) => i.href === h)!);
-const MOBILE_WORLD_GROUPS = [
-  { heading: WORLD_COPY.field.homeLabel, items: pick(FIELD_ORDER) },
-  { heading: "כתיבה, הגהה ומאמרים", items: pick(WRITING) },
+const tools = [
+  "/tools/ats-check/",
+  "/services/executive-resume/",
+  "/services/field-agent-calculator/",
+  "/tools/onboarding-checklist/",
+  "/tools/new-client/",
+  "/blog/",
+].map(card);
+const writing = [
+  { ...card("/documents/proofreading/"), cta: "להגהה וליטוש" },
+  { ...card("/documents/articles/"), cta: "למחולל מאמרים" },
 ];
+const description = MATCH_ENABLED
+  ? "MATCH מחבר סוכני שטח B2B למעסיקים. הרצאה, קורות חיים, אתרי תדמית ומאגר B2B."
+  : "הרצאה על מכירות שטח, קורות חיים שמתאימים למשרה, אתר תדמית לעסק, מאגר עסקים וכלים חינמיים לסוכני שטח.";
 ---
 
 <BaseLayout
-  title="שירותים לסוכני שטח: קורות חיים, מאגר עסקים והרצאה | על האספלט"
+  title="כל השירותים: הרצאה, קורות חיים ואתרי תדמית | על האספלט"
   titleExact
-  description="קורות חיים שמביאים ראיונות, הרצאה לצוותי שטח, מאגר עסקים B2B, לוח משרות ואתר תדמית לעסק."
+  description={description}
 >
-  <SchemaOrg
-    slot="head"
-    type="Service"
-    title="כל השירותים"
-    description={
-      MATCH_ENABLED
-        ? "MATCH מחבר סוכני שטח B2B למעסיקים. איתור סוכנים ומאגר B2B."
-        : "קורות חיים שמביאים ראיונות, הרצאה לצוותי שטח, מאגר עסקים B2B, לוח משרות ואתר תדמית לעסק."
-    }
-    url="https://al-haasfalt.com/services/"
-  />
-
-  <!-- Anchors for external hash links positioned at top so page never scrolls down past hero -->
-  <div
-    id="field-people"
-    class="pointer-events-none absolute top-0 left-0"
-    aria-hidden="true"
-  ></div>
-  <div
-    id="field-agents"
-    class="pointer-events-none absolute top-0 left-0"
-    aria-hidden="true"
-  ></div>
-  <div
-    id="employers"
-    class="pointer-events-none absolute top-0 left-0"
-    aria-hidden="true"
-  ></div>
-
-  <!-- Top Hero Header (Visible on both desktop & mobile) -->
-  <header class="compact-block relative bg-white text-[#0F172A] overflow-hidden py-8 sm:py-12 border-b border-[#E2E8F0]">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-      <!-- Unified Services Hero -->
-      <div id="services-hero-field" data-services-hero="field">
-        <p class="text-xs font-bold uppercase tracking-wider text-[#334155] mb-2">
-          מרכז השירותים והפתרונות — על האספלט
-        </p>
-        <h1 class="text-2xl sm:text-3xl lg:text-4xl font-black max-w-4xl text-[#0F172A] leading-tight mb-2">
-          שירותי על האספלט: קורות חיים, הרצאה ומאגר עסקים
-        </h1>
-        <p class="text-sm sm:text-base text-[#334155] max-w-3xl leading-relaxed font-normal mb-5">
-          קורות חיים שמביאים ראיונות, הרצאה לצוותי שטח, מאגר עסקים B2B, לוח משרות ואתר תדמית לעסק.
-        </p>
-
-        <!-- רשימה מסודרת עם קישורים ישירים (דסקטופ בלבד) -->
-        <nav
-          aria-label="ניווט מהיר בין שירותי האתר"
-          class="hidden md:block mt-3"
-        >
-          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-4xl p-0 m-0 list-none">
-            <li>
-              <a
-                href="#content-writing"
-                data-service-card="documents"
-                style={serviceAccentInlineStyle("documents")}
-                class="hub-jump flex items-center gap-3.5 p-5 rounded-xl bg-white border border-[#E2E8F0] hover:border-[#CBD5E1] transition-colors text-right no-underline group h-full"
-              >
-                <div
-                  class="w-10 h-10 rounded-lg bg-white border flex items-center justify-center text-lg shrink-0"
-                  style="border-color: var(--service-accent-border); color: var(--service-accent);"
-                >
-                  <span>
-                    <LineIcon name="folder" />
-                  </span>
-                </div>
-                <div class="min-w-0 flex-1 flex flex-col gap-1">
-                  <span class="block font-extrabold text-sm text-[#1E242B] leading-snug">
-                    כתיבה, הגהה ומאמרים
-                  </span>
-                  <span class="block text-xs text-[#1E242B]/85 font-medium leading-snug">
-                    ליטוש ניסוחים ומאמר לבלוג לפי נישה
-                  </span>
-                </div>
-                <span
-                  class="text-xs font-bold shrink-0"
-                  style="color: var(--service-accent)"
-                  aria-hidden="true"
-                >
-                  ↓
-                </span>
-              </a>
-            </li>
-            <li>
-              <a
-                href="#career-cv"
-                data-service-card="cv"
-                style={serviceAccentInlineStyle("cv")}
-                class="hub-jump flex items-center gap-3.5 p-5 rounded-xl bg-white border border-[#E2E8F0] hover:border-[#CBD5E1] transition-colors text-right no-underline group h-full"
-              >
-                <div
-                  class="w-10 h-10 rounded-lg bg-white border flex items-center justify-center text-lg shrink-0"
-                  style="border-color: var(--service-accent-border); color: var(--service-accent);"
-                >
-                  <span>
-                    <LineIcon name="doc" />
-                  </span>
-                </div>
-                <div class="min-w-0 flex-1 flex flex-col gap-1">
-                  <span class="block font-extrabold text-sm text-[#1E242B] leading-snug">
-                    קריירה וקורות חיים
-                  </span>
-                  <span class="block text-xs text-[#1E242B]/85 font-medium leading-snug">
-                    שדרוג, בנייה מאפס ובכירים
-                  </span>
-                </div>
-                <span
-                  class="text-xs font-bold shrink-0"
-                  style="color: var(--service-accent)"
-                  aria-hidden="true"
-                >
-                  ↓
-                </span>
-              </a>
-            </li>
-
-            <li>
-              <a
-                href="#b2b-database"
-                data-service-card="database"
-                style={serviceAccentInlineStyle("database")}
-                class="hub-jump flex items-center gap-3.5 p-5 rounded-xl bg-white border border-[#E2E8F0] hover:border-[#CBD5E1] transition-colors text-right no-underline group h-full"
-              >
-                <div
-                  class="w-10 h-10 rounded-lg bg-white border flex items-center justify-center text-lg shrink-0"
-                  style="border-color: var(--service-accent-border); color: var(--service-accent);"
-                >
-                  <span>
-                    <LineIcon name="chart" />
-                  </span>
-                </div>
-                <div class="min-w-0 flex-1 flex flex-col gap-1">
-                  <span class="block font-extrabold text-sm text-[#1E242B] leading-snug">
-                    מאגר עסקים B2B לפי אזור
-                  </span>
-                  <span class="block text-xs text-[#1E242B]/85 font-medium leading-snug">
-                    <span data-db-count="full" data-countup>
-                      {databaseCounts.total.toLocaleString("he-IL")}
-                    </span>{" "}
-                    נקודות מכירה לשטח
-                  </span>
-                </div>
-                <span
-                  class="text-xs font-bold shrink-0"
-                  style="color: var(--service-accent)"
-                  aria-hidden="true"
-                >
-                  ↓
-                </span>
-              </a>
-            </li>
-          </ul>
-        </nav>
-      </div>
-
-      <!-- Employer Hero (הוסתר לפי הנחיות UX/UI לאיחוד ממשק ללא פיצול סוכנים/מעסיקים) -->
-      <div
-        id="services-hero-employer"
-        data-services-hero="employer"
-        class="hidden"
-        style="display: none !important;"
-      >
-        <p class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#5E5C57] mb-2">
-          מרכז השירותים והפתרונות המסחריים למעסיקים
-        </p>
-        <h2
-          data-reveal
-          class="text-2xl sm:text-3xl lg:text-4xl font-black max-w-4xl text-slate-900 leading-tight"
-        >
-          לגייס אנשי ביצוע אמיתיים, לגדר סיכונים ולהאיץ תוצאות
-        </h2>
-        <p class="mt-2.5 text-sm sm:text-base text-slate-600 max-w-3xl leading-relaxed font-medium">
-          ביטחון מסחרי מלא בניהול סוכני שטח: מאגרים מסחריים
-          וכלים מעשיים לניהול צוות ומכירות.
-        </p>
-      </div>
-    </div>
-  </header>
-
-  <RoadDivider />
-
-  <div class="bg-[#FFFBF4] border-b border-[#E9E0D1] py-7 sm:py-10">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-      <WorldCards id="wing-field" world="field" heading={WORLD_COPY.field.homeLabel} line={WORLD_COPY.field.line} more={{ href: "/shetach/", label: "הבית של סוכני השטח" }} items={flagshipCards("field")} />
-    </div>
-  </div>
-  <!-- Mobile-only accessible accordion groups of all active services (1st group open by default, rest collapsed) -->
-  <section
-    id="services-mobile-clean-list"
-    class="services-mobile-clean md:hidden bg-[#F7F7F5] px-4 py-6"
-    dir="rtl"
-    aria-label="כל השירותים הפעילים"
-  >
-    <div class="space-y-3">
-      {MOBILE_WORLD_GROUPS.map((group, idx) => {
-        const isOpen = idx === 0;
-        const btnId = `svc-mob-acc-btn-${idx}`;
-        const panelId = `svc-mob-acc-panel-${idx}`;
-        return (
-          <div class="svc-mob-acc rounded-[10px] border border-[#E4E4E0] bg-white overflow-hidden">
-            <h2 class="m-0">
-              <button
-                type="button"
-                id={btnId}
-                class="svc-mob-acc-btn w-full flex items-center justify-between gap-3 min-h-[52px] px-4 py-3 bg-white text-[#222120] font-extrabold text-base text-right cursor-pointer border-0 transition-colors hover:bg-[#F7F7F5] focus-visible:outline-2 focus-visible:outline-[var(--color-sign-blue)] focus-visible:outline-offset-[-2px]"
-                aria-expanded={isOpen ? "true" : "false"}
-                aria-controls={panelId}
-                data-svc-mob-acc
-              >
-                <span class="flex items-center gap-2 min-w-0">
-                  <span class="truncate">{group.heading}</span>
-                  <span class="text-xs font-bold text-[#52545A] bg-[#F2F1EE] border border-[#E4E4E0] rounded-full px-2 py-0.5 shrink-0">
-                    {group.items.length}
-                  </span>
-                </span>
-                <svg
-                  class="svc-mob-acc-chev w-5 h-5 shrink-0 text-[var(--color-sign-blue)] transition-transform duration-200"
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <path
-                    fill-rule="evenodd"
-                    d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
-                    clip-rule="evenodd"
-                  />
-                </svg>
-              </button>
-            </h2>
-            <div
-              id={panelId}
-              role="region"
-              aria-labelledby={btnId}
-              class="svc-mob-acc-panel border-t border-[#E4E4E0]"
-              hidden={!isOpen}
-            >
-              <ul class="list-none m-0 p-0 px-3">
-                {group.items.map((item) => {
-                  const acc = resolveServiceAccent(item.href);
-                  const rowStyle = acc
-                    ? serviceAccentInlineStyle(acc.id)
-                    : undefined;
-                  return (
-                    <li class="border-b border-[#E4E4E0] last:border-b-0">
-                      <a
-                        href={item.href}
-                        style={rowStyle}
-                        class="flex items-center gap-3 min-h-[56px] py-3 px-2 -mx-1 rounded-lg no-underline text-[#1E242B] active:opacity-90 transition-colors"
-                      >
-                        <span
-                          class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border"
-                          style={
-                            acc
-                              ? "background:var(--service-accent-tint);border-color:var(--service-accent-border);color:var(--service-accent);"
-                              : "background:#F7F7F5;border-color:#E4E4E0;color:#3F4A28;"
-                          }
-                        >
-                          <svg
-                            class="w-5 h-5"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            aria-hidden="true"
-                          >
-                            <path d={item.icon} />
-                          </svg>
-                        </span>
-                        <span class="flex-1 min-w-0">
-                          <span class="block text-base font-bold text-[#1E242B] leading-snug">
-                            {item.title}
-                          </span>
-                          <span class="block text-sm text-[#4B5563] leading-snug mt-0.5">
-                            {/* 13.12.2026 (leftovers, item 4): the count is the live one, like every other database count on the page. */}
-                            {"dbCount" in item && item.dbCount && (
-                              <>
-                                <span data-db-count="full">
-                                  {databaseCounts.total.toLocaleString("he-IL")}
-                                </span>{" "}
-                              </>
-                            )}
-                            {item.desc}
-                          </span>
-                        </span>
-                        <span
-                          class="text-base font-bold shrink-0"
-                          style={
-                            acc
-                              ? "color:var(--service-accent);"
-                              : "color:#3F4A28;"
-                          }
-                          aria-hidden="true"
-                        >
-                          ←
-                        </span>
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  </section>
-
-  <style>
-    .svc-mob-acc-btn[aria-expanded="true"] .svc-mob-acc-chev {
-      transform: rotate(180deg);
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .svc-mob-acc-chev {
-        transition: none;
-      }
-    }
-  </style>
-
-  <script is:inline>
-    (function () {
-      function wireSvcMobileAccordions() {
-        document.querySelectorAll("[data-svc-mob-acc]").forEach(function (btn) {
-          if (btn.dataset.wired === "1") return;
-          btn.dataset.wired = "1";
-          btn.addEventListener("click", function () {
-            var expanded = btn.getAttribute("aria-expanded") === "true";
-            var panelId = btn.getAttribute("aria-controls");
-            var panel = panelId ? document.getElementById(panelId) : null;
-            btn.setAttribute("aria-expanded", expanded ? "false" : "true");
-            if (panel) panel.hidden = expanded;
-          });
-        });
-      }
-      wireSvcMobileAccordions();
-      document.addEventListener("astro:page-load", wireSvcMobileAccordions);
-    })();
+  <SchemaOrg slot="head" type="Service" title="כל השירותים" description={description} url="https://al-haasfalt.com/services/" />
+  <script is:inline slot="head">
+    // Old links to the document services list go to the page that holds them now.
+    if (/^#(services-legal|wing-legal|goready-claims)$/.test(location.hash)) location.replace("/legal/");
   </script>
 
-  <div class="hidden md:block max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 sm:py-10">
-    <!-- ======================================================== -->
-    <!-- PORTAL VIEW 1: סוכני שטח (FILTERED & CURATED AGENT PORTAL) -->
-    <!-- ======================================================== -->
-    <div
-      id="view-agent-portal"
-      class="space-y-8 sm:space-y-12 scroll-mt-24 sm:scroll-mt-28"
-      style="scroll-margin-top: 80px;"
-    >
-      <!-- 1. מסלולי קורות חיים -->
-      <section
-        id="career-cv"
-        class="compact-block hub-fam scroll-mt-24 sm:scroll-mt-28"
-      >
-        <div class="flex items-center justify-between mb-5 border-b border-[#E2E8F0] pb-3">
-          <div>
-            <span class="marker-tag text-[#334155] text-xs font-bold uppercase block mb-1">
-              קריירה והתאמה אישית
-            </span>
-            <h2
-              data-reveal
-              class="text-xl sm:text-2xl font-black text-[#0F172A] flex items-center gap-2"
-            >
-              <span>
-                <LineIcon name="doc" />
-              </span>{" "}
-              מסלולי קורות חיים לשטח
-            </h2>
-          </div>
-          <span class="text-xs text-[#334155] font-bold hidden sm:inline">
-            3 מסלולים מותאמים
-          </span>
-        </div>
+  <div class="svh" dir="rtl">
+    <header class="svh-head compact-block" id="field-people">
+      <div class="svh-wrap">
+        <h1>כל השירותים</h1>
+        <p>הרצאה, קורות חיים, אתרי תדמית ומאגר עסקים, מבית עודד פרץ.</p>
+      </div>
+    </header>
 
-        <!-- Interactive Tabs Selector for CV Paths -->
-        <div class="cv-tabs-container max-w-3xl mx-auto">
-          <div class="flex flex-col md:flex-row items-center justify-center mb-5 w-full">
-            <div
-              class="flex flex-col md:inline-flex md:flex-row w-full md:w-auto p-1.5 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0] gap-1.5 md:gap-1"
-              role="tablist"
-              aria-label="בחירת מסלול קורות חיים"
-            >
-              <button
-                type="button"
-                id="cv-tab-btn-1"
-                class="cv-tab-btn min-h-[44px] w-full md:w-auto justify-center px-4 sm:px-5 py-2.5 rounded-lg font-bold text-xs sm:text-sm transition-colors flex items-center gap-2 cursor-pointer text-white bg-[var(--color-sign-blue)] whitespace-nowrap"
-                role="tab"
-                aria-selected="true"
-                onclick="window.selectCvTab(1)"
-              >
-                <span>
-                  <LineIcon name="doc" />
-                </span>
-                <span>שדרוג קורות חיים</span>
-              </button>
-              <button
-                type="button"
-                id="cv-tab-btn-2"
-                class="cv-tab-btn min-h-[44px] w-full md:w-auto justify-center px-4 sm:px-5 py-2.5 rounded-lg font-bold text-xs sm:text-sm transition-colors flex items-center gap-2 cursor-pointer text-[#0F172A] hover:bg-white whitespace-nowrap"
-                role="tab"
-                aria-selected="false"
-                onclick="window.selectCvTab(2)"
-              >
-                <span>
-                  <LineIcon name="pencil" />
-                </span>
-                <span>בניית קורות חיים מאפס</span>
-              </button>
-              <button
-                type="button"
-                id="cv-tab-btn-3"
-                class="cv-tab-btn min-h-[44px] w-full md:w-auto justify-center px-4 sm:px-5 py-2.5 rounded-lg font-bold text-xs sm:text-sm transition-colors flex items-center gap-2 cursor-pointer text-[#0F172A] hover:bg-white whitespace-nowrap"
-                role="tab"
-                aria-selected="false"
-                onclick="window.selectCvTab(3)"
-              >
-                <span>
-                  <LineIcon name="star" />
-                </span>
-                <span>קורות חיים לבכירים</span>
-              </button>
-            </div>
-          </div>
+    <div class="svh-wrap svh-stack">
+      <div class="svh-leads" id="field-agents"><WorldCards id="services-lead" world="field" heading="השירותים המובילים" items={leads} /></div>
+      <div id="employers"><WorldCards id="wing-field" world="field" heading="עוד שירותים לשטח" items={flagship.slice(2)} /></div>
+      <WorldCards id="tools" world="field" heading="כלים ומדריכים" items={tools} />
 
-          <!-- Dynamic Panel Content -->
-          <div class="cv-tab-panels">
-            <!-- Tab 1: שדרוג וליטוש (Default active) -->
-            <div id="cv-panel-1" class="cv-tab-panel">
-              <a
-                href="/services/cv/"
-                class="portal-grid-card group text-right no-underline"
-                data-service-card="cv"
-                style={serviceAccentInlineStyle("cv")}
-              >
-                <div class="flex items-center justify-between mb-1">
-                  <span class="portal-card-icon">
-                    <ServiceListIcon
-                      name="sparkles"
-                      size="md"
-                      color="var(--service-accent)"
-                    />
-                  </span>
-                </div>
-                <h3 class="portal-card-title text-base sm:text-xl font-extrabold text-[#0F172A]">
-                  שדרוג קורות חיים + ATS
-                </h3>
-                <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
-                  שיפור ניסוחים מסחריים, הבלטת יעדים והישגים, והתאמה מדויקת
-                  לסינון מערכות ATS.
-                </p>
-                <span class="btn-primary w-full sm:w-auto mt-auto">
-                  <span>לשדרוג קורות חיים</span>{" "}
-                  <span class="svc-cta-arrow" aria-hidden="true">
-                    ←
-                  </span>
+      <section id="content-writing" class="compact-block svh-writing" aria-labelledby="svh-writing-title">
+        <h2 id="svh-writing-title">כתיבה, הגהה ומאמרים</h2>
+        <ul role="list">
+          {writing.map((w) => (
+            <li>
+              <a href={w.href}>
+                <img src={w.img} alt={w.alt} width="640" height="400" loading="lazy" decoding="async" />
+                <span class="svh-writing__body">
+                  <span class="svh-writing__name">{w.title}</span>
+                  <span class="svh-writing__line">{w.line}</span>
+                  <span class="svh-writing__cta">{w.cta} <span aria-hidden="true">←</span></span>
                 </span>
               </a>
-            </div>
-
-            <!-- Tab 2: בנייה מאפס -->
-            <div id="cv-panel-2" class="cv-tab-panel hidden">
-              <a
-                href="/services/cv-custom/?mode=scratch"
-                class="portal-grid-card group text-right no-underline"
-                data-service-card="cv"
-                style={serviceAccentInlineStyle("cv")}
-              >
-                <div class="flex items-center justify-between mb-1">
-                  <span class="portal-card-icon">
-                    <ServiceListIcon
-                      name="plus-doc"
-                      size="md"
-                      color="var(--service-accent)"
-                    />
-                  </span>
-                </div>
-                <h3 class="portal-card-title text-base sm:text-xl font-extrabold text-[#0F172A]">
-                  בניית קורות חיים מאפס
-                </h3>
-                <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
-                  יצירת מסמך מקצועי מלא מותאם לשטח, כולל בחירת תבנית ושפה (עברית
-                  / אנגלית).
-                </p>
-                <span class="btn-primary w-full sm:w-auto mt-auto">
-                  <span>לבניית קורות חיים</span>{" "}
-                  <span class="svc-cta-arrow" aria-hidden="true">
-                    ←
-                  </span>
-                </span>
-              </a>
-            </div>
-
-            <!-- Tab 3: מנהלים ובכירים -->
-            <div id="cv-panel-3" class="cv-tab-panel hidden">
-              <a
-                href="/services/executive-resume/"
-                class="portal-grid-card group text-right no-underline"
-                data-service-card="cv"
-                style={serviceAccentInlineStyle("cv")}
-              >
-                <div class="flex items-center justify-between mb-1">
-                  <span class="portal-card-icon">
-                    <ServiceListIcon
-                      name="award"
-                      size="md"
-                      color="var(--service-accent)"
-                    />
-                  </span>
-                </div>
-                <h3 class="portal-card-title text-base sm:text-xl font-extrabold text-[#0F172A]">
-                  קורות חיים לבכירים
-                </h3>
-                <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
-                  התאמה למנהלי מכירות ואזור: דגש על ניהול P&L, הובלת צוותים
-                  והסכמי שכר בכירים.
-                </p>
-                <span class="btn-primary w-full sm:w-auto mt-auto">
-                  <span>למסלול בכירים</span>{" "}
-                  <span class="svc-cta-arrow" aria-hidden="true">
-                    ←
-                  </span>
-                </span>
-              </a>
-            </div>
-          </div>
-        </div>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      <!-- 3. מאגר B2B וכלים מסחריים -->
-      <section
-        id="b2b-database"
-        class="compact-block hub-fam scroll-mt-24 sm:scroll-mt-28"
-      >
-        <div class="flex items-center justify-between mb-5 border-b border-[#E2E8F0] pb-3">
-          <div>
-            <span class="marker-tag text-[#334155] text-xs font-bold uppercase block mb-1">
-              דאטה והחלטות בשטח
-            </span>
-            <h2
-              data-reveal
-              class="text-xl sm:text-2xl font-black text-[#0F172A] flex items-center gap-2"
-            >
-              <span>
-                <LineIcon name="chart" />
-              </span>{" "}
-              מאגר B2B וכלים מסחריים
-            </h2>
-          </div>
-          <span class="text-xs text-[#334155] font-bold hidden sm:inline">
-            מידע מסחרי ותכנון
-          </span>
-        </div>
-
-        <div
-          class="svc-compact-grid grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 max-w-6xl mx-auto"
-          data-reveal-group
-        >
-          <!-- מאגר B2B -->
-          <a
-            href="/database/"
-            class="portal-grid-card group text-right no-underline"
-            data-service-card="database"
-            style={serviceAccentInlineStyle("database")}
-          >
-            <div class="flex items-center justify-between mb-1">
-              <span class="portal-card-icon">
-                <ServiceListIcon
-                  name="database"
-                  size="md"
-                  color="var(--service-accent)"
-                />
-              </span>
-            </div>
-            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
-              מאגר עסקים B2B לפי אזור
-            </h3>
-            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
-              <span data-db-count="full" data-countup>
-                {databaseCounts.total.toLocaleString("he-IL")}
-              </span>{" "}
-              נקודות מכירה מסווגות עם טלפונים מאומתים, שמות קניינים וניווט Waze
-              ישיר לסגירת עסקאות מהיום הראשון.
-            </p>
-            <span class="btn-primary w-full sm:w-auto mt-auto">
-              <span>לפתיחת המאגר</span>
-              <span class="svc-cta-arrow" aria-hidden="true">
-                ←
-              </span>
-            </span>
-          </a>
-
-          <!-- בצומת החלטות -->
-          <a
-            href="/services/right-timing/"
-            class="portal-grid-card group text-right no-underline"
-            data-service-card="right-timing"
-            style={serviceAccentInlineStyle("right-timing")}
-          >
-            <div class="flex items-center justify-between mb-1">
-              <span class="portal-card-icon">
-                <ServiceListIcon
-                  name="clock"
-                  size="md"
-                  color="var(--service-accent)"
-                />
-              </span>
-            </div>
-            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
-              בצומת החלטות · ניתוח החלטה
-            </h3>
-            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
-              עושים סדר בהחלטה מקצועית או עסקית. מיפוי אפשרויות, המלצה מנומקת
-              ותוכנית פעולה מעשית לשבועיים.
-            </p>
-            <span class="btn-primary w-full sm:w-auto mt-auto">
-              <span>למיקוד ההחלטה</span>
-              <span class="svc-cta-arrow" aria-hidden="true">
-                ←
-              </span>
-            </span>
-          </a>
-
-          <!-- הרצאה למכירות שטח -->
-          <a
-            href="/services/lectures/"
-            class="portal-grid-card group text-right no-underline"
-            data-service-card="lectures"
-            style={serviceAccentInlineStyle("lectures")}
-          >
-            <div class="flex items-center justify-between mb-1">
-              <span class="portal-card-icon">
-                <ServiceListIcon
-                  name="mic"
-                  size="md"
-                  color="var(--service-accent)"
-                />
-              </span>
-            </div>
-            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
-              הרצאה למכירות שטח
-            </h3>
-            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
-              מכירות שטח שבונות יחסים: איך אמון ושירות הופכים להזמנות.
-            </p>
-            <span class="btn-primary w-full sm:w-auto mt-auto">
-              <span>לפרטים</span>
-              <span class="svc-cta-arrow" aria-hidden="true">
-                ←
-              </span>
-            </span>
-          </a>
-          {BW_LISTED && (
-          <a
-            href="/services/business-website/"
-            class="portal-grid-card group text-right no-underline"
-            data-service-card="business-website"
-            style={serviceAccentInlineStyle("lectures")}
-          >
-            <div class="flex items-center justify-between mb-1">
-              <span class="portal-card-icon">
-                <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="var(--service-accent)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3z M3 9h18 M6 7h.01 M9 7h.01"></path></svg>
-              </span>
-              <span class="text-xs font-bold text-[#334155]">חדש</span>
-            </div>
-            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
-              אתר תדמית לעסק
-            </h3>
-            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
-              עד 5 עמודים, שנתיים דומיין ואחסון, ב-1,199 ₪.
-            </p>
-            <span class="btn-primary w-full sm:w-auto mt-auto">
-              <span>לפרטים</span>
-              <span class="svc-cta-arrow" aria-hidden="true">
-                ←
-              </span>
-            </span>
-          </a>
-          )}
-        </div>
-      </section>
-
-      <!-- 5. כלים ודאטה לסוכני שטח -->
-      <section
-        id="tools"
-        class="compact-block scroll-mt-24 sm:scroll-mt-28 pt-4"
-      >
-        <div class="mb-5 border-b border-[#E2E8F0] pb-3">
-          <span class="marker-tag text-[#334155] text-xs font-bold uppercase block mb-1">
-            כלים פתוחים
-          </span>
-          <h2
-            data-reveal
-            class="text-xl sm:text-2xl font-black text-[#0F172A] mb-1"
-          >
-            עבודה מעשית וכלים פתוחים בשטח
-          </h2>
-          <p class="text-[#334155] text-sm m-0">
-            כלים מקצועיים לשימוש עצמאי, ללא עלות נוספת:
-          </p>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <a
-            href="/tools/interview-questions/"
-            class="p-5 rounded-xl border border-[#E2E8F0] hover:border-[#CBD5E1] bg-white transition-colors text-right no-underline group flex flex-col gap-2"
-            data-service-card="interview-prep"
-            style={serviceAccentInlineStyle("interview-prep")}
-          >
-            <h3 class="font-extrabold text-[#0F172A] text-sm group-hover:text-[var(--color-sign-blue)] m-0">
-              שאלות לתרגול ראיון שטח ←
-            </h3>
-            <p class="text-xs text-[#334155] m-0">
-              10 שאלות שטח ממוקדות שישאלו אתכם בראיונות עבודה.
-            </p>
-          </a>
-          <a
-            href="/tools/ats-check/"
-            class="p-5 rounded-xl border border-[#E2E8F0] hover:border-[#CBD5E1] bg-white transition-colors text-right no-underline group flex flex-col gap-2"
-            data-service-card="cv"
-            style={serviceAccentInlineStyle("cv")}
-          >
-            <h3 class="font-extrabold text-[#0F172A] text-sm group-hover:text-[var(--color-sign-blue)] m-0">
-              בדיקת ATS לקורות חיים ←
-            </h3>
-            <p class="text-xs text-[#334155] m-0">
-              בדיקה מהירה של קובץ קורות החיים מול מערכות סינון אוטומטיות.
-            </p>
-          </a>
-        </div>
-      </section>
-
-      <!-- 4. הגהה, עריכה ומאמרים לבלוג -->
-      <section
-        id="content-writing"
-        class="compact-block hub-fam scroll-mt-24 sm:scroll-mt-28"
-      >
-        <div class="mb-5 border-b border-[#E6DDD6] pb-4 text-right">
-          <span class="marker-tag text-[#6B5344] text-sm font-bold block mb-1.5">
-            כתיבה עסקית
-          </span>
-          <h2
-            data-reveal
-            class="text-2xl sm:text-3xl font-black text-[#1E242B] flex items-center gap-2.5 m-0"
-          >
-            <span aria-hidden="true">
-              <LineIcon name="folder" />
-            </span>
-            <span>הגהה, ליטוש ומאמרים לבלוג</span>
-          </h2>
-          <p class="text-sm sm:text-base text-[#1E242B]/80 leading-relaxed mt-2 m-0 max-w-3xl text-right">
-            ליטוש טקסט לפני שליחה, ומאמר לבלוג לפי נישה.
-          </p>
-        </div>
-
-        <div
-          class="svc-compact-grid grid grid-cols-2 gap-3 sm:gap-4 max-w-4xl mx-auto"
-          data-reveal-group
-        >
-          <!-- הגהה וליטוש ניסוחים -->
-          <a
-            href="/documents/proofreading/"
-            class="portal-grid-card group text-right no-underline"
-            data-service-card="documents"
-            style={serviceAccentInlineStyle("documents")}
-          >
-            <div class="flex items-center justify-between mb-1">
-              <span class="portal-card-icon">
-                <ServiceListIcon
-                  name="pen"
-                  size="md"
-                  color="var(--service-accent)"
-                />
-              </span>
-            </div>
-            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
-              הגהה וליטוש ניסוחים
-            </h3>
-            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
-              הגהה וליטוש של כל טקסט, בטון שבוחרים, עם פירוט של כל תיקון דקדוק,
-              פיסוק וסגנון.
-            </p>
-            <span class="btn-primary text-white w-full sm:w-auto mt-auto">
-              <span class="text-white">להגהה וליטוש</span>
-              <span class="text-white" aria-hidden="true">
-                ←
-              </span>
-            </span>
-          </a>
-
-          <!-- מחולל מאמרים לבלוג -->
-          <a
-            href="/documents/articles/"
-            class="portal-grid-card group text-right no-underline"
-            data-service-card="documents"
-            style={serviceAccentInlineStyle("documents")}
-          >
-            <div class="flex items-center justify-between mb-1">
-              <span class="portal-card-icon">
-                <ServiceListIcon
-                  name="article"
-                  size="md"
-                  color="var(--service-accent)"
-                />
-              </span>
-            </div>
-            <h3 class="portal-card-title text-base sm:text-lg font-extrabold text-[#0F172A]">
-              מחולל מאמרים לבלוג
-            </h3>
-            <p class="portal-card-desc text-sm text-[#334155] leading-relaxed font-normal">
-              מחולל מאמרים מקצועי לבלוג לפי מה שהלקוחות מחפשים בגוגל, כולל
-              תיאורי מטא ופוסט לרשתות.
-            </p>
-            <span class="btn-primary text-white w-full sm:w-auto mt-auto">
-              <span class="text-white">למחולל מאמרים</span>
-              <span class="text-white" aria-hidden="true">
-                ←
-              </span>
-            </span>
-          </a>
-        </div>
-      </section>
-
-    </div>
-
-    <!-- Related Articles -->
-    <div class="mt-4 sm:mt-6">
-      <RelatedArticles
-        labels={["מכירות שטח", "גיוס סוכני שטח", "ניהול מכירות שטח"]}
-        title="מדריכים ומאמרים מקצועיים לקידום הפעילות בשטח"
-        count={3}
-      />
-      <p class="reveal mt-8 text-sm text-[#334155]">
-        כל תהליך, מכל שירות שלמעלה, מתנהל בדיסקרטיות מלאה — ראו{" "}
-        <a
-          href="/discretion/"
-          class="text-[var(--color-sign-blue)] hover:underline"
-        >
-          מדיניות הדיסקרטיות
-        </a>
-        .
-      </p>
+      <div class="mt-4 sm:mt-6">
+        <RelatedArticles labels={["מכירות שטח", "גיוס סוכני שטח", "ניהול מכירות שטח"]} title="מדריכים ומאמרים מקצועיים לקידום הפעילות בשטח" count={3} />
+        <p class="svh-note">
+          כל תהליך, מכל שירות שלמעלה, מתנהל בדיסקרטיות מלאה. ראו <a href="/discretion/">מדיניות הדיסקרטיות</a>.
+        </p>
+      </div>
     </div>
   </div>
 </BaseLayout>
 
 <style is:global>
-  .portal-grid-card {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    height: 100%;
-    padding: 20px;
-    border-radius: 12px;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    text-decoration: none;
-    transition:
-      transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
-      box-shadow 0.2s ease,
-      border-color 0.2s ease;
-  }
-  @media (min-width: 768px) {
-    .portal-grid-card {
-      padding: 24px;
-    }
-  }
-  .portal-grid-card:hover {
-    border-color: var(--service-accent, #cbd5e1);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
-  }
-  .portal-grid-card:focus-visible {
-    outline: 2px solid var(--service-accent, var(--color-sign-blue));
-    outline-offset: 2px;
-  }
-  .portal-card-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .portal-card-title {
-    font-size: 1rem;
-    font-weight: 800;
-    color: #0f172a;
-    line-height: 1.35;
-  }
-  .portal-card-desc {
-    font-size: 0.875rem;
-    color: #334155;
-    line-height: 1.55;
-    flex-grow: 1;
-    margin: 0;
-  }
-</style>
-
-<script is:inline>
-  window.selectCvTab = function (idx) {
-    for (var i = 1; i <= 3; i++) {
-      var p = document.getElementById("cv-panel-" + i);
-      var b = document.getElementById("cv-tab-btn-" + i);
-      if (p) {
-        if (i === idx) {
-          p.classList.remove("hidden");
-        } else {
-          p.classList.add("hidden");
-        }
-      }
-      if (b) {
-        if (i === idx) {
-          b.className =
-            "cv-tab-btn min-h-[44px] w-full md:w-auto justify-center px-4 sm:px-5 py-2.5 rounded-lg font-bold text-xs sm:text-sm transition-colors flex items-center gap-2 cursor-pointer text-white bg-[#3F4A28] whitespace-nowrap";
-          b.setAttribute("aria-selected", "true");
-        } else {
-          b.className =
-            "cv-tab-btn min-h-[44px] w-full md:w-auto justify-center px-4 sm:px-5 py-2.5 rounded-lg font-bold text-xs sm:text-sm transition-colors flex items-center gap-2 cursor-pointer text-[#0F172A] hover:bg-white whitespace-nowrap";
-          b.setAttribute("aria-selected", "false");
-        }
-      }
-    }
-  };
-</script>
-
-<style>
-  .hub-jump {
-    border: 1px solid #e2e8f0;
-    transition:
-      transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
-      border-color 0.2s ease,
-      box-shadow 0.2s ease;
-  }
-  .hub-jump:hover,
-  .hub-jump:focus-visible {
-    border-color: var(--service-accent, #cbd5e1);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
-  }
-  .hub-jump:focus-visible {
-    outline: 2px solid var(--service-accent, var(--color-sign-blue));
-    outline-offset: 2px;
-  }
-
-  /* One hue per wing instead of a different color per card (palette 19.12.2026; CLAUDE.md rule 3). */
-  .portal-grid-card,
-  .hub-jump {
-    --service-accent: #3f4a28 !important;
-    --service-accent-strong: #2b331b !important;
-    --service-accent-tint: #f4f6ee !important;
-    --service-accent-border: #c8d0b4 !important;
-  }
-  :is(#career-cv, #b2b-database) .portal-grid-card {
-    --service-accent: #8f3f2c !important;
-    --service-accent-strong: #6e3226 !important;
-    --service-accent-tint: #fbf3ef !important;
-    --service-accent-border: #e6cfc6 !important;
-  }
-
-  .svc-flag-card {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 20px;
-    border-radius: 12px;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    text-decoration: none;
-    color: #0f172a;
-    transition:
-      transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
-      border-color 0.2s ease,
-      box-shadow 0.2s ease;
-  }
-  @media (min-width: 768px) {
-    .svc-flag-card {
-      padding: 24px;
-    }
-  }
-  .svc-flag-card:hover,
-  .svc-flag-card:focus-visible {
-    background: #ffffff;
-    border-color: var(--service-accent, #cbd5e1);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
-  }
-  .svc-flag-ic {
-    font-size: 1.35rem;
-    line-height: 1;
-    display: inline-flex;
-    width: 40px;
-    height: 40px;
-    align-items: center;
-    justify-content: center;
-    border-radius: 8px;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-  }
-  .svc-flag-title {
-    font-size: 1rem;
-    font-weight: 800;
-    margin: 0;
-    color: #0f172a;
-    line-height: 1.35;
-  }
-  .svc-flag-desc {
-    font-size: 0.875rem;
-    line-height: 1.55;
-    color: #334155;
-    margin: 0;
-    flex-grow: 1;
-  }
-  .svc-flag-cta {
-    width: 100%;
-    min-height: 44px;
-    margin-top: auto;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 20px;
-    border-radius: 8px;
-    background: var(--service-accent, var(--color-sign-blue));
-    border: 1.5px solid var(--service-accent, var(--color-sign-blue));
-    color: #ffffff;
-    font-size: 0.9375rem;
-    font-weight: 700;
-    transition:
-      transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
-      background-color 0.2s ease,
-      border-color 0.2s ease,
-      box-shadow 0.2s ease;
-  }
-  .svc-flag-card:hover .svc-flag-cta {
-    background: var(--service-accent-strong, var(--color-sign-blue-dark));
-    border-color: var(--service-accent-strong, var(--color-sign-blue-dark));
-    transform: translateY(-1px);
-  }
-  .svc-flag-card:focus-visible {
-    outline: 2px solid var(--service-accent, var(--color-sign-blue));
-    outline-offset: 2px;
-  }
-
-  /* Mobile only: two compact cards per row (same colors, same text, shorter cards). */
-  @media (max-width: 639px) {
-    .svc-compact-grid .portal-grid-card,
-    .svc-compact-grid .svc-flag-card {
-      padding: 12px;
-      gap: 6px;
-      min-width: 0;
-    }
-    .svc-compact-grid .portal-card-title,
-    .svc-compact-grid .svc-flag-title {
-      font-size: 0.9375rem;
-      line-height: 1.3;
-      overflow-wrap: anywhere;
-    }
-    .svc-compact-grid .portal-card-desc,
-    .svc-compact-grid .svc-flag-desc {
-      font-size: 0.8125rem;
-      line-height: 1.45;
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-      line-clamp: 2;
-      overflow: hidden;
-      flex-grow: 0;
-    }
-    .svc-compact-grid .portal-grid-card > .btn-primary,
-    .svc-compact-grid .svc-flag-cta {
-      min-width: 0;
-      min-height: 44px;
-      padding: 8px;
-      font-size: 0.8125rem;
-      white-space: normal;
-      text-align: center;
-      line-height: 1.25;
-      margin-top: auto;
-    }
-    .svc-compact-grid .svc-flag-ic {
-      width: 32px;
-      height: 32px;
-      font-size: 1.1rem;
-    }
-  }
+  .svh { background: #fffbf4; color: #2e2118; text-align: right; }
+  .svh-wrap { max-width: 1200px; margin-inline: auto; padding-inline: 20px; }
+  @media (min-width: 900px) { .svh-wrap { padding-inline: 32px; } }
+  /* The road from the home page, as a low strip behind the title. */
+  .svh-head { position: relative; isolation: isolate; overflow: hidden; }
+  .svh-head::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(270deg, #fffbf4 30%, rgba(255, 251, 244, 0.72) 52%, rgba(255, 251, 244, 0) 82%), url("/images/lecture/asphalt-1280.webp") 50% 62% / cover; }
+  .svh-head .svh-wrap { padding-block: 44px 46px; }
+  #main-content .svh-head h1 { margin: 0; font-size: clamp(40px, 5.4vw, 68px); line-height: 1.05; font-weight: 900; color: #2e2118; }
+  #main-content .svh-head p { margin: 10px 0 0; max-width: 32ch; font-size: clamp(18px, 1.7vw, 21px); line-height: 1.5; font-weight: 600; color: #3d3126; }
+  @media (min-width: 900px) { .svh-head .svh-wrap { padding-block: 84px 88px; } }
+  @media (max-width: 639px) { .svh-head::before { background: linear-gradient(0deg, rgba(255, 251, 244, 0) 0, rgba(255, 251, 244, 0.9) 46%, #fffbf4 70%), url("/images/lecture/asphalt-640.webp") 30% 100% / auto 72% no-repeat, #fffbf4; } .svh-head .svh-wrap { padding-bottom: 130px; } }
+  .svh-stack { display: grid; gap: 48px; padding-block: 34px 48px; }
+  .svh-stack > * { min-width: 0; }
+  @media (min-width: 900px) { .svh-stack { gap: 72px; padding-block: 56px 72px; } }
+  /* Three leading services: one row, taller photos, olive base. */
+  .svh-leads .wc { --wc-accent: #3f4a28; --wc-deep: #3f4a28; }
+  @media (min-width: 900px) { .svh-leads .wc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } #employers .wc-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .svh-writing { --olive: #3f4a28; }
+  #main-content .svh-writing h2 { margin: 0 0 16px; padding-inline-start: 14px; border-inline-start: 6px solid #b5533c; font-size: clamp(24px, 3.2vw, 34px); line-height: 1.15; font-weight: 900; color: #2e2118; }
+  .svh-writing ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+  @media (min-width: 900px) { .svh-writing ul { grid-template-columns: 1fr 1fr; } }
+  #main-content .svh-writing a { display: grid; grid-template-columns: 1fr; height: 100%; overflow: hidden; border-radius: 12px; background: var(--olive); color: #fffbf4; text-decoration: none; transition: background-color 200ms ease-out; }
+  @media (min-width: 560px) { #main-content .svh-writing a { grid-template-columns: 1fr 1.15fr; } }
+  #main-content .svh-writing a:hover { background: #333c20; }
+  #main-content .svh-writing a:focus-visible { outline: 3px solid #b5533c; outline-offset: 3px; }
+  .svh-writing img { display: block; width: 100%; height: 100%; min-height: 190px; object-fit: cover; }
+  .svh-writing__body { display: flex; flex-direction: column; gap: 8px; padding: 26px 24px; }
+  .svh-writing__name { font-size: 24px; line-height: 1.2; font-weight: 800; }
+  .svh-writing__line { font-size: 17px; line-height: 1.5; color: #ede5d6; }
+  .svh-writing__cta { margin-top: auto; padding-top: 10px; font-size: 17px; font-weight: 800; }
+  .svh-note { margin: 32px 0 0; font-size: 16px; color: #574a3f; }
+  #main-content .svh-note a { color: #3f4a28; font-weight: 700; text-decoration: underline; }
+  @media (prefers-reduced-motion: reduce) { #main-content .svh-writing a { transition: none; } }
 </style>

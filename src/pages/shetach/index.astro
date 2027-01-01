@@ -12,8 +12,7 @@ import { LECTURE_IMG_BASE, LECTURE_PAGE } from "../../content/lecture-page";
 import { DATABASE_TERRITORIES } from "../../lib/database-access";
 import databaseCounts from "../../data/database_counts.json";
 import { priceLabel } from "../../config/prices";
-import { getAllPosts, getPostSlug, getExcerpt } from "../../lib/posts";
-import { getPostPillar } from "../../lib/blog-categories";
+import { getVisiblePosts, pillarOf, getPostSlug, getExcerpt } from "../../lib/posts";
 import { INTERVIEW_PREP_LIVE } from "../../lib/interview-prep-availability";
 
 const dbCategorySum = Object.values(databaseCounts.categories || {}).reduce(
@@ -22,9 +21,9 @@ const dbCategorySum = Object.values(databaseCounts.categories || {}).reduce(
 );
 const dbTotalCount = dbCategorySum || databaseCounts.total;
 
-const allPosts = await getAllPosts();
+const allPosts = await getVisiblePosts();
 const salesPosts = allPosts
-  .filter((p) => getPostPillar({ title: p.data.title, category: (p.data as { category?: string }).category, labels: p.data.labels, body: p.body }) === "sales")
+  .filter((p) => pillarOf(p) === "sales")
   .slice(0, 3);
 
 const regions = DATABASE_TERRITORIES.map((t) => ({
@@ -44,7 +43,7 @@ const [ex1, ex2, ex3, ex4, ex5] = SHETACH_EXITS;
 const roadStories = LECTURE_PAGE.stories.items.filter((s) => s.img.name === "golan" || s.img.name === "carmiel180");
 
 const shetachTitle = "סוכן שטח וסוכן מכירות שטח: הבית של סוכני השטח | על האספלט";
-const shetachDescription = "כל מה שסוכן מכירות שטח צריך: קורות חיים, הכנה לראיון, סימולציית שכר, לוח משרות וידע מהשטח. במקום אחד, מעודד פרץ.";
+const shetachDescription = "כל מה שסוכן מכירות שטח צריך: קורות חיים, הכנה לראיון, סימולציית שכר וידע מהשטח. במקום אחד, מעודד פרץ.";
 
 const shetachFaqs = [
   {

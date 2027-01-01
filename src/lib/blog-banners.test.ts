@@ -3,7 +3,6 @@ import { test } from "node:test";
 import {
   ALL_ACTIVE_UPSALE_BANNERS,
   pickBlogArticleBanners,
-  pickBlogIndexBanner,
 } from "./blog-banners.ts";
 
 test("pickBlogArticleBanners matches legal and topic keywords cleanly with inline !== bottom", () => {
@@ -64,8 +63,11 @@ test("pickBlogArticleBanners never returns paused cv banner and rotates sales & 
   assert.equal(seen.size, ALL_ACTIVE_UPSALE_BANNERS.length);
 });
 
-test("pickBlogIndexBanner cycles through all 6 active upsale banners", () => {
-  const pages = [1, 2, 3, 4, 5, 6].map((p) => pickBlogIndexBanner(p));
-  assert.equal(new Set(pages).size, 6);
-  assert.equal(pickBlogIndexBanner(7), pages[0]);
+test("articles and lists the visitor sees promote only the field services (Oded, 1.1.2027)", () => {
+  for (const pillar of ["sales", "ceramics", "general"] as const) {
+    for (let i = 0; i < 20; i++) {
+      const pair = pickBlogArticleBanners({ title: "חוזה, תביעה קטנה ודוח חניה", labels: ["משפטי"], pillar, slug: `p-${i}` });
+      assert.deepEqual([pair.inline, pair.bottom].sort(), ["database", "lectures"]);
+    }
+  }
 });

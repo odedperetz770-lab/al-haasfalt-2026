@@ -1,5 +1,5 @@
 /**
- * /legal/ (15.12.2026, unified road-sign design & navigation command).
+ * /legal/ , the quiet documents hub (15.12.2026, unified road-sign design & navigation command).
  * Six exits aligned with LEGAL_EXITS in src/data/road-sign-exits.ts.
  * Prices come from src/config/prices.ts (priceLabel).
  */
@@ -16,7 +16,7 @@ export const LEGAL_CORE_ROUTES = [
 
 export const LEGAL_PAGE = {
   seo: {
-    title: "מסמכים ושירותים מיוחדים באמצעות AI | על האספלט",
+    title: "מסמכים ושירותים מיוחדים באמצעות AI: דוחות, תביעות וחוזים | על האספלט",
     description:
       "עזרה משפטית בלי עורך דין: דוחות, תביעות, מכתבים וחוזים. בוחרים מה קרה, ממלאים, ומקבלים מסמך מסודר.",
   },

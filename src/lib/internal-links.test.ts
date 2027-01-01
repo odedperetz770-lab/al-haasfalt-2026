@@ -30,8 +30,9 @@ for (const [labels, title] of [
 const cv = relatedServicesForPost([], "שדרוג קורות חיים לסוכן שטח");
 assert(cv.some((l) => l.href === "/services/cv/"), "CV in title → /services/cv/ (not the redirecting cv-polish)");
 
-const contractCta = topicServiceCta([], "לפני שחותמים על חוזה עבודה");
+const contractCta = topicServiceCta([], "לפני שחותמים על חוזה עבודה", true);
 assert(contractCta?.href === "/services/before-you-sign/", "contract title → before-you-sign CTA");
+assert(topicServiceCta([], "לפני שחותמים על חוזה עבודה")?.href !== "/services/before-you-sign/", "an article the blog lists does not link to a document service");
 assert(contractCta?.anchor.includes(priceLabel("before_you_sign")), "contract CTA shows the before_you_sign price");
 
 const matchCta = topicServiceCta(["גיוס סוכני שטח"], "חיפוש עבודה דיסקרטי");

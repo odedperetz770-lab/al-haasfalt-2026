@@ -93,7 +93,7 @@ export const SHETACH_EXITS: RoadExitDef[] = [
     n: 4,
     title: "בשטח",
     subtitle: "לקוחות וחפיפה",
-    description: "הכלים של היום-יום: לקוחות חדשים בטריטוריה, וחודש ראשון מסודר.",
+    description: "הכלים של היום-יום: לקוחות חדשים בטריטוריה וחודש ראשון מסודר.",
     color: EXIT_COLORS.teal.hex,
     colorMeta: EXIT_COLORS.teal,
   },

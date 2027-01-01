@@ -34,6 +34,17 @@ export const CARRY_PAIRS: CarryPair[] = [
   { from: "sc-story", to: "sc-free-text", label: "תיאור המקרה", kind: "text", derive: "story" },
 ];
 
+/** Details that are typed once in the wizard and go to the document as they are (src/lib/small-claim-details.ts). Listed here so the customer sees they were taken. */
+export const CLAIM_DETAIL_FIELDS = [
+  { from: "sc-p-id", label: "תעודת זהות" },
+  { from: "sc-p-address", label: "כתובת" },
+  { from: "sc-d-id", label: "ת.ז / ח.פ של הנתבע" },
+  { from: "sc-d-address", label: "כתובת הנתבע" },
+  { from: "sc-d-phone", label: "טלפון הנתבע" },
+  { from: "sc-d-email", label: "מייל הנתבע" },
+  { from: "sc-incident-date", label: "תאריך האירוע" },
+] as const;
+
 const HEB = "א-ת";
 const norm = (s: string) => s.replace(/[-־–—]/g, " ").replace(/["'׳״]/g, "").replace(/\s+/g, " ").trim();
 
@@ -131,6 +142,7 @@ export function initSmallClaimCarryOver() {
         if (folded) carried.push(pair.label);
       }
     }
+    for (const f of CLAIM_DETAIL_FIELDS) if (byId(f.from)?.value.trim()) carried.push(f.label);
     if (box && list) {
       box.hidden = carried.length === 0;
       list.textContent = carried.join(" · ");

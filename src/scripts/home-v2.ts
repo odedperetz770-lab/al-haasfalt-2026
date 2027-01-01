@@ -1,5 +1,5 @@
 /**
- * Home v2 behaviour (19.12.2026): slider, menu, scroll reveal.
+ * Home v2 behaviour: slider, menu, scroll reveal. The field/legal switch was removed on 1.1.2027 (Oded).
  * Plain DOM, no libraries. Everything respects prefers-reduced-motion.
  */
 const INTERVAL = 5000;
@@ -161,8 +161,7 @@ document.addEventListener("keydown", (e) => {
   }
 });
 menu?.addEventListener("click", (e) => {
-  const a = (e.target as HTMLElement).closest("a");
-  if (a) setMenu(false);
+  if ((e.target as HTMLElement).closest("a")) setMenu(false);
 });
 
 /* ── Scroll reveal, once per element ──────────────────── */
@@ -202,11 +201,11 @@ if (!root.classList.contains("hv-js") || !("IntersectionObserver" in window)) {
     return a;
   };
 
-  for (const w of ["field"] as const) {
-    const items = pool[w];
-    if (!Array.isArray(items) || items.length <= 5) continue;
-    const section = document.querySelector<HTMLElement>(`section[aria-labelledby="hv-stories-${w}"]`);
-    if (!section) continue;
+  {
+    const items = pool.field;
+    if (!Array.isArray(items) || items.length <= 5) return;
+    const section = document.querySelector<HTMLElement>('section[aria-labelledby="hv-stories-field"]');
+    if (!section) return;
     const picked = shuffle(items).slice(0, 5);
     const [lead, ...rest] = picked;
 

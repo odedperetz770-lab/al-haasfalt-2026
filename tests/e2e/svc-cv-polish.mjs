@@ -44,10 +44,9 @@ export const cvPolish = {
       const r = rows.nth(i), j = JOBS[i];
       const set = async (n, v) => { const l = r.locator("[name=" + n + "]"); await center(l); await l.fill(v); };
       await set("whWorkplace", j[0]); await set("whRoleTitle", j[1]); await set("whFromYear", j[2]); await set("whToYear", j[3]);
-      await set("whIndustry", j[4]); await set("whCompany", j[5]); await set("whRoleDescription", j[6]); await set("whAchievements", j[7]);
+      await set("whRoleDescription", j[6]); await set("whAchievements", j[7]);
     }
     await p.locator("#cvp-domain-taxonomy").selectOption({ index: 3 });
-    await p.locator("#cvp-experience").selectOption("יותר מ-5 שנים");
     await fillSel(p, "#cvp-portfolio", "120 לקוחות B2B");
     await fillSel(p, "#cvp-new-accounts", "6–8 לקוחות חדשים");
     await fillSel(p, "#cvp-target", "115% באופן עקבי");
@@ -66,7 +65,6 @@ export const cvPolish = {
     await fillSel(p, "#cvp-mil-detail", "חיל הלוגיסטיקה, תפקיד מש\"ק");
     await p.locator('input[name="militaryService"]').first().check({ force: true });
     await fillSel(p, "#cvp-standout", "יחסי אנוש מצוינים, עבודה עצמאית בשטח, יכולת סגירה מול קבלנים ורשתות.");
-    await fillSel(p, "#cvp-achievements", "הובלתי פרויקט מחירון חדש שהעלה את הרווחיות ב-6%.");
     await fillSel(p, "#cvp-free-text", "זמינה להתחיל בתוך חודש, מעדיפה עבודה באזור המרכז.");
     await p.locator("#cvp-cover-on").check({ force: true });
     await fillSel(p, "#cvp-cover-notes", "מכתב לחברת כלי עבודה, דגש על ניסיון בפתיחת לקוחות חדשים.");

@@ -1,6 +1,6 @@
 ---
 /**
- * /legal/ (15.12.2026, Appendix B). Reached only from the footer link (Oded, 1.1.2027).
+ * /legal/ , the quiet documents hub (15.12.2026, Appendix B).
  * Road-sign junction layout organized by what happened to the user, across 6 colored exits.
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
@@ -10,9 +10,6 @@ import RoadServicePlate from "../../components/road-signs/RoadServicePlate.astro
 import { LEGAL_EXITS } from "../../data/road-sign-exits";
 import { LEGAL_PAGE as P } from "../../content/legal-page";
 import { priceLabel } from "../../config/prices";
-import FaqAccordion from "../../components/FaqAccordion.astro";
-import { legalServiceFaq, smallClaimsFaq } from "../../content/small-claims-faq";
-import { SMALL_CLAIM_GUIDES } from "../../data/small-claim-guides";
 
 const junctionExits = LEGAL_EXITS.map((ex) => ({
   n: ex.n,
@@ -138,7 +135,7 @@ const junctionExits = LEGAL_EXITS.map((ex) => ({
     <div class="max-w-[1180px] mx-auto px-[18px] pb-10">
       <section class="pt-7 pb-3" aria-labelledby="legal-more-title">
         <h2 id="legal-more-title" class="text-[22px] font-extrabold text-[#1b1d21] m-0 mb-3">
-          עוד מסמכים ושירותים
+          עוד מסמכים
         </h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 [&>*:last-child:nth-child(odd)]:sm:col-span-2" style="--c:#3F4A28">
           <RoadServicePlate
@@ -147,39 +144,20 @@ const junctionExits = LEGAL_EXITS.map((ex) => ({
             href="/documents/"
             ctaLabel="לתבניות"
           />
-          <RoadServicePlate title="פורמטים ותבניות" description="הסכמים ומכתבים מוכנים למילוי עצמי." href="/templates/" price="חינם" isFree />
-          <RoadServicePlate title="רשימת נספחים ממוספרת" description="רשימת נספחים מסודרת, מוכנה להדפסה." href="/tools/evidence-index/" price="חינם" isFree />
-          <RoadServicePlate title="מחשבון אגרת תביעה קטנה" description="כמה משלמים לבית המשפט, לפי סכום התביעה." href="/tools/small-claims-fee/" price="חינם" isFree />
-          <RoadServicePlate title="יש לי שאלה" description="בוחרים נושא, כותבים את השאלה, ומקבלים תשובה מתוך מקורות רשמיים." href="/ask/" price="חינם" isFree />
-          <RoadServicePlate title="מדריכי הגשה" description="לאן ואיך מגישים, שלב אחר שלב." href="/submission-guides/" />
         </div>
-        <p class="mt-4 mb-0"><a href="/how-it-works/" class="inline-flex items-center min-h-[44px] font-bold text-[#3F4A28]">איך זה עובד: מסלול 6 השלבים</a></p>
       </section>
 
-      <section class="pt-7 pb-3" aria-labelledby="legal-faq-title">
-        <h2 id="legal-faq-title" class="text-[22px] font-extrabold text-[#1b1d21] m-0 mb-3">שאלות נפוצות</h2>
-        <FaqAccordion withSchema items={[...legalServiceFaq, ...smallClaimsFaq]} />
-        <h3 class="text-[17px] font-extrabold text-[#1b1d21] mt-6 mb-3">מדריכים קצרים לפי נושא</h3>
-        <ul class="list-none m-0 p-0 flex flex-wrap gap-2.5">
-          {SMALL_CLAIM_GUIDES.map((g) => (
-            <li><a href={`/services/small-claims/guides/${g.slug}/`} class="inline-flex items-center min-h-[44px] px-4 rounded-[8px] border border-[#c7d0dd] bg-white font-bold text-[#3F4A28] no-underline">{g.shortTitle}</a></li>
-          ))}
-        </ul>
-      </section>
-
-      <section class="pt-7 pb-3 max-w-[70ch]" aria-labelledby="legal-why-title">
-        <h2 id="legal-why-title" class="text-[22px] font-extrabold text-[#1b1d21] m-0 mb-3">למה יש באתר שירותים לפני דיון</h2>
-        <p class="m-0 text-[16px] leading-relaxed text-[#3a4150]">
-          האהבה למשפט לא הפכה אותי לעורך דין — והאתר אינו משרד עורכי דין ואינו ייעוץ משפטי. מצאתי לנכון להציע כאן שירותים שמסדרים תמונת מצב ומכינים את מי שמרגיש חוסר ודאות לפני דיון, מתוך אותה קריאה וכתיבה משפטית שנשארו איתי מאז הילדות, ליד מה שלמדתי בשטח.
-        </p>
-      </section>
-
+      <div class="mt-5 flex flex-wrap gap-3">
+        {[["/legal/faq/", "שאלות ותשובות ומדריכים"], ["/how-it-works/", "איך זה עובד"], ["/ask/", "יש לי שאלה"], ["/documents/", "כל המסמכים"]].map(([href, label]) => (
+          <a href={href} class="inline-flex items-center min-h-[48px] bg-white border border-[#c7d0dd] rounded-[8px] px-4 text-[#3F4A28] font-extrabold no-underline hover:border-[#3F4A28]">{label}</a>
+        ))}
+      </div>
       <div class="mt-5">
         <a
-          href="/"
+          href="/shetach/"
           class="inline-flex items-center justify-between w-full sm:w-auto gap-4 bg-white border-2 border-[#3F4A28] rounded-[8px] px-4 py-3 text-[#3F4A28] font-extrabold hover:bg-[#F3F4EC] no-underline transition-colors"
         >
-          <span>לדף הבית: קורות חיים, מאגר עסקים והרצאה</span>
+          <span>לאספלט שטח: קורות חיים, מאגר עסקים והרצאה</span>
           <span aria-hidden="true">←</span>
         </a>
       </div>

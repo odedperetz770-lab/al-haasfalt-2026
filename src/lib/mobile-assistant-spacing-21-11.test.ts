@@ -83,7 +83,7 @@ test("assistant (Stage 2.8): virtual assistant Oded replaces ConciergeLauncher, 
   assert.ok(layout.includes("<OdedAssistantWidget />"), "OdedAssistantWidget rendered in BaseLayout");
   assert.ok(oa.includes("עודד · עוזר וירטואלי (AI)"), "explicit AI header label");
   assert.ok(oa.includes("assistant-oded-96.webp"), "uses WebP avatar");
-  assert.ok(oa.includes("על ההרצאה שלי"), "includes lecture quick button");
+  assert.ok(oa.includes("/services/lectures/"), "includes a lecture button");
   assert.ok(oa.includes("prefers-reduced-motion"), "respects reduced motion");
 });
 

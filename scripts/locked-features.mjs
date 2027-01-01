@@ -36,33 +36,32 @@ for (const [name, h] of [["home", home], ["services", page("services")], ["blog"
   if (h && !h.includes("initMotion3D")) bad(`3D motion engine is not loaded on ${name}`);
 }
 
-// 3. The site shows field services only (Oded, 1.1.2027; replaces the field/legal split of 27.12.2026).
-//    שטח is in his order on the home page; the legal services are reached only from one small footer link.
+// 3. The site is field only (Oded, 1.1.2027; replaces the two-world home of 27.12.2026). Lecture, CV and business
+//    websites lead, then the order of 27.12.2026. Document services keep working, and the only way in is the quiet footer link.
 const FIELD = ["/services/lectures/", "/services/cv/", "/services/right-timing/", "/database/", "/tools/interview-questions/", "/shetach/jobs/"];
-const HUB = "מסמכים ושירותים מיוחדים באמצעות AI";
-const block = (h, label) => { const i = h.indexOf(`aria-label="${label}`); return i < 0 ? "" : h.slice(i, h.indexOf("</section>", i)); };
+const QUIET = [...readFileSync(join(root, "src/config/site-areas.ts"), "utf8").match(/LEGAL_PATH_PREFIXES = \[([\s\S]*?)\]/)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+const isQuiet = (href) => {
+  const p = href.replace(/^https:\/\/al-haasfalt\.com/, "").split(/[?#]/)[0].replace(/\/+$/, "").replace(/^\/ar\//, "/") || "/";
+  if (/^\/(documents\/(proofreading|articles)|templates\/cv)/.test(p)) return false;
+  return QUIET.some((x) => p === x || p.startsWith(x + "/") || p.startsWith(x + "-") || p.startsWith(x + "."));
+};
 const inOrder = (h, list) => { const ix = list.map((x) => h.indexOf(`href="${x}"`)); return ix.every((v, i) => v >= 0 && (i === 0 || v > ix[i - 1])); };
-if (!inOrder(block(home, "אספלט שטח: השירותים המרכזיים"), FIELD)) bad("home: a field service is missing or not in order (lecture, CV, crossroads, database, interview, jobs)");
-const LEGAL_PATHS = /^\/(legal|documents(?!\/(proofreading|articles)\/)|templates(?!\/cv\/)|appeal|goready|submission-guides|how-it-works|ask\/|services\/(driver-shield|small-claim|statement-of-defense|before-you-sign|contract-construction|employer-claim|deposit-recovery|flight-compensation|consumer|deal-cancellation|worsened-terms|labor|demand-letter|goready|legal-tech|evidence-transcript)|tools\/(deadlines|debt-calculator|evidence-index|small-claims-fee))/;
-for (const f of files(dist, ".html")) {
-  const p = `/${relative(dist, f).replace(/\\/g, "/").replace(/index\.html$/, "")}`;
-  const h = readFileSync(f, "utf8");
-  if (/http-equiv="refresh"/.test(h)) continue;
-  if (/^\/(ar\/guides|blog|guides|doc-preview|admin|demo)\//.test(p)) continue; // articles were left as they are on purpose
-  const visible = h.replace(/<(script|style|head)\b[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ");
-  if (/ליגל/.test(visible)) bad(`the word "ליגל" is visible on ${p}`);
-  if (p.startsWith("/ar/")) { // the same rule in Arabic (Oded, 1.1.2027 12:50): one footer link, to /ar/documents/
-    if (!/^\/ar\/((account|cv|privacy|services)\/|services\/(business-website|cv-polish)\/)$/.test(p)) continue;
-    const ar = [...h.matchAll(/<a\b[^>]*?href="(\/[^"]*)"/g)].map((m) => m[1]).filter((x) => LEGAL_PATHS.test(x.replace(/^\/ar\//, "/")));
-    if (ar.length !== 1 || ar[0] !== "/ar/documents/") bad(`Arabic field page links to legal services: ${p} -> ${ar.join(", ")}`);
-    continue;
-  }
-  if (LEGAL_PATHS.test(p) || p === "/sitemap/") continue;
-  const links = [...h.matchAll(/<a\b[^>]*?href="(\/[^"]*)"/g)].map((m) => m[1]).filter((x) => LEGAL_PATHS.test(x));
-  const hub = links.filter((x) => x === "/legal/").length;
-  if (links.length !== hub || hub > 1) bad(`legal service linked from a field page: ${p} -> ${[...new Set(links)].join(", ")}`);
+if (!inOrder(mainOf(home).slice(Math.max(0, mainOf(home).indexOf('aria-label="השירותים המרכזיים"'))), FIELD)) bad("home: a service is missing or out of order (lecture, CV, crossroads, database, interview, jobs)");
+for (const p of ["", "services", "shetach", "about", "services/lectures", "services/cv", "services/business-website", "services/right-timing", "database", "shetach/jobs", "sitemap", "contact", "blog", "faq", "guides"]) {
+  const h = page(p).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, "");
+  const quiet = [...h.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>/g)].filter((m) => isQuiet(m[1]) && !m[0].includes("data-quiet-documents-link"));
+  if (quiet.length) bad(`/${p}: links to a document service outside the footer link: ${[...new Set(quiet.map((m) => m[1]))].join(", ")}`);
+  if (!h.includes("data-quiet-documents-link")) bad(`/${p}: the quiet footer link to the documents page is gone`);
+  if (/ליגל/.test(h.replace(/<[^>]+>/g, " "))) bad(`/${p}: the word "ליגל" is visible again`);
 }
-if (!home.slice(home.lastIndexOf("<footer")).includes(HUB)) bad(`footer: the small link "${HUB}" is missing`);
+
+// The same rule in Arabic (Oded, 1.1.2027 12:50): the field pages have one link to the documents, in the footer.
+for (const p of ["ar/services", "ar/cv", "ar/account", "ar/privacy", "ar/services/business-website", "ar/services/cv-polish"]) {
+  const h = page(p).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, "");
+  const quiet = [...h.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>/g)].filter((m) => isQuiet(m[1]) && !m[0].includes("data-quiet-documents-link"));
+  if (quiet.length) bad(`/${p}: links to a document service outside the footer link: ${[...new Set(quiet.map((m) => m[1]))].join(", ")}`);
+  if (h && !h.includes('href="/ar/documents/"')) bad(`/${p}: the quiet footer link to /ar/documents/ is gone`);
+}
 
 // 4. "בצומת החלטות" keeps its photo banner.
 for (const p of ["", "shetach"]) if (!page(p).includes("xr-banner")) bad(`crossroads banner missing on /${p}`);
@@ -91,7 +90,7 @@ for (const f of ["src/lib/service-prices.ts", "src/lib/marketing/facebook-make-q
 {
   const src = (f) => readFileSync(join(root, f), "utf8");
   const need = [
-    ["src/components/OdedAssistantWidget.astro", "oa-world--field", "the assistant no longer offers the field services"],
+    ["src/components/OdedAssistantWidget.astro", "oa-world--legal", "the assistant lost its documents answer on the documents pages"],
     ["src/layouts/BaseLayout.astro", "r.height > vh * 0.9", "tall text blocks can stay blank again (about page)"],
     ["src/pages/database/index.astro", "databasePhoto(cat.id)", "the database categories lost their photos"],
     ["src/pages/services/cv.astro", "data-cv-tracks", "the olive choice on the CV page is gone"],

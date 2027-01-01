@@ -2,8 +2,11 @@
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import WorldCards from "../../../components/WorldCards.astro";
 
-// The Arabic document services moved here from /ar/services/ (Oded, 1.1.2027); the only link to this page is in the footer.
-const services = [
+import { AR_GUIDES } from "../../../data/ar-guides";
+import { isQuietPath } from "../../../config/site-areas";
+
+// Document services and guides in Arabic: listed here only (Oded, 1.1.2027).
+const docs = [
   { href: "/ar/goready/", title: "اذهب جاهزاً (GoReady) — التحضير للجلسة", line: "ترتيب الأدلة والجدول الزمني واكتشاف التناقضات قبل الجلسة.", tag: "التحضير للجلسة", img: "/images/services/binder-640.webp", alt: "" },
   { href: "/ar/services/small-claim-filing/", title: "إعداد لائحة دعوى صغيرة (للمدعي)", line: "تنظيم الوقائع والمرفقات لصياغة مسودة دعوى مرتبة.", tag: "الدعاوى الصغيرة", img: "/images/home/v2/slide-small-claims-800.webp", alt: "" },
   { href: "/ar/services/statement-of-defense/", title: "لائحة دفاع والرد على دعوى مالية (للمدعى عليه)", line: "بناء مسودة رد منظمة بالبنود والوقائع لمحكمة الصلح والدعاوى الصغيرة.", tag: "الدعاوى الصغيرة", img: "/images/services/defense-640.webp", alt: "" },
@@ -16,9 +19,7 @@ const services = [
   { href: "/ar/services/deal-cancellation/", title: "إلغاء صفقة واسترداد الأموال", line: "إعداد إشعار إلغاء صفقة ومطالبة بالاسترداد وفق قانون حماية المستهلك.", tag: "حقوق المستهلك", img: "/images/services/returns-640.webp", alt: "" },
   { href: "/ar/services/consumer/technician/", title: "تعويض تأخير الفني (قانون الفنيين)", line: "خطاب مطالبة بتعويض يصل حتى 600 شيكل عند تأخير الفني أو عدم حضوره.", tag: "حقوق المستهلك", img: "/images/services/technician-640.webp", alt: "" },
   { href: "/ar/services/consumer/spam/", title: "تعويض رسائل الإعلانات المزعجة (سبام)", line: "إعداد خطاب مطالبة وفق المادة 30أ من قانون الاتصالات لرسائل بدون موافقة.", tag: "حقوق المستهلك", img: "/images/services/spam-640.webp", alt: "" },
-];
-
-const docs = [
+  ...AR_GUIDES.filter((g) => isQuietPath(g.ctaHref)).map((g) => ({ href: `/ar/guides/${g.slug}/`, title: g.h1, line: g.description, img: g.photoSrc, alt: g.photoAlt })),
   { href: "/documents/proofreading/", title: "التدقيق اللغوي وتحسين الصياغة (بالعبرية)", line: "الصق النص أو ارفع ملفاً واحصل على نص مصحح مع تفصيل التعديلات.", img: "/images/services/proofreading-640.webp", alt: "تحرير نص مطبوع بقلم بجانب فنجان قهوة" },
   { href: "/documents/articles/", title: "مولّد مقالات للمدونة (بالعبرية)", line: "كتابة مقال مخصص لمجال عملك مع وصفين تعريفيين ومنشور قصير.", img: "/images/services/recording-640.webp", alt: "دفتر ملاحظات مفتوح وهاتف ذكي على مكتب العمل" },
   { href: "/documents/letters/demand/", title: "مسودة خطاب إنذار قبل الدعوى (بالعبرية)", line: "تنظيم المطالبة والمستندات في مسودة خطاب رسمية.", img: "/images/services/letter-640.webp", alt: "ظرف وخطاب رسمي بجانب نظارة قراءة" },
@@ -42,7 +43,6 @@ const docs = [
       </p>
     </div>
 
-    <WorldCards items={services} cta="ابدأ" heading="الخدمات بالعربية" id="ar-doc-services" world="legal" />
-    <WorldCards items={docs} cta="ابدأ" heading="نماذج ومستندات بالعبرية" id="ar-doc-forms" world="legal" />
+    <WorldCards items={docs} cta="ابدأ" />
   </div>
 </BaseLayout>

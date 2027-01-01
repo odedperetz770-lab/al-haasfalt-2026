@@ -1,19 +1,24 @@
 ---
 import BlogLayout from "../../layouts/BlogLayout.astro";
-import { getAllPosts, getCoverImage, getPostSlug, getReadingTime } from "../../lib/posts";
+import { getAllPosts, pillarOf, getCoverImage, getPostSlug, getReadingTime } from "../../lib/posts";
 import { blogCanonicalPath, getCoverAlt, resolveBlogDescription } from "../../lib/seo-content";
 import { render } from "astro:content";
 
 export async function getStaticPaths() {
   const posts = await getAllPosts();
-  return posts.map((post, i) => ({
-    params: { slug: getPostSlug(post) },
-    props: {
-      post,
-      prevPost: posts[i + 1] ?? null,
-      nextPost: posts[i - 1] ?? null,
-    },
-  }));
+  // Previous/next walk only the articles the blog lists; a hidden article has neither.
+  const listed = posts.filter((p) => pillarOf(p) !== "legal");
+  return posts.map((post) => {
+    const i = listed.indexOf(post);
+    return {
+      params: { slug: getPostSlug(post) },
+      props: {
+        post,
+        prevPost: i < 0 ? null : listed[i + 1] ?? null,
+        nextPost: i < 0 ? null : listed[i - 1] ?? null,
+      },
+    };
+  });
 }
 
 const { post, prevPost, nextPost } = Astro.props;

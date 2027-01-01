@@ -3,6 +3,8 @@
  * Checked before payment, so the customer is asked to write again instead of paying for a report about nothing.
  * It only catches clear cases: a real sentence, in Hebrew or English, with names and numbers, always passes.
  */
+import { isGarbled } from "./text-sense.ts";
+
 const HE = "א-ת";
 /** One token that no one writes on purpose. A Hebrew prefix before a Latin name ("בCRM", "ל-SAP") is fine. */
 const isNoise = (t: string): boolean =>
@@ -12,6 +14,7 @@ const isNoise = (t: string): boolean =>
   /(.)\1{4,}/.test(t); // one key held down
 
 export function looksGarbled(text: string): boolean {
+  if (isGarbled(text)) return true; // broken encoding, a row of the keyboard
   const tokens = text.split(/[\s,.;:!?()"/]+/).filter((t) => new RegExp(`[A-Za-z${HE}]`).test(t));
   const words = tokens.filter((t) => !isNoise(t) && new RegExp(`[A-Za-z${HE}]{2,}`).test(t));
   if (!tokens.length || words.length < 2) return true;

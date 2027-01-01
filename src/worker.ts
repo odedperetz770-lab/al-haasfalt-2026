@@ -53,7 +53,7 @@ import { listFailingSources, primeSourceMirror, relayMirrorText, serviceSourceSt
 import { matchBeforeSignDocuments, matchTrafficPoints, scanContractKeywords } from "./lib/knowledge-match";
 import { computeNatalPositions, computeTimingVerdict, currentTransitSnapshot, localIsraeliTimeToUtc, ZODIAC_SIGNS_HE } from "./lib/astrology-engine";
 import { computeHebrewLayer, formatHebrewLayerForPrompt } from "./lib/hebrew-calendar";
-import { findIsraeliCityById } from "./lib/israel-cities-geo";
+import { BIRTH_REGION_ABROAD, findIsraeliCityById } from "./lib/israel-cities-geo";
 import { isIsraeliPhone } from "./lib/field-dictionary";
 import { insertDriverShieldTicket } from "./lib/driver-shield-db";
 import { generateStorageKey, putCvFile, getCvFile } from "./lib/cv-storage";
@@ -334,6 +334,7 @@ import { accessState, documentPathFor, portalDownloadAllowed, renderOrderPage, r
 import { guideFor, submissionGuideHtml } from "./data/submission-guides";
 import { RETENTION_ENFORCE, DELIVERED_RETENTION_DAYS, UNPAID_RETENTION_DAYS, PENDING_APPROVAL } from "./lib/retention";
 import { findDueCases, planCasePurge, purgeCase, retryPendingFileDeletes, scanUncoveredTables } from "./lib/retention-purge";
+import { dropGarbledBlocks } from "./lib/text-sense";
 import { deliveryPromise } from "./lib/delivery-promise";
 import { cleanLetterHtml, laborLetterRefusal, maskEmail, validEmail, wordDocument, MAX_SENDS as MAX_LABOR_SENDS, type LaborPaymentRow } from "./lib/labor-letter";
 import { QUICK_APPROVABLE_TYPES, signQuickApprovePath, verifyQuickApprove, isQuickApprovable, signToken, verifyToken, signExpiringToken, verifyExpiringToken, LT_APPROVE_TTL_MS, LT_DOWNLOAD_TTL_MS } from "./lib/quick-approve";
@@ -5774,6 +5775,12 @@ async function handleSubmitSmallClaims(request: Request, env: Env, role: "plaint
   const docxExtracted = parseDocxExtractedTextField(form);
   // ID numbers, addresses and the event date from step 1: printed in the document, never sent to the AI.
   const claimDetails = role === "plaintiff" ? readClaimDetails(form) : undefined;
+  if (claimDetails?.plaintiffId) {
+    claimDetails.plaintiffId = claimDetails.plaintiffId.replace(/[\s-]/g, "");
+    if (!isValidIsraeliId(claimDetails.plaintiffId)) {
+      return Response.json({ error: "מספר תעודת הזהות של התובע/ת לא תקין. בדקו שהקלדתם את כל 9 הספרות." }, { status: 400 });
+    }
+  }
   const fileCategoriesRaw = form.get("fileCategories");
   let fileCategories: Array<{ name: string; category: string; label: string }> | undefined = undefined;
   if (typeof fileCategoriesRaw === "string") {
@@ -5896,7 +5903,10 @@ async function handleSubmitSmallClaims(request: Request, env: Env, role: "plaint
   const portalToken = generateSecureToken();
   await insertSecureLink(env.DB, serviceRequestId, portalToken);
 
-  const facts: SmallClaimsCaseFacts = { myCity, opposingPartyName, opposingPartyCity, claimAmount, serviceDate: serviceDate || undefined, fileCategories };
+  const facts: SmallClaimsCaseFacts = {
+    myCity, opposingPartyName, opposingPartyCity, claimAmount, serviceDate: serviceDate || undefined, fileCategories,
+    partyDetailsGiven: !!(claimDetails?.plaintiffId && claimDetails.plaintiffAddress && claimDetails.defendantAddress) || undefined,
+  };
   // Drafting runs only after payment (runDeferredAiJobs).
   // Merged into the payload stored at creation (documentLanguage, selfHelpAckAt, tosAcceptedAt, rawInput ...), never replacing it.
   await persistJobPayload(env, serviceRequestId, {
@@ -10054,6 +10064,9 @@ async function handleRightTimingAnalyze(request: Request, env: Env): Promise<Res
     emailStatus,
     pending: !isPaid || reportStatus === "pending" || reportStatus === "processing",
     deliveryNote: deliveryPromise("right_timing"),
+    // The cron is on it: the page shows the short wait text, and after five minutes the order page link.
+    writingNow: cronWritesIt,
+    orderUrl: isPaid ? await orderPageUrl(env, requestId).catch(() => undefined) : undefined,
     reportUrl: reportStatus === "ready" && ready ? reportUrl : "",
     hasAppendix: Boolean(out.natal && out.natal.sunSign),
     goReadyUpsellRecommended: ready ? Boolean(out.aiDiagnosis?.goReadyUpsellRecommended) : false,
@@ -10085,7 +10098,8 @@ async function handleSubmitRightTiming(request: Request, env: Env, ctx?: Executi
     : "";
   const targetAction = sanitizeHeaderField(body.targetAction, 120);
   const prefix = targetAction && !rawDilemmaInput.startsWith("מהלך:") ? `מהלך מתוכנן: ${targetAction}` : "";
-  const dilemmaContext = [prefix, rawDilemmaInput].filter(Boolean).join(". ");
+  // The two main answers are checked below (garbledBlock); an optional answer that cannot be read is left out, never quoted.
+  const dilemmaContext = [prefix, dropGarbledBlocks(rawDilemmaInput)].filter(Boolean).join(". ");
   if (dilemmaContext.length > 6000) {
     return Response.json({
       error: `פירוט ההחלטה (${dilemmaContext.length} תווים) חורג מהמגבלה המותרת של 6,000 תווים. נא לקצר מעט לפני התשלום — הטיוטה נשמרת.`,
@@ -10097,9 +10111,10 @@ async function handleSubmitRightTiming(request: Request, env: Env, ctx?: Executi
   const dilemmaRaw = rawDilemmaInput;
   const contactPhone = sanitizeHeaderField(body.contactPhone, 30);
   const gregorianDob = sanitizeHeaderField(body.gregorianDob, 12);
-  const birthTimeRaw = sanitizeHeaderField(body.birthTime, 8);
-  const birthTime = birthTimeRaw || "12:00";
   const birthCityId = sanitizeHeaderField(body.birthCityId, 40);
+  // Born abroad: the time zone is unknown, so the hour is left out (no ascendant or houses) instead of computed wrong.
+  const birthTimeRaw = birthCityId === BIRTH_REGION_ABROAD ? "" : sanitizeHeaderField(body.birthTime, 8);
+  const birthTime = birthTimeRaw || "12:00";
   const motherName = sanitizeHeaderField(body.motherName, 60);
   const zodiacSign = sanitizeHeaderField(body.zodiac_sign, 50);
   // The personal natal chart is a core section of the report: birth date and birth city are always required.
@@ -10108,10 +10123,10 @@ async function handleSubmitRightTiming(request: Request, env: Env, ctx?: Executi
   if (!customerFullName) {
     return Response.json({ error: "נא להזין שם מלא.", field: "customerFullName" }, { status: 400 });
   }
-  if (!contactPhone) {
-    return Response.json({ error: "נא להזין מספר טלפון תקין.", field: "contactPhone" }, { status: 400 });
-  }
-  const city = birthCityId ? findIsraeliCityById(birthCityId) : undefined;
+  const listedCity = birthCityId ? findIsraeliCityById(birthCityId) : undefined;
+  const birthPlaceName = sanitizeHeaderField(body.birthPlaceName, 60);
+  // A region (kibbutz, moshav, abroad) carries the name the customer typed.
+  const city = listedCity && birthPlaceName && listedCity.id.startsWith("region-") ? { ...listedCity, name: birthPlaceName } : listedCity;
 
   if (wantAppendix) {
     if (!gregorianDob || !/^\d{4}-\d{2}-\d{2}$/.test(gregorianDob)) {
@@ -13304,7 +13319,8 @@ const worker = {
       ctx.waitUntil(runDeferredAiJobs(env).catch((e) => console.error("[deferred-ai] run failed", e)));
       ctx.waitUntil(processGmailLabelQueue(env).catch((e) => console.error("[gmail-label] queue run failed", e)));
       ctx.waitUntil(runContactNotifyRetries(env).catch((e) => console.error("[contact] notify retry failed", e)));
-      if (env.DB && new Date(event.scheduledTime).getUTCMinutes() % 2 === 0) {
+      // Nothing is written on Shabbat, so for the first 20 minutes after it every waiting order would look late.
+      if (env.DB && new Date(event.scheduledTime).getUTCMinutes() % 2 === 0 && !isShabbatInIsrael(new Date(event.scheduledTime - 20 * 60_000))) {
         ctx.waitUntil(alertUndelivered(env.DB, async (mail) => {
           const sent = await notifyOpsRecipients(env, mail);
           if (!sent?.ok) throw new Error("mail not sent");

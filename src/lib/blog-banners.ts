@@ -1,3 +1,5 @@
+import type { PostPillar } from "./blog-categories.ts";
+
 export type ActiveUpsaleBanner =
   | "database"
   | "driver_shield"
@@ -33,9 +35,16 @@ function hashSlug(slug: string): number {
 export function pickBlogArticleBanners(opts: {
   title: string;
   labels: string[];
-  pillar: "sales" | "legal" | "ceramics";
+  pillar: PostPillar;
   slug: string;
 }): { inline: ActiveUpsaleBanner; bottom: ActiveUpsaleBanner } {
+  // Articles the blog lists only ever promote field services (Oded, 1.1.2027).
+  if (opts.pillar !== "legal") {
+    return hashSlug(opts.slug || opts.title) % 2 === 0
+      ? { inline: "database", bottom: "lectures" }
+      : { inline: "lectures", bottom: "database" };
+  }
+
   const topic = `${opts.title} ${opts.labels.join(" ")}`;
   const h = hashSlug(opts.slug || opts.title);
 
@@ -52,31 +61,13 @@ export function pickBlogArticleBanners(opts: {
     return { inline: "goready", bottom: "small_claims" };
   }
 
-  if (opts.pillar === "ceramics") {
-    return h % 2 === 0
-      ? { inline: "database", bottom: "lectures" }
-      : { inline: "lectures", bottom: "database" };
-  }
-
-  if (opts.pillar === "legal") {
-    const legalCycle: readonly ActiveUpsaleBanner[] = [
-      "small_claims",
-      "goready",
-      "statement_of_defense",
-      "driver_shield",
-    ];
-    const inline = legalCycle[h % legalCycle.length];
-    const bottom = inline === "goready" ? "small_claims" : "goready";
-    return { inline, bottom };
-  }
-
-  // Sales / field-sales articles alternate between database+driver_shield and lectures+database
-  return h % 2 === 0
-    ? { inline: "database", bottom: "driver_shield" }
-    : { inline: "lectures", bottom: "database" };
-}
-
-export function pickBlogIndexBanner(pageNumber: number): ActiveUpsaleBanner {
-  const idx = (Math.max(1, Math.floor(pageNumber || 1)) - 1) % ALL_ACTIVE_UPSALE_BANNERS.length;
-  return ALL_ACTIVE_UPSALE_BANNERS[idx];
+  const legalCycle: readonly ActiveUpsaleBanner[] = [
+    "small_claims",
+    "goready",
+    "statement_of_defense",
+    "driver_shield",
+  ];
+  const inline = legalCycle[h % legalCycle.length];
+  const bottom = inline === "goready" ? "small_claims" : "goready";
+  return { inline, bottom };
 }

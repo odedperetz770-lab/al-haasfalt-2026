@@ -1,3 +1,5 @@
+import { isQuietPath } from "../config/site-areas.ts";
+import { HIDDEN_ARTICLES } from "./blog-categories.ts";
 import { dropMatch } from "./match-visibility.ts";
 /**
  * First-occurrence auto-linker for blog Markdown.
@@ -313,6 +315,21 @@ export function allowForCluster(cluster: BlogCluster): (href: string) => boolean
   };
 }
 
+/** A page that is reached only from the quiet footer link, or a hidden article. */
+export function isHiddenTarget(href: string): boolean {
+  const path = href.replace(/^https?:\/\/(www\.)?al-haasfalt\.com/, "");
+  if (!path.startsWith("/")) return false;
+  const post = path.match(/^\/blog\/([^/?#]+)/);
+  return post ? HIDDEN_ARTICLES.has(post[1]) : isQuietPath(path);
+}
+
+/** Replaces matching links by their own text. */
+export function unwrapLinks(node: MdNode, drop: (href: string) => boolean): void {
+  if (!node.children) return;
+  node.children = node.children.flatMap((c) => (c.type === "link" && drop(c.url ?? "") ? c.children ?? [] : [c]));
+  for (const c of node.children) unwrapLinks(c, drop);
+}
+
 export function remarkAutoInternalLinks() {
   return (tree: MdNode, file?: { history?: string[]; path?: string; data?: { astro?: { frontmatter?: Record<string, unknown> } } }) => {
     const src = (file?.history?.[0] ?? file?.path ?? "").replace(/\\/g, "/");
@@ -324,7 +341,15 @@ export function remarkAutoInternalLinks() {
       category: typeof fm.category === "string" ? fm.category : "",
       labels: Array.isArray(fm.labels) ? (fm.labels as string[]) : [],
     });
-    injectInternalLinks(tree, { skipHrefs: skip, maxLinks: 10, allowHref: match ? allowForCluster(cluster) : undefined });
+    // An article the blog lists never links to a document service or to a hidden article: the words stay, the link goes.
+    const listed = Boolean(match) && !HIDDEN_ARTICLES.has(match![1]);
+    if (listed) unwrapLinks(tree, isHiddenTarget);
+    const inCluster = match ? allowForCluster(cluster) : undefined;
+    injectInternalLinks(tree, {
+      skipHrefs: skip,
+      maxLinks: 10,
+      allowHref: listed ? (href) => inCluster!(href) && !isHiddenTarget(href) : inCluster,
+    });
   };
 }
 

@@ -3,17 +3,17 @@ import { displayImage } from "../../lib/webp";
 import type { GetStaticPathsOptions, Page } from "astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import BlogCard from "../../components/BlogCard.astro";
-import UpsaleBanner from "../../components/UpsaleBanner.astro";
-import { getAllPosts, getExcerpt, getPostSlug, getUniqueCoverImages, type PostEntry } from "../../lib/posts";
+import BusinessWebsiteBanner from "../../components/BusinessWebsiteBanner.astro";
+import CrossroadsBanner from "../../components/CrossroadsBanner.astro";
+import { getVisiblePosts, pillarOf, getExcerpt, getPostSlug, getUniqueCoverImages, type PostEntry } from "../../lib/posts";
 import { BLOG_DUPLICATE_CANONICAL } from "../../lib/blog-duplicates";
-import { BLOG_PILLARS, getPostPillar, getPillarBadge } from "../../lib/blog-categories";
-import { pickBlogIndexBanner } from "../../lib/blog-banners";
+import { getPillarBadge } from "../../lib/blog-categories";
 import "../../styles/pilot-theme.css";
 import { SITE_URL } from "../../consts";
 
 export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
-  const posts = (await getAllPosts()).filter((p) => !BLOG_DUPLICATE_CANONICAL[getPostSlug(p)]);
-  return paginate(posts, { pageSize: 18 });
+  const posts = (await getVisiblePosts()).filter((p) => !BLOG_DUPLICATE_CANONICAL[getPostSlug(p)]);
+  return paginate(posts, { pageSize: 21 });
 }
 
 interface Props {
@@ -21,31 +21,24 @@ interface Props {
 }
 
 const { page } = Astro.props;
-const blogGridBanner = pickBlogIndexBanner(page.currentPage);
-const allPosts = (await getAllPosts()).filter((p) => !BLOG_DUPLICATE_CANONICAL[getPostSlug(p)]);
+// The photo banners of the home page, in turns (1.1.2027; they replace the drawn banner).
+const GridBanner = page.currentPage % 2 === 1 ? BusinessWebsiteBanner : CrossroadsBanner;
+const allPosts = (await getVisiblePosts()).filter((p) => !BLOG_DUPLICATE_CANONICAL[getPostSlug(p)]);
 
-// Calculate counts per pillar across the entire knowledge base
-const pillarCounts = {
-  all: allPosts.length,
-  sales: allPosts.filter((p) => getPostPillar({ title: p.data.title, category: (p.data as any).category, labels: p.data.labels, body: p.body }) === "sales").length,
-  legal: allPosts.filter((p) => getPostPillar({ title: p.data.title, category: (p.data as any).category, labels: p.data.labels, body: p.body }) === "legal").length,
-  ceramics: allPosts.filter((p) => getPostPillar({ title: p.data.title, category: (p.data as any).category, labels: p.data.labels, body: p.body }) === "ceramics").length,
-};
+// The three areas of the blog (Oded, 1.1.2027). Each one is a big photo that filters the list below.
+const countOf = (pillar: string) => allPosts.filter((p) => pillarOf(p) === pillar).length;
+const AREAS = [
+  { id: "sales", name: "שטח", line: "מכירות, ניהול וקורות חיים", img: "/images/site/shetach-hero", count: countOf("sales") },
+  { id: "ceramics", name: "פורצלן", line: "בחירה, תקנים וגימור", img: "/images/site/ceramics-blog", count: countOf("ceramics") },
+  { id: "general", name: "כללי", line: "אתר לעסק, שיווק ושירות", img: "/images/services/new-client", count: countOf("general") },
+];
 
 const isFirstPage = page.currentPage === 1;
 const featured = isFirstPage ? page.data[0] : undefined;
 const gridPosts = featured ? page.data.slice(1) : page.data;
 const pageCovers = getUniqueCoverImages(allPosts);
 
-const categoryOf = (post: PostEntry) => {
-  const pillar = getPostPillar({
-    title: post.data.title,
-    category: (post.data as any).category,
-    labels: post.data.labels,
-    body: post.body,
-  });
-  return getPillarBadge(pillar).label;
-};
+const categoryOf = (post: PostEntry) => getPillarBadge(pillarOf(post)).label;
 
 const featuredDate = featured
   ? new Date(featured.data.date).toLocaleDateString("he-IL", { year: "numeric", month: "long", day: "numeric" })
@@ -56,8 +49,8 @@ const pageTitle = isFirstPage
   : `מרכז הידע והמאמרים (עמוד ${page.currentPage} מתוך ${page.lastPage}) | על האספלט`;
 
 const pageDescription = isFirstPage
-  ? "ארכיון ידע מקצועי מקיף: מכירות שטח וקריירה, משפטי (תביעות קטנות, חוזים ודיני עבודה), וקרמיקה ופורצלן. תובנות וכלים מעשיים מאת עודד פרץ."
-  : `עמוד ${page.currentPage} מתוך ${page.lastPage} במרכז הידע של על האספלט: מאמרים במכירות שטח, בנושאים משפטיים ובקרמיקה ופורצלן.`;
+  ? "מאמרים ומדריכים מאת עודד פרץ בשלושה נושאים: שטח (מכירות, ניהול וקורות חיים), פורצלן (בחירה, תקנים וגימור) וכללי (אתר לעסק, שיווק ושירות)."
+  : `עמוד ${page.currentPage} מתוך ${page.lastPage} במרכז הידע של על האספלט: מאמרים על מכירות שטח, על פורצלן ובנושאים כלליים.`;
 
 const collectionSchema = {
   "@context": "https://schema.org",
@@ -89,67 +82,33 @@ const collectionSchema = {
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(collectionSchema)} />
 
   <div data-pilot-family="article" class="min-h-screen bg-slate-50 text-slate-900">
-  <!-- Hero Header (Clean Light Theme) -->
-  <section class="relative bg-white text-slate-900 border-b border-slate-200 py-6 sm:py-10 overflow-hidden">
-    <div class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-50 border border-sky-200 text-sky-900 text-xs font-bold mb-3 shadow-2xs">
-        <span class="w-1.5 h-1.5 rounded-full bg-sky-600"></span>
-        <span>מרכז הידע המקצועי · {allPosts.length} מאמרים ומדריכים</span>
-      </div>
-      <h1 class="font-black text-3xl sm:text-4xl lg:text-5xl leading-tight text-slate-900 tracking-tight">
-        הידע, הניסיון והכלים <span class="text-sky-700">מהשטח</span>
-      </h1>
-      <p class="mt-3 text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto font-normal">
-        מאגר ידע מקצועי מקיף, בשלושה תחומים: שטח, משפטי, וקרמיקה ופורצלן.
-      </p>
-
-      <!-- Main Pillars & ODEON Selector Tabs -->
-      <div class="mobile-snap-row mt-6 grid grid-cols-2 md:grid-cols-4 gap-3 max-w-4xl mx-auto" id="pillar-tabs">
-        <button
-          type="button"
-          data-pillar="all"
-          class="pillar-tab-btn active group flex flex-col items-center text-center p-3.5 rounded-2xl bg-[#EEF0E6] border-2 border-[#5B6B3A] text-slate-900 transition-all cursor-pointer shadow-xs hover:shadow-sm"
-        >
-          <span class="text-2xl mb-1 group-hover:scale-110 transition-transform">📚</span>
-          <span class="font-extrabold text-lg text-slate-900">כל המאמרים</span>
-          <span class="text-sm text-slate-600">שלושת התחומים יחד</span>
-          <span class="text-sm font-bold text-slate-600 mt-1">{pillarCounts.all} מאמרים</span>
-        </button>
-
-        <button
-          type="button"
-          data-pillar="sales"
-          class="pillar-tab-btn group flex flex-col items-center text-center p-3.5 rounded-2xl bg-white border-2 border-slate-200 text-slate-800 hover:border-slate-400 transition-all cursor-pointer shadow-xs hover:shadow-sm"
-        >
-          <span class="text-2xl mb-1 group-hover:scale-110 transition-transform">🎯</span>
-          <span class="font-extrabold text-lg text-slate-900">שטח</span>
-          <span class="text-sm text-slate-600">מכירות, ניהול וקורות חיים</span>
-          <span class="text-sm font-bold text-slate-600 mt-1">{pillarCounts.sales} מאמרים</span>
-        </button>
-
-        <button
-          type="button"
-          data-pillar="legal"
-          class="pillar-tab-btn group flex flex-col items-center text-center p-3.5 rounded-2xl bg-white border-2 border-slate-200 text-slate-800 hover:border-slate-400 transition-all cursor-pointer shadow-xs hover:shadow-sm"
-        >
-          <span class="text-2xl mb-1 group-hover:scale-110 transition-transform">⚖️</span>
-          <span class="font-extrabold text-lg text-slate-900">משפטי</span>
-          <span class="text-sm text-slate-600">תביעות, חוזים ודיני עבודה</span>
-          <span class="text-sm font-bold text-slate-600 mt-1">{pillarCounts.legal} מאמרים</span>
-        </button>
-
-        <button
-          type="button"
-          data-pillar="ceramics"
-          class="pillar-tab-btn group flex flex-col items-center text-center p-3.5 rounded-2xl bg-white border-2 border-slate-200 text-slate-800 hover:border-slate-400 transition-all cursor-pointer shadow-xs hover:shadow-sm"
-        >
-          <span class="text-2xl mb-1 group-hover:scale-110 transition-transform">🏛️</span>
-          <span class="font-extrabold text-lg text-slate-900">קרמיקה ופורצלן</span>
-          <span class="text-sm text-slate-600">בחירה, תקנים וגימור</span>
-          <span class="text-sm font-bold text-slate-600 mt-1">{pillarCounts.ceramics} מאמרים</span>
-        </button>
-      </div>
+  <!-- Three areas, three photos -->
+  <section class="compact-block ba">
+    <div class="ba-head">
+      <h1>הידע, הניסיון והכלים מהשטח</h1>
+      <p>{allPosts.length} מאמרים ומדריכים, בשלושה נושאים: שטח, פורצלן וכללי.</p>
     </div>
+    <div class="ba-row" id="pillar-tabs" role="group" aria-label="בחירת נושא">
+      {AREAS.map((a) => (
+        <button type="button" data-pillar={a.id} class="pillar-tab-btn ba-card" aria-pressed="false">
+          <img
+            src={a.id === "general" ? `${a.img}-960.webp` : `${a.img}-mobile.webp`}
+            srcset={a.id === "general" ? `${a.img}-640.webp 640w, ${a.img}-960.webp 960w` : undefined}
+            sizes="(min-width: 768px) 33vw, 100vw"
+            width="960"
+            height="640"
+            alt=""
+            decoding="async"
+          />
+          <span class="ba-plate">
+            <span class="ba-name">{a.name}</span>
+            <span class="ba-line">{a.line}</span>
+            <span class="ba-count">{a.count} מאמרים</span>
+          </span>
+        </button>
+      ))}
+    </div>
+    <button type="button" data-pillar="all" class="pillar-tab-btn ba-all active" aria-pressed="true">כל המאמרים</button>
   </section>
 
   <!-- Filter & Content Area -->
@@ -180,11 +139,9 @@ const collectionSchema = {
     </div>
 
     <p class="-mt-2 mb-5 text-center">
-      <a href="/blog/porcelain/" class="inline-flex items-center min-h-11 px-2 text-sm font-bold text-slate-800 no-underline" data-porcelain-hub-link>לעמוד קרמיקה ופורצלן ←</a>
+      <a href="/blog/porcelain/" class="inline-flex items-center min-h-11 px-2 text-sm font-bold text-slate-800 no-underline" data-porcelain-hub-link>לעמוד הפורצלן ←</a>
       <span class="mx-2 text-slate-300" aria-hidden="true">·</span>
       <a href="/services/lectures/" class="inline-flex items-center min-h-11 px-2 text-sm font-medium text-slate-700 hover:text-slate-900 underline underline-offset-4">הרצאה לצוותי שטח: מכירות שטח שבונות יחסים</a>
-      <span class="mx-2 text-slate-300" aria-hidden="true">·</span>
-      <a href="/documents/articles/" class="inline-flex items-center min-h-11 px-2 text-sm font-bold text-slate-800 no-underline">משפטי: מדריכי חוזים והסכמים ←</a>
     </p>
 
     <!-- Dynamic Sub-Topic Chip Filters Container -->
@@ -206,7 +163,7 @@ const collectionSchema = {
         </a>
         <div class="flex flex-col justify-center p-6 sm:p-10">
           <div class="flex items-center gap-3 text-xs mb-3">
-            <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200 font-bold">{categoryOf(featured)}</span>
+            <span class="px-2.5 py-1 rounded-full bg-[#EEF0E6] text-[#3F4A28] border border-[#C8D0B4] font-bold">{categoryOf(featured)}</span>
             <time datetime={featured.data.date} class="text-slate-500">{featuredDate}</time>
           </div>
           <h2 class="text-2xl sm:text-3xl font-black text-[#222120] leading-snug group-hover:text-blue-700 transition-colors">
@@ -228,7 +185,7 @@ const collectionSchema = {
           <>
             <div
               class="post-card"
-              data-pillar={getPostPillar({ title: post.data.title, category: (post.data as any).category, labels: post.data.labels, body: post.body })}
+              data-pillar={pillarOf(post)}
               data-labels={post.data.labels.join("|")}
               data-title={post.data.title}
             >
@@ -247,7 +204,7 @@ const collectionSchema = {
             </div>
             {gridPosts.length >= 6 && idx === 5 && (
               <div class="col-span-full my-2" data-blog-grid-banner>
-                <UpsaleBanner service={blogGridBanner} eager={false} />
+                <GridBanner />
               </div>
             )}
           </>
@@ -255,7 +212,7 @@ const collectionSchema = {
       }
       {gridPosts.length > 0 && gridPosts.length < 6 && (
         <div class="col-span-full my-2" data-blog-grid-banner>
-          <UpsaleBanner service={blogGridBanner} eager={false} />
+          <GridBanner />
         </div>
       )}
     </div>
@@ -335,12 +292,12 @@ const collectionSchema = {
     labels: string[];
     topics?: string[];
     category: string;
-    pillar: "sales" | "legal" | "ceramics";
+    pillar: "sales" | "ceramics" | "general";
     date: string;
     image: string | null;
   }
 
-  type PillarType = "all" | "sales" | "legal" | "ceramics";
+  type PillarType = "all" | "sales" | "ceramics" | "general";
 
   interface TopicChipDef {
     label: string;
@@ -360,14 +317,12 @@ const collectionSchema = {
       { label: "שכר ועמלות", tag: "שכר|עמלות" },
       { label: "שחיקה ואיזון", tag: "שחיקה" },
     ],
-    legal: [
-      { label: "כל המאמרים המשפטיים", tag: "all" },
-      { label: "תביעות קטנות", tag: "תביעות קטנות|תביעה קטנה|כתב הגנה" },
-      { label: "חוזים והסכמים", tag: "חוז|הסכם" },
-      { label: "דיני עבודה", tag: "דיני עבודה|פיטור|שימוע|הרעת תנאים|תביעת עובד" },
+    general: [
+      { label: "כל המאמרים הכלליים", tag: "all" },
+      { label: "אתר לעסק", tag: "אתר" },
     ],
     ceramics: [
-      { label: "כל מאמרי הקרמיקה והפורצלן", tag: "all" },
+      { label: "כל מאמרי הפורצלן", tag: "all" },
       { label: "איך בוחרים", tag: "בחיר|לבחור|בוחרים|מדריך" },
       { label: "שונות גוון", tag: "שונות|גוון|וריאציה|טון" },
       { label: "גוף לבן ופול בודי", tag: "גוף לבן|פול בודי|פול-בודי" },
@@ -379,8 +334,8 @@ const collectionSchema = {
   const PLACEHOLDERS: Record<PillarType, string> = {
     all: "חפשו בכל המאמרים, המדריכים והתחומים...",
     sales: "חפשו במכירות, ניהול, גיוס וקורות חיים...",
-    legal: "חפשו בדיני עבודה, חוזים, עמלות, תביעות...",
-    ceramics: "חפשו בקרמיקה ופורצלן: גוון, גימור, החלקה, כמויות...",
+    general: "חפשו באתר לעסק, שיווק ושירות...",
+    ceramics: "חפשו בפורצלן: גוון, גימור, החלקה, כמויות...",
   };
 
   const pillarButtons = document.querySelectorAll<HTMLButtonElement>(".pillar-tab-btn");
@@ -418,12 +373,11 @@ const collectionSchema = {
   function getBadgeColor(pillar: string): string {
     switch (pillar) {
       case "ceramics":
-        return "bg-amber-50 text-amber-900 border-amber-200";
-      case "legal":
-        return "bg-emerald-50 text-emerald-900 border-emerald-200";
-      case "sales":
+        return "bg-[#F4ECE3] text-[#5A3A22] border-[#E0CDB8]";
+      case "general":
+        return "bg-[#F2F1EE] text-[#454B51] border-[#DEE0E2]";
       default:
-        return "bg-sky-50 text-sky-900 border-sky-200";
+        return "bg-[#EEF0E6] text-[#3F4A28] border-[#C8D0B4]";
     }
   }
 
@@ -561,10 +515,7 @@ const collectionSchema = {
       pillarButtons.forEach((b) => {
         const isActive = b.dataset.pillar === activePillar;
         b.classList.toggle("active", isActive);
-        b.classList.toggle("border-[#5B6B3A]", isActive);
-        b.classList.toggle("bg-[#EEF0E6]", isActive);
-        b.classList.toggle("border-slate-200", !isActive);
-        b.classList.toggle("bg-white", !isActive);
+        b.setAttribute("aria-pressed", String(isActive));
       });
 
       if (searchInput) {
@@ -588,8 +539,7 @@ const collectionSchema = {
     pillarButtons.forEach((b) => {
       const isActive = b.dataset.pillar === "all";
       b.classList.toggle("active", isActive);
-      b.classList.toggle("border-slate-200", !isActive);
-      b.classList.toggle("bg-white", !isActive);
+      b.setAttribute("aria-pressed", String(isActive));
     });
     renderTopicChips();
     applyFilters();
@@ -601,8 +551,8 @@ const collectionSchema = {
   // Check URL params on initial load
   const urlParams = new URLSearchParams(window.location.search);
   const paramCategory = urlParams.get("category") || urlParams.get("pillar");
-  if (paramCategory && ["sales", "legal", "ceramics"].includes(paramCategory)) {
-    const targetBtn = document.querySelector<HTMLButtonElement>(`[data-pillar="${paramCategory}"]`);
+  if (paramCategory && ["sales", "ceramics", "general"].includes(paramCategory)) {
+    const targetBtn = document.querySelector<HTMLButtonElement>(`.pillar-tab-btn[data-pillar="${paramCategory}"]`);
     if (targetBtn) {
       targetBtn.click();
     }
@@ -610,10 +560,31 @@ const collectionSchema = {
 </script>
 
 <style>
-  .pillar-tab-btn.active {
-    background-color: #EEF0E6 !important;
-    border-color: #5B6B3A !important;
+  .ba { max-width: 1240px; margin-inline: auto; padding: 28px 18px 6px !important; text-align: center; }
+  .ba-head h1 { margin: 0; font-family: inherit !important; font-size: clamp(32px, 4.6vw, 56px); line-height: 1.08; font-weight: 800; letter-spacing: -0.015em; color: #2B331B; text-wrap: balance; }
+  .ba-head p { margin: 10px 0 0; font-size: clamp(17px, 1.5vw, 20px); color: #3A3F33; }
+  .ba-row { display: grid; gap: 14px; margin-top: 24px; }
+  .ba-card { position: relative; display: flex; align-items: flex-end; min-height: 232px; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: #3F4A28; cursor: pointer; text-align: right; isolation: isolate; }
+  .ba-card img { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1); }
+  /* A road sign at the foot of each photo. */
+  .ba-plate { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 12px; width: 100%; margin: 10px; padding: 12px 18px 14px; border-radius: 9px; background: #3F4A28; color: #FFFBF4; box-shadow: inset 0 0 0 3px #3F4A28, inset 0 0 0 4.5px rgba(255, 251, 244, 0.8); }
+  .ba-name { font-size: 28px; line-height: 1.15; font-weight: 800; }
+  .ba-line { grid-column: 1 / -1; font-size: 16px; font-weight: 500; color: #EDE5D6; }
+  .ba-count { font-size: 16px; font-weight: 700; }
+  .ba-card.active { outline: 4px solid #3F4A28; outline-offset: 3px; }
+  .ba-card.active .ba-plate { background: #FFFBF4; color: #2B331B; box-shadow: inset 0 0 0 3px #FFFBF4, inset 0 0 0 4.5px #3F4A28; }
+  .ba-card.active .ba-line { color: #3A3F33; }
+  .ba-card:focus-visible, .ba-all:focus-visible { outline: 3px solid #2B331B; outline-offset: 4px; }
+  .ba-all { margin-top: 16px; min-height: 46px; padding: 0 22px; border: 1.5px solid #3F4A28; border-radius: 8px; background: #fff; color: #3F4A28; font-size: 17px; font-weight: 700; cursor: pointer; }
+  .ba-all.active { background: #EEF0E6; }
+  @media (hover: hover) and (pointer: fine) { .ba-card:hover img { transform: scale(1.05); } }
+  @media (min-width: 768px) {
+    .ba { padding: 52px 24px 10px !important; }
+    .ba-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin-top: 34px; }
+    .ba-card { min-height: 360px; }
+    .ba-name { font-size: 38px; }
   }
+  @media (prefers-reduced-motion: reduce) { .ba-card img { transition: none; } }
   :global(#topic-chips .topic-chip.active),
   :global(#topic-chips .topic-chip.active:hover) {
     background-color: #3F4A28 !important;

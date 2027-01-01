@@ -111,10 +111,25 @@ export const ISRAEL_CITIES_GEO: IsraeliCityGeo[] = [
   { id: "kfar-saba-north", name: "כוכב יאיר", lat: 32.2206, lon: 34.9961 },
 ];
 
+/**
+ * Born in a place that is not on the list (a kibbutz, a moshav, abroad): the customer types the name and picks a region.
+ * The region's centre is within a degree of any place in it. "abroad" has no known time zone, so its birth time is not used.
+ */
+export const BIRTH_REGION_ABROAD = "region-abroad";
+export const BIRTH_REGIONS: IsraeliCityGeo[] = [
+  { id: "region-north", name: "צפון", lat: 32.8, lon: 35.3 },
+  { id: "region-center", name: "מרכז והשרון", lat: 32.1, lon: 34.9 },
+  { id: "region-jerusalem", name: "ירושלים והסביבה", lat: 31.77, lon: 35.1 },
+  { id: "region-south", name: "דרום", lat: 31.2, lon: 34.7 },
+  { id: BIRTH_REGION_ABROAD, name: "חוץ לארץ", lat: 31.77, lon: 35.21 },
+];
+
 export function findIsraeliCityById(idOrName: string): IsraeliCityGeo | undefined {
   if (!idOrName) return undefined;
   const clean = idOrName.trim();
   const lower = clean.toLowerCase();
+  const region = BIRTH_REGIONS.find((r) => r.id === lower);
+  if (region) return region;
   // 1. Direct ID match
   const byId = ISRAEL_CITIES_GEO.find((c) => c.id.toLowerCase() === lower);
   if (byId) return byId;

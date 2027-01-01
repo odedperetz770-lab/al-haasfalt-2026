@@ -8,7 +8,7 @@ const shabbat = new Date("2027-01-02T10:00:00Z");
 
 assert.equal(deliveryTime("right_timing", monday), "הדוח יגיע למייל תוך כמה דקות. לא מוצאים? חפשו בלשונית עדכונים או בספאם, או היכנסו לאזור האישי.");
 assert.ok(deliveryPromise("right_timing", monday)!.includes("אין צורך להישאר בעמוד"));
-assert.ok(!deliveryTime("right_timing", shabbat)!.includes("שעתיים"), "nothing is written on Shabbat, so no two hours");
+assert.ok(!/שעתיים|כמה דקות/.test(deliveryTime("right_timing", shabbat)!), "nothing is written on Shabbat, so no minutes or hours");
 assert.ok(deliveryTime("cv_custom", monday)!.includes("לאישור"));
 // A document that Oded approves first never gets an hour.
 for (const t of QUICK_APPROVABLE_TYPES) assert.equal(deliveryPromise(t, monday), null, t);

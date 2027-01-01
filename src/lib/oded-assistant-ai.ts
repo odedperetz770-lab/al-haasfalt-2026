@@ -12,6 +12,7 @@ import { BW_LISTED, BW_PATH, OFFER, PREPAY_OFF, prepaid, pulses } from "../data/
 import { SMALL_CLAIMS_CEILING_ILS } from "./small-claims-ceiling";
 import { MATCH_CATEGORIES } from "./field-dictionary";
 import databaseCounts from "../data/database_counts.json";
+import { isQuietPath, QUIET_LABEL } from "../config/site-areas";
 
 const REAL_DB_CATEGORIES = MATCH_CATEGORIES.map(([, label]) => label).join(", ");
 const REAL_DB_TOTAL = Number(databaseCounts.total || 8942).toLocaleString("he-IL");
@@ -98,6 +99,38 @@ ${CATALOG_BRIEF}
 החזר JSON תקין בלבד במבנה:
 {"reply":"תשובה בעברית","href":"/path/","label":"טקסט קצר לכפתור","unanswered":false}`;
 
+const QUIET_REPLY = `יש באתר גם מסמכים בשירות עצמי לנושא הזה. הם נמצאים בקישור "${QUIET_LABEL}" בתחתית העמוד. זה כלי עזר לשימוש עצמי ולא ייעוץ משפטי אישי.`;
+
+/** First address in a prompt line, e.g. "- מגן נהג (/services/driver-shield/)". */
+const lineIsQuiet = (line: string) => {
+  const m = /^- [^\n]*?\((\/[a-z0-9/_?=-]*)/i.exec(line);
+  return !!m && isQuietPath(m[1]);
+};
+
+/**
+ * The site is field services only (Oded, 1.1.2027). On the field pages the assistant knows only them, led by the lecture,
+ * CV and business websites. On the document pages themselves it keeps the full knowledge.
+ */
+export const ODED_ASSISTANT_FIELD_PROMPT = ODED_ASSISTANT_SYSTEM_PROMPT.split("\n")
+  .filter((l) => !lineIsQuiet(l) && !l.startsWith("- כלל מחירים קשיח"))
+  .map((l) => {
+    if (l.startsWith("5. ")) {
+      return `5. האתר מציג שירותי שטח ועסק בלבד. שלושת השירותים המובילים: ההרצאה (/services/lectures/), קורות חיים (/services/cv/) ואתר תדמית לעסק (/services/business-website/). כשהשאלה כללית ("מה יש כאן?", "במה אפשר לעזור?") הצג אותם קודם, ואחריהם בצומת החלטות, מאגר העסקים, שאלות לראיון ולוח המשרות. אל תציע מיוזמתך תביעות, ערעורים, חוזים או מכתבים. אם הגולש שואל עליהם במפורש, ענה בדיוק: "${QUIET_REPLY}" והחזר href ריק ("") ו-label ריק ("").`;
+    }
+    return l
+      .replace(" — אתר שירותים וכלים לסוכני מכירות שטח, מנהלים, ועזרה משפטית בשירות עצמי בישראל.", " — אתר שירותים וכלים לסוכני מכירות שטח, למנהלים ולבעלי עסקים בישראל.")
+      .replace("עמודים ייעודיים כולל מגן נהג בערבית (/ar/services/driver-shield/), קורות חיים בערבית (/ar/cv/), שירותים בערבית (/ar/services/) ומסמכים (/ar/documents/).", "עמודים ייעודיים: קורות חיים (/ar/cv/), אתר תדמית (/ar/services/business-website/) ושירותים (/ar/services/).");
+  })
+  .join("\n")
+  .replace("מחירון ושירותים עיקריים (מחירים סופיים):", "מחירון ושירותים עיקריים (מחירים סופיים). ציין מחיר רק אם הוא מופיע כאן; בעמודים חינמיים ובהרצאה אל תציין מחיר:");
+
+/** Last guard: a field page never gets a button or a raw address of a quiet page, whatever the model returned. */
+export function keepFieldReply(r: AssistantReply, pagePath: string): AssistantReply {
+  if (isQuietPath(pagePath || "/")) return r;
+  const reply = r.reply.replace(/\/(?:[a-z0-9_-]+\/?)+/gi, (p) => (isQuietPath(p) ? "" : p));
+  return isQuietPath(r.href) ? { ...r, reply, href: "", label: "" } : { ...r, reply };
+}
+
 async function logUnansweredQuestion(db: D1Database | undefined, question: string, path: string): Promise<void> {
   if (!db) return;
   try {
@@ -143,7 +176,7 @@ export async function answerOdedAssistant(
     .join("\n\n");
 
   const res = await generateText(env, "legal_qa", {
-    system: ODED_ASSISTANT_SYSTEM_PROMPT,
+    system: isQuietPath(pagePath || "/") ? ODED_ASSISTANT_SYSTEM_PROMPT : ODED_ASSISTANT_FIELD_PROMPT,
     prompt,
     json: true,
     maxTokens: 900,
@@ -151,7 +184,7 @@ export async function answerOdedAssistant(
 
   const parsed = JSON.parse(unwrapJson(res.text)) as Partial<AssistantReply>;
   const reply = String(parsed.reply || "").trim();
-  const href = typeof parsed.href === "string" && parsed.href.startsWith("/") ? parsed.href : "/contact/";
+  const href = typeof parsed.href === "string" && parsed.href.startsWith("/") ? parsed.href : parsed.href === "" ? "" : "/contact/";
   const label = String(parsed.label || "לעמוד המתאים").trim().slice(0, 60);
   const unanswered = Boolean(parsed.unanswered);
 
@@ -160,5 +193,5 @@ export async function answerOdedAssistant(
   if (unanswered) {
     await logUnansweredQuestion(env.DB, cleanMsg, pagePath);
   }
-  return { reply, href, label, unanswered };
+  return keepFieldReply({ reply, href, label, unanswered }, pagePath);
 }

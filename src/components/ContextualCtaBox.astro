@@ -31,6 +31,8 @@ interface Props {
   cta?: CtaOverride;
   hideLectureBanner?: boolean;
   articleBody?: string;
+  /** A document article: document services may be offered. */
+  documents?: boolean;
 }
 
 const {
@@ -39,6 +41,7 @@ const {
   cta,
   hideLectureBanner = false,
   articleBody = "",
+  documents = false,
 } = Astro.props;
 
 const totalBusinesses = Number(databaseCounts.total || 8942).toLocaleString("he-IL");
@@ -91,7 +94,9 @@ function detectCategory(): ResolvedCtaCategory | null {
   return "database";
 }
 
-const resolved = detectCategory();
+const DOCUMENT_CTAS = new Set<ResolvedCtaCategory>(["small-claim", "driver-shield", "employer-claim", "before-you-sign"]);
+const detected = detectCategory();
+const resolved = detected && !documents && DOCUMENT_CTAS.has(detected) ? "database" : detected;
 
 const CONFIG: Record<
   ResolvedCtaCategory,

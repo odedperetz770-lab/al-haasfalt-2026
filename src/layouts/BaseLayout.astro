@@ -4,7 +4,7 @@ import LectureAnnounceBar from "../components/lecture/LectureAnnounceBar.astro";
 import Breadcrumbs from "../components/Breadcrumbs.astro";
 import Header from "../components/Header.astro";
 import HomeHeader from "../components/home-v2/HomeHeader.astro";
-import { siteForPath, LEGAL_HUB_LABEL } from "../config/site-areas";
+import { siteForPath } from "../config/site-areas";
 import Footer from "../components/Footer.astro";
 import AccessibilityWidget from "../components/AccessibilityWidget.astro";
 import SchemaOrg from "../components/SchemaOrg.astro";
@@ -128,7 +128,7 @@ const {
   homeV2 = false,
 } = Astro.props;
 const image = rawImage ?? ogImageProp ?? "/og/default.jpg";
-// "/" is the home of the field services; the legal pages have their own hub (src/config/site-areas.ts).
+// 13.12.2026: "/" is the junction (no menu, no floating helpers). Other pages belong to אספלט שטח or אספלט ליגל.
 const isJunction = siteForPath(Astro.url.pathname) === "junction";
 const legalMeta = legalPageMetaFor(Astro.url.pathname);
 const nextStepService =
@@ -316,8 +316,8 @@ const siteWing = siteForPath(Astro.url.pathname);
 const wingCrumb = isArabicPage
   ? { label: "الخدمات", href: "/ar/services/" }
   : siteWing === "legal"
-    ? { label: LEGAL_HUB_LABEL, href: "/legal/" }
-    : { label: "הבית של סוכני השטח", href: "/shetach/" };
+    ? { label: "מסמכים ושירותים מיוחדים", href: "/legal/" }
+    : { label: "אספלט שטח", href: "/shetach/" };
 
 if (!isJunction && !ownBreadcrumbs) {
   if (
@@ -477,7 +477,7 @@ const breadcrumbLd =
     </style>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script is:inline>
-      // One world only: field services (Oded, 1.1.2027). A saved "legal" choice from before is forgotten.
+      // One world only since 1.1.2027 (Oded): a choice saved by the old field/legal switch is ignored and removed.
       document.documentElement.setAttribute("data-world", "field");
       try { localStorage.removeItem("ah-world"); } catch (_) {}
     </script>

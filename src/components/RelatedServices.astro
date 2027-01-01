@@ -5,10 +5,12 @@ import { MATCH_ENABLED } from "../lib/match-visibility";
 interface Props {
   labels?: string[];
   title?: string;
+  /** A document article: document services may be offered. */
+  documents?: boolean;
 }
 
-const { labels = [], title = "" } = Astro.props;
-const specificLinks = relatedServicesForPost(labels, title);
+const { labels = [], title = "", documents = false } = Astro.props;
+const specificLinks = relatedServicesForPost(labels, title, documents);
 ---
 
 <section class="mt-14 pt-10 border-t border-slate-200/80" data-price-context="other" aria-labelledby="related-services-heading">
@@ -22,7 +24,7 @@ const specificLinks = relatedServicesForPost(labels, title);
       </h2>
     </div>
     <p class="text-sm text-slate-500 max-w-md">
-      מעטפת מסחרית ומשפטית מלאה לסוכני שטח ולמנהלי מכירות — תוצרים ברורים ללא התחייבות.
+      מאגר עסקים, הרצאה לצוותי מכירות וקורות חיים.
     </p>
   </div>
 
@@ -68,7 +70,8 @@ const specificLinks = relatedServicesForPost(labels, title);
     </div>
     ) : null}
 
-    <!-- Card 3: Legal Department -->
+    {/* Card 3: only beside a document article */}
+    {documents && (
     <div class="rounded-[8px] border border-[#E2E5E9] bg-white p-5 flex flex-col justify-between">
       <div>
         <h3 class="text-lg font-extrabold text-[var(--color-ink)] mb-1.5">הסדרת הסכמים מסחריים ומגיעים מוכנים</h3>
@@ -86,6 +89,7 @@ const specificLinks = relatedServicesForPost(labels, title);
         </svg>
       </a>
     </div>
+    )}
   </div>
 
   <!-- Additional Contextual Services if matched -->

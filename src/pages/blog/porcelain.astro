@@ -2,8 +2,8 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import BlogCard from "../../components/BlogCard.astro";
 import ShareBar from "../../components/ShareBar.astro";
-import { getAllPosts, getExcerpt, getPostSlug, getUniqueCoverImages } from "../../lib/posts";
-import { BLOG_PILLARS, getPostPillar, postCardCategory } from "../../lib/blog-categories";
+import { getVisiblePosts, pillarOf, getExcerpt, getPostSlug, getUniqueCoverImages } from "../../lib/posts";
+import { BLOG_PILLARS, postCardCategory } from "../../lib/blog-categories";
 import { SITE_URL } from "../../consts";
 
 // Hub for all ceramics/porcelain posts: one link to share (WhatsApp card = og tags below).
@@ -12,9 +12,9 @@ const DESCRIPTION = BLOG_PILLARS.find((p) => p.id === "ceramics")!.desc;
 const HUB_PATH = "/blog/porcelain/";
 const HUB_URL = new URL(HUB_PATH, SITE_URL).toString();
 
-const all = await getAllPosts();
+const all = await getVisiblePosts();
 const posts = all.filter(
-  (p) => getPostPillar({ title: p.data.title, category: (p.data as any).category, labels: p.data.labels, body: p.body }) === "ceramics",
+  (p) => pillarOf(p) === "ceramics",
 );
 const covers = getUniqueCoverImages(posts);
 ---

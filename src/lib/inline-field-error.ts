@@ -17,6 +17,8 @@ export function clearFieldError(field: HTMLElement): void {
 }
 
 export function showFieldError(target: HTMLElement, message: string, focus = true): void {
+  // Small claim: a field folded into the "already filled" box has to be opened before it can show an error.
+  if (target.closest("div[hidden]")) document.getElementById("sc-carried-edit")?.click();
   const field = shown(target);
   clearFieldError(field);
   const p = document.createElement("p");

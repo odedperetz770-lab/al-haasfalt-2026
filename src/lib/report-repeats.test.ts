@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import { makeRepeatFilter, repeatedSentences, sameWindowReasons } from "./report-repeats.ts";
+const twice = "כדאי לבקש את ההצעה בכתב לפני שעונים.";
+assert.deepEqual(repeatedSentences({ a: `פתיחה קצרה. ${twice}`, b: `${twice} ועוד משהו אחר לגמרי כאן היום.` }), [twice]);
+assert.deepEqual(repeatedSentences({ a: "כן, נכון.", b: "כן, נכון." }), [], "short phrases may repeat");
+assert.ok(sameWindowReasons([{ use: "שיחה עם המנהל", sky: "הירח מתמלא" }, { use: "חתימה", sky: "הירח מתמלא." }]));
+assert.ok(!sameWindowReasons([{ use: "שיחה", sky: "הירח בטלה" }, { use: "חתימה", sky: "הירח באריה" }]));
+const f = makeRepeatFilter();
+f(twice);
+assert.equal(f(`${twice} אחר כך קובעים פגישה עם המנהל הישיר.`), "אחר כך קובעים פגישה עם המנהל הישיר.");
+assert.equal(f(twice), twice, "a section is never left empty");
+console.log("report-repeats ok");

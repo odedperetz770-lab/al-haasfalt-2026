@@ -3,7 +3,7 @@ import { PRICES, priceLabel } from "./config/prices.ts";
 export const SITE_NAME = "על האספלט";
 export const SITE_URL = "https://al-haasfalt.com";
 export const SITE_DESCRIPTION =
-  "על האספלט: כלים דיגיטליים בשירות עצמי — קורות חיים מותאמים למשרה, תביעה קטנה, כתב הגנה, מגן נהג, בצומת החלטות, הכנה לדיון, מאגר עסקים B2B והרצאות. עודד פרץ.";
+  "על האספלט: הרצאה למכירות שטח, קורות חיים מותאמים למשרה, אתרי תדמית לעסקים, בצומת החלטות ומאגר עסקים B2B. עודד פרץ.";
 
 export const CONTACT = {
   location: "ישראל",

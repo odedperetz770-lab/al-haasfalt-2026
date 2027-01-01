@@ -426,6 +426,7 @@ const schema = {
 <script>
   import { appendClaimDetails } from "../../../lib/small-claim-details";
   import { extractResumeText } from "../../../lib/resume-extract-client";
+  import { showFieldError } from "../../../lib/inline-field-error";
 
   let accumulatedFiles: File[] = [];
 
@@ -560,29 +561,35 @@ const schema = {
       showStatus('يرجى ملء الحقل الإلزامي: ' + missingFld.label, 'error');
       const targetEl = (missingFld as any).queryEl || missingFld.el;
       if (targetEl) {
-        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        try { targetEl.focus(); } catch (_) {}
+        showFieldError(targetEl, 'يرجى ملء هذا الحقل للمتابعة.');
+        const clearErr = () => statusEl?.classList.add('hidden');
+        targetEl.addEventListener('input', clearErr, { once: true });
+        targetEl.addEventListener('change', clearErr, { once: true });
       }
       return;
     }
     const amountNum = Number(amountEl.value);
     if (!Number.isFinite(amountNum) || amountNum < 1) {
       showStatus('يرجى إدخال مبلغ دعوى صحيح.', 'error');
+      showFieldError(amountEl, 'يرجى إدخال مبلغ دعوى صحيح.');
       return;
     }
     const ceiling = Number(amountEl.max);
     if (Number.isFinite(ceiling) && amountNum > ceiling) {
       showStatus(`المبلغ يتجاوز سقف محكمة الدعاوى الصغيرة (${ceiling} ش.ج).`, 'error');
+      showFieldError(amountEl, `المبلغ يتجاوز سقف محكمة الدعاوى الصغيرة (${ceiling} ش.ج).`);
       return;
     }
     const scPrivacy = document.getElementById('sc-privacy');
     if (scPrivacy instanceof HTMLInputElement && !scPrivacy.checked) {
       showStatus('يرجى الموافقة على شروط الخصوصية.', 'error');
+      showFieldError(scPrivacy, 'يرجى الموافقة على شروط الخصوصية.');
       return;
     }
     const selfHelpAckEl = document.getElementById('sc-self-help-ack');
     if (!(selfHelpAckEl instanceof HTMLInputElement) || !selfHelpAckEl.checked) {
       showStatus('يرجى الإقرار بأن هذه أداة مساعدة ذاتية وليست استشارة قانونية.', 'error');
+      if (selfHelpAckEl) showFieldError(selfHelpAckEl, 'يرجى الإقرار بأن هذه أداة مساعدة ذاتية وليست استشارة قانونية.');
       return;
     }
 
@@ -592,6 +599,7 @@ const schema = {
 
     if (accumulatedFiles.length === 0 && !hasLinks && !hasTranscript && !hasFreeText) {
       showStatus('يرجى إرفاق وثائق أو صور أو تدوين تفاصيل النزاع في حقل الشرح.', 'error');
+      showFieldError(freeTextEl, 'يرجى إرفاق وثائق أو صور أو تدوين تفاصيل النزاع في حقل الشرح.');
       return;
     }
 

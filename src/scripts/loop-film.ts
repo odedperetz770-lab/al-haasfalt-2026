@@ -8,6 +8,8 @@ import { setVideo } from "./video-source";
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const html = document.documentElement;
+/** The film waits for the page itself: pictures and text come first on a slow phone. */
+const loaded = new Promise<void>((r) => (document.readyState === "complete" ? r() : addEventListener("load", () => r(), { once: true })));
 const saver = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData === true;
 
 document.querySelectorAll<HTMLVideoElement>("video[data-loop]").forEach((v) => {
@@ -23,7 +25,8 @@ document.querySelectorAll<HTMLVideoElement>("video[data-loop]").forEach((v) => {
       btn.textContent = stopped ? "▶" : "❚❚";
       btn.setAttribute("aria-label", stopped ? "הפעלת הסרט" : "עצירת הסרט");
     }
-    if (near && !off && !stopped) await setVideo(v, matchMedia("(max-width: 767px)").matches ? v.dataset.tall! : v.dataset.wide!);
+    if (near && !off && !stopped) await loaded;
+    if (near && !still() && !stopped) await setVideo(v, matchMedia("(max-width: 767px)").matches ? v.dataset.tall! : v.dataset.wide!);
     if (seen && !still() && !stopped && v.src) v.play().catch(() => {});
     else v.pause();
   };

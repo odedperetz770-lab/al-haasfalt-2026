@@ -9,7 +9,7 @@ import ServicePaymentBox from "../../components/ServicePaymentBox.astro";
 import PaymentGate from "../../components/PaymentGate.astro";
 import ConversionOffers from "../../components/ConversionOffers.astro";
 import SourcesTelemetryBar from "../../components/SourcesTelemetryBar.astro";
-import { CITY_SEARCH_ITEMS } from "../../lib/israel-cities-geo";
+import { BIRTH_REGIONS, CITY_SEARCH_ITEMS } from "../../lib/israel-cities-geo";
 import HebrewDateFields from "../../components/HebrewDateFields.astro";
 import SearchableChoice from "../../components/SearchableChoice.astro";
 import FieldHint from "../../components/FieldHint.astro";
@@ -18,7 +18,6 @@ import ProcessSteps from "../../components/ProcessSteps.astro";
 import PrivacyAgree from "../../components/PrivacyAgree.astro";
 import { IL_PHONE_TITLE } from "../../lib/field-dictionary";
 import { SLA_DELIVERY_LINE_AI } from "../../lib/sla";
-import ZodiacSelector from "../../components/ZodiacSelector.astro";
 import ServiceProcessVisualizer from "../../components/ServiceProcessVisualizer.astro";
 import FormAutosave from "../../components/FormAutosave.astro";
 import ServiceStatusLed from "../../components/ServiceStatusLed.astro";
@@ -262,12 +261,11 @@ const ex = CROSSROADS_EXAMPLES[0];
                       for="contactPhone"
                       class="block text-xs font-bold text-gray-700 mb-2"
                     >
-                      טלפון נייד *
+                      טלפון נייד (רשות)
                     </label>
                     <input
                       type="tel"
                       id="contactPhone"
-                      required
                       name="contactPhone"
                       placeholder="למשל 050-1234567"
                       class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:border-[#0F766E] text-sm transition-colors"
@@ -309,15 +307,13 @@ const ex = CROSSROADS_EXAMPLES[0];
                 </div>
               </div>
 
-              <!-- Step 2: Decision Questionnaire (8 Core Questions) -->
+              <!-- Step 2: Decision Questionnaire (4 required, 3 optional) -->
               <div
                 data-wizard-step="שאלון ההחלטה"
                 class="space-y-6"
               >
                 <div class="p-4 rounded-[9px] bg-[#F0FDFA] border border-[#CCFBF1] text-xs text-[#0F766E] leading-relaxed font-medium">
-                  <LineIcon name="bulb" /> <strong>עושים סדר בהחלטה:</strong> שמונה שאלות קצרות
-                  המאפשרות למפות את האפשרויות, הסיכונים ומה צריך לבדוק לפני
-                  שמתקדמים.
+                  <LineIcon name="bulb" /> כמה שאלות על ההחלטה. ארבע ראשונות חובה, השאר עוזרות לדוח להיות מדויק יותר.
                 </div>
 
                 <!-- Q1: Action Type -->
@@ -460,89 +456,46 @@ const ex = CROSSROADS_EXAMPLES[0];
                   ></p>
                 </div>
 
-                <!-- Q5: Binding Deadline + 3.1 Real Deadline Date & Excluded Weekdays + 3.2 Optional Mother's Name -->
-                <div class="space-y-4">
-                  <div>
-                    <label
-                      for="rangeTo"
-                      class="block text-xs font-bold text-gray-700 mb-2"
-                    >
-                      עד מתי צריך להחליט? (תאריך יעד לחישוב חלונות הזמן)
-                    </label>
-                    <input
-                      type="date"
-                      id="rangeTo"
-                      name="rangeTo"
-                      class="w-full sm:w-64 px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:border-[#5B6B3A] text-sm transition-colors"
-                    />
-                    <FieldHint
-                      kind="write"
-                      text="החלונות יחושבו רק עד התאריך הזה — גם אם המועד קרוב מ-7 ימים."
-                    />
-                  </div>
-
-                  <fieldset class="rounded-xl border border-gray-200 bg-[#FAFBF7] p-3.5">
-                    <legend class="text-xs font-bold text-gray-700 px-1">
-                      ימים שלא מתאימים לי (לא יוצעו חלונות בימים אלה)
-                    </legend>
-                    <div class="flex flex-wrap gap-3 mt-1.5 text-xs font-semibold text-gray-800">
-                      <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="excludedWeekdays" value="0" class="w-4 h-4 accent-[#5B6B3A]" /> ראשון</label>
-                      <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="excludedWeekdays" value="1" class="w-4 h-4 accent-[#5B6B3A]" /> שני</label>
-                      <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="excludedWeekdays" value="2" class="w-4 h-4 accent-[#5B6B3A]" /> שלישי</label>
-                      <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="excludedWeekdays" value="3" class="w-4 h-4 accent-[#5B6B3A]" /> רביעי</label>
-                      <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="excludedWeekdays" value="4" class="w-4 h-4 accent-[#5B6B3A]" /> חמישי</label>
-                      <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="excludedWeekdays" value="5" class="w-4 h-4 accent-[#5B6B3A]" /> שישי</label>
-                    </div>
-                  </fieldset>
-
-                  <div>
-                    <label
-                      for="bindingDeadline"
-                      class="block text-xs font-bold text-gray-700 mb-2"
-                    >
-                      5. הסבר על המועד המחייב (רשות)
+                <!-- Q5: Deadline, and why that date (asked only once a date is set) -->
+                <div>
+                  <label for="rangeTo" class="block text-xs font-bold text-gray-700 mb-2">
+                    5. עד מתי צריך להחליט?
+                  </label>
+                  <input
+                    type="date"
+                    id="rangeTo"
+                    name="rangeTo"
+                    class="w-full sm:w-64 px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:border-[#5B6B3A] text-sm transition-colors"
+                  />
+                  <FieldHint
+                    kind="write"
+                    text="החלונות יחושבו רק עד התאריך הזה, גם אם המועד קרוב מ-7 ימים."
+                  />
+                  <div id="deadline-why" class="hidden mt-3">
+                    <label for="bindingDeadline" class="block text-xs font-bold text-gray-700 mb-2">
+                      למה דווקא עד אז?
                     </label>
                     <input
                       type="text"
                       id="bindingDeadline"
                       name="bindingDeadline"
-                      placeholder="למשל: תוקף ההצעה פג ב-15 בחודש / מועד שיחת שכר ידוע / אין מועד קשיח"
+                      placeholder="למשל: ההצעה בתוקף עד ה-15"
                       class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:border-[#5B6B3A] text-sm transition-colors"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      for="motherName"
-                      class="block text-xs font-bold text-gray-700 mb-2"
-                    >
-                      שם האם (רשות — לשכבה העברית וגימטריה בדוח)
-                    </label>
-                    <input
-                      type="text"
-                      id="motherName"
-                      name="motherName"
-                      maxlength="60"
-                      placeholder="למשל: שרה (אופציונלי לגמרי)"
-                      class="w-full sm:w-80 px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:border-[#5B6B3A] text-sm transition-colors"
                     />
                   </div>
                 </div>
 
                 <!-- Q6: Knowns and Unknowns -->
                 <div>
-                  <label
-                    for="knownsAndUnknowns"
-                    class="block text-xs font-bold text-gray-700 mb-2"
-                  >
-                    6. מה ידוע בוודאות ומה עדיין בגדר הערכה / מידע חסר?
+                  <label for="knownsAndUnknowns" class="block text-xs font-bold text-gray-700 mb-2">
+                    6. מה כבר סגור, ומה עוד לא ידוע לך?
                   </label>
                   <textarea
                     id="knownsAndUnknowns"
                     name="knownsAndUnknowns"
                     rows="2"
                     placeholder="למשל: השכר הבסיסי ידוע, אך היקף השעות ויעדי הבונוס עדיין לא סוכמו בכתב..."
-                    class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:border-[#0F766E] text-sm transition-colors"
+                    class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:border-[#5B6B3A] text-sm transition-colors"
                   ></textarea>
                   <FieldHint
                     kind="write"
@@ -550,20 +503,17 @@ const ex = CROSSROADS_EXAMPLES[0];
                   />
                 </div>
 
-                <!-- Q7: Constraints -->
+                <!-- Q7: Constraints, risk and reversibility in one question -->
                 <div>
-                  <label
-                    for="constraints"
-                    class="block text-xs font-bold text-gray-700 mb-2"
-                  >
-                    7. מגבלות והתחייבויות קיימות
+                  <label for="constraints" class="block text-xs font-bold text-gray-700 mb-2">
+                    7. מה מגביל אותך, ומה יקרה אם זה לא יעבוד?
                   </label>
                   <textarea
                     id="constraints"
                     name="constraints"
-                    rows="2"
-                    placeholder="יציבות הכנסה, זמן, התחייבויות או תלות באחרים. ניתן לציין טווחים או 'מעדיף/ה לא למסור'."
-                    class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:border-[#0F766E] text-sm transition-colors"
+                    rows="3"
+                    placeholder="למשל: צריך הכנסה קבועה כל חודש. אם זה לא יעבוד, אפשר לחזור לתפקיד הקודם תוך חודש..."
+                    class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:border-[#5B6B3A] text-sm transition-colors"
                   ></textarea>
                   <FieldHint
                     kind="write"
@@ -571,26 +521,22 @@ const ex = CROSSROADS_EXAMPLES[0];
                   />
                 </div>
 
-                <!-- Q8: Risks & Reversibility -->
-                <div>
-                  <label
-                    for="riskAndReversibility"
-                    class="block text-xs font-bold text-gray-700 mb-2"
-                  >
-                    8. מה המחיר אם הצעד לא יעבוד ועד כמה ניתן לחזור לאחור?
-                  </label>
-                  <textarea
-                    id="riskAndReversibility"
-                    name="riskAndReversibility"
-                    rows="2"
-                    placeholder="למשל: מעבר חד-כיווני שלא ניתן לבטל, או מהלך הפיך שניתן לבחון למשך חודש..."
-                    class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:border-[#0F766E] text-sm transition-colors"
-                  ></textarea>
-                  <FieldHint
-                    kind="write"
-                    text="הבנת מידת ההפיכות מאפשרת לבנות רשת ביטחון ותוכנית שבועיים זהירה."
-                  />
-                </div>
+                <details class="rounded-xl border border-gray-200 bg-[#FAFBF7] p-3.5">
+                  <summary class="cursor-pointer min-h-[44px] text-sm font-bold text-gray-800">עוד העדפות (רשות)</summary>
+                  <fieldset class="mt-2">
+                    <legend class="text-xs font-bold text-gray-700">
+                      ימים שלא מתאימים לי (לא יוצעו חלונות בימים אלה)
+                    </legend>
+                    <div class="flex flex-wrap gap-x-4 text-xs font-semibold text-gray-800">
+                      <label class="inline-flex items-center gap-1.5 min-h-[44px] cursor-pointer"><input type="checkbox" name="excludedWeekdays" value="0" class="w-4 h-4 accent-[#5B6B3A]" /> ראשון</label>
+                      <label class="inline-flex items-center gap-1.5 min-h-[44px] cursor-pointer"><input type="checkbox" name="excludedWeekdays" value="1" class="w-4 h-4 accent-[#5B6B3A]" /> שני</label>
+                      <label class="inline-flex items-center gap-1.5 min-h-[44px] cursor-pointer"><input type="checkbox" name="excludedWeekdays" value="2" class="w-4 h-4 accent-[#5B6B3A]" /> שלישי</label>
+                      <label class="inline-flex items-center gap-1.5 min-h-[44px] cursor-pointer"><input type="checkbox" name="excludedWeekdays" value="3" class="w-4 h-4 accent-[#5B6B3A]" /> רביעי</label>
+                      <label class="inline-flex items-center gap-1.5 min-h-[44px] cursor-pointer"><input type="checkbox" name="excludedWeekdays" value="4" class="w-4 h-4 accent-[#5B6B3A]" /> חמישי</label>
+                      <label class="inline-flex items-center gap-1.5 min-h-[44px] cursor-pointer"><input type="checkbox" name="excludedWeekdays" value="5" class="w-4 h-4 accent-[#5B6B3A]" /> שישי</label>
+                    </div>
+                  </fieldset>
+                </details>
               </div>
 
               <!-- Step 3: Birth details (required) -->
@@ -661,9 +607,6 @@ const ex = CROSSROADS_EXAMPLES[0];
                     </div>
                   </div>
 
-                  <!-- Interactive Zodiac Selector (Syncs with Birth Date) -->
-                  <ZodiacSelector />
-
                   <div>
                     <label
                       for="birthCityId-q"
@@ -675,14 +618,37 @@ const ex = CROSSROADS_EXAMPLES[0];
                       id="birthCityId"
                       name="birthCityId"
                       items={CITY_SEARCH_ITEMS}
-                      placeholder="הקלידו עיר — למשל תל אביב, ירושלים..."
+                      placeholder="הקלידו עיר, קיבוץ, מושב או ארץ"
                     />
+                    <div id="birth-region-box" class="hidden mt-3">
+                      <label for="birthRegion" class="block text-xs font-bold text-gray-700 mb-2">
+                        המקום לא ברשימה שלנו. באיזה אזור הוא? <span aria-hidden="true" class="text-rose-600">*</span>
+                      </label>
+                      <select id="birthRegion" name="birthRegion" class="w-full sm:w-80 px-4 py-3 rounded-xl border border-gray-300 text-sm bg-white focus:outline-none focus:border-[#5B6B3A] transition-colors">
+                        <option value="">בחרו אזור</option>
+                        {BIRTH_REGIONS.map((r) => <option value={r.id}>{r.name}</option>)}
+                      </select>
+                    </div>
                     <p
                       id="error-birthCityId"
                       data-error-field
                       class="hidden text-xs text-rose-600 font-medium mt-1.5"
                       role="alert"
                     ></p>
+                  </div>
+
+                  <div>
+                    <label for="motherName" class="block text-xs font-bold text-gray-700 mb-2">
+                      שם האם (רשות, לשכבה העברית בדוח)
+                    </label>
+                    <input
+                      type="text"
+                      id="motherName"
+                      name="motherName"
+                      maxlength="60"
+                      placeholder="למשל: שרה"
+                      class="w-full sm:w-80 px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:border-[#5B6B3A] text-sm transition-colors"
+                    />
                   </div>
                 </div>
               </div>
@@ -1108,7 +1074,7 @@ const ex = CROSSROADS_EXAMPLES[0];
                 </div>
               </div>
               <ServiceProcessVisualizer steps={[
-              { title: "מענה על שאלון ההחלטה", text: "8 שאלות ממוקדות: מה רוצים להשיג, חלופות, עדיפויות, מועדים וסיכונים." },
+              { title: "מענה על שאלון ההחלטה", text: "7 שאלות קצרות: מה רוצים להשיג, חלופות, עדיפויות, מועדים וסיכונים." },
               { title: "מפת לידה אישית", text: "תאריך ועיר לידה (שעה אם ידועה) משמשים לחישוב אסטרונומי אמיתי של המפה והמעברים." },
               { title: "דוח מנומק ותוכנית ל-14 יום", text: "הפקה אוטומטית אחרי אימות התשלום, ושליחה למייל — הדוח נפתח לצפייה ונשלח למייל שהזנתם עם השלמת ההפקה." },
             ]} />
@@ -1165,6 +1131,9 @@ const ex = CROSSROADS_EXAMPLES[0];
 </BaseLayout>
 
 <script>
+  // The form script below is inline, so the shared check is handed to it here. isGarbled while typing, looksGarbled before payment.
+  import { isGarbled } from "../../lib/text-sense";
+  (window as unknown as { __alhIsGarbled: typeof isGarbled }).__alhIsGarbled = isGarbled;
   import { GARBLED_MESSAGE, looksGarbled } from "../../lib/garbled-text";
   (window as any).__rtGarbled = { test: looksGarbled, message: GARBLED_MESSAGE };
 </script>
@@ -1192,7 +1161,6 @@ const ex = CROSSROADS_EXAMPLES[0];
     const deadlineInput = document.getElementById("bindingDeadline");
     const knownsTextarea = document.getElementById("knownsAndUnknowns");
     const constraintsTextarea = document.getElementById("constraints");
-    const riskTextarea = document.getElementById("riskAndReversibility");
 
     // Optional Appendix
     const wantAppendixCheck = null; // the personal chart is a core section: birth date and city are always required
@@ -1327,9 +1295,6 @@ const ex = CROSSROADS_EXAMPLES[0];
         constraintsTextarea?.value.trim()
           ? `מגבלות והתחייבויות: ${constraintsTextarea.value.trim()}`
           : "",
-        riskTextarea?.value.trim()
-          ? `סיכונים והפיכות: ${riskTextarea.value.trim()}`
-          : "",
       ]
         .filter(Boolean)
         .join("\n\n");
@@ -1350,7 +1315,6 @@ const ex = CROSSROADS_EXAMPLES[0];
       deadlineInput,
       knownsTextarea,
       constraintsTextarea,
-      riskTextarea,
     ].forEach((el) => {
       if (el) {
         el.addEventListener("input", updateFullDilemmaCounter);
@@ -1358,6 +1322,41 @@ const ex = CROSSROADS_EXAMPLES[0];
       }
     });
     updateFullDilemmaCounter();
+
+    // The reason is asked only once there is a date.
+    const rangeToInput = document.getElementById("rangeTo");
+    const deadlineWhy = document.getElementById("deadline-why");
+    const syncDeadlineWhy = () => deadlineWhy?.classList.toggle("hidden", !rangeToInput?.value && !deadlineInput?.value);
+    rangeToInput?.addEventListener("input", syncDeadlineWhy);
+    rangeToInput?.addEventListener("change", syncDeadlineWhy);
+    syncDeadlineWhy();
+
+    // Checked per step: the wizard shows these messages under the field before moving on.
+    const fewWords = (el, msg) => {
+      const v = el ? el.value.trim() : "";
+      return v && v.split(/\s+/).length < 3 ? msg : "";
+    };
+    function syncStepValidity() {
+      const len = buildFullDilemmaText().length;
+      const tooLong = len > 6000
+        ? `התשובות יחד ארוכות מדי (${len.toLocaleString("he-IL")} תווים, המקסימום 6,000). קצרו מעט כדי להמשיך.`
+        : "";
+      const areas = [dilemmaTextarea, optionsTextarea, knownsTextarea, constraintsTextarea].filter(Boolean);
+      const longest = [...areas].sort((a, b) => b.value.length - a.value.length)[0];
+      areas.forEach((el) => {
+        const short = window.__alhIsGarbled?.(el.value)
+          ? "לא הצלחנו להבין את הטקסט הזה. אפשר לכתוב אותו שוב במשפט פשוט?"
+          : el === dilemmaTextarea
+          ? fewWords(el, "כתבו לפחות שלוש מילים על ההחלטה ועל המטרה.")
+          : el === optionsTextarea
+            ? fewWords(el, "כתבו לפחות שתי אפשרויות, כמה מילים על כל אחת.")
+            : "";
+        el.setCustomValidity(el === longest && tooLong ? tooLong : short);
+      });
+    }
+    form.addEventListener("input", syncStepValidity);
+    form.addEventListener("change", syncStepValidity);
+    syncStepValidity();
 
     // Input listeners to clear individual errors on interaction
     if (nameInput) nameInput.addEventListener('input', () => clearFieldError('customerFullName', [nameInput]));
@@ -1367,46 +1366,59 @@ const ex = CROSSROADS_EXAMPLES[0];
     if (dilemmaTextarea) dilemmaTextarea.addEventListener('input', () => clearFieldError('dilemmaContext', [dilemmaTextarea]));
     if (optionsTextarea) optionsTextarea.addEventListener('input', () => clearFieldError('optionsOnTable', [optionsTextarea]));
     if (prioritySelect) prioritySelect.addEventListener('change', () => clearFieldError('primaryPriority', [prioritySelect]));
-    // Strict validation helper for birthCityId: must match an actual Israeli locality from the list (no digits / free text like "תל אביב123")
-    function resolveValidBirthCity() {
-      const q = citySearch ? citySearch.value.trim() : '';
-      const h = cityHidden ? cityHidden.value.trim() : '';
-      if (!q && !h) return '';
-      if (/\d/.test(q)) return '';
-      const buttons = Array.from(form.querySelectorAll('[data-searchable-choice] button[data-value]'));
-      const qLow = q.toLowerCase();
-      const hLow = h.toLowerCase();
-      const exact = buttons.find((btn) => {
-        const lbl = (btn.getAttribute('data-label') || '').trim().toLowerCase();
-        const val = (btn.getAttribute('data-value') || '').trim().toLowerCase();
-        return (qLow && (lbl === qLow || val === qLow)) || (!qLow && hLow && (val === hLow || lbl === hLow));
-      });
-      if (exact) {
-        const val = (exact.getAttribute('data-value') || '').trim();
-        const lbl = (exact.getAttribute('data-label') || '').trim();
-        if (cityHidden) cityHidden.value = val;
-        if (citySearch && !q) citySearch.value = lbl;
-        return val;
-      }
-      return '';
+    // Birth place: a city from the list ("תל אביב" is "תל אביב-יפו"), or any other place plus its region.
+    const regionBox = document.getElementById("birth-region-box");
+    const regionSelect = document.getElementById("birthRegion");
+    const normPlace = (v) => v.replace(/[-־–\s'"׳״]+/g, " ").trim().toLowerCase();
+    const cityList = (() => {
+      try {
+        return JSON.parse(form.querySelector("[data-searchable-choice]")?.dataset.scItems || "[]")
+          .map((it) => (Array.isArray(it) ? { value: it[0], label: it[1] } : { value: it, label: it }));
+      } catch { return []; }
+    })();
+    function matchListedCity() {
+      const q = normPlace(citySearch ? citySearch.value : "");
+      if (!q) return null;
+      const exact = cityList.find((c) => normPlace(c.label) === q || c.value === q);
+      if (exact) return exact;
+      const begins = cityList.filter((c) => normPlace(c.label).startsWith(q + " "));
+      return q.includes(" ") && begins.length === 1 ? begins[0] : null;
     }
-    function syncCityValidity() {
+    function resolveValidBirthCity() {
+      const typed = citySearch ? citySearch.value.trim() : "";
+      if (typed.length < 2 || /\d/.test(typed)) return "";
+      const listed = matchListedCity();
+      return listed ? listed.value : regionSelect ? regionSelect.value : "";
+    }
+    function syncCityValidity(settled) {
       if (!citySearch) return;
       const q = citySearch.value.trim();
-      if (!q) {
-        citySearch.setCustomValidity('נא לבחור עיר לידה תקינה מתוך הרשימה.');
-      } else if (!resolveValidBirthCity()) {
-        citySearch.setCustomValidity('יש לבחור עיר לידה תקנית מתוך הרשימה (ללא ספרות או טקסט חופשי).');
-      } else {
-        citySearch.setCustomValidity('');
+      const listed = matchListedCity();
+      const bad = !q
+        ? "כתבו את מקום הלידה כדי להמשיך."
+        : q.length < 2 || /\d/.test(q)
+          ? "כתבו שם של מקום, בלי ספרות."
+          : "";
+      citySearch.setCustomValidity(bad);
+      const other = Boolean(q) && !bad && !listed;
+      if (regionSelect) {
+        regionSelect.required = other;
+        if (!other) regionSelect.value = "";
       }
+      // Shown only after leaving the field, so it does not jump while typing.
+      if (!other) regionBox?.classList.add("hidden");
+      else if (settled === true) regionBox?.classList.remove("hidden");
     }
     if (citySearch) {
       citySearch.addEventListener('input', () => { clearFieldError('birthCityId', [citySearch]); syncCityValidity(); });
-      citySearch.addEventListener('change', syncCityValidity);
-      citySearch.addEventListener('blur', syncCityValidity);
+      // After the list's own 200ms close, so a picked city counts first.
+      const settle = () => setTimeout(() => syncCityValidity(true), 260);
+      citySearch.addEventListener('change', settle);
+      citySearch.addEventListener('blur', settle);
+      cityHidden?.addEventListener('change', () => syncCityValidity());
+      regionSelect?.addEventListener('change', () => clearFieldError('birthCityId', [citySearch]));
     }
-    syncCityValidity();
+    syncCityValidity(true);
     if (privacyCheck) privacyCheck.addEventListener('change', () => clearFieldError('timing-privacy', []));
 
     [daySelect, monthSelect, yearSelect].forEach((sel) => {
@@ -1465,11 +1477,7 @@ const ex = CROSSROADS_EXAMPLES[0];
       // 2. Phone validation
       const phoneVal = phoneInput ? phoneInput.value.trim() : "";
       if (!phoneVal) {
-        setFieldError("contactPhone", "נא להזין מספר טלפון נייד.", [
-          phoneInput,
-        ]);
-        hasErrors = true;
-        if (!firstInvalidEl) firstInvalidEl = phoneInput;
+        // optional
       } else if (!isValidIsraeliPhone(phoneVal)) {
         setFieldError(
           "contactPhone",
@@ -1584,10 +1592,10 @@ const ex = CROSSROADS_EXAMPLES[0];
 
         resolvedCityVal = resolveValidBirthCity();
         if (!resolvedCityVal) {
-          const cityQueryVal = citySearch ? citySearch.value.trim() : '';
-          const cityMsg = cityQueryVal
-            ? 'יש לבחור עיר לידה תקנית מתוך הרשימה (ללא ספרות או טקסט חופשי).'
-            : 'נא לבחור עיר לידה תקינה מתוך הרשימה.';
+          const cityMsg = citySearch && citySearch.value.trim()
+            ? 'בחרו את האזור של מקום הלידה.'
+            : 'כתבו את מקום הלידה כדי להמשיך.';
+          syncCityValidity(true);
           setFieldError('birthCityId', cityMsg, [citySearch]);
           hasErrors = true;
           if (!firstInvalidEl) firstInvalidEl = citySearch;
@@ -1661,12 +1669,12 @@ const ex = CROSSROADS_EXAMPLES[0];
           motherName: document.getElementById("motherName")?.value.trim() || "",
           knownsAndUnknowns: knownsTextarea?.value.trim() || "",
           constraints: constraintsTextarea?.value.trim() || "",
-          riskAndReversibility: riskTextarea?.value.trim() || "",
           wantPersonalAppendix: "true",
           gregorianDob: isAppendixWanted
             ? effectiveDobIso || dobHidden?.value || ""
             : "",
           birthTime: isAppendixWanted ? birthTimeInput?.value || "" : "",
+          birthPlaceName: matchListedCity() ? "" : citySearch?.value.trim() || "",
           birthCityId: isAppendixWanted
             ? resolvedCityVal || cityHidden?.value || ""
             : "",
@@ -1689,6 +1697,7 @@ const ex = CROSSROADS_EXAMPLES[0];
             body.requestId,
           );
           if (body.viewAccessToken) {
+            sessionStorage.setItem("right-timing-email", emailInput ? emailInput.value.trim() : "");
             sessionStorage.setItem(
               "right-timing-access-token:" + body.requestId,
               body.viewAccessToken,
@@ -1804,10 +1813,10 @@ const ex = CROSSROADS_EXAMPLES[0];
       ) {
         panel.classList.remove("hidden");
         // Oded, 28.12.2026: say how long it takes and that the page can be closed; look every 10 seconds for 5 minutes.
-        const mail = (document.querySelector('#timing-form input[type="email"]')?.value || "").trim();
+        const mail = (document.querySelector('#timing-form input[type="email"]')?.value || sessionStorage.getItem("right-timing-email") || "").trim();
         const late = pollAttempt >= 30;
         bodyEl.innerHTML = late
-          ? '<p class="text-base font-bold text-[#3F4A28]">הדוח עדיין בהכנה. הוא יישלח למייל כשיהיה מוכן, ואפשר לראות את המצב גם <a href="/account/" class="underline">באזור האישי</a>.</p>'
+          ? '<p class="text-base font-bold text-[#3F4A28]">הדוח עדיין בהכנה. הוא יישלח למייל כשיהיה מוכן, ואפשר לראות את המצב גם <a href="' + escRt(data.orderUrl || "/account/") + '" class="underline">באזור האישי</a>.</p>'
           : `<p class="text-base font-bold text-[#3F4A28]">הדוח בהכנה, זה לוקח כ-2–3 דקות. הוא יופיע כאן וגם יישלח למייל ${mail ? `<bdi dir="ltr">${escRt(mail)}</bdi>` : "שהזנתם"}. אפשר לסגור את הדף.</p>`;
         if (!late) {
           rtPollTimer = window.setTimeout(

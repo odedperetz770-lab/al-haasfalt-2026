@@ -1,19 +1,13 @@
 /**
- * The site is field services only (Oded, 1.1.2027). "/" is the home of the field agents.
- *  - "junction": the home page "/"
- *  - "shetach":  every page that is not legal
- *  - "legal":    /legal/ and the services under it. They keep their address and their payment, but the only link to
- *                them from the rest of the site is one quiet link in the footer (LEGAL_HUB_LABEL).
+ * Two "sites" under one domain (13.12.2026, junction command):
+ *  - "junction": the home page "/" (two big road signs, no menu)
+ *  - "shetach":  אספלט שטח, /shetach/ and every page that is not legal
+ *  - "legal":    documents, /legal/ and the legal service pages
+ * No page address changes. Header, mobile menu, bottom bar and footer read the area from the path.
  */
-/** The one wording for the legal services anywhere on the site (Oded, 1.1.2027). */
-export const LEGAL_HUB_LABEL = "מסמכים ושירותים מיוחדים באמצעות AI";
-
-/** The same link on the Arabic pages, to /ar/documents/. */
-export const LEGAL_HUB_LABEL_AR = "مستندات وخدمات خاصة بالذكاء الاصطناعي";
-
 export type SiteArea = "junction" | "shetach" | "legal";
 
-/** Paths (and everything under them) that belong to the legal services. */
+/** Paths (and everything under them) that belong to the quiet documents area. */
 export const LEGAL_PATH_PREFIXES = [
   "/legal",
   "/legal-ai",
@@ -43,14 +37,33 @@ export const LEGAL_PATH_PREFIXES = [
   "/tools/debt-calculator",
   "/tools/evidence-index",
   "/tools/small-claims-fee",
-  "/services/evidence-transcript",
-  "/services/goready",
   "/submission-guides",
-  "/how-it-works",
+  // 1.1.2027 (Oded): every page about documents, tickets and claims, also older addresses and guides.
   "/ask",
+  "/how-it-works",
+  "/doc-preview",
+  "/guides/parking-ticket",
+  "/guides/small-claim",
+  "/guides/small-claims",
+  "/guides/convert-traffic-ticket",
+  "/guides/traffic-ticket",
+  "/guides/employee-rights-claim",
+  "/guides/before-signing-contract",
+  "/services/contract-check",
+  "/services/contract-review",
+  "/services/demand-letters",
+  "/services/driver-nomination",
+  "/services/driver-report",
+  "/services/evidence-transcript",
+  "/services/fine-transfer",
+  "/services/goready",
+  "/services/rent",
+  "/services/report-transfer",
+  "/services/traffic-report-conversion",
+  "/services/tviat-maavid",
 ] as const;
 
-/** Writing services inside /documents/, and the CV designs inside /templates/, are field services. */
+/** Two writing services and the CV templates: field pages with a documents-style address. */
 const SHETACH_EXCEPTIONS = ["/documents/proofreading", "/documents/articles", "/templates/cv"] as const;
 
 const normalize = (pathname: string) => pathname.replace(/\/+$/, "") || "/";
@@ -75,4 +88,16 @@ export type World = "field" | "legal";
 export function worldForHref(href: string): World {
   const path = href.split(/[?#]/)[0] || "/";
   return siteForPath(path) === "legal" ? "legal" : "field";
+}
+
+/** The quiet wording that replaced the old wing name (Oded, 1.1.2027). Used in the footer link, on /legal/ and in breadcrumbs. */
+export const QUIET_LABEL = "מסמכים ושירותים מיוחדים באמצעות AI";
+
+/**
+ * Document services that are live but not promoted (Oded, 1.1.2027): no menu, card, banner or assistant answer links to
+ * them from the field pages. The only way in is the footer link to /legal/. Arabic addresses count too.
+ */
+export function isQuietPath(href: string): boolean {
+  const path = (href.split(/[?#]/)[0] || "/").replace(/^\/ar(?=\/)/, "");
+  return siteForPath(path) === "legal";
 }

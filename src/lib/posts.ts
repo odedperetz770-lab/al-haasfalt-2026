@@ -1,6 +1,7 @@
 import { getCollection, type CollectionEntry } from "astro:content";
 import { assignUniqueCovers, pickCoverImage, type CoverPostInput } from "./blog-covers";
 import { BLOG_DUPLICATE_CANONICAL } from "./blog-duplicates";
+import { getPostPillar, type PostPillar } from "./blog-categories";
 import { effectivePostDate } from "./seasonal";
 import { LEGAL_FACTS } from "./legal-facts";
 import { replaceFactTokens } from "./remark-legal-facts";
@@ -23,6 +24,16 @@ export async function getAllPosts(): Promise<PostEntry[]> {
   return posts.sort(
     (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime(),
   );
+}
+
+/** The blog area of a post: שטח, פורצלן, כללי, or "legal" for the hidden ones. */
+export function pillarOf(post: PostEntry): PostPillar {
+  return getPostPillar({ id: getPostSlug(post), title: post.data.title, category: (post.data as { category?: string }).category, labels: post.data.labels, body: post.body });
+}
+
+/** Everything a visitor may be shown or linked to: all posts except the hidden document articles (Oded, 1.1.2027). */
+export async function getVisiblePosts(): Promise<PostEntry[]> {
+  return (await getAllPosts()).filter((p) => pillarOf(p) !== "legal");
 }
 
 export { getSeoDescription } from "./seo-content";
