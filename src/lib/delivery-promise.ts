@@ -32,14 +32,18 @@ const REST: Record<Lang, string> = {
   ar: "لا حاجة للبقاء في هذه الصفحة. إذا لم يظهر البريد، تحقق أيضًا من مجلد الرسائل غير المرغوب فيها.",
 };
 
+/** The crossroads report is written in two to three minutes, and Gmail files it under "עדכונים" (Oded, 28.12.2026). */
+const REPORT_SOON = "הדוח יגיע למייל תוך כמה דקות. לא מוצאים? חפשו בלשונית עדכונים או בספאם, או היכנסו לאזור האישי.";
+
 /** "הדוח יישלח אליך למייל בשעה-שעתיים הקרובות.", or null when no hour can be promised. */
 export function deliveryTime(serviceType: string, now = new Date(), lang: Lang = "he"): string | null {
   const kind = Object.hasOwn(KIND, serviceType) ? KIND[serviceType] : null;
+  if (kind === "report" && lang === "he" && !isShabbatInIsrael(now)) return REPORT_SOON;
   return kind ? `${WHAT[lang][kind]} ${WHEN[lang][isShabbatInIsrael(now) ? 1 : 0]}.` : null;
 }
 
 /** The same, for a page the customer is looking at. */
 export function deliveryPromise(serviceType: string, now = new Date(), lang: Lang = "he"): string | null {
   const time = deliveryTime(serviceType, now, lang);
-  return time && `${time} ${REST[lang]}`;
+  return time && (time === REPORT_SOON ? `${time} אין צורך להישאר בעמוד.` : `${time} ${REST[lang]}`);
 }

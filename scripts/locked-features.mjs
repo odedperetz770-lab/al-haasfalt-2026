@@ -48,9 +48,15 @@ for (const f of files(dist, ".html")) {
   const p = `/${relative(dist, f).replace(/\\/g, "/").replace(/index\.html$/, "")}`;
   const h = readFileSync(f, "utf8");
   if (/http-equiv="refresh"/.test(h)) continue;
-  if (/^\/(ar|blog|guides|doc-preview|admin|demo)\//.test(p)) continue; // articles were left as they are on purpose; Arabic waits for Oded
+  if (/^\/(ar\/guides|blog|guides|doc-preview|admin|demo)\//.test(p)) continue; // articles were left as they are on purpose
   const visible = h.replace(/<(script|style|head)\b[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ");
   if (/ליגל/.test(visible)) bad(`the word "ליגל" is visible on ${p}`);
+  if (p.startsWith("/ar/")) { // the same rule in Arabic (Oded, 1.1.2027 12:50): one footer link, to /ar/documents/
+    if (!/^\/ar\/((account|cv|privacy|services)\/|services\/(business-website|cv-polish)\/)$/.test(p)) continue;
+    const ar = [...h.matchAll(/<a\b[^>]*?href="(\/[^"]*)"/g)].map((m) => m[1]).filter((x) => LEGAL_PATHS.test(x.replace(/^\/ar\//, "/")));
+    if (ar.length !== 1 || ar[0] !== "/ar/documents/") bad(`Arabic field page links to legal services: ${p} -> ${ar.join(", ")}`);
+    continue;
+  }
   if (LEGAL_PATHS.test(p) || p === "/sitemap/") continue;
   const links = [...h.matchAll(/<a\b[^>]*?href="(\/[^"]*)"/g)].map((m) => m[1]).filter((x) => LEGAL_PATHS.test(x));
   const hub = links.filter((x) => x === "/legal/").length;

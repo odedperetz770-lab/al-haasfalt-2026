@@ -530,6 +530,8 @@ export function buildBrandedDeliveryEmail(vars: {
   viewUrl: string;
   /** Pre-rendered HTML of the product (escaped by the caller). */
   contentHtml?: string;
+  /** Name of the PDF that goes with the mail. Without one the text does not say that a file is attached. */
+  attachedFile?: string;
   revisionBlockHtml?: string;
   orderNo?: string | null;
 }): { subject: string; html: string } {
@@ -545,7 +547,7 @@ export function buildBrandedDeliveryEmail(vars: {
       <p style="margin:8px 0 0;font-size:14px;opacity:0.9;">${escapeHtml(serviceName)} · הזמנה ${escapeHtml(displayCaseNo(vars.caseId, vars.orderNo))}</p>
     </div>
     <div style="padding:24px;">
-      <p style="font-size:16px;line-height:1.7;margin:0 0 16px;">שלום ${escapeHtml(name)}, תודה על הסבלנות. ${escapeHtml(serviceName)} שלך מוכן ומצורף כאן.</p>
+      <p style="font-size:16px;line-height:1.7;margin:0 0 16px;">שלום ${escapeHtml(name)}, תודה על הסבלנות. ${escapeHtml(serviceName)} שלך מוכן${vars.attachedFile ? `. הדוח המלא מצורף למייל כקובץ PDF: <strong>${escapeHtml(vars.attachedFile)}</strong>` : ""}.</p>
       ${vars.contentHtml ? `<div style="border:1px solid #e5e7eb;border-radius:12px;padding:16px 18px;line-height:1.8;font-size:15px;">${vars.contentHtml}</div>` : ""}
       <p style="margin:20px 0;"><a href="${escapeHtml(vars.viewUrl)}" style="background:#1F5FBF;color:#ffffff;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:800;">לצפייה בגרסה המלאה ולהדפסה</a></p>
       ${(() => { const g = guideFor(vars.serviceType); return g ? submissionGuideHtml(g) : nextStepsHtml(key); })()}

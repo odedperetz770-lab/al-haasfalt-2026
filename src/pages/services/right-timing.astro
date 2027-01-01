@@ -1164,6 +1164,11 @@ const ex = CROSSROADS_EXAMPLES[0];
   </div>
 </BaseLayout>
 
+<script>
+  import { GARBLED_MESSAGE, looksGarbled } from "../../lib/garbled-text";
+  (window as any).__rtGarbled = { test: looksGarbled, message: GARBLED_MESSAGE };
+</script>
+
 <script is:inline>
   function setupTimingForm() {
     const form = document.getElementById("timing-form");
@@ -1523,6 +1528,15 @@ const ex = CROSSROADS_EXAMPLES[0];
         );
         hasErrors = true;
         if (!firstInvalidEl) firstInvalidEl = optionsTextarea;
+      }
+
+      // Keyboard noise is caught before payment, field by field (Oded, 28.12.2026). The server checks again.
+      for (const [key, el] of [["dilemmaContext", dilemmaTextarea], ["optionsOnTable", optionsTextarea]]) {
+        const garbled = window.__rtGarbled;
+        if (!el || !garbled || el.value.trim().length < 5 || !garbled.test(el.value)) continue;
+        setFieldError(key, garbled.message, [el]);
+        hasErrors = true;
+        if (!firstInvalidEl) firstInvalidEl = el;
       }
 
       const priorityVal = prioritySelect ? prioritySelect.value.trim() : "";

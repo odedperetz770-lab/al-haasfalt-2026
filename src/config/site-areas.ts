@@ -8,6 +8,9 @@
 /** The one wording for the legal services anywhere on the site (Oded, 1.1.2027). */
 export const LEGAL_HUB_LABEL = "מסמכים ושירותים מיוחדים באמצעות AI";
 
+/** The same link on the Arabic pages, to /ar/documents/. */
+export const LEGAL_HUB_LABEL_AR = "مستندات وخدمات خاصة بالذكاء الاصطناعي";
+
 export type SiteArea = "junction" | "shetach" | "legal";
 
 /** Paths (and everything under them) that belong to the legal services. */

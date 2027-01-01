@@ -285,9 +285,10 @@ function renderReport(output: RightTimingReportOutput, customerQuestion?: string
     : "";
 
   const planList = ai?.plan14Days?.length ? ai.plan14Days : ai?.actionSteps || [];
+  // For the customer the direction and the first step are in the one-page summary above, so they are not said again here.
   const stepsHtml = planList.length || ai?.firstStep
     ? `<div style="margin:12px 0;">
-        ${ai?.firstStep ? `<p style="margin:0 0 6px;"><strong>צעד ראשון (48 שעות הקרובות):</strong> ${escapeHtml(ai.firstStep)}</p>` : ""}
+        ${ai?.firstStep && !forCustomer ? `<p style="margin:0 0 6px;"><strong>צעד ראשון (48 שעות הקרובות):</strong> ${escapeHtml(ai.firstStep)}</p>` : ""}
         ${planList.length ? `<p style="font-weight:800;margin:0 0 6px;">תוכנית ל־14 הימים הקרובים:</p><ol style="margin:0;padding-right:1.25rem;line-height:1.6;">${planList.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}</ol>` : ""}
         ${ai?.checkpoint ? `<p style="margin:8px 0 0;"><strong>נקודת בדיקה:</strong> ${escapeHtml(ai.checkpoint)}</p>` : ""}
       </div>`
@@ -298,7 +299,7 @@ function renderReport(output: RightTimingReportOutput, customerQuestion?: string
       <h2 style="margin:0 0 10px;font-size:1.2rem;font-weight:900;color:#3F4A28;">ההתלבטות עצמה: האפשרויות וההמלצה</h2>
       ${forCustomer ? "" : `<p class="muted" style="font-size:0.8rem">${escapeHtml(sourceLabel)}</p>`}
       ${ai.dilemmaSummary ? `<p><strong>סיכום הדילמה:</strong> ${escapeHtml(ai.dilemmaSummary)}</p>` : ""}
-      ${ai.careerVerdict ? `<p><strong>כיוון מומלץ:</strong> ${escapeHtml(ai.careerVerdict)}</p>` : ""}
+      ${ai.careerVerdict && !forCustomer ? `<p><strong>כיוון מומלץ:</strong> ${escapeHtml(ai.careerVerdict)}</p>` : ""}
       ${optionsHtml}
       ${famHtml}
       ${ai.reasonedRecommendation ? `<p><strong>המלצה מנומקת ומותנית:</strong> ${escapeHtml(ai.reasonedRecommendation)}</p>` : ""}
