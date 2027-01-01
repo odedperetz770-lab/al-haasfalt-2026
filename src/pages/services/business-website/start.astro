@@ -1,4 +1,5 @@
 ---
+import PrivacyNote from "../../../components/PrivacyNote.astro";
 import SiteWalk from "../../../components/SiteWalk.astro";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { ADDONS, contactHref, DEMOS, demoHref, OFFER, PULSE_LABELS, pulses, prepaid, PREPAY_OFF } from "../../../data/business-website";
@@ -18,14 +19,15 @@ const base = pulses(OFFER.basePrice);
       <form data-quiz data-konus-off data-fx="off" novalidate hidden>
         <div class="q-top">
           <p data-count aria-live="polite"></p>
+          <p class="q-must" data-must></p>
           <div class="q-bar" aria-hidden="true">{Array.from({ length: 7 }, () => <i></i>)}</div>
         </div>
 
         <section data-step aria-labelledby="q1">
           <h2 class="q-h" id="q1" tabindex="-1">מה העסק עושה?</h2>
           <p class="so-lead">במשפט אחד, כמו שמסבירים לשכן.</p>
-          <label class="so-field"><span>מה העסק עושה</span><input type="text" name="what" maxlength="300" placeholder="למשל: אני מתקין ומתקן מזגנים לבתים פרטיים" /></label>
-          <label class="so-field"><span>שם העסק</span><input type="text" name="bizName" maxlength="60" autocomplete="organization" /></label>
+          <label class="so-field"><span>מה העסק עושה *</span><input type="text" aria-required="true" name="what" maxlength="300" placeholder="למשל: אני מתקין ומתקן מזגנים לבתים פרטיים" /></label>
+          <label class="so-field"><span>שם העסק *</span><input type="text" aria-required="true" name="bizName" maxlength="60" autocomplete="organization" /></label>
           <label class="so-field"><span>איזה אתר בא לך? לא חובה</span><textarea name="wish" maxlength="2000" placeholder="כותבים חופשי, כמו הודעה לחבר: אווירה, צבעים, אתר שאהבת, או מה ממש לא"></textarea></label>
         </section>
 
@@ -48,6 +50,7 @@ const base = pulses(OFFER.basePrice);
           <label class="so-field"><span>באילו מילים היית רוצה שימצאו אותך בגוגל? לא חובה</span><input type="text" name="search" maxlength="400" placeholder="למשל: ספר בנהריה, תספורת ילדים בנהריה" /></label>
           <p class="so-hint">על המילה "ספר" מתחרים כל הספרים בארץ. על "ספר בנהריה" הרבה פחות. ככל שהמילים מדויקות יותר, קל יותר למצוא דווקא אותך.</p>
           <p style="margin-top:12px"><button class="so-btn so-btn--line" type="button" data-words>להציע לי מילים</button></p>
+          <p class="so-hint">בלחיצה, התשובות שכתבת נשלחות לשירות בינה מלאכותית כדי להכין הצעות.</p>
           <div class="so-words" data-words-list role="group" aria-label="הצעות למילות חיפוש" aria-live="polite"></div>
           <p class="so-hint">נכתוב את האתר סביב המילים שתבחרו. מקום בגוגל אף אחד לא יכול להבטיח.</p>
         </section>
@@ -62,7 +65,7 @@ const base = pulses(OFFER.basePrice);
           <h2 class="q-h" id="q4" tabindex="-1">מה מייחד את העסק שלך?</h2>
           <p class="so-lead">את זה נבליט באתר. "שירות אישי" כתוב אצל כולם, אז מחפשים משהו שקורה רק אצלך.</p>
           <ul class="so-think"><li>מה לקוחות מספרים עליך לחברים?</li><li>מה אתה עושה, שאחרים בתחום לא טורחים לעשות?</li><li>איך הגעת למקצוע, או מה הסיפור של המקום?</li></ul>
-          <label class="so-field"><span>במילים שלך</span><textarea name="special" maxlength="1200" placeholder="למשל: לפני שסוגרים קיר אני מצלם את כל הצינורות, ושולח ללקוח את התמונות"></textarea></label>
+          <label class="so-field"><span>במילים שלך. לא חובה</span><textarea name="special" maxlength="1200" placeholder="למשל: לפני שסוגרים קיר אני מצלם את כל הצינורות, ושולח ללקוח את התמונות"></textarea></label>
           <p class="so-note" data-cliche aria-live="polite" hidden></p>
           <p class="so-hint">עוד לא יודעים? אפשר לדלג, ונגיע לזה יחד בשיחת ההיכרות.</p>
         </section>
@@ -78,7 +81,7 @@ const base = pulses(OFFER.basePrice);
             <legend>יש צבעים שאתם אוהבים? <small>לא חובה, אפשר כמה</small></legend>
             {COLORS.map((c) => <label><input type="checkbox" name="color" value={c.title} /><i style={`background:${c.hex}`}></i><span>{c.title}</span></label>)}
           </fieldset>
-          <label class="so-field"><span>או במילים שלכם</span><input type="text" name="colors" maxlength="200" placeholder="למשל: הצבעים של הלוגו שלי, בלי ורוד" /></label>
+          <label class="so-field"><span>או במילים שלכם. לא חובה</span><input type="text" name="colors" maxlength="200" placeholder="למשל: הצבעים של הלוגו שלי, בלי ורוד" /></label>
           <fieldset class="so-fonts">
             <legend>ואיזה פונט לכותרות? <small>לא חובה</small></legend>
             {LETTERS.map((l) => <label><input type="radio" name="letters" value={l.title} /><span style={`font-family:"So ${l.id}",sans-serif;font-weight:${l.weight}`}>{l.sample}</span><small>{l.title}</small></label>)}
@@ -101,8 +104,9 @@ const base = pulses(OFFER.basePrice);
         <section data-step hidden aria-labelledby="q7">
           <h2 class="q-h" id="q7" tabindex="-1">מה הכתובת, ואיך פונים אליך?</h2>
           <p class="so-lead">כתובת .com. כותבים את השם באנגלית, ואנחנו בודקים מה פנוי. אפשר לדלג.</p>
-          <label class="so-field"><span>שם באנגלית</span><input type="text" name="english" dir="ltr" maxlength="40" placeholder="moshe cohen" autocapitalize="off" spellcheck="false" /></label>
+          <label class="so-field"><span>שם באנגלית. לא חובה</span><input type="text" name="english" dir="ltr" maxlength="40" placeholder="moshe cohen" autocapitalize="off" spellcheck="false" /></label>
           <p style="margin-top:12px"><button class="so-btn so-btn--line" type="button" data-check>לבדוק מה פנוי</button></p>
+          <p class="so-hint">בלחיצה, התשובות שכתבת נשלחות לשירות בינה מלאכותית כדי להכין הצעות.</p>
           <div data-domains aria-live="polite"></div>
           <label class="so-check"><input type="checkbox" name="ownDomain" /><span>כבר יש לי דומיין, ואני רוצה להשתמש בו. החיבור עולה {nis(ADDONS.find((a) => a.id === "domain")!.price)}</span></label>
           <input type="checkbox" name="addon" value="domain" hidden />
@@ -111,7 +115,7 @@ const base = pulses(OFFER.basePrice);
           <label class="so-check"><input type="checkbox" name="bizEmail" /><span>אני רוצה גם כתובת מייל עם שם העסק. כלול במחיר, והמיילים יגיעו לתיבה הרגילה שלי</span></label>
           <label class="so-field"><span>לאיזה מייל יגיעו הפניות מהאתר? אם זה המייל שלך, אפשר לדלג</span><input type="email" name="inbox" dir="ltr" maxlength="120" /></label>
           <fieldset>
-            <legend>לשים באתר כפתור וואטסאפ אליך?</legend>
+            <legend>לשים באתר כפתור וואטסאפ אליך? *</legend>
             <label class="so-pick"><input type="radio" name="whatsapp" value="yes" /><span><b>כן</b><small>את המספר נבקש בדף הפרויקט</small></span></label>
             <label class="so-pick"><input type="radio" name="whatsapp" value="no" /><span><b>לא, רק טופס</b></span></label>
           </fieldset>
@@ -151,12 +155,15 @@ const base = pulses(OFFER.basePrice);
             </fieldset>
             <ol class="so-lines" data-pulses>{base.map((n, i) => <li><span>{PULSE_LABELS[i]}</span><b data-pulse={i}>{nis(n)}</b></li>)}</ol>
           </div>
-          <label class="so-field"><span>שם מלא</span><input type="text" name="name" autocomplete="name" maxlength="80" /></label>
-          <label class="so-field"><span>מייל. לשם נשלח את הקישור לפרויקט</span><input type="email" name="email" dir="ltr" autocomplete="email" maxlength="120" /></label>
-          <label class="so-field"><span>טלפון</span><input type="tel" name="phone" dir="ltr" autocomplete="tel" maxlength="20" /></label>
-          <label class="so-check" style="margin-top:14px"><input type="checkbox" name="consent" /><span>קראתי והבנתי את <a href="/services/business-website/terms/" target="_blank" rel="noopener">תנאי התשלום, העצירה וההחזר</a> ואת <a href="/privacy/" target="_blank" rel="noopener">מדיניות הפרטיות</a>. אני מאשר אותם, וידוע לי שאפשר לעצור אחרי כל שלב.</span></label>
+          <label class="so-field"><span>שם מלא *</span><input type="text" aria-required="true" name="name" autocomplete="name" maxlength="80" /></label>
+          <label class="so-field"><span>מייל. לשם נשלח את הקישור לפרויקט *</span><input type="email" aria-required="true" name="email" dir="ltr" autocomplete="email" maxlength="120" /></label>
+          <label class="so-field"><span>טלפון *</span><input type="tel" aria-required="true" name="phone" dir="ltr" autocomplete="tel" maxlength="20" /></label>
+          <PrivacyNote><strong>עודד פרץ, "על האספלט"</strong>, מבקש את הפרטים כדי להכין את האתר, לשלוח לך קישור לפרויקט ולגבות תשלום. אין חובה בחוק למסור אותם, אבל בלי שם, מייל וטלפון לא נוכל לפתוח הזמנה. הם נשמרים אצלנו, ועוברים לספקי האחסון, המייל והבינה המלאכותית, ולחברת הסליקה בזמן התשלום.</PrivacyNote>
+          <label class="so-check" style="margin-top:14px"><input type="checkbox" aria-required="true" name="consent" /><span>קראתי והבנתי את <a href="/services/business-website/terms/" target="_blank" rel="noopener">תנאי התשלום, העצירה וההחזר</a> ואת <a href="/privacy/" target="_blank" rel="noopener">מדיניות הפרטיות</a>. אני מאשר אותם, וידוע לי שאפשר לעצור אחרי כל שלב.</span></label>
         </section>
 
+        <p class="so-hint" data-ai-next hidden>בלחיצה על "להמשיך", התשובות שכתבת נשלחות לשירות בינה מלאכותית כדי להכין הצעות לסגנון ולכתובת.</p>
+        <p class="so-hint" data-local>התשובות נשמרות בדפדפן הזה, ונשלחות אלינו רק כשמבקשים הצעות או מזמינים. <a href="/privacy/" target="_blank" rel="noopener">מדיניות הפרטיות</a></p>
         <p class="so-err" role="alert" data-err hidden></p>
         <div class="so-row so-actions q-nav">
           <button class="so-btn" type="submit" data-next>להמשיך</button>
@@ -243,11 +250,15 @@ const base = pulses(OFFER.basePrice);
     else $(`[data-style="${val("style")}"]`).hidden = false;
   }
 
+  const MUST = ["מה העסק עושה ושם העסק", "איפה פוגשים אותך, והשאלות שנפתחות אחרי הבחירה", "בחירה אחת", "", "בחירת אווירה", "תמונות ולוגו", "כפתור וואטסאפ, כן או לא", "בחירת סגנון", "שם, מייל, טלפון ואישור התנאים"];
   function show(i: number, focus = true) {
     at = i;
     steps.forEach((s, n) => (s.hidden = n !== i));
     $("[data-count]").textContent = i < 7 ? `שאלה ${i + 1} מתוך 7` : i === 7 ? "ההצעה שלנו" : "הזמנה";
     form.querySelectorAll(".q-bar i").forEach((el, n) => el.toggleAttribute("data-on", n < i));
+    $("[data-must]").textContent = MUST[i] ? `חובה בשלב הזה: ${MUST[i]}. כל השאר רשות.` : "הכול רשות בשלב הזה.";
+    $("[data-ai-next]").hidden = i !== 4;
+    $("[data-local]").hidden = i === 8;
     $("[data-back]").hidden = i === 0;
     $("[data-next]").textContent = i === 8 ? "לשמור את ההזמנה" : i === 7 ? "לסיכום" : "להמשיך";
     if (i === 7) advise();
@@ -438,6 +449,7 @@ const base = pulses(OFFER.basePrice);
 </script>
 
 <style>
+  .q-must { margin: 2px 0 8px; font-size: 1rem; color: #4a4843; }
   .so-words { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
   .so-words :global(button) { min-height: 48px; padding: 8px 16px; border: 1px solid #8f8d86; border-radius: 3px; background: #fff; color: #222120; font: inherit; cursor: pointer; }
   .so-words :global(button[aria-pressed="true"]) { border-color: #222120; background: #222120; color: #fff; }

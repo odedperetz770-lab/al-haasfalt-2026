@@ -181,7 +181,10 @@
     if (required.length >= 1 && fields.length >= 3 && !form.querySelector(".fx-note")) {
       const note = document.createElement("p");
       note.className = "fx-note ah-compact";
-      note.innerHTML = tx("השדות המסומנים ב-<b aria-hidden='true'>*</b><span class='sr-only'>כוכבית</span> הם שדות חובה. כל השאר אפשר להשאיר ריקים.", "Fields marked <b aria-hidden='true'>*</b><span class='sr-only'>with an asterisk</span> are required. All the others can be left empty.", "الحقول المعلَّمة بـ <b aria-hidden='true'>*</b><span class='sr-only'>نجمة</span> إلزامية. يمكن ترك الباقي فارغًا.");
+      // "The rest" is mentioned only when the form really shows an optional field.
+      const rest = fields.some((f) => !f.required && !f.closest(".hidden, [hidden]"));
+      note.innerHTML = tx("השדות המסומנים ב-<b aria-hidden='true'>*</b><span class='sr-only'>כוכבית</span> הם שדות חובה.", "Fields marked <b aria-hidden='true'>*</b><span class='sr-only'>with an asterisk</span> are required.", "الحقول المعلَّمة بـ <b aria-hidden='true'>*</b><span class='sr-only'>نجمة</span> إلزامية.")
+        + (rest ? " " + tx("כל השאר אפשר להשאיר ריקים.", "All the others can be left empty.", "يمكن ترك الباقي فارغًا.") : "");
       form.insertBefore(note, form.firstChild);
     }
   }
