@@ -13,7 +13,7 @@ import { cleanAnswers, CONSENT_VERSION, domainIdeas, dueNudge, pulseOf, PAYMENT_
 import { invoice4uReady, invoice4uReference } from "../invoice4u.ts";
 import type { GenerateEnv } from "../ai-generate.ts";
 import { cleanTexts, domainStatus, draftTexts, suggest, suggestSearches } from "./ai.ts";
-import { advance, byId, byToken, createOrder, ensureTables, fileById, listFiles, listOrders, listPayments, logEvent, savePatch, spendAi, type Db, type OrderRow } from "./db.ts";
+import { deleteUnpaidOrder, unpaidSince, advance, byId, byToken, createOrder, ensureTables, fileById, listFiles, listOrders, listPayments, logEvent, savePatch, spendAi, type Db, type OrderRow } from "./db.ts";
 import { clientMail, odedMail, type ClientMail } from "./emails.ts";
 import { finishFile, putPart, removeAllFiles, removeFile, startFile, type Bucket, type Out } from "./files.ts";
 import { activeProvider, amountOf, isPrepaid, METHODS, openPayment, paymentsOn, refundOf, setPayments, settle, settleByHand, type Method, type PaymentEnv } from "./payments.ts";
@@ -395,11 +395,11 @@ async function adminRoute(request: Request, url: URL, c: Ctx): Promise<Response>
 
 /* ---------- once a day ---------- */
 const DAY = 86_400_000;
-export async function runSiteOrdersDaily(env: SiteOrdersEnv, deps: Deps, origin = "https://al-haasfalt.com"): Promise<{ reminded: number; held: number; purged: number }> {
+export async function runSiteOrdersDaily(env: SiteOrdersEnv, deps: Deps, origin = "https://al-haasfalt.com"): Promise<{ reminded: number; held: number; purged: number; deleted: number }> {
   await ensureTables(env.DB);
   const at = deps.now?.() ?? new Date();
   const c: Ctx = { env, deps, db: env.DB, origin, host: new URL(origin).hostname, now: at.toISOString(), on: await paymentsOn(env.DB) };
-  const done = { reminded: 0, held: 0, purged: 0 };
+  const done = { reminded: 0, held: 0, purged: 0, deleted: 0 };
   const open = !!activeProvider(env, c.host, c.on);
   // Paid, but the notice never came and the tab was closed: found here.
   const lost = await c.db.prepare(`SELECT id, order_id FROM site_order_payments WHERE status = 'OPEN' AND provider LIKE 'invoice4u:%' AND created_at > ?`).bind(new Date(at.getTime() - 3 * DAY).toISOString()).all<{ id: string; order_id: string }>();
@@ -425,6 +425,13 @@ export async function runSiteOrdersDaily(env: SiteOrdersEnv, deps: Deps, origin 
       await savePatch(c.db, o.id, { files_purged_at: c.now }, c.now);
       done.purged++;
     }
+  }
+  // An order nobody ever paid for: removed whole, 12 months after the last thing that happened in it (Oded, 1.1.2027).
+  // Anything with a payment on it stays.
+  for (const o of await unpaidSince(c.db, new Date(at.getTime() - 365 * DAY).toISOString())) {
+    await removeAllFiles(c.db, env.EVIDENCE_FILES, o.id);
+    await deleteUnpaidOrder(c.db, o.id);
+    done.deleted++;
   }
   return done;
 }
