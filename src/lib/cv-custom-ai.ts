@@ -15,10 +15,10 @@ const RULES_HE = `כללי ברזל:
 - אסור להמציא: ניסיון, מעסיקים, תפקידים, תארים, כלים, תאריכים, מספרים, אחוזים או הישגים שלא מופיעים במקור.
 - מותר: לסדר מחדש, לנסח מחדש בקצרה ובבהירות, להדגיש, ולהשתמש במונח מהמודעה רק כשהוא מתאר נכון משהו שקיים במקור.
 - אם חסר מידע — משאירים חסר. לא מנחשים.
-- כל שורה קצרה (עד כ-15 מילים), ועד 3 נקודות (highlights) קצרות לכל תפקיד. בלי סופרלטיבים ריקים.
+- כל שורה קצרה (עד כ-20 מילים). בלי סופרלטיבים ריקים.
 ${ISRAELI_CV_RULES_HE}`;
 
-const SCHEMA = `{"lang":"he|en|ar","basics":{"name":"","label":"","email":"","phone":"","location":"","url":"","summary":""},
+export const CV_JSON_SCHEMA = `{"lang":"he|en|ar","basics":{"name":"","label":"","email":"","phone":"","location":"","url":"","summary":""},
 "work":[{"name":"","position":"","location":"","startDate":"YYYY-MM","endDate":"YYYY-MM or empty for current","highlights":[""]}],
 "education":[{"institution":"","studyType":"","area":"","startDate":"","endDate":""}],
 "skills":[""],"tools":[""],"languages":[{"language":"","fluency":""}],"achievements":[""],"service":"","extras":[""]}`;
@@ -27,7 +27,8 @@ export function structurePrompt(cvText: string): { system: string; prompt: strin
   return {
     system: `אתה עורך קורות חיים. אתה מחזיר JSON בלבד לפי הסכמה. ${RULES_HE}`,
     prompt: `המר את קורות החיים הבאים למבנה JSON לפי הסכמה. שמור על שפת המקור. אל תוסיף שום דבר שלא כתוב.
-סכמה: ${SCHEMA}
+סכמה: ${CV_JSON_SCHEMA}
+"highlights": כל מה שכתוב על התפקיד, עד 8 שורות. אל תוותר על עובדה או על מספר.
 "achievements": עד 4 הישגים מספריים שכבר כתובים במקור, כלשונם בקיצור. אם אין — רשימה ריקה.
 "service": שירות צבאי או לאומי כפי שכתוב במקור, שורה אחת (חיל/תפקיד/שנים). אם לא כתוב — ריק.
 "extras": רישיון נהיגה, רכב זמין, אזור פעילות ופרטים קצרים דומים כפי שכתובים במקור. אם אין — רשימה ריקה.
@@ -47,7 +48,7 @@ export function tailorPrompt(cv: CvData, jobAd: string, notes: string, targetRol
       system: `אתה עורך קורות חיים. אתה מחזיר JSON בלבד לפי אותה סכמה. ${RULES_HE}`,
       prompt: `נסח את קורות החיים בצורה מקצועית לתפקיד: ${targetRole.slice(0, 120) || "התפקיד שהלקוח מחפש"}.
 - כותרת (label) ותקציר (summary) קצרים שמציגים את הניסיון הרלוונטי לתפקיד, מתוך מה שקיים בלבד.
-- נסח מחדש את ה-highlights בקצרה ובפעלים חזקים. סדר את הרלוונטיים ראשונים. אסור להוסיף עובדות.
+- נסח מחדש את ה-highlights של כל תפקיד בפעלים חזקים, 3 עד 5 נקודות בשני התפקידים האחרונים ו-1 עד 3 בקודמים (פחות אם אין עובדות). סדר את הרלוונטיים ראשונים. אסור להוסיף עובדות.
 - אל תשנה מעסיקים, תפקידים, תאריכים והשכלה.
 ${notes ? `תשובות ותיקונים של הלקוח (מותר להשתמש בעובדות שכתובות כאן):\n${notes.slice(0, 3000)}\n` : ""}
 קורות החיים (JSON):
@@ -58,7 +59,7 @@ ${JSON.stringify(cv)}`,
     system: `אתה מתאים קורות חיים למשרה מסוימת. אתה מחזיר JSON בלבד לפי אותה סכמה. ${RULES_HE}`,
     prompt: `התאם את קורות החיים אך ורק למשרה המתוארת במודעה להלן (תפקיד, תחום, אזור, סוג תפקיד, תגיות ומה חשוב לדעת):
 - כותרת (label) ותקציר (summary) שמדגישים ניסיון שכבר מופיע בקורות החיים המקוריים ורלוונטי למשרה הספציפית הזו.
-- סדר את ה-highlights בכל תפקיד כך שהניסיון הרלוונטי ביותר למשרה (לפי התפקיד, התחום, האזור והתגיות) מופיע ראשון. מותר לנסח בקצרה ובבהירות, אסור להמציא ניסיון, תארים, מספרים, חברות או מיומנויות שלא היו במקור.
+- נסח מחדש את ה-highlights של כל תפקיד, 3 עד 5 נקודות בשני התפקידים האחרונים ו-1 עד 3 בקודמים (פחות אם אין עובדות), וסדר אותם כך שהניסיון הרלוונטי ביותר למשרה (לפי התפקיד, התחום, האזור והתגיות) מופיע ראשון. מותר לנסח בקצרה ובבהירות, אסור להמציא ניסיון, תארים, מספרים, חברות או מיומנויות שלא היו במקור.
 - skills ו-tools: הדגש קודם מיומנויות וכלים שמופיעים במשרה וגם נמצאים במקור. אם דרישה של המשרה אינה מופיעה במקור — אל תוסיף אותה.
 - אם קורות החיים המקוריים שייכים לתחום שונה מהמשרה או חלשים מול הדרישות — שמור עליהם כנים ואל תאנוס התאמה דמיונית.
 - אל תשנה מעסיקים, תפקידים קודמים, תאריכים והשכלה.
@@ -150,6 +151,31 @@ export function toCvData(raw: unknown, lang: CvLang): CvData | null {
 }
 
 /**
+ * The original job behind each rewritten job. Same start year, and when several jobs started that year (or have no
+ * date at all) the employer and the title decide; each original is used once. Matching by year alone gave two jobs
+ * of the same year the same employer (1.1.2027).
+ */
+function matchJobs(original: CvWork[], rewritten: CvWork[]): Array<CvWork | undefined> {
+  const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+  const free = new Set(original);
+  const out: Array<CvWork | undefined> = rewritten.map(() => undefined);
+  const tests: Array<(o: CvWork, w: CvWork) => boolean> = [
+    (o, w) => same(o.name, w.name) && same(o.position, w.position),
+    (o, w) => same(o.name, w.name),
+    (o, w) => same(o.position, w.position),
+    () => true,
+  ];
+  for (const test of tests) {
+    rewritten.forEach((w, i) => {
+      if (out[i]) return;
+      const o = [...free].find((x) => x.startDate.slice(0, 4) === w.startDate.slice(0, 4) && test(x, w));
+      if (o) { out[i] = o; free.delete(o); }
+    });
+  }
+  return out;
+}
+
+/**
  * Keeps the person's identity and history from the original (name, contacts,
  * employers, titles, dates, education) whatever the model returned, then drops
  * every line that still carries an invented number or tool.
@@ -160,11 +186,13 @@ export function stripInventions(original: CvData, tailored: CvData, notes = ""):
   cv.basics = { ...cv.basics, name: original.basics.name, email: original.basics.email, phone: original.basics.phone, url: original.basics.url };
   if (cv.lang === original.lang) {
     cv.education = structuredClone(original.education);
-    cv.work = cv.work.filter((w) => original.work.some((o) => o.startDate.slice(0, 4) === w.startDate.slice(0, 4)));
-    for (const w of cv.work) {
-      const o = original.work.find((x) => x.startDate.slice(0, 4) === w.startDate.slice(0, 4))!;
+    const twins = matchJobs(original.work, cv.work);
+    cv.work = cv.work.filter((w, i) => {
+      const o = twins[i];
+      if (!o) return false;
       w.name = o.name; w.position = o.position; w.startDate = o.startDate; w.endDate = o.endDate;
-    }
+      return true;
+    });
   }
   const issues = checkNoInvention(original, cv, notes);
   const removed: string[] = [];

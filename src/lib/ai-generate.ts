@@ -189,11 +189,11 @@ const ANTHROPIC_API = "https://api.anthropic.com/v1/messages";
 const ANTHROPIC_VERSION = "2023-06-01";
 /** Server-side refusal fallback, "default" form: Anthropic re-runs a declined request on its recommended model. */
 const ANTHROPIC_FALLBACK_BETA = "server-side-fallback-2026-07-01";
-/** Fable 5.1 on a hard legal file can think for minutes; the Worker waits on I/O without burning CPU. */
+/** Fable on a hard legal file can think for minutes; the Worker waits on I/O without burning CPU. */
 const CLAUDE_TIMEOUT_MS = 300_000;
 
 function claudeSupportsServerFallback(model: string): boolean {
-  return model === "claude-fable-5-1" || model === "claude-opus-5" || model.startsWith("claude-opus-5-");
+  return model.startsWith("claude-fable-5-") || model === "claude-opus-5" || model.startsWith("claude-opus-5-");
 }
 
 function claudeContent(args: GenerateArgs): unknown {
@@ -244,7 +244,7 @@ async function generateWithClaude(
 החזר JSON תקין בלבד, בלי טקסט לפני או אחרי.`.trim()
     : args.system;
 
-  // Adaptive thinking (Fable 5.1 always thinks; Opus 5 defaults to it) with
+  // Adaptive thinking (current Fable and Opus always think) with
   // effort "high" - these are judgement-heavy tasks where depth matters more
   // than latency. No temperature/top_p: current models reject sampling params.
   // fallbacks "default": if a safety classifier declines, Anthropic re-runs the

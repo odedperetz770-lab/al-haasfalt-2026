@@ -212,8 +212,8 @@ import {
 } from "./lib/revision-window";
 import { knowledgeAppendixHtml } from "./lib/knowledge-report";
 import { buildCvDraftHtml } from "./lib/cv-draft";
-import { suggestCvPolishRewrite } from "./lib/cv-polish-ai-draft";
-import { buildCvDataFromPolish, mockCvPolishSuggestion, mockTranslateCvDataForFixture, verifyCvLanguageIntegrity } from "./lib/cv-polish-delivery";
+import { coverLetterPrompt, finalizePolishedCv, parseCoverLetter, polishRewritePrompt, polishStructurePrompt } from "./lib/cv-polish-ai-draft";
+import { applyOrderFormToPolishedCv, buildCvDataFromPolish, mockCvPolishSuggestion, mockTranslateCvDataForFixture, verifyCvLanguageIntegrity } from "./lib/cv-polish-delivery";
 import { collectCvPolishExtraPayload, cvIntakeExtraHtml } from "./lib/cv-intake-fields";
 import { upsertPayment, findPaymentByOrderId, listRecentPayments } from "./lib/payments-db";
 import { buildBookkeeperPaymentNotice, bookkeeperNoticeKey, shouldNotifyBookkeeper, type InvoiceNoticeStatus, type PaymentNoticeChannel } from "./lib/payment-notice";
@@ -2143,30 +2143,50 @@ ${freeText}` : "",
       rawDocLang === "en" ? "en" : rawDocLang === "ar" ? "ar" : (rawDocLang === "bi" || rawDocLang === "both") ? "bi" : "he";
     const cvAttachable = /^(application\/pdf|image\/(jpeg|png|webp))$/.test(fileMime) && cvFileBuffer.byteLength <= 8 * 1024 * 1024;
     const useMockAi = !aiConfigured(env) && env.DOC_AI_FIXTURE === "1";
-    const aiSuggestion = useMockAi
-      ? mockCvPolishSuggestion({
-        desiredRole,
-        workArea,
-        experience,
-        standoutQualities,
-        underratedAchievements,
-        cvText: finalExtractedText || extraIntake.workHistoryText || "",
-        docLang: requestedLang,
-      })
-      : (finalExtractedText || extraIntake.workHistoryText || cvAttachable) && aiConfigured(env)
-        ? await suggestCvPolishRewrite(env, {
-          file: cvAttachable ? { mimeType: fileMime, data: base64FromBuffer(cvFileBuffer), filename: fileMime === "application/pdf" ? "cv.pdf" : "cv-image" } : undefined,
-          cvText: finalExtractedText,
-          tier: track === "executive" ? "cv_executive" : "cv_polish",
-          targetRole: desiredRole,
-          languages: extraIntake.languages,
-          intakeContext: cvIntakeContext,
-          highlights: standoutQualities,
+    const orderForm = { contactName: name, contactEmail: email, contactPhone: phone, track, payload: { ...extraIntake, cv_lang: "he" } };
+    // Every fact the customer gave, for the no-invention check.
+    const sourceText = [finalExtractedText, cvIntakeContext, standoutQualities, extraIntake.languages].filter(Boolean).join("\n");
+    let polishedCv: CvData | null = null;
+    let polishError = "";
+    if (useMockAi) {
+      polishedCv = buildCvDataFromPolish({
+        ...orderForm,
+        payload: { ...extraIntake, cv_lang: requestedLang },
+        extractedText: finalExtractedText,
+        aiSuggestion: mockCvPolishSuggestion({
+          desiredRole,
+          workArea,
+          experience,
+          standoutQualities,
+          underratedAchievements,
+          cvText: finalExtractedText || extraIntake.workHistoryText || "",
           docLang: requestedLang,
-        })
-        : null;
-    if (!aiSuggestion) {
-      const failReason = "cv_polish: AI rewrite unavailable";
+        }),
+        atsMatched: atsResult?.matched,
+      });
+    } else if ((finalExtractedText || extraIntake.workHistoryText || cvAttachable) && aiConfigured(env)) {
+      try {
+        // 1. All the facts (file + form) in one structure. Kept in the payload, so a retry does not pay for it again.
+        let base = p.cvBase as CvData | undefined;
+        if (!base) {
+          base = await cvJsonCall(env, {
+            ...polishStructurePrompt({ cvText: finalExtractedText, intakeContext: cvIntakeContext, highlights: standoutQualities, hasFile: cvAttachable }),
+            attachments: cvAttachable ? [{ mimeType: fileMime, data: base64FromBuffer(cvFileBuffer), filename: fileMime === "application/pdf" ? "cv.pdf" : "cv-image" }] : undefined,
+          }, "he");
+          await persistJobPayload(env, serviceRequestId, { cvBase: base }, false);
+        }
+        // 2. Every job rewritten for the requested role, then checked line by line against the source.
+        const rewritten = await cvJsonCall(env, polishRewritePrompt(base, { track, targetRole: desiredRole, highlights: standoutQualities, intakeContext: cvIntakeContext }), "he");
+        const checked = finalizePolishedCv(base, rewritten, sourceText);
+        if (checked.removed.length || checked.restored.length) console.warn("[cv_polish] lines removed / restored after the rewrite:", checked.removed.length, checked.restored.length);
+        polishedCv = applyOrderFormToPolishedCv(checked.cv, orderForm);
+      } catch (e) {
+        polishError = String(e instanceof Error ? e.message : e).slice(0, 200);
+        console.warn("[cv_polish] rewrite failed", e);
+      }
+    }
+    if (!polishedCv) {
+      const failReason = `cv_polish: AI rewrite unavailable${polishError ? ` (${polishError})` : ""}`;
       const flaggedPayload = {
         ...currentPayload,
         aiFallbackUsed: true,
@@ -2191,16 +2211,7 @@ ${freeText}` : "",
       throw new Error(failReason);
     }
 
-    let cvData = buildCvDataFromPolish({
-      contactName: name,
-      contactEmail: email,
-      contactPhone: phone,
-      track,
-      payload: { ...extraIntake, cv_lang: requestedLang },
-      extractedText: finalExtractedText,
-      aiSuggestion,
-      atsMatched: atsResult?.matched,
-    });
+    let cvData: CvData = polishedCv;
     const sourceCvSnapshot = cvData;
 
     const failTranslation = async (reason: string): Promise<never> => {
@@ -2260,6 +2271,30 @@ ${freeText}` : "",
     // A failure goes the same way as above (retry job, then the deferred-job alert); nothing is delivered quietly.
     const contentIssues = checkCvContent(cvData, { email: sourceCvSnapshot.basics.email, phone: sourceCvSnapshot.basics.phone });
     if (contentIssues.length) await failTranslation(`cv_polish: quality_check_failed: ${describeIssues(contentIssues)}`);
+
+    // The cover letter the customer ticked in the form (1.1.2027: it was asked for and never written). It never holds
+    // back the CV: after two unusable replies the CV is delivered and Oded is told that the letter is missing.
+    if (extraIntake.coverLetterRequested === "1" && !p.coverLetter && aiConfigured(env)) {
+      const letterLang = requestedLang === "en" || requestedLang === "ar" ? requestedLang : "he";
+      let letter: string | null = null;
+      for (let i = 0; i < 2 && !letter; i++) {
+        try {
+          const reply = await generateText(env, "cv_rewrite", { ...coverLetterPrompt(cvData, { targetRole: desiredRole, notes: extraIntake.coverLetterNotes ?? "", lang: letterLang }), json: true, maxTokens: 8000 });
+          letter = parseCoverLetter(reply.text, cvData, `${sourceText}\n${extraIntake.coverLetterNotes ?? ""}`);
+        } catch (e) {
+          console.warn("[cv_polish] cover letter failed", e);
+        }
+      }
+      if (letter) {
+        currentPayload = { ...currentPayload, coverLetter: letter };
+        await persistJobPayload(env, serviceRequestId, { coverLetter: letter }, false);
+      } else {
+        await notifyOpsRecipients(env, {
+          subject: `קורות חיים: המכתב המקדים לא נכתב, נדרשת השלמה — ${name}`,
+          html: `<div dir="rtl">קורות החיים נמסרים ללקוח, אבל המכתב המקדים שביקש לא הופק.<br><a href="${escapeHtml(adminUrl)}">צפייה בבקשה בניהול</a></div>`,
+        }).catch(() => undefined);
+      }
+    }
 
     const rawTpl = String(p.cv_template ?? p.cvTemplate ?? "").trim();
     const chosenTemplate: CvTemplate = (CV_TEMPLATE_IDS as readonly string[]).includes(rawTpl)
@@ -2348,7 +2383,7 @@ ${freeText}` : "",
     const mailRes = await sendEmail(env, {
       to: email,
       subject: `קורות החיים המשודרגים מוכנים להורדה${orderNo ? ` — הזמנה ${orderNo}` : ""} | על האספלט`,
-      html: `<div dir="rtl" style="font-family:Arial,sans-serif;max-width:600px"><p>שלום ${escapeHtml(name)},</p><p>הפקת קורות החיים המשודרגים שלך הושלמה אוטומטית ומוכנה להורדה (Word + PDF).</p><p style="margin:20px 0"><a href="${escapeHtml(portalUrl)}" style="background:#1F5FBF;color:#fff;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:800">להורדת הקבצים</a></p></div>`,
+      html: `<div dir="rtl" style="font-family:Arial,sans-serif;max-width:600px"><p>שלום ${escapeHtml(name)},</p><p>הפקת קורות החיים המשודרגים שלך הושלמה אוטומטית ומוכנה להורדה (Word + PDF).</p><p style="margin:20px 0"><a href="${escapeHtml(portalUrl)}" style="background:#1F5FBF;color:#fff;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:800">להורדת הקבצים</a></p>${currentPayload.coverLetter ? `<p style="margin:20px 0 6px;font-weight:800">מכתב מקדים</p><div dir="auto" style="white-space:pre-wrap;border:1px solid #D7DDC8;border-radius:10px;padding:12px 14px">${escapeHtml(String(currentPayload.coverLetter))}</div>` : ""}</div>`,
     });
     if (!mailRes.ok) {
       const errMsg = mailRes.error || "שליחת מייל המסירה נכשלה";
@@ -4481,8 +4516,8 @@ async function handleSubmitCvCustom(request: Request, env: Env): Promise<Respons
   return Response.json({ ok: true, requestId: serviceRequestId, serviceId: serviceType, message: "הפרטים נקלטו. אחרי התשלום נתאים את קורות החיים ונשלח לך לאישור." });
 }
 
-async function cvJsonCall(env: Env, call: { system: string; prompt: string }, lang: CvLang): Promise<CvData> {
-  const res = await generateText(env, "cv_rewrite", { ...call, json: true, maxTokens: 16000 });
+async function cvJsonCall(env: Env, call: { system: string; prompt: string; attachments?: Array<{ mimeType: string; data: string; filename?: string }> }, lang: CvLang): Promise<CvData> {
+  const res = await generateText(env, "cv_rewrite", { ...call, json: true, maxTokens: 24000 });
   let parsed: unknown;
   try { parsed = JSON.parse(unwrapJson(res.text)); } catch { throw new Error("cv_custom: model reply was not JSON"); }
   const cv = toCvData(parsed, lang);
@@ -4541,7 +4576,7 @@ async function finishCvCustomJob(env: Env, sr: ServiceRequestRow, p: Record<stri
       html: `<div dir="rtl" style="font-family:Arial,sans-serif;max-width:600px"><p>שלום ${escapeHtml(sr.contact_name)},</p>
 <p>התאמנו את קורות החיים שלך למשרה. ההתאמה: <b>${report.score}%</b>.</p>
 <p>לפני שנפיק את הקבצים, בדקו את השינויים ואשרו. אפשר גם לשלוח תיקון.</p>
-<p style="margin:20px 0"><a href="${link}" style="background:#1e3a8a;color:#fff;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:800">לבדיקה ואישור</a></p></div>`,
+<p style="margin:20px 0"><a href="${link}" style="background:#3F4A28;color:#fff;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:800">לבדיקה ואישור</a></p></div>`,
     }).catch(() => null);
   }
   await notifyOpsRecipients(env, {
@@ -4786,7 +4821,7 @@ async function handleCvCustomDecision(request: Request, env: Env): Promise<Respo
         to: sr.contact_email,
         subject: "קורות החיים שלך מוכנים להורדה | על האספלט",
         html: `<div dir="rtl" style="font-family:Arial,sans-serif;max-width:600px"><p>שלום ${escapeHtml(sr.contact_name)},</p><p>הקבצים מוכנים: PDF מעוצב, גרסת ATS לאתרי משרות, וקובץ Word לעריכה.</p>
-<p style="margin:20px 0"><a href="${PUBLIC_SITE_ORIGIN}/cv-custom/view/${token}" style="background:#1e3a8a;color:#fff;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:800">להורדת הקבצים</a></p>
+<p style="margin:20px 0"><a href="${PUBLIC_SITE_ORIGIN}/cv-custom/view/${token}" style="background:#3F4A28;color:#fff;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:800">להורדת הקבצים</a></p>
 <p style="margin:16px 0;padding:12px 14px;background:#FFFBF4;border:1px solid #D7DDC8;border-radius:10px;font-size:14px;"><strong>השלב הבא (אופציונלי):</strong> רוצים להגיע לראיון חדים עם 9 שאלות ממוקדות למשרה והודעת וואטסאפ + מייל מוכנים למגייס? <a href="${PUBLIC_SITE_ORIGIN}/services/interview-pack/?token=${encodeURIComponent(token)}" style="color:#3F4A28;font-weight:800;">לתצוגה מקדימה של ערכת ההכנה (29 ₪ חד-פעמי) ←</a></p>
 <p>הקבצים פתוחים להורדה 30 יום. כל ההזמנות שלך: <a href="${orderUrl ?? PUBLIC_SITE_ORIGIN + "/account/"}">האזור האישי</a></p></div>`,
       }).catch(() => null);
@@ -7087,10 +7122,11 @@ async function resetStuckCvCustomOrders(env: Env): Promise<number> {
   return Number(res.meta?.changes ?? 0);
 }
 
-const DEFERRED_JOB_STALE_MS = 10 * 60 * 1000;
+/** A cron run is cut by Cloudflare after 15 minutes, so an older claim is a dead run and never a second live one. */
+const DEFERRED_JOB_STALE_MS = 15 * 60 * 1000;
 const DEFERRED_JOB_MAX_ATTEMPTS = 3;
-/** A run slower than this still delivers, but Oded gets an alert (QA 18.12.2026). */
-const DEFERRED_JOB_SLOW_MS = 3 * 60 * 1000;
+/** A run slower than this still delivers, but Oded gets an alert (QA 18.12.2026). The strongest model needs several minutes for a full CV or report. */
+const DEFERRED_JOB_SLOW_MS = 8 * 60 * 1000;
 /** Paid non-CV document whose automatic production failed for good. TODO: ניסוח ממתין לאישור עודד. */
 const PAID_JOB_FINAL_FAILURE_EMAIL_TEXT =
   "הכנת המסמך שהזמנת נתקלה בתקלה טכנית ולא הושלמה אוטומטית. קיבלנו התראה ואנחנו מטפלים בזה ידנית. נעדכן אותך במייל, ואפשר לראות את המצב בכל רגע בעמוד ההזמנה.";
@@ -7171,6 +7207,14 @@ async function runDeferredAiJobs(env: Env): Promise<void> {
       }
       console.error(`[deferred-ai] ${job.kind} ${sr.id} failed (attempt ${attempts})`, e);
       if (attempts >= DEFERRED_JOB_MAX_ATTEMPTS) await failDeferredAiJob(env, sr, p, job, attempts, String(e));
+      else {
+        // The run ended, so the claim need not age out: the customer waits 2 minutes for the second try, and 10 for the
+        // last one (time for an outage to pass). The claim time is moved back so that it goes stale at that moment.
+        const retryInMs = (attempts === 1 ? 2 : 10) * 60 * 1000;
+        await env.DB.prepare("UPDATE service_requests SET payload_json = json_set(payload_json, '$.aiJob.startedAt', ?) WHERE id = ? AND json_extract(payload_json, '$.aiJob.startedAt') = ?")
+          .bind(new Date(Date.now() - DEFERRED_JOB_STALE_MS + retryInMs).toISOString(), sr.id, claimed.aiJob.startedAt).run()
+          .catch((err) => console.warn("[deferred-ai] retry time failed", sr.id, err));
+      }
     }
   }
 }
@@ -9882,6 +9926,17 @@ async function autoDeliverRightTiming(
       }
       out = freshOut;
     } else {
+      // The strongest model can write for more than the three minutes after which the lock counts as abandoned. While
+      // this run is alive it renews the lock every minute, so a second run never writes (and mails) the same report;
+      // a run that died stops renewing and the next one takes over after three minutes.
+      let lockAt = nowIso;
+      const renewLock = setInterval(() => {
+        const next = new Date().toISOString();
+        void env.DB.prepare("UPDATE right_timing_requests SET computed_output_json = json_set(computed_output_json, '$.generationLockAt', ?) WHERE id = ? AND json_extract(computed_output_json, '$.generationLockAt') = ?")
+          .bind(next, row.id, lockAt).run()
+          .then((r) => { if (Number(r.meta?.changes ?? 0) > 0) lockAt = next; })
+          .catch((e) => console.warn("[right-timing] lock renewal failed", e));
+      }, 60_000);
       try {
         out = await runRightTimingAnalysis(env, { ...row, computed_output_json: JSON.stringify(out) });
       } catch (e) {
@@ -9891,6 +9946,8 @@ async function autoDeliverRightTiming(
           .bind(JSON.stringify(out), row.id)
           .run();
         console.warn("[right-timing] generation failed", e);
+      } finally {
+        clearInterval(renewLock);
       }
     }
   }

@@ -513,6 +513,37 @@ export function buildCvDataFromPolish(input: CvPolishBuildInput): CvData {
   };
 }
 
+/**
+ * The rewritten CV (every job) with what the customer set in the order form on top: contact details, the requested
+ * role as the headline, the city and the measured achievements strip.
+ */
+export function applyOrderFormToPolishedCv(polished: CvData, input: Omit<CvPolishBuildInput, "aiSuggestion" | "extractedText">): CvData {
+  const form = buildCvDataFromPolish({
+    ...input,
+    extractedText: "",
+    aiSuggestion: { summary: polished.basics.summary, actionBullets: [], skillsKeywords: [] },
+  });
+  const extras = [...(form.extras ?? []), ...(polished.extras ?? [])];
+  return {
+    ...polished,
+    basics: {
+      ...polished.basics,
+      name: form.basics.name || polished.basics.name,
+      label: String(input.payload?.desiredRole ?? "").trim() || polished.basics.label || form.basics.label,
+      email: form.basics.email,
+      phone: form.basics.phone,
+      location: form.basics.location || polished.basics.location,
+    },
+    education: polished.education.length ? polished.education : form.education,
+    languages: form.languages ?? polished.languages,
+    service: form.service ?? polished.service,
+    extras: extras.length ? [...new Set(extras)] : undefined,
+    keyAchievements: form.keyAchievements,
+    // The strip already shows the numbers; the list is for a CV without it.
+    achievements: form.keyAchievements ? undefined : polished.achievements,
+  };
+}
+
 const FIXTURE_TERM_MAP: Array<[RegExp, { en: string; ar: string }]> = [
   [/מועמד מנוסה לתפקיד (.+?)\. מבוסס על קורות החיים והנתונים שנמסרו בטופס \(גרסת בדיקה מקומית מדומה\)\./g, { en: "Experienced $1 candidate, grounded strictly in the submitted CV and intake details (local QA simulation).", ar: "مرشح ذو خبرة لوظيفة $1، استناداً إلى السيرة الذاتية والبيانات المقدمة في النموذج (محاكاة محلية)." }],
   [/מנהל מכירות שטח/g, { en: "Field Sales Manager", ar: "مدير مبيعات ميدانية" }],

@@ -21,6 +21,7 @@ assert(screening.includes("wa.me") || screening.includes("הקלטה"), "screeni
 
 const cv = knowledgeAppendixHtml("cv-polish");
 assert(cv.includes("ATS"), "cv pack lists ATS");
+assert(!cv.includes("משפטי") && !knowledgeAppendixHtml("right-timing").includes("משפטי") && html.includes("לא ייעוץ משפטי"), "only legal documents speak of legal sources");
 assert(cv.includes("קמפוס IL") || cv.includes("campus.gov.il"), "cv pack lists Campus IL CV course");
 assert(cv.includes("3322"), "cv pack cites CBS occupation 3322");
 assert(!cv.includes("נקודות מכירה"), "cv page must not list the sales-points database");

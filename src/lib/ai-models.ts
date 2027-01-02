@@ -29,14 +29,15 @@ export interface ModelEnv {
 }
 
 // Everything runs on Claude (Oded's decisions 2026-09-24 and 2026-10-02):
-// heavy = Claude Fable 5.1 for legal drafting, contract and evidence analysis
-// and CV rewriting; standard = Claude Opus 5 for the rest of the judgement work;
+// heavy = Claude Fable 5.2, the strongest model Anthropic offers to everyone (checked in its models
+// overview 1.1.2027), for the two main paid services (CV, "בצומת החלטות"), legal drafting and
+// evidence analysis; standard = Claude Opus 5.6 for the rest of the judgement work;
 // cheap and light = Claude Haiku for OCR, sorting and the free public Q&A.
 // Each tier can still be pointed at another Claude model with a Cloudflare
 // secret (AI_MODEL_*); a non-Claude value is ignored.
 const DEFAULTS: Record<ModelTier, string> = {
-  heavy: "claude-fable-5-1",
-  standard: "claude-opus-5",
+  heavy: "claude-fable-5-2",
+  standard: "claude-opus-5-6",
   // Everything runs on Claude (Oded's decision, 2026-10-01): cheap work on Haiku.
   cheap: "claude-haiku-4-5-20251001",
   // Free public Q&A: grounded in retrieved sources, so the smallest Claude model suffices and keeps the prepaid budget safe.
@@ -53,9 +54,13 @@ export const TASK_TIERS = {
   small_claims_draft: "heavy",
   document_qa: "heavy",
   video_summary: "standard",
-  right_timing: "standard",
+  // Oded, 1.1.2027: the two main paid services run on the strongest model.
+  right_timing: "heavy",
   live_web_search: "standard",
-  cv_ocr: "cheap",
+  // Reading a scanned CV: a wrong digit or a lost job ends up in the paid file (same reason as ticket_ocr).
+  cv_ocr: "standard",
+  // Internal anonymised record of an uploaded CV; nothing the customer gets is built from it.
+  cv_intake_record: "cheap",
   // QA 18.12.2026: on "cheap" the ticket number lost/gained digits and the owner's name landed in
   // measuring_device. The number goes into the appeal letter, so reading accuracy wins over cost.
   ticket_ocr: "standard",
@@ -103,9 +108,9 @@ export function describeModelConfig(env: ModelEnv | undefined): Array<{ tier: Mo
 }
 
 export const TIER_LABELS_HE: Record<ModelTier, string> = {
-  heavy: "כבד — ניתוח חוזים, מכתבים משפטיים, כתבי טענות, דוח מגיעים מוכנים, שאלות על מסמכים, ניסוח קורות חיים",
-  standard: "רגיל — הזמן הנכון, סיכומים, טיוטות",
-  cheap: "זול — OCR, תמלול, סיווג מיילים",
+  heavy: "כבד — ניתוח חוזים, מכתבים משפטיים, כתבי טענות, דוח מגיעים מוכנים, שאלות על מסמכים, קורות חיים, בצומת החלטות",
+  standard: "רגיל — סיכומים, טיוטות, קריאת קבצים סרוקים",
+  cheap: "זול — סיווג מיילים, רישום פנימי",
   light: "קל — שאלות ותשובות חינמיות (יש לי שאלה), מבוסס מקורות בלבד",
 };
 

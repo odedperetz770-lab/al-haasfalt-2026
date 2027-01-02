@@ -66,7 +66,7 @@ export function shell(title: string, bodyHtml: string, headerLabel = "אספלט
   header a { color:var(--white); }
   main { max-width:${mainMax}; margin:0 auto; padding:2rem 1rem; }
   .card { background:var(--white); border:1px solid rgba(10,25,47,0.1); border-radius:12px; padding:1.5rem; margin-bottom:1.5rem; box-shadow:0 1px 3px rgba(10,25,47,0.06); }
-  .badge { display:inline-block; background:var(--navy); color:var(--gold); font-weight:700; font-size:0.85rem; padding:0.25rem 0.75rem; border-radius:999px; }
+  .badge { display:inline-block; background:var(--navy); color:#fff; font-weight:700; font-size:0.85rem; padding:0.25rem 0.75rem; border-radius:999px; }
   label { display:block; font-weight:600; margin-bottom:0.4rem; color:var(--grey); }
   input, select, textarea { width:100%; padding:0.6rem 0.75rem; border:1px solid rgba(10,25,47,0.2); border-radius:8px; font-family:inherit; font-size:1rem; margin-bottom:1rem; }
   textarea { resize:vertical; min-height:6rem; }

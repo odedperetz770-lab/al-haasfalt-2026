@@ -109,10 +109,12 @@ export function renderPortalPage(args: {
   const canRequestRevision = !!latestFile && latestFile.version_number >= 1 && revisionsLeft > 0 && serviceRequest.status === "WAITING_FOR_CLIENT";
   let aiFailedMsg = "";
   let canRetryNoCharge = false;
+  let coverLetter = "";
   try {
     const parsedPayload = JSON.parse(serviceRequest.payload_json || "{}");
     if (parsedPayload?.translationError) aiFailedMsg = String(parsedPayload.translationError);
     else if (parsedPayload?.aiJobFailed) aiFailedMsg = String(parsedPayload.aiJobFailed);
+    if (typeof parsedPayload?.coverLetter === "string") coverLetter = parsedPayload.coverLetter;
     canRetryNoCharge = Boolean(aiFailedMsg && (parsedPayload?.retryAiJob || parsedPayload?.aiJob));
   } catch { }
 
@@ -172,22 +174,23 @@ export function renderPortalPage(args: {
       ${messages}
       ${fileSection}
     </div>
+    ${coverLetter && docxFile && pdfFile ? `<div class="card"><h2>מכתב מקדים</h2><div dir="auto" style="white-space:pre-wrap;line-height:1.6">${escapeHtml(coverLetter)}</div></div>` : ""}
     ${revisionSection ? `<div class="card">${revisionSection}</div>` : ""}
 
-    <div class="card" style="border-[#F97316] border-2 bg-gradient-to-br from-white to-orange-50/30">
-      <span class="badge" style="background:#F97316;color:#ffffff">נספח חובה - ערכת הכנה טקטית</span>
-      <h2 style="margin-top:0.75rem;color:#0F172A;font-weight:800">${escapeHtml(INTERVIEW_PREP_KIT.title)}</h2>
+    <div class="card" style="border-color:#D7DDC8">
+      <span class="badge" style="background:#3F4A28;color:#ffffff">נספח חובה - ערכת הכנה טקטית</span>
+      <h2 style="margin-top:0.75rem;color:#222120;font-weight:800">${escapeHtml(INTERVIEW_PREP_KIT.title)}</h2>
       <p class="muted" style="margin-bottom:1.5rem">${escapeHtml(INTERVIEW_PREP_KIT.subtitle)}</p>
 
-      <h3 style="color:#1F5FBF;font-size:1.1rem;margin-bottom:0.75rem">1. תסריטי זהב קצרים (Field Sales Roleplay Kit)</h3>
+      <h3 style="color:#3F4A28;font-size:1.1rem;margin-bottom:0.75rem">1. תסריטי זהב קצרים (Field Sales Roleplay Kit)</h3>
       <div style="display:grid;grid-template-cols:1fr;gap:1rem;margin-bottom:1.5rem">
         ${INTERVIEW_PREP_KIT.scripts.map((s) => `
           <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:1rem;box-shadow:0 2px 4px rgba(0,0,0,0.04)">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
-              <strong style="color:#0F172A;font-size:0.95rem">${escapeHtml(s.title)}</strong>
-              <span style="background:#e0f2fe;color:#1F5FBF;font-size:0.75rem;font-weight:700;padding:2px 8px;border-radius:999px">${escapeHtml(s.scenario)}</span>
+              <strong style="color:#222120;font-size:0.95rem">${escapeHtml(s.title)}</strong>
+              <span style="background:#EEF1E6;color:#3F4A28;font-size:0.75rem;font-weight:700;padding:2px 8px;border-radius:999px">${escapeHtml(s.scenario)}</span>
             </div>
-            <p style="background:#f8fafc;border-right:3px solid #F97316;padding:0.75rem;font-size:0.9rem;color:#1e293b;line-height:1.5;margin-bottom:0.5rem">
+            <p style="background:#f8fafc;border-right:3px solid #3F4A28;padding:0.75rem;font-size:0.9rem;color:#1e293b;line-height:1.5;margin-bottom:0.5rem">
               ${escapeHtml(s.script)}
             </p>
             <span style="font-size:0.8rem;color:#475569">💡 <strong>דגש מרכזי:</strong> ${escapeHtml(s.keyTakeaway)}</span>
@@ -195,22 +198,22 @@ export function renderPortalPage(args: {
         `).join("")}
       </div>
 
-      <h3 style="color:#1F5FBF;font-size:1.1rem;margin-bottom:0.75rem">2. כללי עשה/אל-תעשה לשיחה טלפונית ולראיון</h3>
+      <h3 style="color:#3F4A28;font-size:1.1rem;margin-bottom:0.75rem">2. כללי עשה/אל-תעשה לשיחה טלפונית ולראיון</h3>
       <div style="display:grid;grid-template-cols:1fr;gap:0.75rem;margin-bottom:1.5rem">
         ${INTERVIEW_PREP_KIT.phoneRules.map((rule) => `
           <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;padding:0.85rem">
-            <strong style="display:block;color:#0F172A;margin-bottom:0.4rem">${escapeHtml(rule.title)}</strong>
+            <strong style="display:block;color:#222120;margin-bottom:0.4rem">${escapeHtml(rule.title)}</strong>
             <div style="color:#166534;font-size:0.85rem;margin-bottom:0.3rem">🟢 <strong>עשה:</strong> ${escapeHtml(rule.doText)}</div>
             <div style="color:#991b1b;font-size:0.85rem">🔴 <strong>אל תעשה:</strong> ${escapeHtml(rule.dontText)}</div>
           </div>
         `).join("")}
       </div>
 
-      <h3 style="color:#1F5FBF;font-size:1.1rem;margin-bottom:0.75rem">3. דגשים לצילום וידאו סינון בשירות מגיעים מוכנים</h3>
+      <h3 style="color:#3F4A28;font-size:1.1rem;margin-bottom:0.75rem">3. דגשים לצילום וידאו סינון בשירות מגיעים מוכנים</h3>
       <div style="display:grid;grid-template-cols:1fr;gap:0.75rem">
         ${INTERVIEW_PREP_KIT.videoTips.map((tip) => `
           <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;padding:0.85rem">
-            <strong style="display:block;color:#0F172A;margin-bottom:0.4rem">${escapeHtml(tip.title)}</strong>
+            <strong style="display:block;color:#222120;margin-bottom:0.4rem">${escapeHtml(tip.title)}</strong>
             <div style="color:#166534;font-size:0.85rem;margin-bottom:0.3rem">🟢 <strong>עשה:</strong> ${escapeHtml(tip.doText)}</div>
             <div style="color:#991b1b;font-size:0.85rem">🔴 <strong>אל תעשה:</strong> ${escapeHtml(tip.dontText)}</div>
           </div>

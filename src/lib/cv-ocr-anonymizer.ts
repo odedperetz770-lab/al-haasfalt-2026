@@ -105,7 +105,7 @@ export async function processCvWithGeminiFlash(
 
   let jsonText = "";
   try {
-    const result = await generateText(ai, "cv_ocr", {
+    const result = await generateText(ai, "cv_intake_record", {
       prompt: systemPrompt,
       json: true,
       maxTokens: 12000,
